@@ -1,0 +1,1271 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { ChevronLeft, X, Volume2, CheckCircle2, ArrowRight, BookOpen, Sparkles, Target, Lightbulb, Eye, Ear, PenTool, Loader2, Pencil, Clock, RotateCcw, BarChart3 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { arabicAlphabet, ArabicLetter, letterGroups } from '@/data/arabicAlphabet';
+import { triggerHaptic } from '@/hooks/useHapticFeedback';
+import { useArabicLetterAudio } from '@/hooks/useArabicLetterAudio';
+import LetterTracingCanvas from './LetterTracingCanvas';
+import ArabicCourseStats, { updateReviewStats } from './ArabicCourseStats';
+import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
+
+const ALPHABET_PROGRESS_KEY = 'learn-arabic-quran-progress';
+
+// Spaced repetition constants (SM-2 algorithm inspired)
+const MIN_EASE_FACTOR = 1.3;
+const DEFAULT_EASE_FACTOR = 2.5;
+const INITIAL_INTERVAL = 1; // 1 day
+const MAX_INTERVAL = 365; // 1 year max
+
+interface LetterProgress {
+  learned: boolean;
+  practiceCount: number;
+  quizScore: number;
+  lastPracticed?: string;
+  // Spaced repetition fields
+  nextReview?: string; // ISO date string
+  interval: number; // days until next review
+  easeFactor: number; // multiplier for interval
+  consecutiveCorrect: number; // streak of correct answers
+}
+
+interface CourseProgress {
+  letters: { [letterId: string]: LetterProgress };
+  currentLesson: number;
+  completedLessons: string[];
+}
+
+const getDefaultLetterProgress = (): LetterProgress => ({
+  learned: false,
+  practiceCount: 0,
+  quizScore: 0,
+  interval: INITIAL_INTERVAL,
+  easeFactor: DEFAULT_EASE_FACTOR,
+  consecutiveCorrect: 0,
+});
+
+const defaultProgress: CourseProgress = {
+  letters: {},
+  currentLesson: 0,
+  completedLessons: [],
+};
+
+const loadProgress = (): CourseProgress => {
+  try {
+    const saved = localStorage.getItem(ALPHABET_PROGRESS_KEY);
+    return saved ? JSON.parse(saved) : defaultProgress;
+  } catch {
+    return defaultProgress;
+  }
+};
+
+const saveProgress = (progress: CourseProgress) => {
+  localStorage.setItem(ALPHABET_PROGRESS_KEY, JSON.stringify(progress));
+};
+
+// Calculate next review date based on performance (SM-2 inspired algorithm)
+const calculateNextReview = (
+  current: LetterProgress,
+  quality: number // 0-5, where 5 is perfect recall
+): Partial<LetterProgress> => {
+  let { interval, easeFactor, consecutiveCorrect } = current;
+  
+  if (quality >= 3) {
+    // Correct answer
+    consecutiveCorrect++;
+    if (consecutiveCorrect === 1) {
+      interval = 1;
+    } else if (consecutiveCorrect === 2) {
+      interval = 3;
+    } else {
+      interval = Math.min(Math.round(interval * easeFactor), MAX_INTERVAL);
+    }
+    
+    // Adjust ease factor based on quality
+    easeFactor = Math.max(MIN_EASE_FACTOR, easeFactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)));
+  } else {
+    // Incorrect answer - reset
+    consecutiveCorrect = 0;
+    interval = 1;
+    easeFactor = Math.max(MIN_EASE_FACTOR, easeFactor - 0.2);
+  }
+  
+  const nextReview = new Date();
+  nextReview.setDate(nextReview.getDate() + interval);
+  
+  return {
+    interval,
+    easeFactor,
+    consecutiveCorrect,
+    nextReview: nextReview.toISOString(),
+  };
+};
+
+// Check if a letter is due for review
+const isDueForReview = (progress: LetterProgress | undefined): boolean => {
+  if (!progress?.learned || !progress.nextReview) return false;
+  return new Date(progress.nextReview) <= new Date();
+};
+
+// Get letters due for review
+const getLettersDueForReview = (courseProgress: CourseProgress): ArabicLetter[] => {
+  return arabicAlphabet.filter(letter => {
+    const progress = courseProgress.letters[letter.id];
+    return isDueForReview(progress);
+  });
+};
+
+interface LearnArabicCourseProps {
+  onClose: () => void;
+}
+
+// Lesson structure for progressive learning
+const lessons = [
+  {
+    id: 'intro',
+    title: 'Introduction to Arabic',
+    description: 'Understanding the Arabic writing system',
+    letters: [],
+    content: {
+      overview: 'Arabic is written from right to left. The alphabet has 28 letters, and most letters connect to each other in words.',
+      tips: [
+        'Each letter has up to 4 forms depending on its position in a word',
+        'Arabic is a consonantal language - vowels are shown with diacritical marks',
+        'Learning the alphabet is the first step to reading the Quran',
+      ],
+    },
+  },
+  {
+    id: 'group1',
+    title: 'Foundation Letters',
+    description: 'Alif, Ba, Ta, Tha - The building blocks',
+    letters: ['alif', 'ba', 'ta', 'tha'],
+    quranicWords: [
+      { word: 'بِسْمِ', meaning: 'In the name of', context: 'Opening of every surah' },
+      { word: 'أَحَد', meaning: 'One', context: 'Surah Al-Ikhlas' },
+    ],
+  },
+  {
+    id: 'group2',
+    title: 'Throat Letters',
+    description: 'Jim, Ha, Kha - Sounds from the throat',
+    letters: ['jim', 'ha', 'kha'],
+    quranicWords: [
+      { word: 'جَنَّة', meaning: 'Paradise', context: 'Mentioned 66 times' },
+      { word: 'حَمْد', meaning: 'Praise', context: 'Al-Fatiha' },
+    ],
+  },
+  {
+    id: 'group3',
+    title: 'Non-Connecting Letters',
+    description: 'Dal, Dhal, Ra, Zay - Letters that don\'t connect forward',
+    letters: ['dal', 'dhal', 'ra', 'zay'],
+    quranicWords: [
+      { word: 'رَبّ', meaning: 'Lord', context: 'Most common word for God' },
+      { word: 'ذِكْر', meaning: 'Remembrance', context: 'Core Quranic concept' },
+    ],
+  },
+  {
+    id: 'group4',
+    title: 'Sibilant Letters',
+    description: 'Sin, Shin - Hissing sounds',
+    letters: ['sin', 'shin'],
+    quranicWords: [
+      { word: 'سَلَام', meaning: 'Peace', context: 'Greeting of Paradise' },
+      { word: 'شَمْس', meaning: 'Sun', context: 'Surah Ash-Shams' },
+    ],
+  },
+  {
+    id: 'group5',
+    title: 'Emphatic Letters',
+    description: 'Sad, Dad, Ta, Dha - Heavy, deep sounds unique to Arabic',
+    letters: ['sad', 'dad', 'taa', 'dhaa'],
+    quranicWords: [
+      { word: 'صَلَاة', meaning: 'Prayer', context: 'Second pillar of Islam' },
+      { word: 'صِرَاط', meaning: 'Path', context: 'Al-Fatiha' },
+    ],
+  },
+  {
+    id: 'group6',
+    title: 'Deep Throat Letters',
+    description: 'Ayn, Ghayn - Unique Arabic sounds',
+    letters: ['ayn', 'ghayn'],
+    quranicWords: [
+      { word: 'عَرْش', meaning: 'Throne', context: 'Ayatul Kursi' },
+      { word: 'غَفُور', meaning: 'Forgiving', context: "Allah's attribute" },
+    ],
+  },
+  {
+    id: 'group7',
+    title: 'Common Letters',
+    description: 'Fa, Qaf, Kaf - Frequently used letters',
+    letters: ['fa', 'qaf', 'kaf'],
+    quranicWords: [
+      { word: 'قُرْآن', meaning: 'Quran', context: 'The Holy Book' },
+      { word: 'كِتَاب', meaning: 'Book', context: 'Often refers to Quran' },
+    ],
+  },
+  {
+    id: 'group8',
+    title: 'Essential Letters',
+    description: 'Lam, Mim, Nun - The most common letters',
+    letters: ['lam', 'mim', 'nun'],
+    quranicWords: [
+      { word: 'اللَّه', meaning: 'Allah', context: 'The Name of God' },
+      { word: 'مُسْلِم', meaning: 'Muslim', context: 'One who submits' },
+    ],
+  },
+  {
+    id: 'group9',
+    title: 'Final Letters',
+    description: 'Ha, Waw, Ya - Completing the alphabet',
+    letters: ['ha2', 'waw', 'ya'],
+    quranicWords: [
+      { word: 'هُدَى', meaning: 'Guidance', context: 'Core Quranic theme' },
+      { word: 'يَوْم', meaning: 'Day', context: 'Day of Judgment' },
+    ],
+  },
+];
+
+const LetterCard: React.FC<{
+  letter: ArabicLetter;
+  onSelect: () => void;
+  progress?: LetterProgress;
+  size?: 'small' | 'large';
+}> = ({ letter, onSelect, progress, size = 'small' }) => (
+  <button
+    onClick={onSelect}
+    className={cn(
+      "bg-card rounded-xl border transition-all text-center relative group hover:scale-105",
+      size === 'large' ? 'p-6' : 'p-4',
+      progress?.learned
+        ? "border-primary/50 hover:border-primary"
+        : "border-border hover:border-primary/50"
+    )}
+  >
+    {progress?.learned && (
+      <div className="absolute top-1 right-1">
+        <CheckCircle2 className="w-4 h-4 text-primary" />
+      </div>
+    )}
+    <p className={cn("font-arabic text-primary mb-1", size === 'large' ? 'text-5xl' : 'text-4xl')}>
+      {letter.letter}
+    </p>
+    <p className="text-sm font-medium text-foreground">{letter.name}</p>
+    <p className="text-xs text-muted-foreground">{letter.transliteration}</p>
+  </button>
+);
+
+const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
+  const [selectedLetter, setSelectedLetter] = useState<ArabicLetter | null>(null);
+  const [currentLesson, setCurrentLesson] = useState<typeof lessons[0] | null>(null);
+  const [mode, setMode] = useState<'lessons' | 'all' | 'quiz' | 'practice' | 'review'>('lessons');
+  const [practiceLetterIndex, setPracticeLetterIndex] = useState(0);
+  const [reviewState, setReviewState] = useState<{
+    currentIndex: number;
+    letters: ArabicLetter[];
+    answered: boolean;
+    selectedAnswer: string | null;
+    score: number;
+  } | null>(null);
+  const [quizState, setQuizState] = useState<{
+    currentIndex: number;
+    score: number;
+    answered: boolean;
+    selectedAnswer: string | null;
+    letters: ArabicLetter[];
+    quizType: 'name' | 'sound' | 'form';
+  } | null>(null);
+  const [courseProgress, setCourseProgress] = useState<CourseProgress>(loadProgress);
+  
+  const { isPlaying, isLoading: isAudioLoading, play: playLetterAudio, stop: stopLetterAudio, hasAudio } = useArabicLetterAudio();
+
+  useEffect(() => {
+    saveProgress(courseProgress);
+  }, [courseProgress]);
+
+  const learnedCount = Object.values(courseProgress.letters).filter(p => p.learned).length;
+  const progressPercent = (learnedCount / arabicAlphabet.length) * 100;
+  const completedLessons = courseProgress.completedLessons.length;
+  
+  // Get letters due for review
+  const lettersDueForReview = useMemo(() => getLettersDueForReview(courseProgress), [courseProgress]);
+  const reviewCount = lettersDueForReview.length;
+
+  const playPronunciation = async (letter: ArabicLetter) => {
+    // Stop any current playback
+    stopLetterAudio();
+    
+    // Try real audio first
+    if (hasAudio(letter.id)) {
+      const success = await playLetterAudio(letter.id);
+      if (success) return;
+    }
+    
+    // Fallback to speech synthesis
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(letter.letter);
+    utterance.lang = 'ar-SA';
+    utterance.rate = 0.5;
+    
+    const voices = window.speechSynthesis.getVoices();
+    const arabicVoice = voices.find(v => v.lang.startsWith('ar'));
+    if (arabicVoice) {
+      utterance.voice = arabicVoice;
+    }
+    
+    window.speechSynthesis.speak(utterance);
+    triggerHaptic('light');
+  };
+
+  const markAsLearned = (letter: ArabicLetter) => {
+    const currentProgress = courseProgress.letters[letter.id] || getDefaultLetterProgress();
+    const srUpdate = calculateNextReview(currentProgress, 4); // Quality 4 = good recall
+    
+    setCourseProgress(prev => ({
+      ...prev,
+      letters: {
+        ...prev.letters,
+        [letter.id]: {
+          ...getDefaultLetterProgress(),
+          ...prev.letters[letter.id],
+          learned: true,
+          practiceCount: (prev.letters[letter.id]?.practiceCount || 0) + 1,
+          lastPracticed: new Date().toISOString(),
+          ...srUpdate,
+        }
+      }
+    }));
+
+    const currentXp = parseInt(localStorage.getItem('quran-xp') || '0');
+    const newXp = currentXp + 5;
+    localStorage.setItem('quran-xp', String(newXp));
+
+    toast.success(`Learned ${letter.name}! +5 XP`);
+    triggerHaptic('success');
+  };
+
+  const completeLesson = (lessonId: string) => {
+    if (!courseProgress.completedLessons.includes(lessonId)) {
+      setCourseProgress(prev => ({
+        ...prev,
+        completedLessons: [...prev.completedLessons, lessonId],
+      }));
+
+      const currentXp = parseInt(localStorage.getItem('quran-xp') || '0');
+      const newXp = currentXp + 20;
+      localStorage.setItem('quran-xp', String(newXp));
+
+      toast.success(`Lesson complete! +20 XP`);
+      triggerHaptic('success');
+    }
+    setCurrentLesson(null);
+  };
+
+  const startQuiz = (quizType: 'name' | 'sound' | 'form' = 'name') => {
+    const shuffled = [...arabicAlphabet].sort(() => Math.random() - 0.5).slice(0, 10);
+    setQuizState({
+      currentIndex: 0,
+      score: 0,
+      answered: false,
+      selectedAnswer: null,
+      letters: shuffled,
+      quizType,
+    });
+    setMode('quiz');
+    triggerHaptic('light');
+  };
+
+  const handleQuizAnswer = (answer: string) => {
+    if (!quizState || quizState.answered) return;
+
+    const currentLetter = quizState.letters[quizState.currentIndex];
+    let isCorrect = false;
+    
+    if (quizState.quizType === 'name') {
+      isCorrect = answer === currentLetter.name;
+    } else if (quizState.quizType === 'form') {
+      isCorrect = answer === currentLetter.letter;
+    }
+
+    setQuizState(prev => prev ? {
+      ...prev,
+      answered: true,
+      selectedAnswer: answer,
+      score: isCorrect ? prev.score + 1 : prev.score,
+    } : null);
+
+    const currentProgress = courseProgress.letters[currentLetter.id] || getDefaultLetterProgress();
+    const quality = isCorrect ? 4 : 1; // 4 = good, 1 = failed
+    const srUpdate = calculateNextReview(currentProgress, quality);
+
+    if (isCorrect) {
+      triggerHaptic('success');
+      setCourseProgress(prev => ({
+        ...prev,
+        letters: {
+          ...prev.letters,
+          [currentLetter.id]: {
+            ...getDefaultLetterProgress(),
+            ...prev.letters[currentLetter.id],
+            learned: true,
+            quizScore: (prev.letters[currentLetter.id]?.quizScore || 0) + 1,
+            practiceCount: (prev.letters[currentLetter.id]?.practiceCount || 0) + 1,
+            lastPracticed: new Date().toISOString(),
+            ...srUpdate,
+          }
+        }
+      }));
+    } else {
+      triggerHaptic('error');
+      setCourseProgress(prev => ({
+        ...prev,
+        letters: {
+          ...prev.letters,
+          [currentLetter.id]: {
+            ...getDefaultLetterProgress(),
+            ...prev.letters[currentLetter.id],
+            ...srUpdate,
+          }
+        }
+      }));
+    }
+  };
+
+  const nextQuizQuestion = () => {
+    if (!quizState) return;
+
+    if (quizState.currentIndex >= quizState.letters.length - 1) {
+      const xpEarned = quizState.score * 5;
+      const currentXp = parseInt(localStorage.getItem('quran-xp') || '0');
+      localStorage.setItem('quran-xp', String(currentXp + xpEarned));
+      
+      toast.success(`Quiz complete! ${quizState.score}/${quizState.letters.length} correct. +${xpEarned} XP`);
+      setQuizState(null);
+      setMode('lessons');
+    } else {
+      setQuizState(prev => prev ? {
+        ...prev,
+        currentIndex: prev.currentIndex + 1,
+        answered: false,
+        selectedAnswer: null,
+      } : null);
+    }
+    triggerHaptic('light');
+  };
+
+  const getQuizChoices = (correctLetter: ArabicLetter): string[] => {
+    if (quizState?.quizType === 'form') {
+      const otherLetters = arabicAlphabet
+        .filter(l => l.id !== correctLetter.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3)
+        .map(l => l.letter);
+      
+      const choices = [correctLetter.letter, ...otherLetters];
+      return choices.sort(() => Math.random() - 0.5);
+    }
+    
+    const otherLetters = arabicAlphabet
+      .filter(l => l.id !== correctLetter.id)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3)
+      .map(l => l.name);
+    
+    const choices = [correctLetter.name, ...otherLetters];
+    return choices.sort(() => Math.random() - 0.5);
+  };
+
+  const startPractice = () => {
+    setPracticeLetterIndex(0);
+    setMode('practice');
+    triggerHaptic('light');
+  };
+
+  const handlePracticeComplete = () => {
+    const letter = arabicAlphabet[practiceLetterIndex];
+    const currentProgress = courseProgress.letters[letter.id] || getDefaultLetterProgress();
+    const srUpdate = calculateNextReview(currentProgress, 3); // Practice = moderate quality
+    
+    setCourseProgress(prev => ({
+      ...prev,
+      letters: {
+        ...prev.letters,
+        [letter.id]: {
+          ...getDefaultLetterProgress(),
+          ...prev.letters[letter.id],
+          practiceCount: (prev.letters[letter.id]?.practiceCount || 0) + 1,
+          lastPracticed: new Date().toISOString(),
+          ...srUpdate,
+        }
+      }
+    }));
+    
+    const currentXp = parseInt(localStorage.getItem('quran-xp') || '0');
+    localStorage.setItem('quran-xp', String(currentXp + 2));
+    
+    toast.success(`Practiced ${letter.name}! +2 XP`);
+    triggerHaptic('success');
+  };
+
+  // Review mode functions
+  const startReview = () => {
+    if (lettersDueForReview.length === 0) {
+      toast.info('No letters due for review! Great job keeping up.');
+      return;
+    }
+    
+    setReviewState({
+      currentIndex: 0,
+      letters: lettersDueForReview,
+      answered: false,
+      selectedAnswer: null,
+      score: 0,
+    });
+    setMode('review');
+    triggerHaptic('light');
+  };
+
+const handleReviewAnswer = (answer: string) => {
+    if (!reviewState || reviewState.answered) return;
+
+    const currentLetter = reviewState.letters[reviewState.currentIndex];
+    const isCorrect = answer === currentLetter.name;
+    
+    // Update review stats for tracking
+    updateReviewStats(isCorrect);
+    
+    const currentProgress = courseProgress.letters[currentLetter.id] || getDefaultLetterProgress();
+    const quality = isCorrect ? 5 : 2; // 5 = perfect, 2 = hard
+    const srUpdate = calculateNextReview(currentProgress, quality);
+
+    setReviewState(prev => prev ? {
+      ...prev,
+      answered: true,
+      selectedAnswer: answer,
+      score: isCorrect ? prev.score + 1 : prev.score,
+    } : null);
+
+    setCourseProgress(prev => ({
+      ...prev,
+      letters: {
+        ...prev.letters,
+        [currentLetter.id]: {
+          ...getDefaultLetterProgress(),
+          ...prev.letters[currentLetter.id],
+          lastPracticed: new Date().toISOString(),
+          ...srUpdate,
+        }
+      }
+    }));
+
+    if (isCorrect) {
+      triggerHaptic('success');
+    } else {
+      triggerHaptic('error');
+    }
+  };
+
+  const nextReviewQuestion = () => {
+    if (!reviewState) return;
+
+    if (reviewState.currentIndex >= reviewState.letters.length - 1) {
+      const xpEarned = reviewState.score * 8; // Extra XP for reviews
+      const currentXp = parseInt(localStorage.getItem('quran-xp') || '0');
+      localStorage.setItem('quran-xp', String(currentXp + xpEarned));
+      
+      toast.success(`Review complete! ${reviewState.score}/${reviewState.letters.length} correct. +${xpEarned} XP`);
+      setReviewState(null);
+      setMode('lessons');
+    } else {
+      setReviewState(prev => prev ? {
+        ...prev,
+        currentIndex: prev.currentIndex + 1,
+        answered: false,
+        selectedAnswer: null,
+      } : null);
+    }
+    triggerHaptic('light');
+  };
+
+  const getReviewChoices = (correctLetter: ArabicLetter): string[] => {
+    const otherLetters = arabicAlphabet
+      .filter(l => l.id !== correctLetter.id)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3)
+      .map(l => l.name);
+    
+    const choices = [correctLetter.name, ...otherLetters];
+    return choices.sort(() => Math.random() - 0.5);
+  };
+
+  // Review View
+  if (mode === 'review' && reviewState) {
+    const currentLetter = reviewState.letters[reviewState.currentIndex];
+    const choices = getReviewChoices(currentLetter);
+
+    return (
+      <div className="fixed inset-0 bg-background z-50 flex flex-col">
+        <div className="flex items-center justify-between p-4 border-b border-border">
+          <Button variant="ghost" size="sm" onClick={() => { setReviewState(null); setMode('lessons'); }}>
+            <ChevronLeft className="w-4 h-4 mr-1" />
+            Exit Review
+          </Button>
+          <div className="text-center">
+            <p className="font-semibold text-sm">
+              {reviewState.currentIndex + 1} / {reviewState.letters.length}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Score: {reviewState.score}
+            </p>
+          </div>
+          <div className="w-20" />
+        </div>
+
+        <Progress 
+          value={((reviewState.currentIndex + 1) / reviewState.letters.length) * 100} 
+          className="h-2 rounded-none bg-gold/20"
+        />
+
+        <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none">
+          <div className="px-4 py-6 pb-32 flex flex-col items-center gap-6">
+            <div className="flex items-center gap-2 text-gold">
+              <RotateCcw className="w-5 h-5" />
+              <span className="font-medium">Spaced Repetition Review</span>
+            </div>
+            
+            <p className="text-muted-foreground text-center">
+              What is the name of this letter?
+            </p>
+            
+            <div className="w-32 h-32 bg-card rounded-2xl border-2 border-gold/30 flex items-center justify-center">
+              <p className="font-arabic text-6xl text-primary">{currentLetter.letter}</p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 w-full max-w-sm">
+              {choices.map((choice) => {
+                const isCorrect = choice === currentLetter.name;
+                const isSelected = reviewState.selectedAnswer === choice;
+                
+                return (
+                  <button
+                    key={choice}
+                    onClick={() => handleReviewAnswer(choice)}
+                    disabled={reviewState.answered}
+                    className={cn(
+                      "p-4 rounded-xl border-2 transition-all font-medium",
+                      reviewState.answered
+                        ? isCorrect
+                          ? "bg-primary/20 border-primary text-primary"
+                          : isSelected
+                            ? "bg-red-500/20 border-red-500 text-red-600"
+                            : "bg-card border-border text-muted-foreground"
+                        : "bg-card border-border hover:border-gold"
+                    )}
+                  >
+                    {choice}
+                  </button>
+                );
+              })}
+            </div>
+
+            {reviewState.answered && (
+              <Button onClick={nextReviewQuestion} variant="gold" className="w-full max-w-sm">
+                {reviewState.currentIndex >= reviewState.letters.length - 1 ? 'Finish' : 'Next'}
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Writing Practice View
+  if (mode === 'practice') {
+    const currentLetter = arabicAlphabet[practiceLetterIndex];
+
+    return (
+      <div className="fixed inset-0 bg-background z-50 flex flex-col">
+        <div className="flex items-center justify-between p-4 border-b border-border">
+          <Button variant="ghost" size="sm" onClick={() => setMode('lessons')}>
+            <ChevronLeft className="w-4 h-4 mr-1" />
+            Exit Practice
+          </Button>
+          <div className="text-center">
+            <p className="font-semibold text-sm">
+              {practiceLetterIndex + 1} / {arabicAlphabet.length}
+            </p>
+            <p className="text-xs text-muted-foreground">Arabic</p>
+          </div>
+          <div className="w-20" />
+        </div>
+
+        <Progress 
+          value={((practiceLetterIndex + 1) / arabicAlphabet.length) * 100} 
+          className="h-2 rounded-none" 
+        />
+
+        <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none">
+          <div className="max-w-md mx-auto px-4 py-6 pb-32">
+            <LetterTracingCanvas
+              letter={currentLetter}
+              onComplete={handlePracticeComplete}
+              onNext={() => {
+                if (practiceLetterIndex < arabicAlphabet.length - 1) {
+                  setPracticeLetterIndex(prev => prev + 1);
+                } else {
+                  toast.success('Writing practice complete!');
+                  setMode('lessons');
+                }
+              }}
+              onPrevious={() => {
+                if (practiceLetterIndex > 0) {
+                  setPracticeLetterIndex(prev => prev - 1);
+                }
+              }}
+              hasNext={practiceLetterIndex < arabicAlphabet.length - 1}
+              hasPrevious={practiceLetterIndex > 0}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Quiz View
+  if (mode === 'quiz' && quizState) {
+    const currentLetter = quizState.letters[quizState.currentIndex];
+    const choices = getQuizChoices(currentLetter);
+
+    return (
+      <div className="fixed inset-0 bg-background z-50 flex flex-col">
+        <div className="flex items-center justify-between p-4 border-b border-border">
+          <Button variant="ghost" size="sm" onClick={() => { setQuizState(null); setMode('lessons'); }}>
+            <ChevronLeft className="w-4 h-4 mr-1" />
+            Exit Quiz
+          </Button>
+          <div className="text-center">
+            <p className="font-semibold text-sm">
+              {quizState.currentIndex + 1} / {quizState.letters.length}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Score: {quizState.score}
+            </p>
+          </div>
+          <div className="w-20" />
+        </div>
+
+        <Progress 
+          value={((quizState.currentIndex + 1) / quizState.letters.length) * 100} 
+          className="h-2 rounded-none" 
+        />
+
+        <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none">
+          <div className="px-4 py-6 pb-32 flex flex-col items-center gap-6">
+            <p className="text-muted-foreground text-center">
+              {quizState.quizType === 'name' ? 'What is the name of this letter?' : 
+               quizState.quizType === 'form' ? 'Select the correct letter:' : 
+               'Listen and identify:'}
+            </p>
+            
+            {quizState.quizType === 'name' ? (
+              <div className="w-32 h-32 bg-card rounded-2xl border-2 border-primary/20 flex items-center justify-center">
+                <p className="font-arabic text-6xl text-primary">{currentLetter.letter}</p>
+              </div>
+            ) : quizState.quizType === 'form' ? (
+              <div className="text-center">
+                <p className="text-2xl font-bold text-primary mb-2">{currentLetter.name}</p>
+                <p className="text-muted-foreground">{currentLetter.transliteration}</p>
+              </div>
+            ) : null}
+
+            <div className={cn(
+              "grid gap-3 w-full max-w-sm",
+              quizState.quizType === 'form' ? 'grid-cols-2' : 'grid-cols-2'
+            )}>
+              {choices.map((choice) => {
+                const isCorrect = quizState.quizType === 'form' 
+                  ? choice === currentLetter.letter 
+                  : choice === currentLetter.name;
+                const isSelected = quizState.selectedAnswer === choice;
+                
+                return (
+                  <button
+                    key={choice}
+                    onClick={() => handleQuizAnswer(choice)}
+                    disabled={quizState.answered}
+                    className={cn(
+                      "p-4 rounded-xl border-2 transition-all font-medium",
+                      quizState.quizType === 'form' && "font-arabic text-3xl",
+                      quizState.answered
+                        ? isCorrect
+                          ? "bg-primary/20 border-primary text-primary"
+                          : isSelected
+                            ? "bg-red-500/20 border-red-500 text-red-600"
+                            : "bg-card border-border text-muted-foreground"
+                        : "bg-card border-border hover:border-primary"
+                    )}
+                  >
+                    {choice}
+                  </button>
+                );
+              })}
+            </div>
+
+            {quizState.answered && (
+              <Button onClick={nextQuizQuestion} className="w-full max-w-sm">
+                {quizState.currentIndex >= quizState.letters.length - 1 ? 'Finish' : 'Next'}
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Letter Detail View
+  if (selectedLetter) {
+    const isLearned = courseProgress.letters[selectedLetter.id]?.learned;
+
+    return (
+      <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
+        <div className="max-w-lg mx-auto px-4 py-6 pb-24">
+          <div className="flex items-center justify-between mb-6">
+            <Button variant="ghost" size="sm" onClick={() => setSelectedLetter(null)}>
+              <ChevronLeft className="w-4 h-4 mr-1" />
+              Back
+            </Button>
+            <Button variant="ghost" size="icon" onClick={onClose}>
+              <X className="w-5 h-5" />
+            </Button>
+          </div>
+
+          {/* Letter Display */}
+          <div className="text-center mb-8">
+            <div className="w-36 h-36 mx-auto bg-gradient-to-br from-primary/20 to-primary/5 rounded-3xl border-2 border-primary/30 flex items-center justify-center mb-4 shadow-lg">
+              <p className="font-arabic text-8xl text-primary">{selectedLetter.letter}</p>
+            </div>
+            <h2 className="text-2xl font-bold">{selectedLetter.name}</h2>
+            <p className="text-muted-foreground">{selectedLetter.transliteration}</p>
+            
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => playPronunciation(selectedLetter)}
+              disabled={isAudioLoading}
+              className="mt-3"
+            >
+              {isAudioLoading ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Volume2 className={cn("w-4 h-4 mr-2", isPlaying && "animate-pulse text-primary")} />
+              )}
+              Listen to Pronunciation
+            </Button>
+          </div>
+
+          {/* Pronunciation Guide */}
+          <div className="bg-gradient-to-r from-primary/10 to-primary/5 rounded-xl p-4 mb-6">
+            <div className="flex items-center gap-2 mb-2">
+              <Ear className="w-5 h-5 text-primary" />
+              <h3 className="font-semibold">How to Pronounce</h3>
+            </div>
+            <p className="text-foreground">{selectedLetter.pronunciation}</p>
+          </div>
+
+          {/* Letter Forms */}
+          <div className="bg-card rounded-xl border border-border p-4 mb-6">
+            <div className="flex items-center gap-2 mb-4">
+              <PenTool className="w-5 h-5 text-primary" />
+              <h3 className="font-semibold">Letter Forms in Words</h3>
+            </div>
+            <div className="grid grid-cols-4 gap-3 text-center">
+              <div className="bg-background rounded-lg p-3">
+                <p className="text-xs text-muted-foreground mb-2">Isolated</p>
+                <p className="font-arabic text-3xl text-primary">{selectedLetter.isolatedForm}</p>
+              </div>
+              <div className="bg-background rounded-lg p-3">
+                <p className="text-xs text-muted-foreground mb-2">Beginning</p>
+                <p className="font-arabic text-3xl text-foreground">{selectedLetter.initialForm}</p>
+              </div>
+              <div className="bg-background rounded-lg p-3">
+                <p className="text-xs text-muted-foreground mb-2">Middle</p>
+                <p className="font-arabic text-3xl text-foreground">{selectedLetter.medialForm}</p>
+              </div>
+              <div className="bg-background rounded-lg p-3">
+                <p className="text-xs text-muted-foreground mb-2">End</p>
+                <p className="font-arabic text-3xl text-foreground">{selectedLetter.finalForm}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Quranic Examples */}
+          <div className="bg-card rounded-xl border border-border p-4 mb-6">
+            <div className="flex items-center gap-2 mb-3">
+              <BookOpen className="w-5 h-5 text-primary" />
+              <h3 className="font-semibold">Examples in Quranic Words</h3>
+            </div>
+            <div className="space-y-4">
+              {selectedLetter.examples.map((example, i) => (
+                <div key={i} className="flex items-center justify-between bg-background rounded-lg p-3">
+                  <div>
+                    <p className="font-arabic text-2xl text-primary" dir="rtl">{example.word}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{example.transliteration}</p>
+                  </div>
+                  <p className="text-sm font-medium text-foreground">{example.meaning}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Learning Tips */}
+          <div className="bg-gold/10 rounded-xl p-4 mb-6 border border-gold/20">
+            <div className="flex items-center gap-2 mb-2">
+              <Lightbulb className="w-5 h-5 text-gold" />
+              <h3 className="font-semibold text-gold">Learning Tip</h3>
+            </div>
+            <p className="text-sm text-foreground">{selectedLetter.tips}</p>
+          </div>
+
+          {/* Mark as Learned */}
+          <Button
+            onClick={() => {
+              markAsLearned(selectedLetter);
+              setSelectedLetter(null);
+            }}
+            className="w-full"
+            variant={isLearned ? 'outline' : 'default'}
+          >
+            {isLearned ? (
+              <>
+                <CheckCircle2 className="w-4 h-4 mr-2" />
+                Learned - Practice Again
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4 mr-2" />
+                Mark as Learned (+5 XP)
+              </>
+            )}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Lesson View
+  if (currentLesson) {
+    const lessonLetters = currentLesson.letters.map(id => arabicAlphabet.find(l => l.id === id)!).filter(Boolean);
+    const isCompleted = courseProgress.completedLessons.includes(currentLesson.id);
+
+    return (
+      <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
+        <div className="max-w-lg mx-auto px-4 py-6 pb-24">
+          <div className="flex items-center justify-between mb-6">
+            <Button variant="ghost" size="sm" onClick={() => setCurrentLesson(null)}>
+              <ChevronLeft className="w-4 h-4 mr-1" />
+              Lessons
+            </Button>
+            <Button variant="ghost" size="icon" onClick={onClose}>
+              <X className="w-5 h-5" />
+            </Button>
+          </div>
+
+          {/* Lesson Header */}
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 mx-auto bg-primary/10 rounded-2xl flex items-center justify-center mb-4">
+              <Target className="w-8 h-8 text-primary" />
+            </div>
+            <h2 className="text-2xl font-bold mb-1">{currentLesson.title}</h2>
+            <p className="text-muted-foreground">{currentLesson.description}</p>
+          </div>
+
+          {currentLesson.id === 'intro' ? (
+            // Introduction lesson content
+            <div className="space-y-6">
+              <div className="bg-card rounded-xl border border-border p-4">
+                <h3 className="font-semibold mb-3">Overview</h3>
+                <p className="text-foreground">{currentLesson.content?.overview}</p>
+              </div>
+              
+              <div className="bg-primary/5 rounded-xl p-4">
+                <h3 className="font-semibold mb-3">Key Points</h3>
+                <ul className="space-y-2">
+                  {currentLesson.content?.tips.map((tip, i) => (
+                    <li key={i} className="flex items-start gap-2 text-sm">
+                      <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                      <span>{tip}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <Button onClick={() => completeLesson(currentLesson.id)} className="w-full">
+                {isCompleted ? 'Continue Learning' : 'Complete Introduction'}
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </div>
+          ) : (
+            // Letter lessons
+            <div className="space-y-6">
+              {/* Letters in this lesson */}
+              <div>
+                <h3 className="font-semibold mb-3">Letters in This Lesson</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  {lessonLetters.map(letter => (
+                    <LetterCard
+                      key={letter.id}
+                      letter={letter}
+                      onSelect={() => setSelectedLetter(letter)}
+                      progress={courseProgress.letters[letter.id]}
+                      size="large"
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Quranic Words */}
+              {currentLesson.quranicWords && (
+                <div className="bg-gold/5 rounded-xl p-4 border border-gold/20">
+                  <div className="flex items-center gap-2 mb-3">
+                    <BookOpen className="w-5 h-5 text-gold" />
+                    <h3 className="font-semibold">See These Letters in the Quran</h3>
+                  </div>
+                  <div className="space-y-3">
+                    {currentLesson.quranicWords.map((word, i) => (
+                      <div key={i} className="bg-background rounded-lg p-3">
+                        <div className="flex items-center justify-between mb-1">
+                          <p className="font-arabic text-2xl text-primary" dir="rtl">{word.word}</p>
+                          <p className="font-medium">{word.meaning}</p>
+                        </div>
+                        <p className="text-xs text-muted-foreground">{word.context}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Complete Lesson */}
+              <Button 
+                onClick={() => completeLesson(currentLesson.id)} 
+                className="w-full"
+                variant={isCompleted ? 'outline' : 'default'}
+              >
+                {isCompleted ? 'Review Complete' : 'Complete Lesson (+20 XP)'}
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Main View
+  return (
+    <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
+      <div className="max-w-lg mx-auto px-4 py-6 pb-24">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg">
+              <BookOpen className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold">Learn Arabic for Quran</h2>
+              <p className="text-sm text-muted-foreground">Master the alphabet to read the Quran</p>
+            </div>
+          </div>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X className="w-5 h-5" />
+          </Button>
+        </div>
+
+        {/* Review Alert */}
+        {reviewCount > 0 && (
+          <button
+            onClick={startReview}
+            className="w-full bg-gradient-to-r from-gold/20 to-gold/10 rounded-xl p-4 mb-4 border border-gold/30 flex items-center justify-between hover:from-gold/30 hover:to-gold/20 transition-all"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center">
+                <Clock className="w-5 h-5 text-gold" />
+              </div>
+              <div className="text-left">
+                <p className="font-semibold text-gold">Review Due!</p>
+                <p className="text-sm text-muted-foreground">
+                  {reviewCount} letter{reviewCount > 1 ? 's' : ''} ready for review
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="w-5 h-5 text-gold" />
+          </button>
+        )}
+
+        {/* Progress Overview */}
+        <div className="bg-card rounded-xl p-4 mb-6 border border-border">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <p className="text-sm text-muted-foreground">Letters Learned</p>
+              <p className="text-2xl font-bold">{learnedCount} / {arabicAlphabet.length}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-muted-foreground">Lessons Complete</p>
+              <p className="text-2xl font-bold">{completedLessons} / {lessons.length}</p>
+            </div>
+          </div>
+          <Progress value={progressPercent} className="h-2" />
+        </div>
+
+        {/* Navigation Tabs */}
+        <Tabs defaultValue="lessons" className="w-full" onValueChange={(v) => setMode(v as any)}>
+          <TabsList className="w-full mb-4">
+            <TabsTrigger value="lessons" className="flex-1">Lessons</TabsTrigger>
+            <TabsTrigger value="all" className="flex-1">All Letters</TabsTrigger>
+            <TabsTrigger value="stats" className="flex-1">
+              <BarChart3 className="w-4 h-4 mr-1" />
+              Stats
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="lessons">
+            {/* Practice Options */}
+            <div className="grid grid-cols-4 gap-2 mb-6">
+              <Button
+                onClick={() => startQuiz('name')}
+                variant="outline"
+                className="h-auto p-3 flex-col items-center border-2 border-primary/20 hover:border-primary/40"
+              >
+                <Eye className="w-5 h-5 text-primary mb-1" />
+                <span className="font-medium text-xs">Quiz</span>
+              </Button>
+              <Button
+                onClick={() => startQuiz('form')}
+                variant="outline"
+                className="h-auto p-3 flex-col items-center border-2 border-primary/20 hover:border-primary/40"
+              >
+                <PenTool className="w-5 h-5 text-primary mb-1" />
+                <span className="font-medium text-xs">Name</span>
+              </Button>
+              <Button
+                onClick={startPractice}
+                variant="outline"
+                className="h-auto p-3 flex-col items-center border-2 border-gold/20 hover:border-gold/40"
+              >
+                <Pencil className="w-5 h-5 text-gold mb-1" />
+                <span className="font-medium text-xs">Write</span>
+              </Button>
+              <Button
+                onClick={startReview}
+                variant="outline"
+                className={cn(
+                  "h-auto p-3 flex-col items-center border-2 relative",
+                  reviewCount > 0 
+                    ? "border-gold/40 hover:border-gold bg-gold/5" 
+                    : "border-border hover:border-primary/40"
+                )}
+              >
+                <RotateCcw className={cn("w-5 h-5 mb-1", reviewCount > 0 ? "text-gold" : "text-muted-foreground")} />
+                <span className="font-medium text-xs">Review</span>
+                {reviewCount > 0 && (
+                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-gold text-secondary-foreground text-xs rounded-full flex items-center justify-center font-bold">
+                    {reviewCount}
+                  </span>
+                )}
+              </Button>
+            </div>
+
+            {/* Lessons List */}
+            <div className="space-y-3">
+              {lessons.map((lesson, index) => {
+                const isCompleted = courseProgress.completedLessons.includes(lesson.id);
+                const isLocked = index > 0 && !courseProgress.completedLessons.includes(lessons[index - 1].id);
+                
+                return (
+                  <button
+                    key={lesson.id}
+                    onClick={() => !isLocked && setCurrentLesson(lesson)}
+                    disabled={isLocked}
+                    className={cn(
+                      "w-full p-4 rounded-xl border-2 text-left transition-all",
+                      isCompleted 
+                        ? "bg-primary/5 border-primary/30" 
+                        : isLocked 
+                          ? "bg-muted/50 border-border opacity-60"
+                          : "bg-card border-border hover:border-primary/50"
+                    )}
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className={cn(
+                        "w-10 h-10 rounded-full flex items-center justify-center shrink-0",
+                        isCompleted ? "bg-primary/20" : isLocked ? "bg-muted" : "bg-primary/10"
+                      )}>
+                        {isCompleted ? (
+                          <CheckCircle2 className="w-5 h-5 text-primary" />
+                        ) : (
+                          <span className={cn(
+                            "font-bold",
+                            isLocked ? "text-muted-foreground" : "text-primary"
+                          )}>
+                            {index + 1}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold truncate">{lesson.title}</p>
+                        <p className="text-sm text-muted-foreground truncate">{lesson.description}</p>
+                      </div>
+                      {lesson.letters.length > 0 && (
+                        <div className="flex -space-x-1">
+                          {lesson.letters.slice(0, 3).map(id => {
+                            const letter = arabicAlphabet.find(l => l.id === id);
+                            return letter ? (
+                              <span key={id} className="font-arabic text-lg text-primary">
+                                {letter.letter}
+                              </span>
+                            ) : null;
+                          })}
+                          {lesson.letters.length > 3 && (
+                            <span className="text-xs text-muted-foreground ml-1">
+                              +{lesson.letters.length - 3}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="all">
+            <div className="grid grid-cols-4 gap-3">
+              {arabicAlphabet.map(letter => (
+                <LetterCard
+                  key={letter.id}
+                  letter={letter}
+                  onSelect={() => setSelectedLetter(letter)}
+                  progress={courseProgress.letters[letter.id]}
+                />
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="stats">
+            <ArabicCourseStats 
+              courseProgress={courseProgress}
+              totalLetters={arabicAlphabet.length}
+            />
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+};
+
+export default LearnArabicCourse;

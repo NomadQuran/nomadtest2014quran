@@ -1,0 +1,309 @@
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { User } from '@supabase/supabase-js';
+import { Json } from '@/integrations/supabase/types';
+
+export interface UserSettings {
+  reciter_id: string;
+  translation_edition: Json | null;
+  show_transliteration: boolean;
+  show_translation: boolean;
+  use_tajweed: boolean;
+  tajweed_theme_id: string;
+  color_scheme: string;
+  theme_mode: string;
+}
+
+export interface Profile {
+  id: string;
+  username: string | null;
+  avatar_url: string | null;
+  xp: number;
+  level: number;
+  streak: number;
+  created_at: string;
+  updated_at: string;
+  // Settings
+  reciter_id: string;
+  translation_edition: Json | null;
+  show_transliteration: boolean;
+  show_translation: boolean;
+  use_tajweed: boolean;
+  tajweed_theme_id: string;
+  color_scheme: string;
+  theme_mode: string;
+}
+
+interface ProfileContextType {
+  user: User | null;
+  profile: Profile | null;
+  loading: boolean;
+  settingsLoaded: boolean;
+  updateProfile: (updates: Partial<Omit<Profile, 'translation_edition'>> & { translation_edition?: Json | null }) => Promise<{ error: Error | null }>;
+  updateSettings: (settings: Partial<Omit<UserSettings, 'translation_edition'>> & { translation_edition?: Json | null }) => Promise<{ error: Error | null }>;
+  uploadAvatar: (file: File) => Promise<{ error: unknown; url: string | null }>;
+  syncXP: (xp: number, level: number, streak: number) => Promise<void>;
+  addWeeklyXP: (xpToAdd: number) => Promise<void>;
+  signOut: () => Promise<void>;
+  isAuthenticated: boolean;
+}
+
+const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
+
+export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+
+  useEffect(() => {
+    // Set up auth state listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_, session) => {
+        setUser(session?.user ?? null);
+        
+        if (session?.user) {
+          // Defer profile fetch to avoid deadlock
+          setTimeout(() => {
+            fetchProfile(session.user.id);
+          }, 0);
+        } else {
+          setProfile(null);
+          setSettingsLoaded(false);
+          setLoading(false);
+        }
+      }
+    );
+
+    // Check for existing session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        fetchProfile(session.user.id);
+      } else {
+        setLoading(false);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const fetchProfile = async (userId: string) => {
+    try {
+      // Use maybeSingle() to handle case where profile doesn't exist yet
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (error) throw error;
+      
+      // If no profile exists, create one
+      if (!data) {
+        console.log('No profile found, creating one...');
+        const { data: newProfile, error: insertError } = await supabase
+          .from('profiles')
+          .insert({ id: userId })
+          .select()
+          .single();
+        
+        if (insertError) {
+          console.error('Error creating profile:', insertError);
+          setLoading(false);
+          return;
+        }
+        
+        // Use the newly created profile
+        const profileData: Profile = {
+          id: newProfile.id,
+          username: newProfile.username,
+          avatar_url: newProfile.avatar_url,
+          xp: newProfile.xp,
+          level: newProfile.level,
+          streak: newProfile.streak,
+          created_at: newProfile.created_at,
+          updated_at: newProfile.updated_at,
+          reciter_id: newProfile.reciter_id || 'mishary',
+          translation_edition: newProfile.translation_edition,
+          show_transliteration: newProfile.show_transliteration ?? true,
+          show_translation: newProfile.show_translation ?? true,
+          use_tajweed: newProfile.use_tajweed ?? false,
+          tajweed_theme_id: newProfile.tajweed_theme_id || 'classic',
+          color_scheme: newProfile.color_scheme || 'emerald-gold',
+          theme_mode: newProfile.theme_mode || 'system',
+        };
+        
+        setProfile(profileData);
+        setSettingsLoaded(true);
+        setLoading(false);
+        return;
+      }
+      
+      // Type cast the data properly
+      const profileData: Profile = {
+        id: data.id,
+        username: data.username,
+        avatar_url: data.avatar_url,
+        xp: data.xp,
+        level: data.level,
+        streak: data.streak,
+        created_at: data.created_at,
+        updated_at: data.updated_at,
+        reciter_id: data.reciter_id || 'mishary',
+        translation_edition: data.translation_edition,
+        show_transliteration: data.show_transliteration ?? true,
+        show_translation: data.show_translation ?? true,
+        use_tajweed: data.use_tajweed ?? false,
+        tajweed_theme_id: data.tajweed_theme_id || 'classic',
+        color_scheme: data.color_scheme || 'emerald-gold',
+        theme_mode: data.theme_mode || 'system',
+      };
+      
+      setProfile(profileData);
+      setSettingsLoaded(true);
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateProfile = async (updates: Partial<Omit<Profile, 'translation_edition'>> & { translation_edition?: Json | null }) => {
+    if (!user) return { error: new Error('Not authenticated') };
+
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update(updates)
+        .eq('id', user.id);
+
+      if (error) throw error;
+      
+      setProfile(prev => prev ? { ...prev, ...updates } : null);
+      return { error: null };
+    } catch (error) {
+      return { error: error as Error };
+    }
+  };
+
+  const updateSettings = useCallback(async (settings: Partial<Omit<UserSettings, 'translation_edition'>> & { translation_edition?: Json | null }) => {
+    if (!user) return { error: new Error('Not authenticated') };
+
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update(settings)
+        .eq('id', user.id);
+
+      if (error) throw error;
+      
+      setProfile(prev => prev ? { ...prev, ...settings } : null);
+      return { error: null };
+    } catch (error) {
+      console.error('Error updating settings:', error);
+      return { error: error as Error };
+    }
+  }, [user]);
+
+  const uploadAvatar = async (file: File) => {
+    if (!user) return { error: new Error('Not authenticated'), url: null };
+
+    const fileExt = file.name.split('.').pop();
+    const filePath = `${user.id}/avatar.${fileExt}`;
+
+    try {
+      // Upload file
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      // Update profile
+      await updateProfile({ avatar_url: publicUrl });
+
+      return { error: null, url: publicUrl };
+    } catch (error) {
+      return { error, url: null };
+    }
+  };
+
+  const syncXP = async (xp: number, level: number, streak: number) => {
+    if (!user) return;
+    await updateProfile({ xp, level, streak });
+  };
+
+  const addWeeklyXP = async (xpToAdd: number) => {
+    if (!user) return;
+    
+    const weekStart = getWeekStart();
+    
+    // Try to update existing record, or insert new one
+    const { data: existing } = await supabase
+      .from('weekly_xp')
+      .select('id, xp')
+      .eq('user_id', user.id)
+      .eq('week_start', weekStart)
+      .maybeSingle();
+
+    if (existing) {
+      await supabase
+        .from('weekly_xp')
+        .update({ xp: existing.xp + xpToAdd })
+        .eq('id', existing.id);
+    } else {
+      await supabase
+        .from('weekly_xp')
+        .insert({ user_id: user.id, xp: xpToAdd, week_start: weekStart });
+    }
+  };
+
+  const getWeekStart = () => {
+    const now = new Date();
+    const day = now.getDay();
+    const diff = now.getDate() - day + (day === 0 ? -6 : 1); // Adjust for Monday
+    const monday = new Date(now.setDate(diff));
+    return monday.toISOString().split('T')[0];
+  };
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+    setProfile(null);
+    setSettingsLoaded(false);
+  };
+
+  return (
+    <ProfileContext.Provider
+      value={{
+        user,
+        profile,
+        loading,
+        settingsLoaded,
+        updateProfile,
+        updateSettings,
+        uploadAvatar,
+        syncXP,
+        addWeeklyXP,
+        signOut,
+        isAuthenticated: !!user,
+      }}
+    >
+      {children}
+    </ProfileContext.Provider>
+  );
+};
+
+export const useProfile = () => {
+  const context = useContext(ProfileContext);
+  if (!context) {
+    throw new Error('useProfile must be used within a ProfileProvider');
+  }
+  return context;
+};

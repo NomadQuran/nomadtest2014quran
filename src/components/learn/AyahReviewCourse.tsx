@@ -1,0 +1,494 @@
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { X, Clock, Flame, Trophy, Brain, CheckCircle, XCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { Card } from '@/components/ui/card';
+import { useQuran } from '@/context/QuranContext';
+import { useQuranData } from '@/hooks/useQuranData';
+import { surahList } from '@/data/surahs';
+import { MemorizationProgress } from '@/types/quran';
+import { updateDailyStats } from './AyahReviewStats';
+import QuizCard from './QuizCard';
+import FillInBlankCard from './FillInBlankCard';
+
+// Review statistics tracking
+const AYAH_REVIEW_STATS_KEY = 'ayah-review-stats';
+
+interface AyahReviewStats {
+  totalReviews: number;
+  correctReviews: number;
+  currentStreak: number;
+  bestStreak: number;
+  lastReviewDate: string | null;
+}
+
+const loadReviewStats = (): AyahReviewStats => {
+  const saved = localStorage.getItem(AYAH_REVIEW_STATS_KEY);
+  if (saved) {
+    return JSON.parse(saved);
+  }
+  return {
+    totalReviews: 0,
+    correctReviews: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+    lastReviewDate: null,
+  };
+};
+
+const saveReviewStats = (stats: AyahReviewStats) => {
+  localStorage.setItem(AYAH_REVIEW_STATS_KEY, JSON.stringify(stats));
+};
+
+interface AyahData {
+  surahNumber: number;
+  ayahNumber: number;
+  arabic: string;
+  translation: string;
+  transliteration: string;
+  progress: MemorizationProgress;
+}
+
+type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
+type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank';
+
+interface AyahReviewCourseProps {
+  onClose: () => void;
+  onXPGain?: (xp: number) => void;
+  gameMode?: GameMode;
+}
+
+const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, gameMode = 'mixed' }) => {
+  const { progress, updateProgress, showTransliteration, useTajweed, selectedEdition } = useQuran();
+  const { fetchSurah } = useQuranData();
+
+  const [reviewQueue, setReviewQueue] = useState<AyahData[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [reviewStats, setReviewStats] = useState<AyahReviewStats>(loadReviewStats);
+  const [sessionStats, setSessionStats] = useState({ correct: 0, incorrect: 0, streak: 0 });
+  const [isComplete, setIsComplete] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [currentQuizMode, setCurrentQuizMode] = useState<QuizMode>('flashcard');
+  const [choices, setChoices] = useState<string[]>([]);
+  const [correctChoice, setCorrectChoice] = useState(0);
+
+  // Get ayahs due for review
+  const ayahsDueForReview = useMemo(() => {
+    const now = new Date();
+    return progress.filter(p => {
+      if (p.level < 1) return false; // Not memorized yet
+      const nextReview = new Date(p.nextReview);
+      return nextReview <= now;
+    });
+  }, [progress]);
+
+  // Load ayah data for review
+  useEffect(() => {
+    const loadAyahData = async () => {
+      setIsLoading(true);
+      
+      // Group by surah for efficient fetching
+      const surahGroups = ayahsDueForReview.reduce((acc, p) => {
+        if (!acc[p.surahNumber]) acc[p.surahNumber] = [];
+        acc[p.surahNumber].push(p);
+        return acc;
+      }, {} as Record<number, MemorizationProgress[]>);
+
+      const allAyahData: AyahData[] = [];
+
+      for (const [surahNum, ayahs] of Object.entries(surahGroups)) {
+        const data = await fetchSurah(Number(surahNum), useTajweed, selectedEdition?.languageCode || 'en');
+        if (data) {
+          for (const ayahProgress of ayahs) {
+            const index = ayahProgress.ayahNumber - 1;
+            if (data.arabic[index]) {
+              allAyahData.push({
+                surahNumber: Number(surahNum),
+                ayahNumber: ayahProgress.ayahNumber,
+                arabic: data.arabic[index].text,
+                translation: data.translation[index]?.text || '',
+                transliteration: data.transliteration[index]?.text || '',
+                progress: ayahProgress,
+              });
+            }
+          }
+        }
+      }
+
+      // Shuffle the queue and limit to 5 ayahs per session
+      const shuffled = [...allAyahData].sort(() => Math.random() - 0.5);
+      const limitedQueue = shuffled.slice(0, 5);
+      setReviewQueue(limitedQueue);
+      setIsLoading(false);
+    };
+
+    loadAyahData();
+  }, [ayahsDueForReview, fetchSurah, useTajweed, selectedEdition?.languageCode]);
+
+  const currentAyah = reviewQueue[currentIndex];
+
+  // Shuffle array helper
+  const shuffleArray = <T,>(array: T[]): T[] => {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  };
+
+  // Get random quiz mode
+  const getRandomQuizMode = (): QuizMode => {
+    const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank'];
+    return modes[Math.floor(Math.random() * modes.length)];
+  };
+
+  // Generate choices for multiple choice / fill blank
+  const generateChoices = useCallback((correctAnswer: string, allAnswers: string[]): { choices: string[], correctIndex: number } => {
+    const otherAnswers = allAnswers.filter(a => a !== correctAnswer);
+    const shuffledOthers = shuffleArray(otherAnswers).slice(0, 3);
+    const allChoices = [correctAnswer, ...shuffledOthers];
+    const shuffledChoices = shuffleArray(allChoices);
+    const correctIndex = shuffledChoices.indexOf(correctAnswer);
+    return { choices: shuffledChoices, correctIndex };
+  }, []);
+
+  // Setup question for current ayah
+  const setupQuestion = useCallback((queueData: AyahData[], index: number) => {
+    if (index >= queueData.length) return;
+    
+    const mode = gameMode === 'mixed' ? getRandomQuizMode() : (gameMode === 'recitation' ? 'flashcard' : gameMode as QuizMode);
+    setCurrentQuizMode(mode);
+    
+    if (mode === 'choice') {
+      const allTranslations = queueData.map(s => s.translation);
+      const { choices: newChoices, correctIndex } = generateChoices(
+        queueData[index].translation,
+        allTranslations
+      );
+      setChoices(newChoices);
+      setCorrectChoice(correctIndex);
+    } else if (mode === 'fillblank') {
+      const plainArabic = queueData[index].arabic.replace(/<[^>]*>/g, '');
+      const words = plainArabic.split(' ').filter(w => w.trim());
+      const wordIndexToHide = useTajweed && words.length > 2 ? words.length - 2 : words.length - 1;
+      if (words.length > 1) {
+        const hiddenWord = words[wordIndexToHide];
+        const otherWords = queueData
+          .filter((_, i) => i !== index)
+          .map(s => {
+            const plainText = s.arabic.replace(/<[^>]*>/g, '');
+            const w = plainText.split(' ').filter(w => w.trim());
+            const idx = useTajweed && w.length > 2 ? w.length - 2 : w.length - 1;
+            return w[idx];
+          })
+          .filter(w => w && w !== hiddenWord);
+        const { choices: newChoices, correctIndex } = generateChoices(hiddenWord, otherWords);
+        setChoices(newChoices);
+        setCorrectChoice(correctIndex);
+      }
+    } else if (mode === 'audio') {
+      const allArabicTexts = queueData.map(s => s.arabic);
+      const { choices: newChoices, correctIndex } = generateChoices(
+        queueData[index].arabic,
+        allArabicTexts
+      );
+      setChoices(newChoices);
+      setCorrectChoice(correctIndex);
+    }
+  }, [gameMode, generateChoices, useTajweed]);
+
+  // Setup first question when queue is loaded
+  useEffect(() => {
+    if (reviewQueue.length > 0 && !isLoading) {
+      setupQuestion(reviewQueue, 0);
+    }
+  }, [reviewQueue, isLoading, setupQuestion]);
+
+
+  const handleAnswer = useCallback((quality: number) => {
+    if (!currentAyah) return;
+
+    const isCorrect = quality >= 3;
+    const currentProgress = currentAyah.progress;
+    
+    // Calculate new interval using SM-2 inspired algorithm
+    let newLevel = currentProgress.level;
+    let interval: number;
+
+    if (isCorrect) {
+      // Increase level (max 5)
+      newLevel = Math.min(currentProgress.level + 1, 5);
+      // Interval grows exponentially: 1, 2, 4, 8, 16, 32 days
+      interval = Math.pow(2, newLevel);
+    } else {
+      // Reset to level 1 on failure
+      newLevel = 1;
+      interval = 1; // Review tomorrow
+    }
+
+    // Update progress with new review date
+    updateProgress(currentAyah.surahNumber, currentAyah.ayahNumber, newLevel);
+
+    // Update session stats
+    const newStreak = isCorrect ? sessionStats.streak + 1 : 0;
+    setSessionStats(prev => ({
+      correct: prev.correct + (isCorrect ? 1 : 0),
+      incorrect: prev.incorrect + (isCorrect ? 0 : 1),
+      streak: newStreak,
+    }));
+
+    // Update global review stats
+    const today = new Date().toDateString();
+    const isConsecutiveDay = reviewStats.lastReviewDate === new Date(Date.now() - 86400000).toDateString();
+    const globalStreak = isConsecutiveDay ? reviewStats.currentStreak + 1 : 1;
+
+    const newStats: AyahReviewStats = {
+      totalReviews: reviewStats.totalReviews + 1,
+      correctReviews: reviewStats.correctReviews + (isCorrect ? 1 : 0),
+      currentStreak: globalStreak,
+      bestStreak: Math.max(reviewStats.bestStreak, globalStreak),
+      lastReviewDate: today,
+    };
+    setReviewStats(newStats);
+    saveReviewStats(newStats);
+
+    // Track daily stats for charts
+    updateDailyStats(1, isCorrect ? 1 : 0, 0);
+
+    // Award XP
+    if (isCorrect && onXPGain) {
+      const xpEarned = 5 + Math.floor(newStreak / 3) * 2; // Bonus for streaks
+      onXPGain(xpEarned);
+    }
+
+    // Move to next or complete
+    if (currentIndex < reviewQueue.length - 1) {
+      const nextIndex = currentIndex + 1;
+      setCurrentIndex(nextIndex);
+      setupQuestion(reviewQueue, nextIndex);
+    } else {
+      setIsComplete(true);
+    }
+  }, [currentAyah, currentIndex, reviewQueue, sessionStats.streak, reviewStats, updateProgress, onXPGain, setupQuestion]);
+
+  const progressPercent = reviewQueue.length > 0 
+    ? ((currentIndex + (isComplete ? 1 : 0)) / reviewQueue.length) * 100 
+    : 0;
+
+  const retentionRate = reviewStats.totalReviews > 0
+    ? Math.round((reviewStats.correctReviews / reviewStats.totalReviews) * 100)
+    : 0;
+
+  if (isLoading) {
+    return (
+      <div className="fixed inset-0 bg-background z-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">Loading review session...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (reviewQueue.length === 0) {
+    return (
+      <div className="fixed inset-0 bg-background z-50 flex flex-col">
+        <div className="flex items-center justify-between p-4 border-b border-border">
+          <h2 className="text-lg font-semibold">Ayah Review</h2>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X className="w-5 h-5" />
+          </Button>
+        </div>
+        
+        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+          <div className="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mb-6">
+            <Trophy className="w-10 h-10 text-green-500" />
+          </div>
+          <h3 className="text-xl font-semibold mb-2">All Caught Up!</h3>
+          <p className="text-muted-foreground mb-6">
+            No ayahs are due for review right now. Keep memorizing and check back later!
+          </p>
+          
+          {/* Stats summary */}
+          <div className="grid grid-cols-2 gap-4 w-full max-w-sm">
+            <Card className="p-4 text-center">
+              <Flame className="w-6 h-6 text-orange-500 mx-auto mb-2" />
+              <p className="text-2xl font-bold">{reviewStats.currentStreak}</p>
+              <p className="text-xs text-muted-foreground">Day Streak</p>
+            </Card>
+            <Card className="p-4 text-center">
+              <Brain className="w-6 h-6 text-primary mx-auto mb-2" />
+              <p className="text-2xl font-bold">{retentionRate}%</p>
+              <p className="text-xs text-muted-foreground">Retention</p>
+            </Card>
+          </div>
+          
+          <Button onClick={onClose} className="mt-8">
+            Back to Learning
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (isComplete) {
+    const accuracy = sessionStats.correct + sessionStats.incorrect > 0
+      ? Math.round((sessionStats.correct / (sessionStats.correct + sessionStats.incorrect)) * 100)
+      : 0;
+
+    return (
+      <div className="fixed inset-0 bg-background z-50 flex flex-col">
+        <div className="flex items-center justify-between p-4 border-b border-border">
+          <h2 className="text-lg font-semibold">Review Complete!</h2>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X className="w-5 h-5" />
+          </Button>
+        </div>
+
+        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+          <div className="w-20 h-20 bg-gold/20 rounded-full flex items-center justify-center mb-6">
+            <Trophy className="w-10 h-10 text-gold" />
+          </div>
+          <h3 className="text-2xl font-bold mb-2">Session Complete!</h3>
+          <p className="text-muted-foreground mb-8">
+            You reviewed {reviewQueue.length} ayah{reviewQueue.length !== 1 ? 's' : ''}
+          </p>
+
+          <div className="grid grid-cols-3 gap-4 w-full max-w-md mb-8">
+            <Card className="p-4 text-center">
+              <CheckCircle className="w-6 h-6 text-green-500 mx-auto mb-2" />
+              <p className="text-2xl font-bold text-green-500">{sessionStats.correct}</p>
+              <p className="text-xs text-muted-foreground">Correct</p>
+            </Card>
+            <Card className="p-4 text-center">
+              <XCircle className="w-6 h-6 text-destructive mx-auto mb-2" />
+              <p className="text-2xl font-bold text-destructive">{sessionStats.incorrect}</p>
+              <p className="text-xs text-muted-foreground">To Review</p>
+            </Card>
+            <Card className="p-4 text-center">
+              <Flame className="w-6 h-6 text-orange-500 mx-auto mb-2" />
+              <p className="text-2xl font-bold text-orange-500">{sessionStats.streak}</p>
+              <p className="text-xs text-muted-foreground">Max Streak</p>
+            </Card>
+          </div>
+
+          <div className="w-full max-w-md mb-8">
+            <div className="flex justify-between text-sm mb-2">
+              <span className="text-muted-foreground">Accuracy</span>
+              <span className="font-semibold">{accuracy}%</span>
+            </div>
+            <Progress value={accuracy} className="h-3" />
+          </div>
+
+          <Button onClick={onClose} size="lg" className="w-full max-w-sm">
+            Done
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Guard against undefined currentAyah (can happen during state transitions)
+  if (!currentAyah || !currentAyah.arabic) {
+    return (
+      <div className="fixed inset-0 bg-background z-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">Loading ayah...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const surahInfo = surahList.find(s => s.number === currentAyah.surahNumber);
+
+  return (
+    <div className="fixed inset-0 bg-background z-50 flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between p-4 border-b border-border">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X className="w-5 h-5" />
+          </Button>
+          <div>
+            <h2 className="text-lg font-semibold">Review Due Ayahs</h2>
+            <p className="text-xs text-muted-foreground">
+              {currentIndex + 1} of {reviewQueue.length}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {sessionStats.streak >= 2 && (
+            <div className="flex items-center gap-1 bg-orange-500/10 text-orange-500 px-2 py-1 rounded-full text-sm">
+              <Flame className="w-4 h-4" />
+              {sessionStats.streak}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Progress */}
+      <Progress value={progressPercent} className="h-1 rounded-none" />
+
+      {/* Content */}
+      <div className="flex-1 overflow-auto p-4">
+        <div className="max-w-lg mx-auto">
+          {/* Surah info */}
+          <div className="text-center mb-4">
+            <p className="text-sm text-muted-foreground">
+              {surahInfo?.englishName} ({surahInfo?.name}) : Ayah {currentAyah.ayahNumber}
+            </p>
+            <div className="flex items-center justify-center gap-2 mt-1">
+              <Clock className="w-3 h-3 text-muted-foreground" />
+              <span className="text-xs text-muted-foreground">
+                Level {currentAyah.progress.level} • Last reviewed {
+                  new Date(currentAyah.progress.lastReviewed || '').toLocaleDateString()
+                }
+              </span>
+            </div>
+          </div>
+
+          {/* Quiz Card - Use FillInBlankCard for fillblank mode */}
+          {currentQuizMode === 'fillblank' ? (
+            <FillInBlankCard
+              key={`fillblank-${currentAyah.surahNumber}-${currentAyah.ayahNumber}-${currentIndex}`}
+              surahNumber={currentAyah.surahNumber}
+              ayahNumber={currentAyah.ayahNumber}
+              surahName={surahInfo?.englishName || ''}
+              onCorrect={() => handleAnswer(5)}
+              onIncorrect={() => handleAnswer(1)}
+              useTajweed={useTajweed}
+            />
+          ) : (
+            <QuizCard
+              key={`${currentAyah.surahNumber}-${currentAyah.ayahNumber}-${currentIndex}`}
+              mode={currentQuizMode}
+              arabicText={currentAyah.arabic}
+              translation={currentAyah.translation}
+              transliteration={currentAyah.transliteration}
+              surahName={surahInfo?.englishName || ''}
+              surahNumber={currentAyah.surahNumber}
+              ayahNumber={currentAyah.ayahNumber}
+              choices={choices}
+              correctChoice={correctChoice}
+              onCorrect={() => handleAnswer(5)}
+              onIncorrect={() => handleAnswer(1)}
+              showTransliteration={showTransliteration}
+              useTajweed={useTajweed}
+            />
+          )}
+
+          {/* Navigation hint */}
+          <div className="text-center mt-6">
+            <p className="text-xs text-muted-foreground">
+              {reviewQueue.length - currentIndex - 1} ayah{reviewQueue.length - currentIndex - 1 !== 1 ? 's' : ''} remaining
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AyahReviewCourse;

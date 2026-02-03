@@ -1,0 +1,388 @@
+import React, { useState, useEffect } from 'react';
+import { Volume2, Check, X, Lightbulb } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { useQuran } from '@/context/QuranContext';
+import { useQuranAudio } from '@/hooks/useQuranAudio';
+import { sanitizeTajweedHTML } from '@/lib/sanitize';
+
+type QuizMode = 'flashcard' | 'audio' | 'fillblank' | 'choice';
+
+interface QuizCardProps {
+  mode: QuizMode;
+  arabicText: string;
+  translation: string;
+  transliteration?: string;
+  surahName: string;
+  surahNumber: number;
+  ayahNumber: number;
+  choices?: string[];
+  correctChoice?: number;
+  hiddenWord?: string;
+  onCorrect: () => void;
+  onIncorrect: () => void;
+  showTransliteration: boolean;
+  useTajweed?: boolean;
+}
+
+const QuizCard: React.FC<QuizCardProps> = ({
+  mode,
+  arabicText,
+  translation,
+  transliteration,
+  surahName,
+  surahNumber,
+  ayahNumber,
+  choices = [],
+  correctChoice = 0,
+  hiddenWord,
+  onCorrect,
+  onIncorrect,
+  showTransliteration,
+  useTajweed = false,
+}) => {
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
+  const [showResult, setShowResult] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  
+  // Store displayed content to prevent it changing mid-animation
+  const [displayedContent, setDisplayedContent] = useState({
+    arabicText,
+    translation,
+    transliteration,
+    surahName,
+    ayahNumber,
+  });
+
+  const { isPlaying, isLoading, play, stop } = useQuranAudio();
+
+  useEffect(() => {
+    // Only update displayed content when NOT transitioning
+    if (!isTransitioning) {
+      setDisplayedContent({
+        arabicText,
+        translation,
+        transliteration,
+        surahName,
+        ayahNumber,
+      });
+      // Reset state when card changes
+      setIsFlipped(false);
+      setSelectedChoice(null);
+      setShowResult(false);
+      setShowHint(false);
+      stop();
+    }
+  }, [arabicText, ayahNumber, translation, transliteration, surahName, isTransitioning, stop]);
+
+  const playAudio = async () => {
+    await play(surahNumber, ayahNumber);
+  };
+
+  const handleChoice = (index: number) => {
+    if (showResult) return;
+    setSelectedChoice(index);
+    setShowResult(true);
+    
+    setTimeout(() => {
+      if (index === correctChoice) {
+        onCorrect();
+      } else {
+        onIncorrect();
+      }
+    }, 1000);
+  };
+
+  const handleFlashcardAnswer = (correct: boolean) => {
+    setIsTransitioning(true);
+    setIsFlipped(false);
+    // Delay callback until flip animation completes (500ms) to prevent showing new answer before flip
+    setTimeout(() => {
+      if (correct) {
+        onCorrect();
+      } else {
+        onIncorrect();
+      }
+      // Allow content updates after callback
+      setTimeout(() => setIsTransitioning(false), 50);
+    }, 500);
+  };
+
+  // Flashcard Mode
+  if (mode === 'flashcard') {
+    return (
+      <div className="w-full max-w-md mx-auto">
+        <div
+          className={cn(
+            "relative w-full aspect-[3/4] transition-transform duration-500 cursor-pointer"
+          )}
+          onClick={() => !isFlipped && setIsFlipped(true)}
+          style={{
+            transformStyle: 'preserve-3d',
+            transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+          }}
+        >
+          {/* Front */}
+          <div
+            className="absolute inset-0 bg-card rounded-3xl p-6 shadow-card border border-border flex flex-col"
+            style={{ backfaceVisibility: 'hidden' }}
+          >
+          <div className="flex items-center justify-between mb-4">
+              <span className="text-sm text-muted-foreground">{displayedContent.surahName} : {displayedContent.ayahNumber}</span>
+              <Button 
+                variant="ghost" 
+                size="icon"
+                onClick={(e) => { e.stopPropagation(); playAudio(); }}
+                disabled={isLoading}
+                className={cn(isPlaying && "text-primary")}
+              >
+                {isLoading ? (
+                  <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <Volume2 className={cn("w-5 h-5", isPlaying && "animate-pulse")} />
+                )}
+              </Button>
+            </div>
+            
+            <div className="flex-1 flex items-center justify-center">
+              {useTajweed ? (
+                <p 
+                  className="tajweed-text text-foreground text-center"
+                  style={{ fontSize: '1.85rem', lineHeight: '2.8' }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(displayedContent.arabicText) }}
+                />
+              ) : (
+                <p className="arabic-text text-3xl text-foreground leading-loose text-center">
+                  {displayedContent.arabicText}
+                </p>
+              )}
+            </div>
+            
+            <p className="text-center text-sm text-muted-foreground">Tap to reveal</p>
+          </div>
+
+          {/* Back */}
+          <div
+            className="absolute inset-0 bg-islamic rounded-3xl p-6 shadow-card flex flex-col"
+            style={{ 
+              backfaceVisibility: 'hidden',
+              transform: 'rotateY(180deg)',
+            }}
+          >
+            <span className="text-sm text-primary-foreground/70 mb-4">{displayedContent.surahName} : {displayedContent.ayahNumber}</span>
+            
+            <div className="flex-1 flex flex-col items-center justify-center gap-4">
+              {showTransliteration && displayedContent.transliteration && (
+                <p className="text-sm text-gold italic text-center">{displayedContent.transliteration}</p>
+              )}
+              <p className="text-primary-foreground text-lg leading-relaxed text-center">{displayedContent.translation}</p>
+            </div>
+            
+            <div className="flex items-center justify-center gap-4 mt-4">
+              <Button
+                variant="outline"
+                onClick={(e) => { e.stopPropagation(); handleFlashcardAnswer(false); }}
+                className="bg-destructive/20 border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
+              >
+                <X className="w-5 h-5 mr-2" />
+                Again
+              </Button>
+              <Button
+                variant="gold"
+                onClick={(e) => { e.stopPropagation(); handleFlashcardAnswer(true); }}
+              >
+                <Check className="w-5 h-5 mr-2" />
+                Got it!
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Audio Quiz Mode
+  if (mode === 'audio') {
+    return (
+      <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
+        <div className="text-center mb-6">
+          <p className="text-sm text-muted-foreground mb-2">Listen and identify</p>
+          <Button 
+            variant="gold" 
+            size="lg"
+            onClick={playAudio}
+            disabled={isLoading}
+            className="w-24 h-24 rounded-full"
+          >
+            {isLoading ? (
+              <div className="w-10 h-10 border-4 border-current border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <Volume2 className={cn("w-10 h-10", isPlaying && "animate-pulse")} />
+            )}
+          </Button>
+        </div>
+        
+        <div className="grid grid-cols-1 gap-3">
+          {choices.map((choice, index) => (
+            <button
+              key={index}
+              onClick={() => handleChoice(index)}
+              disabled={showResult}
+              className={cn(
+                "p-4 rounded-xl border-2 text-right transition-all",
+                showResult && index === correctChoice && "border-primary bg-primary/10",
+                showResult && index === selectedChoice && index !== correctChoice && "border-destructive bg-destructive/10",
+                !showResult && "border-border hover:border-primary/50"
+              )}
+            >
+              {useTajweed ? (
+                <p 
+                  className="tajweed-text text-foreground text-right"
+                  style={{ fontSize: '1.125rem', lineHeight: '2' }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(choice) }}
+                />
+              ) : (
+                <p className="font-arabic text-lg leading-relaxed">{choice}</p>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {showHint && (
+          <p className="text-center text-sm text-muted-foreground mt-4 italic">
+            First word: {arabicText.replace(/<[^>]*>/g, '').split(' ')[0]}
+          </p>
+        )}
+        
+        {!showResult && (
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={() => setShowHint(true)}
+            className="w-full mt-4"
+          >
+            <Lightbulb className="w-4 h-4 mr-2" />
+            Show Hint
+          </Button>
+        )}
+      </div>
+    );
+  }
+
+  // Multiple Choice Mode
+  if (mode === 'choice') {
+    return (
+      <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
+        <div className="text-center mb-6">
+          <span className="text-sm text-muted-foreground">{surahName} : {ayahNumber}</span>
+          {useTajweed ? (
+            <p 
+              className="tajweed-text text-foreground text-center mt-4 mb-6"
+              style={{ fontSize: '1.5rem', lineHeight: '2.4' }}
+              dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
+            />
+          ) : (
+            <p className="arabic-text text-2xl text-foreground leading-loose mt-4 mb-6">
+              {arabicText}
+            </p>
+          )}
+          <p className="text-sm text-muted-foreground">Select the correct translation:</p>
+        </div>
+        
+        <div className="grid grid-cols-1 gap-3">
+          {choices.map((choice, index) => (
+            <button
+              key={index}
+              onClick={() => handleChoice(index)}
+              disabled={showResult}
+              className={cn(
+                "p-4 rounded-xl border-2 text-left transition-all text-sm",
+                showResult && index === correctChoice && "border-primary bg-primary/10",
+                showResult && index === selectedChoice && index !== correctChoice && "border-destructive bg-destructive/10",
+                !showResult && "border-border hover:border-primary/50"
+              )}
+            >
+              {choice}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Fill in the Blank Mode
+  const createFillInBlankDisplay = () => {
+    if (useTajweed) {
+      const plainWords = arabicText.replace(/<[^>]*>/g, '').split(' ').filter(w => w.trim());
+      if (plainWords.length <= 2) return '______';
+      
+      const wordToHide = plainWords[plainWords.length - 2];
+      const escapedWord = wordToHide.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const charPattern = escapedWord.split('').join('(?:<[^>]*>)*');
+      const regex = new RegExp(`(${charPattern})(?=(?:<[^>]*>)*\\s|(?:<[^>]*>)*$)`, 'g');
+      
+      let lastMatch: { index: number; length: number } | null = null;
+      let match;
+      while ((match = regex.exec(arabicText)) !== null) {
+        lastMatch = { index: match.index, length: match[0].length };
+      }
+      
+      if (lastMatch) {
+        return arabicText.substring(0, lastMatch.index) + '______' + arabicText.substring(lastMatch.index + lastMatch.length);
+      }
+      return arabicText;
+    } else {
+      const words = arabicText.split(' ').filter(w => w.trim());
+      return words.length > 1 ? [...words.slice(0, -1), '______'].join(' ') : '______';
+    }
+  };
+
+  const displayText = createFillInBlankDisplay();
+  
+  return (
+    <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
+      <span className="text-sm text-muted-foreground">{surahName} : {ayahNumber}</span>
+      
+      <div className="my-6">
+        <p className="text-muted-foreground text-center mb-4">Complete the verse:</p>
+        {useTajweed ? (
+          <p 
+            className="tajweed-text text-foreground leading-loose text-center"
+            style={{ fontSize: '1.5rem', lineHeight: '2.5' }}
+            dir="rtl"
+            dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(displayText) }}
+          />
+        ) : (
+          <p className="arabic-text text-2xl text-foreground leading-loose text-center" dir="rtl">
+            {displayText}
+          </p>
+        )}
+      </div>
+      
+      <div className="grid grid-cols-2 gap-3">
+        {choices.map((choice, index) => {
+          const cleanChoice = choice.replace(/<[^>]*>/g, '');
+          return (
+            <button
+              key={index}
+              onClick={() => handleChoice(index)}
+              disabled={showResult}
+              className={cn(
+                "p-3 rounded-xl border-2 font-arabic text-lg transition-all",
+                showResult && index === correctChoice && "border-primary bg-primary/10",
+                showResult && index === selectedChoice && index !== correctChoice && "border-destructive bg-destructive/10",
+                !showResult && "border-border hover:border-primary/50"
+              )}
+            >
+              {cleanChoice}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export default QuizCard;

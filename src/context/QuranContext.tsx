@@ -1,0 +1,291 @@
+import React, { createContext, useContext, useState, useCallback, ReactNode, useEffect, useRef } from 'react';
+import { Reciter, MemorizationProgress } from '@/types/quran';
+import { reciters } from '@/data/reciters';
+import { TajweedTheme, tajweedThemes, getThemeById } from '@/data/tajweedThemes';
+import { updateDailyStats } from '@/components/learn/AyahReviewStats';
+import { FawazEdition } from '@/hooks/useEditions';
+import { useProfile } from '@/context/ProfileContext';
+
+// Default edition when nothing is cached
+const DEFAULT_EDITION: FawazEdition = {
+  id: 'eng-mustafakhlat',
+  name: 'The Clear Quran',
+  author: 'Dr. Mustafa Khattab',
+  language: 'English',
+  languageCode: 'en',
+  direction: 'ltr',
+  link: 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/eng-mustafakhlat.json',
+};
+
+interface QuranContextType {
+  // Settings
+  selectedReciter: Reciter;
+  setSelectedReciter: (reciter: Reciter) => void;
+  selectedEdition: FawazEdition | undefined;
+  setSelectedEdition: (edition: FawazEdition) => void;
+  showTransliteration: boolean;
+  setShowTransliteration: (show: boolean) => void;
+  showTranslation: boolean;
+  setShowTranslation: (show: boolean) => void;
+  useTajweed: boolean;
+  setUseTajweed: (use: boolean) => void;
+  tajweedTheme: TajweedTheme;
+  setTajweedTheme: (theme: TajweedTheme) => void;
+  
+  // Audio
+  isPlaying: boolean;
+  setIsPlaying: (playing: boolean) => void;
+  currentAyah: { surah: number; ayah: number } | null;
+  setCurrentAyah: (ayah: { surah: number; ayah: number } | null) => void;
+  
+  // Progress
+  progress: MemorizationProgress[];
+  updateProgress: (surahNumber: number, ayahNumber: number, level: number) => void;
+  
+  // Data
+  reciters: Reciter[];
+  tajweedThemes: TajweedTheme[];
+}
+
+const EDITION_CACHE_KEY = 'quran-selected-edition-v2';
+
+const QuranContext = createContext<QuranContextType | undefined>(undefined);
+
+export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const { profile, settingsLoaded, updateSettings, isAuthenticated } = useProfile();
+  const hasLoadedFromProfile = useRef(false);
+  
+  // Initialize from localStorage first, then override from profile when loaded
+  const [selectedReciter, setSelectedReciterState] = useState<Reciter>(() => {
+    const savedId = localStorage.getItem('quran-reciter');
+    if (savedId) {
+      const found = reciters.find(r => r.id === savedId);
+      if (found) return found;
+    }
+    return reciters[0];
+  });
+  
+  const [selectedEdition, setSelectedEditionState] = useState<FawazEdition | undefined>(() => {
+    try {
+      const saved = localStorage.getItem(EDITION_CACHE_KEY);
+      if (saved) {
+        return JSON.parse(saved) as FawazEdition;
+      }
+    } catch {
+      // Invalid cache
+    }
+    return DEFAULT_EDITION;
+  });
+  
+  const [showTransliteration, setShowTransliterationState] = useState(() => {
+    const saved = localStorage.getItem('quran-transliteration');
+    return saved !== null ? JSON.parse(saved) : true;
+  });
+  
+  const [showTranslation, setShowTranslationState] = useState(() => {
+    const saved = localStorage.getItem('quran-translation');
+    return saved !== null ? JSON.parse(saved) : true;
+  });
+  
+  const [useTajweed, setUseTajweedState] = useState<boolean>(() => {
+    const saved = localStorage.getItem('quran-tajweed');
+    return saved ? JSON.parse(saved) : false;
+  });
+  
+  const [tajweedTheme, setTajweedThemeState] = useState<TajweedTheme>(() => {
+    const saved = localStorage.getItem('quran-tajweed-theme');
+    return saved ? getThemeById(saved) : tajweedThemes[0];
+  });
+  
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentAyah, setCurrentAyah] = useState<{ surah: number; ayah: number } | null>(null);
+  const [progress, setProgress] = useState<MemorizationProgress[]>(() => {
+    const saved = localStorage.getItem('quran-progress');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  // Load settings from profile when authenticated
+  useEffect(() => {
+    if (isAuthenticated && settingsLoaded && profile && !hasLoadedFromProfile.current) {
+      hasLoadedFromProfile.current = true;
+      
+      // Load reciter
+      if (profile.reciter_id) {
+        const found = reciters.find(r => r.id === profile.reciter_id);
+        if (found) setSelectedReciterState(found);
+      }
+      
+      // Load translation edition
+      if (profile.translation_edition && typeof profile.translation_edition === 'object' && !Array.isArray(profile.translation_edition)) {
+        const editionData = profile.translation_edition as unknown as FawazEdition;
+        if (editionData.id && editionData.name) {
+          setSelectedEditionState(editionData);
+        }
+      }
+      
+      // Load toggles
+      setShowTransliterationState(profile.show_transliteration);
+      setShowTranslationState(profile.show_translation);
+      setUseTajweedState(profile.use_tajweed);
+      
+      // Load tajweed theme
+      if (profile.tajweed_theme_id) {
+        setTajweedThemeState(getThemeById(profile.tajweed_theme_id));
+      }
+      
+      // Load color scheme
+      if (profile.color_scheme) {
+        localStorage.setItem('color-scheme', profile.color_scheme);
+        document.documentElement.setAttribute('data-scheme', profile.color_scheme);
+      }
+    }
+  }, [isAuthenticated, settingsLoaded, profile]);
+
+  // Reset load flag when user logs out
+  useEffect(() => {
+    if (!isAuthenticated) {
+      hasLoadedFromProfile.current = false;
+    }
+  }, [isAuthenticated]);
+
+  // Handle reciter change
+  const setSelectedReciter = useCallback((reciter: Reciter) => {
+    setSelectedReciterState(reciter);
+    localStorage.setItem('quran-reciter', reciter.id);
+    if (isAuthenticated) {
+      updateSettings({ reciter_id: reciter.id });
+    }
+  }, [isAuthenticated, updateSettings]);
+
+  // Handle edition change
+  const setSelectedEdition = useCallback((edition: FawazEdition) => {
+    setSelectedEditionState(edition);
+    localStorage.setItem(EDITION_CACHE_KEY, JSON.stringify(edition));
+    if (isAuthenticated) {
+      // Cast edition to JSON-compatible format for database storage
+      updateSettings({ translation_edition: JSON.parse(JSON.stringify(edition)) });
+    }
+  }, [isAuthenticated, updateSettings]);
+
+  // Handle transliteration toggle
+  const setShowTransliteration = useCallback((show: boolean) => {
+    setShowTransliterationState(show);
+    localStorage.setItem('quran-transliteration', JSON.stringify(show));
+    if (isAuthenticated) {
+      updateSettings({ show_transliteration: show });
+    }
+  }, [isAuthenticated, updateSettings]);
+
+  // Handle translation toggle
+  const setShowTranslation = useCallback((show: boolean) => {
+    setShowTranslationState(show);
+    localStorage.setItem('quran-translation', JSON.stringify(show));
+    if (isAuthenticated) {
+      updateSettings({ show_translation: show });
+    }
+  }, [isAuthenticated, updateSettings]);
+
+  // Handle tajweed toggle
+  const setUseTajweed = useCallback((use: boolean) => {
+    setUseTajweedState(use);
+    localStorage.setItem('quran-tajweed', JSON.stringify(use));
+    if (isAuthenticated) {
+      updateSettings({ use_tajweed: use });
+    }
+  }, [isAuthenticated, updateSettings]);
+
+  // Handle tajweed theme change
+  const setTajweedTheme = useCallback((theme: TajweedTheme) => {
+    setTajweedThemeState(theme);
+    localStorage.setItem('quran-tajweed-theme', theme.id);
+    if (isAuthenticated) {
+      updateSettings({ tajweed_theme_id: theme.id });
+    }
+  }, [isAuthenticated, updateSettings]);
+
+  // Apply Tajweed theme CSS variables
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--tajweed-ghunnah', tajweedTheme.colors.ghunnah);
+    root.style.setProperty('--tajweed-ikhfa', tajweedTheme.colors.ikhfa);
+    root.style.setProperty('--tajweed-idgham-ghunnah', tajweedTheme.colors.idghamGhunnah);
+    root.style.setProperty('--tajweed-idgham-no-ghunnah', tajweedTheme.colors.idghamNoGhunnah);
+    root.style.setProperty('--tajweed-iqlab', tajweedTheme.colors.iqlab);
+    root.style.setProperty('--tajweed-qalqalah', tajweedTheme.colors.qalqalah);
+    root.style.setProperty('--tajweed-madd-normal', tajweedTheme.colors.maddNormal);
+    root.style.setProperty('--tajweed-madd-obligatory', tajweedTheme.colors.maddObligatory);
+    root.style.setProperty('--tajweed-laam-shamsiyah', tajweedTheme.colors.laamShamsiyah);
+    root.style.setProperty('--tajweed-silent', tajweedTheme.colors.silent);
+    root.style.setProperty('--tajweed-hamza-wasl', tajweedTheme.colors.hamzaWasl);
+  }, [tajweedTheme]);
+
+  const updateProgress = useCallback((surahNumber: number, ayahNumber: number, level: number) => {
+    setProgress(prev => {
+      const existing = prev.findIndex(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
+      const previousLevel = existing >= 0 ? prev[existing].level : 0;
+      const now = new Date();
+      const nextReview = new Date(now.getTime() + Math.pow(2, level) * 24 * 60 * 60 * 1000);
+      
+      const newProgress: MemorizationProgress = {
+        surahNumber,
+        ayahNumber,
+        level,
+        lastReviewed: now,
+        nextReview,
+      };
+
+      let updated: MemorizationProgress[];
+      if (existing >= 0) {
+        updated = [...prev];
+        updated[existing] = newProgress;
+      } else {
+        updated = [...prev, newProgress];
+      }
+
+      // Track newly learned ayahs for charts (when going from 0 to 1+)
+      if (previousLevel === 0 && level >= 1) {
+        updateDailyStats(0, 0, 1);
+      }
+
+      localStorage.setItem('quran-progress', JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  return (
+    <QuranContext.Provider
+      value={{
+        selectedReciter,
+        setSelectedReciter,
+        selectedEdition,
+        setSelectedEdition,
+        showTransliteration,
+        setShowTransliteration,
+        showTranslation,
+        setShowTranslation,
+        useTajweed,
+        setUseTajweed,
+        tajweedTheme,
+        setTajweedTheme,
+        isPlaying,
+        setIsPlaying,
+        currentAyah,
+        setCurrentAyah,
+        progress,
+        updateProgress,
+        reciters,
+        tajweedThemes,
+      }}
+    >
+      {children}
+    </QuranContext.Provider>
+  );
+};
+
+export const useQuran = () => {
+  const context = useContext(QuranContext);
+  if (!context) {
+    throw new Error('useQuran must be used within a QuranProvider');
+  }
+  return context;
+};

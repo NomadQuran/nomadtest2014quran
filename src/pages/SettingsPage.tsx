@@ -1,0 +1,240 @@
+import React, { useState } from 'react';
+import { Type, Trash2, BookOpen, User, LogOut, LogIn, Languages } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import Header from '@/components/layout/Header';
+import BottomNav from '@/components/layout/BottomNav';
+import ReciterSelector from '@/components/settings/ReciterSelector';
+import LanguageSelector from '@/components/settings/LanguageSelector';
+import OfflineDownload from '@/components/settings/OfflineDownload';
+import TajweedThemeSelector from '@/components/settings/TajweedThemeSelector';
+import ExtendedThemeSelector from '@/components/settings/ExtendedThemeSelector';
+import NotificationSettings from '@/components/settings/NotificationSettings';
+import ProfileEditor from '@/components/profile/ProfileEditor';
+import { Switch } from '@/components/ui/switch';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useQuran } from '@/context/QuranContext';
+import { useProfile } from '@/context/ProfileContext';
+import { toast } from 'sonner';
+
+const SettingsPage: React.FC = () => {
+  const navigate = useNavigate();
+  const { showTransliteration, setShowTransliteration, showTranslation, setShowTranslation, useTajweed, setUseTajweed, selectedEdition, setSelectedEdition } = useQuran();
+  const { user, profile, signOut, isAuthenticated } = useProfile();
+  const [showProfileEditor, setShowProfileEditor] = useState(false);
+
+  const handleClearProgress = () => {
+    if (confirm('Are you sure you want to clear all progress? This cannot be undone.')) {
+      localStorage.removeItem('quran-progress');
+      toast.success('Progress cleared successfully');
+      window.location.reload();
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    toast.success('Signed out successfully');
+  };
+
+  return (
+    <>
+      {/* Fixed background image layer */}
+      <div 
+        className="fixed inset-0 bg-cover bg-center bg-no-repeat -z-10"
+        style={{ 
+          backgroundImage: 'var(--app-background-image)',
+          backgroundColor: 'hsl(var(--custom-background))'
+        }}
+      />
+      {/* Overlay for readability */}
+      <div 
+        className="fixed inset-0 -z-10"
+        style={{ 
+          backgroundColor: `hsl(var(--custom-background) / var(--app-background-overlay, 0))`
+        }}
+      />
+      
+      <div className="min-h-screen pb-20">
+      <Header title="Settings" subtitle="Customize your experience" />
+
+      <main className="max-w-lg mx-auto px-4 py-4 space-y-6">
+        {/* Account Section */}
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          {isAuthenticated ? (
+            <div className="space-y-4">
+              <button
+                onClick={() => setShowProfileEditor(true)}
+                className="w-full flex items-center gap-4 text-left"
+              >
+                <Avatar className="w-14 h-14 border-2 border-primary/20">
+                  <AvatarImage src={profile?.avatar_url || undefined} />
+                  <AvatarFallback className="bg-primary/10 text-primary text-lg">
+                    {profile?.username?.charAt(0).toUpperCase() || <User className="w-6 h-6" />}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <p className="font-semibold text-foreground">{profile?.username || 'Set username'}</p>
+                  <p className="text-sm text-muted-foreground">{user?.email}</p>
+                </div>
+              </button>
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={handleSignOut}
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                Sign Out
+              </Button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 bg-muted rounded-full flex items-center justify-center">
+                <User className="w-6 h-6 text-muted-foreground" />
+              </div>
+              <div className="flex-1">
+                <p className="font-medium text-foreground">Guest</p>
+                <p className="text-sm text-muted-foreground">Sign in to save progress</p>
+              </div>
+              <Button onClick={() => navigate('/auth')}>
+                <LogIn className="w-4 h-4 mr-2" />
+                Sign In
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* Theme & Appearance */}
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          <ExtendedThemeSelector />
+        </div>
+
+        {/* Translation Toggle */}
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
+                <Languages className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="font-medium">Translation</p>
+                <p className="text-sm text-muted-foreground">Show verse translation</p>
+              </div>
+            </div>
+            <Switch
+              checked={showTranslation}
+              onCheckedChange={setShowTranslation}
+            />
+          </div>
+        </div>
+
+        {/* Transliteration Toggle */}
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
+                <Type className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="font-medium">Roman Script</p>
+                <p className="text-sm text-muted-foreground">Show transliteration</p>
+              </div>
+            </div>
+            <Switch
+              checked={showTransliteration}
+              onCheckedChange={setShowTransliteration}
+            />
+          </div>
+        </div>
+
+        {/* Tajweed Toggle */}
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-accent/10 rounded-xl flex items-center justify-center">
+                <BookOpen className="w-5 h-5 text-accent" />
+              </div>
+              <div>
+                <p className="font-medium">Tajweed Script</p>
+                <p className="text-sm text-muted-foreground">Color-coded pronunciation rules</p>
+              </div>
+            </div>
+            <Switch
+              checked={useTajweed}
+              onCheckedChange={setUseTajweed}
+            />
+          </div>
+        </div>
+
+        {/* Tajweed Theme Selector */}
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          <TajweedThemeSelector />
+        </div>
+
+        {/* Reciter Selection */}
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          <ReciterSelector />
+        </div>
+
+        {/* Language & Translation Selection */}
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          <h3 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
+            <BookOpen className="w-4 h-4" />
+            Translation
+            {selectedEdition && (
+              <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full ml-auto">
+                {selectedEdition.language}
+              </span>
+            )}
+          </h3>
+          {selectedEdition && (
+            <div className="mb-4 p-3 bg-muted/30 rounded-xl">
+              <p className="font-medium text-sm">{selectedEdition.author}</p>
+              <p className="text-xs text-muted-foreground">{selectedEdition.id}</p>
+            </div>
+          )}
+          <LanguageSelector
+            selectedEdition={selectedEdition}
+            onSelectEdition={setSelectedEdition}
+          />
+        </div>
+
+        {/* Notifications */}
+        <NotificationSettings />
+
+        {/* Offline Download */}
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          <OfflineDownload />
+        </div>
+
+        {/* Danger Zone */}
+        <div className="bg-card rounded-2xl p-5 border border-destructive/30">
+          <h3 className="text-sm font-medium text-destructive mb-3 flex items-center gap-2">
+            <Trash2 className="w-4 h-4" />
+            Danger Zone
+          </h3>
+          <Button
+            variant="outline"
+            className="w-full border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
+            onClick={handleClearProgress}
+          >
+            Clear All Progress
+          </Button>
+        </div>
+
+        {/* App Info */}
+        <div className="text-center py-6 text-muted-foreground">
+          <p className="text-sm">Quran Memorize v1.0</p>
+          <p className="text-xs mt-1">Made with ❤️ for the Ummah</p>
+        </div>
+      </main>
+
+      <BottomNav />
+
+      {/* Profile Editor Modal */}
+      <ProfileEditor open={showProfileEditor} onOpenChange={setShowProfileEditor} />
+      </div>
+    </>
+  );
+};
+
+export default SettingsPage;

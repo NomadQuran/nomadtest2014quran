@@ -1,0 +1,760 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Scheherazade+New:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+@layer base {
+  /* Default: Emerald Night - Deep immersive emerald theme */
+  :root, [data-scheme="emerald-gold"] {
+    --background: 150 40% 6%;
+    --foreground: 150 20% 92%;
+
+    --card: 150 35% 10%;
+    --card-foreground: 150 20% 92%;
+
+    --popover: 150 35% 10%;
+    --popover-foreground: 150 20% 92%;
+
+    --primary: 160 84% 50%;
+    --primary-foreground: 150 40% 6%;
+
+    --secondary: 38 70% 50%;
+    --secondary-foreground: 150 40% 6%;
+
+    --muted: 150 25% 15%;
+    --muted-foreground: 150 15% 55%;
+
+    --accent: 38 80% 55%;
+    --accent-foreground: 150 40% 6%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 150 25% 18%;
+    --input: 150 25% 18%;
+    --ring: 160 84% 50%;
+
+    --radius: 1rem;
+
+    --gold: 38 70% 50%;
+    --gold-light: 38 70% 60%;
+    --emerald-deep: 160 60% 35%;
+    --emerald-light: 160 40% 25%;
+    --cream: 150 40% 6%;
+    --cream-dark: 150 35% 10%;
+
+    /* Extended theme customization tokens */
+    --custom-background: 150 40% 6%;
+    --custom-card: 150 35% 12%;
+    --custom-ayah-card: 150 35% 14%;
+    --custom-arabic-text: 150 20% 92%;
+    --custom-translation-text: 150 15% 70%;
+    --custom-transliteration-text: 160 30% 60%;
+    
+    --app-background-image: none;
+    --app-background-overlay: 0;
+
+    --gradient-islamic: linear-gradient(135deg, hsl(var(--primary) / 1) 0%, hsl(var(--primary) / 0.85) 100%);
+    --gradient-gold: linear-gradient(135deg, hsl(38 70% 55%) 0%, hsl(38 80% 45%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(150 35% 12%) 0%, hsl(150 35% 8%) 100%);
+
+    --shadow-soft: 0 4px 20px -4px hsl(0 0% 0% / 0.3);
+    --shadow-card: 0 8px 32px -8px hsl(0 0% 0% / 0.4);
+    --shadow-glow: 0 0 40px hsl(var(--primary) / 0.3);
+
+    --sidebar-background: 150 40% 8%;
+    --sidebar-foreground: 150 20% 92%;
+    --sidebar-primary: 160 84% 50%;
+    --sidebar-primary-foreground: 150 40% 6%;
+    --sidebar-accent: 150 30% 18%;
+    --sidebar-accent-foreground: 150 20% 92%;
+    --sidebar-border: 150 25% 18%;
+    --sidebar-ring: 160 84% 50%;
+  }
+
+  /* Ocean Depths - Deep blue immersive theme */
+  [data-scheme="ocean-blue"] {
+    --background: 210 50% 7%;
+    --foreground: 200 20% 92%;
+    --card: 210 45% 11%;
+    --card-foreground: 200 20% 92%;
+    --popover: 210 45% 11%;
+    --popover-foreground: 200 20% 92%;
+    --primary: 199 89% 60%;
+    --primary-foreground: 210 50% 7%;
+    --secondary: 199 89% 48%;
+    --secondary-foreground: 210 50% 7%;
+    --muted: 210 30% 16%;
+    --muted-foreground: 200 15% 55%;
+    --accent: 199 89% 48%;
+    --accent-foreground: 210 50% 7%;
+    --border: 210 30% 18%;
+    --input: 210 30% 18%;
+    --ring: 199 89% 60%;
+    --gold: 199 89% 55%;
+    --gold-light: 199 80% 65%;
+    --custom-background: 210 50% 7%;
+    --custom-card: 210 45% 13%;
+    --custom-ayah-card: 210 45% 15%;
+    --custom-arabic-text: 200 20% 92%;
+    --custom-translation-text: 200 15% 70%;
+    --custom-transliteration-text: 199 40% 60%;
+    --gradient-islamic: linear-gradient(135deg, hsl(199 89% 60%) 0%, hsl(199 89% 45%) 100%);
+    --sidebar-background: 210 50% 8%;
+  }
+
+  /* Royal Violet - Rich purple immersive theme */
+  [data-scheme="royal-purple"] {
+    --background: 270 45% 8%;
+    --foreground: 270 20% 92%;
+    --card: 270 40% 12%;
+    --card-foreground: 270 20% 92%;
+    --popover: 270 40% 12%;
+    --popover-foreground: 270 20% 92%;
+    --primary: 263 70% 70%;
+    --primary-foreground: 270 45% 8%;
+    --secondary: 263 70% 58%;
+    --secondary-foreground: 270 45% 8%;
+    --muted: 270 30% 16%;
+    --muted-foreground: 270 15% 55%;
+    --accent: 263 70% 58%;
+    --accent-foreground: 270 45% 8%;
+    --border: 270 30% 20%;
+    --input: 270 30% 20%;
+    --ring: 263 70% 70%;
+    --gold: 263 70% 65%;
+    --gold-light: 263 60% 75%;
+    --custom-background: 270 45% 8%;
+    --custom-card: 270 40% 14%;
+    --custom-ayah-card: 270 40% 16%;
+    --custom-arabic-text: 270 20% 92%;
+    --custom-translation-text: 270 15% 70%;
+    --custom-transliteration-text: 263 40% 65%;
+    --gradient-islamic: linear-gradient(135deg, hsl(263 70% 70%) 0%, hsl(263 70% 55%) 100%);
+    --sidebar-background: 270 45% 10%;
+  }
+
+  /* Amber Glow - Warm amber night theme */
+  [data-scheme="warm-brown"] {
+    --background: 35 50% 6%;
+    --foreground: 40 20% 92%;
+    --card: 35 45% 10%;
+    --card-foreground: 40 20% 92%;
+    --popover: 35 45% 10%;
+    --popover-foreground: 40 20% 92%;
+    --primary: 45 96% 55%;
+    --primary-foreground: 35 50% 6%;
+    --secondary: 38 92% 50%;
+    --secondary-foreground: 35 50% 6%;
+    --muted: 35 30% 15%;
+    --muted-foreground: 35 15% 55%;
+    --accent: 38 92% 50%;
+    --accent-foreground: 35 50% 6%;
+    --border: 35 30% 18%;
+    --input: 35 30% 18%;
+    --ring: 45 96% 55%;
+    --gold: 45 96% 55%;
+    --gold-light: 45 90% 65%;
+    --custom-background: 35 50% 6%;
+    --custom-card: 35 45% 12%;
+    --custom-ayah-card: 35 45% 14%;
+    --custom-arabic-text: 40 20% 92%;
+    --custom-translation-text: 40 15% 70%;
+    --custom-transliteration-text: 45 40% 60%;
+    --gradient-islamic: linear-gradient(135deg, hsl(45 96% 55%) 0%, hsl(45 96% 42%) 100%);
+    --sidebar-background: 35 50% 8%;
+  }
+
+  /* Forest Night - Deep forest immersive theme */
+  [data-scheme="forest-green"] {
+    --background: 140 45% 6%;
+    --foreground: 140 20% 92%;
+    --card: 140 40% 10%;
+    --card-foreground: 140 20% 92%;
+    --popover: 140 40% 10%;
+    --popover-foreground: 140 20% 92%;
+    --primary: 142 71% 55%;
+    --primary-foreground: 140 45% 6%;
+    --secondary: 142 71% 45%;
+    --secondary-foreground: 140 45% 6%;
+    --muted: 140 30% 15%;
+    --muted-foreground: 140 15% 55%;
+    --accent: 142 71% 45%;
+    --accent-foreground: 140 45% 6%;
+    --border: 140 30% 18%;
+    --input: 140 30% 18%;
+    --ring: 142 71% 55%;
+    --gold: 142 71% 55%;
+    --gold-light: 142 60% 65%;
+    --custom-background: 140 45% 6%;
+    --custom-card: 140 40% 12%;
+    --custom-ayah-card: 140 40% 14%;
+    --custom-arabic-text: 140 20% 92%;
+    --custom-translation-text: 140 15% 70%;
+    --custom-transliteration-text: 142 40% 60%;
+    --gradient-islamic: linear-gradient(135deg, hsl(142 71% 55%) 0%, hsl(142 71% 40%) 100%);
+    --sidebar-background: 140 45% 8%;
+  }
+
+  /* Midnight Blue - Deep midnight immersive theme */
+  [data-scheme="midnight"] {
+    --background: 222 47% 8%;
+    --foreground: 210 20% 92%;
+    --card: 222 42% 12%;
+    --card-foreground: 210 20% 92%;
+    --popover: 222 42% 12%;
+    --popover-foreground: 210 20% 92%;
+    --primary: 217 91% 65%;
+    --primary-foreground: 222 47% 8%;
+    --secondary: 217 91% 55%;
+    --secondary-foreground: 222 47% 8%;
+    --muted: 222 30% 16%;
+    --muted-foreground: 210 15% 55%;
+    --accent: 217 91% 55%;
+    --accent-foreground: 222 47% 8%;
+    --border: 222 30% 20%;
+    --input: 222 30% 20%;
+    --ring: 217 91% 65%;
+    --gold: 217 91% 60%;
+    --gold-light: 217 80% 70%;
+    --custom-background: 222 47% 8%;
+    --custom-card: 222 42% 14%;
+    --custom-ayah-card: 222 42% 16%;
+    --custom-arabic-text: 210 20% 92%;
+    --custom-translation-text: 210 15% 70%;
+    --custom-transliteration-text: 217 40% 65%;
+    --gradient-islamic: linear-gradient(135deg, hsl(217 91% 65%) 0%, hsl(217 91% 50%) 100%);
+    --sidebar-background: 222 47% 10%;
+  }
+
+  /* Rose Gold - Elegant rose gold theme */
+  [data-scheme="rose-gold"] {
+    --background: 350 45% 7%;
+    --foreground: 350 20% 92%;
+    --card: 350 40% 11%;
+    --card-foreground: 350 20% 92%;
+    --popover: 350 40% 11%;
+    --popover-foreground: 350 20% 92%;
+    --primary: 350 89% 65%;
+    --primary-foreground: 350 45% 7%;
+    --secondary: 350 84% 55%;
+    --secondary-foreground: 350 45% 7%;
+    --muted: 350 30% 16%;
+    --muted-foreground: 350 15% 55%;
+    --accent: 350 84% 55%;
+    --accent-foreground: 350 45% 7%;
+    --border: 350 30% 18%;
+    --input: 350 30% 18%;
+    --ring: 350 89% 65%;
+    --gold: 350 89% 60%;
+    --gold-light: 350 80% 70%;
+    --custom-background: 350 45% 7%;
+    --custom-card: 350 40% 13%;
+    --custom-ayah-card: 350 40% 15%;
+    --custom-arabic-text: 350 20% 92%;
+    --custom-translation-text: 350 15% 70%;
+    --custom-transliteration-text: 350 40% 65%;
+    --gradient-islamic: linear-gradient(135deg, hsl(350 89% 65%) 0%, hsl(350 89% 50%) 100%);
+    --sidebar-background: 350 45% 9%;
+  }
+
+  /* Dark mode - inherits from root scheme (default) */
+  .dark {
+    /* Dark mode inherits from root scheme */
+  }
+
+  /* Light mode - white cards with colored accents */
+  .light {
+    --background: 0 0% 98% !important;
+    --foreground: 0 0% 10% !important;
+    --card: 0 0% 100% !important;
+    --card-foreground: 0 0% 10% !important;
+    --popover: 0 0% 100% !important;
+    --popover-foreground: 0 0% 10% !important;
+    --muted: 0 0% 94% !important;
+    --muted-foreground: 0 0% 45% !important;
+    --border: 0 0% 88% !important;
+    --input: 0 0% 88% !important;
+    --custom-background: 0 0% 98% !important;
+    --custom-card: 0 0% 100% !important;
+    --custom-ayah-card: 0 0% 100% !important;
+    --custom-arabic-text: 0 0% 10% !important;
+    --custom-translation-text: 0 0% 35% !important;
+    --custom-transliteration-text: 0 0% 45% !important;
+    --shadow-soft: 0 4px 20px -4px hsl(0 0% 0% / 0.08) !important;
+    --shadow-card: 0 8px 32px -8px hsl(0 0% 0% / 0.1) !important;
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(0 0% 98%) 100%) !important;
+  }
+
+  /* Light mode with Emerald - white cards, emerald accents */
+  .light[data-scheme="emerald-gold"], :root:not(.dark)[data-scheme="emerald-gold"] {
+    --primary: 160 84% 39%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 38 70% 50%;
+    --secondary-foreground: 0 0% 10%;
+    --accent: 38 80% 55%;
+    --accent-foreground: 0 0% 10%;
+    --ring: 160 84% 39%;
+    --gold: 38 70% 50%;
+    --gold-light: 38 70% 60%;
+    --gradient-islamic: linear-gradient(135deg, hsl(160 84% 39%) 0%, hsl(160 84% 30%) 100%);
+  }
+
+  /* Light mode with Ocean Blue */
+  .light[data-scheme="ocean-blue"], :root:not(.dark)[data-scheme="ocean-blue"] {
+    --primary: 199 89% 48%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 199 89% 40%;
+    --secondary-foreground: 0 0% 100%;
+    --accent: 199 89% 40%;
+    --accent-foreground: 0 0% 100%;
+    --ring: 199 89% 48%;
+    --gold: 199 89% 48%;
+    --gold-light: 199 80% 60%;
+    --gradient-islamic: linear-gradient(135deg, hsl(199 89% 48%) 0%, hsl(199 89% 38%) 100%);
+  }
+
+  /* Light mode with Royal Purple */
+  .light[data-scheme="royal-purple"], :root:not(.dark)[data-scheme="royal-purple"] {
+    --primary: 263 70% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 263 70% 50%;
+    --secondary-foreground: 0 0% 100%;
+    --accent: 263 70% 50%;
+    --accent-foreground: 0 0% 100%;
+    --ring: 263 70% 58%;
+    --gold: 263 70% 58%;
+    --gold-light: 263 60% 70%;
+    --gradient-islamic: linear-gradient(135deg, hsl(263 70% 58%) 0%, hsl(263 70% 45%) 100%);
+  }
+
+  /* Light mode with Amber Glow */
+  .light[data-scheme="warm-brown"], :root:not(.dark)[data-scheme="warm-brown"] {
+    --primary: 38 92% 50%;
+    --primary-foreground: 0 0% 10%;
+    --secondary: 45 96% 45%;
+    --secondary-foreground: 0 0% 10%;
+    --accent: 45 96% 45%;
+    --accent-foreground: 0 0% 10%;
+    --ring: 38 92% 50%;
+    --gold: 38 92% 50%;
+    --gold-light: 45 90% 60%;
+    --gradient-islamic: linear-gradient(135deg, hsl(38 92% 50%) 0%, hsl(38 92% 40%) 100%);
+  }
+
+  /* Light mode with Forest Green */
+  .light[data-scheme="forest-green"], :root:not(.dark)[data-scheme="forest-green"] {
+    --primary: 142 71% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 142 71% 35%;
+    --secondary-foreground: 0 0% 100%;
+    --accent: 142 71% 35%;
+    --accent-foreground: 0 0% 100%;
+    --ring: 142 71% 40%;
+    --gold: 142 71% 45%;
+    --gold-light: 142 60% 55%;
+    --gradient-islamic: linear-gradient(135deg, hsl(142 71% 40%) 0%, hsl(142 71% 30%) 100%);
+  }
+
+  /* Light mode with Midnight Blue */
+  .light[data-scheme="midnight"], :root:not(.dark)[data-scheme="midnight"] {
+    --primary: 217 91% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 217 91% 45%;
+    --secondary-foreground: 0 0% 100%;
+    --accent: 217 91% 45%;
+    --accent-foreground: 0 0% 100%;
+    --ring: 217 91% 50%;
+    --gold: 217 91% 55%;
+    --gold-light: 217 80% 65%;
+    --gradient-islamic: linear-gradient(135deg, hsl(217 91% 50%) 0%, hsl(217 91% 40%) 100%);
+  }
+
+  /* Light mode with Rose Gold */
+  .light[data-scheme="rose-gold"], :root:not(.dark)[data-scheme="rose-gold"] {
+    --primary: 350 89% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 350 84% 50%;
+    --secondary-foreground: 0 0% 100%;
+    --accent: 350 84% 50%;
+    --accent-foreground: 0 0% 100%;
+    --ring: 350 89% 55%;
+    --gold: 350 89% 55%;
+    --gold-light: 350 80% 65%;
+    --gradient-islamic: linear-gradient(135deg, hsl(350 89% 55%) 0%, hsl(350 89% 45%) 100%);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  /* Arabic text styling - Uthmani Script */
+  .arabic-text {
+    font-family: 'Scheherazade New', 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
+    direction: rtl;
+    line-height: 2.4;
+    font-size: 1.75rem;
+    letter-spacing: 0;
+    word-spacing: 0.15em;
+  }
+
+}
+
+@layer components {
+  /* Tajweed Mushaf styling - Uses CSS variables for theming */
+  .tajweed-text {
+    font-family: 'Scheherazade New', 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
+    direction: rtl;
+    line-height: 2.6;
+    font-size: 1.85rem;
+    letter-spacing: 0;
+    word-spacing: 0.18em;
+    /* Base color for unmarked text */
+    color: hsl(var(--foreground));
+  }
+
+  /* 
+   * Tajweed Color Scheme - Dynamic via CSS variables
+   * Set by TajweedThemeSelector in QuranContext
+   */
+  
+  /* Ghunnah (Nasalization) */
+  .tajweed-text .ghunnah { 
+    color: var(--tajweed-ghunnah, #169B4C) !important;
+  }
+  
+  /* Ikhfa (Hidden) */
+  .tajweed-text .ikhafa,
+  .tajweed-text .ikhafa_shafawi,
+  .tajweed-text .ikhafa_with_meem { 
+    color: var(--tajweed-ikhfa, #26A6D1) !important;
+  }
+  
+  /* Idgham (Assimilation) */
+  .tajweed-text .idgham_ghunnah,
+  .tajweed-text .idgham_shafawi,
+  .tajweed-text .idgham_mutajanisayn,
+  .tajweed-text .idgham_mutaqaribayn { 
+    color: var(--tajweed-idgham-ghunnah, #D4742C) !important;
+  }
+  .tajweed-text .idgham_wo_ghunnah { 
+    color: var(--tajweed-idgham-no-ghunnah, #C45C26) !important;
+  }
+  
+  /* Iqlab (Conversion) */
+  .tajweed-text .iqlab { 
+    color: var(--tajweed-iqlab, #C41E7D) !important;
+  }
+  
+  /* Qalqalah (Echo) */
+  .tajweed-text .qalaqala { 
+    color: var(--tajweed-qalqalah, #1E6BC4) !important;
+  }
+  
+  /* Madd (Prolongation) */
+  .tajweed-text .madda_normal,
+  .tajweed-text .madda_permissible { 
+    color: var(--tajweed-madd-normal, #C41E3A) !important;
+  }
+  .tajweed-text .madda_obligatory { 
+    color: var(--tajweed-madd-obligatory, #8B0000) !important;
+    font-weight: 600;
+  }
+  
+  /* Lam Shamsiyyah */
+  .tajweed-text .laam_shamsiyah { 
+    color: var(--tajweed-laam-shamsiyah, #8B4513) !important;
+  }
+  
+  /* Silent letters */
+  .tajweed-text .slnt { 
+    color: var(--tajweed-silent, #9CA3AF) !important;
+    opacity: 0.6;
+  }
+  
+  /* Hamzat Al-Wasl */
+  .tajweed-text .ham_wasl { 
+    color: var(--tajweed-hamza-wasl, #6B7280) !important;
+    opacity: 0.8;
+  }
+}
+
+@layer utilities {
+  .text-gradient-gold {
+    background: linear-gradient(135deg, hsl(var(--gold)) 0%, hsl(var(--gold-light)) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .bg-islamic-pattern {
+    /* Neutral pattern (not tied to a specific hue) so it won't stay green across schemes */
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.05'%3E%3Cpath d='M30 0l30 30-30 30L0 30z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .dark .bg-islamic-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M30 0l30 30-30 30L0 30z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .card-shine {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-shine::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, hsl(var(--gold) / 0.1), transparent);
+    transition: left 0.5s ease;
+  }
+
+  .card-shine:hover::before {
+    left: 100%;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary) / 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.5);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-gold {
+  0%, 100% {
+    box-shadow: 0 0 0 0 hsl(var(--gold) / 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 12px hsl(var(--gold) / 0);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes bounce-up {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-30px) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-60px) scale(1);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px currentColor);
+  }
+  50% {
+    filter: drop-shadow(0 0 16px currentColor);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-100vh) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+@keyframes level-up {
+  0% {
+    transform: scale(0) rotate(-10deg);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2) rotate(5deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes combo-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes slide-in-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes sparkle {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(180deg);
+  }
+}
+
+@keyframes ring-expand {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s ease-out forwards;
+}
+
+.animate-pulse-gold {
+  animation: pulse-gold 2s infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-bounce-up {
+  animation: bounce-up 1s ease-out forwards;
+}
+
+.animate-shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 1.5s ease-in-out infinite;
+}
+
+.animate-confetti {
+  animation: confetti-fall 3s linear forwards;
+}
+
+.animate-level-up {
+  animation: level-up 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.animate-combo-pulse {
+  animation: combo-pulse 0.3s ease-in-out;
+}
+
+.animate-slide-in-up {
+  animation: slide-in-up 0.4s ease-out forwards;
+}
+
+.animate-sparkle {
+  animation: sparkle 0.6s ease-in-out forwards;
+}
+
+.animate-ring-expand {
+  animation: ring-expand 0.6s ease-out forwards;
+}
+
+/* Hide scrollbar utility */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar on fixed full-screen overlays */
+.fixed.inset-0 {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.fixed.inset-0::-webkit-scrollbar {
+  display: none;
+}
+
+/* Prevent body scroll when modal is open */
+body:has(.fixed.inset-0.z-50) {
+  overflow: hidden;
+}
+
+/* Fixed background that doesn't resize with mobile address bar */
+.bg-fixed-full {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Use a large fixed height to prevent resizing */
+  min-height: 100vh;
+  min-height: 100lvh; /* Large viewport height - doesn't change with address bar */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: scroll; /* Avoid fixed attachment issues on mobile */
+}

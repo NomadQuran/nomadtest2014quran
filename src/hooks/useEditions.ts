@@ -1,0 +1,298 @@
+import { useState, useEffect, useCallback } from 'react';
+
+const FAWAZ_EDITIONS_URL = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions.json';
+const FAWAZ_EDITIONS_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions.json';
+const CACHE_KEY = 'fawaz-editions-cache-v1';
+const CACHE_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 days
+const FAVORITES_KEY = 'quran-favorite-editions';
+
+export interface FawazEdition {
+  id: string;           // Edition key (e.g., "eng-mustafakhlat")
+  name: string;         // Display name from API
+  author: string;
+  language: string;     // Full language name
+  languageCode: string; // Derived 2-3 char code
+  direction: 'ltr' | 'rtl';
+  link: string;
+}
+
+export interface EditionsByLanguage {
+  [languageCode: string]: {
+    languageName: string;
+    direction: 'ltr' | 'rtl';
+    editions: FawazEdition[];
+  };
+}
+
+interface CachedData {
+  editions: FawazEdition[];
+  timestamp: number;
+}
+
+// Map full language names to standard codes
+const languageCodeMap: Record<string, string> = {
+  'afar': 'aa', 'afrikaans': 'af', 'albanian': 'sq', 'amharic': 'am', 'arabic': 'ar',
+  'assamese': 'as', 'azerbaijani': 'az', 'bangla': 'bn', 'bengali': 'bn', 'bosnian': 'bs',
+  'bulgarian': 'bg', 'burmese': 'my', 'catalan': 'ca', 'chechen': 'ce', 'chinese': 'zh',
+  'czech': 'cs', 'danish': 'da', 'dari': 'prs', 'divehi': 'dv', 'dutch': 'nl',
+  'english': 'en', 'esperanto': 'eo', 'estonian': 'et', 'farsi': 'fa', 'finnish': 'fi',
+  'french': 'fr', 'german': 'de', 'gujarati': 'gu', 'hausa': 'ha', 'hebrew': 'he',
+  'hindi': 'hi', 'hungarian': 'hu', 'indonesian': 'id', 'italian': 'it', 'japanese': 'ja',
+  'javanese': 'jv', 'kannada': 'kn', 'kazakh': 'kk', 'khmer': 'km', 'korean': 'ko',
+  'kurdish': 'ku', 'kyrgyz': 'ky', 'lao': 'lo', 'malay': 'ms', 'malayalam': 'ml',
+  'mandarin': 'zh', 'marathi': 'mr', 'nepali': 'ne', 'norwegian': 'no', 'oriya': 'or',
+  'oromo': 'om', 'pashto': 'ps', 'persian': 'fa', 'polish': 'pl', 'portuguese': 'pt',
+  'punjabi': 'pa', 'romanian': 'ro', 'russian': 'ru', 'sindhi': 'sd', 'sinhala': 'si',
+  'somali': 'so', 'spanish': 'es', 'sundanese': 'su', 'swahili': 'sw', 'swedish': 'sv',
+  'tagalog': 'tl', 'tajik': 'tg', 'tamil': 'ta', 'tatar': 'tt', 'telugu': 'te',
+  'thai': 'th', 'turkish': 'tr', 'turkmen': 'tk', 'ukrainian': 'uk', 'urdu': 'ur',
+  'uyghur': 'ug', 'uzbek': 'uz', 'vietnamese': 'vi', 'wolof': 'wo', 'yoruba': 'yo',
+};
+
+// Known good translations that should be prioritized
+const recommendedEditions = new Set([
+  'eng-mustafakhlat', // The Clear Quran
+  'eng-saheehintl',   // Sahih International
+  'ara-quranuthmanisimple', // Simple Uthmani
+  'urd-jalandhr',     // Urdu
+  'tur-diyanetva',    // Turkish Diyanet
+  'ind-indonesian',   // Indonesian
+  'fra-hamidulla',    // French
+  'som-abduh',        // Somali
+  'rus-kulievm',      // Russian
+  'spa-juliocortes',  // Spanish
+  'deu-aburid',       // German
+  'por-samir',        // Portuguese
+  'ben-zohurul',      // Bengali
+  'hin-suhelfarooq',  // Hindi
+  'chi-majianzhu',    // Chinese
+  'jpn-ryoichimita',  // Japanese
+  'kor-unknown',      // Korean
+]);
+
+function getLanguageCode(languageName: string): string {
+  const normalizedName = languageName.toLowerCase().trim();
+  return languageCodeMap[normalizedName] || normalizedName.slice(0, 2);
+}
+
+function parseEditions(data: Record<string, any>): FawazEdition[] {
+  const editions: FawazEdition[] = [];
+  const seenIds = new Set<string>();
+  
+  for (const [key, value] of Object.entries(data)) {
+    // Normalize key (convert underscores to dashes for consistency)
+    const normalizedKey = key.replace(/_/g, '-');
+    
+    // Skip Arabic-only editions (Quran text, not translations)
+    if (normalizedKey.startsWith('ara-qurantajwee') || 
+        normalizedKey.startsWith('ara-quranuthmanisimple') ||
+        normalizedKey.startsWith('ara-quransimple') ||
+        normalizedKey.startsWith('ara-quran')) {
+      continue;
+    }
+    
+    // Skip if it's a Quran text edition (not translation)
+    if (normalizedKey === 'quran' || (normalizedKey.includes('quran-') && !normalizedKey.includes('tajwee'))) {
+      continue;
+    }
+    
+    const editionId = value.name || normalizedKey;
+    
+    // Skip duplicates (same edition id)
+    if (seenIds.has(editionId)) {
+      continue;
+    }
+    seenIds.add(editionId);
+    
+    const languageCode = getLanguageCode(value.language || '');
+    
+    editions.push({
+      id: editionId,
+      name: formatEditionName(value.name, value.author, value.language),
+      author: value.author || 'Unknown',
+      language: value.language || 'Unknown',
+      languageCode,
+      direction: value.direction === 'rtl' ? 'rtl' : 'ltr',
+      link: value.link || '',
+    });
+  }
+  
+  // Sort: recommended first, then alphabetically by language
+  return editions.sort((a, b) => {
+    const aRec = recommendedEditions.has(a.id);
+    const bRec = recommendedEditions.has(b.id);
+    if (aRec && !bRec) return -1;
+    if (!aRec && bRec) return 1;
+    return a.language.localeCompare(b.language);
+  });
+}
+
+function formatEditionName(name: string, author: string, language: string): string {
+  // Create a clean display name
+  if (!name) return author || language;
+  
+  // Remove language prefix if present
+  const parts = name.split('-');
+  if (parts.length > 1) {
+    return author || parts.slice(1).join(' ');
+  }
+  return author || name;
+}
+
+export function useEditions() {
+  const [editions, setEditions] = useState<FawazEdition[]>([]);
+  const [editionsByLanguage, setEditionsByLanguage] = useState<EditionsByLanguage>({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(FAVORITES_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const fetchEditions = useCallback(async () => {
+    // Check cache first
+    try {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const { editions: cachedEditions, timestamp }: CachedData = JSON.parse(cached);
+        if (Date.now() - timestamp < CACHE_DURATION && cachedEditions.length > 0) {
+          setEditions(cachedEditions);
+          groupByLanguage(cachedEditions);
+          setLoading(false);
+          return;
+        }
+      }
+    } catch (e) {
+      console.log('Cache read failed:', e);
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      let response = await fetch(FAWAZ_EDITIONS_URL);
+      
+      if (!response.ok) {
+        response = await fetch(FAWAZ_EDITIONS_FALLBACK);
+      }
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch editions');
+      }
+      
+      const data = await response.json();
+      const parsed = parseEditions(data);
+      
+      setEditions(parsed);
+      groupByLanguage(parsed);
+      
+      // Cache the result
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          editions: parsed,
+          timestamp: Date.now(),
+        }));
+      } catch (e) {
+        console.log('Cache write failed:', e);
+      }
+    } catch (err) {
+      console.error('Error fetching editions:', err);
+      setError(err instanceof Error ? err.message : 'Failed to load translations');
+      
+      // Try to use stale cache as fallback
+      try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          const { editions: cachedEditions }: CachedData = JSON.parse(cached);
+          if (cachedEditions.length > 0) {
+            setEditions(cachedEditions);
+            groupByLanguage(cachedEditions);
+          }
+        }
+      } catch {
+        // No cache available
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const groupByLanguage = (editionList: FawazEdition[]) => {
+    const grouped: EditionsByLanguage = {};
+    
+    for (const edition of editionList) {
+      const code = edition.languageCode;
+      if (!grouped[code]) {
+        grouped[code] = {
+          languageName: edition.language,
+          direction: edition.direction,
+          editions: [],
+        };
+      }
+      grouped[code].editions.push(edition);
+    }
+    
+    setEditionsByLanguage(grouped);
+  };
+
+  const toggleFavorite = useCallback((editionId: string) => {
+    setFavorites(prev => {
+      const updated = prev.includes(editionId)
+        ? prev.filter(id => id !== editionId)
+        : [...prev, editionId];
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  const isFavorite = useCallback((editionId: string) => {
+    return favorites.includes(editionId);
+  }, [favorites]);
+
+  const getEditionById = useCallback((editionId: string): FawazEdition | undefined => {
+    return editions.find(e => e.id === editionId);
+  }, [editions]);
+
+  const getEditionsForLanguage = useCallback((languageCode: string): FawazEdition[] => {
+    return editionsByLanguage[languageCode]?.editions || [];
+  }, [editionsByLanguage]);
+
+  const getLanguages = useCallback(() => {
+    return Object.entries(editionsByLanguage)
+      .map(([code, data]) => ({
+        code,
+        name: data.languageName,
+        nativeName: data.languageName, // API doesn't provide native names
+        direction: data.direction,
+        editionCount: data.editions.length,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [editionsByLanguage]);
+
+  const getFavoriteEditions = useCallback(() => {
+    return editions.filter(e => favorites.includes(e.id));
+  }, [editions, favorites]);
+
+  useEffect(() => {
+    fetchEditions();
+  }, [fetchEditions]);
+
+  return {
+    editions,
+    editionsByLanguage,
+    loading,
+    error,
+    favorites,
+    toggleFavorite,
+    isFavorite,
+    getEditionById,
+    getEditionsForLanguage,
+    getLanguages,
+    getFavoriteEditions,
+    refetch: fetchEditions,
+  };
+}

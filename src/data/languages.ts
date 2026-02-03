@@ -1,0 +1,96 @@
+import { Language } from '@/types/quran';
+
+export const languages: Language[] = [
+  { code: 'en', name: 'English', nativeName: 'English', direction: 'ltr' },
+  { code: 'ar', name: 'Arabic', nativeName: 'العربية', direction: 'rtl' },
+  { code: 'ur', name: 'Urdu', nativeName: 'اردو', direction: 'rtl' },
+  { code: 'tr', name: 'Turkish', nativeName: 'Türkçe', direction: 'ltr' },
+  { code: 'id', name: 'Indonesian', nativeName: 'Bahasa Indonesia', direction: 'ltr' },
+  { code: 'fr', name: 'French', nativeName: 'Français', direction: 'ltr' },
+  { code: 'am', name: 'Amharic', nativeName: 'አማርኛ', direction: 'ltr' },
+  { code: 'az', name: 'Azerbaijani', nativeName: 'Azərbaycan', direction: 'ltr' },
+  { code: 'bn', name: 'Bengali', nativeName: 'বাংলা', direction: 'ltr' },
+  { code: 'bs', name: 'Bosnian', nativeName: 'Bosanski', direction: 'ltr' },
+  { code: 'de', name: 'German', nativeName: 'Deutsch', direction: 'ltr' },
+  { code: 'dv', name: 'Divehi', nativeName: 'ދިވެހި', direction: 'rtl' },
+  { code: 'es', name: 'Spanish', nativeName: 'Español', direction: 'ltr' },
+  { code: 'fa', name: 'Farsi', nativeName: 'فارسی', direction: 'rtl' },
+  { code: 'ha', name: 'Hausa', nativeName: 'Hausa', direction: 'ltr' },
+  { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', direction: 'ltr' },
+  { code: 'it', name: 'Italian', nativeName: 'Italiano', direction: 'ltr' },
+  { code: 'ja', name: 'Japanese', nativeName: '日本語', direction: 'ltr' },
+  { code: 'kk', name: 'Kazakh', nativeName: 'Қазақша', direction: 'ltr' },
+  { code: 'ko', name: 'Korean', nativeName: '한국어', direction: 'ltr' },
+  { code: 'ku', name: 'Kurdish', nativeName: 'کوردی', direction: 'rtl' },
+  { code: 'ky', name: 'Kyrgyz', nativeName: 'Кыргызча', direction: 'ltr' },
+  { code: 'ml', name: 'Malayalam', nativeName: 'മലയാളം', direction: 'ltr' },
+  { code: 'ms', name: 'Malay', nativeName: 'Bahasa Melayu', direction: 'ltr' },
+  { code: 'nl', name: 'Dutch', nativeName: 'Nederlands', direction: 'ltr' },
+  { code: 'om', name: 'Oromo', nativeName: 'Afaan Oromoo', direction: 'ltr' },
+  { code: 'ps', name: 'Pashto', nativeName: 'پښتو', direction: 'rtl' },
+  { code: 'pt', name: 'Portuguese', nativeName: 'Português', direction: 'ltr' },
+  { code: 'ru', name: 'Russian', nativeName: 'Русский', direction: 'ltr' },
+  { code: 'so', name: 'Somali', nativeName: 'Soomaali', direction: 'ltr' },
+  { code: 'sq', name: 'Albanian', nativeName: 'Shqip', direction: 'ltr' },
+  { code: 'sv', name: 'Swedish', nativeName: 'Svenska', direction: 'ltr' },
+  { code: 'sw', name: 'Swahili', nativeName: 'Kiswahili', direction: 'ltr' },
+  { code: 'ta', name: 'Tamil', nativeName: 'தமிழ்', direction: 'ltr' },
+  { code: 'tg', name: 'Tajik', nativeName: 'Тоҷикӣ', direction: 'ltr' },
+  { code: 'th', name: 'Thai', nativeName: 'ไทย', direction: 'ltr' },
+  { code: 'tl', name: 'Tagalog', nativeName: 'Tagalog', direction: 'ltr' },
+  { code: 'ug', name: 'Uyghur', nativeName: 'ئۇيغۇرچە', direction: 'rtl' },
+  { code: 'uz', name: 'Uzbek', nativeName: "O'zbek", direction: 'ltr' },
+  { code: 'vi', name: 'Vietnamese', nativeName: 'Tiếng Việt', direction: 'ltr' },
+  { code: 'yo', name: 'Yoruba', nativeName: 'Yorùbá', direction: 'ltr' },
+  { code: 'zh', name: 'Chinese', nativeName: '中文', direction: 'ltr' },
+];
+
+// AlQuran.cloud API edition identifiers
+export const translationEditions: Record<string, string> = {
+  en: 'en.sahih',
+  ur: 'ur.jalandhry',
+  tr: 'tr.diyanet',
+  id: 'id.indonesian',
+  fr: 'fr.hamidullah',
+  am: 'am.sadiq',
+  az: 'az.mammadaliyev',
+  bn: 'bn.bengali',
+  bs: 'bs.korkut',
+  de: 'de.aburida',
+  dv: 'dv.divehi',
+  es: 'es.cortes',
+  fa: 'fa.ayati',
+  ha: 'ha.gumi',
+  hi: 'hi.hindi',
+  it: 'it.piccardo',
+  ja: 'ja.japanese',
+  kk: 'kk.kazakh',
+  ko: 'ko.korean',
+  ku: 'ku.asan',
+  ml: 'ml.abdulhameed',
+  ms: 'ms.basmeih',
+  nl: 'nl.leemhuis',
+  ps: 'ps.abdulwali',
+  pt: 'pt.elhayek',
+  ru: 'ru.kuliev',
+  so: 'so.abduh',
+  sq: 'sq.ahmeti',
+  sv: 'sv.bernstrom',
+  sw: 'sw.barwani',
+  ta: 'ta.tamil',
+  tg: 'tg.ayati',
+  th: 'th.thai',
+  ug: 'ug.saleh',
+  uz: 'uz.sodik',
+  zh: 'zh.majian',
+};
+
+// Fawaz Ahmed Quran API editions (for languages not in alquran.cloud)
+// Format: https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/{edition}/{surah}.json
+export const fawazAhmedEditions: Record<string, string> = {
+  ky: 'kir-shamsuddinuddin',    // Kyrgyz
+  om: 'orm-ghaliapulapur',       // Oromo
+  tl: 'tgl-unknown',             // Tagalog
+  vi: 'vie-rowwadtranslations',  // Vietnamese
+  yo: 'yor-abuubakarliadi',      // Yoruba
+};

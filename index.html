@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#166534" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="QuranMemo" />
+    
+    <title>Quran Memorize - Learn and Memorize the Holy Quran</title>
+    <meta name="description" content="Beautiful Quran memorization app with audio playback, translations, and spaced repetition learning. Memorize the Quran with ease." />
+    <meta name="author" content="Quran Memorize" />
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="Quran Memorize - Learn the Holy Quran" />
+    <meta property="og:description" content="Beautiful Quran memorization app with audio playback, translations, and spaced repetition learning." />
+    <meta property="og:type" content="website" />
+    
+    <meta name="twitter:card" content="summary_large_image" />
+    
+    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/pwa-192x192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+  </head>
+  <body>
+    <script>
+      // Apply saved theme and background immediately to prevent flash
+      (function() {
+        var root = document.documentElement;
+        
+        // Apply dark mode class immediately
+        var theme = localStorage.getItem('theme') || 'dark';
+        if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          root.classList.add('dark');
+        }
+        
+        // Apply saved theme colors
+        try {
+          var storedTheme = localStorage.getItem('unified-theme-colors');
+          if (storedTheme) {
+            var t = JSON.parse(storedTheme);
+            root.style.setProperty('--primary', t.primary);
+            root.style.setProperty('--secondary', t.secondary);
+            root.style.setProperty('--accent', t.accent);
+            root.style.setProperty('--background', t.background);
+            root.style.setProperty('--card', t.card);
+            root.style.setProperty('--foreground', t.foreground);
+            root.style.setProperty('--muted', t.muted);
+            root.style.setProperty('--muted-foreground', t.mutedForeground);
+            root.style.setProperty('--custom-background', t.background);
+            root.style.setProperty('--custom-card', t.card);
+            root.style.setProperty('--custom-ayah-card', t.ayahCard);
+            root.style.setProperty('--custom-arabic-text', t.arabicText);
+            root.style.setProperty('--custom-translation-text', t.translationText);
+            root.style.setProperty('--custom-transliteration-text', t.transliterationText);
+            root.style.setProperty('--popover', t.card);
+            root.style.setProperty('--popover-foreground', t.foreground);
+            root.style.setProperty('--card-foreground', t.foreground);
+            root.style.setProperty('--ring', t.primary);
+          }
+        } catch(e) {}
+        
+        // Store background ID for React to load the actual image
+        var bgId = localStorage.getItem('app-background-image') || 'none';
+        var opacity = localStorage.getItem('app-background-opacity') || '0.6';
+        if (bgId && bgId !== 'none') {
+          root.dataset.pendingBg = bgId;
+          root.style.setProperty('--app-background-overlay', opacity);
+        }
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
