@@ -62,7 +62,7 @@
         } catch(e) {}
         
         // Store background ID for React to load the actual image
-        var bgId = localStorage.getItem('app-background-image') || 'none';
+        var bgId = localStorage.getItem('app-background-image') || 'mosque';
         var opacity = localStorage.getItem('app-background-opacity') || '0.6';
         if (bgId && bgId !== 'none') {
           root.dataset.pendingBg = bgId;

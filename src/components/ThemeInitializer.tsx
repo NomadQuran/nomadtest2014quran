@@ -25,7 +25,7 @@ export const backgroundImages: Record<string, string | null> = {
 const applyBackground = () => {
   const root = document.documentElement;
   const pendingBgId = root.dataset.pendingBg;
-  const selectedBgId = pendingBgId || localStorage.getItem('app-background-image') || 'none';
+  const selectedBgId = pendingBgId || localStorage.getItem('app-background-image') || 'mosque';
   const overlayOpacity = parseFloat(localStorage.getItem('app-background-opacity') || '0.6');
   const bgSrc = backgroundImages[selectedBgId];
 
