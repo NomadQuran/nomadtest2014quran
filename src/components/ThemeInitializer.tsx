@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useEffect, useState } from 'react';
 
 // Import background images
 import alhambraInterior from '@/assets/backgrounds/alhambra-interior.jpg';
@@ -10,7 +10,7 @@ import desertDunes from '@/assets/backgrounds/desert-dunes.jpg';
 import jungle from '@/assets/backgrounds/jungle.jpg';
 import cosmos from '@/assets/backgrounds/cosmos.jpg';
 
-const backgroundImages: Record<string, string | null> = {
+export const backgroundImages: Record<string, string | null> = {
   none: null,
   alhambra: alhambraInterior,
   riad: moroccanRiad,
@@ -22,27 +22,46 @@ const backgroundImages: Record<string, string | null> = {
   cosmos: cosmos,
 };
 
+const applyBackground = () => {
+  const root = document.documentElement;
+  const pendingBgId = root.dataset.pendingBg;
+  const selectedBgId = pendingBgId || localStorage.getItem('app-background-image') || 'none';
+  const overlayOpacity = parseFloat(localStorage.getItem('app-background-opacity') || '0.6');
+  const bgSrc = backgroundImages[selectedBgId];
+
+  if (bgSrc) {
+    root.style.setProperty('--app-background-image', `url(${bgSrc})`);
+    root.style.setProperty('--app-background-overlay', String(overlayOpacity));
+  } else {
+    root.style.setProperty('--app-background-image', 'none');
+    root.style.setProperty('--app-background-overlay', '0');
+  }
+
+  // Clean up the pending marker
+  delete root.dataset.pendingBg;
+};
+
+// Apply immediately on module load (before React mounts)
+applyBackground();
+
 const ThemeInitializer: React.FC = () => {
-  // Use useLayoutEffect to apply before paint
+  const [, setMounted] = useState(false);
+
+  // Also apply in useLayoutEffect to catch any changes
   useLayoutEffect(() => {
-    const root = document.documentElement;
+    applyBackground();
+    setMounted(true);
+  }, []);
 
-    // Check if there's a pending background from the inline script
-    const pendingBgId = root.dataset.pendingBg;
-    const selectedBgId = pendingBgId || localStorage.getItem('app-background-image') || 'none';
-    const overlayOpacity = parseFloat(localStorage.getItem('app-background-opacity') || '0.6');
-    const bgSrc = backgroundImages[selectedBgId];
-
-    if (bgSrc) {
-      root.style.setProperty('--app-background-image', `url(${bgSrc})`);
-      root.style.setProperty('--app-background-overlay', String(overlayOpacity));
-    } else {
-      root.style.setProperty('--app-background-image', 'none');
-      root.style.setProperty('--app-background-overlay', '0');
-    }
-
-    // Clean up the pending marker
-    delete root.dataset.pendingBg;
+  // Listen for storage changes (in case settings change in another tab)
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'app-background-image' || e.key === 'app-background-opacity') {
+        applyBackground();
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
   return null;
