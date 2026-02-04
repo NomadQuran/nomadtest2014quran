@@ -20,18 +20,25 @@ const shuffleArray = <T,>(array: T[]): T[] => {
 };
 
 export const useFillInBlankQuiz = () => {
-  const { fetchVerseWords, loading, error } = useWordByWord();
+  const { fetchVerseWords } = useWordByWord();
   const [currentQuestion, setCurrentQuestion] = useState<FillInBlankQuestion | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const generateQuestion = useCallback(async (
     surahNumber: number,
     ayahNumber: number
   ): Promise<FillInBlankQuestion | null> => {
+    setLoading(true);
+    setError(null);
+    setCurrentQuestion(null);
+    
     try {
       const verseWords = await fetchVerseWords(surahNumber, ayahNumber);
       
       if (!verseWords || verseWords.words.length < 3) {
         // Need at least 3 words to have a meaningful fill-in-blank
+        setLoading(false);
         return null;
       }
 
@@ -71,9 +78,12 @@ export const useFillInBlankQuiz = () => {
       };
 
       setCurrentQuestion(question);
+      setLoading(false);
       return question;
     } catch (err) {
       console.error('Failed to generate fill-in-blank question:', err);
+      setError(err instanceof Error ? err.message : 'Failed to load question');
+      setLoading(false);
       return null;
     }
   }, [fetchVerseWords]);

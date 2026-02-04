@@ -28,8 +28,20 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
 
-  // Generate question when ayah changes
+  // Generate question when ayah changes - use refs to avoid dependency issues
+  const surahRef = React.useRef(surahNumber);
+  const ayahRef = React.useRef(ayahNumber);
+  
   useEffect(() => {
+    // Only regenerate if surah or ayah actually changed
+    if (surahRef.current !== surahNumber || ayahRef.current !== ayahNumber) {
+      surahRef.current = surahNumber;
+      ayahRef.current = ayahNumber;
+      setQuestion(null);
+      setSelectedChoice(null);
+      setShowResult(false);
+    }
+    
     const loadQuestion = async () => {
       const q = await generateQuestion(surahNumber, ayahNumber);
       setQuestion(q);
@@ -37,7 +49,8 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
       setShowResult(false);
     };
     loadQuestion();
-  }, [surahNumber, ayahNumber, generateQuestion]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [surahNumber, ayahNumber]);
 
   const handleChoice = (index: number) => {
     if (showResult || !question) return;
