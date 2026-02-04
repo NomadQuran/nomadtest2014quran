@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Volume2, Lightbulb } from 'lucide-react';
+import { Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useFillInBlankQuiz, FillInBlankQuestion } from '@/hooks/useFillInBlankQuiz';
@@ -12,7 +12,6 @@ interface FillInBlankCardProps {
   surahName: string;
   onCorrect: () => void;
   onIncorrect: () => void;
-  useTajweed?: boolean;
 }
 
 const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
@@ -21,7 +20,6 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   surahName,
   onCorrect,
   onIncorrect,
-  useTajweed = false,
 }) => {
   const { generateQuestion, loading: questionLoading } = useFillInBlankQuiz();
   const { isPlaying, isLoading: audioLoading, play } = useQuranAudio();
@@ -29,7 +27,6 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   const [question, setQuestion] = useState<FillInBlankQuestion | null>(null);
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
-  const [showHint, setShowHint] = useState(false);
 
   // Generate question when ayah changes
   useEffect(() => {
@@ -38,7 +35,6 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
       setQuestion(q);
       setSelectedChoice(null);
       setShowResult(false);
-      setShowHint(false);
     };
     loadQuestion();
   }, [surahNumber, ayahNumber, generateQuestion]);
@@ -98,7 +94,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
 
       <p className="text-muted-foreground text-center mb-4 text-sm">Complete the verse:</p>
 
-      {/* Word-by-word display with hidden word */}
+      {/* Word-by-word display with hidden word - Arabic only */}
       <div className="flex flex-wrap gap-2 justify-center py-4 mb-6" dir="rtl">
         {question.displayWords.map((word, index) => {
           const isHidden = index === question.hiddenWordIndex;
@@ -116,31 +112,18 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
               )}
             >
               <span className={cn(
-                useTajweed ? "tajweed-text" : "arabic-text",
-                "text-lg",
+                "arabic-text text-lg",
                 isHidden && !isRevealed && "opacity-0 select-none",
                 isRevealed && "text-primary font-semibold"
               )}>
                 {isHidden && !isRevealed ? '؟' : word.text}
               </span>
-              {word.translation && (
-                <span className="text-[10px] text-muted-foreground text-center leading-tight mt-1" dir="ltr">
-                  {isHidden && !isRevealed ? '?' : word.translation}
-                </span>
-              )}
             </div>
           );
         })}
       </div>
 
-      {/* Hint */}
-      {showHint && !showResult && (
-        <p className="text-center text-sm text-muted-foreground mb-4 italic">
-          Translation: "{question.hiddenWord.translation}"
-        </p>
-      )}
-
-      {/* Choices */}
+      {/* Choices - Arabic only */}
       <div className="grid grid-cols-2 gap-3">
         {question.choices.map((choice, index) => {
           const isCorrect = index === question.correctChoiceIndex;
@@ -152,8 +135,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
               onClick={() => handleChoice(index)}
               disabled={showResult}
               className={cn(
-                "p-3 rounded-xl border-2 text-lg transition-all",
-                useTajweed ? "tajweed-text" : "arabic-text",
+                "p-3 rounded-xl border-2 text-lg transition-all arabic-text",
                 showResult && isCorrect && "border-primary bg-primary/10 text-primary",
                 showResult && isSelected && !isCorrect && "border-destructive bg-destructive/10 text-destructive",
                 !showResult && "border-border hover:border-primary/50 active:scale-95"
@@ -164,19 +146,6 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
           );
         })}
       </div>
-
-      {/* Hint button */}
-      {!showResult && !showHint && (
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          onClick={() => setShowHint(true)}
-          className="w-full mt-4"
-        >
-          <Lightbulb className="w-4 h-4 mr-2" />
-          Show Hint
-        </Button>
-      )}
     </div>
   );
 };

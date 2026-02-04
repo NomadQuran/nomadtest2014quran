@@ -909,7 +909,6 @@ const LearnPage: React.FC = () => {
                   surahName={surahList.find(s => s.number === session[currentIndex].surahNumber)?.englishName || ''}
                   onCorrect={handleCorrect}
                   onIncorrect={handleIncorrect}
-                  useTajweed={useTajweed}
                 />
               ) : (
                 <QuizCard
