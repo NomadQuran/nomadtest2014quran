@@ -458,7 +458,6 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
               surahName={surahInfo?.englishName || ''}
               onCorrect={() => handleAnswer(5)}
               onIncorrect={() => handleAnswer(1)}
-              useTajweed={useTajweed}
             />
           ) : (
             <QuizCard
