@@ -133,10 +133,9 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
           </p>
           <div className="flex items-center justify-center gap-4">
             <Button
-              variant="outline"
               size="lg"
               onClick={handleIncorrect}
-              className="gap-2 flex-1 max-w-[150px] border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
+              className="gap-2 flex-1 max-w-[150px] bg-destructive/10 text-destructive border border-destructive/30 hover:bg-destructive hover:text-destructive-foreground"
             >
               <XCircle className="w-5 h-5" />
               Try Again

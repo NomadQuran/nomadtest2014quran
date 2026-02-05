@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, X, Play, Pause, CheckCircle2, Info, Clock, Volume2, VolumeX, Trophy, RotateCcw, Loader2 } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Play, Pause, CheckCircle2, Info, Clock, Volume2, VolumeX, Trophy, RotateCcw, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { prayerTypes, PrayerType, PrayerStep, generatePrayerSequence } from '@/data/prayerSteps';
@@ -508,7 +508,7 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
         <div className="flex items-center justify-between p-4 border-b border-border">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" onClick={onClose}>
-              <X className="w-5 h-5" />
+              <ArrowLeft className="w-5 h-5" />
             </Button>
             <div>
               <p className="font-semibold text-foreground">Learn to Pray</p>
@@ -569,7 +569,7 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={resetCourse}>
-            <ChevronLeft className="w-5 h-5" />
+            <ArrowLeft className="w-5 h-5" />
           </Button>
           <div>
             <p className="font-semibold text-foreground">{selectedPrayer.name} Prayer</p>
@@ -581,9 +581,6 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" onClick={() => setShowInfo(!showInfo)}>
             <Info className="w-5 h-5" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <X className="w-5 h-5" />
           </Button>
         </div>
       </div>

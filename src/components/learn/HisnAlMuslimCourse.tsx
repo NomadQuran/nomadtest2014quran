@@ -1,5 +1,5 @@
 import React, { useState, useRef, useMemo } from 'react';
-import { ChevronLeft, X, Volume2, Search, Book, Pause, Play, ChevronDown, ChevronUp, Bookmark, BookmarkCheck } from 'lucide-react';
+import { ArrowLeft, Volume2, Search, Book, Pause, Play, ChevronDown, ChevronUp, Bookmark, BookmarkCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { hisnAlMuslim, HisnChapter, HisnDua, getAllDuas, getTotalDuaCount } from '@/data/hisnAlMuslim';
@@ -263,6 +263,9 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
       <div className="flex-shrink-0 border-b border-border bg-background">
         <div className="flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
+            <Button variant="ghost" size="icon" onClick={onClose} className="shrink-0">
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
             <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center">
               <Book className="w-5 h-5 text-amber-500" />
             </div>
@@ -271,9 +274,6 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
               <p className="text-xs text-muted-foreground">Fortress of the Muslim • {totalDuas} Duas</p>
             </div>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <X className="w-5 h-5" />
-          </Button>
         </div>
 
         {/* Search */}
