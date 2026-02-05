@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, X, Volume2, CheckCircle2, Star, Sparkles, BookOpen } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, CheckCircle2, Star, Sparkles, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { popularVerses, PopularVerse } from '@/data/popularVerses';
@@ -248,6 +248,9 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
+              <Button variant="ghost" size="icon" onClick={onClose} className="shrink-0">
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
               <div className="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center">
                 <Sparkles className="w-5 h-5 text-gold" />
               </div>
@@ -256,9 +259,6 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
                 <p className="text-sm text-muted-foreground">Essential verses every Muslim should know</p>
               </div>
             </div>
-            <Button variant="ghost" size="icon" onClick={onClose}>
-              <X className="w-5 h-5" />
-            </Button>
           </div>
 
           {/* Progress Overview */}
@@ -296,9 +296,8 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
     <div className="fixed inset-0 bg-background z-50 flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-border">
-        <Button variant="ghost" size="sm" onClick={backToList}>
-          <ChevronLeft className="w-4 h-4 mr-1" />
-          Back
+        <Button variant="ghost" size="icon" onClick={backToList}>
+          <ArrowLeft className="w-5 h-5" />
         </Button>
         <div className="text-center">
           <p className="font-semibold text-sm">{selectedVerse.name}</p>
@@ -306,9 +305,7 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
             Verse {currentAyahIndex + 1} of {totalAyahs}
           </p>
         </div>
-        <Button variant="ghost" size="icon" onClick={onClose}>
-          <X className="w-5 h-5" />
-        </Button>
+        <div className="w-10" /> {/* Spacer for centering */}
       </div>
 
       {/* Progress */}

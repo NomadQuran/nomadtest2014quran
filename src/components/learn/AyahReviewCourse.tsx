@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { X, Clock, Flame, Trophy, Brain, CheckCircle, XCircle } from 'lucide-react';
+import { ArrowLeft, Clock, Flame, Trophy, Brain, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Card } from '@/components/ui/card';
@@ -294,11 +294,11 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
   if (reviewQueue.length === 0) {
     return (
       <div className="fixed inset-0 bg-background z-50 flex flex-col">
-        <div className="flex items-center justify-between p-4 border-b border-border">
-          <h2 className="text-lg font-semibold">Ayah Review</h2>
+        <div className="flex items-center gap-3 p-4 border-b border-border">
           <Button variant="ghost" size="icon" onClick={onClose}>
-            <X className="w-5 h-5" />
+            <ArrowLeft className="w-5 h-5" />
           </Button>
+          <h2 className="text-lg font-semibold">Ayah Review</h2>
         </div>
         
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
@@ -339,11 +339,11 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
 
     return (
       <div className="fixed inset-0 bg-background z-50 flex flex-col">
-        <div className="flex items-center justify-between p-4 border-b border-border">
-          <h2 className="text-lg font-semibold">Review Complete!</h2>
+        <div className="flex items-center gap-3 p-4 border-b border-border">
           <Button variant="ghost" size="icon" onClick={onClose}>
-            <X className="w-5 h-5" />
+            <ArrowLeft className="w-5 h-5" />
           </Button>
+          <h2 className="text-lg font-semibold">Review Complete!</h2>
         </div>
 
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
@@ -409,7 +409,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={onClose}>
-            <X className="w-5 h-5" />
+            <ArrowLeft className="w-5 h-5" />
           </Button>
           <div>
             <h2 className="text-lg font-semibold">Review Due Ayahs</h2>

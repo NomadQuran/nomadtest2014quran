@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ChevronLeft, X, Volume2, CheckCircle2, ArrowRight, BookOpen, Sparkles, Target, Lightbulb, Eye, Ear, PenTool, Loader2, Pencil, Clock, RotateCcw, BarChart3 } from 'lucide-react';
+import { ArrowLeft, Volume2, CheckCircle2, ArrowRight, BookOpen, Sparkles, Target, Lightbulb, Eye, Ear, PenTool, Loader2, Pencil, Clock, RotateCcw, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -609,9 +609,8 @@ const handleReviewAnswer = (answer: string) => {
     return (
       <div className="fixed inset-0 bg-background z-50 flex flex-col">
         <div className="flex items-center justify-between p-4 border-b border-border">
-          <Button variant="ghost" size="sm" onClick={() => { setReviewState(null); setMode('lessons'); }}>
-            <ChevronLeft className="w-4 h-4 mr-1" />
-            Exit Review
+          <Button variant="ghost" size="icon" onClick={() => { setReviewState(null); setMode('lessons'); }}>
+            <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="text-center">
             <p className="font-semibold text-sm">
@@ -621,7 +620,7 @@ const handleReviewAnswer = (answer: string) => {
               Score: {reviewState.score}
             </p>
           </div>
-          <div className="w-20" />
+          <div className="w-10" />
         </div>
 
         <Progress 
@@ -690,9 +689,8 @@ const handleReviewAnswer = (answer: string) => {
     return (
       <div className="fixed inset-0 bg-background z-50 flex flex-col">
         <div className="flex items-center justify-between p-4 border-b border-border">
-          <Button variant="ghost" size="sm" onClick={() => setMode('lessons')}>
-            <ChevronLeft className="w-4 h-4 mr-1" />
-            Exit Practice
+          <Button variant="ghost" size="icon" onClick={() => setMode('lessons')}>
+            <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="text-center">
             <p className="font-semibold text-sm">
@@ -743,9 +741,8 @@ const handleReviewAnswer = (answer: string) => {
     return (
       <div className="fixed inset-0 bg-background z-50 flex flex-col">
         <div className="flex items-center justify-between p-4 border-b border-border">
-          <Button variant="ghost" size="sm" onClick={() => { setQuizState(null); setMode('lessons'); }}>
-            <ChevronLeft className="w-4 h-4 mr-1" />
-            Exit Quiz
+          <Button variant="ghost" size="icon" onClick={() => { setQuizState(null); setMode('lessons'); }}>
+            <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="text-center">
             <p className="font-semibold text-sm">
@@ -755,7 +752,7 @@ const handleReviewAnswer = (answer: string) => {
               Score: {quizState.score}
             </p>
           </div>
-          <div className="w-20" />
+          <div className="w-10" />
         </div>
 
         <Progress 
@@ -835,13 +832,10 @@ const handleReviewAnswer = (answer: string) => {
       <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
         <div className="max-w-lg mx-auto px-4 py-6 pb-24">
           <div className="flex items-center justify-between mb-6">
-            <Button variant="ghost" size="sm" onClick={() => setSelectedLetter(null)}>
-              <ChevronLeft className="w-4 h-4 mr-1" />
-              Back
+            <Button variant="ghost" size="icon" onClick={() => setSelectedLetter(null)}>
+              <ArrowLeft className="w-5 h-5" />
             </Button>
-            <Button variant="ghost" size="icon" onClick={onClose}>
-              <X className="w-5 h-5" />
-            </Button>
+            <div className="flex-1" />
           </div>
 
           {/* Letter Display */}
@@ -966,13 +960,10 @@ const handleReviewAnswer = (answer: string) => {
       <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
         <div className="max-w-lg mx-auto px-4 py-6 pb-24">
           <div className="flex items-center justify-between mb-6">
-            <Button variant="ghost" size="sm" onClick={() => setCurrentLesson(null)}>
-              <ChevronLeft className="w-4 h-4 mr-1" />
-              Lessons
+            <Button variant="ghost" size="icon" onClick={() => setCurrentLesson(null)}>
+              <ArrowLeft className="w-5 h-5" />
             </Button>
-            <Button variant="ghost" size="icon" onClick={onClose}>
-              <X className="w-5 h-5" />
-            </Button>
+            <div className="flex-1" />
           </div>
 
           {/* Lesson Header */}
@@ -1072,17 +1063,17 @@ const handleReviewAnswer = (answer: string) => {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg">
-              <BookOpen className="w-6 h-6 text-white" />
+            <Button variant="ghost" size="icon" onClick={onClose} className="shrink-0">
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+              <BookOpen className="w-5 h-5 text-primary" />
             </div>
             <div>
               <h2 className="text-xl font-bold">Learn Arabic for Quran</h2>
               <p className="text-sm text-muted-foreground">Master the alphabet to read the Quran</p>
             </div>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <X className="w-5 h-5" />
-          </Button>
         </div>
 
         {/* Review Alert */}
