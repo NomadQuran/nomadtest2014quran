@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -36,11 +37,11 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
 
   // Scroll to top on mount and when step/mode changes
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTopAll();
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTopAll();
   }, [currentStep, quizMode, quizStep]);
 
   const markCompleted = () => {

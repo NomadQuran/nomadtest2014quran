@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { ArrowLeft, Volume2, CheckCircle2, ArrowRight, BookOpen, Sparkles, Target, Lightbulb, Eye, Ear, PenTool, Loader2, Pencil, Clock, RotateCcw, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { arabicAlphabet, ArabicLetter, letterGroups } from '@/data/arabicAlphabet';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { useArabicLetterAudio } from '@/hooks/useArabicLetterAudio';
+import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import LetterTracingCanvas from './LetterTracingCanvas';
 import ArabicCourseStats, { updateReviewStats } from './ArabicCourseStats';
 import { cn } from '@/lib/utils';
@@ -282,13 +283,14 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
   
   const { isPlaying, isLoading: isAudioLoading, play: playLetterAudio, stop: stopLetterAudio, hasAudio } = useArabicLetterAudio();
 
-  // Scroll to top on mount and when mode/content changes
+  // Scroll to top on mount
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTopAll();
   }, []);
 
+  // Scroll to top when mode/content changes
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTopAll();
   }, [mode, selectedLetter, currentLesson, quizState?.currentIndex, reviewState?.currentIndex]);
 
   useEffect(() => {

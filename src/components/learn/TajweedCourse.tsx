@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -94,11 +95,11 @@ export const TajweedCourse = ({ onClose }: TajweedCourseProps) => {
 
   // Scroll to top on mount and when content changes
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTopAll();
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTopAll();
   }, [selectedRule, mode, quizState.currentIndex]);
 
   const learnedCount = Object.values(progress).filter(p => p.learned).length;

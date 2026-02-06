@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, CheckCircle2, Star, Sparkles, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -94,11 +95,11 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
 
   // Scroll to top on mount and when content changes
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTopAll();
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTopAll();
   }, [selectedVerse, currentAyahIndex]);
 
   useEffect(() => {

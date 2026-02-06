@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { ArrowLeft, Volume2, CheckCircle2, RotateCcw, Pause, Play, Heart, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -81,11 +82,11 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
 
   // Scroll to top on mount and when content changes
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTopAll();
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTopAll();
   }, [selectedDhikr]);
 
   useEffect(() => {

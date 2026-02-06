@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { ArrowLeft, ChevronLeft, ChevronRight, CheckCircle2, Info, Clock, Volume2, VolumeX, Trophy, RotateCcw, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -184,11 +185,11 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
 
   // Scroll to top on mount and when content changes
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTopAll();
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTopAll();
   }, [selectedPrayer, currentStep]);
 
   // Save progress when it changes
