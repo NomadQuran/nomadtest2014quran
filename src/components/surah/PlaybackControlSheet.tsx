@@ -64,8 +64,8 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
       onPause();
     } else {
       onPlay(startAyah, endAyah, loopEnabled, repeatCount);
-      setOpen(false);
     }
+    setOpen(false);
   };
 
   const handleReset = () => {
