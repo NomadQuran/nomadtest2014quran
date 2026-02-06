@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, HandHelping, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, TrendingUp, Search, X } from 'lucide-react';
+import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, TrendingUp, Search, X } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import QuizCard from '@/components/learn/QuizCard';
@@ -14,7 +14,7 @@ import RecitationTest from '@/components/learn/RecitationTest';
 import ConfettiEffect from '@/components/learn/ConfettiEffect';
 import LevelUpCelebration from '@/components/learn/LevelUpCelebration';
 import ComboIndicator from '@/components/learn/ComboIndicator';
-import PrayerCourse from '@/components/learn/PrayerCourse';
+
 import PopularVersesCourse from '@/components/learn/PopularVersesCourse';
 import DhikrCourse from '@/components/learn/DhikrCourse';
 import LearnArabicCourse from '@/components/learn/LearnArabicCourse';
@@ -62,7 +62,7 @@ const LearnPage: React.FC = () => {
   const [selectedSurah, setSelectedSurah] = useState<number | null>(null);
   const [gameMode, setGameMode] = useState<GameMode>('mixed');
   const [showModeSelector, setShowModeSelector] = useState(false);
-  const [showPrayerCourse, setShowPrayerCourse] = useState(false);
+  
   const [showPopularVerses, setShowPopularVerses] = useState(false);
   const [showDhikrCourse, setShowDhikrCourse] = useState(false);
   const [showAlphabetCourse, setShowAlphabetCourse] = useState(false);
@@ -528,26 +528,6 @@ const LearnPage: React.FC = () => {
               </div>
             )}
 
-            {/* Learn to Pray Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => setShowPrayerCourse(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                    <HandHelping className="w-6 h-6 text-primary" />
-                  </div>
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold text-foreground">Learn to Pray</p>
-                    <p className="text-sm text-muted-foreground">Step-by-step prayer guide</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5 text-muted-foreground" />
-                </div>
-              </Button>
-            </div>
 
             {/* Popular Verses Course */}
             <div className="mb-4">
@@ -697,9 +677,6 @@ const LearnPage: React.FC = () => {
             </div>
 
             {/* Course Modals */}
-            {showPrayerCourse && (
-              <PrayerCourse onClose={() => setShowPrayerCourse(false)} />
-            )}
             {showPopularVerses && (
               <PopularVersesCourse onClose={() => setShowPopularVerses(false)} />
             )}
@@ -962,7 +939,7 @@ const LearnPage: React.FC = () => {
       <ConfettiEffect show={showConfetti} onComplete={() => setShowConfetti(false)} />
 
       {/* Only show bottom nav when no course is open */}
-      {!showPrayerCourse && !showPopularVerses && !showDhikrCourse && !showAlphabetCourse && 
+      {!showPopularVerses && !showDhikrCourse && !showAlphabetCourse && 
        !showWuduCourse && !showHarakatCourse && !showTajweedCourse && !showAyahReview && 
        !showAyahReviewStats && !showHisnCourse && (
         <BottomNav />
