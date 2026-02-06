@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Play, Pause, RotateCcw, SkipForward } from 'lucide-react';
-import { getStrokeOrder, Stroke, StrokePoint } from '@/data/arabicStrokeOrders';
 import { cn } from '@/lib/utils';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 
@@ -25,11 +24,8 @@ const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(autoPlay);
-  const [currentStrokeIndex, setCurrentStrokeIndex] = useState(0);
-  const [strokeProgress, setStrokeProgress] = useState(0);
+  const [progress, setProgress] = useState(0); // 0-1 overall progress
   const [isComplete, setIsComplete] = useState(false);
-
-  const strokeOrder = getStrokeOrder(letterId);
 
   const getCanvasContext = useCallback(() => {
     const canvas = canvasRef.current;
@@ -37,215 +33,89 @@ const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
     return canvas.getContext('2d');
   }, []);
 
-  // Convert percentage coordinates to canvas pixels
-  const toCanvasCoords = useCallback((point: StrokePoint): StrokePoint => {
-    return {
-      x: (point.x / 100) * size,
-      y: (point.y / 100) * size,
-    };
-  }, [size]);
-
-  // Draw the faded letter guide
-  const drawGuide = useCallback(() => {
-    const ctx = getCanvasContext();
-    if (!ctx) return;
-
-    ctx.save();
-    ctx.font = `${size * 0.7}px "Amiri", "Traditional Arabic", serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(139, 92, 246, 0.1)';
-    ctx.fillText(letter, size / 2, size / 2);
-    ctx.restore();
-  }, [getCanvasContext, letter, size]);
-
-  // Draw a single stroke up to a certain progress (0-1)
-  const drawStroke = useCallback((stroke: Stroke, progress: number, isActive: boolean) => {
-    const ctx = getCanvasContext();
-    if (!ctx || stroke.points.length === 0) return;
-
-    const points = stroke.points.map(toCanvasCoords);
-
-    if (stroke.type === 'dot') {
-      if (progress > 0.5) {
-        const point = points[0];
-        const dotSize = isActive ? 8 : 6;
-        
-        // Animate dot appearing
-        const scale = Math.min(1, (progress - 0.5) * 4);
-        
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(point.x, point.y, dotSize * scale, 0, Math.PI * 2);
-        ctx.fillStyle = isActive ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.7)';
-        ctx.fill();
-        
-        // Add glow effect for active dot
-        if (isActive && scale === 1) {
-          ctx.shadowColor = 'hsl(var(--primary))';
-          ctx.shadowBlur = 10;
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-      return;
-    }
-
-    // For lines and curves
-    if (points.length < 2) return;
-
-    const totalPoints = points.length - 1;
-    const currentProgress = progress * totalPoints;
-    const fullSegments = Math.floor(currentProgress);
-    const partialProgress = currentProgress - fullSegments;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(points[0].x, points[0].y);
-
-    if (stroke.type === 'curve' && points.length >= 3) {
-      // Use smooth Catmull-Rom style interpolation for curves
-      const drawSmoothSegments = (upToSegment: number, partial: number) => {
-        for (let i = 0; i <= upToSegment && i < totalPoints; i++) {
-          const p0 = points[Math.max(0, i - 1)];
-          const p1 = points[i];
-          const p2 = points[Math.min(totalPoints, i + 1)];
-          const p3 = points[Math.min(totalPoints, i + 2)];
-
-          const segProgress = (i < upToSegment) ? 1 : partial;
-
-          // Calculate control points for smooth curve
-          const cp1x = p1.x + (p2.x - p0.x) / 6;
-          const cp1y = p1.y + (p2.y - p0.y) / 6;
-          const cp2x = p2.x - (p3.x - p1.x) / 6;
-          const cp2y = p2.y - (p3.y - p1.y) / 6;
-
-          if (segProgress >= 1) {
-            ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
-          } else {
-            // Subdivide bezier at segProgress using De Casteljau
-            const t = segProgress;
-            const ax = p1.x + (cp1x - p1.x) * t;
-            const ay = p1.y + (cp1y - p1.y) * t;
-            const bx = cp1x + (cp2x - cp1x) * t;
-            const by = cp1y + (cp2y - cp1y) * t;
-            const cx = cp2x + (p2.x - cp2x) * t;
-            const cy = cp2y + (p2.y - cp2y) * t;
-            const dx = ax + (bx - ax) * t;
-            const dy = ay + (by - ay) * t;
-            const ex = bx + (cx - bx) * t;
-            const ey = by + (cy - by) * t;
-            const fx = dx + (ex - dx) * t;
-            const fy = dy + (ey - dy) * t;
-            ctx.bezierCurveTo(ax, ay, dx, dy, fx, fy);
-          }
-        }
-      };
-      drawSmoothSegments(fullSegments, partialProgress);
-    } else {
-      // Draw full segments as straight lines
-      for (let i = 0; i < fullSegments && i < totalPoints; i++) {
-        ctx.lineTo(points[i + 1].x, points[i + 1].y);
-      }
-
-      // Draw partial segment
-      if (fullSegments < totalPoints) {
-        const startPoint = points[fullSegments];
-        const endPoint = points[fullSegments + 1];
-        const partialX = startPoint.x + (endPoint.x - startPoint.x) * partialProgress;
-        const partialY = startPoint.y + (endPoint.y - startPoint.y) * partialProgress;
-        ctx.lineTo(partialX, partialY);
-      }
-    }
-
-    ctx.strokeStyle = isActive ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.7)';
-    ctx.lineWidth = isActive ? 6 : 4;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    if (isActive) {
-      ctx.shadowColor = 'hsl(var(--primary))';
-      ctx.shadowBlur = 8;
-    }
-
-    ctx.stroke();
-    ctx.restore();
-
-    // Draw arrow head for active stroke
-    if (isActive && progress > 0.1 && progress < 1) {
-      const lastIndex = Math.min(fullSegments + 1, totalPoints);
-      const prevIndex = Math.max(0, lastIndex - 1);
-      
-      let currentX, currentY;
-      if (fullSegments < totalPoints) {
-        const startPoint = points[fullSegments];
-        const endPoint = points[fullSegments + 1];
-        currentX = startPoint.x + (endPoint.x - startPoint.x) * partialProgress;
-        currentY = startPoint.y + (endPoint.y - startPoint.y) * partialProgress;
-      } else {
-        currentX = points[totalPoints].x;
-        currentY = points[totalPoints].y;
-      }
-
-      const prevPoint = points[prevIndex];
-      const angle = Math.atan2(currentY - prevPoint.y, currentX - prevPoint.x);
-
-      // Draw direction indicator (small circle at current position)
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(currentX, currentY, 4, 0, Math.PI * 2);
-      ctx.fillStyle = 'hsl(var(--gold))';
-      ctx.shadowColor = 'hsl(var(--gold))';
-      ctx.shadowBlur = 6;
-      ctx.fill();
-      ctx.restore();
-    }
-  }, [getCanvasContext, toCanvasCoords]);
-
-  // Render the full canvas state
+  // Render the canvas: faint guide + progressively revealed filled letter
   const render = useCallback(() => {
     const canvas = canvasRef.current;
     const ctx = getCanvasContext();
-    if (!canvas || !ctx || !strokeOrder) return;
+    if (!canvas || !ctx) return;
 
     // Clear canvas
     ctx.clearRect(0, 0, size, size);
 
-    // Draw guide
-    drawGuide();
+    const fontSize = size * 0.65;
+    const fontFamily = '"Amiri", "Traditional Arabic", "Noto Naskh Arabic", serif';
 
-    // Draw completed strokes
-    for (let i = 0; i < currentStrokeIndex; i++) {
-      drawStroke(strokeOrder.strokes[i], 1, false);
-    }
+    // Draw faint guide letter (full outline)
+    ctx.save();
+    ctx.font = `${fontSize}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'hsl(var(--primary) / 0.12)';
+    ctx.fillText(letter, size / 2, size / 2 + size * 0.03);
+    ctx.restore();
 
-    // Draw current stroke with progress
-    if (currentStrokeIndex < strokeOrder.strokes.length) {
-      drawStroke(strokeOrder.strokes[currentStrokeIndex], strokeProgress, true);
+    // Draw filled letter progressively using a clip region that sweeps RTL
+    if (progress > 0) {
+      ctx.save();
+
+      // Create clip region: sweep from right to left (Arabic writing direction)
+      // The reveal width is based on progress
+      const revealWidth = size * progress;
+      const startX = size - revealWidth; // Start from right side
+
+      ctx.beginPath();
+      ctx.rect(startX, 0, revealWidth, size);
+      ctx.clip();
+
+      // Draw the fully filled letter within the clip
+      ctx.font = `${fontSize}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'hsl(var(--primary))';
+      
+      // Add subtle glow
+      ctx.shadowColor = 'hsl(var(--primary) / 0.4)';
+      ctx.shadowBlur = 6;
+      ctx.fillText(letter, size / 2, size / 2 + size * 0.03);
+
+      ctx.restore();
+
+      // Draw a sweep indicator line at the edge of the reveal
+      if (progress > 0.01 && progress < 0.99) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(startX, size * 0.1);
+        ctx.lineTo(startX, size * 0.9);
+        ctx.strokeStyle = 'hsl(var(--gold))';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = 'hsl(var(--gold))';
+        ctx.shadowBlur = 8;
+        ctx.stroke();
+
+        // Small arrow indicator
+        ctx.beginPath();
+        ctx.arc(startX, size / 2, 5, 0, Math.PI * 2);
+        ctx.fillStyle = 'hsl(var(--gold))';
+        ctx.fill();
+        ctx.restore();
+      }
     }
-  }, [getCanvasContext, strokeOrder, currentStrokeIndex, strokeProgress, size, drawGuide, drawStroke]);
+  }, [getCanvasContext, letter, size, progress]);
 
   // Animation loop
   useEffect(() => {
-    if (!isPlaying || !strokeOrder || isComplete) return;
+    if (!isPlaying || isComplete) return;
 
     const animate = () => {
-      setStrokeProgress(prev => {
-        const newProgress = prev + 0.02; // Animation speed
+      setProgress(prev => {
+        const newProgress = prev + 0.008; // Smooth speed
         
         if (newProgress >= 1) {
-          // Move to next stroke
-          if (currentStrokeIndex < strokeOrder.strokes.length - 1) {
-            setCurrentStrokeIndex(i => i + 1);
-            return 0;
-          } else {
-            // Animation complete
-            setIsPlaying(false);
-            setIsComplete(true);
-            triggerHaptic('success');
-            onComplete?.();
-            return 1;
-          }
+          setIsPlaying(false);
+          setIsComplete(true);
+          triggerHaptic('success');
+          onComplete?.();
+          return 1;
         }
         return newProgress;
       });
@@ -260,7 +130,7 @@ const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
         cancelAnimationFrame(animationRef.current);
       }
     };
-  }, [isPlaying, strokeOrder, currentStrokeIndex, isComplete, onComplete]);
+  }, [isPlaying, isComplete, onComplete]);
 
   // Re-render when state changes
   useEffect(() => {
@@ -286,8 +156,7 @@ const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
 
   // Reset animation
   const reset = () => {
-    setCurrentStrokeIndex(0);
-    setStrokeProgress(0);
+    setProgress(0);
     setIsComplete(false);
     setIsPlaying(false);
     triggerHaptic('light');
@@ -295,12 +164,9 @@ const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
 
   // Skip to end
   const skipToEnd = () => {
-    if (strokeOrder) {
-      setCurrentStrokeIndex(strokeOrder.strokes.length - 1);
-      setStrokeProgress(1);
-      setIsComplete(true);
-      setIsPlaying(false);
-    }
+    setProgress(1);
+    setIsComplete(true);
+    setIsPlaying(false);
   };
 
   // Toggle play/pause
@@ -314,39 +180,14 @@ const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
     triggerHaptic('light');
   };
 
-  if (!strokeOrder) {
-    return (
-      <div className={cn("flex flex-col items-center gap-3", className)}>
-        <div 
-          className="bg-card rounded-xl border border-border flex items-center justify-center"
-          style={{ width: size, height: size }}
-        >
-          <span className="font-arabic text-6xl text-primary">{letter}</span>
-        </div>
-        <p className="text-xs text-muted-foreground">Stroke order not available</p>
-      </div>
-    );
-  }
-
-  const totalStrokes = strokeOrder.strokes.length;
-
   return (
     <div className={cn("flex flex-col items-center gap-3", className)}>
-      {/* Stroke progress indicator */}
-      <div className="flex items-center gap-1.5">
-        {strokeOrder.strokes.map((_, index) => (
-          <div
-            key={index}
-            className={cn(
-              "w-2 h-2 rounded-full transition-all duration-300",
-              index < currentStrokeIndex 
-                ? "bg-primary" 
-                : index === currentStrokeIndex && strokeProgress > 0
-                  ? "bg-primary/50 scale-125"
-                  : "bg-muted"
-            )}
-          />
-        ))}
+      {/* Progress bar */}
+      <div className="w-full max-w-[200px] h-1.5 bg-muted rounded-full overflow-hidden">
+        <div
+          className="h-full bg-primary rounded-full transition-[width] duration-75"
+          style={{ width: `${progress * 100}%` }}
+        />
       </div>
 
       {/* Canvas */}
@@ -411,11 +252,6 @@ const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
           <SkipForward className="w-4 h-4" />
         </Button>
       </div>
-
-      {/* Stroke count */}
-      <p className="text-xs text-muted-foreground">
-        Stroke {Math.min(currentStrokeIndex + 1, totalStrokes)} of {totalStrokes}
-      </p>
     </div>
   );
 };
