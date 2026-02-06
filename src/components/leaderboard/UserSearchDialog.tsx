@@ -97,11 +97,8 @@ const UserSearchDialog: React.FC<UserSearchDialogProps> = ({
 
               <Button
                 size="sm"
-                variant={isFollowing(profile.id) ? "outline" : "default"}
+                variant={isFollowing(profile.id) ? "destructive" : "default"}
                 onClick={() => handleFollowToggle(profile.id)}
-                className={cn(
-                  isFollowing(profile.id) && "text-destructive border-destructive hover:bg-destructive/10"
-                )}
               >
                 {isFollowing(profile.id) ? (
                   <>
