@@ -1,10 +1,11 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
-import { ArrowLeft, Volume2, CheckCircle2, RotateCcw, Pause, Play, Heart, Sparkles } from 'lucide-react';
+import { ArrowLeft, Volume2, CheckCircle2, RotateCcw, Pause, Play, Heart, Sparkles, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { dhikrList, dhikrCategories, Dhikr } from '@/data/dhikr';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
+import { useDhikrAudio } from '@/hooks/useDhikrAudio';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -75,10 +76,9 @@ const DhikrCard: React.FC<{
 const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
   const [selectedDhikr, setSelectedDhikr] = useState<Dhikr | null>(null);
   const [count, setCount] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [dhikrProgress, setDhikrProgress] = useState<DhikrProgress>(loadDhikrProgress);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const { isPlaying, isLoading, play: playDhikrAudio, stop: stopDhikrAudio } = useDhikrAudio();
 
   // Scroll to top on mount and when content changes
   useEffect(() => {
@@ -93,14 +93,6 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
     saveDhikrProgress(dhikrProgress);
   }, [dhikrProgress]);
 
-  useEffect(() => {
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
-    };
-  }, []);
-
   const filteredDhikr = selectedCategory === 'all' 
     ? dhikrList 
     : dhikrList.filter(d => d.category === selectedCategory);
@@ -109,58 +101,22 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
     ? Math.min((count / selectedDhikr.recommendedCount) * 100, 100) 
     : 0;
 
-  const playAudio = () => {
-    if (!selectedDhikr?.audioUrl) {
-      // Use speech synthesis as fallback
-      playSpeechSynthesis(selectedDhikr?.arabic || '');
+  const playAudio = async () => {
+    if (!selectedDhikr) return;
+    
+    if (isPlaying) {
+      stopDhikrAudio();
       return;
     }
-    
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
 
-    audioRef.current = new Audio(selectedDhikr.audioUrl);
-    audioRef.current.onplay = () => setIsPlaying(true);
-    audioRef.current.onended = () => setIsPlaying(false);
-    audioRef.current.onerror = () => {
-      // Fallback to speech synthesis
-      playSpeechSynthesis(selectedDhikr.arabic);
-    };
-    audioRef.current.play().catch(() => {
-      playSpeechSynthesis(selectedDhikr.arabic);
-    });
-    triggerHaptic('light');
-  };
-
-  const playSpeechSynthesis = (text: string) => {
-    if (!text) return;
-    
-    window.speechSynthesis.cancel();
-    
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'ar-SA';
-    utterance.rate = 0.8;
-    
-    const voices = window.speechSynthesis.getVoices();
-    const arabicVoice = voices.find(v => v.lang.startsWith('ar'));
-    if (arabicVoice) {
-      utterance.voice = arabicVoice;
+    const success = await playDhikrAudio(selectedDhikr.id, selectedDhikr.audioUrl);
+    if (!success) {
+      toast.error('Audio unavailable for this dhikr');
     }
-    
-    utterance.onstart = () => setIsPlaying(true);
-    utterance.onend = () => setIsPlaying(false);
-    
-    window.speechSynthesis.speak(utterance);
-    triggerHaptic('light');
   };
 
   const stopAudio = () => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
-    window.speechSynthesis.cancel();
-    setIsPlaying(false);
+    stopDhikrAudio();
   };
 
   const incrementCount = () => {
@@ -351,10 +307,16 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
         <Button
           variant="outline"
           size="sm"
-          onClick={isPlaying ? stopAudio : playAudio}
+          onClick={playAudio}
+          disabled={isLoading}
           className="mb-8"
         >
-          {isPlaying ? (
+          {isLoading ? (
+            <>
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              Loading...
+            </>
+          ) : isPlaying ? (
             <>
               <Pause className="w-4 h-4 mr-2" />
               Stop
