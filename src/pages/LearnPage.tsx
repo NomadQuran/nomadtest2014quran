@@ -496,24 +496,23 @@ const LearnPage: React.FC = () => {
 
             {/* Practice Memorized Section */}
             {hasMemorizedContent && (
-              <div className="mb-6">
-                <div className="flex gap-2 mb-2">
-                  <Button
-                    onClick={() => setShowModeSelector(true)}
-                    className="flex-1 bg-gold-gradient text-secondary-foreground p-6 h-auto rounded-2xl hover:opacity-90"
-                  >
-                    <div className="flex items-center gap-4 w-full">
-                      <div className="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center">
-                        <BookMarked className="w-7 h-7" />
-                      </div>
-                      <div className="text-left flex-1">
-                        <p className="text-lg font-semibold">Practice All Memorized</p>
-                        <p className="text-sm opacity-80">{memorizedAyahs.length} verses</p>
-                      </div>
-                      <Play className="w-6 h-6" />
+              <div className="mb-4">
+                <Button
+                  onClick={() => setShowModeSelector(true)}
+                  className="w-full bg-gold-gradient text-secondary-foreground p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden"
+                >
+                  <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMSkiLz48L3N2Zz4=')] opacity-30" />
+                  <div className="flex items-center gap-4 w-full relative z-10">
+                    <div className="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center">
+                      <BookMarked className="w-7 h-7" />
                     </div>
-                  </Button>
-                </div>
+                    <div className="text-left flex-1">
+                      <p className="text-lg font-semibold">Practice All Memorized</p>
+                      <p className="text-sm opacity-80">{memorizedAyahs.length} verses</p>
+                    </div>
+                    <Play className="w-6 h-6" />
+                  </div>
+                </Button>
               </div>
             )}
 
