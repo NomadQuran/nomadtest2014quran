@@ -1,39 +1,118 @@
 import { useState, useRef, useCallback } from 'react';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 
-// Individual harakat pronunciation audio from Wikimedia Commons
-// These are short clips demonstrating each vowel sound clearly
-const HARAKAT_AUDIO_MAP: Record<string, string> = {
-  // Short Vowels - using Arabic vowel sound files
-  'fatha': 'https://upload.wikimedia.org/wikipedia/commons/5/50/Open_front_unrounded_vowel.ogg', // "a" sound
-  'kasra': 'https://upload.wikimedia.org/wikipedia/commons/9/91/Close_front_unrounded_vowel.ogg', // "i" sound
-  'damma': 'https://upload.wikimedia.org/wikipedia/commons/5/5d/Close_back_rounded_vowel.ogg', // "u" sound
-  
-  // Long Vowels - extended versions
-  'alif-madd': 'https://upload.wikimedia.org/wikipedia/commons/5/50/Open_front_unrounded_vowel.ogg', // long "aa"
-  'yaa-madd': 'https://upload.wikimedia.org/wikipedia/commons/9/91/Close_front_unrounded_vowel.ogg', // long "ii"
-  'waw-madd': 'https://upload.wikimedia.org/wikipedia/commons/5/5d/Close_back_rounded_vowel.ogg', // long "uu"
-  
-  // Tanween - nasalized endings
-  'tanween-fath': 'https://upload.wikimedia.org/wikipedia/commons/5/50/Open_front_unrounded_vowel.ogg', // "an"
-  'tanween-kasr': 'https://upload.wikimedia.org/wikipedia/commons/9/91/Close_front_unrounded_vowel.ogg', // "in"
-  'tanween-damm': 'https://upload.wikimedia.org/wikipedia/commons/5/5d/Close_back_rounded_vowel.ogg', // "un"
-  
-  // Sukoon - absence of vowel (silence/stop)
-  'sukoon': 'https://upload.wikimedia.org/wikipedia/commons/4/41/Glottal_stop.ogg',
-  
-  // Shadda - gemination (doubling)
-  'shadda': 'https://upload.wikimedia.org/wikipedia/commons/4/41/Glottal_stop.ogg',
-  'shadda-fatha': 'https://upload.wikimedia.org/wikipedia/commons/5/50/Open_front_unrounded_vowel.ogg',
-  'shadda-kasra': 'https://upload.wikimedia.org/wikipedia/commons/9/91/Close_front_unrounded_vowel.ogg',
-  'shadda-damma': 'https://upload.wikimedia.org/wikipedia/commons/5/5d/Close_back_rounded_vowel.ogg',
-  
+// Arabic word pronunciation audio from Wikimedia Commons (Shtooka Project)
+// Native Arabic speaker recordings that clearly demonstrate each harakat
+// Using Special:FilePath redirect which resolves to upload.wikimedia.org (CORS-enabled)
+const WM = 'https://commons.wikimedia.org/wiki/Special:FilePath/';
+
+const HARAKAT_AUDIO_MAP: Record<string, { url: string; word: string; transliteration: string }> = {
+  // Short Vowels - demonstrated with clear Arabic words
+  'fatha': {
+    url: `${WM}Ar-%D8%A8%D8%A7%D8%A8.ogg`, // Ar-باب.ogg
+    word: 'بَاب',
+    transliteration: 'bāb (door)',
+  },
+  'kasra': {
+    url: `${WM}Ar-%D8%A8%D9%8A%D9%86.ogg`, // Ar-بين.ogg
+    word: 'بَيْن',
+    transliteration: 'bayn (between)',
+  },
+  'damma': {
+    url: `${WM}Ar-%D9%87%D9%88.ogg`, // Ar-هو.ogg
+    word: 'هُوَ',
+    transliteration: 'huwa (he)',
+  },
+
+  // Long Vowels - words with extended vowel sounds
+  'alif-madd': {
+    url: `${WM}Ar-%D9%86%D8%A7%D8%B1.ogg`, // Ar-نار.ogg
+    word: 'نَار',
+    transliteration: 'nār (fire)',
+  },
+  'yaa-madd': {
+    url: `${WM}Ar-%D8%A8%D8%B9%D9%8A%D8%AF.ogg`, // Ar-بعيد.ogg
+    word: 'بَعِيد',
+    transliteration: "ba'eed (far)",
+  },
+  'waw-madd': {
+    url: `${WM}Ar-%D9%88%D8%B5%D9%88%D9%84.ogg`, // Ar-وصول.ogg
+    word: 'وُصُول',
+    transliteration: 'wuṣūl (arrival)',
+  },
+
+  // Tanween - nunation endings
+  'tanween-fath': {
+    url: `${WM}Ar-%D8%A8%D8%B9%D9%8A%D8%AF%D8%A7%D9%8B.ogg`, // Ar-بعيداً.ogg
+    word: 'بَعِيدًا',
+    transliteration: "ba'eedan",
+  },
+  'tanween-kasr': {
+    url: `${WM}Ar-%D9%86%D8%A7%D8%AF%D9%8D.ogg`, // Ar-نادٍ.ogg
+    word: 'نَادٍ',
+    transliteration: 'nādin (club)',
+  },
+  'tanween-damm': {
+    url: `${WM}Ar-%D9%86%D8%B8%D8%A7%D9%85.ogg`, // Ar-نظام.ogg
+    word: 'نِظَامٌ',
+    transliteration: 'niẓāmun (system)',
+  },
+
+  // Sukoon - consonant with no vowel
+  'sukoon': {
+    url: `${WM}Ar-%D9%86%D8%B5%D9%81.ogg`, // Ar-نصف.ogg
+    word: 'نِصْف',
+    transliteration: 'niṣf (half)',
+  },
+
+  // Shadda - geminated consonants
+  'shadda': {
+    url: `${WM}Ar-%D8%AA%D8%B3%D8%A8%D8%A8.ogg`, // Ar-تسبب.ogg
+    word: 'تَسَبَّبَ',
+    transliteration: 'tasabbaba (caused)',
+  },
+  'shadda-fatha': {
+    url: `${WM}Ar-%D8%AA%D8%B3%D8%A8%D8%A8.ogg`, // Ar-تسبب.ogg
+    word: 'تَسَبَّبَ',
+    transliteration: 'tasabbaba (caused)',
+  },
+  'shadda-kasra': {
+    url: `${WM}Ar-%D8%AA%D9%82%D8%B1%D9%8A%D8%A8%D9%8A.ogg`, // Ar-تقريبي.ogg
+    word: 'تَقْرِيبِيّ',
+    transliteration: 'taqreebiyy (approximate)',
+  },
+  'shadda-damma': {
+    url: `${WM}Ar-%D8%AA%D8%B7%D9%88%D8%B1.ogg`, // Ar-تطور.ogg
+    word: 'تَطَوُّر',
+    transliteration: 'taṭawwur (development)',
+  },
+
   // Special marks
-  'maddah': 'https://upload.wikimedia.org/wikipedia/commons/5/50/Open_front_unrounded_vowel.ogg', // extended alif
-  'hamzat-wasl': 'https://upload.wikimedia.org/wikipedia/commons/4/41/Glottal_stop.ogg',
-  'alif-khanjariyya': 'https://upload.wikimedia.org/wikipedia/commons/5/50/Open_front_unrounded_vowel.ogg',
-  'small-yaa': 'https://upload.wikimedia.org/wikipedia/commons/9/91/Close_front_unrounded_vowel.ogg',
-  'small-waw': 'https://upload.wikimedia.org/wikipedia/commons/5/5d/Close_back_rounded_vowel.ogg',
+  'maddah': {
+    url: `${WM}Ar-%D9%82%D9%85%D8%B1.ogg`, // Ar-قمر.ogg
+    word: 'قَمَر',
+    transliteration: 'qamar (moon)',
+  },
+  'hamzat-wasl': {
+    url: `${WM}Ar-al_islam.ogg`, // Ar-al islam.ogg
+    word: 'الإسلام',
+    transliteration: 'al-islām (Islam)',
+  },
+  'alif-khanjariyya': {
+    url: `${WM}Ar-%D9%87%D9%83%D8%B0%D8%A7.ogg`, // Ar-هكذا.ogg
+    word: 'هٰكَذَا',
+    transliteration: 'hākadhā (like this)',
+  },
+  'small-yaa': {
+    url: `${WM}Ar-%D8%A8%D8%B9%D9%8A%D8%AF.ogg`, // Ar-بعيد.ogg
+    word: 'بَعِيد',
+    transliteration: "ba'eed (far)",
+  },
+  'small-waw': {
+    url: `${WM}Ar-%D9%88%D8%AC%D9%88%D8%AF.ogg`, // Ar-وجود.ogg
+    word: 'وُجُود',
+    transliteration: 'wujūd (existence)',
+  },
 };
 
 interface UseHarakatAudioOptions {
@@ -51,14 +130,15 @@ export const useHarakatAudio = (options: UseHarakatAudioOptions = {}) => {
     if (!audioRef.current) {
       audioRef.current = new Audio();
       audioRef.current.preload = 'auto';
+      audioRef.current.crossOrigin = 'anonymous';
     }
     return audioRef.current;
   }, []);
 
   const play = useCallback(async (harakaId: string) => {
-    const audioUrl = HARAKAT_AUDIO_MAP[harakaId];
+    const entry = HARAKAT_AUDIO_MAP[harakaId];
     
-    if (!audioUrl) {
+    if (!entry) {
       console.warn(`No audio for haraka: ${harakaId}`);
       options.onError?.(new Error(`No audio for ${harakaId}`));
       return false;
@@ -108,7 +188,7 @@ export const useHarakatAudio = (options: UseHarakatAudioOptions = {}) => {
         resolve(false);
       };
 
-      audio.src = audioUrl;
+      audio.src = entry.url;
       audio.load();
     });
   }, [getOrCreateAudio, options]);
@@ -126,6 +206,12 @@ export const useHarakatAudio = (options: UseHarakatAudioOptions = {}) => {
     return !!HARAKAT_AUDIO_MAP[harakaId];
   }, []);
 
+  const getAudioInfo = useCallback((harakaId: string) => {
+    const entry = HARAKAT_AUDIO_MAP[harakaId];
+    if (!entry) return null;
+    return { word: entry.word, transliteration: entry.transliteration };
+  }, []);
+
   return {
     isPlaying,
     isLoading,
@@ -133,5 +219,6 @@ export const useHarakatAudio = (options: UseHarakatAudioOptions = {}) => {
     play,
     stop,
     hasAudio,
+    getAudioInfo,
   };
 };
