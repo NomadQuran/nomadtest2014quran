@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 
 // Audio files from Wikimedia Commons - reliable Arabic letter pronunciations
@@ -111,6 +111,20 @@ export const useArabicLetterAudio = (options: UseArabicLetterAudioOptions = {}) 
       audioRef.current.currentTime = 0;
       setIsPlaying(false);
     }
+  }, []);
+
+  // Auto-cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.onended = null;
+        audioRef.current.onerror = null;
+        audioRef.current.oncanplaythrough = null;
+        audioRef.current.src = '';
+        audioRef.current = null;
+      }
+    };
   }, []);
 
   const hasAudio = useCallback((letterId: string) => {

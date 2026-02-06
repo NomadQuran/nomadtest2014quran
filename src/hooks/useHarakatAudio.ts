@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 
 // Arabic word pronunciation files from Wikimedia Commons (Shtooka Project)
@@ -238,6 +238,20 @@ export const useHarakatAudio = (options: UseHarakatAudioOptions = {}) => {
       setIsPlaying(false);
       setCurrentHarakaId(null);
     }
+  }, []);
+
+  // Auto-cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.onended = null;
+        audioRef.current.onerror = null;
+        audioRef.current.oncanplaythrough = null;
+        audioRef.current.src = '';
+        audioRef.current = null;
+      }
+    };
   }, []);
 
   const hasAudio = useCallback((harakaId: string) => {

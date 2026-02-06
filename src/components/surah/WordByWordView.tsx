@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Volume2 } from 'lucide-react';
 import { WordData } from '@/hooks/useWordByWord';
 import { cn } from '@/lib/utils';
@@ -19,6 +19,18 @@ const WordByWordView: React.FC<WordByWordViewProps> = ({
   const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  // Cleanup audio on unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.onended = null;
+        audioRef.current.onerror = null;
+        audioRef.current.src = '';
+        audioRef.current = null;
+      }
+    };
+  }, []);
   const playWordAudio = async (word: WordData) => {
     if (!word.audioUrl) return;
 

@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { getAudioUrl } from '@/data/reciters';
 import { useQuran } from '@/context/QuranContext';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
@@ -104,6 +104,21 @@ export const useTajweedAudio = () => {
       setIsPlaying(false);
       setPlayingKey(null);
     }
+  }, []);
+
+  // Auto-cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.oncanplay = null;
+        audioRef.current.onplay = null;
+        audioRef.current.onended = null;
+        audioRef.current.onerror = null;
+        audioRef.current.src = '';
+        audioRef.current = null;
+      }
+    };
   }, []);
 
   return { isPlaying, isLoading, playingKey, play, stop };

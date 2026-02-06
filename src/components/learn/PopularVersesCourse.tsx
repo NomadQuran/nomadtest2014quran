@@ -109,6 +109,11 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
     return () => {
       if (audioRef.current) {
         audioRef.current.pause();
+        audioRef.current.onended = null;
+        audioRef.current.onerror = null;
+        audioRef.current.onplay = null;
+        audioRef.current.src = '';
+        audioRef.current = null;
       }
     };
   }, []);

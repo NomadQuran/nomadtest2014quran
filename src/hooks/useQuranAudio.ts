@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback } from 'react';
+import { useRef, useState, useCallback, useEffect } from 'react';
 import { getAudioUrl } from '@/data/reciters';
 import { useQuran } from '@/context/QuranContext';
 import { toast } from 'sonner';
@@ -154,6 +154,22 @@ export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
     }
     setIsPlaying(false);
     setIsLoading(false);
+  }, []);
+
+  // Auto-cleanup on unmount so consumers don't need to remember
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.oncanplay = null;
+        audioRef.current.onplay = null;
+        audioRef.current.onended = null;
+        audioRef.current.onerror = null;
+        audioRef.current.onabort = null;
+        audioRef.current.src = '';
+        audioRef.current = null;
+      }
+    };
   }, []);
 
   return {
