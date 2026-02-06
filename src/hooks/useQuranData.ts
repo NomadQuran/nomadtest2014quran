@@ -254,22 +254,40 @@ export const useQuranData = () => {
         }));
       }
 
-      // Get transliteration from Fawaz Ahmed API (ara-quran-la edition)
+      // Get transliteration from alquran.cloud (en.transliteration edition)
+      // This edition handles tajweed rules properly (silent letters, assimilation, etc.)
       let transliterationAyahs: { number: number; text: string; numberInSurah: number }[] = [];
       
-      const translitData = await fetchFromFawaz('ara-quran-la', surahNumber);
-      if (translitData && translitData.chapter && Array.isArray(translitData.chapter)) {
-        transliterationAyahs = translitData.chapter.map((ayah: any) => {
-          const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
-          return {
-            number: verseNum,
-            text: ayah.text,
-            numberInSurah: verseNum,
-          };
-        });
-      } else {
-        // Fallback to quranapi if available
-        if (quranApiData.englishTransliteration) {
+      try {
+        const translitRes = await fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/en.transliteration`);
+        if (translitRes.ok) {
+          const translitJson = await translitRes.json();
+          const ayahs = translitJson?.data?.ayahs;
+          if (Array.isArray(ayahs)) {
+            transliterationAyahs = ayahs.map((a: any) => ({
+              number: a.numberInSurah,
+              text: a.text,
+              numberInSurah: a.numberInSurah,
+            }));
+          }
+        }
+      } catch (err) {
+        console.log('alquran.cloud transliteration fetch failed:', err);
+      }
+
+      // Fallback chain: Fawaz ara-quran-la → quranapi.pages.dev
+      if (transliterationAyahs.length === 0) {
+        const translitData = await fetchFromFawaz('ara-quran-la', surahNumber);
+        if (translitData && translitData.chapter && Array.isArray(translitData.chapter)) {
+          transliterationAyahs = translitData.chapter.map((ayah: any) => {
+            const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
+            return {
+              number: verseNum,
+              text: ayah.text,
+              numberInSurah: verseNum,
+            };
+          });
+        } else if (quranApiData.englishTransliteration) {
           transliterationAyahs = quranApiData.englishTransliteration.map((text: string, idx: number) => ({
             number: idx + 1,
             text: text,
