@@ -42,6 +42,7 @@ const SurahPage: React.FC = () => {
   const [showRangeHeader, setShowRangeHeader] = useState(false);
   const [showRangeControls, setShowRangeControls] = useState(false);
   const [currentRangeAyah, setCurrentRangeAyah] = useState(1);
+  const [rangeRepeatCount, setRangeRepeatCount] = useState(1);
   const [wordByWordMode, setWordByWordMode] = useState(() => {
     const saved = localStorage.getItem('quran-wbw-mode');
     return saved ? JSON.parse(saved) : false;
@@ -54,7 +55,7 @@ const SurahPage: React.FC = () => {
     return stored ? JSON.parse(stored) : null;
   });
   
-  const rangePlaybackRef = useRef({ start: 1, end: 1, loop: false, current: 1, active: false });
+  const rangePlaybackRef = useRef({ start: 1, end: 1, loop: false, current: 1, active: false, repeatCount: 1, currentRepeat: 1 });
   const ayahRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   const { loading, error, fetchSurah } = useQuranData();
@@ -69,7 +70,17 @@ const SurahPage: React.FC = () => {
   const handleAudioEnded = useCallback(() => {
     // Handle range playback
     if (rangePlaybackRef.current.active) {
-      const { start, end, loop, current } = rangePlaybackRef.current;
+      const { start, end, loop, current, repeatCount, currentRepeat } = rangePlaybackRef.current;
+      
+      // Check if we need to repeat the current ayah
+      if (currentRepeat < repeatCount) {
+        // Repeat same ayah — auto-play effect will fire since isPlaying becomes false
+        rangePlaybackRef.current.currentRepeat = currentRepeat + 1;
+        return;
+      }
+      
+      // Done repeating current ayah, move to next
+      rangePlaybackRef.current.currentRepeat = 1;
       const nextAyah = current + 1;
       
       if (nextAyah <= end) {
@@ -156,7 +167,7 @@ const SurahPage: React.FC = () => {
   }, [surahPlaybackIndex]);
 
   // Range playback controls
-  const handleRangePlay = useCallback((start: number, end: number, loop: boolean) => {
+  const handleRangePlay = useCallback((start: number, end: number, loop: boolean, repeatCount: number = 1) => {
     if (!surahNumber) return;
     
     setRangeStart(start);
@@ -165,13 +176,14 @@ const SurahPage: React.FC = () => {
     setCurrentRangeAyah(start);
     setFocusedAyahIndex(start - 1);
     
-    rangePlaybackRef.current = { start, end, loop, current: start, active: true };
+    rangePlaybackRef.current = { start, end, loop, current: start, active: true, repeatCount, currentRepeat: 1 };
     setRangePlaybackActive(true);
     setShowRangeHeader(true);
     
     // Start playing
     play(Number(surahNumber), start);
-    toast.info(`Playing ayahs ${start} to ${end}${loop ? ' (looping)' : ''}`);
+    const repeatInfo = repeatCount > 1 ? ` • ${repeatCount}x each` : '';
+    toast.info(`Playing ayahs ${start} to ${end}${loop ? ' (looping)' : ''}${repeatInfo}`);
   }, [surahNumber, play]);
 
   const handleRangePause = useCallback(() => {
@@ -189,7 +201,7 @@ const SurahPage: React.FC = () => {
 
   const handleRangeStop = useCallback(() => {
     stop();
-    rangePlaybackRef.current = { start: 1, end: ayahs.length || 1, loop: false, current: 1, active: false };
+    rangePlaybackRef.current = { start: 1, end: ayahs.length || 1, loop: false, current: 1, active: false, repeatCount: 1, currentRepeat: 1 };
     setRangePlaybackActive(false);
     setShowRangeHeader(false);
     setCurrentRangeAyah(1);
@@ -449,6 +461,11 @@ const SurahPage: React.FC = () => {
               <span>Ayah {rangeStart}</span>
               <span className="text-primary font-medium">
                 {currentRangeAyah - rangeStart + 1} / {rangeEnd - rangeStart + 1}
+                {rangePlaybackRef.current.repeatCount > 1 && (
+                  <span className="text-muted-foreground ml-1">
+                    (play {rangePlaybackRef.current.currentRepeat}/{rangePlaybackRef.current.repeatCount})
+                  </span>
+                )}
               </span>
               <span>Ayah {rangeEnd}</span>
             </div>
@@ -560,6 +577,7 @@ const SurahPage: React.FC = () => {
           isPlaying={isPlaying}
           isLoading={isLoading}
           isLooping={rangeLoop}
+          repeatInfo={rangePlaybackRef.current.repeatCount > 1 ? `${rangePlaybackRef.current.currentRepeat}/${rangePlaybackRef.current.repeatCount}` : undefined}
           onPause={handleRangePause}
           onResume={handleRangeResume}
           onStop={handleRangeStop}
@@ -673,6 +691,37 @@ const SurahPage: React.FC = () => {
                     />
                   </div>
 
+                  {/* Repeat Each Ayah */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Repeat1 className={cn(
+                          "w-4 h-4",
+                          rangeRepeatCount > 1 ? "text-primary-foreground" : "text-primary-foreground/50"
+                        )} />
+                        <span className="text-sm text-primary-foreground/80">Repeat Each Ayah</span>
+                      </div>
+                      <span className="text-sm font-semibold text-primary-foreground bg-primary-foreground/10 px-2 py-0.5 rounded-full">
+                        {rangeRepeatCount}x
+                      </span>
+                    </div>
+                    <Slider
+                      value={[rangeRepeatCount]}
+                      onValueChange={(value) => setRangeRepeatCount(value[0])}
+                      min={1}
+                      max={5}
+                      step={1}
+                      className="[&_[role=slider]]:bg-primary-foreground [&_[role=slider]]:border-0"
+                    />
+                    <div className="flex justify-between text-xs text-primary-foreground/50 px-1">
+                      <span>1x</span>
+                      <span>2x</span>
+                      <span>3x</span>
+                      <span>4x</span>
+                      <span>5x</span>
+                    </div>
+                  </div>
+
                   {/* Loop toggle and actions */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -713,7 +762,7 @@ const SurahPage: React.FC = () => {
                         handleRangeResume();
                       }
                     } else {
-                      handleRangePlay(rangeStart, rangeEnd, rangeLoop);
+                      handleRangePlay(rangeStart, rangeEnd, rangeLoop, rangeRepeatCount);
                     }
                   }}
                   disabled={isLoading}
