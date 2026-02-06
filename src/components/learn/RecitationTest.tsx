@@ -156,19 +156,19 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
       {/* Footer Actions */}
       <div className="flex items-center justify-between w-full pt-4 border-t border-border">
         <Button
-          variant="ghost"
+          variant="secondary"
           size="sm"
           onClick={resetTest}
-          className="gap-2 text-muted-foreground"
+          className="gap-2"
         >
           <RotateCcw className="w-4 h-4" />
           Reset
         </Button>
         <Button
-          variant="ghost"
+          variant="secondary"
           size="sm"
           onClick={onSkip}
-          className="gap-2 text-muted-foreground"
+          className="gap-2"
         >
           Skip
           <SkipForward className="w-4 h-4" />
