@@ -16,13 +16,13 @@ const WordByWordToggle: React.FC<WordByWordToggleProps> = ({
 }) => {
   return (
     <Button
-      variant={isWordByWord ? "default" : "outline"}
+      variant={isWordByWord ? "default" : "secondary"}
       size="sm"
       onClick={onToggle}
       disabled={disabled}
       className={cn(
         "gap-2 transition-all",
-        isWordByWord && "bg-primary text-primary-foreground"
+        isWordByWord ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"
       )}
     >
       {isWordByWord ? (
