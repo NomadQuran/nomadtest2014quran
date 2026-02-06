@@ -527,9 +527,6 @@ const LearnPage: React.FC = () => {
                 style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
               >
                 <div className="flex items-center gap-4 w-full">
-                  <div className="w-12 h-12 bg-blue-500/10 rounded-full flex items-center justify-center">
-                    <BookOpen className="w-6 h-6 text-blue-500" />
-                  </div>
                   <div className="text-left flex-1">
                     <p className="text-base font-semibold text-foreground">Learn Arabic for Quran</p>
                     <p className="text-sm text-muted-foreground">Master the alphabet with lessons & quizzes</p>
@@ -548,9 +545,6 @@ const LearnPage: React.FC = () => {
                 style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
               >
                 <div className="flex items-center gap-4 w-full">
-                  <div className="w-12 h-12 bg-purple-500/10 rounded-full flex items-center justify-center">
-                    <Languages className="w-6 h-6 text-purple-500" />
-                  </div>
                   <div className="text-left flex-1">
                     <p className="text-base font-semibold text-foreground">Harakat & Vowels</p>
                     <p className="text-sm text-muted-foreground">Learn Quranic Arabic vowel marks</p>
@@ -569,9 +563,6 @@ const LearnPage: React.FC = () => {
                 style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
               >
                 <div className="flex items-center gap-4 w-full">
-                  <div className="w-12 h-12 bg-rose-500/10 rounded-full flex items-center justify-center">
-                    <Music className="w-6 h-6 text-rose-500" />
-                  </div>
                   <div className="text-left flex-1">
                     <p className="text-base font-semibold text-foreground">Tajweed Rules</p>
                     <p className="text-sm text-muted-foreground">Idgham, Ikhfa, Qalqalah & more</p>
@@ -590,9 +581,6 @@ const LearnPage: React.FC = () => {
                 style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
               >
                 <div className="flex items-center gap-4 w-full">
-                  <div className="w-12 h-12 bg-gold/10 rounded-full flex items-center justify-center">
-                    <Star className="w-6 h-6 text-gold" />
-                  </div>
                   <div className="text-left flex-1">
                     <p className="text-base font-semibold text-foreground">Popular Verses</p>
                     <p className="text-sm text-muted-foreground">Ayatul Kursi, Amana Rasool & more</p>
@@ -611,9 +599,6 @@ const LearnPage: React.FC = () => {
                 style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
               >
                 <div className="flex items-center gap-4 w-full">
-                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                    <Heart className="w-6 h-6 text-primary" />
-                  </div>
                   <div className="text-left flex-1">
                     <p className="text-base font-semibold text-foreground">Dhikr & Adhkar</p>
                     <p className="text-sm text-muted-foreground">Daily remembrance with counter</p>
@@ -632,9 +617,6 @@ const LearnPage: React.FC = () => {
                 style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
               >
                 <div className="flex items-center gap-4 w-full">
-                  <div className="w-12 h-12 bg-cyan-500/10 rounded-full flex items-center justify-center">
-                    <Droplets className="w-6 h-6 text-cyan-500" />
-                  </div>
                   <div className="text-left flex-1">
                     <p className="text-base font-semibold text-foreground">Learn Wudu</p>
                     <p className="text-sm text-muted-foreground">Step-by-step ablution guide</p>
@@ -653,9 +635,6 @@ const LearnPage: React.FC = () => {
                 style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
               >
                 <div className="flex items-center gap-4 w-full">
-                  <div className="w-12 h-12 bg-amber-500/10 rounded-full flex items-center justify-center">
-                    <BookMarked className="w-6 h-6 text-amber-500" />
-                  </div>
                   <div className="text-left flex-1">
                     <p className="text-base font-semibold text-foreground">Hisn al-Muslim</p>
                     <p className="text-sm text-muted-foreground">Fortress of the Muslim - 77+ duas</p>
