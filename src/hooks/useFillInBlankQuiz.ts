@@ -36,15 +36,16 @@ export const useFillInBlankQuiz = () => {
     try {
       const verseWords = await fetchVerseWords(surahNumber, ayahNumber);
       
-      if (!verseWords || verseWords.words.length < 3) {
-        // Need at least 3 words to have a meaningful fill-in-blank
+      if (!verseWords || verseWords.words.length < 2) {
+        // Need at least 2 words to have a fill-in-blank
+        setError('too_few_words');
         setLoading(false);
         return null;
       }
 
       const words = verseWords.words;
       
-      // Pick a random word to hide (avoid first and last word for better context)
+      // Pick a random word to hide
       const availableIndices = words.length > 3 
         ? Array.from({ length: words.length - 2 }, (_, i) => i + 1)
         : Array.from({ length: words.length }, (_, i) => i);
@@ -56,15 +57,14 @@ export const useFillInBlankQuiz = () => {
       const otherWords = words
         .filter((_, i) => i !== hiddenWordIndex)
         .map(w => w.text)
-        .filter(text => text !== hiddenWord.text); // Ensure no duplicates
+        .filter(text => text !== hiddenWord.text);
 
       // Get unique choices
       const uniqueOtherWords = [...new Set(otherWords)];
       
-      // Pick 3 random distractors (or less if not enough words)
+      // Pick up to 3 random distractors
       const distractors = shuffleArray(uniqueOtherWords).slice(0, 3);
       
-      // If we don't have enough distractors from this verse, that's okay - we'll work with what we have
       const allChoices = [hiddenWord.text, ...distractors];
       const shuffledChoices = shuffleArray(allChoices);
       const correctChoiceIndex = shuffledChoices.indexOf(hiddenWord.text);

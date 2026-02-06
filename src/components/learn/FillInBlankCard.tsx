@@ -21,12 +21,13 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   onCorrect,
   onIncorrect,
 }) => {
-  const { generateQuestion, loading: questionLoading } = useFillInBlankQuiz();
+  const { generateQuestion, loading: questionLoading, error: questionError } = useFillInBlankQuiz();
   const { isPlaying, isLoading: audioLoading, play } = useQuranAudio();
   
   const [question, setQuestion] = useState<FillInBlankQuestion | null>(null);
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
+  const [failedToGenerate, setFailedToGenerate] = useState(false);
 
   // Generate question when ayah changes - use refs to avoid dependency issues
   const surahRef = React.useRef(surahNumber);
@@ -40,13 +41,23 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
       setQuestion(null);
       setSelectedChoice(null);
       setShowResult(false);
+      setFailedToGenerate(false);
     }
     
     const loadQuestion = async () => {
       const q = await generateQuestion(surahNumber, ayahNumber);
-      setQuestion(q);
-      setSelectedChoice(null);
-      setShowResult(false);
+      if (q) {
+        setQuestion(q);
+        setSelectedChoice(null);
+        setShowResult(false);
+        setFailedToGenerate(false);
+      } else {
+        // Question couldn't be generated (too few words) - auto-skip after brief delay
+        setFailedToGenerate(true);
+        setTimeout(() => {
+          onCorrect();
+        }, 1500);
+      }
     };
     loadQuestion();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -75,6 +86,17 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   const playAudio = async () => {
     await play(surahNumber, ayahNumber);
   };
+
+  if (failedToGenerate) {
+    return (
+      <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
+        <div className="flex flex-col items-center justify-center h-48 gap-3">
+          <p className="text-muted-foreground text-sm text-center">This verse is too short for fill-in-the-blank</p>
+          <p className="text-xs text-muted-foreground">Skipping automatically...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (questionLoading || !question) {
     return (
