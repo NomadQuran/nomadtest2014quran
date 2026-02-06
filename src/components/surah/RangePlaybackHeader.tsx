@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Play, Pause, X } from 'lucide-react';
+import { ArrowLeft, Play, Pause, X, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
@@ -72,7 +72,7 @@ const RangePlaybackHeader: React.FC<RangePlaybackHeaderProps> = ({
               Ayah {currentAyah}
             </span>
             <span className="text-muted-foreground text-xs">
-              {currentPosition}/{totalAyahs} {isLooping && '🔄'}{repeatInfo && ` ${repeatInfo}`}
+              {currentPosition}/{totalAyahs} {isLooping && <RotateCcw className="inline w-3 h-3 text-primary" />}{repeatInfo && ` ${repeatInfo}`}
             </span>
           </div>
           <Progress value={progressPercent} className="h-2" />
