@@ -315,7 +315,7 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
       <Progress value={progress} className="h-2 rounded-none" />
 
       {/* Content */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6">
+      <div className="flex-1 flex flex-col items-center justify-start p-6 overflow-y-auto scrollbar-none">
         {/* Benefit */}
         <div className="bg-primary/10 rounded-xl p-3 mb-6 max-w-sm">
           <p className="text-sm text-center text-primary">
