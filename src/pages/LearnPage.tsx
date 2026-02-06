@@ -518,69 +518,6 @@ const LearnPage: React.FC = () => {
             )}
 
 
-            {/* Popular Verses Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => setShowPopularVerses(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="w-12 h-12 bg-gold/10 rounded-full flex items-center justify-center">
-                    <Star className="w-6 h-6 text-gold" />
-                  </div>
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold text-foreground">Popular Verses</p>
-                    <p className="text-sm text-muted-foreground">Ayatul Kursi, Amana Rasool & more</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5 text-muted-foreground" />
-                </div>
-              </Button>
-            </div>
-
-            {/* Dhikr Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => setShowDhikrCourse(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                    <Heart className="w-6 h-6 text-primary" />
-                  </div>
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold text-foreground">Dhikr & Adhkar</p>
-                    <p className="text-sm text-muted-foreground">Daily remembrance with counter</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5 text-muted-foreground" />
-                </div>
-              </Button>
-            </div>
-
-            {/* Hisn al-Muslim Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => setShowHisnCourse(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="w-12 h-12 bg-amber-500/10 rounded-full flex items-center justify-center">
-                    <BookMarked className="w-6 h-6 text-amber-500" />
-                  </div>
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold text-foreground">Hisn al-Muslim</p>
-                    <p className="text-sm text-muted-foreground">Fortress of the Muslim - 77+ duas</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5 text-muted-foreground" />
-                </div>
-              </Button>
-            </div>
-
             {/* Learn Arabic for Quran Course */}
             <div className="mb-4">
               <Button
@@ -596,27 +533,6 @@ const LearnPage: React.FC = () => {
                   <div className="text-left flex-1">
                     <p className="text-base font-semibold text-foreground">Learn Arabic for Quran</p>
                     <p className="text-sm text-muted-foreground">Master the alphabet with lessons & quizzes</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5 text-muted-foreground" />
-                </div>
-              </Button>
-            </div>
-
-            {/* Wudu Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => setShowWuduCourse(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="w-12 h-12 bg-cyan-500/10 rounded-full flex items-center justify-center">
-                    <Droplets className="w-6 h-6 text-cyan-500" />
-                  </div>
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold text-foreground">Learn Wudu</p>
-                    <p className="text-sm text-muted-foreground">Step-by-step ablution guide</p>
                   </div>
                   <ArrowRight className="w-5 h-5 text-muted-foreground" />
                 </div>
@@ -659,6 +575,90 @@ const LearnPage: React.FC = () => {
                   <div className="text-left flex-1">
                     <p className="text-base font-semibold text-foreground">Tajweed Rules</p>
                     <p className="text-sm text-muted-foreground">Idgham, Ikhfa, Qalqalah & more</p>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-muted-foreground" />
+                </div>
+              </Button>
+            </div>
+
+            {/* Popular Verses Course */}
+            <div className="mb-4">
+              <Button
+                onClick={() => setShowPopularVerses(true)}
+                variant="ghost"
+                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
+              >
+                <div className="flex items-center gap-4 w-full">
+                  <div className="w-12 h-12 bg-gold/10 rounded-full flex items-center justify-center">
+                    <Star className="w-6 h-6 text-gold" />
+                  </div>
+                  <div className="text-left flex-1">
+                    <p className="text-base font-semibold text-foreground">Popular Verses</p>
+                    <p className="text-sm text-muted-foreground">Ayatul Kursi, Amana Rasool & more</p>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-muted-foreground" />
+                </div>
+              </Button>
+            </div>
+
+            {/* Dhikr Course */}
+            <div className="mb-4">
+              <Button
+                onClick={() => setShowDhikrCourse(true)}
+                variant="ghost"
+                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
+              >
+                <div className="flex items-center gap-4 w-full">
+                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                    <Heart className="w-6 h-6 text-primary" />
+                  </div>
+                  <div className="text-left flex-1">
+                    <p className="text-base font-semibold text-foreground">Dhikr & Adhkar</p>
+                    <p className="text-sm text-muted-foreground">Daily remembrance with counter</p>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-muted-foreground" />
+                </div>
+              </Button>
+            </div>
+
+            {/* Wudu Course */}
+            <div className="mb-4">
+              <Button
+                onClick={() => setShowWuduCourse(true)}
+                variant="ghost"
+                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
+              >
+                <div className="flex items-center gap-4 w-full">
+                  <div className="w-12 h-12 bg-cyan-500/10 rounded-full flex items-center justify-center">
+                    <Droplets className="w-6 h-6 text-cyan-500" />
+                  </div>
+                  <div className="text-left flex-1">
+                    <p className="text-base font-semibold text-foreground">Learn Wudu</p>
+                    <p className="text-sm text-muted-foreground">Step-by-step ablution guide</p>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-muted-foreground" />
+                </div>
+              </Button>
+            </div>
+
+            {/* Hisn al-Muslim Course */}
+            <div className="mb-4">
+              <Button
+                onClick={() => setShowHisnCourse(true)}
+                variant="ghost"
+                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
+              >
+                <div className="flex items-center gap-4 w-full">
+                  <div className="w-12 h-12 bg-amber-500/10 rounded-full flex items-center justify-center">
+                    <BookMarked className="w-6 h-6 text-amber-500" />
+                  </div>
+                  <div className="text-left flex-1">
+                    <p className="text-base font-semibold text-foreground">Hisn al-Muslim</p>
+                    <p className="text-sm text-muted-foreground">Fortress of the Muslim - 77+ duas</p>
                   </div>
                   <ArrowRight className="w-5 h-5 text-muted-foreground" />
                 </div>
