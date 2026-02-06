@@ -1,118 +1,148 @@
 import { useState, useRef, useCallback } from 'react';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 
-// Arabic word pronunciation audio from Wikimedia Commons (Shtooka Project)
-// Native Arabic speaker recordings that clearly demonstrate each harakat
-// Using Special:FilePath redirect which resolves to upload.wikimedia.org (CORS-enabled)
-const WM = 'https://commons.wikimedia.org/wiki/Special:FilePath/';
-
-const HARAKAT_AUDIO_MAP: Record<string, { url: string; word: string; transliteration: string }> = {
-  // Short Vowels - demonstrated with clear Arabic words
+// Arabic word pronunciation files from Wikimedia Commons (Shtooka Project)
+// Native Arabic speaker recordings that demonstrate each harakat
+// We store filenames and resolve direct URLs via the Wikimedia API (CORS-enabled)
+const HARAKAT_AUDIO_MAP: Record<string, { filename: string; word: string; transliteration: string }> = {
+  // Short Vowels
   'fatha': {
-    url: `${WM}Ar-%D8%A8%D8%A7%D8%A8.ogg`, // Ar-باب.ogg
+    filename: 'Ar-باب.ogg',
     word: 'بَاب',
     transliteration: 'bāb (door)',
   },
   'kasra': {
-    url: `${WM}Ar-%D8%A8%D9%8A%D9%86.ogg`, // Ar-بين.ogg
+    filename: 'Ar-بين.ogg',
     word: 'بَيْن',
     transliteration: 'bayn (between)',
   },
   'damma': {
-    url: `${WM}Ar-%D9%87%D9%88.ogg`, // Ar-هو.ogg
+    filename: 'Ar-هو.ogg',
     word: 'هُوَ',
     transliteration: 'huwa (he)',
   },
 
-  // Long Vowels - words with extended vowel sounds
+  // Long Vowels
   'alif-madd': {
-    url: `${WM}Ar-%D9%86%D8%A7%D8%B1.ogg`, // Ar-نار.ogg
+    filename: 'Ar-نار.ogg',
     word: 'نَار',
     transliteration: 'nār (fire)',
   },
   'yaa-madd': {
-    url: `${WM}Ar-%D8%A8%D8%B9%D9%8A%D8%AF.ogg`, // Ar-بعيد.ogg
+    filename: 'Ar-بعيد.ogg',
     word: 'بَعِيد',
     transliteration: "ba'eed (far)",
   },
   'waw-madd': {
-    url: `${WM}Ar-%D9%88%D8%B5%D9%88%D9%84.ogg`, // Ar-وصول.ogg
+    filename: 'Ar-وصول.ogg',
     word: 'وُصُول',
     transliteration: 'wuṣūl (arrival)',
   },
 
-  // Tanween - nunation endings
+  // Tanween
   'tanween-fath': {
-    url: `${WM}Ar-%D8%A8%D8%B9%D9%8A%D8%AF%D8%A7%D9%8B.ogg`, // Ar-بعيداً.ogg
+    filename: 'Ar-بعيداً.ogg',
     word: 'بَعِيدًا',
     transliteration: "ba'eedan",
   },
   'tanween-kasr': {
-    url: `${WM}Ar-%D9%86%D8%A7%D8%AF%D9%8D.ogg`, // Ar-نادٍ.ogg
+    filename: 'Ar-نادٍ.ogg',
     word: 'نَادٍ',
     transliteration: 'nādin (club)',
   },
   'tanween-damm': {
-    url: `${WM}Ar-%D9%86%D8%B8%D8%A7%D9%85.ogg`, // Ar-نظام.ogg
+    filename: 'Ar-نظام.ogg',
     word: 'نِظَامٌ',
     transliteration: 'niẓāmun (system)',
   },
 
-  // Sukoon - consonant with no vowel
+  // Sukoon
   'sukoon': {
-    url: `${WM}Ar-%D9%86%D8%B5%D9%81.ogg`, // Ar-نصف.ogg
+    filename: 'Ar-نصف.ogg',
     word: 'نِصْف',
     transliteration: 'niṣf (half)',
   },
 
-  // Shadda - geminated consonants
+  // Shadda
   'shadda': {
-    url: `${WM}Ar-%D8%AA%D8%B3%D8%A8%D8%A8.ogg`, // Ar-تسبب.ogg
+    filename: 'Ar-تسبب.ogg',
     word: 'تَسَبَّبَ',
     transliteration: 'tasabbaba (caused)',
   },
   'shadda-fatha': {
-    url: `${WM}Ar-%D8%AA%D8%B3%D8%A8%D8%A8.ogg`, // Ar-تسبب.ogg
+    filename: 'Ar-تسبب.ogg',
     word: 'تَسَبَّبَ',
     transliteration: 'tasabbaba (caused)',
   },
   'shadda-kasra': {
-    url: `${WM}Ar-%D8%AA%D9%82%D8%B1%D9%8A%D8%A8%D9%8A.ogg`, // Ar-تقريبي.ogg
+    filename: 'Ar-تقريبي.ogg',
     word: 'تَقْرِيبِيّ',
     transliteration: 'taqreebiyy (approximate)',
   },
   'shadda-damma': {
-    url: `${WM}Ar-%D8%AA%D8%B7%D9%88%D8%B1.ogg`, // Ar-تطور.ogg
+    filename: 'Ar-تطور.ogg',
     word: 'تَطَوُّر',
     transliteration: 'taṭawwur (development)',
   },
 
   // Special marks
   'maddah': {
-    url: `${WM}Ar-%D9%82%D9%85%D8%B1.ogg`, // Ar-قمر.ogg
+    filename: 'Ar-قمر.ogg',
     word: 'قَمَر',
     transliteration: 'qamar (moon)',
   },
   'hamzat-wasl': {
-    url: `${WM}Ar-al_islam.ogg`, // Ar-al islam.ogg
+    filename: 'Ar-al islam.ogg',
     word: 'الإسلام',
     transliteration: 'al-islām (Islam)',
   },
   'alif-khanjariyya': {
-    url: `${WM}Ar-%D9%87%D9%83%D8%B0%D8%A7.ogg`, // Ar-هكذا.ogg
+    filename: 'Ar-هكذا.ogg',
     word: 'هٰكَذَا',
     transliteration: 'hākadhā (like this)',
   },
   'small-yaa': {
-    url: `${WM}Ar-%D8%A8%D8%B9%D9%8A%D8%AF.ogg`, // Ar-بعيد.ogg
+    filename: 'Ar-بعيد.ogg',
     word: 'بَعِيد',
     transliteration: "ba'eed (far)",
   },
   'small-waw': {
-    url: `${WM}Ar-%D9%88%D8%AC%D9%88%D8%AF.ogg`, // Ar-وجود.ogg
+    filename: 'Ar-وجود.ogg',
     word: 'وُجُود',
     transliteration: 'wujūd (existence)',
   },
+};
+
+// Cache resolved URLs to avoid repeated API calls
+const urlCache = new Map<string, string>();
+
+/**
+ * Resolve a Wikimedia Commons filename to a direct upload URL via the API.
+ * The API supports CORS via the origin=* parameter.
+ */
+const resolveWikimediaUrl = async (filename: string): Promise<string | null> => {
+  if (urlCache.has(filename)) {
+    return urlCache.get(filename)!;
+  }
+
+  try {
+    const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=File:${encodeURIComponent(filename)}&prop=imageinfo&iiprop=url&format=json&origin=*`;
+    const response = await fetch(apiUrl);
+    const data = await response.json();
+    const pages = data.query?.pages;
+    if (!pages) return null;
+
+    const page = Object.values(pages)[0] as { imageinfo?: { url: string }[] };
+    const url = page?.imageinfo?.[0]?.url || null;
+
+    if (url) {
+      urlCache.set(filename, url);
+    }
+    return url;
+  } catch (error) {
+    console.error('Failed to resolve Wikimedia URL:', error);
+    return null;
+  }
 };
 
 interface UseHarakatAudioOptions {
@@ -130,7 +160,6 @@ export const useHarakatAudio = (options: UseHarakatAudioOptions = {}) => {
     if (!audioRef.current) {
       audioRef.current = new Audio();
       audioRef.current.preload = 'auto';
-      audioRef.current.crossOrigin = 'anonymous';
     }
     return audioRef.current;
   }, []);
@@ -144,6 +173,19 @@ export const useHarakatAudio = (options: UseHarakatAudioOptions = {}) => {
       return false;
     }
 
+    setIsLoading(true);
+    setCurrentHarakaId(harakaId);
+    triggerHaptic('light');
+
+    // Resolve the direct URL via Wikimedia API
+    const audioUrl = await resolveWikimediaUrl(entry.filename);
+    if (!audioUrl) {
+      setIsLoading(false);
+      setCurrentHarakaId(null);
+      options.onError?.(new Error(`Could not resolve audio URL for ${harakaId}`));
+      return false;
+    }
+
     const audio = getOrCreateAudio();
 
     // Clean up previous listeners
@@ -154,10 +196,6 @@ export const useHarakatAudio = (options: UseHarakatAudioOptions = {}) => {
     // Stop any current playback
     audio.pause();
     audio.currentTime = 0;
-
-    setIsLoading(true);
-    setCurrentHarakaId(harakaId);
-    triggerHaptic('light');
 
     return new Promise<boolean>((resolve) => {
       audio.oncanplaythrough = () => {
@@ -188,7 +226,7 @@ export const useHarakatAudio = (options: UseHarakatAudioOptions = {}) => {
         resolve(false);
       };
 
-      audio.src = entry.url;
+      audio.src = audioUrl;
       audio.load();
     });
   }, [getOrCreateAudio, options]);
