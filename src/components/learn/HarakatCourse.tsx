@@ -86,6 +86,11 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
   const { toast } = useToast();
   const { isPlaying, isLoading: audioLoading, play: playAudio, stop: stopAudio, currentHarakaId } = useHarakatAudio();
 
+  // Scroll to top on mount and when content changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [selectedHaraka, mode, quizState.currentIndex]);
+
   const learnedCount = Object.values(progress).filter(p => p.learned).length;
   const progressPercent = (learnedCount / harakat.length) * 100;
 

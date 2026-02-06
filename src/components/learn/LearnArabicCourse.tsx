@@ -282,6 +282,15 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
   
   const { isPlaying, isLoading: isAudioLoading, play: playLetterAudio, stop: stopLetterAudio, hasAudio } = useArabicLetterAudio();
 
+  // Scroll to top on mount and when mode/content changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [mode, selectedLetter, currentLesson, quizState?.currentIndex, reviewState?.currentIndex]);
+
   useEffect(() => {
     saveProgress(courseProgress);
   }, [courseProgress]);

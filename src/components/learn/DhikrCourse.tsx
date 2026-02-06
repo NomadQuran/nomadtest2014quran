@@ -79,6 +79,15 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
   const [dhikrProgress, setDhikrProgress] = useState<DhikrProgress>(loadDhikrProgress);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  // Scroll to top on mount and when content changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [selectedDhikr]);
+
   useEffect(() => {
     saveDhikrProgress(dhikrProgress);
   }, [dhikrProgress]);
