@@ -91,7 +91,6 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
   const [isPlaying, setIsPlaying] = useState(false);
   const [versesProgress, setVersesProgress] = useState<VersesProgress>(loadVersesProgress);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const audioQueueRef = useRef<string[]>([]);
 
   // Scroll to top on mount and when content changes
   useEffect(() => {
@@ -117,17 +116,6 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
   const totalAyahs = selectedVerse?.ayahs.length || 0;
   const progress = totalAyahs > 0 ? ((currentAyahIndex + 1) / totalAyahs) * 100 : 0;
 
-  const playNextInQueue = () => {
-    if (audioQueueRef.current.length === 0) {
-      setIsPlaying(false);
-      return;
-    }
-    const nextUrl = audioQueueRef.current.shift();
-    if (nextUrl && audioRef.current) {
-      audioRef.current.src = nextUrl;
-      audioRef.current.play().catch(() => setIsPlaying(false));
-    }
-  };
 
   const playCurrentAyah = () => {
     if (!selectedVerse) return;
@@ -157,43 +145,11 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
     triggerHaptic('light');
   };
 
-  const playAllAyahs = () => {
-    if (!selectedVerse) return;
-    
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
-
-    const urls = selectedVerse.ayahs.map(ayah => 
-      getAudioUrl(selectedReciter.id, selectedVerse.surah, ayah)
-    );
-    
-    audioQueueRef.current = urls.slice(1);
-
-    if (!audioRef.current) {
-      audioRef.current = new Audio();
-    }
-    
-    audioRef.current.onended = playNextInQueue;
-    audioRef.current.onplay = () => setIsPlaying(true);
-    audioRef.current.onerror = () => {
-      toast.error('Could not load audio');
-      setIsPlaying(false);
-    };
-
-    audioRef.current.src = urls[0];
-    audioRef.current.play().catch(() => {
-      toast.error('Could not play audio');
-      setIsPlaying(false);
-    });
-    triggerHaptic('light');
-  };
 
   const stopAudio = () => {
     if (audioRef.current) {
       audioRef.current.pause();
     }
-    audioQueueRef.current = [];
     setIsPlaying(false);
   };
 
@@ -376,18 +332,6 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
             </div>
           </div>
 
-          {/* Play All Button */}
-          {totalAyahs > 1 && currentAyahIndex === 0 && (
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={playAllAyahs}
-              disabled={isPlaying}
-            >
-              <Volume2 className="w-4 h-4 mr-2" />
-              Play All Verses
-            </Button>
-          )}
         </div>
       </div>
 
