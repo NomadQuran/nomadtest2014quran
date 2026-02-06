@@ -4,9 +4,14 @@
  */
 export const scrollToTopAll = () => {
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  // Also scroll fixed overlay containers (used in lesson/quiz/review views)
+  // Also scroll fixed overlay containers and their scrollable children
   requestAnimationFrame(() => {
     const containers = document.querySelectorAll('.fixed.inset-0');
-    containers.forEach(el => { el.scrollTop = 0; });
+    containers.forEach(el => {
+      el.scrollTop = 0;
+      // Scroll any nested scrollable containers to top as well
+      const scrollables = el.querySelectorAll('.overflow-y-auto, .overflow-auto');
+      scrollables.forEach(child => { child.scrollTop = 0; });
+    });
   });
 };
