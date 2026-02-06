@@ -77,8 +77,8 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
   return (
     <div className="flex flex-col items-center gap-6 w-full max-w-lg mx-auto">
       {/* Instructions */}
-      <div className="text-center space-y-2">
-        <p className="text-sm text-muted-foreground">
+      <div className="w-full bg-secondary rounded-xl p-4 text-center">
+        <p className="text-sm font-medium text-secondary-foreground">
           {!hasListened 
             ? "Read the verse out loud, then listen to check your recitation"
             : "Grade yourself: Did you recite it correctly?"}
