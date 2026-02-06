@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,6 +33,15 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
 
   const step = wuduSteps[currentStep];
   const progress = (completedSteps.length / wuduSteps.length) * 100;
+
+  // Scroll to top on mount and when step/mode changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [currentStep, quizMode, quizStep]);
 
   const markCompleted = () => {
     if (!completedSteps.includes(step.id)) {

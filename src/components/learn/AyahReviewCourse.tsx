@@ -72,6 +72,11 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
   const [choices, setChoices] = useState<string[]>([]);
   const [correctChoice, setCorrectChoice] = useState(0);
 
+  // Scroll to top on mount
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
   // Get ayahs due for review
   const ayahsDueForReview = useMemo(() => {
     const now = new Date();

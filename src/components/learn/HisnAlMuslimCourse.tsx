@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { ArrowLeft, Volume2, Search, Book, Pause, Play, ChevronDown, ChevronUp, Bookmark, BookmarkCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -160,6 +160,15 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
   const [playingDuaId, setPlayingDuaId] = useState<number | null>(null);
   const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Scroll to top on mount and when content changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [expandedChapter]);
 
   const toggleBookmark = (duaId: number) => {
     const key = String(duaId);

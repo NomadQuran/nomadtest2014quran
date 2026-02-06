@@ -182,6 +182,15 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioQueueRef = useRef<string[]>([]);
 
+  // Scroll to top on mount and when content changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [selectedPrayer, currentStep]);
+
   // Save progress when it changes
   useEffect(() => {
     savePrayerProgress(prayerProgress);
