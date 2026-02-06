@@ -10,19 +10,23 @@ import { toast } from 'sonner';
 import { reciters, getAudioUrl } from '@/data/reciters';
 import { useQuran } from '@/context/QuranContext';
 
-// Real prayer position images from Masjid ar-Rahmah educational resources
+// Real prayer position images from educational resources
 import takbirImg from '@/assets/prayer-positions/takbir.jpg';
 import standingImg from '@/assets/prayer-positions/standing.jpg';
 import rukuImg from '@/assets/prayer-positions/ruku.jpg';
 import sujudImg from '@/assets/prayer-positions/sujud.jpg';
 import sittingImg from '@/assets/prayer-positions/sitting.jpg';
 import tashahhudImg from '@/assets/prayer-positions/tashahhud.jpg';
+import taslimRightImg from '@/assets/prayer-positions/taslim-right.jpg';
+import taslimLeftImg from '@/assets/prayer-positions/taslim-left.jpg';
 
 // Map prayer step movement types to position images
 const getPositionImage = (movement: string, stepId: string): { src: string; alt: string } | null => {
   // Use specific step IDs for more precise image matching
   if (stepId === 'takbir') return { src: takbirImg, alt: 'Takbir position - hands raised to ears' };
   if (stepId === 'tashahhud' || stepId === 'salawat') return { src: tashahhudImg, alt: 'Tashahhud sitting position' };
+  if (stepId === 'taslim-right') return { src: taslimRightImg, alt: 'Taslim - turning head to the right for salam' };
+  if (stepId === 'taslim-left') return { src: taslimLeftImg, alt: 'Taslim - turning head to the left for salam' };
   
   // Fall back to movement type mapping
   switch (movement) {
@@ -39,8 +43,9 @@ const getPositionImage = (movement: string, stepId: string): { src: string; alt:
     case 'transition-sit':
       return { src: sittingImg, alt: 'Sitting position (Jalsa)' };
     case 'turn-right':
+      return { src: taslimRightImg, alt: 'Taslim - turning head to the right' };
     case 'turn-left':
-      return { src: sittingImg, alt: 'Sitting position for Salam' };
+      return { src: taslimLeftImg, alt: 'Taslim - turning head to the left' };
     default:
       return null;
   }
