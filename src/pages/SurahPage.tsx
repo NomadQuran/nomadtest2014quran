@@ -390,21 +390,6 @@ const SurahPage: React.FC = () => {
                 <BookmarkPlus className="w-5 h-5" />
               )}
             </Button>
-            <Button
-              variant={isPlaying ? "gold" : "ghost"}
-              size="icon"
-              onClick={rangePlaybackActive ? (isPlaying ? handleRangePause : handleRangeResume) : handlePlayPause}
-              disabled={isLoading}
-              className={cn(isPlaying && "animate-pulse-gold")}
-            >
-              {isLoading ? (
-                <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              ) : isPlaying ? (
-                <Pause className="w-5 h-5" />
-              ) : (
-                <Play className="w-5 h-5" />
-              )}
-            </Button>
             <PlaybackControlSheet
               totalAyahs={ayahs.length}
               isPlaying={rangePlaybackActive && isPlaying}
