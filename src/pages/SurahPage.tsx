@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { Info, ChevronLeft, ChevronRight, X, Maximize2, Play, Pause, BookmarkPlus, BookmarkCheck, Repeat, Repeat1, ListMusic, RotateCcw, Settings2 } from 'lucide-react';
+import { Info, ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Play, Pause, BookmarkPlus, BookmarkCheck, Repeat, Repeat1, ListMusic, RotateCcw, Settings2 } from 'lucide-react';
 import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
@@ -344,7 +344,10 @@ const SurahPage: React.FC = () => {
   const exitFocusMode = () => {
     setFocusMode(false);
     triggerHaptic('light');
-    stop();
+    // Only stop audio if range playback is NOT active (let it continue in normal view)
+    if (!rangePlaybackActive) {
+      stop();
+    }
   };
 
   // Focus mode - full screen swipeable ayah view
@@ -390,22 +393,49 @@ const SurahPage: React.FC = () => {
                 <BookmarkPlus className="w-5 h-5" />
               )}
             </Button>
-            <PlaybackControlSheet
-              totalAyahs={ayahs.length}
-              isPlaying={rangePlaybackActive && isPlaying}
-              isLoading={isLoading}
-              currentAyah={currentRangeAyah}
-              onPlay={handleRangePlay}
-              onPause={handleRangePause}
-              onStop={handleRangeStop}
-            />
-            {rangePlaybackActive && (
-              <Button variant="ghost" size="icon" onClick={handleRangeStop} className="text-muted-foreground hover:text-destructive">
-                <X className="w-5 h-5" />
+            {/* Play/Pause: direct action when range is active, otherwise open settings */}
+            {rangePlaybackActive ? (
+              <Button
+                variant={isPlaying ? "gold" : "ghost"}
+                size="icon"
+                onClick={isPlaying ? handleRangePause : handleRangeResume}
+                disabled={isLoading}
+                className={cn(isPlaying && "animate-pulse-gold")}
+              >
+                {isLoading ? (
+                  <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                ) : isPlaying ? (
+                  <Pause className="w-5 h-5" />
+                ) : (
+                  <Play className="w-5 h-5" />
+                )}
               </Button>
+            ) : (
+              <PlaybackControlSheet
+                totalAyahs={ayahs.length}
+                isPlaying={false}
+                isLoading={isLoading}
+                currentAyah={currentRangeAyah}
+                onPlay={handleRangePlay}
+                onPause={handleRangePause}
+                onStop={handleRangeStop}
+              />
             )}
-            {!rangePlaybackActive && (
-              <Button variant="ghost" size="icon" onClick={exitFocusMode}>
+            {/* Minimize: exit focus mode but keep range playing */}
+            <Button variant="ghost" size="icon" onClick={exitFocusMode} className="text-muted-foreground">
+              <Minimize2 className="w-5 h-5" />
+            </Button>
+            {/* X: stop range completely and exit */}
+            {rangePlaybackActive && (
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={() => {
+                  handleRangeStop();
+                  exitFocusMode();
+                }} 
+                className="text-muted-foreground hover:text-destructive"
+              >
                 <X className="w-5 h-5" />
               </Button>
             )}
