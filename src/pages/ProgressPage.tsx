@@ -1,8 +1,9 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { BarChart3, Trophy, Flame, Target, Award, Zap, ChevronRight, TrendingUp, BookOpen, BookMarked, Clock } from 'lucide-react';
+import { BarChart3, Trophy, Flame, Target, Award, Zap, ChevronRight, TrendingUp, BookOpen, BookMarked, Clock, Brain, Calendar } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import { Progress } from '@/components/ui/progress';
+import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useQuran } from '@/context/QuranContext';
 import { surahList } from '@/data/surahs';
@@ -12,11 +13,26 @@ import { useAchievements } from '@/hooks/useAchievements';
 import AchievementBadge from '@/components/achievements/AchievementBadge';
 import AchievementUnlocked from '@/components/achievements/AchievementUnlocked';
 import DailyChallengeCard from '@/components/challenges/DailyChallengeCard';
-import AyahReviewStatsDashboard from '@/components/learn/AyahReviewStats';
-import LeaderboardCard from '@/components/leaderboard/LeaderboardCard';
+import { loadDailyStats } from '@/components/learn/AyahReviewStats';
 import LeaderboardList from '@/components/leaderboard/LeaderboardList';
+import WeeklyActivityHeatmap from '@/components/progress/WeeklyActivityHeatmap';
+import TodaySessionCard from '@/components/progress/TodaySessionCard';
+import MemorizationInsights from '@/components/progress/MemorizationInsights';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
+import {
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  LineChart,
+  Line,
+} from 'recharts';
 
 const ProgressPage: React.FC = () => {
   const { progress } = useQuran();
@@ -33,7 +49,6 @@ const ProgressPage: React.FC = () => {
 
   const [dailyChallenge, setDailyChallenge] = useState(getDailyChallengeProgress());
   const [showingAchievement, setShowingAchievement] = useState<typeof achievements[0] | null>(null);
-  const [showMemorizationStats, setShowMemorizationStats] = useState(false);
 
   // Show new achievements one by one
   useEffect(() => {
@@ -152,6 +167,74 @@ const ProgressPage: React.FC = () => {
     return achievements.find(a => !isUnlocked(a.id) && getAchievementProgress(a) > 0);
   }, [isUnlocked, getAchievementProgress]);
 
+  // Chart data for Stats tab
+  const reviewStats = useMemo(() => {
+    const saved = localStorage.getItem('ayah-review-stats');
+    if (saved) return JSON.parse(saved);
+    return { totalReviews: 0, correctReviews: 0, currentStreak: 0, bestStreak: 0, lastReviewDate: null };
+  }, []);
+
+  const retentionRate = reviewStats.totalReviews > 0
+    ? Math.round((reviewStats.correctReviews / reviewStats.totalReviews) * 100)
+    : 0;
+
+  const dailyChartData = useMemo(() => {
+    const dailyStats = loadDailyStats();
+    const days: { day: string; reviews: number; correct: number; retention: number }[] = [];
+    
+    for (let i = 13; i >= 0; i--) {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+      const dateStr = date.toISOString().split('T')[0];
+      const dayStats = dailyStats.find(s => s.date === dateStr);
+      const reviews = dayStats?.reviews || 0;
+      const correct = dayStats?.correct || 0;
+      const retention = reviews > 0 ? Math.round((correct / reviews) * 100) : 0;
+      
+      days.push({
+        day: date.toLocaleDateString('en', { weekday: 'short' }),
+        reviews,
+        correct,
+        retention,
+      });
+    }
+    return days;
+  }, []);
+
+  const weeklyChartData = useMemo(() => {
+    const dailyStats = loadDailyStats();
+    const weeks: { week: string; reviews: number; ayahsLearned: number; retention: number }[] = [];
+    
+    for (let i = 7; i >= 0; i--) {
+      const weekStart = new Date();
+      weekStart.setDate(weekStart.getDate() - (i * 7) - weekStart.getDay());
+      weekStart.setHours(0, 0, 0, 0);
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekEnd.getDate() + 6);
+      weekEnd.setHours(23, 59, 59, 999);
+      
+      const weekStats = dailyStats.filter(s => {
+        const date = new Date(s.date);
+        return date >= weekStart && date <= weekEnd;
+      });
+      
+      const reviews = weekStats.reduce((sum, s) => sum + s.reviews, 0);
+      const correct = weekStats.reduce((sum, s) => sum + s.correct, 0);
+      const ayahsLearned = weekStats.reduce((sum, s) => sum + s.ayahsLearned, 0);
+      const retention = reviews > 0 ? Math.round((correct / reviews) * 100) : 0;
+      
+      weeks.push({ week: `${weekStart.getMonth() + 1}/${weekStart.getDate()}`, reviews, ayahsLearned, retention });
+    }
+    return weeks;
+  }, []);
+
+  const tooltipStyle = {
+    backgroundColor: 'hsl(var(--card))',
+    border: '1px solid hsl(var(--border))',
+    borderRadius: '8px',
+    fontSize: '12px',
+  };
+
   return (
     <>
       {/* Fixed background image layer */}
@@ -201,8 +284,8 @@ const ProgressPage: React.FC = () => {
                 <p className="text-[10px] text-muted-foreground">Mastered</p>
               </div>
               <div className="bg-card rounded-xl p-3 border border-border text-center">
-                <div className="w-8 h-8 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-1">
-                  <BookOpen className="w-4 h-4 text-blue-500" />
+                <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                  <BookOpen className="w-4 h-4 text-primary" />
                 </div>
                 <p className="text-xl font-bold text-foreground">{localStats.learning}</p>
                 <p className="text-[10px] text-muted-foreground">Learning</p>
@@ -222,6 +305,12 @@ const ProgressPage: React.FC = () => {
                 <p className="text-[10px] text-muted-foreground">Streak</p>
               </div>
             </div>
+
+            {/* Today's Session */}
+            <TodaySessionCard />
+
+            {/* Weekly Activity Heatmap */}
+            <WeeklyActivityHeatmap />
 
             {/* Review Alert */}
             {localStats.dueForReview > 0 && (
@@ -417,26 +506,175 @@ const ProgressPage: React.FC = () => {
             </div>
           </TabsContent>
 
-          {/* Stats Tab */}
+          {/* Stats Tab - Now has inline charts and insights */}
           <TabsContent value="stats" className="space-y-4">
-            <LeaderboardCard stats={stats} rank={1} />
-            
-            {/* Memorization Stats Button */}
-            <button
-              onClick={() => setShowMemorizationStats(true)}
-              className="w-full bg-card rounded-2xl p-5 border border-border text-left hover:border-primary/30 transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-primary" />
+            {/* Hero Stats */}
+            <div className="grid grid-cols-2 gap-3">
+              <Card className="p-4 bg-gradient-to-br from-orange-500/10 to-orange-500/5 border-orange-500/20">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-orange-500/20 rounded-full flex items-center justify-center">
+                    <Flame className="w-5 h-5 text-orange-500" />
+                  </div>
+                  <div>
+                    <p className="text-3xl font-bold text-orange-500">{reviewStats.currentStreak}</p>
+                    <p className="text-xs text-muted-foreground">Day Streak</p>
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <p className="font-semibold text-foreground">Memorization Stats</p>
-                  <p className="text-sm text-muted-foreground">Charts, streaks & review data</p>
+              </Card>
+
+              <Card className="p-4 bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
+                    <Brain className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-3xl font-bold text-primary">{retentionRate}%</p>
+                    <p className="text-xs text-muted-foreground">Retention</p>
+                  </div>
                 </div>
-                <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                <Progress value={retentionRate} className="h-1.5 mt-2" />
+              </Card>
+            </div>
+
+            {/* Memorization Insights */}
+            <MemorizationInsights progress={progress} />
+
+            {/* Review Schedule */}
+            <Card className="p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <Calendar className="w-4 h-4 text-primary" />
+                <h3 className="font-semibold text-sm">Review Schedule</h3>
               </div>
-            </button>
+              <div className="grid grid-cols-2 gap-2">
+                {(() => {
+                  const now = new Date();
+                  const memorized = progress.filter(p => p.level >= 1);
+                  const dueNow = memorized.filter(p => new Date(p.nextReview) <= now).length;
+                  const endOfDay = new Date(now); endOfDay.setHours(23, 59, 59, 999);
+                  const dueToday = memorized.filter(p => { const nr = new Date(p.nextReview); return nr > now && nr <= endOfDay; }).length;
+                  const startTomorrow = new Date(now); startTomorrow.setDate(startTomorrow.getDate() + 1); startTomorrow.setHours(0,0,0,0);
+                  const endTomorrow = new Date(startTomorrow); endTomorrow.setHours(23,59,59,999);
+                  const dueTomorrow = memorized.filter(p => { const nr = new Date(p.nextReview); return nr >= startTomorrow && nr <= endTomorrow; }).length;
+                  const endWeek = new Date(now); endWeek.setDate(endWeek.getDate() + 7);
+                  const dueThisWeek = memorized.filter(p => { const nr = new Date(p.nextReview); return nr > now && nr <= endWeek; }).length;
+
+                  return [
+                    { label: 'Due Now', value: dueNow, color: 'text-destructive', bg: 'bg-destructive/10' },
+                    { label: 'Later Today', value: dueToday, color: 'text-orange-500', bg: 'bg-orange-500/10' },
+                    { label: 'Tomorrow', value: dueTomorrow, color: 'text-yellow-500', bg: 'bg-yellow-500/10' },
+                    { label: 'This Week', value: dueThisWeek, color: 'text-muted-foreground', bg: 'bg-muted' },
+                  ].map(item => (
+                    <div key={item.label} className={cn('p-3 rounded-xl text-center', item.bg)}>
+                      <p className={cn('text-xl font-bold', item.color)}>{item.value}</p>
+                      <p className="text-[10px] text-muted-foreground">{item.label}</p>
+                    </div>
+                  ));
+                })()}
+              </div>
+            </Card>
+
+            {/* Inline Charts */}
+            <Card className="p-4">
+              <div className="flex items-center gap-2 mb-4">
+                <BarChart3 className="w-4 h-4 text-primary" />
+                <h3 className="font-semibold text-sm">Learning Trends</h3>
+              </div>
+
+              <Tabs defaultValue="daily" className="w-full">
+                <TabsList className="grid w-full grid-cols-2 mb-4">
+                  <TabsTrigger value="daily" className="text-xs">Daily (14d)</TabsTrigger>
+                  <TabsTrigger value="weekly" className="text-xs">Weekly (8w)</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="daily" className="space-y-4">
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-2">Reviews</p>
+                    <div className="h-28">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={dailyChartData}>
+                          <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                          <XAxis dataKey="day" tick={{ fontSize: 9 }} />
+                          <YAxis tick={{ fontSize: 9 }} width={25} />
+                          <Tooltip contentStyle={tooltipStyle} />
+                          <Bar dataKey="reviews" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-2">Retention %</p>
+                    <div className="h-28">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={dailyChartData}>
+                          <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                          <XAxis dataKey="day" tick={{ fontSize: 9 }} />
+                          <YAxis tick={{ fontSize: 9 }} width={25} domain={[0, 100]} />
+                          <Tooltip contentStyle={tooltipStyle} />
+                          <Line type="monotone" dataKey="retention" stroke="hsl(142, 76%, 36%)" strokeWidth={2} dot={{ fill: 'hsl(142, 76%, 36%)', strokeWidth: 0, r: 2 }} />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="weekly" className="space-y-4">
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-2">Reviews</p>
+                    <div className="h-28">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={weeklyChartData}>
+                          <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                          <XAxis dataKey="week" tick={{ fontSize: 9 }} />
+                          <YAxis tick={{ fontSize: 9 }} width={25} />
+                          <Tooltip contentStyle={tooltipStyle} />
+                          <Area type="monotone" dataKey="reviews" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.3} />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-2">Ayahs Learned</p>
+                    <div className="h-28">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={weeklyChartData}>
+                          <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                          <XAxis dataKey="week" tick={{ fontSize: 9 }} />
+                          <YAxis tick={{ fontSize: 9 }} width={25} />
+                          <Tooltip contentStyle={tooltipStyle} />
+                          <Bar dataKey="ayahsLearned" fill="hsl(45, 93%, 47%)" radius={[3, 3, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+                </TabsContent>
+              </Tabs>
+            </Card>
+
+            {/* Review History Summary */}
+            <Card className="p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <TrendingUp className="w-4 h-4 text-primary" />
+                <h3 className="font-semibold text-sm">Lifetime Stats</h3>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 bg-muted/30 rounded-xl text-center">
+                  <p className="text-xl font-bold text-foreground">{reviewStats.totalReviews}</p>
+                  <p className="text-[10px] text-muted-foreground">Total Reviews</p>
+                </div>
+                <div className="p-3 bg-muted/30 rounded-xl text-center">
+                  <p className="text-xl font-bold text-primary">{reviewStats.correctReviews}</p>
+                  <p className="text-[10px] text-muted-foreground">Correct</p>
+                </div>
+                <div className="p-3 bg-muted/30 rounded-xl text-center">
+                  <p className="text-xl font-bold text-gold">{stats.totalXp.toLocaleString()}</p>
+                  <p className="text-[10px] text-muted-foreground">Total XP</p>
+                </div>
+                <div className="p-3 bg-muted/30 rounded-xl text-center">
+                  <p className="text-xl font-bold text-orange-500">{reviewStats.bestStreak}</p>
+                  <p className="text-[10px] text-muted-foreground">Best Streak</p>
+                </div>
+              </div>
+            </Card>
           </TabsContent>
         </Tabs>
       </main>
@@ -447,11 +685,6 @@ const ProgressPage: React.FC = () => {
           achievement={showingAchievement}
           onClose={handleAchievementClose}
         />
-      )}
-
-      {/* Memorization Stats Overlay */}
-      {showMemorizationStats && (
-        <AyahReviewStatsDashboard onClose={() => setShowMemorizationStats(false)} />
       )}
 
       <BottomNav />
