@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { BarChart3, Trophy, Flame, Target, Award, Zap, ChevronRight, TrendingUp } from 'lucide-react';
+import { BarChart3, Trophy, Flame, Target, Award, Zap, ChevronRight, TrendingUp, BookOpen, BookMarked, Clock } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import { Progress } from '@/components/ui/progress';
@@ -53,17 +53,19 @@ const ProgressPage: React.FC = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       setDailyChallenge(getDailyChallengeProgress());
-    }, 60000); // Check every minute
+    }, 60000);
     return () => clearInterval(interval);
   }, []);
 
   const localStats = useMemo(() => {
     const totalAyahs = 6236;
     const memorized = progress.filter(p => p.level >= 3).length;
-    const learning = progress.filter(p => p.level > 0 && p.level < 3).length;
+    const learning = progress.filter(p => p.level >= 1 && p.level < 3).length;
+    const totalLearning = progress.filter(p => p.level >= 1).length;
     const percentComplete = Math.round((memorized / totalAyahs) * 100);
+    const percentLearning = Math.round((totalLearning / totalAyahs) * 100);
 
-    // Calculate streak (days with at least one review)
+    // Calculate streak
     const today = new Date();
     let streak = 0;
     const daysSorted = [...new Set(
@@ -80,25 +82,42 @@ const ProgressPage: React.FC = () => {
       }
     }
 
+    // Count surahs with any progress
+    const surahsInProgress = new Set(
+      progress.filter(p => p.level >= 1).map(p => p.surahNumber)
+    ).size;
+
+    // Count due reviews
+    const now = new Date();
+    const dueForReview = progress.filter(p => p.level >= 1 && new Date(p.nextReview) <= now).length;
+
     return {
       totalAyahs,
       memorized,
       learning,
+      totalLearning,
       percentComplete,
+      percentLearning,
       streak,
+      surahsInProgress,
+      dueForReview,
     };
   }, [progress]);
 
   const topSurahs = useMemo(() => {
-    const surahProgress: Record<number, { memorized: number; total: number }> = {};
+    const surahProgress: Record<number, { memorized: number; learning: number; total: number }> = {};
     
     surahList.forEach(surah => {
-      surahProgress[surah.number] = { memorized: 0, total: surah.numberOfAyahs };
+      surahProgress[surah.number] = { memorized: 0, learning: 0, total: surah.numberOfAyahs };
     });
 
     progress.forEach(p => {
-      if (p.level >= 3 && surahProgress[p.surahNumber]) {
-        surahProgress[p.surahNumber].memorized++;
+      if (surahProgress[p.surahNumber]) {
+        if (p.level >= 3) {
+          surahProgress[p.surahNumber].memorized++;
+        } else if (p.level >= 1) {
+          surahProgress[p.surahNumber].learning++;
+        }
       }
     });
 
@@ -106,11 +125,11 @@ const ProgressPage: React.FC = () => {
       .map(([num, data]) => ({
         surah: surahList.find(s => s.number === Number(num))!,
         ...data,
-        percent: Math.round((data.memorized / data.total) * 100),
+        percent: Math.round(((data.memorized + data.learning) / data.total) * 100),
       }))
-      .filter(s => s.memorized > 0)
+      .filter(s => s.memorized > 0 || s.learning > 0)
       .sort((a, b) => b.percent - a.percent)
-      .slice(0, 5);
+      .slice(0, 8);
   }, [progress]);
 
   // Group achievements by type
@@ -128,6 +147,11 @@ const ProgressPage: React.FC = () => {
   const unlockedCount = userAchievements.length;
   const totalCount = achievements.length;
 
+  // Next achievement to unlock
+  const nextAchievement = useMemo(() => {
+    return achievements.find(a => !isUnlocked(a.id) && getAchievementProgress(a) > 0);
+  }, [isUnlocked, getAchievementProgress]);
+
   return (
     <>
       {/* Fixed background image layer */}
@@ -138,7 +162,6 @@ const ProgressPage: React.FC = () => {
           backgroundColor: 'hsl(var(--custom-background))'
         }}
       />
-      {/* Overlay for readability */}
       <div 
         className="fixed inset-0 -z-10"
         style={{ 
@@ -168,42 +191,112 @@ const ProgressPage: React.FC = () => {
               onClick={() => navigate('/learn')}
             />
 
-            {/* Quick Stats */}
-            <div className="grid grid-cols-3 gap-3">
-              <div className="bg-card rounded-xl p-4 border border-border text-center">
-                <div className="w-10 h-10 bg-gold/20 rounded-full flex items-center justify-center mx-auto mb-2">
-                  <Trophy className="w-5 h-5 text-gold" />
+            {/* Quick Stats - 4 cards */}
+            <div className="grid grid-cols-4 gap-2">
+              <div className="bg-card rounded-xl p-3 border border-border text-center">
+                <div className="w-8 h-8 bg-gold/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                  <Trophy className="w-4 h-4 text-gold" />
                 </div>
-                <p className="text-2xl font-bold text-foreground">{localStats.memorized}</p>
-                <p className="text-xs text-muted-foreground">Memorized</p>
+                <p className="text-xl font-bold text-foreground">{localStats.memorized}</p>
+                <p className="text-[10px] text-muted-foreground">Mastered</p>
               </div>
-              <div className="bg-card rounded-xl p-4 border border-border text-center">
-                <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-2">
-                  <Zap className="w-5 h-5 text-primary" />
+              <div className="bg-card rounded-xl p-3 border border-border text-center">
+                <div className="w-8 h-8 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                  <BookOpen className="w-4 h-4 text-blue-500" />
                 </div>
-                <p className="text-2xl font-bold text-foreground">{stats.totalXp}</p>
-                <p className="text-xs text-muted-foreground">Total XP</p>
+                <p className="text-xl font-bold text-foreground">{localStats.learning}</p>
+                <p className="text-[10px] text-muted-foreground">Learning</p>
               </div>
-              <div className="bg-card rounded-xl p-4 border border-border text-center">
-                <div className="w-10 h-10 bg-orange-500/20 rounded-full flex items-center justify-center mx-auto mb-2">
-                  <Flame className="w-5 h-5 text-orange-500" />
+              <div className="bg-card rounded-xl p-3 border border-border text-center">
+                <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                  <Zap className="w-4 h-4 text-primary" />
                 </div>
-                <p className="text-2xl font-bold text-foreground">{localStats.streak}</p>
-                <p className="text-xs text-muted-foreground">Day Streak</p>
+                <p className="text-xl font-bold text-foreground">{stats.totalXp}</p>
+                <p className="text-[10px] text-muted-foreground">XP</p>
+              </div>
+              <div className="bg-card rounded-xl p-3 border border-border text-center">
+                <div className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                  <Flame className="w-4 h-4 text-orange-500" />
+                </div>
+                <p className="text-xl font-bold text-foreground">{localStats.streak}</p>
+                <p className="text-[10px] text-muted-foreground">Streak</p>
               </div>
             </div>
 
+            {/* Review Alert */}
+            {localStats.dueForReview > 0 && (
+              <div 
+                className="bg-card rounded-2xl p-4 border border-orange-500/30 cursor-pointer hover:border-orange-500/50 transition-colors"
+                onClick={() => navigate('/learn')}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-orange-500/20 rounded-full flex items-center justify-center">
+                    <Clock className="w-5 h-5 text-orange-500" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-foreground">{localStats.dueForReview} ayahs due for review</p>
+                    <p className="text-sm text-muted-foreground">Tap to practice</p>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                </div>
+              </div>
+            )}
+
             {/* Overall Progress */}
             <div className="bg-islamic rounded-2xl p-6 text-primary-foreground">
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between mb-2">
                 <h2 className="text-lg font-semibold">Quran Progress</h2>
-                <span className="text-3xl font-bold">{localStats.percentComplete}%</span>
+                <span className="text-3xl font-bold">{localStats.percentLearning}%</span>
               </div>
-              <Progress value={localStats.percentComplete} className="h-3 bg-primary-foreground/20" />
-              <p className="text-sm text-primary-foreground/80 mt-2">
-                {localStats.memorized} of {localStats.totalAyahs} ayahs memorized
+              
+              {/* Stacked progress bar */}
+              <div className="h-3 bg-primary-foreground/20 rounded-full overflow-hidden mb-2">
+                <div className="h-full flex">
+                  <div 
+                    className="bg-gold h-full transition-all duration-500"
+                    style={{ width: `${localStats.percentComplete}%` }}
+                  />
+                  <div 
+                    className="bg-primary-foreground/50 h-full transition-all duration-500"
+                    style={{ width: `${localStats.percentLearning - localStats.percentComplete}%` }}
+                  />
+                </div>
+              </div>
+              
+              <div className="flex items-center justify-between text-sm text-primary-foreground/80">
+                <div className="flex items-center gap-4">
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 bg-gold rounded-full inline-block" /> {localStats.memorized} mastered
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 bg-primary-foreground/50 rounded-full inline-block" /> {localStats.learning} learning
+                  </span>
+                </div>
+              </div>
+              <p className="text-xs text-primary-foreground/60 mt-2">
+                {localStats.surahsInProgress} surahs in progress • {localStats.totalAyahs - localStats.totalLearning} remaining
               </p>
             </div>
+
+            {/* Next Achievement */}
+            {nextAchievement && (
+              <div className="bg-card rounded-2xl p-4 border border-border">
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">{nextAchievement.icon}</span>
+                  <div className="flex-1">
+                    <p className="font-medium text-sm text-foreground">Next: {nextAchievement.name}</p>
+                    <p className="text-xs text-muted-foreground">{nextAchievement.description}</p>
+                    <Progress 
+                      value={getAchievementProgress(nextAchievement) * 100} 
+                      className="h-1.5 mt-2" 
+                    />
+                  </div>
+                  <span className="text-sm font-medium text-primary">
+                    {Math.round(getAchievementProgress(nextAchievement) * 100)}%
+                  </span>
+                </div>
+              </div>
+            )}
 
             {/* Recent Achievements */}
             <div className="bg-card rounded-2xl p-5 border border-border">
@@ -233,15 +326,15 @@ const ProgressPage: React.FC = () => {
             <div className="bg-card rounded-2xl p-5 border border-border">
               <h3 className="font-semibold mb-4 flex items-center gap-2">
                 <BarChart3 className="w-5 h-5 text-primary" />
-                Top Surahs
+                Surahs In Progress
               </h3>
               
               {topSurahs.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {topSurahs.map((item, index) => (
                     <div key={item.surah.number} className="flex items-center gap-3">
                       <span className={cn(
-                        "w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium",
+                        "w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium shrink-0",
                         index === 0 ? "bg-gold text-secondary-foreground" : "bg-muted text-muted-foreground"
                       )}>
                         {index + 1}
@@ -249,9 +342,22 @@ const ProgressPage: React.FC = () => {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-1">
                           <span className="font-medium text-sm truncate">{item.surah.englishName}</span>
-                          <span className="text-xs text-muted-foreground">{item.percent}%</span>
+                          <span className="text-xs text-muted-foreground shrink-0 ml-2">
+                            {item.memorized + item.learning}/{item.total}
+                          </span>
                         </div>
-                        <Progress value={item.percent} className="h-2" />
+                        <div className="h-2 bg-muted rounded-full overflow-hidden">
+                          <div className="h-full flex">
+                            <div 
+                              className="bg-gold h-full"
+                              style={{ width: `${(item.memorized / item.total) * 100}%` }}
+                            />
+                            <div 
+                              className="bg-primary/50 h-full"
+                              style={{ width: `${(item.learning / item.total) * 100}%` }}
+                            />
+                          </div>
+                        </div>
                       </div>
                     </div>
                   ))}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trophy, Flame, Target, Zap, BookOpen, Star, Calendar, TrendingUp } from 'lucide-react';
+import { Trophy, Flame, Target, Zap, BookOpen, Star, Calendar, TrendingUp, BookMarked } from 'lucide-react';
 import { UserStats } from '@/data/achievements';
 import { cn } from '@/lib/utils';
 
@@ -13,9 +13,11 @@ const LeaderboardCard: React.FC<LeaderboardCardProps> = ({ stats, rank }) => {
     { icon: Zap, label: 'Total XP', value: stats.totalXp.toLocaleString(), color: 'text-primary' },
     { icon: Star, label: 'Level', value: stats.level, color: 'text-purple-500' },
     { icon: Flame, label: 'Best Streak', value: stats.longestStreak, color: 'text-orange-500' },
-    { icon: BookOpen, label: 'Ayahs Memorized', value: stats.totalAyahsMemorized, color: 'text-gold' },
-    { icon: Target, label: 'Practice Sessions', value: stats.totalPracticeSessions, color: 'text-blue-500' },
+    { icon: BookMarked, label: 'Memorized', value: stats.totalAyahsMemorized, color: 'text-gold' },
+    { icon: BookOpen, label: 'Learning', value: stats.totalAyahsLearning, color: 'text-blue-500' },
+    { icon: Target, label: 'Surahs Active', value: stats.totalSurahsInProgress, color: 'text-primary' },
     { icon: Calendar, label: 'Daily Challenges', value: stats.dailyChallengesCompleted, color: 'text-primary' },
+    { icon: TrendingUp, label: 'Sessions', value: stats.totalPracticeSessions, color: 'text-emerald-500' },
   ];
 
   const getRankBadge = (rank: number) => {
