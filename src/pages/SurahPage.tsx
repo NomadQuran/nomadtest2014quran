@@ -557,36 +557,6 @@ const SurahPage: React.FC = () => {
           showBack
           rightAction={
             <div className="flex items-center gap-1">
-              {/* Simple play/pause button */}
-              {ayahs.length > 0 && (
-                <Button 
-                  variant={rangePlaybackActive ? "gold" : "ghost"} 
-                  size="icon"
-                  onClick={() => {
-                    if (rangePlaybackActive) {
-                      if (isPlaying) {
-                        handleRangePause();
-                      } else {
-                        handleRangeResume();
-                      }
-                    } else {
-                      // Start range playback with current settings
-                      handleRangePlay(rangeStart, rangeEnd, rangeLoop);
-                    }
-                  }}
-                  disabled={isLoading}
-                  className={cn(rangePlaybackActive && isPlaying && "animate-pulse-gold")}
-                  title={rangePlaybackActive ? (isPlaying ? "Pause" : "Resume") : "Play range"}
-                >
-                  {isLoading ? (
-                    <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                  ) : rangePlaybackActive && isPlaying ? (
-                    <Pause className="w-5 h-5" />
-                  ) : (
-                    <Play className="w-5 h-5" />
-                  )}
-                </Button>
-              )}
               <Button variant="ghost" size="icon" onClick={() => ayahs.length > 0 && enterFocusMode(0)}>
                 <Maximize2 className="w-5 h-5" />
               </Button>
@@ -716,6 +686,44 @@ const SurahPage: React.FC = () => {
                   </div>
                 </div>
               )}
+
+              {/* Big Play Button */}
+              <div className="mt-5 flex flex-col items-center gap-2">
+                <button
+                  onClick={() => {
+                    if (rangePlaybackActive) {
+                      if (isPlaying) {
+                        handleRangePause();
+                      } else {
+                        handleRangeResume();
+                      }
+                    } else {
+                      handleRangePlay(rangeStart, rangeEnd, rangeLoop);
+                    }
+                  }}
+                  disabled={isLoading}
+                  className={cn(
+                    "w-14 h-14 rounded-full flex items-center justify-center transition-all",
+                    "bg-primary-foreground/20 hover:bg-primary-foreground/30 border-2 border-primary-foreground/40",
+                    rangePlaybackActive && isPlaying && "animate-pulse-gold bg-primary-foreground/30",
+                    isLoading && "opacity-50 cursor-not-allowed"
+                  )}
+                >
+                  {isLoading ? (
+                    <div className="w-6 h-6 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
+                  ) : rangePlaybackActive && isPlaying ? (
+                    <Pause className="w-6 h-6 text-primary-foreground" />
+                  ) : (
+                    <Play className="w-6 h-6 text-primary-foreground ml-0.5" />
+                  )}
+                </button>
+                <span className="text-xs text-primary-foreground/70">
+                  {rangePlaybackActive 
+                    ? (isPlaying ? 'Tap to pause' : 'Tap to resume')
+                    : `Play Ayah ${rangeStart}–${rangeEnd}`
+                  }
+                </span>
+              </div>
             </div>
           )}
         </div>
