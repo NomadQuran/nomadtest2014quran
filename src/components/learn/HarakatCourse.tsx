@@ -148,7 +148,18 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
   };
 
   const startQuiz = () => {
-    const shuffled = [...harakat].sort(() => Math.random() - 0.5).slice(0, 10);
+    const learnedHarakat = harakat.filter(h => progress[h.id]?.learned);
+    
+    if (learnedHarakat.length < 4) {
+      toast({
+        title: "Not enough learned",
+        description: "Learn at least 4 harakat before taking the quiz",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    const shuffled = [...learnedHarakat].sort(() => Math.random() - 0.5).slice(0, 10);
     const firstQuestion = shuffled[0];
     setQuizState({
       currentIndex: 0,
