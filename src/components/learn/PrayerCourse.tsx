@@ -183,6 +183,22 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioQueueRef = useRef<string[]>([]);
 
+  // Cleanup audio on unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.onended = null;
+        audioRef.current.onplay = null;
+        audioRef.current.onerror = null;
+        audioRef.current.src = '';
+        audioRef.current = null;
+      }
+      audioQueueRef.current = [];
+      window.speechSynthesis.cancel();
+    };
+  }, []);
+
   // Scroll to top on mount and when content changes
   useEffect(() => {
     scrollToTopAll();
