@@ -270,6 +270,7 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
     answered: boolean;
     selectedAnswer: string | null;
     score: number;
+    currentChoices: string[];
   } | null>(null);
   const [quizState, setQuizState] = useState<{
     currentIndex: number;
@@ -278,6 +279,7 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
     selectedAnswer: string | null;
     letters: ArabicLetter[];
     quizType: 'name' | 'sound' | 'form';
+    currentChoices: string[];
   } | null>(null);
   const [courseProgress, setCourseProgress] = useState<CourseProgress>(loadProgress);
   
@@ -377,6 +379,7 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
 
   const startQuiz = (quizType: 'name' | 'sound' | 'form' = 'name') => {
     const shuffled = [...arabicAlphabet].sort(() => Math.random() - 0.5).slice(0, 10);
+    const firstChoices = getQuizChoices(shuffled[0], quizType);
     setQuizState({
       currentIndex: 0,
       score: 0,
@@ -384,6 +387,7 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
       selectedAnswer: null,
       letters: shuffled,
       quizType,
+      currentChoices: firstChoices,
     });
     setMode('quiz');
     triggerHaptic('light');
@@ -457,18 +461,22 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
       setQuizState(null);
       setMode('lessons');
     } else {
+      const nextIndex = quizState.currentIndex + 1;
+      const nextLetter = quizState.letters[nextIndex];
+      const nextChoices = getQuizChoices(nextLetter, quizState.quizType);
       setQuizState(prev => prev ? {
         ...prev,
-        currentIndex: prev.currentIndex + 1,
+        currentIndex: nextIndex,
         answered: false,
         selectedAnswer: null,
+        currentChoices: nextChoices,
       } : null);
     }
     triggerHaptic('light');
   };
 
-  const getQuizChoices = (correctLetter: ArabicLetter): string[] => {
-    if (quizState?.quizType === 'form') {
+  const getQuizChoices = (correctLetter: ArabicLetter, quizType: 'name' | 'sound' | 'form' = 'name'): string[] => {
+    if (quizType === 'form') {
       const otherLetters = arabicAlphabet
         .filter(l => l.id !== correctLetter.id)
         .sort(() => Math.random() - 0.5)
@@ -528,12 +536,14 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
       return;
     }
     
+    const firstChoices = getReviewChoices(lettersDueForReview[0]);
     setReviewState({
       currentIndex: 0,
       letters: lettersDueForReview,
       answered: false,
       selectedAnswer: null,
       score: 0,
+      currentChoices: firstChoices,
     });
     setMode('review');
     triggerHaptic('light');
@@ -591,11 +601,15 @@ const handleReviewAnswer = (answer: string) => {
       setReviewState(null);
       setMode('lessons');
     } else {
+      const nextIndex = reviewState.currentIndex + 1;
+      const nextLetter = reviewState.letters[nextIndex];
+      const nextChoices = getReviewChoices(nextLetter);
       setReviewState(prev => prev ? {
         ...prev,
-        currentIndex: prev.currentIndex + 1,
+        currentIndex: nextIndex,
         answered: false,
         selectedAnswer: null,
+        currentChoices: nextChoices,
       } : null);
     }
     triggerHaptic('light');
@@ -615,7 +629,7 @@ const handleReviewAnswer = (answer: string) => {
   // Review View
   if (mode === 'review' && reviewState) {
     const currentLetter = reviewState.letters[reviewState.currentIndex];
-    const choices = getReviewChoices(currentLetter);
+    const choices = reviewState.currentChoices;
 
     return (
       <div className="fixed inset-0 bg-background z-50 flex flex-col">
@@ -747,7 +761,7 @@ const handleReviewAnswer = (answer: string) => {
   // Quiz View
   if (mode === 'quiz' && quizState) {
     const currentLetter = quizState.letters[quizState.currentIndex];
-    const choices = getQuizChoices(currentLetter);
+    const choices = quizState.currentChoices;
 
     return (
       <div className="fixed inset-0 bg-background z-50 flex flex-col">
