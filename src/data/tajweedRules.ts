@@ -203,9 +203,9 @@ export const tajweedRules: TajweedRule[] = [
     letters: ['ا', 'ي', 'و'],
     howTo: 'Stretch the vowel sound for exactly 2 counts (about 1 second). This is the foundation of all Madd rules.',
     examples: [
-      { arabic: 'قَالَ', explanation: 'Alif Madd - stretch "aa" for 2 counts' },
-      { arabic: 'قِيلَ', explanation: 'Ya Madd - stretch "ee" for 2 counts' },
-      { arabic: 'يَقُولُ', explanation: 'Waw Madd - stretch "oo" for 2 counts' }
+      { arabic: 'قَالَ', surah: 'Al-Baqarah', ayah: 30, explanation: 'Alif Madd - stretch "aa" for 2 counts' },
+      { arabic: 'قِيلَ', surah: 'Al-Baqarah', ayah: 11, explanation: 'Ya Madd - stretch "ee" for 2 counts' },
+      { arabic: 'يَقُولُ', surah: 'Al-Baqarah', ayah: 8, explanation: 'Waw Madd - stretch "oo" for 2 counts' }
     ],
     tips: 'This is the basic Madd that must be maintained. All other Madd rules build upon this. Never shorten it below 2 counts.',
     color: '#00BCD4'
@@ -219,9 +219,9 @@ export const tajweedRules: TajweedRule[] = [
     letters: ['ء'],
     howTo: 'Stretch the vowel for 4-5 counts before the Hamza. This is obligatory - you must extend it beyond the natural Madd.',
     examples: [
-      { arabic: 'جَاءَ', explanation: 'Alif followed by Hamza in same word - extend 4-5 counts' },
-      { arabic: 'سُوءَ', explanation: 'Waw followed by Hamza in same word - extend 4-5 counts' },
-      { arabic: 'جِيءَ', explanation: 'Ya followed by Hamza in same word - extend 4-5 counts' },
+      { arabic: 'جَاءَ', surah: 'An-Nasr', ayah: 1, explanation: 'Alif followed by Hamza in same word - extend 4-5 counts' },
+      { arabic: 'سُوءَ', surah: 'Yusuf', ayah: 24, explanation: 'Waw followed by Hamza in same word - extend 4-5 counts' },
+      { arabic: 'جِيءَ', surah: 'Az-Zumar', ayah: 69, explanation: 'Ya followed by Hamza in same word - extend 4-5 counts' },
       { arabic: 'السَّمَاءِ', surah: 'Al-Baqarah', ayah: 19, explanation: 'Must extend before the Hamza' }
     ],
     tips: 'Muttasil means "connected" - the Madd letter and Hamza are connected in one word. This Madd is obligatory (wajib).',
@@ -286,10 +286,10 @@ export const tajweedRules: TajweedRule[] = [
     letters: ['ت', 'ث', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ل', 'ن'],
     howTo: 'Do not pronounce the Lam. Instead, emphasize the following letter with shaddah. The word starts with the sound of the sun letter.',
     examples: [
-      { arabic: 'الشَّمْس', explanation: 'Lam is silent, Sheen is emphasized - "ash-shams"' },
-      { arabic: 'النَّاس', explanation: 'Lam is silent, Noon is emphasized - "an-naas"' },
-      { arabic: 'الرَّحْمَن', explanation: 'Lam is silent, Ra is emphasized - "ar-Rahman"' },
-      { arabic: 'الصَّلَاة', explanation: 'Lam is silent, Sad is emphasized - "as-salah"' }
+      { arabic: 'الشَّمْس', surah: 'Ash-Shams', ayah: 1, explanation: 'Lam is silent, Sheen is emphasized - "ash-shams"' },
+      { arabic: 'النَّاس', surah: 'An-Nas', ayah: 1, explanation: 'Lam is silent, Noon is emphasized - "an-naas"' },
+      { arabic: 'الرَّحْمَن', surah: 'Al-Fatiha', ayah: 3, explanation: 'Lam is silent, Ra is emphasized - "ar-Rahman"' },
+      { arabic: 'الصَّلَاة', surah: 'Al-Baqarah', ayah: 3, explanation: 'Lam is silent, Sad is emphasized - "as-salah"' }
     ],
     tips: 'Called "sun letters" because الشَّمْس (the sun) demonstrates this rule. The letter after Lam will have shaddah in the Mushaf.',
     color: '#FFC107'
@@ -303,10 +303,10 @@ export const tajweedRules: TajweedRule[] = [
     letters: ['ا', 'ب', 'ج', 'ح', 'خ', 'ع', 'غ', 'ف', 'ق', 'ك', 'م', 'هـ', 'و', 'ي'],
     howTo: 'Pronounce the Lam clearly before moving to the next letter. The "Al" is fully sounded.',
     examples: [
-      { arabic: 'الْقَمَر', explanation: 'Lam is pronounced - "al-qamar"' },
-      { arabic: 'الْكِتَاب', explanation: 'Lam is pronounced - "al-kitaab"' },
-      { arabic: 'الْحَمْد', explanation: 'Lam is pronounced - "al-hamd"' },
-      { arabic: 'الْمَلِك', explanation: 'Lam is pronounced - "al-malik"' }
+      { arabic: 'الْقَمَر', surah: 'Al-Qamar', ayah: 1, explanation: 'Lam is pronounced - "al-qamar"' },
+      { arabic: 'الْكِتَاب', surah: 'Al-Baqarah', ayah: 2, explanation: 'Lam is pronounced - "al-kitaab"' },
+      { arabic: 'الْحَمْد', surah: 'Al-Fatiha', ayah: 2, explanation: 'Lam is pronounced - "al-hamd"' },
+      { arabic: 'الْمَلِك', surah: 'An-Nas', ayah: 2, explanation: 'Lam is pronounced - "al-malik"' }
     ],
     tips: 'Called "moon letters" because الْقَمَر (the moon) demonstrates this rule. The Lam will have sukoon in the Mushaf.',
     color: '#FFC107'
@@ -322,10 +322,10 @@ export const tajweedRules: TajweedRule[] = [
     letters: ['ر'],
     howTo: 'Raise the back of your tongue toward the soft palate while pronouncing Ra. The sound should be full and heavy.',
     examples: [
-      { arabic: 'رَبِّ', explanation: 'Ra with Fatha - always heavy' },
-      { arabic: 'رُسُل', explanation: 'Ra with Damma - always heavy' },
-      { arabic: 'مِرْصَادًا', explanation: 'Ra with sukoon after Kasra, but followed by heavy letter - heavy' },
-      { arabic: 'قَدْرْ', explanation: 'Ra with sukoon when stopping, preceded by Fatha - heavy' }
+      { arabic: 'رَبِّ', surah: 'Al-Fatiha', ayah: 2, explanation: 'Ra with Fatha - always heavy' },
+      { arabic: 'رُسُل', surah: 'Al-Baqarah', ayah: 253, explanation: 'Ra with Damma - always heavy' },
+      { arabic: 'مِرْصَادًا', surah: 'An-Naba', ayah: 21, explanation: 'Ra with sukoon after Kasra, but followed by heavy letter - heavy' },
+      { arabic: 'قَدْرْ', surah: 'Al-Qadr', ayah: 1, explanation: 'Ra with sukoon when stopping, preceded by Fatha - heavy' }
     ],
     tips: 'Ra is heavy when it has Fatha, Damma, or sukoon preceded by Fatha/Damma, or when followed by a heavy letter.',
     color: '#795548'
@@ -339,10 +339,10 @@ export const tajweedRules: TajweedRule[] = [
     letters: ['ر'],
     howTo: 'Keep your tongue flat and forward. The Ra should sound light and thin, similar to the Spanish "r".',
     examples: [
-      { arabic: 'رِجَال', explanation: 'Ra with Kasra - always light' },
-      { arabic: 'فِرْعَوْن', explanation: 'Ra with sukoon after Kasra, followed by non-heavy letter - light' },
-      { arabic: 'ذِكْرْ', explanation: 'Ra with sukoon when stopping, preceded by Kasra - light' },
-      { arabic: 'خَيْرْ', explanation: 'Ra at end after Ya Sakinah - light' }
+      { arabic: 'رِجَال', surah: 'An-Nur', ayah: 37, explanation: 'Ra with Kasra - always light' },
+      { arabic: 'فِرْعَوْن', surah: 'Al-Baqarah', ayah: 49, explanation: 'Ra with sukoon after Kasra, followed by non-heavy letter - light' },
+      { arabic: 'ذِكْرْ', surah: 'Al-Qamar', ayah: 25, explanation: 'Ra with sukoon when stopping, preceded by Kasra - light' },
+      { arabic: 'خَيْرْ', surah: 'Al-Baqarah', ayah: 106, explanation: 'Ra at end after Ya Sakinah - light' }
     ],
     tips: 'Ra is light when it has Kasra, or sukoon preceded by Kasra (with conditions), or sukoon after Ya Sakinah.',
     color: '#795548'
@@ -358,9 +358,9 @@ export const tajweedRules: TajweedRule[] = [
     letters: ['ن', 'م'],
     howTo: 'Produce the sound from your nose while your mouth is in position for the letter. Hold for 2 counts when required.',
     examples: [
-      { arabic: 'إِنَّ', explanation: 'Noon with shaddah - ghunnah for 2 counts' },
-      { arabic: 'ثُمَّ', explanation: 'Meem with shaddah - ghunnah for 2 counts' },
-      { arabic: 'أَمَّنْ', explanation: 'Meem with shaddah - clear ghunnah' }
+      { arabic: 'إِنَّ', surah: 'Al-Baqarah', ayah: 6, explanation: 'Noon with shaddah - ghunnah for 2 counts' },
+      { arabic: 'ثُمَّ', surah: 'Al-Baqarah', ayah: 28, explanation: 'Meem with shaddah - ghunnah for 2 counts' },
+      { arabic: 'أَمَّنْ', surah: 'An-Naml', ayah: 62, explanation: 'Meem with shaddah - clear ghunnah' }
     ],
     tips: 'Try humming with your mouth closed - that nasal resonance is ghunnah. It should be pleasant and not exaggerated.',
     color: '#607D8B'
@@ -374,10 +374,10 @@ export const tajweedRules: TajweedRule[] = [
     letters: ['خ', 'ص', 'ض', 'غ', 'ط', 'ق', 'ظ'],
     howTo: 'Raise the back of your tongue toward the soft palate. The sound should be full, deep, and heavy.',
     examples: [
-      { arabic: 'صِرَاط', explanation: 'Sad is always heavy regardless of vowel' },
-      { arabic: 'طَيِّب', explanation: 'Ta is always heavy' },
-      { arabic: 'قُلْ', explanation: 'Qaf is always heavy' },
-      { arabic: 'ظَلَمَ', explanation: 'Za is always heavy' }
+      { arabic: 'صِرَاط', surah: 'Al-Fatiha', ayah: 6, explanation: 'Sad is always heavy regardless of vowel' },
+      { arabic: 'طَيِّب', surah: 'Al-Baqarah', ayah: 267, explanation: 'Ta is always heavy' },
+      { arabic: 'قُلْ', surah: 'Al-Ikhlas', ayah: 1, explanation: 'Qaf is always heavy' },
+      { arabic: 'ظَلَمَ', surah: 'Al-Baqarah', ayah: 57, explanation: 'Za is always heavy' }
     ],
     tips: 'Remember with خُصَّ ضَغْطٍ قِظ (khuss daghtin qiz). These letters are heavy in all conditions.',
     color: '#607D8B'
@@ -391,9 +391,9 @@ export const tajweedRules: TajweedRule[] = [
     letters: [],
     howTo: 'When stopping, apply sukoon to the last letter. If it\'s a Qalqalah letter, add bounce. If preceded by Madd, apply \'Arid elongation.',
     examples: [
-      { arabic: 'الرَّحِيمْ', explanation: 'Stop with sukoon on Meem, extend the Ya (Madd \'Arid)' },
-      { arabic: 'أَحَدْ', explanation: 'Stop with Qalqalah on Dal' },
-      { arabic: 'الْفَلَقْ', explanation: 'Stop with Qalqalah on Qaf' }
+      { arabic: 'الرَّحِيمْ', surah: 'Al-Fatiha', ayah: 3, explanation: 'Stop with sukoon on Meem, extend the Ya (Madd \'Arid)' },
+      { arabic: 'أَحَدْ', surah: 'Al-Ikhlas', ayah: 1, explanation: 'Stop with Qalqalah on Dal' },
+      { arabic: 'الْفَلَقْ', surah: 'Al-Falaq', ayah: 1, explanation: 'Stop with Qalqalah on Qaf' }
     ],
     tips: 'Practice stopping at different places to master the various stopping rules. Pay attention to Waqf signs in the Mushaf.',
     color: '#607D8B'
