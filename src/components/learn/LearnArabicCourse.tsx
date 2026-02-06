@@ -1126,48 +1126,44 @@ const handleReviewAnswer = (answer: string) => {
           <TabsContent value="lessons">
             {/* Practice Options */}
             <div className="grid grid-cols-4 gap-2 mb-6">
-              <Button
+              <button
                 onClick={() => startQuiz('name')}
-                variant="outline"
-                className="h-auto p-3 flex-col items-center border-2 border-primary/20 hover:border-primary/40"
+                className="flex flex-col items-center gap-1.5 rounded-xl border-2 border-primary/30 hover:border-primary/60 bg-transparent p-3 transition-all"
               >
-                <Eye className="w-5 h-5 text-primary mb-1" />
-                <span className="font-medium text-xs">Quiz</span>
-              </Button>
-              <Button
+                <Eye className="w-7 h-7 text-primary" />
+                <span className="font-semibold text-xs text-foreground">Quiz</span>
+              </button>
+              <button
                 onClick={() => startQuiz('form')}
-                variant="outline"
-                className="h-auto p-3 flex-col items-center border-2 border-primary/20 hover:border-primary/40"
+                className="flex flex-col items-center gap-1.5 rounded-xl border-2 border-primary/30 hover:border-primary/60 bg-transparent p-3 transition-all"
               >
-                <PenTool className="w-5 h-5 text-primary mb-1" />
-                <span className="font-medium text-xs">Name</span>
-              </Button>
-              <Button
+                <PenTool className="w-7 h-7 text-primary" />
+                <span className="font-semibold text-xs text-foreground">Name</span>
+              </button>
+              <button
                 onClick={startPractice}
-                variant="outline"
-                className="h-auto p-3 flex-col items-center border-2 border-gold/20 hover:border-gold/40"
+                className="flex flex-col items-center gap-1.5 rounded-xl border-2 border-gold/30 hover:border-gold/60 bg-transparent p-3 transition-all"
               >
-                <Pencil className="w-5 h-5 text-gold mb-1" />
-                <span className="font-medium text-xs">Write</span>
-              </Button>
-              <Button
+                <Pencil className="w-7 h-7 text-gold" />
+                <span className="font-semibold text-xs text-foreground">Write</span>
+              </button>
+              <button
                 onClick={startReview}
-                variant="outline"
                 className={cn(
-                  "h-auto p-3 flex-col items-center border-2 relative",
+                  "flex flex-col items-center gap-1.5 rounded-xl border-2 bg-transparent p-3 transition-all relative",
                   reviewCount > 0 
-                    ? "border-gold/40 hover:border-gold bg-gold/5" 
-                    : "border-border hover:border-primary/40"
+                    ? "border-gold/50 hover:border-gold" 
+                    : "border-border hover:border-primary/50"
                 )}
               >
-                <RotateCcw className={cn("w-5 h-5 mb-1", reviewCount > 0 ? "text-gold" : "text-muted-foreground")} />
-                <span className="font-medium text-xs">Review</span>
+                <RotateCcw className={cn("w-7 h-7", reviewCount > 0 ? "text-gold" : "text-muted-foreground")} />
+                <span className="font-semibold text-xs text-foreground">Review</span>
                 {reviewCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-gold text-secondary-foreground text-xs rounded-full flex items-center justify-center font-bold">
+                  <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-gold text-secondary-foreground text-xs rounded-full flex items-center justify-center font-bold">
                     {reviewCount}
                   </span>
                 )}
-              </Button>
+              </button>
             </div>
 
             {/* Lessons List */}
