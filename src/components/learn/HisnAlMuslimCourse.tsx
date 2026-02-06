@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
+import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { ArrowLeft, Volume2, Search, Book, Pause, Play, ChevronDown, ChevronUp, Bookmark, BookmarkCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -163,11 +164,11 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
 
   // Scroll to top on mount and when content changes
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTopAll();
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTopAll();
   }, [expandedChapter]);
 
   const toggleBookmark = (duaId: number) => {
