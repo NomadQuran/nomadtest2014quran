@@ -108,7 +108,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
                 // Delay callback until flip animation completes (500ms)
                 setTimeout(() => onIncorrect(), 500);
               }}
-              className="bg-destructive/20 border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               <XCircle className="w-5 h-5 mr-2" />
               Again

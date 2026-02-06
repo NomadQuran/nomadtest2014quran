@@ -213,8 +213,8 @@ const SettingsPage: React.FC = () => {
             Danger Zone
           </h3>
           <Button
-            variant="outline"
-            className="w-full border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
+            variant="destructive"
+            className="w-full"
             onClick={handleClearProgress}
           >
             Clear All Progress

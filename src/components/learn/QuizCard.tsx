@@ -182,9 +182,8 @@ const QuizCard: React.FC<QuizCardProps> = ({
             
             <div className="flex items-center justify-center gap-4 mt-4">
               <Button
-                variant="outline"
+                variant="destructive"
                 onClick={(e) => { e.stopPropagation(); handleFlashcardAnswer(false); }}
-                className="bg-destructive/20 border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
               >
                 <X className="w-5 h-5 mr-2" />
                 Again
