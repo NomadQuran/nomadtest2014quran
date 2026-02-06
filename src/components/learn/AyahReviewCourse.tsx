@@ -267,6 +267,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       const nextIndex = currentIndex + 1;
       setCurrentIndex(nextIndex);
       setupQuestion(reviewQueue, nextIndex);
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     } else {
       setIsComplete(true);
     }
@@ -433,7 +434,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
 
       {/* Content */}
       <div className="flex-1 overflow-auto p-4">
-        <div className="max-w-lg mx-auto">
+        <div key={`review-${currentIndex}`} className="max-w-lg mx-auto animate-fade-in">
           {/* Surah info */}
           <div className="text-center mb-4">
             <p className="text-sm text-muted-foreground">
