@@ -10,6 +10,42 @@ import { toast } from 'sonner';
 import { reciters, getAudioUrl } from '@/data/reciters';
 import { useQuran } from '@/context/QuranContext';
 
+// Real prayer position images from Masjid ar-Rahmah educational resources
+import takbirImg from '@/assets/prayer-positions/takbir.jpg';
+import standingImg from '@/assets/prayer-positions/standing.jpg';
+import rukuImg from '@/assets/prayer-positions/ruku.jpg';
+import sujudImg from '@/assets/prayer-positions/sujud.jpg';
+import sittingImg from '@/assets/prayer-positions/sitting.jpg';
+import tashahhudImg from '@/assets/prayer-positions/tashahhud.jpg';
+
+// Map prayer step movement types to position images
+const getPositionImage = (movement: string, stepId: string): { src: string; alt: string } | null => {
+  // Use specific step IDs for more precise image matching
+  if (stepId === 'takbir') return { src: takbirImg, alt: 'Takbir position - hands raised to ears' };
+  if (stepId === 'tashahhud' || stepId === 'salawat') return { src: tashahhudImg, alt: 'Tashahhud sitting position' };
+  
+  // Fall back to movement type mapping
+  switch (movement) {
+    case 'standing':
+    case 'rising':
+      return { src: standingImg, alt: 'Standing position (Qiyam)' };
+    case 'bowing':
+    case 'transition-bow':
+      return { src: rukuImg, alt: 'Bowing position (Ruku)' };
+    case 'prostrating':
+    case 'transition-prostrate':
+      return { src: sujudImg, alt: 'Prostration position (Sujud)' };
+    case 'sitting':
+    case 'transition-sit':
+      return { src: sittingImg, alt: 'Sitting position (Jalsa)' };
+    case 'turn-right':
+    case 'turn-left':
+      return { src: sittingImg, alt: 'Sitting position for Salam' };
+    default:
+      return null;
+  }
+};
+
 // Hisnul Muslim audio base URL (EveryAyah - clean Arabic recitations)
 const HISN_AUDIO_BASE = 'https://everyayah.com/data/hisnulmuslim/';
 
@@ -482,6 +518,21 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
                 </span>
               )}
             </div>
+
+            {/* Prayer position image */}
+            {(() => {
+              const posImg = getPositionImage(currentItem.step.movement, currentItem.step.id);
+              return posImg ? (
+                <div className="p-4 border-b border-border flex justify-center bg-muted/30">
+                  <img
+                    src={posImg.src}
+                    alt={posImg.alt}
+                    className="max-h-48 w-auto rounded-xl object-contain"
+                    loading="lazy"
+                  />
+                </div>
+              ) : null;
+            })()}
 
             {/* Movement Info */}
             {showInfo && currentItem.step.movementDescription && (
