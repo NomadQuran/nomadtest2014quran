@@ -32,7 +32,7 @@ export const strokeOrders: StrokeOrder[] = [
     letterId: 'ba',
     direction: 'rtl',
     strokes: [
-      { type: 'curve', points: [{ x: 75, y: 45 }, { x: 60, y: 50 }, { x: 50, y: 55 }, { x: 35, y: 50 }, { x: 25, y: 45 }] },
+      { type: 'curve', points: [{ x: 75, y: 45 }, { x: 68, y: 48 }, { x: 60, y: 52 }, { x: 50, y: 55 }, { x: 40, y: 52 }, { x: 32, y: 48 }, { x: 25, y: 45 }] },
       { type: 'dot', points: [{ x: 50, y: 70 }] },
     ],
   },
@@ -40,7 +40,7 @@ export const strokeOrders: StrokeOrder[] = [
     letterId: 'ta',
     direction: 'rtl',
     strokes: [
-      { type: 'curve', points: [{ x: 75, y: 50 }, { x: 60, y: 55 }, { x: 50, y: 58 }, { x: 35, y: 55 }, { x: 25, y: 50 }] },
+      { type: 'curve', points: [{ x: 75, y: 48 }, { x: 68, y: 51 }, { x: 60, y: 55 }, { x: 50, y: 58 }, { x: 40, y: 55 }, { x: 32, y: 51 }, { x: 25, y: 48 }] },
       { type: 'dot', points: [{ x: 45, y: 35 }] },
       { type: 'dot', points: [{ x: 55, y: 35 }] },
     ],
@@ -49,7 +49,7 @@ export const strokeOrders: StrokeOrder[] = [
     letterId: 'tha',
     direction: 'rtl',
     strokes: [
-      { type: 'curve', points: [{ x: 75, y: 55 }, { x: 60, y: 60 }, { x: 50, y: 62 }, { x: 35, y: 60 }, { x: 25, y: 55 }] },
+      { type: 'curve', points: [{ x: 75, y: 53 }, { x: 68, y: 56 }, { x: 60, y: 60 }, { x: 50, y: 62 }, { x: 40, y: 60 }, { x: 32, y: 56 }, { x: 25, y: 53 }] },
       { type: 'dot', points: [{ x: 40, y: 35 }] },
       { type: 'dot', points: [{ x: 50, y: 30 }] },
       { type: 'dot', points: [{ x: 60, y: 35 }] },

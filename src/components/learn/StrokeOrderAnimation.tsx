@@ -103,18 +103,59 @@ const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
     ctx.beginPath();
     ctx.moveTo(points[0].x, points[0].y);
 
-    // Draw full segments
-    for (let i = 0; i < fullSegments && i < totalPoints; i++) {
-      ctx.lineTo(points[i + 1].x, points[i + 1].y);
-    }
+    if (stroke.type === 'curve' && points.length >= 3) {
+      // Use smooth Catmull-Rom style interpolation for curves
+      const drawSmoothSegments = (upToSegment: number, partial: number) => {
+        for (let i = 0; i <= upToSegment && i < totalPoints; i++) {
+          const p0 = points[Math.max(0, i - 1)];
+          const p1 = points[i];
+          const p2 = points[Math.min(totalPoints, i + 1)];
+          const p3 = points[Math.min(totalPoints, i + 2)];
 
-    // Draw partial segment
-    if (fullSegments < totalPoints) {
-      const startPoint = points[fullSegments];
-      const endPoint = points[fullSegments + 1];
-      const partialX = startPoint.x + (endPoint.x - startPoint.x) * partialProgress;
-      const partialY = startPoint.y + (endPoint.y - startPoint.y) * partialProgress;
-      ctx.lineTo(partialX, partialY);
+          const segProgress = (i < upToSegment) ? 1 : partial;
+
+          // Calculate control points for smooth curve
+          const cp1x = p1.x + (p2.x - p0.x) / 6;
+          const cp1y = p1.y + (p2.y - p0.y) / 6;
+          const cp2x = p2.x - (p3.x - p1.x) / 6;
+          const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+          if (segProgress >= 1) {
+            ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+          } else {
+            // Subdivide bezier at segProgress using De Casteljau
+            const t = segProgress;
+            const ax = p1.x + (cp1x - p1.x) * t;
+            const ay = p1.y + (cp1y - p1.y) * t;
+            const bx = cp1x + (cp2x - cp1x) * t;
+            const by = cp1y + (cp2y - cp1y) * t;
+            const cx = cp2x + (p2.x - cp2x) * t;
+            const cy = cp2y + (p2.y - cp2y) * t;
+            const dx = ax + (bx - ax) * t;
+            const dy = ay + (by - ay) * t;
+            const ex = bx + (cx - bx) * t;
+            const ey = by + (cy - by) * t;
+            const fx = dx + (ex - dx) * t;
+            const fy = dy + (ey - dy) * t;
+            ctx.bezierCurveTo(ax, ay, dx, dy, fx, fy);
+          }
+        }
+      };
+      drawSmoothSegments(fullSegments, partialProgress);
+    } else {
+      // Draw full segments as straight lines
+      for (let i = 0; i < fullSegments && i < totalPoints; i++) {
+        ctx.lineTo(points[i + 1].x, points[i + 1].y);
+      }
+
+      // Draw partial segment
+      if (fullSegments < totalPoints) {
+        const startPoint = points[fullSegments];
+        const endPoint = points[fullSegments + 1];
+        const partialX = startPoint.x + (endPoint.x - startPoint.x) * partialProgress;
+        const partialY = startPoint.y + (endPoint.y - startPoint.y) * partialProgress;
+        ctx.lineTo(partialX, partialY);
+      }
     }
 
     ctx.strokeStyle = isActive ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.7)';
