@@ -238,7 +238,7 @@ const LetterCard: React.FC<{
   <button
     onClick={onSelect}
     className={cn(
-      "bg-card rounded-xl border transition-all text-center relative group hover:scale-105",
+      "bg-card rounded-xl border transition-all text-center relative group hover:scale-105 overflow-hidden",
       size === 'large' ? 'p-6' : 'p-4',
       progress?.learned
         ? "border-primary/50 hover:border-primary"
@@ -253,8 +253,8 @@ const LetterCard: React.FC<{
     <p className={cn("font-arabic text-primary mb-1", size === 'large' ? 'text-5xl' : 'text-4xl')}>
       {letter.letter}
     </p>
-    <p className="text-sm font-medium text-foreground">{letter.name}</p>
-    <p className="text-xs text-muted-foreground">{letter.transliteration}</p>
+    <p className="text-sm font-medium text-foreground truncate">{letter.name}</p>
+    <p className="text-xs text-muted-foreground truncate">{letter.transliteration}</p>
   </button>
 );
 
