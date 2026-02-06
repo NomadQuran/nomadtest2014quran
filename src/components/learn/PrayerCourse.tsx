@@ -13,6 +13,7 @@ import { useQuran } from '@/context/QuranContext';
 // Real prayer position images from educational resources
 import takbirImg from '@/assets/prayer-positions/takbir.jpg';
 import standingImg from '@/assets/prayer-positions/standing.jpg';
+import qiyamStandingImg from '@/assets/prayer-positions/qiyam-standing.jpg';
 import rukuImg from '@/assets/prayer-positions/ruku.jpg';
 import sujudImg from '@/assets/prayer-positions/sujud.jpg';
 import sittingImg from '@/assets/prayer-positions/sitting.jpg';
@@ -23,6 +24,7 @@ import taslimLeftImg from '@/assets/prayer-positions/taslim-left.jpg';
 // Map prayer step movement types to position images
 const getPositionImage = (movement: string, stepId: string): { src: string; alt: string } | null => {
   // Use specific step IDs for more precise image matching
+  if (stepId === 'qiyam') return { src: qiyamStandingImg, alt: 'Qiyam - standing with arms at sides before prayer' };
   if (stepId === 'takbir') return { src: takbirImg, alt: 'Takbir position - hands raised to ears' };
   if (stepId === 'tashahhud' || stepId === 'salawat') return { src: tashahhudImg, alt: 'Tashahhud sitting position' };
   if (stepId === 'taslim-right') return { src: taslimRightImg, alt: 'Taslim - turning head to the right for salam' };
