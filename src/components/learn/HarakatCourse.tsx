@@ -85,7 +85,7 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
   });
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const { toast } = useToast();
-  const { isPlaying, isLoading: audioLoading, play: playAudio, stop: stopAudio, currentHarakaId } = useHarakatAudio();
+  const { isPlaying, isLoading: audioLoading, play: playAudio, stop: stopAudio, currentHarakaId, getAudioInfo } = useHarakatAudio();
 
   // Scroll to top on mount and when content changes
   useEffect(() => {
@@ -294,20 +294,34 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
               <CardContent className="p-8 text-center">
                 <div className="text-8xl font-arabic mb-4">{selectedHaraka.withLetter}</div>
                 <div className="text-3xl text-muted-foreground mb-4">{selectedHaraka.symbol}</div>
-                <Button 
-                  variant="outline" 
-                  size="lg"
-                  onClick={() => playPronunciation(selectedHaraka)}
-                  disabled={audioLoading}
-                  className="gap-2"
-                >
-                  {audioLoading && currentHarakaId === selectedHaraka.id ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                  ) : (
-                    <Volume2 className={`h-5 w-5 ${isPlaying && currentHarakaId === selectedHaraka.id ? 'animate-pulse text-primary' : ''}`} />
-                  )}
-                  {isPlaying && currentHarakaId === selectedHaraka.id ? 'Playing...' : 'Listen to Example'}
-                </Button>
+                {(() => {
+                  const audioInfo = getAudioInfo(selectedHaraka.id);
+                  return (
+                    <div className="flex flex-col items-center gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="lg"
+                        onClick={() => playPronunciation(selectedHaraka)}
+                        disabled={audioLoading}
+                        className="gap-2"
+                      >
+                        {audioLoading && currentHarakaId === selectedHaraka.id ? (
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                        ) : (
+                          <Volume2 className={`h-5 w-5 ${isPlaying && currentHarakaId === selectedHaraka.id ? 'animate-pulse text-primary' : ''}`} />
+                        )}
+                        {isPlaying && currentHarakaId === selectedHaraka.id ? 'Playing...' : 'Listen to Example'}
+                      </Button>
+                      {audioInfo && (
+                        <p className="text-xs text-muted-foreground">
+                          <span className="font-arabic">{audioInfo.word}</span>
+                          {' — '}
+                          <span className="italic">{audioInfo.transliteration}</span>
+                        </p>
+                      )}
+                    </div>
+                  );
+                })()}
               </CardContent>
             </Card>
 
