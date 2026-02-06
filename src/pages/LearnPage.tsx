@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, TrendingUp, Search, X } from 'lucide-react';
+import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import QuizCard from '@/components/learn/QuizCard';
@@ -22,7 +22,7 @@ import WuduCourse from '@/components/learn/WuduCourse';
 import { HarakatCourse } from '@/components/learn/HarakatCourse';
 import { TajweedCourse } from '@/components/learn/TajweedCourse';
 import AyahReviewCourse from '@/components/learn/AyahReviewCourse';
-import AyahReviewStatsDashboard from '@/components/learn/AyahReviewStats';
+
 import HisnAlMuslimCourse from '@/components/learn/HisnAlMuslimCourse';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -70,7 +70,7 @@ const LearnPage: React.FC = () => {
   const [showHarakatCourse, setShowHarakatCourse] = useState(false);
   const [showTajweedCourse, setShowTajweedCourse] = useState(false);
   const [showAyahReview, setShowAyahReview] = useState(false);
-  const [showAyahReviewStats, setShowAyahReviewStats] = useState(false);
+  
   const [showHisnCourse, setShowHisnCourse] = useState(false);
   const [pendingSurah, setPendingSurah] = useState<number | null>(null);
   const [showSurahModeSelector, setShowSurahModeSelector] = useState(false);
@@ -514,17 +514,6 @@ const LearnPage: React.FC = () => {
                     </div>
                   </Button>
                 </div>
-                <Button
-                  variant="outline"
-                  onClick={() => setShowAyahReviewStats(true)}
-                  className="w-full p-3 h-auto rounded-xl border-primary/20 hover:border-primary/40"
-                >
-                  <div className="flex items-center gap-3 w-full">
-                    <TrendingUp className="w-5 h-5 text-primary" />
-                    <span className="text-sm font-medium">View Memorization Stats</span>
-                    <ArrowRight className="w-4 h-4 ml-auto text-muted-foreground" />
-                  </div>
-                </Button>
               </div>
             )}
 
@@ -725,9 +714,6 @@ const LearnPage: React.FC = () => {
                   }
                 }}
               />
-            )}
-            {showAyahReviewStats && (
-              <AyahReviewStatsDashboard onClose={() => setShowAyahReviewStats(false)} />
             )}
             {showHisnCourse && (
               <HisnAlMuslimCourse onClose={() => setShowHisnCourse(false)} />
@@ -941,7 +927,7 @@ const LearnPage: React.FC = () => {
       {/* Only show bottom nav when no course is open */}
       {!showPopularVerses && !showDhikrCourse && !showAlphabetCourse && 
        !showWuduCourse && !showHarakatCourse && !showTajweedCourse && !showAyahReview && 
-       !showAyahReviewStats && !showHisnCourse && (
+       !showHisnCourse && (
         <BottomNav />
       )}
       </div>

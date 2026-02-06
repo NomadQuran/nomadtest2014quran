@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { BarChart3, Trophy, Flame, Target, Award, Zap, ChevronRight } from 'lucide-react';
+import { BarChart3, Trophy, Flame, Target, Award, Zap, ChevronRight, TrendingUp } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import { Progress } from '@/components/ui/progress';
@@ -12,6 +12,7 @@ import { useAchievements } from '@/hooks/useAchievements';
 import AchievementBadge from '@/components/achievements/AchievementBadge';
 import AchievementUnlocked from '@/components/achievements/AchievementUnlocked';
 import DailyChallengeCard from '@/components/challenges/DailyChallengeCard';
+import AyahReviewStatsDashboard from '@/components/learn/AyahReviewStats';
 import LeaderboardCard from '@/components/leaderboard/LeaderboardCard';
 import LeaderboardList from '@/components/leaderboard/LeaderboardList';
 import { cn } from '@/lib/utils';
@@ -32,6 +33,7 @@ const ProgressPage: React.FC = () => {
 
   const [dailyChallenge, setDailyChallenge] = useState(getDailyChallengeProgress());
   const [showingAchievement, setShowingAchievement] = useState<typeof achievements[0] | null>(null);
+  const [showMemorizationStats, setShowMemorizationStats] = useState(false);
 
   // Show new achievements one by one
   useEffect(() => {
@@ -309,9 +311,26 @@ const ProgressPage: React.FC = () => {
             </div>
           </TabsContent>
 
-          {/* Stats/Leaderboard Tab */}
+          {/* Stats Tab */}
           <TabsContent value="stats" className="space-y-4">
             <LeaderboardCard stats={stats} rank={1} />
+            
+            {/* Memorization Stats Button */}
+            <button
+              onClick={() => setShowMemorizationStats(true)}
+              className="w-full bg-card rounded-2xl p-5 border border-border text-left hover:border-primary/30 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
+                  <TrendingUp className="w-5 h-5 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-foreground">Memorization Stats</p>
+                  <p className="text-sm text-muted-foreground">Charts, streaks & review data</p>
+                </div>
+                <ChevronRight className="w-5 h-5 text-muted-foreground" />
+              </div>
+            </button>
           </TabsContent>
         </Tabs>
       </main>
@@ -322,6 +341,11 @@ const ProgressPage: React.FC = () => {
           achievement={showingAchievement}
           onClose={handleAchievementClose}
         />
+      )}
+
+      {/* Memorization Stats Overlay */}
+      {showMemorizationStats && (
+        <AyahReviewStatsDashboard onClose={() => setShowMemorizationStats(false)} />
       )}
 
       <BottomNav />
