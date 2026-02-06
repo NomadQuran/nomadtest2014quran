@@ -764,6 +764,7 @@ const SurahPage: React.FC = () => {
                     } else {
                       handleRangePlay(rangeStart, rangeEnd, rangeLoop, rangeRepeatCount);
                     }
+                    setShowRangeControls(false);
                   }}
                   disabled={isLoading}
                   className={cn(
