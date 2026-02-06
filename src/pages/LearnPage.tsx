@@ -902,10 +902,10 @@ const LearnPage: React.FC = () => {
       <LevelUpCelebration level={gameState.level} show={showLevelUp} onComplete={() => setShowLevelUp(false)} />
       <ConfettiEffect show={showConfetti} onComplete={() => setShowConfetti(false)} />
 
-      {/* Only show bottom nav when no course is open */}
+      {/* Only show bottom nav when no course or practice session is open */}
       {!showPopularVerses && !showDhikrCourse && !showAlphabetCourse && 
        !showWuduCourse && !showHarakatCourse && !showTajweedCourse && !showAyahReview && 
-       !showHisnCourse && (
+       !showHisnCourse && !practiceMode && (
         <BottomNav />
       )}
       </div>
