@@ -12,9 +12,9 @@ const HARAKAT_AUDIO_MAP: Record<string, { filename: string; word: string; transl
     transliteration: 'bāb (door)',
   },
   'kasra': {
-    filename: 'Ar-بين.ogg',
-    word: 'بَيْن',
-    transliteration: 'bayn (between)',
+    filename: 'Ar-كتاب.ogg',
+    word: 'كِتَاب',
+    transliteration: 'kitāb (book)',
   },
   'damma': {
     filename: 'Ar-هو.ogg',
