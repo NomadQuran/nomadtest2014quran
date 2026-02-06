@@ -1,8 +1,8 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Play, Pause, CheckCircle2, Info, Clock, Volume2, VolumeX, Trophy, RotateCcw, Loader2 } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, CheckCircle2, Info, Clock, Volume2, VolumeX, Trophy, RotateCcw, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { prayerTypes, PrayerType, PrayerStep, generatePrayerSequence } from '@/data/prayerSteps';
+import { prayerTypes, PrayerType, generatePrayerSequence } from '@/data/prayerSteps';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { cn } from '@/lib/utils';
@@ -72,130 +72,6 @@ interface PrayerCourseProps {
   onClose: () => void;
 }
 
-const MovementAnimation: React.FC<{ movement: PrayerStep['movement']; isAnimating: boolean }> = ({ 
-  movement, 
-  isAnimating 
-}) => {
-  const getAnimationClass = () => {
-    if (!isAnimating) return '';
-    switch (movement) {
-      case 'standing':
-        return 'animate-[pulse_2s_ease-in-out_infinite]';
-      case 'bowing':
-      case 'transition-bow':
-        return 'animate-[bounce_1.5s_ease-in-out_infinite]';
-      case 'prostrating':
-      case 'transition-prostrate':
-        return 'animate-[pulse_1.5s_ease-in-out_infinite]';
-      case 'sitting':
-      case 'transition-sit':
-        return 'animate-[pulse_2s_ease-in-out_infinite]';
-      case 'rising':
-        return 'animate-[bounce_1s_ease-in-out_infinite]';
-      case 'turn-right':
-      case 'turn-left':
-        return 'animate-[pulse_1.5s_ease-in-out_infinite]';
-      default:
-        return '';
-    }
-  };
-
-  const getMovementVisual = () => {
-    const baseClasses = cn("transition-all duration-500", getAnimationClass());
-    
-    switch (movement) {
-      case 'standing':
-        return (
-          <div className={cn("relative w-24 h-36 mx-auto", baseClasses)}>
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary/60 shadow-lg" />
-            <div className="absolute top-10 left-1/2 -translate-x-1/2 w-4 h-14 bg-gradient-to-b from-primary/80 to-primary/50 rounded-lg" />
-            <div className="absolute top-14 left-1/2 -translate-x-1/2 w-14 h-2 bg-primary/40 rounded-full" />
-            <div className="absolute bottom-0 left-1/2 -translate-x-4 w-2 h-12 bg-gradient-to-b from-primary/60 to-primary/40 rounded-lg" />
-            <div className="absolute bottom-0 left-1/2 translate-x-2 w-2 h-12 bg-gradient-to-b from-primary/60 to-primary/40 rounded-lg" />
-            <div className="absolute top-6 left-1/2 -translate-x-1/2 w-8 h-8 border-2 border-dashed border-gold/50 rounded-lg opacity-50" />
-          </div>
-        );
-      case 'bowing':
-      case 'transition-bow':
-        return (
-          <div className={cn("relative w-36 h-28 mx-auto", baseClasses)}>
-            <div className="absolute top-2 right-8 w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary/60 shadow-lg" />
-            <div className="absolute top-6 left-12 w-16 h-4 bg-gradient-to-r from-primary/70 to-primary/50 rounded-lg transform -rotate-3" />
-            <div className="absolute top-10 left-8 w-2 h-10 bg-primary/40 rounded-lg transform -rotate-12" />
-            <div className="absolute top-10 right-10 w-2 h-10 bg-primary/40 rounded-lg transform rotate-12" />
-            <div className="absolute bottom-0 left-14 w-2 h-14 bg-gradient-to-b from-primary/60 to-primary/40 rounded-lg" />
-            <div className="absolute bottom-0 left-20 w-2 h-14 bg-gradient-to-b from-primary/60 to-primary/40 rounded-lg" />
-            <div className="absolute top-4 left-16 text-gold/60 text-xs">90°</div>
-          </div>
-        );
-      case 'prostrating':
-      case 'transition-prostrate':
-        return (
-          <div className={cn("relative w-36 h-20 mx-auto", baseClasses)}>
-            <div className="absolute bottom-2 left-4 w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary/60 shadow-lg" />
-            <div className="absolute bottom-4 left-10 w-14 h-4 bg-gradient-to-r from-primary/60 to-primary/40 rounded-lg transform -rotate-6" />
-            <div className="absolute bottom-1 left-2 w-8 h-2 bg-primary/50 rounded" />
-            <div className="absolute bottom-2 right-4 w-10 h-10 bg-gradient-to-tl from-primary/60 to-primary/40 rounded-tl-2xl" />
-            <div className="absolute bottom-0 left-0 right-0 h-1 bg-muted rounded-full" />
-            <div className="absolute -top-2 left-6 text-gold text-xs font-medium">7 points</div>
-          </div>
-        );
-      case 'sitting':
-      case 'transition-sit':
-        return (
-          <div className={cn("relative w-28 h-24 mx-auto", baseClasses)}>
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary/60 shadow-lg" />
-            <div className="absolute top-8 left-1/2 -translate-x-1/2 w-4 h-10 bg-gradient-to-b from-primary/70 to-primary/50 rounded-lg" />
-            <div className="absolute top-12 left-6 w-4 h-2 bg-primary/40 rounded" />
-            <div className="absolute top-12 right-6 w-4 h-2 bg-primary/40 rounded" />
-            <div className="absolute bottom-0 left-4 w-20 h-4 bg-gradient-to-r from-primary/50 to-primary/40 rounded-lg" />
-            <div className="absolute top-14 right-6 w-2 h-4 bg-gold/40 rounded transform rotate-45" />
-          </div>
-        );
-      case 'rising':
-        return (
-          <div className={cn("relative w-28 h-32 mx-auto", baseClasses)}>
-            <div className="absolute top-2 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary/60 shadow-lg" />
-            <div className="absolute top-10 left-1/2 -translate-x-1/2 w-4 h-12 bg-gradient-to-b from-primary/70 to-primary/50 rounded-lg" />
-            <div className="absolute top-12 left-5 w-2 h-6 bg-primary/40 rounded transform -rotate-12" />
-            <div className="absolute top-12 right-5 w-2 h-6 bg-primary/40 rounded transform rotate-12" />
-            <div className="absolute bottom-0 left-1/2 -translate-x-3 w-2 h-10 bg-gradient-to-b from-primary/50 to-primary/40 rounded-lg" />
-            <div className="absolute bottom-0 left-1/2 translate-x-1 w-2 h-10 bg-gradient-to-b from-primary/50 to-primary/40 rounded-lg" />
-            <div className="absolute -top-1 left-1/2 -translate-x-1/2 text-gold text-xl animate-bounce">↑</div>
-          </div>
-        );
-      case 'turn-right':
-        return (
-          <div className={cn("relative w-28 h-24 mx-auto", baseClasses)}>
-            <div className="absolute top-0 left-1/2 translate-x-2 w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary/60 shadow-lg" />
-            <div className="absolute top-8 left-1/2 -translate-x-1/2 w-4 h-10 bg-gradient-to-b from-primary/70 to-primary/50 rounded-lg" />
-            <div className="absolute bottom-0 left-4 w-20 h-4 bg-gradient-to-r from-primary/50 to-primary/40 rounded-lg" />
-            <div className="absolute top-2 right-4 text-gold text-lg">→</div>
-          </div>
-        );
-      case 'turn-left':
-        return (
-          <div className={cn("relative w-28 h-24 mx-auto", baseClasses)}>
-            <div className="absolute top-0 left-1/2 -translate-x-6 w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary/60 shadow-lg" />
-            <div className="absolute top-8 left-1/2 -translate-x-1/2 w-4 h-10 bg-gradient-to-b from-primary/70 to-primary/50 rounded-lg" />
-            <div className="absolute bottom-0 left-4 w-20 h-4 bg-gradient-to-r from-primary/50 to-primary/40 rounded-lg" />
-            <div className="absolute top-2 left-4 text-gold text-lg">←</div>
-          </div>
-        );
-      default:
-        return null;
-    }
-  };
-
-  return (
-    <div className="flex flex-col items-center justify-center py-6">
-      <div className="bg-gradient-to-b from-muted/30 to-transparent p-6 rounded-2xl">
-        {getMovementVisual()}
-      </div>
-      <p className="text-sm font-medium text-primary mt-4 capitalize">{movement.replace(/-/g, ' ')}</p>
-    </div>
-  );
-};
 
 const PrayerTypeCard: React.FC<{
   prayer: PrayerType;
@@ -253,7 +129,7 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
   const { selectedReciter } = useQuran();
   const [selectedPrayer, setSelectedPrayer] = useState<PrayerType | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
+  
   const [showInfo, setShowInfo] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -443,7 +319,6 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
       setIsPlaying(false);
       triggerHaptic('light');
       setCurrentStep(prev => prev + 1);
-      setIsAnimating(false);
     }
   }, [currentStep, sequence.length]);
 
@@ -453,7 +328,6 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
       setIsPlaying(false);
       triggerHaptic('light');
       setCurrentStep(prev => prev - 1);
-      setIsAnimating(false);
     }
   }, [currentStep]);
 
@@ -465,17 +339,11 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
   });
 
 
-  const toggleAnimation = () => {
-    triggerHaptic('medium');
-    setIsAnimating(prev => !prev);
-  };
-
   const resetCourse = () => {
     stopAudio();
     triggerHaptic('medium');
     setSelectedPrayer(null);
     setCurrentStep(0);
-    setIsAnimating(false);
   };
 
   const markPrayerComplete = () => {
@@ -615,31 +483,10 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
               )}
             </div>
 
-            {/* Movement Animation */}
-            <div className="p-4 border-b border-border">
-              <MovementAnimation movement={currentItem.step.movement} isAnimating={isAnimating} />
-              <div className="flex items-center justify-center gap-3 mt-2">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={toggleAnimation}
-                  className="gap-2"
-                >
-                  {isAnimating ? (
-                    <>
-                      <Pause className="w-4 h-4" />
-                      Pause
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-4 h-4" />
-                      Animate
-                    </>
-                  )}
-                </Button>
-              </div>
-              {showInfo && currentItem.step.movementDescription && (
-                <div className="mt-4 space-y-3">
+            {/* Movement Info */}
+            {showInfo && currentItem.step.movementDescription && (
+              <div className="p-4 border-b border-border">
+                <div className="space-y-3">
                   <p className="text-sm text-muted-foreground text-center p-3 bg-muted/50 rounded-lg">
                     {currentItem.step.movementDescription}
                   </p>
@@ -683,8 +530,8 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
                     </div>
                   )}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Arabic text with audio */}
             {currentItem.step.arabic && (
