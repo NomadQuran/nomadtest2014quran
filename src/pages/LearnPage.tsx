@@ -364,6 +364,7 @@ const LearnPage: React.FC = () => {
       const nextIndex = currentIndex + 1;
       setCurrentIndex(nextIndex);
       setupQuestion(session, nextIndex);
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
   };
 
@@ -378,6 +379,7 @@ const LearnPage: React.FC = () => {
       const nextIndex = currentIndex + 1;
       setCurrentIndex(nextIndex);
       setupQuestion(session, nextIndex);
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
   };
 
@@ -821,7 +823,7 @@ const LearnPage: React.FC = () => {
             </div>
           </div>
         ) : session.length > 0 ? (
-          <div className="py-4">
+          <div key={`quiz-${currentIndex}`} className="py-4 animate-fade-in">
             {/* Combo Indicator */}
             {!isSessionComplete && gameState.streak >= 2 && (
               <div className="mb-4 flex justify-center">
