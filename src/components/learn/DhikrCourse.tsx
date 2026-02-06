@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
-import { ArrowLeft, Volume2, CheckCircle2, RotateCcw, Pause, Play, Heart, Sparkles, Loader2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, RotateCcw, Heart, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { dhikrList, dhikrCategories, Dhikr } from '@/data/dhikr';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
-import { useDhikrAudio } from '@/hooks/useDhikrAudio';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -66,9 +65,6 @@ const DhikrCard: React.FC<{
       <span className="text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground">
         {dhikr.recommendedCount}x
       </span>
-      {dhikr.audioUrl && (
-        <Volume2 className="w-3 h-3 text-muted-foreground" />
-      )}
     </div>
   </button>
 );
@@ -78,7 +74,7 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
   const [count, setCount] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [dhikrProgress, setDhikrProgress] = useState<DhikrProgress>(loadDhikrProgress);
-  const { isPlaying, isLoading, play: playDhikrAudio, stop: stopDhikrAudio } = useDhikrAudio();
+  
 
   // Scroll to top on mount and when content changes
   useEffect(() => {
@@ -101,23 +97,6 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
     ? Math.min((count / selectedDhikr.recommendedCount) * 100, 100) 
     : 0;
 
-  const playAudio = async () => {
-    if (!selectedDhikr) return;
-    
-    if (isPlaying) {
-      stopDhikrAudio();
-      return;
-    }
-
-    const success = await playDhikrAudio(selectedDhikr.id, selectedDhikr.audioUrl);
-    if (!success) {
-      toast.error('Audio unavailable for this dhikr');
-    }
-  };
-
-  const stopAudio = () => {
-    stopDhikrAudio();
-  };
 
   const incrementCount = () => {
     if (!selectedDhikr) return;
@@ -154,14 +133,12 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
   };
 
   const selectDhikr = (dhikr: Dhikr) => {
-    stopAudio();
     setSelectedDhikr(dhikr);
     setCount(0);
     triggerHaptic('light');
   };
 
   const backToList = () => {
-    stopAudio();
     
     // Save partial progress
     if (selectedDhikr && count > 0) {
@@ -303,31 +280,6 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
           </p>
         </div>
 
-        {/* Audio Button */}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={playAudio}
-          disabled={isLoading}
-          className="mb-8"
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Loading...
-            </>
-          ) : isPlaying ? (
-            <>
-              <Pause className="w-4 h-4 mr-2" />
-              Stop
-            </>
-          ) : (
-            <>
-              <Volume2 className="w-4 h-4 mr-2" />
-              Listen
-            </>
-          )}
-        </Button>
 
         {/* Counter */}
         <div className="relative">
