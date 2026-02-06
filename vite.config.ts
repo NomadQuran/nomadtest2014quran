@@ -17,9 +17,9 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "robots.txt"],
       manifest: {
-        name: "Quran Memorize",
-        short_name: "QuranMemo",
-        description: "Beautiful Quran memorization app with audio, translations, and gamified learning",
+        name: "Nomad Quran",
+        short_name: "NomadQuran",
+        description: "Nomad Quran - Beautiful Quran memorization app with audio, translations, and gamified learning",
         theme_color: "#166534",
         background_color: "#faf7f2",
         display: "standalone",
