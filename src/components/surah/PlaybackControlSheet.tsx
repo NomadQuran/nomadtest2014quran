@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Play, Pause, RotateCcw, Settings2 } from 'lucide-react';
+import { Play, Pause, RotateCcw, Settings2, Repeat1 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -12,7 +12,7 @@ interface PlaybackControlSheetProps {
   isPlaying: boolean;
   isLoading: boolean;
   currentAyah: number;
-  onPlay: (startAyah: number, endAyah: number, loop: boolean) => void;
+  onPlay: (startAyah: number, endAyah: number, loop: boolean, repeatCount: number) => void;
   onPause: () => void;
   onStop: () => void;
 }
@@ -30,6 +30,7 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
   const [startAyah, setStartAyah] = useState(1);
   const [endAyah, setEndAyah] = useState(totalAyahs);
   const [loopEnabled, setLoopEnabled] = useState(true);
+  const [repeatCount, setRepeatCount] = useState(1);
 
   // Update end ayah when totalAyahs changes
   useEffect(() => {
@@ -62,7 +63,7 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
     if (isPlaying) {
       onPause();
     } else {
-      onPlay(startAyah, endAyah, loopEnabled);
+      onPlay(startAyah, endAyah, loopEnabled, repeatCount);
       setOpen(false);
     }
   };
@@ -71,6 +72,7 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
     onStop();
     setStartAyah(1);
     setEndAyah(totalAyahs);
+    setRepeatCount(1);
   };
 
   const rangeCount = endAyah - startAyah + 1;
@@ -106,6 +108,7 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
               <p className="text-2xl font-semibold text-primary">Ayah {currentAyah}</p>
               <p className="text-xs text-muted-foreground mt-1">
                 Range: {startAyah} - {endAyah} {loopEnabled && '(Looping)'}
+                {repeatCount > 1 && ` • ${repeatCount}x each`}
               </p>
             </div>
           )}
@@ -154,7 +157,44 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
             </p>
             <p className="text-sm text-muted-foreground">
               {rangeCount} {rangeCount === 1 ? 'verse' : 'verses'}
+              {repeatCount > 1 && ` • ${repeatCount}x each = ${rangeCount * repeatCount} plays`}
             </p>
+          </div>
+
+          {/* Repeat Each Ayah */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Repeat1 className={cn(
+                  "w-5 h-5",
+                  repeatCount > 1 ? "text-primary" : "text-muted-foreground"
+                )} />
+                <div>
+                  <Label className="text-base font-medium">Repeat Each Ayah</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Play each ayah multiple times
+                  </p>
+                </div>
+              </div>
+              <span className="text-lg font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">
+                {repeatCount}x
+              </span>
+            </div>
+            <Slider
+              value={[repeatCount]}
+              onValueChange={(value) => setRepeatCount(value[0])}
+              min={1}
+              max={5}
+              step={1}
+              className="py-2"
+            />
+            <div className="flex justify-between text-xs text-muted-foreground px-1">
+              <span>1x</span>
+              <span>2x</span>
+              <span>3x</span>
+              <span>4x</span>
+              <span>5x</span>
+            </div>
           </div>
 
           {/* Loop Toggle */}

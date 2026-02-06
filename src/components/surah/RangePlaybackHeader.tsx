@@ -11,6 +11,7 @@ interface RangePlaybackHeaderProps {
   isPlaying: boolean;
   isLoading: boolean;
   isLooping: boolean;
+  repeatInfo?: string;
   onPause: () => void;
   onResume: () => void;
   onStop: () => void;
@@ -24,6 +25,7 @@ const RangePlaybackHeader: React.FC<RangePlaybackHeaderProps> = ({
   isPlaying,
   isLoading,
   isLooping,
+  repeatInfo,
   onPause,
   onResume,
   onStop,
@@ -70,7 +72,7 @@ const RangePlaybackHeader: React.FC<RangePlaybackHeaderProps> = ({
               Ayah {currentAyah}
             </span>
             <span className="text-muted-foreground text-xs">
-              {currentPosition}/{totalAyahs} {isLooping && '🔄'}
+              {currentPosition}/{totalAyahs} {isLooping && '🔄'}{repeatInfo && ` ${repeatInfo}`}
             </span>
           </div>
           <Progress value={progressPercent} className="h-2" />
