@@ -100,7 +100,7 @@ const SessionComplete: React.FC<SessionCompleteProps> = ({
           <RotateCcw className="w-5 h-5 mr-2" />
           Practice Again
         </Button>
-        <Button variant="outline" size="lg" onClick={onChooseNew} className="w-full">
+        <Button variant="default" size="lg" onClick={onChooseNew} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
           Choose Different Verses
           <ArrowRight className="w-5 h-5 ml-2" />
         </Button>
