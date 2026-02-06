@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { Info, ChevronLeft, ChevronRight, X, Maximize2, Play, Pause, BookmarkPlus, BookmarkCheck, Repeat, Repeat1, ListMusic, RotateCcw, Settings2 } from 'lucide-react';
+import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import AyahCard from '@/components/surah/AyahCard';
@@ -404,6 +405,15 @@ const SurahPage: React.FC = () => {
                 <Play className="w-5 h-5" />
               )}
             </Button>
+            <PlaybackControlSheet
+              totalAyahs={ayahs.length}
+              isPlaying={rangePlaybackActive && isPlaying}
+              isLoading={isLoading}
+              currentAyah={currentRangeAyah}
+              onPlay={handleRangePlay}
+              onPause={handleRangePause}
+              onStop={handleRangeStop}
+            />
             {rangePlaybackActive && (
               <Button variant="ghost" size="icon" onClick={handleRangeStop} className="text-muted-foreground hover:text-destructive">
                 <X className="w-5 h-5" />
