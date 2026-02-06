@@ -78,7 +78,10 @@ export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
     };
 
     const handleAbort = () => {
-      console.log('[QuranAudio] Aborted');
+      // Only log abort if src is set (ignore cleanup-triggered aborts)
+      if (audioRef.current?.src) {
+        console.log('[QuranAudio] Aborted');
+      }
       setIsPlaying(false);
       setIsLoading(false);
     };
@@ -140,6 +143,12 @@ export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
   const cleanup = useCallback(() => {
     if (audioRef.current) {
       audioRef.current.pause();
+      // Remove event handlers BEFORE clearing src to avoid triggering error toasts
+      audioRef.current.oncanplay = null;
+      audioRef.current.onplay = null;
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+      audioRef.current.onabort = null;
       audioRef.current.src = '';
       audioRef.current = null;
     }
