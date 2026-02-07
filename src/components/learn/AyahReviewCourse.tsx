@@ -103,17 +103,22 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       const allAyahData: AyahData[] = [];
 
       for (const [surahNum, ayahs] of Object.entries(surahGroups)) {
-        const data = await fetchSurah(Number(surahNum), useTajweed, selectedEdition?.languageCode || 'en');
+        const data = await fetchSurah(Number(surahNum), useTajweed, selectedEdition?.languageCode || 'en', selectedEdition);
         if (data) {
+          // Build lookup maps by numberInSurah to avoid index misalignment
+          const translationByAyah = new Map(data.translation.map(a => [a.numberInSurah, a.text] as const));
+          const transliterationByAyah = new Map(data.transliteration.map(a => [a.numberInSurah, a.text] as const));
+          const arabicByAyah = new Map(data.arabic.map(a => [a.numberInSurah, a.text] as const));
+
           for (const ayahProgress of ayahs) {
-            const index = ayahProgress.ayahNumber - 1;
-            if (data.arabic[index]) {
+            const arabicText = arabicByAyah.get(ayahProgress.ayahNumber);
+            if (arabicText) {
               allAyahData.push({
                 surahNumber: Number(surahNum),
                 ayahNumber: ayahProgress.ayahNumber,
-                arabic: data.arabic[index].text,
-                translation: data.translation[index]?.text || '',
-                transliteration: data.transliteration[index]?.text || '',
+                arabic: arabicText,
+                translation: translationByAyah.get(ayahProgress.ayahNumber) || '',
+                transliteration: transliterationByAyah.get(ayahProgress.ayahNumber) || '',
                 progress: ayahProgress,
               });
             }
