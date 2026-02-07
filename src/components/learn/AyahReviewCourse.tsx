@@ -110,17 +110,24 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
           const transliterationByAyah = new Map(data.transliteration.map(a => [a.numberInSurah, a.text] as const));
           const arabicByAyah = new Map(data.arabic.map(a => [a.numberInSurah, a.text] as const));
 
+          // Log alignment info for debugging
+          console.log(`[AyahReview] Surah ${surahNum}: Arabic keys=${[...arabicByAyah.keys()].slice(0,5).join(',')}, Translation keys=${[...translationByAyah.keys()].slice(0,5).join(',')}`);
+
           for (const ayahProgress of ayahs) {
             const arabicText = arabicByAyah.get(ayahProgress.ayahNumber);
-            if (arabicText) {
+            const translationText = translationByAyah.get(ayahProgress.ayahNumber);
+            
+            if (arabicText && translationText) {
               allAyahData.push({
                 surahNumber: Number(surahNum),
                 ayahNumber: ayahProgress.ayahNumber,
                 arabic: arabicText,
-                translation: translationByAyah.get(ayahProgress.ayahNumber) || '',
+                translation: translationText,
                 transliteration: transliterationByAyah.get(ayahProgress.ayahNumber) || '',
                 progress: ayahProgress,
               });
+            } else {
+              console.warn(`[AyahReview] Missing data for Surah ${surahNum}:${ayahProgress.ayahNumber} - Arabic: ${!!arabicText}, Translation: ${!!translationText}`);
             }
           }
         }
@@ -134,7 +141,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     };
 
     loadAyahData();
-  }, [ayahsDueForReview, fetchSurah, useTajweed, selectedEdition?.languageCode]);
+  }, [ayahsDueForReview, fetchSurah, useTajweed, selectedEdition?.languageCode, selectedEdition?.id]);
 
   const currentAyah = reviewQueue[currentIndex];
 

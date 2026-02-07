@@ -141,7 +141,8 @@ function extractSurahFromEdition(quran: any[], surahNumber: number): any {
   const surahVerses = quran.filter((verse: any) => {
     // Verse key format could be "chapter:verse" or the verse has chapter property
     if (typeof verse === 'object' && verse !== null) {
-      return verse.chapter === surahNumber;
+      // Use loose equality (==) to handle both string and number chapter values
+      return Number(verse.chapter) === surahNumber;
     }
     return false;
   });
@@ -237,7 +238,7 @@ export const useQuranData = () => {
       
       if (translationData && translationData.chapter && Array.isArray(translationData.chapter)) {
         translationAyahs = translationData.chapter.map((ayah: any) => {
-          const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
+          const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : Number(ayah.verse);
           return {
             number: verseNum,
             text: ayah.text,
@@ -280,7 +281,7 @@ export const useQuranData = () => {
         const translitData = await fetchFromFawaz('ara-quran-la', surahNumber);
         if (translitData && translitData.chapter && Array.isArray(translitData.chapter)) {
           transliterationAyahs = translitData.chapter.map((ayah: any) => {
-            const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
+            const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : Number(ayah.verse);
             return {
               number: verseNum,
               text: ayah.text,
