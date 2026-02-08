@@ -63,13 +63,27 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
   const { progress, updateProgress, showTransliteration, useTajweed, selectedEdition } = useQuran();
   const { fetchSurah } = useQuranData();
 
+  // Compute the effective quiz mode from the gameMode prop
+  const getEffectiveMode = useCallback((): QuizMode => {
+    if (gameMode === 'mixed') {
+      const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank'];
+      return modes[Math.floor(Math.random() * modes.length)];
+    }
+    if (gameMode === 'recitation') return 'flashcard';
+    return gameMode as QuizMode;
+  }, [gameMode]);
+
   const [reviewQueue, setReviewQueue] = useState<AyahData[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [reviewStats, setReviewStats] = useState<AyahReviewStats>(loadReviewStats);
   const [sessionStats, setSessionStats] = useState({ correct: 0, incorrect: 0, streak: 0 });
   const [isComplete, setIsComplete] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [currentQuizMode, setCurrentQuizMode] = useState<QuizMode>('flashcard');
+  const [currentQuizMode, setCurrentQuizMode] = useState<QuizMode>(() => {
+    if (gameMode === 'mixed') return 'flashcard'; // will be randomized per question
+    if (gameMode === 'recitation') return 'flashcard';
+    return gameMode as QuizMode;
+  });
   const [choices, setChoices] = useState<string[]>([]);
   const [correctChoice, setCorrectChoice] = useState(0);
 
@@ -155,11 +169,11 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     return shuffled;
   };
 
-  // Get random quiz mode
-  const getRandomQuizMode = (): QuizMode => {
+  // Get random quiz mode (only used for 'mixed')
+  const getRandomQuizMode = useCallback((): QuizMode => {
     const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank'];
     return modes[Math.floor(Math.random() * modes.length)];
-  };
+  }, []);
 
   // Generate choices for multiple choice / fill blank
   const generateChoices = useCallback((correctAnswer: string, allAnswers: string[]): { choices: string[], correctIndex: number } => {
@@ -171,11 +185,12 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     return { choices: shuffledChoices, correctIndex };
   }, []);
 
-  // Setup question for current ayah
+  // Setup question for current ayah - always respects the selected gameMode
   const setupQuestion = useCallback((queueData: AyahData[], index: number) => {
     if (index >= queueData.length) return;
     
-    const mode = gameMode === 'mixed' ? getRandomQuizMode() : (gameMode === 'recitation' ? 'flashcard' : gameMode as QuizMode);
+    // For 'mixed', randomize each question. For specific modes, always use that mode.
+    const mode = getEffectiveMode();
     setCurrentQuizMode(mode);
     
     if (mode === 'choice') {
@@ -214,7 +229,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       setChoices(newChoices);
       setCorrectChoice(correctIndex);
     }
-  }, [gameMode, generateChoices, useTajweed]);
+  }, [getEffectiveMode, generateChoices, useTajweed]);
 
   // Setup first question when queue is loaded
   useEffect(() => {
