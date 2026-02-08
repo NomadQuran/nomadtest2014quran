@@ -1,12 +1,32 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Camera, Loader2, User } from 'lucide-react';
+import { Check, Loader2, User } from 'lucide-react';
 import { toast } from 'sonner';
 import { useProfile } from '@/context/ProfileContext';
+
+import cherryBlossoms from '@/assets/avatars/cherry-blossoms.jpg';
+import oceanSunset from '@/assets/avatars/ocean-sunset.jpg';
+import lavenderFields from '@/assets/avatars/lavender-fields.jpg';
+import redRose from '@/assets/avatars/red-rose.jpg';
+import mountainLake from '@/assets/avatars/mountain-lake.jpg';
+import jasmine from '@/assets/avatars/jasmine.jpg';
+import desertSunrise from '@/assets/avatars/desert-sunrise.jpg';
+import forestLight from '@/assets/avatars/forest-light.jpg';
+
+const PRESET_AVATARS = [
+  { id: 'cherry-blossoms', src: cherryBlossoms, label: 'Cherry Blossoms' },
+  { id: 'ocean-sunset', src: oceanSunset, label: 'Ocean Sunset' },
+  { id: 'lavender-fields', src: lavenderFields, label: 'Lavender Fields' },
+  { id: 'red-rose', src: redRose, label: 'Red Rose' },
+  { id: 'mountain-lake', src: mountainLake, label: 'Mountain Lake' },
+  { id: 'jasmine', src: jasmine, label: 'Jasmine' },
+  { id: 'desert-sunrise', src: desertSunrise, label: 'Desert Sunrise' },
+  { id: 'forest-light', src: forestLight, label: 'Forest Light' },
+];
 
 interface ProfileEditorProps {
   open: boolean;
@@ -14,11 +34,10 @@ interface ProfileEditorProps {
 }
 
 const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => {
-  const { profile, updateProfile, uploadAvatar } = useProfile();
+  const { profile, updateProfile } = useProfile();
   const [username, setUsername] = useState(profile?.username || '');
+  const [selectedAvatar, setSelectedAvatar] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Sync username when profile loads/changes
   React.useEffect(() => {
@@ -26,6 +45,16 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
       setUsername(profile.username);
     }
   }, [profile?.username]);
+
+  // Detect if current avatar is a preset
+  React.useEffect(() => {
+    if (profile?.avatar_url) {
+      const match = PRESET_AVATARS.find(a => profile.avatar_url?.includes(a.id));
+      if (match) {
+        setSelectedAvatar(match.id);
+      }
+    }
+  }, [profile?.avatar_url]);
 
   const handleSave = async () => {
     if (!username.trim()) {
@@ -38,7 +67,18 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
     }
 
     setLoading(true);
-    const { error } = await updateProfile({ username: username.trim() });
+
+    const updates: Record<string, unknown> = { username: username.trim() };
+
+    // If a preset avatar was selected, save its path
+    if (selectedAvatar) {
+      const preset = PRESET_AVATARS.find(a => a.id === selectedAvatar);
+      if (preset) {
+        updates.avatar_url = preset.src;
+      }
+    }
+
+    const { error } = await updateProfile(updates as any);
     setLoading(false);
 
     if (error) {
@@ -49,73 +89,76 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
     }
   };
 
-  const handleAvatarClick = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Validate file
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please select an image file');
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error('Image must be less than 2MB');
-      return;
-    }
-
-    setUploadingAvatar(true);
-    const { error } = await uploadAvatar(file);
-    setUploadingAvatar(false);
-
-    if (error) {
-      toast.error('Failed to upload avatar');
-    } else {
-      toast.success('Avatar updated!');
-    }
-  };
+  const currentAvatarUrl = profile?.avatar_url || undefined;
+  const isExistingCustomAvatar = currentAvatarUrl && !PRESET_AVATARS.some(a => currentAvatarUrl.includes(a.id));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Profile</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
-          {/* Avatar */}
-          <div className="flex flex-col items-center gap-4">
-            <div className="relative">
-              <Avatar className="w-24 h-24 border-4 border-primary/20">
-                <AvatarImage src={profile?.avatar_url || undefined} />
-                <AvatarFallback className="bg-primary/10 text-primary text-2xl">
-                  {profile?.username?.charAt(0).toUpperCase() || <User className="w-10 h-10" />}
-                </AvatarFallback>
-              </Avatar>
-              <button
-                onClick={handleAvatarClick}
-                disabled={uploadingAvatar}
-                className="absolute bottom-0 right-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground hover:opacity-90 transition-opacity"
-              >
-                {uploadingAvatar ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Camera className="w-4 h-4" />
-                )}
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                className="hidden"
-              />
-            </div>
-            <p className="text-sm text-muted-foreground">Tap to change avatar</p>
+          {/* Current Avatar */}
+          <div className="flex flex-col items-center gap-2">
+            <Avatar className="w-20 h-20 border-4 border-primary/20">
+              <AvatarImage src={selectedAvatar ? PRESET_AVATARS.find(a => a.id === selectedAvatar)?.src : currentAvatarUrl} />
+              <AvatarFallback className="bg-primary/10 text-primary text-2xl">
+                {profile?.username?.charAt(0).toUpperCase() || <User className="w-10 h-10" />}
+              </AvatarFallback>
+            </Avatar>
+            <p className="text-sm text-muted-foreground">Choose an avatar below</p>
           </div>
+
+          {/* Avatar Picker Grid */}
+          <div className="space-y-2">
+            <Label>Select Avatar</Label>
+            <div className="grid grid-cols-4 gap-3">
+              {PRESET_AVATARS.map((avatar) => (
+                <button
+                  key={avatar.id}
+                  onClick={() => setSelectedAvatar(avatar.id)}
+                  className={`relative rounded-full overflow-hidden aspect-square border-2 transition-all ${
+                    selectedAvatar === avatar.id
+                      ? 'border-primary ring-2 ring-primary/30 scale-105'
+                      : 'border-border hover:border-primary/50 hover:scale-105'
+                  }`}
+                  title={avatar.label}
+                >
+                  <img
+                    src={avatar.src}
+                    alt={avatar.label}
+                    className="w-full h-full object-cover"
+                  />
+                  {selectedAvatar === avatar.id && (
+                    <div className="absolute inset-0 bg-primary/30 flex items-center justify-center">
+                      <Check className="w-5 h-5 text-primary-foreground drop-shadow-lg" />
+                    </div>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Keep existing custom avatar option */}
+          {isExistingCustomAvatar && (
+            <button
+              onClick={() => setSelectedAvatar(null)}
+              className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all ${
+                !selectedAvatar
+                  ? 'border-primary bg-primary/5'
+                  : 'border-border hover:border-primary/50'
+              }`}
+            >
+              <Avatar className="w-10 h-10">
+                <AvatarImage src={currentAvatarUrl} />
+                <AvatarFallback><User className="w-5 h-5" /></AvatarFallback>
+              </Avatar>
+              <span className="text-sm text-foreground">Keep current photo</span>
+              {!selectedAvatar && <Check className="w-4 h-4 text-primary ml-auto" />}
+            </button>
+          )}
 
           {/* Username */}
           <div className="space-y-2">
