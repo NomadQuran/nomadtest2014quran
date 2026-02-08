@@ -1,12 +1,32 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { Loader2, BookOpen, Mail, Lock, User } from 'lucide-react';
+import { Loader2, BookOpen, Mail, Lock, User, Check } from 'lucide-react';
 import { z } from 'zod';
+
+import cherryBlossoms from '@/assets/avatars/cherry-blossoms.jpg';
+import oceanSunset from '@/assets/avatars/ocean-sunset.jpg';
+import lavenderFields from '@/assets/avatars/lavender-fields.jpg';
+import redRose from '@/assets/avatars/red-rose.jpg';
+import mountainLake from '@/assets/avatars/mountain-lake.jpg';
+import jasmine from '@/assets/avatars/jasmine.jpg';
+import desertSunrise from '@/assets/avatars/desert-sunrise.jpg';
+import forestLight from '@/assets/avatars/forest-light.jpg';
+
+const PRESET_AVATARS = [
+  { id: 'cherry-blossoms', src: cherryBlossoms, label: 'Cherry Blossoms' },
+  { id: 'ocean-sunset', src: oceanSunset, label: 'Ocean Sunset' },
+  { id: 'lavender-fields', src: lavenderFields, label: 'Lavender Fields' },
+  { id: 'red-rose', src: redRose, label: 'Red Rose' },
+  { id: 'mountain-lake', src: mountainLake, label: 'Mountain Lake' },
+  { id: 'jasmine', src: jasmine, label: 'Jasmine' },
+  { id: 'desert-sunrise', src: desertSunrise, label: 'Desert Sunrise' },
+  { id: 'forest-light', src: forestLight, label: 'Forest Light' },
+];
 
 const emailSchema = z.string().email('Please enter a valid email address');
 const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
@@ -21,14 +41,60 @@ const AuthPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
+  const [selectedAvatar, setSelectedAvatar] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string; username?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; username?: string; avatar?: string }>({});
+  
+  // Track pending profile updates after signup
+  const pendingProfileUpdate = useRef<{ username: string; avatar_url: string } | null>(null);
 
   useEffect(() => {
-    // Check if user is already logged in
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (session?.user) {
-        navigate('/');
+        // If we have pending profile data from signup, apply it now
+        if (pendingProfileUpdate.current) {
+          const profileData = pendingProfileUpdate.current;
+          pendingProfileUpdate.current = null;
+          
+          setTimeout(async () => {
+            // Wait briefly for the trigger to create the profile first
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            const { error } = await supabase
+              .from('profiles')
+              .update({
+                username: profileData.username,
+                avatar_url: profileData.avatar_url,
+              })
+              .eq('id', session.user.id);
+
+            if (error) {
+              console.error('Failed to update profile after signup:', error);
+            }
+            
+            // Verify the profile is readable with correct data
+            const { data: verified } = await supabase
+              .from('profiles')
+              .select('id, username, avatar_url')
+              .eq('id', session.user.id)
+              .single();
+            
+            if (!verified || verified.username !== profileData.username) {
+              // Retry once if verification failed
+              await supabase
+                .from('profiles')
+                .update({
+                  username: profileData.username,
+                  avatar_url: profileData.avatar_url,
+                })
+                .eq('id', session.user.id);
+            }
+            
+            navigate('/');
+          }, 0);
+        } else {
+          navigate('/');
+        }
       }
     });
 
@@ -42,7 +108,7 @@ const AuthPage: React.FC = () => {
   }, [navigate]);
 
   const validateForm = (): boolean => {
-    const newErrors: { email?: string; password?: string; username?: string } = {};
+    const newErrors: { email?: string; password?: string; username?: string; avatar?: string } = {};
     
     const emailResult = emailSchema.safeParse(email);
     if (!emailResult.success) {
@@ -58,6 +124,9 @@ const AuthPage: React.FC = () => {
       const usernameResult = usernameSchema.safeParse(username);
       if (!usernameResult.success) {
         newErrors.username = usernameResult.error.errors[0].message;
+      }
+      if (!selectedAvatar) {
+        newErrors.avatar = 'Please select an avatar';
       }
     }
     
@@ -81,6 +150,14 @@ const AuthPage: React.FC = () => {
         if (error) throw error;
         toast.success('Welcome back!');
       } else {
+        const avatarSrc = PRESET_AVATARS.find(a => a.id === selectedAvatar)?.src || '';
+        
+        // Store profile data to apply after auth state change
+        pendingProfileUpdate.current = {
+          username: username.trim(),
+          avatar_url: avatarSrc,
+        };
+        
         const { error } = await supabase.auth.signUp({
           email,
           password,
@@ -95,6 +172,7 @@ const AuthPage: React.FC = () => {
         toast.success('Account created successfully!');
       }
     } catch (error: any) {
+      pendingProfileUpdate.current = null;
       if (error.message.includes('User already registered')) {
         toast.error('This email is already registered. Please sign in.');
       } else if (error.message.includes('Invalid login credentials')) {
@@ -125,27 +203,68 @@ const AuthPage: React.FC = () => {
         <div className="bg-card rounded-2xl p-6 shadow-card border border-border/50">
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
-              <div className="space-y-2">
-                <Label htmlFor="username">Username</Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    id="username"
-                    type="text"
-                    placeholder="Choose a username"
-                    value={username}
-                    onChange={(e) => {
-                      setUsername(e.target.value);
-                      if (errors.username) setErrors({ ...errors, username: undefined });
-                    }}
-                    className="pl-10"
-                    disabled={isLoading}
-                  />
+              <>
+                {/* Avatar Picker */}
+                <div className="space-y-2">
+                  <Label>Choose an Avatar</Label>
+                  <div className="grid grid-cols-4 gap-2.5">
+                    {PRESET_AVATARS.map((avatar) => (
+                      <button
+                        key={avatar.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedAvatar(avatar.id);
+                          if (errors.avatar) setErrors({ ...errors, avatar: undefined });
+                        }}
+                        className={`relative rounded-full overflow-hidden aspect-square border-2 transition-all ${
+                          selectedAvatar === avatar.id
+                            ? 'border-primary ring-2 ring-primary/30 scale-105'
+                            : 'border-border hover:border-primary/50 hover:scale-105'
+                        }`}
+                        title={avatar.label}
+                        disabled={isLoading}
+                      >
+                        <img
+                          src={avatar.src}
+                          alt={avatar.label}
+                          className="w-full h-full object-cover"
+                        />
+                        {selectedAvatar === avatar.id && (
+                          <div className="absolute inset-0 bg-primary/30 flex items-center justify-center">
+                            <Check className="w-4 h-4 text-primary-foreground drop-shadow-lg" />
+                          </div>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                  {errors.avatar && (
+                    <p className="text-xs text-destructive">{errors.avatar}</p>
+                  )}
                 </div>
-                {errors.username && (
-                  <p className="text-xs text-destructive">{errors.username}</p>
-                )}
-              </div>
+
+                {/* Username */}
+                <div className="space-y-2">
+                  <Label htmlFor="username">Username</Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      id="username"
+                      type="text"
+                      placeholder="Choose a username"
+                      value={username}
+                      onChange={(e) => {
+                        setUsername(e.target.value);
+                        if (errors.username) setErrors({ ...errors, username: undefined });
+                      }}
+                      className="pl-10"
+                      disabled={isLoading}
+                    />
+                  </div>
+                  {errors.username && (
+                    <p className="text-xs text-destructive">{errors.username}</p>
+                  )}
+                </div>
+              </>
             )}
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
