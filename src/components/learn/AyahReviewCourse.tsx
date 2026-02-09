@@ -247,6 +247,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     if (!currentAyah) return;
 
     const isCorrect = quality >= 3;
+    console.log(`[AyahReview] handleAnswer: quality=${quality}, isCorrect=${isCorrect}, ayah=${currentAyah.surahNumber}:${currentAyah.ayahNumber}, correctChoice=${correctChoice}, choices=${JSON.stringify(choices.map(c => c.slice(0,30)))}`);
     const currentProgress = currentAyah.progress;
     
     // Calculate new interval using tighter spaced repetition
@@ -305,7 +306,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     } else {
       setIsComplete(true);
     }
-  }, [currentAyah, currentIndex, reviewQueue, sessionStats.streak, reviewStats, updateProgress, onXPGain, setupQuestion]);
+  }, [currentAyah, currentIndex, reviewQueue, sessionStats.streak, reviewStats, updateProgress, onXPGain, setupQuestion, choices, correctChoice]);
 
   const progressPercent = reviewQueue.length > 0 
     ? ((currentIndex + (isComplete ? 1 : 0)) / reviewQueue.length) * 100 

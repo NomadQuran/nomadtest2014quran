@@ -86,8 +86,14 @@ const QuizCard: React.FC<QuizCardProps> = ({
     setSelectedChoice(index);
     setShowResult(true);
     
+    // Capture correctChoice at click time to detect stale closures
+    const capturedCorrectChoice = correctChoice;
+    console.log(`[QuizCard] handleChoice: selected=${index}, correctChoice=${capturedCorrectChoice}, mode=${mode}, choices=${JSON.stringify(choices?.map(c => c.slice(0,30)))}`);
+    
     setTimeout(() => {
-      if (index === correctChoice) {
+      const isRight = index === capturedCorrectChoice;
+      console.log(`[QuizCard] setTimeout fired: selected=${index}, capturedCorrect=${capturedCorrectChoice}, currentPropCorrect=${correctChoice}, isRight=${isRight}`);
+      if (isRight) {
         onCorrect();
       } else {
         onIncorrect();
