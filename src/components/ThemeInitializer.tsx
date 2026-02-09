@@ -9,6 +9,16 @@ import mountains from '@/assets/backgrounds/mountains.jpg';
 import desertDunes from '@/assets/backgrounds/desert-dunes.jpg';
 import jungle from '@/assets/backgrounds/jungle.jpg';
 import cosmos from '@/assets/backgrounds/cosmos.jpg';
+import monsteraLeaf from '@/assets/backgrounds/monstera-leaf.jpg';
+import tropicalPlant from '@/assets/backgrounds/tropical-plant.jpg';
+import jungleWaterfall from '@/assets/backgrounds/jungle-waterfall.jpg';
+import aerialShore from '@/assets/backgrounds/aerial-shore.jpg';
+import saharaDunes from '@/assets/backgrounds/sahara-dunes.jpg';
+import sunsetClouds from '@/assets/backgrounds/sunset-clouds.jpg';
+import palmMoon from '@/assets/backgrounds/palm-moon.jpg';
+import archPalms from '@/assets/backgrounds/arch-palms.jpg';
+import coconuts from '@/assets/backgrounds/coconuts.jpg';
+import desertMoon from '@/assets/backgrounds/desert-moon.jpg';
 
 export const backgroundImages: Record<string, string | null> = {
   none: null,
@@ -20,6 +30,16 @@ export const backgroundImages: Record<string, string | null> = {
   desert: desertDunes,
   jungle: jungle,
   cosmos: cosmos,
+  monstera: monsteraLeaf,
+  'tropical-plant': tropicalPlant,
+  waterfall: jungleWaterfall,
+  'aerial-shore': aerialShore,
+  sahara: saharaDunes,
+  'sunset-clouds': sunsetClouds,
+  'palm-moon': palmMoon,
+  'arch-palms': archPalms,
+  coconuts: coconuts,
+  'desert-moon': desertMoon,
 };
 
 const applyBackground = () => {
