@@ -245,19 +245,16 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     const isCorrect = quality >= 3;
     const currentProgress = currentAyah.progress;
     
-    // Calculate new interval using SM-2 inspired algorithm
+    // Calculate new interval using tighter spaced repetition
+    // Intervals: Level 1 = 4h, Level 2 = 1d, Level 3 = 3d, Level 4 = 7d, Level 5 = 14d
     let newLevel = currentProgress.level;
-    let interval: number;
 
     if (isCorrect) {
       // Increase level (max 5)
       newLevel = Math.min(currentProgress.level + 1, 5);
-      // Interval grows exponentially: 1, 2, 4, 8, 16, 32 days
-      interval = Math.pow(2, newLevel);
     } else {
-      // Reset to level 1 on failure
-      newLevel = 1;
-      interval = 1; // Review tomorrow
+      // Drop one level on failure (min 1), so progress isn't fully lost
+      newLevel = Math.max(currentProgress.level - 1, 1);
     }
 
     // Update progress with new review date

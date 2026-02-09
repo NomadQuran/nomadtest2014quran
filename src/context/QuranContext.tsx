@@ -224,7 +224,9 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       const existing = prev.findIndex(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
       const previousLevel = existing >= 0 ? prev[existing].level : 0;
       const now = new Date();
-      const nextReview = new Date(now.getTime() + Math.pow(2, level) * 24 * 60 * 60 * 1000);
+      // Tighter spaced repetition intervals: 4h, 1d, 3d, 7d, 14d
+      const intervalHours = [0, 4, 24, 72, 168, 336][Math.min(level, 5)] || 4;
+      const nextReview = new Date(now.getTime() + intervalHours * 60 * 60 * 1000);
       
       const newProgress: MemorizationProgress = {
         surahNumber,
