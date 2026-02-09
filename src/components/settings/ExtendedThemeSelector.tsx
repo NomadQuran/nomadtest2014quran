@@ -190,6 +190,82 @@ const themePresets = [
       mutedForeground: '350 15% 55%',
     }
   },
+  {
+    id: 'slate-grey',
+    name: 'Slate Grey',
+    description: 'Cool grey monochrome theme',
+    colors: {
+      primary: '215 25% 63%',
+      secondary: '215 16% 47%',
+      accent: '215 20% 55%',
+      background: '220 20% 7%',
+      card: '220 15% 13%',
+      ayahCard: '220 15% 15%',
+      foreground: '220 10% 92%',
+      arabicText: '220 10% 92%',
+      translationText: '220 8% 70%',
+      transliterationText: '215 15% 60%',
+      muted: '220 12% 16%',
+      mutedForeground: '220 8% 55%',
+    }
+  },
+  {
+    id: 'burnt-orange',
+    name: 'Burnt Orange',
+    description: 'Warm orange sunset theme',
+    colors: {
+      primary: '25 95% 53%',
+      secondary: '21 90% 48%',
+      accent: '25 90% 50%',
+      background: '20 55% 6%',
+      card: '20 45% 12%',
+      ayahCard: '20 45% 14%',
+      foreground: '25 20% 92%',
+      arabicText: '25 20% 92%',
+      translationText: '25 15% 70%',
+      transliterationText: '25 40% 60%',
+      muted: '20 30% 15%',
+      mutedForeground: '20 15% 55%',
+    }
+  },
+  {
+    id: 'earth-brown',
+    name: 'Earth Brown',
+    description: 'Rich earthy brown theme',
+    colors: {
+      primary: '33 30% 50%',
+      secondary: '30 30% 41%',
+      accent: '33 35% 48%',
+      background: '35 40% 7%',
+      card: '35 30% 13%',
+      ayahCard: '35 30% 15%',
+      foreground: '35 15% 92%',
+      arabicText: '35 15% 92%',
+      translationText: '35 10% 70%',
+      transliterationText: '33 25% 58%',
+      muted: '35 22% 15%',
+      mutedForeground: '35 10% 55%',
+    }
+  },
+  {
+    id: 'warm-beige',
+    name: 'Warm Beige',
+    description: 'Soft warm beige theme',
+    colors: {
+      primary: '30 40% 72%',
+      secondary: '30 35% 64%',
+      accent: '30 38% 68%',
+      background: '35 25% 8%',
+      card: '35 20% 14%',
+      ayahCard: '35 20% 16%',
+      foreground: '35 15% 92%',
+      arabicText: '35 15% 92%',
+      translationText: '35 10% 70%',
+      transliterationText: '30 25% 62%',
+      muted: '35 18% 16%',
+      mutedForeground: '35 10% 55%',
+    }
+  },
 ];
 
 interface CustomTheme {

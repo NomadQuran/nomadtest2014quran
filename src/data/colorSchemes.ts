@@ -80,6 +80,46 @@ export const colorSchemes: ColorScheme[] = [
       background: '#1F0A10',
     },
   },
+  {
+    id: 'slate-grey',
+    name: 'Slate Grey',
+    description: 'Cool grey monochrome theme',
+    preview: {
+      primary: '#94A3B8',
+      secondary: '#64748B',
+      background: '#0F1318',
+    },
+  },
+  {
+    id: 'burnt-orange',
+    name: 'Burnt Orange',
+    description: 'Warm orange sunset theme',
+    preview: {
+      primary: '#F97316',
+      secondary: '#EA580C',
+      background: '#1A0E04',
+    },
+  },
+  {
+    id: 'earth-brown',
+    name: 'Earth Brown',
+    description: 'Rich earthy brown theme',
+    preview: {
+      primary: '#A0845C',
+      secondary: '#8B6F47',
+      background: '#1A1208',
+    },
+  },
+  {
+    id: 'warm-beige',
+    name: 'Warm Beige',
+    description: 'Soft warm beige theme',
+    preview: {
+      primary: '#D4B896',
+      secondary: '#C4A882',
+      background: '#1A1610',
+    },
+  },
 ];
 
 export const getSchemeById = (id: string): ColorScheme => {
