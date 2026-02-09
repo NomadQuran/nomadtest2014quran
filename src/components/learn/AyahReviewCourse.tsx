@@ -177,12 +177,16 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
 
   // Generate choices for multiple choice / fill blank
   const generateChoices = useCallback((correctAnswer: string, allAnswers: string[]): { choices: string[], correctIndex: number } => {
-    const otherAnswers = allAnswers.filter(a => a !== correctAnswer);
-    const shuffledOthers = shuffleArray(otherAnswers).slice(0, 3);
-    const allChoices = [correctAnswer, ...shuffledOthers];
-    const shuffledChoices = shuffleArray(allChoices);
-    const correctIndex = shuffledChoices.indexOf(correctAnswer);
-    return { choices: shuffledChoices, correctIndex };
+    // Use Set to deduplicate, then remove the correct answer
+    const uniqueOthers = [...new Set(allAnswers.filter(a => a !== correctAnswer))];
+    const shuffledOthers = shuffleArray(uniqueOthers).slice(0, 3);
+    // Tag each choice so we can track the correct one through shuffling
+    const tagged = shuffledOthers.map(text => ({ text, isCorrect: false }));
+    tagged.push({ text: correctAnswer, isCorrect: true });
+    const shuffled = shuffleArray(tagged);
+    const correctIndex = shuffled.findIndex(c => c.isCorrect);
+    console.log(`[AyahReview] Choices generated: correct="${correctAnswer.slice(0, 40)}..." at index ${correctIndex}`);
+    return { choices: shuffled.map(c => c.text), correctIndex };
   }, []);
 
   // Setup question for current ayah - always respects the selected gameMode
