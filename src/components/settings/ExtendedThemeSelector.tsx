@@ -20,6 +20,16 @@ import mountains from '@/assets/backgrounds/mountains.jpg';
 import desertDunes from '@/assets/backgrounds/desert-dunes.jpg';
 import jungle from '@/assets/backgrounds/jungle.jpg';
 import cosmos from '@/assets/backgrounds/cosmos.jpg';
+import monsteraLeaf from '@/assets/backgrounds/monstera-leaf.jpg';
+import tropicalPlant from '@/assets/backgrounds/tropical-plant.jpg';
+import jungleWaterfall from '@/assets/backgrounds/jungle-waterfall.jpg';
+import aerialShore from '@/assets/backgrounds/aerial-shore.jpg';
+import saharaDunes from '@/assets/backgrounds/sahara-dunes.jpg';
+import sunsetClouds from '@/assets/backgrounds/sunset-clouds.jpg';
+import palmMoon from '@/assets/backgrounds/palm-moon.jpg';
+import archPalms from '@/assets/backgrounds/arch-palms.jpg';
+import coconuts from '@/assets/backgrounds/coconuts.jpg';
+import desertMoon from '@/assets/backgrounds/desert-moon.jpg';
 
 // Background image options
 const backgroundImages = [
@@ -32,6 +42,16 @@ const backgroundImages = [
   { id: 'desert', name: 'Desert Dunes', src: desertDunes },
   { id: 'jungle', name: 'Jungle', src: jungle },
   { id: 'cosmos', name: 'Cosmos', src: cosmos },
+  { id: 'monstera', name: 'Monstera Leaf', src: monsteraLeaf },
+  { id: 'tropical-plant', name: 'Tropical Plant', src: tropicalPlant },
+  { id: 'waterfall', name: 'Jungle Waterfall', src: jungleWaterfall },
+  { id: 'aerial-shore', name: 'Aerial Shore', src: aerialShore },
+  { id: 'sahara', name: 'Sahara Dunes', src: saharaDunes },
+  { id: 'sunset-clouds', name: 'Sunset Clouds', src: sunsetClouds },
+  { id: 'palm-moon', name: 'Palm Moon', src: palmMoon },
+  { id: 'arch-palms', name: 'Arch & Palms', src: archPalms },
+  { id: 'coconuts', name: 'Coconuts', src: coconuts },
+  { id: 'desert-moon', name: 'Desert Moon', src: desertMoon },
 ];
 
 const BG_IMAGE_KEY = 'app-background-image';
