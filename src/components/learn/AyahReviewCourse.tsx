@@ -151,10 +151,15 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       const shuffled = [...allAyahData].sort(() => Math.random() - 0.5);
       const limitedQueue = shuffled.slice(0, 5);
       setReviewQueue(limitedQueue);
+      // Setup the first question immediately with the queue data (not via useEffect)
+      if (limitedQueue.length > 0) {
+        setupQuestionImperative(limitedQueue, 0);
+      }
       setIsLoading(false);
     };
 
     loadAyahData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ayahsDueForReview, fetchSurah, useTajweed, selectedEdition?.languageCode, selectedEdition?.id]);
 
   const currentAyah = reviewQueue[currentIndex];
@@ -169,31 +174,22 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     return shuffled;
   };
 
-  // Get random quiz mode (only used for 'mixed')
-  const getRandomQuizMode = useCallback((): QuizMode => {
-    const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank'];
-    return modes[Math.floor(Math.random() * modes.length)];
-  }, []);
-
   // Generate choices for multiple choice / fill blank
-  const generateChoices = useCallback((correctAnswer: string, allAnswers: string[]): { choices: string[], correctIndex: number } => {
-    // Use Set to deduplicate, then remove the correct answer
+  const generateChoices = (correctAnswer: string, allAnswers: string[]): { choices: string[], correctIndex: number } => {
     const uniqueOthers = [...new Set(allAnswers.filter(a => a !== correctAnswer))];
     const shuffledOthers = shuffleArray(uniqueOthers).slice(0, 3);
-    // Tag each choice so we can track the correct one through shuffling
     const tagged = shuffledOthers.map(text => ({ text, isCorrect: false }));
     tagged.push({ text: correctAnswer, isCorrect: true });
     const shuffled = shuffleArray(tagged);
     const correctIndex = shuffled.findIndex(c => c.isCorrect);
     console.log(`[AyahReview] Choices generated: correct="${correctAnswer.slice(0, 40)}..." at index ${correctIndex}`);
     return { choices: shuffled.map(c => c.text), correctIndex };
-  }, []);
+  };
 
-  // Setup question for current ayah - always respects the selected gameMode
-  const setupQuestion = useCallback((queueData: AyahData[], index: number) => {
+  // Setup question for a given index - called imperatively, NOT from useEffect
+  const setupQuestionImperative = (queueData: AyahData[], index: number) => {
     if (index >= queueData.length) return;
     
-    // For 'mixed', randomize each question. For specific modes, always use that mode.
     const mode = getEffectiveMode();
     setCurrentQuizMode(mode);
     
@@ -233,14 +229,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       setChoices(newChoices);
       setCorrectChoice(correctIndex);
     }
-  }, [getEffectiveMode, generateChoices, useTajweed]);
-
-  // Setup first question when queue is loaded
-  useEffect(() => {
-    if (reviewQueue.length > 0 && !isLoading) {
-      setupQuestion(reviewQueue, 0);
-    }
-  }, [reviewQueue, isLoading, setupQuestion]);
+  };
 
 
   const handleAnswer = useCallback((quality: number) => {
@@ -301,12 +290,12 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     if (currentIndex < reviewQueue.length - 1) {
       const nextIndex = currentIndex + 1;
       setCurrentIndex(nextIndex);
-      setupQuestion(reviewQueue, nextIndex);
+      setupQuestionImperative(reviewQueue, nextIndex);
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     } else {
       setIsComplete(true);
     }
-  }, [currentAyah, currentIndex, reviewQueue, sessionStats.streak, reviewStats, updateProgress, onXPGain, setupQuestion, choices, correctChoice]);
+  }, [currentAyah, currentIndex, reviewQueue, sessionStats.streak, reviewStats, updateProgress, onXPGain, choices, correctChoice]);
 
   const progressPercent = reviewQueue.length > 0 
     ? ((currentIndex + (isComplete ? 1 : 0)) / reviewQueue.length) * 100 
