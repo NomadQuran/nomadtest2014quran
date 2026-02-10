@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { ArrowLeft, Clock, Flame, Trophy, Brain, CheckCircle, XCircle } from 'lucide-react';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Button } from '@/components/ui/button';
@@ -102,8 +102,13 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     });
   }, [progress]);
 
-  // Load ayah data for review
+  // Prevent loading effect from re-firing mid-session
+  const hasLoadedRef = useRef(false);
+
+  // Load ayah data for review (runs once)
   useEffect(() => {
+    if (hasLoadedRef.current) return;
+
     const loadAyahData = async () => {
       setIsLoading(true);
       
@@ -119,13 +124,9 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       for (const [surahNum, ayahs] of Object.entries(surahGroups)) {
         const data = await fetchSurah(Number(surahNum), useTajweed, selectedEdition?.languageCode || 'en', selectedEdition);
         if (data) {
-          // Build lookup maps by numberInSurah to avoid index misalignment
           const translationByAyah = new Map(data.translation.map(a => [a.numberInSurah, a.text] as const));
           const transliterationByAyah = new Map(data.transliteration.map(a => [a.numberInSurah, a.text] as const));
           const arabicByAyah = new Map(data.arabic.map(a => [a.numberInSurah, a.text] as const));
-
-          // Log alignment info for debugging
-          console.log(`[AyahReview] Surah ${surahNum}: Arabic keys=${[...arabicByAyah.keys()].slice(0,5).join(',')}, Translation keys=${[...translationByAyah.keys()].slice(0,5).join(',')}`);
 
           for (const ayahProgress of ayahs) {
             const arabicText = arabicByAyah.get(ayahProgress.ayahNumber);
@@ -140,8 +141,6 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
                 transliteration: transliterationByAyah.get(ayahProgress.ayahNumber) || '',
                 progress: ayahProgress,
               });
-            } else {
-              console.warn(`[AyahReview] Missing data for Surah ${surahNum}:${ayahProgress.ayahNumber} - Arabic: ${!!arabicText}, Translation: ${!!translationText}`);
             }
           }
         }
@@ -150,8 +149,9 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       // Shuffle the queue and limit to 5 ayahs per session
       const shuffled = [...allAyahData].sort(() => Math.random() - 0.5);
       const limitedQueue = shuffled.slice(0, 5);
+      hasLoadedRef.current = true;
       setReviewQueue(limitedQueue);
-      // Setup the first question immediately with the queue data (not via useEffect)
+      // Setup the first question immediately with the queue data
       if (limitedQueue.length > 0) {
         setupQuestionImperative(limitedQueue, 0);
       }
@@ -160,7 +160,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
 
     loadAyahData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ayahsDueForReview, fetchSurah, useTajweed, selectedEdition?.languageCode, selectedEdition?.id]);
+  }, [ayahsDueForReview]);
 
   const currentAyah = reviewQueue[currentIndex];
 
