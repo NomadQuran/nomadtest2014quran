@@ -75,13 +75,33 @@ const Index: React.FC = () => {
       <div className="min-h-screen pb-20">
         {/* Simple Header */}
         <div className="pt-8 pb-4 text-center">
-          <h1 className="text-4xl font-bold text-foreground drop-shadow-lg" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>nomad</h1>
+          <div className="inline-block px-6 py-2 border-2 border-primary/40 rounded-lg relative"
+            style={{
+              borderImage: 'linear-gradient(135deg, hsl(var(--primary) / 0.5), hsl(var(--gold) / 0.6), hsl(var(--primary) / 0.5)) 1',
+            }}
+          >
+            <div className="absolute -top-1 -left-1 w-3 h-3 border-t-2 border-l-2 border-primary/60 rounded-tl-sm" />
+            <div className="absolute -top-1 -right-1 w-3 h-3 border-t-2 border-r-2 border-primary/60 rounded-tr-sm" />
+            <div className="absolute -bottom-1 -left-1 w-3 h-3 border-b-2 border-l-2 border-primary/60 rounded-bl-sm" />
+            <div className="absolute -bottom-1 -right-1 w-3 h-3 border-b-2 border-r-2 border-primary/60 rounded-br-sm" />
+            <h1 className="text-4xl font-bold tracking-[0.25em] text-foreground drop-shadow-lg" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>NOMAD</h1>
+          </div>
         </div>
         
         <main className="max-w-lg mx-auto px-4 py-4">
           {/* Arabic Greeting */}
           <div className="text-center py-6 mb-4">
-            <p className="text-3xl font-arabic text-foreground drop-shadow-lg" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>السلام عليكم</p>
+            <div className="inline-block px-8 py-3 border border-primary/30 rounded-lg relative"
+              style={{
+                borderImage: 'linear-gradient(135deg, hsl(var(--gold) / 0.4), hsl(var(--primary) / 0.5), hsl(var(--gold) / 0.4)) 1',
+              }}
+            >
+              <div className="absolute -top-1 -left-1 w-3 h-3 border-t-2 border-l-2 border-gold/50 rounded-tl-sm" style={{ borderColor: 'hsl(var(--gold) / 0.5)' }} />
+              <div className="absolute -top-1 -right-1 w-3 h-3 border-t-2 border-r-2 rounded-tr-sm" style={{ borderColor: 'hsl(var(--gold) / 0.5)' }} />
+              <div className="absolute -bottom-1 -left-1 w-3 h-3 border-b-2 border-l-2 rounded-bl-sm" style={{ borderColor: 'hsl(var(--gold) / 0.5)' }} />
+              <div className="absolute -bottom-1 -right-1 w-3 h-3 border-b-2 border-r-2 rounded-br-sm" style={{ borderColor: 'hsl(var(--gold) / 0.5)' }} />
+              <p className="text-3xl font-arabic text-foreground drop-shadow-lg" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>السلام عليكم</p>
+            </div>
           </div>
 
           {/* Search */}
