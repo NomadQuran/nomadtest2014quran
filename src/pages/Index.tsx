@@ -4,7 +4,7 @@ import { Search } from 'lucide-react';
 import BottomNav from '@/components/layout/BottomNav';
 import SurahCard from '@/components/surah/SurahCard';
 import { Input } from '@/components/ui/input';
-import IslamicFrame, { getStoredFrameVariant, FrameVariant } from '@/components/ui/IslamicFrame';
+import IslamicFrame, { getStoredFrameVariant, FrameVariant, getStoredFrameColor, FrameColor } from '@/components/ui/IslamicFrame';
 import { surahList } from '@/data/surahs';
 import { useQuran } from '@/context/QuranContext';
 
@@ -14,10 +14,14 @@ const Index: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [bookmarkedSurahs, setBookmarkedSurahs] = useState<number[]>([]);
   const [frameVariant, setFrameVariant] = useState<FrameVariant>(getStoredFrameVariant());
+  const [frameColor, setFrameColor] = useState<FrameColor>(getStoredFrameColor());
   const { progress } = useQuran();
 
   useEffect(() => {
-    const handler = () => setFrameVariant(getStoredFrameVariant());
+    const handler = () => {
+      setFrameVariant(getStoredFrameVariant());
+      setFrameColor(getStoredFrameColor());
+    };
     window.addEventListener('frame-changed', handler);
     return () => window.removeEventListener('frame-changed', handler);
   }, []);
@@ -83,7 +87,7 @@ const Index: React.FC = () => {
       <div className="min-h-screen pb-20">
         {/* Ornamental Header */}
         <div className="pt-8 pb-4 flex justify-center px-6">
-          <IslamicFrame variant={frameVariant} className="px-12">
+          <IslamicFrame variant={frameVariant} color={frameColor} className="px-12">
             <h1 className="text-3xl font-bold tracking-[0.3em] text-foreground drop-shadow-lg uppercase" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>NOMAD</h1>
           </IslamicFrame>
         </div>
@@ -91,7 +95,7 @@ const Index: React.FC = () => {
         <main className="max-w-lg mx-auto px-4 py-4">
           {/* Arabic Greeting */}
           <div className="flex justify-center py-4 mb-4 px-6">
-            <IslamicFrame variant={frameVariant} className="px-10">
+            <IslamicFrame variant={frameVariant} color={frameColor} className="px-10">
               <p className="text-3xl font-arabic text-foreground drop-shadow-lg" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>السلام عليكم</p>
             </IslamicFrame>
           </div>
