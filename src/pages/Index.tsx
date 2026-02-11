@@ -4,6 +4,7 @@ import { Search } from 'lucide-react';
 import BottomNav from '@/components/layout/BottomNav';
 import SurahCard from '@/components/surah/SurahCard';
 import { Input } from '@/components/ui/input';
+import IslamicFrame from '@/components/ui/IslamicFrame';
 import { surahList } from '@/data/surahs';
 import { useQuran } from '@/context/QuranContext';
 
@@ -73,15 +74,19 @@ const Index: React.FC = () => {
       />
       
       <div className="min-h-screen pb-20">
-        {/* Simple Header */}
-        <div className="pt-8 pb-4 text-center">
-          <h1 className="text-4xl font-bold text-foreground drop-shadow-lg" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>nomad</h1>
+        {/* Ornamental Header */}
+        <div className="pt-8 pb-4 flex justify-center px-6">
+          <IslamicFrame className="px-12">
+            <h1 className="text-3xl font-bold tracking-[0.3em] text-foreground drop-shadow-lg uppercase" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>NOMAD</h1>
+          </IslamicFrame>
         </div>
         
         <main className="max-w-lg mx-auto px-4 py-4">
           {/* Arabic Greeting */}
-          <div className="text-center py-6 mb-4">
-            <p className="text-3xl font-arabic text-foreground drop-shadow-lg" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>السلام عليكم</p>
+          <div className="flex justify-center py-4 mb-4 px-6">
+            <IslamicFrame className="px-10">
+              <p className="text-3xl font-arabic text-foreground drop-shadow-lg" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>السلام عليكم</p>
+            </IslamicFrame>
           </div>
 
           {/* Search */}
