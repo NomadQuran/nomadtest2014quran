@@ -8,6 +8,7 @@ import LanguageSelector from '@/components/settings/LanguageSelector';
 import OfflineDownload from '@/components/settings/OfflineDownload';
 import TajweedThemeSelector from '@/components/settings/TajweedThemeSelector';
 import ExtendedThemeSelector from '@/components/settings/ExtendedThemeSelector';
+import FrameSelector from '@/components/settings/FrameSelector';
 import NotificationSettings from '@/components/settings/NotificationSettings';
 import ProfileEditor from '@/components/profile/ProfileEditor';
 import { Switch } from '@/components/ui/switch';
@@ -106,6 +107,11 @@ const SettingsPage: React.FC = () => {
         {/* Theme & Appearance */}
         <div className="bg-card rounded-2xl p-5 border border-border">
           <ExtendedThemeSelector />
+        </div>
+
+        {/* Frame Style */}
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          <FrameSelector />
         </div>
 
         {/* Translation Toggle */}
