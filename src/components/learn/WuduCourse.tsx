@@ -11,11 +11,9 @@ import {
   Droplets, 
   RefreshCw,
   Star,
-  Info,
-  CheckCircle2,
-  X
+  CheckCircle2
 } from "lucide-react";
-import { wuduSteps, wuduNullifiers } from "@/data/wuduSteps";
+import { wuduSteps } from "@/data/wuduSteps";
 
 interface WuduCourseProps {
   onBack: () => void;
@@ -25,7 +23,6 @@ interface WuduCourseProps {
 const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
-  const [showNullifiers, setShowNullifiers] = useState(false);
   const [quizMode, setQuizMode] = useState(false);
   const [quizStep, setQuizStep] = useState(0);
   const [quizScore, setQuizScore] = useState(0);
@@ -92,44 +89,6 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
       setQuizMode(false);
     }
   };
-
-  // Nullifiers View
-  if (showNullifiers) {
-    return (
-      <div className="fixed inset-0 bg-background z-50 flex flex-col">
-        <div className="p-4 border-b flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => setShowNullifiers(false)}>
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <div className="flex-1">
-            <h2 className="font-semibold">Nullifiers of Wudu</h2>
-            <p className="text-sm text-muted-foreground">Things that break your wudu</p>
-          </div>
-        </div>
-
-        <div className="flex-1 overflow-y-auto scrollbar-none p-4 pb-24">
-          <Card className="border-destructive/20 bg-destructive/5">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-destructive">
-                <Info className="w-5 h-5" />
-                Things That Nullify Wudu
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-3">
-                {wuduNullifiers.map((nullifier, index) => (
-                  <li key={index} className="flex items-start gap-2">
-                    <span className="text-destructive font-bold">{index + 1}.</span>
-                    <span className="text-foreground/80">{nullifier}</span>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    );
-  }
 
   // Quiz View
   if (quizMode) {
@@ -218,9 +177,6 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
           <p className="text-sm text-muted-foreground">Step {step.id} of {wuduSteps.length}</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => setShowNullifiers(true)}>
-            <Info className="w-4 h-4" />
-          </Button>
           <Button variant="outline" size="sm" onClick={startQuiz}>
             <Star className="w-4 h-4" />
           </Button>
