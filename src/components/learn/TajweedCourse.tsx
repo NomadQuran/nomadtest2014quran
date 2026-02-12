@@ -7,19 +7,16 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   ArrowLeft, 
-  Volume2, 
   CheckCircle2, 
   BookOpen,
   GraduationCap,
   ChevronRight,
   Lightbulb,
   FileText,
-  Sparkles,
-  Loader2
+  Sparkles
 } from 'lucide-react';
 import { tajweedRules, tajweedCategories, type TajweedRule } from '@/data/tajweedRules';
 import { useToast } from '@/hooks/use-toast';
-import { useTajweedAudio } from '@/hooks/useTajweedAudio';
 
 interface TajweedProgress {
   [key: string]: {
@@ -94,7 +91,6 @@ export const TajweedCourse = ({ onClose }: TajweedCourseProps) => {
   });
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const { toast } = useToast();
-  const { isPlaying: isAudioPlaying, isLoading: isAudioLoading, playingKey, play: playAudio, stop: stopAudio } = useTajweedAudio();
 
   // Scroll to top on mount and when content changes
   useEffect(() => {
@@ -112,14 +108,6 @@ export const TajweedCourse = ({ onClose }: TajweedCourseProps) => {
     ? tajweedRules 
     : tajweedRules.filter(r => r.category === selectedCategory);
 
-  const playExample = (surah: string | undefined, ayah: number | undefined, key: string) => {
-    if (!surah || !ayah) return;
-    if (playingKey === key) {
-      stopAudio();
-    } else {
-      playAudio(surah, ayah, key);
-    }
-  };
 
   const markAsLearned = (rule: TajweedRule) => {
     const newProgress = {
@@ -376,24 +364,7 @@ export const TajweedCourse = ({ onClose }: TajweedCourseProps) => {
                     key={index}
                     className="p-4 rounded-lg bg-muted/50"
                   >
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="text-3xl font-arabic">{example.arabic}</div>
-                      {example.surah && example.ayah && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => playExample(example.surah, example.ayah, `${selectedRule.id}-${index}`)}
-                        >
-                          {isAudioLoading && playingKey === `${selectedRule.id}-${index}` ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : isAudioPlaying && playingKey === `${selectedRule.id}-${index}` ? (
-                            <Volume2 className="h-4 w-4 text-primary animate-pulse" />
-                          ) : (
-                            <Volume2 className="h-4 w-4" />
-                          )}
-                        </Button>
-                      )}
-                    </div>
+                    <div className="text-3xl font-arabic mb-2">{example.arabic}</div>
                     <p className="text-sm">{example.explanation}</p>
                     {example.surah && (
                       <p className="text-xs text-muted-foreground mt-1">
