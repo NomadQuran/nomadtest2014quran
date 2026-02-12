@@ -1,6 +1,6 @@
-import React, { useState, useRef, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
-import { ArrowLeft, Volume2, Search, Book, Pause, Play, ChevronDown, ChevronUp, Bookmark, BookmarkCheck } from 'lucide-react';
+import { ArrowLeft, Search, Book, ChevronDown, ChevronUp, Bookmark, BookmarkCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { hisnAlMuslim, HisnChapter, HisnDua, getAllDuas, getTotalDuaCount } from '@/data/hisnAlMuslim';
@@ -31,9 +31,7 @@ const DuaCard: React.FC<{
   dua: HisnDua;
   isBookmarked: boolean;
   onToggleBookmark: () => void;
-  onPlayAudio: () => void;
-  isPlaying: boolean;
-}> = ({ dua, isBookmarked, onToggleBookmark, onPlayAudio, isPlaying }) => {
+}> = ({ dua, isBookmarked, onToggleBookmark }) => {
   const [expanded, setExpanded] = useState(true);
 
   return (
@@ -64,23 +62,6 @@ const DuaCard: React.FC<{
               <Bookmark className="w-4 h-4" />
             )}
           </Button>
-          {dua.audioUrl && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              onClick={(e) => {
-                e.stopPropagation();
-                onPlayAudio();
-              }}
-            >
-              {isPlaying ? (
-                <Pause className="w-4 h-4 text-primary" />
-              ) : (
-                <Volume2 className="w-4 h-4" />
-              )}
-            </Button>
-          )}
           <Button
             variant="ghost"
             size="icon"
@@ -158,23 +139,8 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedChapter, setExpandedChapter] = useState<number | null>(null);
   const [bookmarks, setBookmarks] = useState<string[]>(loadBookmarks);
-  const [playingDuaId, setPlayingDuaId] = useState<number | null>(null);
   const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Cleanup audio on unmount
-  useEffect(() => {
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.onplay = null;
-        audioRef.current.onended = null;
-        audioRef.current.onerror = null;
-        audioRef.current.src = '';
-        audioRef.current = null;
-      }
-    };
-  }, []);
 
   // Scroll to top on mount and when content changes
   useEffect(() => {
@@ -197,51 +163,6 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
     triggerHaptic('light');
   };
 
-  const playAudio = (dua: HisnDua) => {
-    if (!dua.audioUrl) return;
-
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
-
-    if (playingDuaId === dua.id) {
-      setPlayingDuaId(null);
-      return;
-    }
-
-    audioRef.current = new Audio(dua.audioUrl);
-    audioRef.current.onplay = () => setPlayingDuaId(dua.id);
-    audioRef.current.onended = () => setPlayingDuaId(null);
-    audioRef.current.onerror = () => {
-      setPlayingDuaId(null);
-      // Fallback to speech synthesis
-      playSpeechSynthesis(dua.arabic);
-    };
-    audioRef.current.play().catch(() => {
-      playSpeechSynthesis(dua.arabic);
-    });
-    triggerHaptic('light');
-  };
-
-  const playSpeechSynthesis = (text: string) => {
-    if (!text) return;
-    
-    window.speechSynthesis.cancel();
-    
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'ar-SA';
-    utterance.rate = 0.8;
-    
-    const voices = window.speechSynthesis.getVoices();
-    const arabicVoice = voices.find(v => v.lang.startsWith('ar'));
-    if (arabicVoice) {
-      utterance.voice = arabicVoice;
-    }
-    
-    utterance.onend = () => setPlayingDuaId(null);
-    
-    window.speechSynthesis.speak(utterance);
-  };
 
   // Filter chapters and duas based on search
   const filteredContent = useMemo(() => {
@@ -358,8 +279,6 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
                           dua={dua}
                           isBookmarked={bookmarks.includes(String(dua.id))}
                           onToggleBookmark={() => toggleBookmark(dua.id)}
-                          onPlayAudio={() => playAudio(dua)}
-                          isPlaying={playingDuaId === dua.id}
                         />
                       ))}
                     </div>
@@ -394,8 +313,6 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
                         dua={dua}
                         isBookmarked={bookmarks.includes(String(dua.id))}
                         onToggleBookmark={() => toggleBookmark(dua.id)}
-                        onPlayAudio={() => playAudio(dua)}
-                        isPlaying={playingDuaId === dua.id}
                       />
                     </div>
                   ))}
