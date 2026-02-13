@@ -20,12 +20,13 @@ import { toast } from 'sonner';
 
 const SettingsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { showTransliteration, setShowTransliteration, showTranslation, setShowTranslation, useTajweed, setUseTajweed, selectedEdition, setSelectedEdition } = useQuran();
+  const { showTransliteration, setShowTransliteration, showTranslation, setShowTranslation, useTajweed, setUseTajweed, selectedEdition, setSelectedEdition, clearAllProgress } = useQuran();
   const { user, profile, signOut, isAuthenticated } = useProfile();
   const [showProfileEditor, setShowProfileEditor] = useState(false);
 
-  const handleClearProgress = () => {
+  const handleClearProgress = async () => {
     if (confirm('Are you sure you want to clear all progress? This cannot be undone.')) {
+      await clearAllProgress();
       localStorage.removeItem('quran-progress');
       toast.success('Progress cleared successfully');
       window.location.reload();

@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { ArrowLeft, Clock, Flame, Trophy, Brain, CheckCircle, XCircle } from 'lucide-react';
+import { debouncedSaveLearningData } from '@/hooks/useCloudSync';
+import { supabase } from '@/integrations/supabase/client';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -39,6 +41,12 @@ const loadReviewStats = (): AyahReviewStats => {
 
 const saveReviewStats = (stats: AyahReviewStats) => {
   localStorage.setItem(AYAH_REVIEW_STATS_KEY, JSON.stringify(stats));
+  // Sync to cloud
+  supabase.auth.getUser().then(({ data }) => {
+    if (data?.user) {
+      debouncedSaveLearningData(data.user.id, 'ayah_review_stats', stats);
+    }
+  });
 };
 
 interface AyahData {

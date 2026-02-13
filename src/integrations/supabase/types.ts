@@ -76,6 +76,42 @@ export type Database = {
           },
         ]
       }
+      memorization_progress: {
+        Row: {
+          ayah_number: number
+          created_at: string
+          id: string
+          last_reviewed: string
+          level: number
+          next_review: string
+          surah_number: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ayah_number: number
+          created_at?: string
+          id?: string
+          last_reviewed?: string
+          level?: number
+          next_review?: string
+          surah_number: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ayah_number?: number
+          created_at?: string
+          id?: string
+          last_reviewed?: string
+          level?: number
+          next_review?: string
+          surah_number?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -151,6 +187,51 @@ export type Database = {
           follower_id?: string
           following_id?: string
           id?: string
+        }
+        Relationships: []
+      }
+      user_learning_data: {
+        Row: {
+          achievements: Json
+          arabic_review_stats: Json
+          ayah_review_stats: Json
+          created_at: string
+          daily_challenge: Json
+          daily_stats: Json
+          harakat_progress: Json
+          hisn_bookmarks: Json
+          id: string
+          updated_at: string
+          user_id: string
+          user_stats: Json
+        }
+        Insert: {
+          achievements?: Json
+          arabic_review_stats?: Json
+          ayah_review_stats?: Json
+          created_at?: string
+          daily_challenge?: Json
+          daily_stats?: Json
+          harakat_progress?: Json
+          hisn_bookmarks?: Json
+          id?: string
+          updated_at?: string
+          user_id: string
+          user_stats?: Json
+        }
+        Update: {
+          achievements?: Json
+          arabic_review_stats?: Json
+          ayah_review_stats?: Json
+          created_at?: string
+          daily_challenge?: Json
+          daily_stats?: Json
+          harakat_progress?: Json
+          hisn_bookmarks?: Json
+          id?: string
+          updated_at?: string
+          user_id?: string
+          user_stats?: Json
         }
         Relationships: []
       }

@@ -5,6 +5,15 @@ import { TajweedTheme, tajweedThemes, getThemeById } from '@/data/tajweedThemes'
 import { updateDailyStats } from '@/components/learn/AyahReviewStats';
 import { FawazEdition } from '@/hooks/useEditions';
 import { useProfile } from '@/context/ProfileContext';
+import {
+  loadProgressFromCloud,
+  saveProgressToCloud,
+  deleteProgressFromCloud,
+  mergeProgress,
+  loadLearningDataFromCloud,
+  loadLearningDataIntoLocalStorage,
+  syncAllLearningDataToCloud,
+} from '@/hooks/useCloudSync';
 
 // Default edition when nothing is cached
 const DEFAULT_EDITION: FawazEdition = {
@@ -41,6 +50,7 @@ interface QuranContextType {
   // Progress
   progress: MemorizationProgress[];
   updateProgress: (surahNumber: number, ayahNumber: number, level: number) => void;
+  clearAllProgress: () => void;
   
   // Data
   reciters: Reciter[];
@@ -52,8 +62,9 @@ const EDITION_CACHE_KEY = 'quran-selected-edition-v2';
 const QuranContext = createContext<QuranContextType | undefined>(undefined);
 
 export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const { profile, settingsLoaded, updateSettings, isAuthenticated } = useProfile();
+  const { profile, settingsLoaded, updateSettings, isAuthenticated, user } = useProfile();
   const hasLoadedFromProfile = useRef(false);
+  const hasLoadedCloudProgress = useRef(false);
   
   // Initialize from localStorage first, then override from profile when loaded
   const [selectedReciter, setSelectedReciterState] = useState<Reciter>(() => {
@@ -141,10 +152,59 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   }, [isAuthenticated, settingsLoaded, profile]);
 
-  // Reset load flag when user logs out
+  // Load memorization progress and learning data from cloud
+  useEffect(() => {
+    if (isAuthenticated && user && !hasLoadedCloudProgress.current) {
+      hasLoadedCloudProgress.current = true;
+      
+      // Load memorization progress from cloud
+      loadProgressFromCloud(user.id).then(cloudProgress => {
+        if (cloudProgress.length > 0) {
+          setProgress(prev => {
+            const merged = mergeProgress(prev, cloudProgress);
+            localStorage.setItem('quran-progress', JSON.stringify(merged));
+            return merged;
+          });
+        } else {
+          // No cloud data - upload localStorage data to cloud
+          const localProgress = JSON.parse(localStorage.getItem('quran-progress') || '[]');
+          if (localProgress.length > 0) {
+            // Batch upload local progress to cloud
+            Promise.all(
+              localProgress.map((p: MemorizationProgress) =>
+                saveProgressToCloud(
+                  user.id,
+                  p.surahNumber,
+                  p.ayahNumber,
+                  p.level,
+                  new Date(p.lastReviewed),
+                  new Date(p.nextReview)
+                )
+              )
+            ).catch(err => console.error('Error uploading local progress to cloud:', err));
+          }
+        }
+      }).catch(err => console.error('Error loading cloud progress:', err));
+
+      // Load learning data from cloud
+      loadLearningDataFromCloud(user.id).then(cloudData => {
+        if (cloudData) {
+          loadLearningDataIntoLocalStorage(cloudData);
+        } else {
+          // No cloud data - upload localStorage data to cloud
+          syncAllLearningDataToCloud(user.id).catch(err =>
+            console.error('Error syncing learning data to cloud:', err)
+          );
+        }
+      }).catch(err => console.error('Error loading cloud learning data:', err));
+    }
+  }, [isAuthenticated, user]);
+
+  // Reset load flags when user logs out
   useEffect(() => {
     if (!isAuthenticated) {
       hasLoadedFromProfile.current = false;
+      hasLoadedCloudProgress.current = false;
     }
   }, [isAuthenticated]);
 
@@ -162,7 +222,6 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setSelectedEditionState(edition);
     localStorage.setItem(EDITION_CACHE_KEY, JSON.stringify(edition));
     if (isAuthenticated) {
-      // Cast edition to JSON-compatible format for database storage
       updateSettings({ translation_edition: JSON.parse(JSON.stringify(edition)) });
     }
   }, [isAuthenticated, updateSettings]);
@@ -250,9 +309,24 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       }
 
       localStorage.setItem('quran-progress', JSON.stringify(updated));
+
+      // Sync to cloud
+      if (isAuthenticated && user) {
+        saveProgressToCloud(user.id, surahNumber, ayahNumber, level, now, nextReview)
+          .catch(err => console.error('Error syncing progress to cloud:', err));
+      }
+
       return updated;
     });
-  }, []);
+  }, [isAuthenticated, user]);
+
+  const clearAllProgress = useCallback(async () => {
+    setProgress([]);
+    localStorage.removeItem('quran-progress');
+    if (isAuthenticated && user) {
+      await deleteProgressFromCloud(user.id);
+    }
+  }, [isAuthenticated, user]);
 
   return (
     <QuranContext.Provider
@@ -275,6 +349,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         setCurrentAyah,
         progress,
         updateProgress,
+        clearAllProgress,
         reciters,
         tajweedThemes,
       }}
