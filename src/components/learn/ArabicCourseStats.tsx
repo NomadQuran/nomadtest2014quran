@@ -3,6 +3,8 @@ import { Flame, Target, CheckCircle2, TrendingUp, Calendar, Award } from 'lucide
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
+import { debouncedSaveLearningData } from '@/hooks/useCloudSync';
+import { supabase } from '@/integrations/supabase/client';
 
 interface LetterProgress {
   learned: boolean;
@@ -45,6 +47,11 @@ export const loadReviewStats = (): ReviewStats => {
 
 export const saveReviewStats = (stats: ReviewStats) => {
   localStorage.setItem(REVIEW_STATS_KEY, JSON.stringify(stats));
+  supabase.auth.getUser().then(({ data }) => {
+    if (data?.user) {
+      debouncedSaveLearningData(data.user.id, 'arabic_review_stats', stats);
+    }
+  });
 };
 
 export const updateReviewStats = (wasCorrect: boolean): ReviewStats => {

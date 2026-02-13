@@ -1,4 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { debouncedSaveLearningData } from '@/hooks/useCloudSync';
+import { supabase } from '@/integrations/supabase/client';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { ArrowLeft, Search, Book, ChevronDown, ChevronUp, Bookmark, BookmarkCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -21,6 +23,11 @@ const loadBookmarks = (): string[] => {
 
 const saveBookmarks = (bookmarks: string[]) => {
   localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
+  supabase.auth.getUser().then(({ data }) => {
+    if (data?.user) {
+      debouncedSaveLearningData(data.user.id, 'hisn_bookmarks', bookmarks);
+    }
+  });
 };
 
 interface HisnAlMuslimCourseProps {

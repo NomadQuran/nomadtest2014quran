@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { debouncedSaveLearningData } from '@/hooks/useCloudSync';
+import { supabase } from '@/integrations/supabase/client';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -38,6 +40,11 @@ const loadProgress = (): HarakatProgress => {
 
 const saveProgress = (progress: HarakatProgress) => {
   localStorage.setItem('harakat-progress', JSON.stringify(progress));
+  supabase.auth.getUser().then(({ data }) => {
+    if (data?.user) {
+      debouncedSaveLearningData(data.user.id, 'harakat_progress', progress);
+    }
+  });
 };
 
 interface HarakatCourseProps {

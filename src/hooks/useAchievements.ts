@@ -1,8 +1,18 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Achievement, UserAchievement, achievements, UserStats } from '@/data/achievements';
+import { debouncedSaveLearningData } from '@/hooks/useCloudSync';
+import { supabase } from '@/integrations/supabase/client';
 
 const ACHIEVEMENTS_KEY = 'user-achievements';
 const STATS_KEY = 'user-stats';
+
+const syncToCloud = (field: 'achievements' | 'user_stats', value: unknown) => {
+  supabase.auth.getUser().then(({ data }) => {
+    if (data?.user) {
+      debouncedSaveLearningData(data.user.id, field, value);
+    }
+  });
+};
 
 const getDailyStatsFromStorage = () => {
   const today = new Date().toISOString().split('T')[0];
@@ -88,6 +98,7 @@ export const useAchievements = () => {
       };
       setStats(syncedStats);
       localStorage.setItem(STATS_KEY, JSON.stringify(syncedStats));
+      syncToCloud('user_stats', syncedStats);
     } else {
       const initialStats: UserStats = {
         totalXp: xp,
@@ -107,6 +118,7 @@ export const useAchievements = () => {
       };
       setStats(initialStats);
       localStorage.setItem(STATS_KEY, JSON.stringify(initialStats));
+      syncToCloud('user_stats', initialStats);
     }
   }, []);
 
@@ -157,6 +169,7 @@ export const useAchievements = () => {
       const updatedAchievements = [...userAchievements, ...newUserAchievements];
       setUserAchievements(updatedAchievements);
       localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify(updatedAchievements));
+      syncToCloud('achievements', updatedAchievements);
       setNewAchievements(unlocked);
     }
   }, [userAchievements]);
@@ -181,6 +194,7 @@ export const useAchievements = () => {
       }
       
       localStorage.setItem(STATS_KEY, JSON.stringify(newStats));
+      syncToCloud('user_stats', newStats);
       checkAchievements(newStats);
       return newStats;
     });

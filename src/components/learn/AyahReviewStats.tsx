@@ -4,6 +4,8 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useQuran } from '@/context/QuranContext';
+import { debouncedSaveLearningData } from '@/hooks/useCloudSync';
+import { supabase } from '@/integrations/supabase/client';
 import {
   AreaChart,
   Area,
@@ -52,6 +54,13 @@ export const saveDailyStats = (stats: DailyStats[]) => {
   cutoff.setDate(cutoff.getDate() - 90);
   const filtered = stats.filter(s => new Date(s.date) >= cutoff);
   localStorage.setItem(DAILY_STATS_KEY, JSON.stringify(filtered));
+  
+  // Sync to cloud
+  supabase.auth.getUser().then(({ data }) => {
+    if (data?.user) {
+      debouncedSaveLearningData(data.user.id, 'daily_stats', filtered);
+    }
+  });
 };
 
 export const updateDailyStats = (reviews: number, correct: number, ayahsLearned: number = 0) => {
