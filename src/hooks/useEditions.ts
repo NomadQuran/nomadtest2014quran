@@ -33,7 +33,7 @@ interface CachedData {
 const languageCodeMap: Record<string, string> = {
   'afar': 'aa', 'afrikaans': 'af', 'albanian': 'sq', 'amharic': 'am', 'arabic': 'ar',
   'assamese': 'as', 'azerbaijani': 'az', 'bangla': 'bn', 'bengali': 'bn', 'bosnian': 'bs',
-  'bulgarian': 'bg', 'burmese': 'my', 'catalan': 'ca', 'chechen': 'ce', 'chinese': 'zh',
+  'bulgarian': 'bg', 'burmese': 'my', 'catalan': 'ca', 'chechen': 'ce', 'chichewa': 'ny', 'chinese': 'zh',
   'czech': 'cs', 'danish': 'da', 'dari': 'prs', 'divehi': 'dv', 'dutch': 'nl',
   'english': 'en', 'esperanto': 'eo', 'estonian': 'et', 'farsi': 'fa', 'finnish': 'fi',
   'french': 'fr', 'german': 'de', 'gujarati': 'gu', 'hausa': 'ha', 'hebrew': 'he',
