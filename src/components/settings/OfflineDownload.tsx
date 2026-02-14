@@ -5,14 +5,37 @@ import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useQuran } from '@/context/QuranContext';
-import { getCacheStats, clearAllCache, setCachedTranslation, getCachedTranslation } from '@/lib/translationCache';
+import { getCacheStats, clearAllCache, setCachedTranslation, getCachedTranslation, CachedSurahData } from '@/lib/translationCache';
 import { toast } from 'sonner';
 
 const TOTAL_SURAHS = 114;
 const QURAN_API = 'https://quranapi.pages.dev/api';
 const FAWAZ_AHMED_API = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1';
 const FAWAZ_AHMED_API_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1';
-const TAJWEED_API = 'https://api.quran.com/api/v4';
+const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
+
+// Track which surahs have been downloaded for offline use
+const OFFLINE_MANIFEST_KEY = 'offline_download_manifest';
+
+interface OfflineManifest {
+  arabic: number[];
+  tajweed: number[];
+  translation: Record<string, number[]>; // keyed by edition id
+  transliteration: number[];
+  wordByWord: number[];
+}
+
+const loadManifest = (): OfflineManifest => {
+  try {
+    const saved = localStorage.getItem(OFFLINE_MANIFEST_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch {}
+  return { arabic: [], tajweed: [], translation: {}, transliteration: [], wordByWord: [] };
+};
+
+const saveManifest = (manifest: OfflineManifest) => {
+  localStorage.setItem(OFFLINE_MANIFEST_KEY, JSON.stringify(manifest));
+};
 
 type DownloadType = 'arabic' | 'tajweed' | 'wordByWord' | 'translation' | 'transliteration';
 
@@ -24,59 +47,14 @@ interface DownloadOption {
   selected: boolean;
 }
 
-// Separate cache keys for each download type
-const getTypeCacheKey = (type: DownloadType, editionId?: string) => {
-  switch (type) {
-    case 'arabic':
-      return 'offline_arabic';
-    case 'tajweed':
-      return 'offline_tajweed';
-    case 'wordByWord':
-      return 'offline_wbw';
-    case 'translation':
-      return `offline_translation_${editionId || 'eng-mustafakhlat'}`;
-    case 'transliteration':
-      return 'offline_transliteration';
-    default:
-      return 'offline_unknown';
-  }
-};
-
-const getCachedCount = (type: DownloadType, editionId?: string): number => {
-  const cacheKey = getTypeCacheKey(type, editionId);
-  let count = 0;
-  for (let i = 1; i <= TOTAL_SURAHS; i++) {
-    const cached = localStorage.getItem(`${cacheKey}_${i}`);
-    if (cached) count++;
-  }
-  return count;
-};
-
-const setCachedData = (type: DownloadType, surahNumber: number, data: any, editionId?: string) => {
-  const cacheKey = getTypeCacheKey(type, editionId);
-  localStorage.setItem(`${cacheKey}_${surahNumber}`, JSON.stringify(data));
-};
-
-const getCachedData = (type: DownloadType, surahNumber: number, editionId?: string): any | null => {
-  const cacheKey = getTypeCacheKey(type, editionId);
-  const cached = localStorage.getItem(`${cacheKey}_${surahNumber}`);
-  return cached ? JSON.parse(cached) : null;
-};
-
-const clearTypeCache = (type: DownloadType, editionId?: string) => {
-  const cacheKey = getTypeCacheKey(type, editionId);
-  for (let i = 1; i <= TOTAL_SURAHS; i++) {
-    localStorage.removeItem(`${cacheKey}_${i}`);
-  }
-};
-
 const OfflineDownload: React.FC = () => {
-  const { selectedEdition } = useQuran();
+  const { selectedEdition, useTajweed } = useQuran();
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [currentSurah, setCurrentSurah] = useState(0);
   const [currentType, setCurrentType] = useState<string>('');
   const [isExpanded, setIsExpanded] = useState(false);
+  const [manifest, setManifest] = useState<OfflineManifest>(loadManifest);
   
   const [downloadOptions, setDownloadOptions] = useState<DownloadOption[]>([
     { id: 'arabic', label: 'Quran (Arabic)', description: 'Plain Arabic text', icon: <BookOpen className="w-4 h-4" />, selected: true },
@@ -86,30 +64,24 @@ const OfflineDownload: React.FC = () => {
     { id: 'transliteration', label: 'Roman Script', description: 'Transliteration', icon: <Type className="w-4 h-4" />, selected: false },
   ]);
 
-  const [cachedCounts, setCachedCounts] = useState<Record<DownloadType, number>>({
-    arabic: 0,
-    tajweed: 0,
-    wordByWord: 0,
-    translation: 0,
-    transliteration: 0,
-  });
-
-  const updateCachedCounts = useCallback(() => {
-    setCachedCounts({
-      arabic: getCachedCount('arabic'),
-      tajweed: getCachedCount('tajweed'),
-      wordByWord: getCachedCount('wordByWord'),
-      translation: getCachedCount('translation', selectedEdition?.id),
-      transliteration: getCachedCount('transliteration'),
-    });
-  }, [selectedEdition?.id]);
-
-  useEffect(() => {
-    updateCachedCounts();
-  }, [updateCachedCounts]);
+  const getCachedCount = useCallback((type: DownloadType): number => {
+    switch (type) {
+      case 'arabic':
+        return manifest.arabic.length;
+      case 'tajweed':
+        return manifest.tajweed.length;
+      case 'translation':
+        return (manifest.translation[selectedEdition?.id || 'eng-mustafakhlat'] || []).length;
+      case 'transliteration':
+        return manifest.transliteration.length;
+      case 'wordByWord':
+        return manifest.wordByWord.length;
+      default:
+        return 0;
+    }
+  }, [manifest, selectedEdition?.id]);
 
   useEffect(() => {
-    // Update translation description when edition changes
     setDownloadOptions(prev => prev.map(opt => 
       opt.id === 'translation' 
         ? { ...opt, description: selectedEdition?.language || 'English' }
@@ -123,54 +95,175 @@ const OfflineDownload: React.FC = () => {
     ));
   };
 
-  const downloadArabic = async (surahNumber: number): Promise<boolean> => {
-    if (getCachedData('arabic', surahNumber)) return true;
-    
+  // Helper to build the cache key that translationCache uses
+  const buildCacheKey = (isTajweed: boolean): string => {
+    const langCode = selectedEdition?.languageCode || 'en';
+    return selectedEdition ? `${langCode}_${selectedEdition.id}` : langCode;
+  };
+
+  // Download a full surah and store it in the translation cache format
+  const downloadSurahToCache = async (
+    surahNumber: number,
+    types: DownloadType[]
+  ): Promise<boolean> => {
+    const editionId = selectedEdition?.id || 'eng-mustafakhlat';
+    const cacheKey = buildCacheKey(false);
+    const tajweedCacheKey = buildCacheKey(true);
+
+    const needsArabic = types.includes('arabic');
+    const needsTajweed = types.includes('tajweed');
+    const needsTranslation = types.includes('translation');
+    const needsTransliteration = types.includes('transliteration');
+
     try {
-      const res = await fetch(`${QURAN_API}/${surahNumber}.json`);
-      const data = await res.json();
-      
-      const ayahs = data.arabic1.map((text: string, idx: number) => ({
-        number: idx + 1,
-        text: text,
-      }));
-      
-      setCachedData('arabic', surahNumber, ayahs);
+      // --- Arabic (plain) ---
+      let arabicAyahs: CachedSurahData['arabic'] = [];
+      if (needsArabic || needsTranslation || needsTransliteration) {
+        // Check if already in translationCache
+        const existingPlain = getCachedTranslation(surahNumber, cacheKey, false);
+        if (existingPlain?.arabic?.length) {
+          arabicAyahs = existingPlain.arabic;
+        } else {
+          const res = await fetch(`${QURAN_API}/${surahNumber}.json`);
+          const data = await res.json();
+          arabicAyahs = data.arabic1.map((text: string, idx: number) => ({
+            number: idx + 1,
+            text,
+            numberInSurah: idx + 1,
+          }));
+        }
+      }
+
+      // --- Tajweed ---
+      let tajweedAyahs: CachedSurahData['arabic'] = [];
+      if (needsTajweed) {
+        const existingTajweed = getCachedTranslation(surahNumber, tajweedCacheKey, true);
+        if (existingTajweed?.arabic?.length) {
+          tajweedAyahs = existingTajweed.arabic;
+        } else {
+          try {
+            const res = await fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/quran-tajweed`);
+            if (res.ok) {
+              const data = await res.json();
+              const ayahs = data?.data?.ayahs;
+              if (Array.isArray(ayahs)) {
+                tajweedAyahs = ayahs.map((a: any) => ({
+                  number: a.numberInSurah,
+                  text: a.text,
+                  numberInSurah: a.numberInSurah,
+                }));
+              }
+            }
+          } catch (err) {
+            console.error(`Failed tajweed for surah ${surahNumber}:`, err);
+          }
+        }
+      }
+
+      // --- Translation ---
+      let translationAyahs: CachedSurahData['translation'] = [];
+      if (needsTranslation) {
+        const existing = getCachedTranslation(surahNumber, cacheKey, false);
+        if (existing?.translation?.length) {
+          translationAyahs = existing.translation;
+        } else {
+          let data = null;
+          try {
+            const res = await fetch(`${FAWAZ_AHMED_API}/editions/${editionId}/${surahNumber}.json`);
+            if (res.ok) data = await res.json();
+          } catch {
+            try {
+              const res = await fetch(`${FAWAZ_AHMED_API_FALLBACK}/editions/${editionId}/${surahNumber}.json`);
+              if (res.ok) data = await res.json();
+            } catch {}
+          }
+          if (data?.chapter) {
+            translationAyahs = data.chapter.map((a: any) => ({
+              number: typeof a.verse === 'string' ? parseInt(a.verse, 10) : a.verse,
+              text: a.text,
+              numberInSurah: typeof a.verse === 'string' ? parseInt(a.verse, 10) : a.verse,
+            }));
+          }
+        }
+      }
+
+      // --- Transliteration ---
+      let transliterationAyahs: CachedSurahData['transliteration'] = [];
+      if (needsTransliteration) {
+        const existing = getCachedTranslation(surahNumber, cacheKey, false);
+        if (existing?.transliteration?.length) {
+          transliterationAyahs = existing.transliteration;
+        } else {
+          try {
+            const res = await fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/en.transliteration`);
+            if (res.ok) {
+              const data = await res.json();
+              const ayahs = data?.data?.ayahs;
+              if (Array.isArray(ayahs)) {
+                transliterationAyahs = ayahs.map((a: any) => ({
+                  number: a.numberInSurah,
+                  text: a.text,
+                  numberInSurah: a.numberInSurah,
+                }));
+              }
+            }
+          } catch {}
+        }
+      }
+
+      // Store in the translation cache so useQuranData picks it up automatically
+      if (needsArabic || needsTranslation || needsTransliteration) {
+        // Merge with any existing data
+        const existingPlain = getCachedTranslation(surahNumber, cacheKey, false);
+        const mergedPlain: CachedSurahData = {
+          arabic: arabicAyahs.length ? arabicAyahs : (existingPlain?.arabic || []),
+          translation: translationAyahs.length ? translationAyahs : (existingPlain?.translation || []),
+          transliteration: transliterationAyahs.length ? transliterationAyahs : (existingPlain?.transliteration || []),
+        };
+        if (mergedPlain.arabic.length || mergedPlain.translation.length) {
+          setCachedTranslation(surahNumber, cacheKey, false, mergedPlain);
+        }
+      }
+
+      if (needsTajweed && tajweedAyahs.length) {
+        // Store tajweed variant — merge with existing translation/transliteration
+        const existingTajweed = getCachedTranslation(surahNumber, tajweedCacheKey, true);
+        const existingPlain = getCachedTranslation(surahNumber, cacheKey, false);
+        const mergedTajweed: CachedSurahData = {
+          arabic: tajweedAyahs,
+          translation: translationAyahs.length ? translationAyahs : (existingTajweed?.translation || existingPlain?.translation || []),
+          transliteration: transliterationAyahs.length ? transliterationAyahs : (existingTajweed?.transliteration || existingPlain?.transliteration || []),
+        };
+        setCachedTranslation(surahNumber, tajweedCacheKey, true, mergedTajweed);
+      }
+
+      // Update manifest
+      const m = loadManifest();
+      if (needsArabic && !m.arabic.includes(surahNumber)) m.arabic.push(surahNumber);
+      if (needsTajweed && tajweedAyahs.length && !m.tajweed.includes(surahNumber)) m.tajweed.push(surahNumber);
+      if (needsTranslation && translationAyahs.length) {
+        if (!m.translation[editionId]) m.translation[editionId] = [];
+        if (!m.translation[editionId].includes(surahNumber)) m.translation[editionId].push(surahNumber);
+      }
+      if (needsTransliteration && transliterationAyahs.length && !m.transliteration.includes(surahNumber)) m.transliteration.push(surahNumber);
+      saveManifest(m);
+
       return true;
     } catch (err) {
-      console.error(`Failed to download Arabic for Surah ${surahNumber}:`, err);
+      console.error(`Failed to download surah ${surahNumber}:`, err);
       return false;
     }
   };
 
-  const downloadTajweed = async (surahNumber: number): Promise<boolean> => {
-    if (getCachedData('tajweed', surahNumber)) return true;
-    
-    try {
-      // Fetch from Quran.com API which has tajweed text
-      const res = await fetch(`${TAJWEED_API}/quran/verses/uthmani_tajweed?chapter_number=${surahNumber}`);
-      const data = await res.json();
-      
-      if (data.verses) {
-        const ayahs = data.verses.map((verse: any) => ({
-          number: verse.verse_key.split(':')[1],
-          text: verse.text_uthmani_tajweed,
-        }));
-        setCachedData('tajweed', surahNumber, ayahs);
-        return true;
-      }
-      return false;
-    } catch (err) {
-      console.error(`Failed to download Tajweed for Surah ${surahNumber}:`, err);
-      return false;
-    }
-  };
-
+  // Word-by-word has its own separate storage (kept simple)
+  const WBW_CACHE_KEY = 'offline_wbw';
+  
   const downloadWordByWord = async (surahNumber: number): Promise<boolean> => {
-    if (getCachedData('wordByWord', surahNumber)) return true;
+    const existing = localStorage.getItem(`${WBW_CACHE_KEY}_${surahNumber}`);
+    if (existing) return true;
     
     try {
-      // Fetch all verses of the surah with word-by-word data
+      const TAJWEED_API = 'https://api.quran.com/api/v4';
       const res = await fetch(`${TAJWEED_API}/verses/by_chapter/${surahNumber}?words=true&word_fields=text_uthmani,text_imlaei&translation_fields=text&per_page=300`);
       const data = await res.json();
       
@@ -187,71 +280,18 @@ const OfflineDownload: React.FC = () => {
               transliteration: word.transliteration?.text || '',
             })),
         }));
-        setCachedData('wordByWord', surahNumber, versesWithWords);
+        localStorage.setItem(`${WBW_CACHE_KEY}_${surahNumber}`, JSON.stringify(versesWithWords));
+        
+        const m = loadManifest();
+        if (!m.wordByWord.includes(surahNumber)) {
+          m.wordByWord.push(surahNumber);
+          saveManifest(m);
+        }
         return true;
       }
       return false;
     } catch (err) {
       console.error(`Failed to download Word-by-Word for Surah ${surahNumber}:`, err);
-      return false;
-    }
-  };
-
-  const downloadTranslation = async (surahNumber: number): Promise<boolean> => {
-    const editionId = selectedEdition?.id || 'eng-mustafakhlat';
-    if (getCachedData('translation', surahNumber, editionId)) return true;
-    
-    try {
-      let data = null;
-      
-      try {
-        const res = await fetch(`${FAWAZ_AHMED_API}/editions/${editionId}/${surahNumber}.json`);
-        if (res.ok) data = await res.json();
-      } catch {
-        const fallbackRes = await fetch(`${FAWAZ_AHMED_API_FALLBACK}/editions/${editionId}/${surahNumber}.json`);
-        if (fallbackRes.ok) data = await fallbackRes.json();
-      }
-      
-      if (data?.chapter) {
-        const ayahs = data.chapter.map((ayah: any) => ({
-          number: typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse,
-          text: ayah.text,
-        }));
-        setCachedData('translation', surahNumber, ayahs, editionId);
-        return true;
-      }
-      return false;
-    } catch (err) {
-      console.error(`Failed to download Translation for Surah ${surahNumber}:`, err);
-      return false;
-    }
-  };
-
-  const downloadTransliteration = async (surahNumber: number): Promise<boolean> => {
-    if (getCachedData('transliteration', surahNumber)) return true;
-    
-    try {
-      let data = null;
-      
-      try {
-        const res = await fetch(`${FAWAZ_AHMED_API}/editions/ara-quran-la/${surahNumber}.json`);
-        if (res.ok) data = await res.json();
-      } catch {
-        const fallbackRes = await fetch(`${FAWAZ_AHMED_API_FALLBACK}/editions/ara-quran-la/${surahNumber}.json`);
-        if (fallbackRes.ok) data = await fallbackRes.json();
-      }
-      
-      if (data?.chapter) {
-        const ayahs = data.chapter.map((ayah: any) => ({
-          number: typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse,
-          text: ayah.text,
-        }));
-        setCachedData('transliteration', surahNumber, ayahs);
-        return true;
-      }
-      return false;
-    } catch (err) {
-      console.error(`Failed to download Transliteration for Surah ${surahNumber}:`, err);
       return false;
     }
   };
@@ -271,39 +311,41 @@ const OfflineDownload: React.FC = () => {
     setIsDownloading(true);
     setDownloadProgress(0);
 
-    const totalOperations = selectedTypes.length * TOTAL_SURAHS;
+    const nonWbwTypes = selectedTypes.filter(t => t !== 'wordByWord');
+    const hasWbw = selectedTypes.includes('wordByWord');
+    
+    const totalOperations = TOTAL_SURAHS * (nonWbwTypes.length > 0 ? 1 : 0) + (hasWbw ? TOTAL_SURAHS : 0);
     let completedOperations = 0;
     let failCount = 0;
 
-    const downloadFunctions: Record<DownloadType, (surahNumber: number) => Promise<boolean>> = {
-      arabic: downloadArabic,
-      tajweed: downloadTajweed,
-      wordByWord: downloadWordByWord,
-      translation: downloadTranslation,
-      transliteration: downloadTransliteration,
-    };
-
-    for (const type of selectedTypes) {
-      const option = downloadOptions.find(opt => opt.id === type);
-      setCurrentType(option?.label || type);
-      
+    // Download arabic/tajweed/translation/transliteration together per surah
+    if (nonWbwTypes.length > 0) {
+      setCurrentType(nonWbwTypes.map(t => downloadOptions.find(o => o.id === t)?.label).join(', '));
       for (let i = 1; i <= TOTAL_SURAHS; i++) {
         setCurrentSurah(i);
-        const success = await downloadFunctions[type](i);
+        const success = await downloadSurahToCache(i, nonWbwTypes);
         if (!success) failCount++;
-        
         completedOperations++;
         setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
-        
-        // Small delay to prevent rate limiting
-        if (i % 10 === 0) {
-          await new Promise(resolve => setTimeout(resolve, 300));
-        }
+        if (i % 10 === 0) await new Promise(resolve => setTimeout(resolve, 300));
+      }
+    }
+
+    // Download word-by-word separately
+    if (hasWbw) {
+      setCurrentType('Word by Word');
+      for (let i = 1; i <= TOTAL_SURAHS; i++) {
+        setCurrentSurah(i);
+        const success = await downloadWordByWord(i);
+        if (!success) failCount++;
+        completedOperations++;
+        setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
+        if (i % 10 === 0) await new Promise(resolve => setTimeout(resolve, 300));
       }
     }
 
     setIsDownloading(false);
-    updateCachedCounts();
+    setManifest(loadManifest());
 
     if (failCount === 0) {
       toast.success('Download complete! Content available offline.');
@@ -314,11 +356,25 @@ const OfflineDownload: React.FC = () => {
 
   const handleClearAll = () => {
     if (confirm('Clear all offline downloads? This cannot be undone.')) {
-      downloadOptions.forEach(opt => clearTypeCache(opt.id, selectedEdition?.id));
+      // Clear WBW
+      for (let i = 1; i <= TOTAL_SURAHS; i++) {
+        localStorage.removeItem(`${WBW_CACHE_KEY}_${i}`);
+      }
+      // Clear the translation cache
       clearAllCache();
-      updateCachedCounts();
+      // Clear manifest
+      localStorage.removeItem(OFFLINE_MANIFEST_KEY);
+      setManifest({ arabic: [], tajweed: [], translation: {}, transliteration: [], wordByWord: [] });
       toast.success('Offline data cleared');
     }
+  };
+
+  const cachedCounts: Record<DownloadType, number> = {
+    arabic: getCachedCount('arabic'),
+    tajweed: getCachedCount('tajweed'),
+    wordByWord: getCachedCount('wordByWord'),
+    translation: getCachedCount('translation'),
+    transliteration: getCachedCount('transliteration'),
   };
 
   const totalCached = Object.values(cachedCounts).reduce((a, b) => a + b, 0);
