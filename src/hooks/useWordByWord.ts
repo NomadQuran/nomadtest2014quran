@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { getWBWData } from '@/lib/wbwStorage';
 
 export interface WordData {
   id: number;
@@ -37,6 +38,29 @@ export const useWordByWord = () => {
 
     setLoading(true);
     setError(null);
+
+    try {
+      // Check IndexedDB offline cache first
+      const offlineData = await getWBWData(surahNumber);
+      if (offlineData) {
+        const verse = offlineData.find((v: any) => Number(v.verseNumber) === verseNumber);
+        if (verse && verse.words?.length) {
+          const result: VerseWords = {
+            verseNumber,
+            words: verse.words.map((w: any) => ({
+              id: w.id,
+              position: w.position,
+              text: w.text,
+              translation: w.translation || '',
+              transliteration: w.transliteration || '',
+              charType: 'word' as const,
+            })),
+          };
+          wbwCache.set(cacheKey, result);
+          return result;
+        }
+      }
+    } catch {}
 
     try {
       const verseKey = `${surahNumber}:${verseNumber}`;
