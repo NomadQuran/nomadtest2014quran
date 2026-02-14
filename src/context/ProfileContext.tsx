@@ -17,6 +17,7 @@ export interface UserSettings {
   frame_variant: string;
   frame_color: string;
   custom_theme_colors: Json | null;
+  favorite_editions: Json | null;
 }
 
 export interface Profile {
@@ -42,6 +43,7 @@ export interface Profile {
   frame_variant: string;
   frame_color: string;
   custom_theme_colors: Json | null;
+  favorite_editions: Json | null;
 }
 
 interface ProfileContextType {
@@ -147,6 +149,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
           frame_variant: (newProfile as any).frame_variant || 'classic',
           frame_color: (newProfile as any).frame_color || 'gold',
           custom_theme_colors: (newProfile as any).custom_theme_colors || null,
+          favorite_editions: (newProfile as any).favorite_editions || null,
         };
         
         setProfile(profileData);
@@ -178,6 +181,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
         tajweed_theme_id: data.tajweed_theme_id || 'classic',
         color_scheme: data.color_scheme || 'emerald-gold',
         theme_mode: data.theme_mode || 'system',
+        favorite_editions: (data as any).favorite_editions || null,
       };
       
       setProfile(profileData);
