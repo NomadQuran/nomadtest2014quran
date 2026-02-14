@@ -32,6 +32,7 @@ import { useQuranData } from '@/hooks/useQuranData';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { cn } from '@/lib/utils';
 import { useProfile } from '@/context/ProfileContext';
+import { useAchievements } from '@/hooks/useAchievements';
 
 type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
 type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
@@ -57,6 +58,7 @@ const LearnPage: React.FC = () => {
   const { showTransliteration, progress, updateProgress, selectedEdition, useTajweed } = useQuran();
   const { fetchSurah, loading } = useQuranData();
   const { profile, syncXP, addWeeklyXP, isAuthenticated } = useProfile();
+  const { updateStats } = useAchievements();
   
   // Session state
   const [practiceMode, setPracticeMode] = useState<'surah' | 'memorized' | null>(null);
@@ -367,6 +369,8 @@ const LearnPage: React.FC = () => {
       incrementDailyChallengeProgress('review');
     }
     
+    // Update achievement stats so achievements can unlock
+    updateStats({ currentStreak: newStreak });
     // Sync to profile if authenticated
     if (isAuthenticated) {
       syncXP(newXp, newLevel, newStreak);
