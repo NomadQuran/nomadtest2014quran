@@ -41,7 +41,7 @@ export const useWordByWord = () => {
     try {
       const verseKey = `${surahNumber}:${verseNumber}`;
       const response = await fetch(
-        `${QURAN_COM_API}/verses/by_key/${verseKey}?words=true&word_fields=text_uthmani,text_imlaei&translation_fields=text`
+        `${QURAN_COM_API}/verses/by_key/${verseKey}?language=en&words=true&word_fields=text_uthmani,text_imlaei&translation_fields=text`
       );
 
       if (!response.ok) {
