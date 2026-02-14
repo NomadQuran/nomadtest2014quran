@@ -306,6 +306,30 @@ export const useQuranData = () => {
       // Cache the result for offline access
       setCachedTranslation(surahNumber, cacheKey, useTajweed, result);
       
+      // Also cache under the base language key so offline lookups always find it
+      if (cacheKey !== languageCode) {
+        setCachedTranslation(surahNumber, languageCode, useTajweed, result);
+      }
+      
+      // Cache the plain (non-tajweed) variant too when viewing with tajweed,
+      // so toggling tajweed off still loads instantly from cache.
+      if (useTajweed && quranApiData?.arabic1) {
+        const plainArabic = quranApiData.arabic1.map((text: string, idx: number) => ({
+          number: idx + 1,
+          text,
+          numberInSurah: idx + 1,
+        }));
+        const plainResult: CachedSurahData = {
+          arabic: plainArabic,
+          translation: translationAyahs,
+          transliteration: transliterationAyahs,
+        };
+        setCachedTranslation(surahNumber, cacheKey, false, plainResult);
+        if (cacheKey !== languageCode) {
+          setCachedTranslation(surahNumber, languageCode, false, plainResult);
+        }
+      }
+      
       return result;
     } catch (err) {
       // Check if we're offline and try to use cache
