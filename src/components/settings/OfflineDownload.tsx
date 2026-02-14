@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Download, Wifi, WifiOff, Trash2, CheckCircle2, Loader2, BookOpen, Type, Palette, Globe, ChevronDown, ChevronUp, Eye } from 'lucide-react';
+import { Download, Wifi, WifiOff, Trash2, CheckCircle2, Loader2, BookOpen, Type, Palette, Globe, ChevronDown, ChevronUp, ArrowDownToLine } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
@@ -523,7 +523,7 @@ const OfflineDownload: React.FC = () => {
       {/* Auto-cached info */}
       {autoCachedCount > 0 && (
         <div className="flex items-center gap-2 p-3 bg-muted/30 rounded-xl">
-          <Eye className="w-4 h-4 text-primary shrink-0" />
+          <ArrowDownToLine className="w-4 h-4 text-primary shrink-0" />
           <p className="text-xs text-muted-foreground">
             <span className="font-medium text-foreground">{autoCachedCount}</span> of {TOTAL_SURAHS} surahs auto-cached from browsing
           </p>
