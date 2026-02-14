@@ -5,21 +5,29 @@ import IslamicFrame, {
   FrameColor, allFrameColors, frameColorLabels, frameColorValues, getStoredFrameColor, setStoredFrameColor,
 } from '@/components/ui/IslamicFrame';
 import { cn } from '@/lib/utils';
+import { useProfile } from '@/context/ProfileContext';
 
 const FrameSelector: React.FC = () => {
   const [selected, setSelected] = useState<FrameVariant>(getStoredFrameVariant());
   const [selectedColor, setSelectedColor] = useState<FrameColor>(getStoredFrameColor());
+  const { isAuthenticated, updateSettings } = useProfile();
 
   const handleSelect = (v: FrameVariant) => {
     setSelected(v);
     setStoredFrameVariant(v);
     window.dispatchEvent(new Event('frame-changed'));
+    if (isAuthenticated) {
+      updateSettings({ frame_variant: v } as any);
+    }
   };
 
   const handleColorSelect = (c: FrameColor) => {
     setSelectedColor(c);
     setStoredFrameColor(c);
     window.dispatchEvent(new Event('frame-changed'));
+    if (isAuthenticated) {
+      updateSettings({ frame_color: c } as any);
+    }
   };
 
   return (

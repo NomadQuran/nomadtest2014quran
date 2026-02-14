@@ -513,6 +513,11 @@ const ExtendedThemeSelector: React.FC = () => {
     
     // Save to localStorage
     localStorage.setItem(STORAGE_KEY, JSON.stringify(customTheme));
+    
+    // Sync custom colors to profile
+    if (isAuthenticated) {
+      updateSettings({ custom_theme_colors: JSON.parse(JSON.stringify(customTheme)) } as any);
+    }
   }, [customTheme]);
 
   const handleThemeChange = (newTheme: string) => {
@@ -525,6 +530,11 @@ const ExtendedThemeSelector: React.FC = () => {
   const handleBackgroundChange = (bgId: string) => {
     setSelectedBackground(bgId);
     localStorage.setItem(BG_IMAGE_KEY, bgId);
+    
+    // Sync to profile
+    if (isAuthenticated) {
+      updateSettings({ background_image: bgId } as any);
+    }
     
     // Apply the background image to the document
     const selectedBg = backgroundImages.find(bg => bg.id === bgId);
@@ -545,6 +555,11 @@ const ExtendedThemeSelector: React.FC = () => {
     const opacity = value[0];
     setOverlayOpacity(opacity);
     localStorage.setItem('app-background-opacity', String(opacity));
+    
+    // Sync to profile
+    if (isAuthenticated) {
+      updateSettings({ background_opacity: opacity } as any);
+    }
     
     const root = document.documentElement;
     if (selectedBackground !== 'none') {

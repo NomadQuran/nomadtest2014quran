@@ -119,7 +119,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   useEffect(() => {
     if (isAuthenticated && settingsLoaded && profile && !hasLoadedFromProfile.current) {
       hasLoadedFromProfile.current = true;
-      
+      const restoreSettings = async () => {
       // Load reciter
       if (profile.reciter_id) {
         const found = reciters.find(r => r.id === profile.reciter_id);
@@ -149,6 +149,69 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         localStorage.setItem('color-scheme', profile.color_scheme);
         document.documentElement.setAttribute('data-scheme', profile.color_scheme);
       }
+      
+      // Load background image
+      if (profile.background_image) {
+        localStorage.setItem('app-background-image', profile.background_image);
+      }
+      
+      // Load background opacity
+      if (profile.background_opacity !== undefined) {
+        localStorage.setItem('app-background-opacity', String(profile.background_opacity));
+      }
+      
+      // Load frame settings
+      if (profile.frame_variant) {
+        localStorage.setItem('islamic-frame-variant', profile.frame_variant);
+      }
+      if (profile.frame_color) {
+        localStorage.setItem('islamic-frame-color', profile.frame_color);
+      }
+      
+      // Load custom theme colors
+      if (profile.custom_theme_colors) {
+        localStorage.setItem('unified-theme-colors', JSON.stringify(profile.custom_theme_colors));
+      }
+      
+      // Trigger re-application of background and frame
+      window.dispatchEvent(new Event('frame-changed'));
+      // Re-apply background
+      const { backgroundImages } = await import('@/components/ThemeInitializer');
+      const root = document.documentElement;
+      const bgSrc = backgroundImages[profile.background_image || 'mosque'];
+      const opacity = profile.background_opacity ?? 0.6;
+      if (bgSrc) {
+        root.style.setProperty('--app-background-image', `url(${bgSrc})`);
+        root.style.setProperty('--app-background-overlay', String(opacity));
+      } else {
+        root.style.setProperty('--app-background-image', 'none');
+        root.style.setProperty('--app-background-overlay', '0');
+      }
+      
+      // Re-apply custom theme colors
+      if (profile.custom_theme_colors && typeof profile.custom_theme_colors === 'object') {
+        const colors = profile.custom_theme_colors as Record<string, string>;
+        if (colors.primary) root.style.setProperty('--primary', colors.primary);
+        if (colors.secondary) root.style.setProperty('--secondary', colors.secondary);
+        if (colors.accent) root.style.setProperty('--accent', colors.accent);
+        if (colors.background) root.style.setProperty('--background', colors.background);
+        if (colors.card) root.style.setProperty('--card', colors.card);
+        if (colors.foreground) root.style.setProperty('--foreground', colors.foreground);
+        if (colors.muted) root.style.setProperty('--muted', colors.muted);
+        if (colors.mutedForeground) root.style.setProperty('--muted-foreground', colors.mutedForeground);
+        if (colors.ayahCard) root.style.setProperty('--custom-ayah-card', colors.ayahCard);
+        if (colors.arabicText) root.style.setProperty('--custom-arabic-text', colors.arabicText);
+        if (colors.translationText) root.style.setProperty('--custom-translation-text', colors.translationText);
+        if (colors.transliterationText) root.style.setProperty('--custom-transliteration-text', colors.transliterationText);
+        root.style.setProperty('--custom-background', colors.background || '');
+        root.style.setProperty('--custom-card', colors.card || '');
+        root.style.setProperty('--popover', colors.card || '');
+        root.style.setProperty('--popover-foreground', colors.foreground || '');
+        root.style.setProperty('--card-foreground', colors.foreground || '');
+        root.style.setProperty('--ring', colors.primary || '');
+      }
+      };
+      restoreSettings();
     }
   }, [isAuthenticated, settingsLoaded, profile]);
 
