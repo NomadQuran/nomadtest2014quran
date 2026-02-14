@@ -12,6 +12,7 @@ import { surahList } from '@/data/surahs';
 import { MemorizationProgress } from '@/types/quran';
 import { updateDailyStats } from './AyahReviewStats';
 import QuizCard from './QuizCard';
+import RecitationTest from './RecitationTest';
 import FillInBlankCard from './FillInBlankCard';
 
 // Review statistics tracking
@@ -59,7 +60,7 @@ interface AyahData {
 }
 
 type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
-type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank';
+type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
 
 interface AyahReviewCourseProps {
   onClose: () => void;
@@ -74,10 +75,10 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
   // Compute the effective quiz mode from the gameMode prop
   const getEffectiveMode = useCallback((): QuizMode => {
     if (gameMode === 'mixed') {
-      const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank'];
+      const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation'];
       return modes[Math.floor(Math.random() * modes.length)];
     }
-    if (gameMode === 'recitation') return 'flashcard';
+    if (gameMode === 'recitation') return 'recitation';
     return gameMode as QuizMode;
   }, [gameMode]);
 
@@ -491,6 +492,18 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
               surahName={surahInfo?.englishName || ''}
               onCorrect={() => handleAnswer(5)}
               onIncorrect={() => handleAnswer(1)}
+            />
+          ) : currentQuizMode === 'recitation' ? (
+            <RecitationTest
+              key={`recitation-${currentAyah.surahNumber}-${currentAyah.ayahNumber}-${currentIndex}`}
+              arabicText={currentAyah.arabic}
+              surahNumber={currentAyah.surahNumber}
+              ayahNumber={currentAyah.ayahNumber}
+              transliteration={currentAyah.transliteration}
+              onCorrect={() => handleAnswer(5)}
+              onIncorrect={() => handleAnswer(1)}
+              onSkip={() => handleAnswer(2)}
+              useTajweed={useTajweed}
             />
           ) : (
             <QuizCard
