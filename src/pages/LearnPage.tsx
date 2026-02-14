@@ -29,6 +29,7 @@ import { Progress } from '@/components/ui/progress';
 import { useQuran } from '@/context/QuranContext';
 import { surahList } from '@/data/surahs';
 import { useQuranData } from '@/hooks/useQuranData';
+import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { cn } from '@/lib/utils';
 import { useProfile } from '@/context/ProfileContext';
 
@@ -353,6 +354,22 @@ const LearnPage: React.FC = () => {
     }));
     
     localStorage.setItem('quran-xp', String(newXp));
+    
+    // Track daily challenge progress based on quiz mode
+    if (currentQuizMode === 'audio') {
+      incrementDailyChallengeProgress('audio');
+    } else if (currentQuizMode === 'fillblank') {
+      incrementDailyChallengeProgress('fillblank');
+    }
+    // Memorize: tracked when level goes from 0 to 1
+    const currentLevel = progress.find(p => p.surahNumber === current.surahNumber && p.ayahNumber === current.ayahNumber)?.level || 0;
+    if (currentLevel === 0) {
+      incrementDailyChallengeProgress('memorize');
+    }
+    // Review: any correct answer on an already-memorized ayah
+    if (currentLevel >= 1) {
+      incrementDailyChallengeProgress('review');
+    }
     
     // Sync to profile if authenticated
     if (isAuthenticated) {
