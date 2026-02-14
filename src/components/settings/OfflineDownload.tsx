@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/switch';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useQuran } from '@/context/QuranContext';
 import { getCacheStats, clearAllCache, setCachedTranslation, getCachedTranslation, CachedSurahData } from '@/lib/translationCache';
+import { getWBWData, setWBWData, clearAllWBWData } from '@/lib/wbwStorage';
 import { toast } from 'sonner';
 
 const TOTAL_SURAHS = 114;
@@ -255,8 +256,7 @@ const OfflineDownload: React.FC = () => {
     }
   };
 
-  // Word-by-word has its own separate storage (kept simple)
-  const WBW_CACHE_KEY = 'offline_wbw';
+  // Word-by-word now uses IndexedDB via wbwStorage.ts
   
   const fetchWithRetry = async (url: string, retries = 3, backoff = 2000): Promise<Response> => {
     for (let attempt = 0; attempt <= retries; attempt++) {
@@ -276,8 +276,8 @@ const OfflineDownload: React.FC = () => {
   };
 
   const downloadWordByWord = async (surahNumber: number): Promise<boolean> => {
-    const existing = localStorage.getItem(`${WBW_CACHE_KEY}_${surahNumber}`);
-    if (existing) return true;
+    const existing = await getWBWData(surahNumber);
+    if (existing && existing.length > 0) return true;
     
     try {
       const WBW_API = 'https://api.quran.com/api/v4';
@@ -319,7 +319,7 @@ const OfflineDownload: React.FC = () => {
               transliteration: word.transliteration?.text || '',
             })),
         }));
-        localStorage.setItem(`${WBW_CACHE_KEY}_${surahNumber}`, JSON.stringify(versesWithWords));
+        await setWBWData(surahNumber, versesWithWords);
         
         const m = loadManifest();
         if (!m.wordByWord.includes(surahNumber)) {
@@ -394,12 +394,10 @@ const OfflineDownload: React.FC = () => {
     }
   };
 
-  const handleClearAll = () => {
+  const handleClearAll = async () => {
     if (confirm('Clear all offline downloads? This cannot be undone.')) {
-      // Clear WBW
-      for (let i = 1; i <= TOTAL_SURAHS; i++) {
-        localStorage.removeItem(`${WBW_CACHE_KEY}_${i}`);
-      }
+      // Clear WBW from IndexedDB
+      await clearAllWBWData();
       // Clear the translation cache
       clearAllCache();
       // Clear manifest
