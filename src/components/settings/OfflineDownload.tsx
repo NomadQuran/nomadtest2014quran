@@ -258,6 +258,23 @@ const OfflineDownload: React.FC = () => {
   // Word-by-word has its own separate storage (kept simple)
   const WBW_CACHE_KEY = 'offline_wbw';
   
+  const fetchWithRetry = async (url: string, retries = 3, backoff = 2000): Promise<Response> => {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      const res = await fetch(url);
+      if (res.ok) return res;
+      if (res.status === 429 || res.status >= 500) {
+        if (attempt < retries) {
+          const delay = backoff * Math.pow(2, attempt);
+          console.warn(`Rate limited on ${url}, retrying in ${delay}ms...`);
+          await new Promise(resolve => setTimeout(resolve, delay));
+          continue;
+        }
+      }
+      throw new Error(`API returned ${res.status}`);
+    }
+    throw new Error('Max retries exceeded');
+  };
+
   const downloadWordByWord = async (surahNumber: number): Promise<boolean> => {
     const existing = localStorage.getItem(`${WBW_CACHE_KEY}_${surahNumber}`);
     if (existing) return true;
@@ -268,12 +285,10 @@ const OfflineDownload: React.FC = () => {
       let page = 1;
       let totalPages = 1;
 
-      // Paginate through all verses (API max per_page is 50)
       while (page <= totalPages) {
-        const res = await fetch(
+        const res = await fetchWithRetry(
           `${WBW_API}/verses/by_chapter/${surahNumber}?language=en&words=true&word_fields=text_uthmani,text_imlaei&translation_fields=text&per_page=50&page=${page}`
         );
-        if (!res.ok) throw new Error(`API returned ${res.status}`);
         const data = await res.json();
         
         if (data.verses) {
@@ -285,9 +300,9 @@ const OfflineDownload: React.FC = () => {
         }
         page++;
         
-        // Small delay between pages to avoid rate limiting
+        // Longer delay between pages to avoid rate limiting
         if (page <= totalPages) {
-          await new Promise(resolve => setTimeout(resolve, 150));
+          await new Promise(resolve => setTimeout(resolve, 500));
         }
       }
 
@@ -364,8 +379,8 @@ const OfflineDownload: React.FC = () => {
         if (!success) failCount++;
         completedOperations++;
         setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
-        // Longer delay for WBW since each surah may require multiple paginated API calls
-        if (i % 5 === 0) await new Promise(resolve => setTimeout(resolve, 500));
+        // Longer delay for WBW to avoid rate limiting
+        await new Promise(resolve => setTimeout(resolve, 800));
       }
     }
 
