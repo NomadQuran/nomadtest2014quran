@@ -23,8 +23,7 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
   return (
     <Link
       to={`/surah/${surah.number}`}
-      className="block w-full animate-fade-in-up"
-      style={{ animationDelay: `${index * 30}ms` }}
+      className="block w-full"
     >
       <div 
         className={cn(
