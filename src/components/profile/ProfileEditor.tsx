@@ -28,7 +28,7 @@ import mosqueGolden from '@/assets/avatars/mosque-golden.jpg';
 import seaTurquoise from '@/assets/avatars/sea-turquoise.jpg';
 import seaSunset from '@/assets/avatars/sea-sunset.jpg';
 import boatDhow from '@/assets/avatars/boat-dhow.jpg';
-import boatSunrise from '@/assets/avatars/boat-sunrise.jpg';
+
 
 const PRESET_AVATARS = [
   // Colors
@@ -58,7 +58,7 @@ const PRESET_AVATARS = [
   { id: 'sea-sunset', src: seaSunset, label: 'Sea Sunset' },
   // Boats
   { id: 'boat-dhow', src: boatDhow, label: 'Dhow Boat' },
-  { id: 'boat-sunrise', src: boatSunrise, label: 'Boat at Sunrise' },
+  
 ];
 
 interface ProfileEditorProps {
