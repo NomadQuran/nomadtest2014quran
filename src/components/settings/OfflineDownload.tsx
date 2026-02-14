@@ -263,12 +263,36 @@ const OfflineDownload: React.FC = () => {
     if (existing) return true;
     
     try {
-      const TAJWEED_API = 'https://api.quran.com/api/v4';
-      const res = await fetch(`${TAJWEED_API}/verses/by_chapter/${surahNumber}?words=true&word_fields=text_uthmani,text_imlaei&translation_fields=text&per_page=300`);
-      const data = await res.json();
-      
-      if (data.verses) {
-        const versesWithWords = data.verses.map((verse: any) => ({
+      const WBW_API = 'https://api.quran.com/api/v4';
+      const allVerses: any[] = [];
+      let page = 1;
+      let totalPages = 1;
+
+      // Paginate through all verses (API max per_page is 50)
+      while (page <= totalPages) {
+        const res = await fetch(
+          `${WBW_API}/verses/by_chapter/${surahNumber}?language=en&words=true&word_fields=text_uthmani,text_imlaei&translation_fields=text&per_page=50&page=${page}`
+        );
+        if (!res.ok) throw new Error(`API returned ${res.status}`);
+        const data = await res.json();
+        
+        if (data.verses) {
+          allVerses.push(...data.verses);
+        }
+        
+        if (data.pagination) {
+          totalPages = data.pagination.total_pages || 1;
+        }
+        page++;
+        
+        // Small delay between pages to avoid rate limiting
+        if (page <= totalPages) {
+          await new Promise(resolve => setTimeout(resolve, 150));
+        }
+      }
+
+      if (allVerses.length > 0) {
+        const versesWithWords = allVerses.map((verse: any) => ({
           verseNumber: verse.verse_key.split(':')[1],
           words: verse.words
             .filter((w: any) => w.char_type_name === 'word')
@@ -340,7 +364,8 @@ const OfflineDownload: React.FC = () => {
         if (!success) failCount++;
         completedOperations++;
         setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
-        if (i % 10 === 0) await new Promise(resolve => setTimeout(resolve, 300));
+        // Longer delay for WBW since each surah may require multiple paginated API calls
+        if (i % 5 === 0) await new Promise(resolve => setTimeout(resolve, 500));
       }
     }
 
