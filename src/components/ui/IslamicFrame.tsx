@@ -15,7 +15,7 @@ const FRAME_KEY = 'islamic-frame-variant';
 const FRAME_COLOR_KEY = 'islamic-frame-color';
 
 export function getStoredFrameVariant(): FrameVariant {
-  return (localStorage.getItem(FRAME_KEY) as FrameVariant) || 'classic';
+  return (localStorage.getItem(FRAME_KEY) as FrameVariant) || 'none';
 }
 export function setStoredFrameVariant(v: FrameVariant) {
   localStorage.setItem(FRAME_KEY, v);
