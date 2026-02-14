@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-export type FrameVariant = 'classic' | 'arabesque' | 'geometric' | 'minimal' | 'royal' | 'star';
+export type FrameVariant = 'none' | 'classic' | 'arabesque' | 'geometric' | 'minimal' | 'royal' | 'star';
 export type FrameColor = 'gold' | 'silver' | 'copper' | 'emerald' | 'sapphire' | 'ruby' | 'ivory';
 
 interface IslamicFrameProps {
@@ -186,7 +186,14 @@ const StarFrame: React.FC<{ children: React.ReactNode; className?: string; hsl: 
 );
 
 type FrameSubProps = { children: React.ReactNode; className?: string; hsl: string };
+const NoneFrame: React.FC<FrameSubProps> = ({ children, className }) => (
+  <div className={cn("relative flex items-center justify-center py-4 px-8", className)}>
+    <div className="relative z-10">{children}</div>
+  </div>
+);
+
 const frameComponents: Record<FrameVariant, React.FC<FrameSubProps>> = {
+  none: NoneFrame,
   classic: ClassicFrame,
   arabesque: ArabesqueFrame,
   geometric: GeometricFrame,
@@ -196,6 +203,7 @@ const frameComponents: Record<FrameVariant, React.FC<FrameSubProps>> = {
 };
 
 export const frameLabels: Record<FrameVariant, string> = {
+  none: 'None',
   classic: 'Classic',
   arabesque: 'Arabesque',
   geometric: 'Geometric',
@@ -204,7 +212,7 @@ export const frameLabels: Record<FrameVariant, string> = {
   star: 'Star',
 };
 
-export const allFrameVariants: FrameVariant[] = ['classic', 'arabesque', 'geometric', 'minimal', 'royal', 'star'];
+export const allFrameVariants: FrameVariant[] = ['none', 'classic', 'arabesque', 'geometric', 'minimal', 'royal', 'star'];
 
 const IslamicFrame: React.FC<IslamicFrameProps> = ({ children, className, variant, color }) => {
   const v = variant || getStoredFrameVariant();
