@@ -356,11 +356,7 @@ const LearnPage: React.FC = () => {
     localStorage.setItem('quran-xp', String(newXp));
     
     // Track daily challenge progress based on quiz mode
-    if (currentQuizMode === 'audio') {
-      incrementDailyChallengeProgress('audio');
-    } else if (currentQuizMode === 'fillblank') {
-      incrementDailyChallengeProgress('fillblank');
-    }
+    incrementDailyChallengeProgress(currentQuizMode as any);
     // Memorize: tracked when level goes from 0 to 1
     const currentLevel = progress.find(p => p.surahNumber === current.surahNumber && p.ayahNumber === current.ayahNumber)?.level || 0;
     if (currentLevel === 0) {
