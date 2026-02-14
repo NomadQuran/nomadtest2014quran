@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 
 const FAWAZ_EDITIONS_URL = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions.json';
 const FAWAZ_EDITIONS_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions.json';
-const CACHE_KEY = 'fawaz-editions-cache-v2';
+const CACHE_KEY = 'fawaz-editions-cache-v3';
 const CACHE_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 days
 const FAVORITES_KEY = 'quran-favorite-editions';
 
@@ -31,19 +31,19 @@ interface CachedData {
 
 // Map full language names to standard codes
 const languageCodeMap: Record<string, string> = {
-  'afar': 'aa', 'afrikaans': 'af', 'albanian': 'sq', 'amharic': 'am', 'arabic': 'ar',
-  'assamese': 'as', 'azerbaijani': 'az', 'bangla': 'bn', 'bengali': 'bn', 'bosnian': 'bs',
+  'achinese': 'ace', 'afar': 'aa', 'afrikaans': 'af', 'albanian': 'sq', 'amharic': 'am', 'arabic': 'ar',
+  'assamese': 'as', 'azerbaijani': 'az', 'bambara': 'bm', 'bangla': 'bn', 'bengali': 'bn', 'bosnian': 'bs',
   'bulgarian': 'bg', 'burmese': 'my', 'catalan': 'ca', 'chechen': 'ce', 'chichewa': 'ny', 'chinese': 'zh',
-  'czech': 'cs', 'danish': 'da', 'dari': 'prs', 'divehi': 'dv', 'dutch': 'nl',
-  'english': 'en', 'esperanto': 'eo', 'estonian': 'et', 'farsi': 'fa', 'finnish': 'fi',
-  'french': 'fr', 'german': 'de', 'gujarati': 'gu', 'hausa': 'ha', 'hebrew': 'he',
-  'hindi': 'hi', 'hungarian': 'hu', 'indonesian': 'id', 'italian': 'it', 'japanese': 'ja',
+  'croatian': 'hr', 'czech': 'cs', 'danish': 'da', 'dari': 'prs', 'divehi': 'dv', 'dutch': 'nl',
+  'english': 'en', 'esperanto': 'eo', 'estonian': 'et', 'farsi': 'fa', 'filipino': 'fil', 'finnish': 'fi',
+  'french': 'fr', 'fulah': 'ff', 'german': 'de', 'gujarati': 'gu', 'hausa': 'ha', 'hebrew': 'he',
+  'hindi': 'hi', 'hungarian': 'hu', 'indonesian': 'id', 'iranun': 'ilp', 'italian': 'it', 'japanese': 'ja',
   'javanese': 'jv', 'kannada': 'kn', 'kazakh': 'kk', 'khmer': 'km', 'korean': 'ko',
   'kurdish': 'ku', 'kyrgyz': 'ky', 'lao': 'lo', 'malay': 'ms', 'malayalam': 'ml',
   'mandarin': 'zh', 'marathi': 'mr', 'nepali': 'ne', 'norwegian': 'no', 'oriya': 'or',
   'oromo': 'om', 'pashto': 'ps', 'persian': 'fa', 'polish': 'pl', 'portuguese': 'pt',
   'punjabi': 'pa', 'romanian': 'ro', 'russian': 'ru', 'sindhi': 'sd', 'sinhala': 'si',
-  'somali': 'so', 'spanish': 'es', 'sundanese': 'su', 'swahili': 'sw', 'swedish': 'sv',
+  'somali': 'so', 'sotho': 'st', 'spanish': 'es', 'sundanese': 'su', 'swahili': 'sw', 'swedish': 'sv',
   'tagalog': 'tl', 'tajik': 'tg', 'tamil': 'ta', 'tatar': 'tt', 'telugu': 'te',
   'thai': 'th', 'turkish': 'tr', 'turkmen': 'tk', 'ukrainian': 'uk', 'urdu': 'ur',
   'uyghur': 'ug', 'uzbek': 'uz', 'vietnamese': 'vi', 'wolof': 'wo', 'yoruba': 'yo',
