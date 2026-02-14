@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useProfile } from '@/context/ProfileContext';
 
 const FAWAZ_EDITIONS_URL = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions.json';
 const FAWAZ_EDITIONS_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions.json';
@@ -144,6 +145,8 @@ export function useEditions() {
   const [editionsByLanguage, setEditionsByLanguage] = useState<EditionsByLanguage>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { profile, isAuthenticated, updateSettings } = useProfile();
+  const hasLoadedCloudFavorites = useRef(false);
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(FAVORITES_KEY);
@@ -245,9 +248,13 @@ export function useEditions() {
         ? prev.filter(id => id !== editionId)
         : [...prev, editionId];
       localStorage.setItem(FAVORITES_KEY, JSON.stringify(updated));
+      // Sync to cloud
+      if (isAuthenticated) {
+        updateSettings({ favorite_editions: updated as any });
+      }
       return updated;
     });
-  }, []);
+  }, [isAuthenticated, updateSettings]);
 
   const isFavorite = useCallback((editionId: string) => {
     return favorites.includes(editionId);
@@ -280,6 +287,33 @@ export function useEditions() {
   useEffect(() => {
     fetchEditions();
   }, [fetchEditions]);
+
+  // Load favorites from cloud profile
+  useEffect(() => {
+    if (isAuthenticated && profile && !hasLoadedCloudFavorites.current) {
+      hasLoadedCloudFavorites.current = true;
+      if (profile.favorite_editions && Array.isArray(profile.favorite_editions)) {
+        const cloudFavs = profile.favorite_editions as string[];
+        if (cloudFavs.length > 0) {
+          setFavorites(prev => {
+            // Merge: cloud + local, deduplicated
+            const merged = Array.from(new Set([...cloudFavs, ...prev]));
+            localStorage.setItem(FAVORITES_KEY, JSON.stringify(merged));
+            return merged;
+          });
+        }
+      } else {
+        // No cloud favorites - upload local ones if any
+        const localFavs = favorites;
+        if (localFavs.length > 0) {
+          updateSettings({ favorite_editions: localFavs as any });
+        }
+      }
+    }
+    if (!isAuthenticated) {
+      hasLoadedCloudFavorites.current = false;
+    }
+  }, [isAuthenticated, profile]);
 
   return {
     editions,

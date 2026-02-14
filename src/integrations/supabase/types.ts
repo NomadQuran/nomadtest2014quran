@@ -120,6 +120,7 @@ export type Database = {
           color_scheme: string | null
           created_at: string
           custom_theme_colors: Json | null
+          favorite_editions: Json | null
           frame_color: string | null
           frame_variant: string | null
           id: string
@@ -143,6 +144,7 @@ export type Database = {
           color_scheme?: string | null
           created_at?: string
           custom_theme_colors?: Json | null
+          favorite_editions?: Json | null
           frame_color?: string | null
           frame_variant?: string | null
           id: string
@@ -166,6 +168,7 @@ export type Database = {
           color_scheme?: string | null
           created_at?: string
           custom_theme_colors?: Json | null
+          favorite_editions?: Json | null
           frame_color?: string | null
           frame_variant?: string | null
           id?: string

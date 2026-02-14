@@ -173,6 +173,11 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         localStorage.setItem('unified-theme-colors', JSON.stringify(profile.custom_theme_colors));
       }
       
+      // Load favorite editions
+      if (profile.favorite_editions && Array.isArray(profile.favorite_editions)) {
+        localStorage.setItem('quran-favorite-editions', JSON.stringify(profile.favorite_editions));
+      }
+      
       // Trigger re-application of background and frame
       window.dispatchEvent(new Event('frame-changed'));
       // Re-apply background
