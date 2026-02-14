@@ -32,6 +32,7 @@ const SurahPage: React.FC = () => {
   const [focusMode, setFocusMode] = useState(false);
   const [focusedAyahIndex, setFocusedAyahIndex] = useState(0);
   const [repeatMode, setRepeatMode] = useState<'none' | 'ayah' | 'surah'>('none');
+  const focusScrollRef = useRef<HTMLDivElement>(null);
   const [surahPlaybackIndex, setSurahPlaybackIndex] = useState(0);
   
   // Interval playback state
@@ -148,6 +149,13 @@ const SurahPage: React.FC = () => {
     }
   }, [currentRangeAyah, rangePlaybackActive, focusMode]);
 
+  // Scroll to top in focus mode when ayah changes
+  useEffect(() => {
+    if (focusMode) {
+      focusScrollRef.current?.scrollTo({ top: 0 });
+    }
+  }, [focusedAyahIndex, focusMode]);
+
   // Auto-replay for ayah repeat mode
   useEffect(() => {
     if (repeatMode === 'ayah' && !isPlaying && focusMode && surahNumber && !rangePlaybackActive) {
@@ -239,6 +247,7 @@ const SurahPage: React.FC = () => {
       triggerHaptic('light');
       setFocusedAyahIndex(prev => prev + 1);
       stop();
+      focusScrollRef.current?.scrollTo({ top: 0 });
     }
   }, [focusedAyahIndex, ayahs.length, stop]);
 
@@ -247,6 +256,7 @@ const SurahPage: React.FC = () => {
       triggerHaptic('light');
       setFocusedAyahIndex(prev => prev - 1);
       stop();
+      focusScrollRef.current?.scrollTo({ top: 0 });
     }
   }, [focusedAyahIndex, stop]);
 
@@ -481,7 +491,7 @@ const SurahPage: React.FC = () => {
         )}
 
         {/* Ayah content - scrollable */}
-        <div className="flex-1 overflow-y-auto">
+        <div ref={focusScrollRef} className="flex-1 overflow-y-auto">
           <div className="min-h-full p-6 flex flex-col justify-center">
             {/* Arabic text */}
             {currentAyah.isTajweed ? (
