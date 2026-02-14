@@ -491,7 +491,7 @@ const SurahPage: React.FC = () => {
         )}
 
         {/* Ayah content - scrollable */}
-        <div ref={focusScrollRef} className="flex-1 overflow-y-auto">
+        <div ref={focusScrollRef} className="flex-1 overflow-y-auto scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
           <div className="min-h-full p-6 flex flex-col justify-center">
             {/* Arabic text */}
             {currentAyah.isTajweed ? (
