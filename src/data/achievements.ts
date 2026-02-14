@@ -17,7 +17,7 @@ export interface UserAchievement {
 export interface DailyChallenge {
   id: string;
   date: string; // YYYY-MM-DD
-  type: 'practice' | 'memorize' | 'review' | 'streak';
+  type: 'practice' | 'memorize' | 'review' | 'streak' | 'audio' | 'fillblank';
   target: number;
   xpReward: number;
   description: string;
