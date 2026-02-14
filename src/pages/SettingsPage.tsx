@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Type, Trash2, BookOpen, User, LogOut, LogIn, Languages } from 'lucide-react';
+import { Type, Trash2, BookOpen, User, LogOut, LogIn, Languages, Mail } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
@@ -228,10 +228,23 @@ const SettingsPage: React.FC = () => {
           </Button>
         </div>
 
-        {/* App Info */}
-        <div className="text-center py-6 text-muted-foreground">
-          <p className="text-sm">Quran Memorize v1.0</p>
-          <p className="text-xs mt-1">Made with ❤️ for the Ummah</p>
+        {/* Contact */}
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
+              <Mail className="w-5 h-5 text-primary" />
+            </div>
+            <div>
+              <p className="font-medium">Contact Us</p>
+              <p className="text-sm text-muted-foreground">For inquiries or improvements</p>
+            </div>
+          </div>
+          <a
+            href="mailto:Nomadquran@outlook.com"
+            className="block mt-3 text-sm text-primary hover:underline text-center"
+          >
+            Nomadquran@outlook.com
+          </a>
         </div>
       </main>
 
