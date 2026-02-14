@@ -63,7 +63,7 @@ const StreakCelebration: React.FC<StreakCelebrationProps> = ({ streak, show, onC
           </div>
           <div className="flex-1">
             <p className="text-white/80 text-sm font-medium">{milestone.emoji} {milestone.title}</p>
-            <p className="text-white text-2xl font-bold">{streak} Day Streak!</p>
+            <p className="text-white text-2xl font-bold">{streak} in a Row!</p>
           </div>
         </div>
         
