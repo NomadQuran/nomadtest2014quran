@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import { Check, Globe, BookOpen, Search, Star, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
+import { Check, Globe, BookOpen, Search, Star, ChevronDown, ChevronUp, Loader2, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useEditions, FawazEdition } from '@/hooks/useEditions';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 interface LanguageSelectorProps {
   selectedEdition: FawazEdition | undefined;
@@ -99,14 +100,17 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({
 
       <ScrollArea className="h-[60vh] pr-2">
         <div className="space-y-4">
-          {/* Favorite Editions */}
+          {/* Favorite Editions - Collapsible */}
           {favoriteEditions.length > 0 && !searchQuery && (
-            <div className="space-y-2">
-              <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                Favorites
-              </h3>
-              <div className="space-y-1">
+            <Collapsible>
+              <CollapsibleTrigger className="w-full flex items-center justify-between p-2.5 rounded-xl border border-border bg-card hover:bg-muted/50 transition-colors">
+                <span className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                  <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                  Favorites ({favoriteEditions.length})
+                </span>
+                <ChevronDown className="w-4 h-4 text-muted-foreground" />
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-1 space-y-1">
                 {favoriteEditions.map((edition) => (
                   <EditionButton
                     key={edition.id}
@@ -117,8 +121,8 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({
                     onToggleFavorite={() => toggleFavorite(edition.id)}
                   />
                 ))}
-              </div>
-            </div>
+              </CollapsibleContent>
+            </Collapsible>
           )}
 
           {/* Search Results - Direct Edition Matches */}
