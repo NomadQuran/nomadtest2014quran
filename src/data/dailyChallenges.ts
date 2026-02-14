@@ -11,16 +11,16 @@ const weekChallenges: Omit<DailyChallenge, 'id' | 'date'>[] = [
   // Wednesday
   { type: 'fillblank', target: 5, xpReward: 90, description: 'Complete 5 fill-in-the-blank questions' },
   // Thursday
-  { type: 'memorize', target: 5, xpReward: 100, description: 'Mark 5 ayahs as learned' },
+  { type: 'flashcard', target: 5, xpReward: 80, description: 'Complete 5 flashcard reviews' },
   // Friday
-  { type: 'review', target: 5, xpReward: 80, description: 'Review 5 memorized ayahs' },
+  { type: 'choice', target: 5, xpReward: 85, description: 'Answer 5 multiple choice questions' },
   // Saturday
-  { type: 'audio', target: 5, xpReward: 90, description: 'Use audio recitation for 5 ayahs' },
+  { type: 'recitation', target: 5, xpReward: 95, description: 'Complete 5 recitation tests' },
 ];
 
 export const generateDailyChallenge = (date: Date): DailyChallenge => {
   const dateStr = date.toISOString().split('T')[0];
-  const dayOfWeek = date.getDay(); // 0-6
+  const dayOfWeek = date.getDay();
   const challenge = weekChallenges[dayOfWeek];
   
   return {
@@ -62,10 +62,6 @@ export const getDailyChallengeProgress = (): {
   };
 };
 
-/**
- * Increment the daily challenge progress by a given amount if the action type matches today's challenge.
- * Returns true if the challenge was just completed.
- */
 export const incrementDailyChallengeProgress = (actionType: DailyChallenge['type'], amount: number = 1): boolean => {
   const challenge = getTodaysChallenge();
   if (challenge.type !== actionType) return false;
@@ -99,7 +95,6 @@ export const incrementDailyChallengeProgress = (actionType: DailyChallenge['type
   return false;
 };
 
-// Keep backward compat
 export const updateDailyChallengeProgress = (progress: number): boolean => {
   const challenge = getTodaysChallenge();
   const current = getDailyChallengeProgress();
