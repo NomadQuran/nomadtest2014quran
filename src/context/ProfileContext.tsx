@@ -12,6 +12,11 @@ export interface UserSettings {
   tajweed_theme_id: string;
   color_scheme: string;
   theme_mode: string;
+  background_image: string;
+  background_opacity: number;
+  frame_variant: string;
+  frame_color: string;
+  custom_theme_colors: Json | null;
 }
 
 export interface Profile {
@@ -32,6 +37,11 @@ export interface Profile {
   tajweed_theme_id: string;
   color_scheme: string;
   theme_mode: string;
+  background_image: string;
+  background_opacity: number;
+  frame_variant: string;
+  frame_color: string;
+  custom_theme_colors: Json | null;
 }
 
 interface ProfileContextType {
@@ -132,6 +142,11 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
           tajweed_theme_id: newProfile.tajweed_theme_id || 'classic',
           color_scheme: newProfile.color_scheme || 'emerald-gold',
           theme_mode: newProfile.theme_mode || 'system',
+          background_image: (newProfile as any).background_image || 'mosque',
+          background_opacity: (newProfile as any).background_opacity ?? 0.6,
+          frame_variant: (newProfile as any).frame_variant || 'classic',
+          frame_color: (newProfile as any).frame_color || 'gold',
+          custom_theme_colors: (newProfile as any).custom_theme_colors || null,
         };
         
         setProfile(profileData);
@@ -155,6 +170,11 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
         show_transliteration: data.show_transliteration ?? true,
         show_translation: data.show_translation ?? true,
         use_tajweed: data.use_tajweed ?? false,
+        background_image: (data as any).background_image || 'mosque',
+        background_opacity: (data as any).background_opacity ?? 0.6,
+        frame_variant: (data as any).frame_variant || 'classic',
+        frame_color: (data as any).frame_color || 'gold',
+        custom_theme_colors: (data as any).custom_theme_colors || null,
         tajweed_theme_id: data.tajweed_theme_id || 'classic',
         color_scheme: data.color_scheme || 'emerald-gold',
         theme_mode: data.theme_mode || 'system',

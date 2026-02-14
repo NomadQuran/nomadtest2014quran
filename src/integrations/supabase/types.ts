@@ -115,8 +115,13 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          background_image: string | null
+          background_opacity: number | null
           color_scheme: string | null
           created_at: string
+          custom_theme_colors: Json | null
+          frame_color: string | null
+          frame_variant: string | null
           id: string
           level: number
           reciter_id: string | null
@@ -133,8 +138,13 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          background_image?: string | null
+          background_opacity?: number | null
           color_scheme?: string | null
           created_at?: string
+          custom_theme_colors?: Json | null
+          frame_color?: string | null
+          frame_variant?: string | null
           id: string
           level?: number
           reciter_id?: string | null
@@ -151,8 +161,13 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          background_image?: string | null
+          background_opacity?: number | null
           color_scheme?: string | null
           created_at?: string
+          custom_theme_colors?: Json | null
+          frame_color?: string | null
+          frame_variant?: string | null
           id?: string
           level?: number
           reciter_id?: string | null
