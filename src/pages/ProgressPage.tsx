@@ -147,6 +147,31 @@ const ProgressPage: React.FC = () => {
       .slice(0, 8);
   }, [progress]);
 
+  // Compute Hafiz badges: surahs where ALL ayahs are at master level (>= 5)
+  const hafizSurahs = useMemo(() => {
+    const surahMastery: Record<number, { mastered: number; total: number }> = {};
+    
+    surahList.forEach(surah => {
+      surahMastery[surah.number] = { mastered: 0, total: surah.numberOfAyahs };
+    });
+
+    progress.forEach(p => {
+      if (surahMastery[p.surahNumber] && p.level >= 5) {
+        surahMastery[p.surahNumber].mastered++;
+      }
+    });
+
+    return surahList.map(surah => ({
+      surah,
+      mastered: surahMastery[surah.number]?.mastered || 0,
+      total: surahMastery[surah.number]?.total || surah.numberOfAyahs,
+      isComplete: surahMastery[surah.number]?.mastered === surahMastery[surah.number]?.total,
+      progress: (surahMastery[surah.number]?.mastered || 0) / (surahMastery[surah.number]?.total || 1),
+    }));
+  }, [progress]);
+
+  const completedHafizCount = hafizSurahs.filter(h => h.isComplete).length;
+
   // Group achievements by type
   const achievementsByType = useMemo(() => {
     return {
@@ -493,6 +518,52 @@ const ProgressPage: React.FC = () => {
                 </div>
               </div>
             ))}
+
+            {/* Hafiz Badges */}
+            <div className="bg-card rounded-2xl p-5 border border-border">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-semibold flex items-center gap-2">
+                  <span className="text-lg">🎓</span>
+                  Hafiz Badges
+                </h3>
+                <span className="text-sm text-muted-foreground">{completedHafizCount}/114 mastered</span>
+              </div>
+              
+              <div className="grid grid-cols-5 gap-3">
+                {hafizSurahs.map(({ surah, isComplete, progress: prog, mastered, total }) => (
+                  <div key={surah.number} className="flex flex-col items-center gap-1">
+                    <div className={cn(
+                      "relative w-12 h-12 rounded-full flex items-center justify-center text-xs font-bold transition-all",
+                      isComplete
+                        ? "bg-gradient-to-br from-yellow-400 to-yellow-600 text-secondary-foreground shadow-lg"
+                        : "bg-muted/50 text-muted-foreground"
+                    )}>
+                      {isComplete ? (
+                        <span className="text-base">🏅</span>
+                      ) : (
+                        <span>{surah.number}</span>
+                      )}
+                      {/* Progress ring */}
+                      {!isComplete && prog > 0 && (
+                        <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100">
+                          <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeWidth="6" className="text-muted" />
+                          <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeWidth="6" strokeDasharray={`${prog * 283} 283`} className="text-primary" />
+                        </svg>
+                      )}
+                    </div>
+                    <p className={cn(
+                      "text-[10px] text-center leading-tight truncate w-full",
+                      isComplete ? "font-medium text-foreground" : "text-muted-foreground"
+                    )}>
+                      {surah.englishName}
+                    </p>
+                    {prog > 0 && !isComplete && (
+                      <p className="text-[9px] text-muted-foreground">{mastered}/{total}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
           </TabsContent>
 
           {/* Leaderboard Tab */}
