@@ -24,6 +24,7 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
     <Link
       to={`/surah/${surah.number}`}
       className="block w-full"
+      style={{ WebkitTapHighlightColor: 'transparent' }}
     >
       <div 
         className={cn(
