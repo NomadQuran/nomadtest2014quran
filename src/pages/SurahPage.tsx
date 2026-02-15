@@ -811,12 +811,12 @@ const SurahPage: React.FC = () => {
           <WordByWordToggle
             isWordByWord={wordByWordMode}
             onToggle={() => {
+              if (loading) return;
               const newValue = !wordByWordMode;
               setWordByWordMode(newValue);
               localStorage.setItem('quran-wbw-mode', JSON.stringify(newValue));
               triggerHaptic('light');
             }}
-            disabled={loading}
           />
         </div>
 
