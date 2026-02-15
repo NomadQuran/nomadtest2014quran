@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Search } from 'lucide-react';
 
 import BottomNav from '@/components/layout/BottomNav';
@@ -61,6 +61,13 @@ const Index: React.FC = () => {
     const surahProgress = progress.filter(p => p.surahNumber === surahNumber && p.level >= 3);
     return Math.round((surahProgress.length / surah.numberOfAyahs) * 100);
   };
+
+  // Save scroll position when leaving the page
+  useEffect(() => {
+    return () => {
+      sessionStorage.setItem('home-scroll-position', String(window.scrollY));
+    };
+  }, []);
 
   return (
     <>
