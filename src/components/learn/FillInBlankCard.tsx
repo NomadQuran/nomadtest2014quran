@@ -28,6 +28,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [failedToGenerate, setFailedToGenerate] = useState(false);
+  const loadingTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Generate question when ayah changes - use refs to avoid dependency issues
   const surahRef = React.useRef(surahNumber);
@@ -47,19 +48,31 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
     const loadQuestion = async () => {
       const q = await generateQuestion(surahNumber, ayahNumber);
       if (q) {
+        if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
         setQuestion(q);
         setSelectedChoice(null);
         setShowResult(false);
         setFailedToGenerate(false);
       } else {
-        // Question couldn't be generated (too few words) - auto-skip after brief delay
+        // Question couldn't be generated (too few words or network error) - auto-skip
         setFailedToGenerate(true);
         setTimeout(() => {
           onCorrect();
         }, 1500);
       }
     };
+    // Set a timeout to auto-skip if loading takes too long
+    if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
+    loadingTimeoutRef.current = setTimeout(() => {
+      setFailedToGenerate(true);
+      setTimeout(() => onCorrect(), 500);
+    }, 8000);
+
     loadQuestion();
+
+    return () => {
+      if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [surahNumber, ayahNumber]);
 
@@ -91,7 +104,11 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
     return (
       <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
         <div className="flex flex-col items-center justify-center h-48 gap-3">
-          <p className="text-muted-foreground text-sm text-center">This verse is too short for fill-in-the-blank</p>
+          <p className="text-muted-foreground text-sm text-center">
+            {questionError === 'too_few_words' 
+              ? 'This verse is too short for fill-in-the-blank' 
+              : 'Could not load this question'}
+          </p>
           <p className="text-xs text-muted-foreground">Skipping automatically...</p>
         </div>
       </div>
@@ -101,8 +118,16 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   if (questionLoading || !question) {
     return (
       <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
-        <div className="flex items-center justify-center h-48">
+        <div className="flex flex-col items-center justify-center h-48 gap-3">
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+          {questionError && (
+            <Button variant="ghost" size="sm" onClick={() => {
+              setFailedToGenerate(true);
+              setTimeout(() => onCorrect(), 500);
+            }}>
+              Skip this question
+            </Button>
+          )}
         </div>
       </div>
     );
