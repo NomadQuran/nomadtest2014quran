@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Info, ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Play, Pause, BookmarkPlus, BookmarkCheck, Repeat, Repeat1, ListMusic, RotateCcw, Settings2 } from 'lucide-react';
 import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import Header from '@/components/layout/Header';
@@ -27,6 +27,7 @@ import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 
 const SurahPage: React.FC = () => {
   const { surahNumber } = useParams<{ surahNumber: string }>();
+  const navigate = useNavigate();
   const [ayahs, setAyahs] = useState<{ arabic: string; translation: string; transliteration: string; isTajweed?: boolean }[]>([]);
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
@@ -806,8 +807,22 @@ const SurahPage: React.FC = () => {
             </div>
         </div>
 
-        {/* View Mode Toggle */}
-        <div className="flex items-center justify-center mb-4">
+        {/* View Mode Toggle with Surah Navigation */}
+        <div className="flex items-center justify-between mb-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => {
+              if (surah.number > 1) {
+                navigate(`/surah/${surah.number - 1}`);
+              }
+            }}
+            disabled={surah.number <= 1}
+            className="shrink-0"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </Button>
+
           <WordByWordToggle
             isWordByWord={wordByWordMode}
             onToggle={() => {
@@ -818,6 +833,20 @@ const SurahPage: React.FC = () => {
               triggerHaptic('light');
             }}
           />
+
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => {
+              if (surah.number < 114) {
+                navigate(`/surah/${surah.number + 1}`);
+              }
+            }}
+            disabled={surah.number >= 114}
+            className="shrink-0"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </Button>
         </div>
 
         {/* Bismillah */}
