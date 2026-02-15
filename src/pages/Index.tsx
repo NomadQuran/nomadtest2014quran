@@ -62,11 +62,13 @@ const Index: React.FC = () => {
     return Math.round((surahProgress.length / surah.numberOfAyahs) * 100);
   };
 
-  // Save scroll position when leaving the page
+  // Continuously save scroll position so it's available when navigating away
   useEffect(() => {
-    return () => {
+    const handleScroll = () => {
       sessionStorage.setItem('home-scroll-position', String(window.scrollY));
     };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
