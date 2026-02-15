@@ -414,6 +414,11 @@
     font-size: 1.75rem;
     letter-spacing: 0;
     word-spacing: 0.15em;
+    /* Disable iOS CoreText extra Arabic marks/alternates */
+    -webkit-font-feature-settings: "calt" 0, "liga" 0, "cv01" 0, "cv02" 0, "ss01" 0, "ss02" 0, "ss03" 0;
+    font-feature-settings: "calt" 0, "liga" 0, "cv01" 0, "cv02" 0, "ss01" 0, "ss02" 0, "ss03" 0;
+    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
   }
 
 }
@@ -429,6 +434,11 @@
     word-spacing: 0.18em;
     /* Base color for unmarked text */
     color: hsl(var(--foreground));
+    /* Disable iOS CoreText extra Arabic marks/alternates */
+    -webkit-font-feature-settings: "calt" 0, "liga" 0, "cv01" 0, "cv02" 0, "ss01" 0, "ss02" 0, "ss03" 0;
+    font-feature-settings: "calt" 0, "liga" 0, "cv01" 0, "cv02" 0, "ss01" 0, "ss02" 0, "ss03" 0;
+    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
   }
 
   /* 
