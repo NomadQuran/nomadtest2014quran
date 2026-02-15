@@ -191,10 +191,11 @@ const LearnPage: React.FC = () => {
   }, []);
 
   // Setup next question
-  const setupQuestion = useCallback((sessionData: LearnSession[], index: number) => {
+  const setupQuestion = useCallback((sessionData: LearnSession[], index: number, overrideGameMode?: GameMode) => {
     if (index >= sessionData.length) return;
     
-    const mode = gameMode === 'mixed' ? getRandomQuizMode() : gameMode as QuizMode;
+    const effectiveGameMode = overrideGameMode ?? gameMode;
+    const mode = effectiveGameMode === 'mixed' ? getRandomQuizMode() : effectiveGameMode as QuizMode;
     setCurrentQuizMode(mode);
     
     if (mode === 'choice') {
@@ -269,7 +270,7 @@ const LearnPage: React.FC = () => {
       setSession(sessionData);
       setCurrentIndex(0);
       setGameState(prev => ({ ...prev, streak: 0, maxStreak: 0, correct: 0, total: 0 }));
-      setupQuestion(sessionData, 0);
+      setupQuestion(sessionData, 0, mode);
     }
   };
 
