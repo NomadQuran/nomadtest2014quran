@@ -4,6 +4,24 @@ import { FawazEdition } from '@/hooks/useEditions';
 import { getCachedTranslation, setCachedTranslation, CachedSurahData } from '@/lib/translationCache';
 import { parseTajweedToHtml } from '@/lib/tajweedParser';
 
+/**
+ * Strip problematic Arabic Unicode characters that iOS CoreText/WebKit
+ * renders as extra unwanted marks. Preserves essential tashkeel (U+064B-U+0652)
+ * but removes Quranic annotation marks that system fonts misrender.
+ */
+function sanitizeArabicForDisplay(text: string): string {
+  // Remove:
+  // U+0615-U+061A  Small high/low ligature marks
+  // U+06D6-U+06DC  Small Quranic annotation marks (e.g. small high seen, sad, etc.)
+  // U+06DD         End of ayah mark (۝) 
+  // U+06DE-U+06ED  Various small marks (rub el hizb, small high letters, etc.)
+  // U+0670         Superscript alef (rendered as extra mark on iOS)
+  // U+08D4-U+08E1  Extended Arabic marks
+  // U+08E3-U+08FF  More extended marks
+  // U+FBB2-U+FBC2  Arabic ornamental symbols
+  return text.replace(/[\u0615-\u061A\u06D6-\u06ED\u0670\u08D4-\u08E1\u08E3-\u08FF\uFBB2-\uFBC2]/g, '');
+}
+
 const QURAN_API = 'https://quranapi.pages.dev/api';
 const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
 const QURAN_COM_API = 'https://api.quran.com/api/v4';
@@ -236,34 +254,21 @@ export const useQuranData = () => {
             };
           });
         } else {
-          // Fallback to Imlaei from Quran.com, then quranapi arabic1
+          // Fallback to plain Arabic from quranapi (sanitized for iOS)
           console.log('Tajweed not available, using plain Arabic');
-          const quranComArabic = await fetchArabicFromQuranCom(surahNumber);
-          if (quranComArabic && quranComArabic.length > 0) {
-            arabicAyahs = quranComArabic;
-          } else {
-            arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
-              number: idx + 1,
-              text: text,
-              numberInSurah: idx + 1,
-            }));
-          }
-        }
-      } else {
-        // Use Imlaei script from Quran.com API (modern Arabic with diacritics,
-        // renders consistently across iOS/Android/desktop)
-        const quranComArabic = await fetchArabicFromQuranCom(surahNumber);
-        if (quranComArabic && quranComArabic.length > 0) {
-          arabicAyahs = quranComArabic;
-        } else {
-          // Fallback to arabic1 (Uthmani script) from quranapi
-          console.log('Quran.com API failed, falling back to quranapi arabic1');
           arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
             number: idx + 1,
-            text: text,
+            text: sanitizeArabicForDisplay(text),
             numberInSurah: idx + 1,
           }));
         }
+      } else {
+        // Use arabic1 from quranapi, sanitized to remove iOS-problematic marks
+        arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
+          number: idx + 1,
+          text: sanitizeArabicForDisplay(text),
+          numberInSurah: idx + 1,
+        }));
       }
 
       // Get translation from Fawaz Ahmed API
