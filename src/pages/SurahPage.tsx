@@ -55,6 +55,7 @@ const SurahPage: React.FC = () => {
   });
   
   // Pinned ayah state (stored per surah)
+  const [skipAnimation, setSkipAnimation] = useState(false);
   const [pinnedAyah, setPinnedAyah] = useState<number | null>(() => {
     if (!surahNumber) return null;
     const stored = localStorage.getItem(`pinned-ayah-${surahNumber}`);
@@ -371,6 +372,7 @@ const SurahPage: React.FC = () => {
 
   const exitFocusMode = () => {
     const ayahToScrollTo = focusedAyahIndex + 1;
+    setSkipAnimation(true);
     setFocusMode(false);
     triggerHaptic('light');
     // Only stop audio if range playback is NOT active (let it continue in normal view)
@@ -906,6 +908,7 @@ const SurahPage: React.FC = () => {
                     ayahNumber={index + 1}
                     index={index}
                     isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
+                    skipAnimation={skipAnimation}
                   />
                 ) : (
                   <AyahCard
@@ -920,6 +923,7 @@ const SurahPage: React.FC = () => {
                     isRangePlaybackActive={rangePlaybackActive}
                     isPinned={pinnedAyah === index + 1}
                     onTogglePin={togglePinnedAyah}
+                    skipAnimation={skipAnimation}
                   />
                 )}
               </div>
