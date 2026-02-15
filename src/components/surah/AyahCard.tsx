@@ -6,6 +6,7 @@ import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 
 interface AyahCardProps {
   surahNumber: number;
@@ -95,6 +96,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       toast.info('Removed from memorized');
     } else {
       updateProgress(surahNumber, ayahNumber, 1);
+      incrementDailyChallengeProgress('memorize');
       toast.success('Added to memorized! Practice in Learn mode', {
         action: {
           label: 'Practice',

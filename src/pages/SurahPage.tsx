@@ -23,6 +23,7 @@ import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 
 const SurahPage: React.FC = () => {
   const { surahNumber } = useParams<{ surahNumber: string }>();
@@ -278,6 +279,7 @@ const SurahPage: React.FC = () => {
       toast.info('Removed from memorized');
     } else {
       updateProgress(Number(surahNumber), currentAyahNumber, 1);
+      incrementDailyChallengeProgress('memorize');
       toast.success('Added to memorized!');
     }
   };
