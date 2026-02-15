@@ -370,12 +370,20 @@ const SurahPage: React.FC = () => {
   };
 
   const exitFocusMode = () => {
+    const ayahToScrollTo = focusedAyahIndex + 1;
     setFocusMode(false);
     triggerHaptic('light');
     // Only stop audio if range playback is NOT active (let it continue in normal view)
     if (!rangePlaybackActive) {
       stop();
     }
+    // Scroll to the ayah that was being viewed in focus mode
+    requestAnimationFrame(() => {
+      const ayahElement = ayahRefs.current.get(ayahToScrollTo);
+      if (ayahElement) {
+        ayahElement.scrollIntoView({ behavior: 'instant', block: 'center' });
+      }
+    });
   };
 
   // Focus mode - full screen swipeable ayah view
