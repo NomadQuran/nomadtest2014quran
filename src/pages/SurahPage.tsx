@@ -810,7 +810,7 @@ const SurahPage: React.FC = () => {
         {/* View Mode Toggle with Surah Navigation */}
         <div className="flex items-center justify-between mb-4">
           <Button
-            variant="ghost"
+            variant="secondary"
             size="icon"
             onClick={() => {
               if (surah.number > 1) {
@@ -835,7 +835,7 @@ const SurahPage: React.FC = () => {
           />
 
           <Button
-            variant="ghost"
+            variant="secondary"
             size="icon"
             onClick={() => {
               if (surah.number < 114) {
