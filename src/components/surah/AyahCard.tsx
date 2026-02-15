@@ -20,6 +20,7 @@ interface AyahCardProps {
   isRangePlaybackActive?: boolean;
   isPinned?: boolean;
   onTogglePin?: (ayahNumber: number) => void;
+  skipAnimation?: boolean;
 }
 
 const AyahCard: React.FC<AyahCardProps> = ({
@@ -34,6 +35,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   isRangePlaybackActive = false,
   isPinned = false,
   onTogglePin,
+  skipAnimation = false,
 }) => {
   const { 
     showTransliteration,
@@ -119,7 +121,8 @@ const AyahCard: React.FC<AyahCardProps> = ({
   return (
     <div 
       className={cn(
-        "animate-fade-in-up rounded-2xl p-5 shadow-soft border transition-all duration-300 backdrop-blur-md",
+        "rounded-2xl p-5 shadow-soft border transition-all duration-300 backdrop-blur-md",
+        !skipAnimation && "animate-fade-in-up",
         isPinned
           ? "border-gold ring-2 ring-gold/40 shadow-[0_4px_20px_-4px_hsl(var(--gold)/0.4)]"
           : isCurrentlyPlaying 
@@ -130,7 +133,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
         isMemorized && !isCurrentlyPlaying && !isPinned && "ring-2 ring-gold/30"
       )}
       style={{ 
-        animationDelay: `${index * 50}ms`,
+        animationDelay: skipAnimation ? undefined : `${index * 50}ms`,
         backgroundColor: isPinned
           ? 'hsl(var(--gold) / 0.15)'
           : isRangePlaybackActive

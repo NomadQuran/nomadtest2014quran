@@ -15,6 +15,7 @@ interface AyahWordByWordProps {
   ayahNumber: number;
   index: number;
   isCurrentlyPlaying?: boolean;
+  skipAnimation?: boolean;
 }
 
 const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
@@ -22,6 +23,7 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
   ayahNumber,
   index,
   isCurrentlyPlaying = false,
+  skipAnimation = false,
 }) => {
   const [verseWords, setVerseWords] = useState<VerseWords | null>(null);
   const [isThisPlaying, setIsThisPlaying] = useState(false);
@@ -109,7 +111,8 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
   return (
     <div
       className={cn(
-        "animate-fade-in-up bg-card rounded-2xl p-5 shadow-soft border transition-all duration-300",
+        "bg-card rounded-2xl p-5 shadow-soft border transition-all duration-300",
+        !skipAnimation && "animate-fade-in-up",
         isCurrentlyPlaying
           ? "border-primary ring-2 ring-primary/30 shadow-lg bg-primary/5"
           : isCurrentAyah
@@ -117,7 +120,7 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
             : "border-border/50 hover:border-primary/30",
         isMemorized && !isCurrentlyPlaying && "ring-2 ring-gold/30"
       )}
-      style={{ animationDelay: `${index * 50}ms` }}
+      style={{ animationDelay: skipAnimation ? undefined : `${index * 50}ms` }}
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
