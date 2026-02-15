@@ -51,17 +51,23 @@ const ProgressPage: React.FC = () => {
   const [showingAchievement, setShowingAchievement] = useState<typeof achievements[0] | null>(null);
 
   // Show new achievements one by one
+  const shownAchievementIds = React.useRef<Set<string>>(new Set());
+  
   useEffect(() => {
     if (newAchievements.length > 0 && !showingAchievement) {
-      setShowingAchievement(newAchievements[0]);
+      const unshown = newAchievements.find(a => !shownAchievementIds.current.has(a.id));
+      if (unshown) {
+        shownAchievementIds.current.add(unshown.id);
+        setShowingAchievement(unshown);
+      } else {
+        // All have been shown, clear
+        clearNewAchievements();
+      }
     }
-  }, [newAchievements, showingAchievement]);
+  }, [newAchievements, showingAchievement, clearNewAchievements]);
 
   const handleAchievementClose = () => {
     setShowingAchievement(null);
-    if (newAchievements.length <= 1) {
-      clearNewAchievements();
-    }
   };
 
   // Refresh daily challenge
