@@ -38,7 +38,10 @@ const SurahPage: React.FC = () => {
   
   // Interval playback state
   const [rangeStart, setRangeStart] = useState(1);
-  const [rangeEnd, setRangeEnd] = useState(1);
+  const [rangeEnd, setRangeEnd] = useState(() => {
+    const s = surahList.find(s => s.number === Number(surahNumber));
+    return s?.numberOfAyahs || 1;
+  });
   const [rangeLoop, setRangeLoop] = useState(true);
   const [rangePlaybackActive, setRangePlaybackActive] = useState(false);
   const [showRangeHeader, setShowRangeHeader] = useState(false);
@@ -625,8 +628,7 @@ const SurahPage: React.FC = () => {
             </p>
           </div>
 
-          {/* Range Player Controls */}
-          {ayahs.length > 0 && (
+          {/* Range Player Controls - always render using static surah data */}
             <div className="mt-5 pt-5 border-t border-primary-foreground/20">
               {/* Toggle to show/hide range controls */}
               <button
@@ -675,7 +677,7 @@ const SurahPage: React.FC = () => {
                         if (newStart > rangeEnd) setRangeEnd(newStart);
                       }}
                       min={1}
-                      max={ayahs.length}
+                      max={ayahs.length || surah.numberOfAyahs}
                       step={1}
                       className="[&_[role=slider]]:bg-primary-foreground [&_[role=slider]]:border-0"
                     />
@@ -697,7 +699,7 @@ const SurahPage: React.FC = () => {
                         if (newEnd < rangeStart) setRangeStart(newEnd);
                       }}
                       min={1}
-                      max={ayahs.length}
+                      max={ayahs.length || surah.numberOfAyahs}
                       step={1}
                       className="[&_[role=slider]]:bg-primary-foreground [&_[role=slider]]:border-0"
                     />
@@ -802,7 +804,6 @@ const SurahPage: React.FC = () => {
                 </span>
               </div>
             </div>
-          )}
         </div>
 
         {/* View Mode Toggle */}
