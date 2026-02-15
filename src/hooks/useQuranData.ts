@@ -6,6 +6,7 @@ import { parseTajweedToHtml } from '@/lib/tajweedParser';
 
 const QURAN_API = 'https://quranapi.pages.dev/api';
 const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
+const QURAN_COM_API = 'https://api.quran.com/api/v4';
 // Use raw GitHub URL as primary (jsDelivr has 50MB package size limit issues)
 const FAWAZ_AHMED_API = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1';
 const FAWAZ_AHMED_API_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1';
@@ -70,6 +71,30 @@ async function fetchTajweedSurahFromAlquranCloud(surahNumber: number): Promise<T
     return { chapter };
   } catch (err) {
     console.log('alquran.cloud tajweed fetch failed:', err);
+    return null;
+  }
+}
+
+/**
+ * Fetch Arabic text from Quran.com API v4 using Imlaei script.
+ * Imlaei uses modern Arabic writing with full diacritics but without
+ * Uthmani-specific Unicode characters (alef wasla, superscript alef in
+ * unusual positions) that cause rendering issues on iOS WebKit.
+ */
+async function fetchArabicFromQuranCom(surahNumber: number): Promise<{ number: number; text: string; numberInSurah: number }[] | null> {
+  try {
+    const res = await fetch(`${QURAN_COM_API}/quran/verses/imlaei?chapter_number=${surahNumber}`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const verses = data?.verses;
+    if (!Array.isArray(verses)) return null;
+    return verses.map((v: any, idx: number) => ({
+      number: idx + 1,
+      text: v.text_imlaei,
+      numberInSurah: idx + 1,
+    }));
+  } catch (err) {
+    console.log('Quran.com API Arabic fetch failed:', err);
     return null;
   }
 }
@@ -211,21 +236,34 @@ export const useQuranData = () => {
             };
           });
         } else {
-          // Fallback to plain Arabic from quranapi
+          // Fallback to Imlaei from Quran.com, then quranapi arabic1
           console.log('Tajweed not available, using plain Arabic');
+          const quranComArabic = await fetchArabicFromQuranCom(surahNumber);
+          if (quranComArabic && quranComArabic.length > 0) {
+            arabicAyahs = quranComArabic;
+          } else {
+            arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
+              number: idx + 1,
+              text: text,
+              numberInSurah: idx + 1,
+            }));
+          }
+        }
+      } else {
+        // Use Imlaei script from Quran.com API (modern Arabic with diacritics,
+        // renders consistently across iOS/Android/desktop)
+        const quranComArabic = await fetchArabicFromQuranCom(surahNumber);
+        if (quranComArabic && quranComArabic.length > 0) {
+          arabicAyahs = quranComArabic;
+        } else {
+          // Fallback to arabic1 (Uthmani script) from quranapi
+          console.log('Quran.com API failed, falling back to quranapi arabic1');
           arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
             number: idx + 1,
             text: text,
             numberInSurah: idx + 1,
           }));
         }
-      } else {
-        // Use arabic1 (Uthmani script) from quranapi
-        arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
-          number: idx + 1,
-          text: text,
-          numberInSurah: idx + 1,
-        }));
       }
 
       // Get translation from Fawaz Ahmed API
