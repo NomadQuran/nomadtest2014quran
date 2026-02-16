@@ -101,21 +101,21 @@ async function fetchTajweedSurahFromAlquranCloud(surahNumber: number): Promise<T
 }
 
 /**
- * Fetch Arabic text from Quran.com API v4 using Imlaei script.
- * Imlaei uses modern Arabic writing with full diacritics but without
- * Uthmani-specific Unicode characters (alef wasla, superscript alef in
- * unusual positions) that cause rendering issues on iOS WebKit.
+ * Fetch Arabic text from Quran.com API v4 using IndoPak script.
+ * IndoPak script writes الله without the shadda+fathah combo that triggers
+ * iOS CoreText's decorative Allah ligature. It uses a slightly different
+ * diacritical style (e.g. ۡ for sukun) but is a fully valid Quran script.
  */
 async function fetchArabicFromQuranCom(surahNumber: number): Promise<{ number: number; text: string; numberInSurah: number }[] | null> {
   try {
-    const res = await fetch(`${QURAN_COM_API}/quran/verses/imlaei?chapter_number=${surahNumber}`);
+    const res = await fetch(`${QURAN_COM_API}/quran/verses/indopak?chapter_number=${surahNumber}`);
     if (!res.ok) return null;
     const data = await res.json();
     const verses = data?.verses;
     if (!Array.isArray(verses)) return null;
     return verses.map((v: any, idx: number) => ({
       number: idx + 1,
-      text: v.text_imlaei,
+      text: v.text_indopak,
       numberInSurah: idx + 1,
     }));
   } catch (err) {
