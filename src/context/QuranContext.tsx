@@ -134,10 +134,13 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         }
       }
       
-      // Load toggles
+      // Load toggles and sync to localStorage so subsequent navigations start with correct values
       setShowTransliterationState(profile.show_transliteration);
+      localStorage.setItem('quran-transliteration', JSON.stringify(profile.show_transliteration));
       setShowTranslationState(profile.show_translation);
+      localStorage.setItem('quran-translation', JSON.stringify(profile.show_translation));
       setUseTajweedState(profile.use_tajweed);
+      localStorage.setItem('quran-tajweed', JSON.stringify(profile.use_tajweed));
       
       // Load tajweed theme
       if (profile.tajweed_theme_id) {

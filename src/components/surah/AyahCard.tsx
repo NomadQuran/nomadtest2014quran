@@ -40,6 +40,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   const { 
     showTransliteration,
     showTranslation,
+    useTajweed,
     currentAyah, 
     setCurrentAyah,
     setIsPlaying: setGlobalIsPlaying,
@@ -217,7 +218,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       </div>
 
       {/* Arabic text */}
-      {isTajweed ? (
+      {(isTajweed && useTajweed) ? (
         <div className="mb-4 p-4 bg-background/50 rounded-xl border border-border/30">
           <p 
             className="tajweed-text text-center"

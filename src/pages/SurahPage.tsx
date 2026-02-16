@@ -324,10 +324,15 @@ const SurahPage: React.FC = () => {
   }, [selectedEdition?.languageCode, selectedEdition, surahNumber, fetchSurah]);
 
   useEffect(() => {
+    let cancelled = false;
+
     const loadSurah = async () => {
       if (!surahNumber) return;
 
-      const data = await fetchSurah(Number(surahNumber), useTajweed, selectedEdition?.languageCode || 'en', selectedEdition);
+      // Always fetch tajweed data so it's available when the user toggles tajweed on.
+      // The AyahCard will use the live useTajweed value from context to decide rendering.
+      const data = await fetchSurah(Number(surahNumber), true, selectedEdition?.languageCode || 'en', selectedEdition);
+      if (cancelled) return;
       if (data) {
         const translationByAyah = new Map(data.translation.map(a => [a.numberInSurah, a.text] as const));
         const transliterationByAyah = new Map(data.transliteration.map(a => [a.numberInSurah, a.text] as const));
@@ -336,7 +341,7 @@ const SurahPage: React.FC = () => {
           arabic: arabic.text,
           translation: translationByAyah.get(arabic.numberInSurah) || '',
           transliteration: transliterationByAyah.get(arabic.numberInSurah) || '',
-          isTajweed: useTajweed,
+          isTajweed: true, // Always store as tajweed; AyahCard checks useTajweed from context
         }));
 
         setAyahs(combinedAyahs);
@@ -344,7 +349,8 @@ const SurahPage: React.FC = () => {
     };
 
     loadSurah();
-  }, [surahNumber, fetchSurah, useTajweed, selectedEdition?.languageCode, selectedEdition]);
+    return () => { cancelled = true; };
+  }, [surahNumber, fetchSurah, selectedEdition?.languageCode, selectedEdition]);
 
   // Update range end when ayahs load
   useEffect(() => {
@@ -510,7 +516,7 @@ const SurahPage: React.FC = () => {
         <div ref={focusScrollRef} className="flex-1 overflow-y-auto scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
           <div className="min-h-full p-6 flex flex-col justify-center">
             {/* Arabic text */}
-            {currentAyah.isTajweed ? (
+            {(currentAyah.isTajweed && useTajweed) ? (
               <div className="mb-6 p-6 bg-card rounded-2xl border border-border">
                 <p 
                   className="tajweed-text text-center"
