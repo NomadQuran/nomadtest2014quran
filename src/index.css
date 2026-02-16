@@ -408,7 +408,7 @@
 
   /* Arabic text styling - Uthmani Script */
   .arabic-text {
-    font-family: 'Scheherazade New', 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
+    font-family: 'Amiri', 'Amiri Quran', 'Scheherazade New', 'Traditional Arabic', serif;
     direction: rtl;
     line-height: 2.4;
     font-size: 1.75rem;
@@ -428,7 +428,7 @@
 @layer components {
   /* Tajweed Mushaf styling - Uses CSS variables for theming */
   .tajweed-text {
-    font-family: 'Scheherazade New', 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
+    font-family: 'Amiri', 'Amiri Quran', 'Scheherazade New', 'Traditional Arabic', serif;
     direction: rtl;
     line-height: 2.6;
     font-size: 1.85rem;
