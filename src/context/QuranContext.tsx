@@ -340,10 +340,13 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     root.style.setProperty('--tajweed-iqlab', tajweedTheme.colors.iqlab);
     root.style.setProperty('--tajweed-qalqalah', tajweedTheme.colors.qalqalah);
     root.style.setProperty('--tajweed-madd-normal', tajweedTheme.colors.maddNormal);
+    root.style.setProperty('--tajweed-madd-permissible', tajweedTheme.colors.maddPermissible);
     root.style.setProperty('--tajweed-madd-obligatory', tajweedTheme.colors.maddObligatory);
+    root.style.setProperty('--tajweed-madd-necessary', tajweedTheme.colors.maddNecessary);
     root.style.setProperty('--tajweed-laam-shamsiyah', tajweedTheme.colors.laamShamsiyah);
     root.style.setProperty('--tajweed-silent', tajweedTheme.colors.silent);
     root.style.setProperty('--tajweed-hamza-wasl', tajweedTheme.colors.hamzaWasl);
+    root.style.setProperty('--tajweed-tafkhim', tajweedTheme.colors.tafkhim);
   }, [tajweedTheme]);
 
   const updateProgress = useCallback((surahNumber: number, ayahNumber: number, level: number) => {

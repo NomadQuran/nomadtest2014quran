@@ -444,51 +444,48 @@
    * Set by TajweedThemeSelector in QuranContext
    */
   
-  /* Ghunnah (Nasalization) - ORANGE */
+  /* Ghunnah / Ikhfa - GREEN */
   .tajweed-text .ghunnah { 
-    color: var(--tajweed-ghunnah, #DD7B2C) !important;
+    color: var(--tajweed-ghunnah, #2E7D32) !important;
   }
-  
-  /* Ikhfa (Hidden) - ORANGE (nasalization family) */
   .tajweed-text .ikhafa,
   .tajweed-text .ikhafa_shafawi,
   .tajweed-text .ikhafa_with_meem { 
-    color: var(--tajweed-ikhfa, #DD7B2C) !important;
+    color: var(--tajweed-ikhfa, #2E7D32) !important;
   }
-  
-  /* Idgham with Ghunnah - ORANGE (nasalization family) */
   .tajweed-text .idgham_ghunnah,
   .tajweed-text .idgham_shafawi,
   .tajweed-text .idgham_mutajanisayn,
   .tajweed-text .idgham_mutaqaribayn { 
-    color: var(--tajweed-idgham-ghunnah, #DD7B2C) !important;
+    color: var(--tajweed-idgham-ghunnah, #2E7D32) !important;
   }
-  /* Idgham without Ghunnah - GRAY (not pronounced) */
   .tajweed-text .idgham_wo_ghunnah { 
     color: var(--tajweed-idgham-no-ghunnah, #AAAAAA) !important;
   }
-  
-  /* Iqlab (Conversion) - ORANGE (nasalization family) */
   .tajweed-text .iqlab { 
-    color: var(--tajweed-iqlab, #DD7B2C) !important;
+    color: var(--tajweed-iqlab, #2E7D32) !important;
   }
   
-  /* Qalqalah (Echo) - BLUE */
+  /* Qalqalah - LIGHT BLUE */
   .tajweed-text .qalaqala { 
-    color: var(--tajweed-qalqalah, #4A6EE2) !important;
+    color: var(--tajweed-qalqalah, #42A5F5) !important;
   }
   
-  /* Madd (Prolongation) - BLUE */
-  .tajweed-text .madda_normal,
-  .tajweed-text .madda_permissible { 
-    color: var(--tajweed-madd-normal, #4A90D9) !important;
+  /* Normal madd (2) - YELLOW/GOLD */
+  .tajweed-text .madda_normal { 
+    color: var(--tajweed-madd-normal, #C5A028) !important;
   }
+  /* Separated madd (2/4/6) - ORANGE */
+  .tajweed-text .madda_permissible { 
+    color: var(--tajweed-madd-permissible, #E8870E) !important;
+  }
+  /* Connected madd (4/5) - RED */
   .tajweed-text .madda_obligatory { 
-    color: var(--tajweed-madd-obligatory, #1A5FB4) !important;
+    color: var(--tajweed-madd-obligatory, #D93025) !important;
     font-weight: 600;
   }
   
-  /* Lam Shamsiyyah - GRAY (not pronounced) */
+  /* Lam Shamsiyyah - GRAY */
   .tajweed-text .laam_shamsiyah { 
     color: var(--tajweed-laam-shamsiyah, #AAAAAA) !important;
   }
@@ -503,6 +500,11 @@
   .tajweed-text .ham_wasl { 
     color: var(--tajweed-hamza-wasl, #AAAAAA) !important;
     opacity: 0.8;
+  }
+  
+  /* Tafkhim (heavy) - DARK BLUE */
+  .tajweed-text .tafkhim { 
+    color: var(--tajweed-tafkhim, #3949AB) !important;
   }
 }
 

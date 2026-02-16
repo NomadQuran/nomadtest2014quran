@@ -68,12 +68,14 @@ const TajweedThemeSelector: React.FC = () => {
       <div className="mt-4 p-4 bg-muted/30 rounded-xl">
         <p className="text-xs font-medium mb-3 text-muted-foreground">Color Legend</p>
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <LegendItem color={tajweedTheme.colors.ghunnah} label="Ghunnah / Ikhfa (Orange)" />
-          <LegendItem color={tajweedTheme.colors.iqlab} label="Iqlab / Idgham (Orange)" />
-          <LegendItem color={tajweedTheme.colors.qalqalah} label="Qalqalah (Blue)" />
-          <LegendItem color={tajweedTheme.colors.maddNormal} label="Madd (Blue)" />
-          <LegendItem color={tajweedTheme.colors.maddObligatory} label="Madd Obligatory (Dark Blue)" />
-          <LegendItem color={tajweedTheme.colors.silent} label="Silent / Laam Shamsiyah (Gray)" />
+          <LegendItem color={tajweedTheme.colors.silent} label="Silent Letter" />
+          <LegendItem color={tajweedTheme.colors.maddNormal} label="Normal Madd (2)" />
+          <LegendItem color={tajweedTheme.colors.maddPermissible} label="Separated Madd (2/4/6)" />
+          <LegendItem color={tajweedTheme.colors.maddObligatory} label="Connected Madd (4/5)" />
+          <LegendItem color={tajweedTheme.colors.maddNecessary} label="Necessary Madd (6)" />
+          <LegendItem color={tajweedTheme.colors.ghunnah} label="Ghunna / Ikhfa'" />
+          <LegendItem color={tajweedTheme.colors.qalqalah} label="Qalqala (Echo)" />
+          <LegendItem color={tajweedTheme.colors.tafkhim} label="Tafkhim (Heavy)" />
         </div>
       </div>
     </div>
