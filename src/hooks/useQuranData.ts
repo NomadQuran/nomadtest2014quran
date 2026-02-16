@@ -270,12 +270,20 @@ export const useQuranData = () => {
           }));
         }
       } else {
-        // Use arabic1 from quranapi, sanitized to remove iOS-problematic marks
-        arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
-          number: idx + 1,
-          text: sanitizeArabicForDisplay(text),
-          numberInSurah: idx + 1,
-        }));
+        // Primary: Use Imlaei script from Quran.com (modern Arabic, renders consistently on iOS)
+        const quranComArabic = await fetchArabicFromQuranCom(surahNumber);
+        if (quranComArabic && quranComArabic.length > 0) {
+          console.log('[QuranData] Using Quran.com Imlaei text for surah', surahNumber);
+          arabicAyahs = quranComArabic;
+        } else {
+          // Fallback: sanitized Uthmani from quranapi
+          console.log('[QuranData] Fallback to sanitized arabic1 for surah', surahNumber);
+          arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
+            number: idx + 1,
+            text: sanitizeArabicForDisplay(text),
+            numberInSurah: idx + 1,
+          }));
+        }
       }
 
       // Get translation from Fawaz Ahmed API
