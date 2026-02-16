@@ -414,6 +414,10 @@
     font-size: 1.75rem;
     letter-spacing: 0;
     word-spacing: 0.15em;
+    -webkit-font-feature-settings: "calt" 0, "clig" 0, "liga" 0, "rlig" 0, "kern" 1;
+    font-feature-settings: "calt" 0, "clig" 0, "liga" 0, "rlig" 0, "kern" 1;
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
   }
 
 }
@@ -427,6 +431,10 @@
     font-size: 1.85rem;
     letter-spacing: 0;
     word-spacing: 0.18em;
+    -webkit-font-feature-settings: "calt" 0, "clig" 0, "liga" 0, "rlig" 0, "kern" 1;
+    font-feature-settings: "calt" 0, "clig" 0, "liga" 0, "rlig" 0, "kern" 1;
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
     /* Base color for unmarked text */
     color: hsl(var(--foreground));
   }
