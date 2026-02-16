@@ -10,7 +10,7 @@ export const sanitizeTajweedHTML = (html: string): string => {
   }
   
   return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: ['span'],
+    ALLOWED_TAGS: ['span', 'tajweed'],
     ALLOWED_ATTR: ['class', 'style'],
     // Remove any data attributes
     FORBID_ATTR: ['onclick', 'onerror', 'onload', 'onmouseover'],

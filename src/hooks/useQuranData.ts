@@ -48,9 +48,49 @@ async function fetchSurahFileFromFawazDir(edition: string, surahNumber: number):
 
 type TajweedSurahData = { chapter: { verse: number; text: string }[] };
 
-async function fetchTajweedSurahFromAlquranCloud(surahNumber: number): Promise<TajweedSurahData | null> {
+/**
+ * Convert <tajweed class=RULE>text</tajweed> custom elements to <span class="RULE">text</span>
+ * Quran.com v4 API uses custom <tajweed> elements; we convert them to standard spans.
+ */
+function convertTajweedTagsToSpans(html: string): string {
+  return html
+    .replace(/<tajweed\s+class\s*=\s*"?([^"\s>]+)"?\s*>/gi, '<span class="$1">')
+    .replace(/<\/tajweed>/gi, '</span>');
+}
+
+async function fetchTajweedFromQuranCom(surahNumber: number): Promise<TajweedSurahData | null> {
   try {
-    // This API returns per-surah tajweed markup and avoids downloading massive full-edition files.
+    const res = await fetch(
+      `https://api.quran.com/api/v4/quran/verses/uthmani_tajweed?chapter_number=${surahNumber}`
+    );
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    const verses = data?.verses;
+    if (!Array.isArray(verses)) return null;
+
+    const chapter = verses
+      .map((v: any) => {
+        const verseKey = typeof v.verse_key === 'string' ? v.verse_key : '';
+        const verseNum = parseInt(verseKey.split(':')[1], 10);
+        const rawText = typeof v.text_uthmani_tajweed === 'string' ? v.text_uthmani_tajweed : '';
+        // Convert <tajweed> custom elements to <span> for browser rendering
+        const htmlText = convertTajweedTagsToSpans(rawText);
+        return { verse: verseNum, text: htmlText };
+      })
+      .filter((a: any) => Number.isFinite(a.verse) && a.verse > 0 && a.text.length > 0);
+
+    if (chapter.length === 0) return null;
+    return { chapter };
+  } catch (err) {
+    console.log('Quran.com tajweed fetch failed, trying alquran.cloud fallback:', err);
+    return fetchTajweedFromAlquranCloud(surahNumber);
+  }
+}
+
+// Fallback: alquran.cloud bracket notation
+async function fetchTajweedFromAlquranCloud(surahNumber: number): Promise<TajweedSurahData | null> {
+  try {
     const res = await fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/quran-tajweed`);
     if (!res.ok) return null;
 
@@ -195,8 +235,8 @@ export const useQuranData = () => {
       // Fetch Arabic text - use tajweed markup if needed
       let arabicAyahs: { number: number; text: string; numberInSurah: number }[];
       if (useTajweed) {
-        // Fetch tajweed text from alquran.cloud (per-surah) to avoid huge edition downloads.
-        const tajweedData = await fetchTajweedSurahFromAlquranCloud(surahNumber);
+        // Fetch tajweed text from Quran.com v4 API (has complete tajweed rules including tafkhim, madda_normal)
+        const tajweedData = await fetchTajweedFromQuranCom(surahNumber);
         
         if (tajweedData && tajweedData.chapter && Array.isArray(tajweedData.chapter)) {
           arabicAyahs = tajweedData.chapter.map((ayah: any) => {

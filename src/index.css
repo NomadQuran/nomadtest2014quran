@@ -506,6 +506,19 @@
   .tajweed-text .tafkhim { 
     color: var(--tajweed-tafkhim, #3949AB) !important;
   }
+
+  /* Verse end number marker from Quran.com API */
+  .tajweed-text .end {
+    color: var(--tajweed-silent, #AAAAAA) !important;
+    opacity: 0.5;
+    font-size: 0.7em;
+  }
+
+  /* Madda necessary (6 counts) - DARK RED */
+  .tajweed-text .madda_necessary {
+    color: var(--tajweed-madd-necessary, #B71C1C) !important;
+    font-weight: 600;
+  }
 }
 
 @layer utilities {
