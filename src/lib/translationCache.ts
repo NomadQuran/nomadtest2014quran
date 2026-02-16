@@ -1,7 +1,7 @@
 // Cache translations in localStorage for offline access
 
 const CACHE_PREFIX = 'quran_translation_';
-const CACHE_VERSION = 'v8'; // Bumped to invalidate cache after tajweed color reclassification fix
+const CACHE_VERSION = 'v9'; // Bumped to fix tajweed colors: orange for ghunnah, blue for madd
 const CACHE_EXPIRY_DAYS = 30;
 
 export interface CachedSurahData {
