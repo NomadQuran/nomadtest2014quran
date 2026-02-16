@@ -417,7 +417,9 @@
     /* Disable iOS CoreText extra Arabic marks/alternates */
     -webkit-font-feature-settings: "calt" 0, "liga" 0, "rlig" 0, "cv01" 0, "cv02" 0, "ss01" 0, "ss02" 0, "ss03" 0;
     font-feature-settings: "calt" 0, "liga" 0, "rlig" 0, "cv01" 0, "cv02" 0, "ss01" 0, "ss02" 0, "ss03" 0;
-    text-rendering: optimizeLegibility;
+    font-variant-ligatures: none;
+    -webkit-font-variant-ligatures: none;
+    text-rendering: geometricPrecision;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -437,7 +439,9 @@
     /* Disable iOS CoreText extra Arabic marks/alternates */
     -webkit-font-feature-settings: "calt" 0, "liga" 0, "rlig" 0, "cv01" 0, "cv02" 0, "ss01" 0, "ss02" 0, "ss03" 0;
     font-feature-settings: "calt" 0, "liga" 0, "rlig" 0, "cv01" 0, "cv02" 0, "ss01" 0, "ss02" 0, "ss03" 0;
-    text-rendering: optimizeLegibility;
+    font-variant-ligatures: none;
+    -webkit-font-variant-ligatures: none;
+    text-rendering: geometricPrecision;
     -webkit-text-size-adjust: 100%;
   }
 
