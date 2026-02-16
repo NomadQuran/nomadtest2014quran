@@ -53,9 +53,40 @@ type TajweedSurahData = { chapter: { verse: number; text: string }[] };
  * Quran.com v4 API uses custom <tajweed> elements; we convert them to standard spans.
  */
 function convertTajweedTagsToSpans(html: string): string {
-  return html
+  let result = html
     .replace(/<tajweed\s+class\s*=\s*"?([^"\s>]+)"?\s*>/gi, '<span class="$1">')
     .replace(/<\/tajweed>/gi, '</span>');
+  // Add tafkhim (heavy/emphatic) spans for letters not already inside a tajweed span.
+  // Always-tafkhim letters: ص ض ط ظ خ غ ق and ر (Ra, heavy in most Quranic contexts).
+  // We wrap bare tafkhim letters (with their diacritics) that are NOT already inside a <span>.
+  result = addTafkhimSpans(result);
+  return result;
+}
+
+/**
+ * Post-process tajweed HTML to wrap tafkhim (heavy) letters that aren't already
+ * inside a tajweed span. Tafkhim letters: خ ص ض غ ط ق ظ ر
+ * Each letter may be followed by diacritical marks (U+064B-U+065F, U+0670, U+06D6-U+06ED).
+ */
+function addTafkhimSpans(html: string): string {
+  // Tafkhim base letters
+  const tafkhimLetters = '\u062E\u0635\u0636\u063A\u0637\u0642\u0638\u0631'; // خصضغطقظر
+  // Diacritical marks that may follow a letter
+  const diacritics = '\u064B-\u0655\u0670\u06D6-\u06ED\u0657-\u065F';
+  
+  // Split HTML into segments: spans (tagged) and plain text (untagged)
+  const parts = html.split(/(<span[^>]*>.*?<\/span>)/g);
+  
+  // Only process plain-text segments (odd indices are span matches)
+  const tafkhimRegex = new RegExp(`([${tafkhimLetters}][${diacritics}]*)`, 'g');
+  
+  for (let i = 0; i < parts.length; i++) {
+    // Skip parts that are already span elements
+    if (parts[i].startsWith('<span')) continue;
+    parts[i] = parts[i].replace(tafkhimRegex, '<span class="tafkhim">$1</span>');
+  }
+  
+  return parts.join('');
 }
 
 async function fetchTajweedFromQuranCom(surahNumber: number): Promise<TajweedSurahData | null> {
