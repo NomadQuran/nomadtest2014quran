@@ -49,19 +49,7 @@ export function parseTajweedToHtml(text: string): string {
   const bracketPattern = /\[([a-z])(?::\d+)?\[([^\]]*)\]/g;
   
   result = result.replace(bracketPattern, (match, ruleCode, content) => {
-    let effectiveRule = ruleCode;
-    
-    // Fix alquran.cloud misclassifications for Dar Al-Maarifah accuracy:
-    // The [n] tag (ghunnah) is incorrectly applied to alef khanjariyya (ـٰ, ٰ)
-    // and alef with hamza variants (ٲ, ٳ) which are actually madd (prolongation)
-    if (ruleCode === 'n') {
-      const maddCharsOnly = /^[\u0640\u0670\u0671\u0672\u0673\u064E\u064F\u0650\u0627\u0622\u0623\u0625\u0654\u0655]+$/;
-      if (maddCharsOnly.test(content)) {
-        effectiveRule = 'p'; // reclassify as madda_permissible
-      }
-    }
-    
-    const className = tajweedRuleMap[effectiveRule];
+    const className = tajweedRuleMap[ruleCode];
     if (className) {
       return `<span class="${className}">${content}</span>`;
     }
