@@ -274,7 +274,10 @@ export const useQuranData = () => {
         const quranComArabic = await fetchArabicFromQuranCom(surahNumber);
         if (quranComArabic && quranComArabic.length > 0) {
           console.log('[QuranData] Using Quran.com Imlaei text for surah', surahNumber);
-          arabicAyahs = quranComArabic;
+          arabicAyahs = quranComArabic.map(a => ({
+            ...a,
+            text: sanitizeArabicForDisplay(a.text),
+          }));
         } else {
           // Fallback: sanitized Uthmani from quranapi
           console.log('[QuranData] Fallback to sanitized arabic1 for surah', surahNumber);
