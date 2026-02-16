@@ -4,34 +4,8 @@ import { FawazEdition } from '@/hooks/useEditions';
 import { getCachedTranslation, setCachedTranslation, CachedSurahData } from '@/lib/translationCache';
 import { parseTajweedToHtml } from '@/lib/tajweedParser';
 
-/**
- * Strip problematic Arabic Unicode characters that iOS CoreText/WebKit
- * renders as extra unwanted marks. Preserves essential tashkeel (U+064B-U+0652)
- * but removes Quranic annotation marks that system fonts misrender.
- */
-function sanitizeArabicForDisplay(text: string): string {
-  // 1. Replace Alef Wasla (U+0671 ٱ) with regular Alef (U+0627 ا)
-  //    iOS CoreText renders the wasla hamza mark visibly on top; Android ignores it.
-  let result = text.replace(/\u0671/g, '\u0627');
-
-  // 2. Remove tatweel / kashida (U+0640) used as a carrier for diacritics
-  result = result.replace(/\u0640/g, '');
-
-  // 3. Remove various Quranic annotation marks that iOS misrenders:
-  //    U+0615-U+061A  Small high/low ligature marks
-  //    U+06D6-U+06ED  Small Quranic annotation marks, end-of-ayah, rub el hizb, etc.
-  //    U+0670         Superscript alef
-  //    U+08D4-U+08E1  Extended Arabic marks
-  //    U+08E3-U+08FF  More extended marks
-  //    U+FBB2-U+FBC2  Arabic ornamental symbols
-  result = result.replace(/[\u0615-\u061A\u06D6-\u06ED\u0670\u08D4-\u08E1\u08E3-\u08FF\uFBB2-\uFBC2]/g, '');
-
-  return result;
-}
-
 const QURAN_API = 'https://quranapi.pages.dev/api';
 const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
-const QURAN_COM_API = 'https://api.quran.com/api/v4';
 // Use raw GitHub URL as primary (jsDelivr has 50MB package size limit issues)
 const FAWAZ_AHMED_API = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1';
 const FAWAZ_AHMED_API_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1';
@@ -96,30 +70,6 @@ async function fetchTajweedSurahFromAlquranCloud(surahNumber: number): Promise<T
     return { chapter };
   } catch (err) {
     console.log('alquran.cloud tajweed fetch failed:', err);
-    return null;
-  }
-}
-
-/**
- * Fetch Arabic text from Quran.com API v4 using IndoPak script.
- * IndoPak script writes الله without the shadda+fathah combo that triggers
- * iOS CoreText's decorative Allah ligature. It uses a slightly different
- * diacritical style (e.g. ۡ for sukun) but is a fully valid Quran script.
- */
-async function fetchArabicFromQuranCom(surahNumber: number): Promise<{ number: number; text: string; numberInSurah: number }[] | null> {
-  try {
-    const res = await fetch(`${QURAN_COM_API}/quran/verses/indopak?chapter_number=${surahNumber}`);
-    if (!res.ok) return null;
-    const data = await res.json();
-    const verses = data?.verses;
-    if (!Array.isArray(verses)) return null;
-    return verses.map((v: any, idx: number) => ({
-      number: idx + 1,
-      text: v.text_indopak,
-      numberInSurah: idx + 1,
-    }));
-  } catch (err) {
-    console.log('Quran.com API Arabic fetch failed:', err);
     return null;
   }
 }
@@ -261,32 +211,21 @@ export const useQuranData = () => {
             };
           });
         } else {
-          // Fallback to plain Arabic from quranapi (sanitized for iOS)
+          // Fallback to plain Arabic from quranapi
           console.log('Tajweed not available, using plain Arabic');
           arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
             number: idx + 1,
-            text: sanitizeArabicForDisplay(text),
+            text: text,
             numberInSurah: idx + 1,
           }));
         }
       } else {
-        // Primary: Use Imlaei script from Quran.com (modern Arabic, renders consistently on iOS)
-        const quranComArabic = await fetchArabicFromQuranCom(surahNumber);
-        if (quranComArabic && quranComArabic.length > 0) {
-          console.log('[QuranData] Using Quran.com Imlaei text for surah', surahNumber);
-          arabicAyahs = quranComArabic.map(a => ({
-            ...a,
-            text: sanitizeArabicForDisplay(a.text),
-          }));
-        } else {
-          // Fallback: sanitized Uthmani from quranapi
-          console.log('[QuranData] Fallback to sanitized arabic1 for surah', surahNumber);
-          arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
-            number: idx + 1,
-            text: sanitizeArabicForDisplay(text),
-            numberInSurah: idx + 1,
-          }));
-        }
+        // Use arabic1 (Uthmani script) from quranapi
+        arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
+          number: idx + 1,
+          text: text,
+          numberInSurah: idx + 1,
+        }));
       }
 
       // Get translation from Fawaz Ahmed API
