@@ -1,7 +1,7 @@
 // Cache translations in localStorage for offline access
 
 const CACHE_PREFIX = 'quran_translation_';
-const CACHE_VERSION = 'v10'; // Bumped: sanitize Imlaei text too for iOS
+const CACHE_VERSION = 'v11'; // Switched to IndoPak script for iOS compatibility
 const CACHE_EXPIRY_DAYS = 30;
 
 export interface CachedSurahData {
