@@ -526,7 +526,7 @@ const SurahPage: React.FC = () => {
               </div>
             ) : (
               <p className="arabic-text text-3xl text-foreground leading-loose mb-6 text-center">
-                {currentAyah.arabic}
+                {currentAyah.arabic.replace(/<[^>]*>/g, '')}
               </p>
             )}
 

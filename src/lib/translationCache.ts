@@ -1,7 +1,7 @@
 // Cache translations in localStorage for offline access
 
 const CACHE_PREFIX = 'quran_translation_';
-const CACHE_VERSION = 'v10'; // Bumped for correct Quran.com tajweed color legend
+const CACHE_VERSION = 'v11'; // Bumped for Quran.com v4 API tajweed with complete rules (tafkhim, madda_normal etc.)
 const CACHE_EXPIRY_DAYS = 30;
 
 export interface CachedSurahData {
