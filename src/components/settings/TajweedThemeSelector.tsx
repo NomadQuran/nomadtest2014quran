@@ -50,15 +50,15 @@ const TajweedThemeSelector: React.FC = () => {
             </div>
             <p className="text-xs text-muted-foreground mb-3">{theme.description}</p>
             
-            {/* Color preview */}
+            {/* Color preview - show the 8 distinct legend colors */}
             <div className="flex flex-wrap gap-1.5">
-              <ColorDot color={theme.colors.ghunnah} label="Ghunnah" />
-              <ColorDot color={theme.colors.ikhfa} label="Ikhfa" />
-              <ColorDot color={theme.colors.idghamGhunnah} label="Idgham" />
-              <ColorDot color={theme.colors.iqlab} label="Iqlab" />
+              <ColorDot color={theme.colors.silent} label="Silent Letter" />
+              <ColorDot color={theme.colors.maddNormal} label="Normal Madd" />
+              <ColorDot color={theme.colors.maddPermissible} label="Separated Madd" />
+              <ColorDot color={theme.colors.maddObligatory} label="Connected Madd" />
+              <ColorDot color={theme.colors.ghunnah} label="Ghunna/Ikhfa" />
               <ColorDot color={theme.colors.qalqalah} label="Qalqalah" />
-              <ColorDot color={theme.colors.maddNormal} label="Madd" />
-              <ColorDot color={theme.colors.laamShamsiyah} label="Laam" />
+              <ColorDot color={theme.colors.tafkhim} label="Tafkhim" />
             </div>
           </button>
         ))}
