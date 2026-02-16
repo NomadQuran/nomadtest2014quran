@@ -1,7 +1,7 @@
 // Cache translations in localStorage for offline access
 
 const CACHE_PREFIX = 'quran_translation_';
-const CACHE_VERSION = 'v7'; // Bumped to invalidate old cache and use improved transliteration source
+const CACHE_VERSION = 'v8'; // Bumped to invalidate old cache with unsanitized Arabic (Alef Wasla, tatweel)
 const CACHE_EXPIRY_DAYS = 30;
 
 export interface CachedSurahData {
