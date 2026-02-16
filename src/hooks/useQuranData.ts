@@ -10,16 +10,23 @@ import { parseTajweedToHtml } from '@/lib/tajweedParser';
  * but removes Quranic annotation marks that system fonts misrender.
  */
 function sanitizeArabicForDisplay(text: string): string {
-  // Remove:
-  // U+0615-U+061A  Small high/low ligature marks
-  // U+06D6-U+06DC  Small Quranic annotation marks (e.g. small high seen, sad, etc.)
-  // U+06DD         End of ayah mark (۝) 
-  // U+06DE-U+06ED  Various small marks (rub el hizb, small high letters, etc.)
-  // U+0670         Superscript alef (rendered as extra mark on iOS)
-  // U+08D4-U+08E1  Extended Arabic marks
-  // U+08E3-U+08FF  More extended marks
-  // U+FBB2-U+FBC2  Arabic ornamental symbols
-  return text.replace(/[\u0615-\u061A\u06D6-\u06ED\u0670\u08D4-\u08E1\u08E3-\u08FF\uFBB2-\uFBC2]/g, '');
+  // 1. Replace Alef Wasla (U+0671 ٱ) with regular Alef (U+0627 ا)
+  //    iOS CoreText renders the wasla hamza mark visibly on top; Android ignores it.
+  let result = text.replace(/\u0671/g, '\u0627');
+
+  // 2. Remove tatweel / kashida (U+0640) used as a carrier for diacritics
+  result = result.replace(/\u0640/g, '');
+
+  // 3. Remove various Quranic annotation marks that iOS misrenders:
+  //    U+0615-U+061A  Small high/low ligature marks
+  //    U+06D6-U+06ED  Small Quranic annotation marks, end-of-ayah, rub el hizb, etc.
+  //    U+0670         Superscript alef
+  //    U+08D4-U+08E1  Extended Arabic marks
+  //    U+08E3-U+08FF  More extended marks
+  //    U+FBB2-U+FBC2  Arabic ornamental symbols
+  result = result.replace(/[\u0615-\u061A\u06D6-\u06ED\u0670\u08D4-\u08E1\u08E3-\u08FF\uFBB2-\uFBC2]/g, '');
+
+  return result;
 }
 
 const QURAN_API = 'https://quranapi.pages.dev/api';
