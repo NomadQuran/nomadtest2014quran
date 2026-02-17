@@ -20,7 +20,7 @@ import DhikrCourse from '@/components/learn/DhikrCourse';
 import LearnArabicCourse from '@/components/learn/LearnArabicCourse';
 import WuduCourse from '@/components/learn/WuduCourse';
 import { HarakatCourse } from '@/components/learn/HarakatCourse';
-import { TajweedCourse } from '@/components/learn/TajweedCourse';
+
 import AyahReviewCourse from '@/components/learn/AyahReviewCourse';
 
 import HisnAlMuslimCourse from '@/components/learn/HisnAlMuslimCourse';
@@ -576,24 +576,6 @@ const LearnPage: React.FC = () => {
               </Button>
             </div>
 
-            {/* Tajweed Rules Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => setShowTajweedCourse(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold text-foreground">Tajweed Rules</p>
-                    <p className="text-sm text-muted-foreground">Idgham, Ikhfa, Qalqalah & more</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5 text-muted-foreground" />
-                </div>
-              </Button>
-            </div>
-
             {/* Popular Verses Course */}
             <div className="mb-4">
               <Button
@@ -696,9 +678,6 @@ const LearnPage: React.FC = () => {
             )}
             {showHarakatCourse && (
               <HarakatCourse onClose={() => setShowHarakatCourse(false)} />
-            )}
-            {showTajweedCourse && (
-              <TajweedCourse onClose={() => setShowTajweedCourse(false)} />
             )}
             {showAyahReview && (
               <AyahReviewCourse 
