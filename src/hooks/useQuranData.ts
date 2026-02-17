@@ -107,6 +107,34 @@ function addTafkhimSpans(html: string): string {
   return parts.join('');
 }
 
+async function fetchPlainUthmaniFromQuranCom(surahNumber: number): Promise<TajweedSurahData | null> {
+  try {
+    const res = await fetch(
+      `https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number=${surahNumber}`
+    );
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    const verses = data?.verses;
+    if (!Array.isArray(verses)) return null;
+
+    const chapter = verses
+      .map((v: any) => {
+        const verseKey = typeof v.verse_key === 'string' ? v.verse_key : '';
+        const verseNum = parseInt(verseKey.split(':')[1], 10);
+        const text = typeof v.text_uthmani === 'string' ? v.text_uthmani : '';
+        return { verse: verseNum, text };
+      })
+      .filter((a: any) => Number.isFinite(a.verse) && a.verse > 0 && a.text.length > 0);
+
+    if (chapter.length === 0) return null;
+    return { chapter };
+  } catch (err) {
+    console.log('Quran.com plain uthmani fetch failed:', err);
+    return null;
+  }
+}
+
 async function fetchTajweedFromQuranCom(surahNumber: number): Promise<TajweedSurahData | null> {
   try {
     const res = await fetch(
@@ -309,12 +337,25 @@ export const useQuranData = () => {
           }));
         }
       } else {
-        // Use arabic1 (Uthmani script) from quranapi
-        arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
-          number: idx + 1,
-          text: text,
-          numberInSurah: idx + 1,
-        }));
+        // Use Quran.com Uthmani script as primary source
+        const plainData = await fetchPlainUthmaniFromQuranCom(surahNumber);
+        if (plainData && plainData.chapter && Array.isArray(plainData.chapter)) {
+          arabicAyahs = plainData.chapter.map((ayah: any) => {
+            const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
+            return {
+              number: verseNum,
+              text: ayah.text,
+              numberInSurah: verseNum,
+            };
+          });
+        } else {
+          // Fallback to quranapi.pages.dev
+          arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
+            number: idx + 1,
+            text: text,
+            numberInSurah: idx + 1,
+          }));
+        }
       }
 
       // Get translation from Fawaz Ahmed API
@@ -402,20 +443,29 @@ export const useQuranData = () => {
       
       // Cache the plain (non-tajweed) variant too when viewing with tajweed,
       // so toggling tajweed off still loads instantly from cache.
-      if (useTajweed && quranApiData?.arabic1) {
-        const plainArabic = quranApiData.arabic1.map((text: string, idx: number) => ({
-          number: idx + 1,
-          text,
-          numberInSurah: idx + 1,
-        }));
-        const plainResult: CachedSurahData = {
-          arabic: plainArabic,
-          translation: translationAyahs,
-          transliteration: transliterationAyahs,
-        };
-        setCachedTranslation(surahNumber, cacheKey, false, plainResult);
-        if (cacheKey !== languageCode) {
-          setCachedTranslation(surahNumber, languageCode, false, plainResult);
+      if (useTajweed) {
+        const plainData = await fetchPlainUthmaniFromQuranCom(surahNumber);
+        const plainArabic = plainData && plainData.chapter
+          ? plainData.chapter.map((ayah: any) => ({
+              number: typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse,
+              text: ayah.text,
+              numberInSurah: typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse,
+            }))
+          : quranApiData?.arabic1?.map((text: string, idx: number) => ({
+              number: idx + 1,
+              text,
+              numberInSurah: idx + 1,
+            })) || [];
+        if (plainArabic.length > 0) {
+          const plainResult: CachedSurahData = {
+            arabic: plainArabic,
+            translation: translationAyahs,
+            transliteration: transliterationAyahs,
+          };
+          setCachedTranslation(surahNumber, cacheKey, false, plainResult);
+          if (cacheKey !== languageCode) {
+            setCachedTranslation(surahNumber, languageCode, false, plainResult);
+          }
         }
       }
       
