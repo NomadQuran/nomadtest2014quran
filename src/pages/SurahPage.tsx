@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Info, ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Play, Pause, BookmarkPlus, BookmarkCheck, Repeat, Repeat1, ListMusic, RotateCcw, Settings2, SkipForward } from 'lucide-react';
+import { Info, ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Play, Pause, BookmarkPlus, BookmarkCheck, Repeat, Repeat1, ListMusic, RotateCcw, Settings2, SkipForward, Check } from 'lucide-react';
 import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
@@ -826,12 +826,17 @@ const SurahPage: React.FC = () => {
                         if (newVal) setRangeContinueNext(false);
                       }}
                       className={cn(
-                        "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-center",
+                        "relative flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-center",
                         rangeLoop
                           ? "bg-primary-foreground/25 border-primary-foreground/60 shadow-sm"
                           : "bg-transparent border-primary-foreground/15"
                       )}
                     >
+                      {rangeLoop && (
+                        <span className="absolute top-1.5 right-1.5 bg-primary-foreground/30 rounded-full p-0.5">
+                          <Check className="w-3 h-3 text-primary-foreground" />
+                        </span>
+                      )}
                       <div className={cn(
                         "w-8 h-8 rounded-full flex items-center justify-center",
                         rangeLoop ? "bg-primary-foreground/30" : "bg-primary-foreground/10"
@@ -856,12 +861,17 @@ const SurahPage: React.FC = () => {
                           if (newVal) setRangeLoop(false);
                         }}
                         className={cn(
-                          "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-center",
+                          "relative flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-center",
                           rangeContinueNext
                             ? "bg-primary-foreground/25 border-primary-foreground/60 shadow-sm"
                             : "bg-transparent border-primary-foreground/15"
                         )}
                       >
+                        {rangeContinueNext && (
+                          <span className="absolute top-1.5 right-1.5 bg-primary-foreground/30 rounded-full p-0.5">
+                            <Check className="w-3 h-3 text-primary-foreground" />
+                          </span>
+                        )}
                         <div className={cn(
                           "w-8 h-8 rounded-full flex items-center justify-center",
                           rangeContinueNext ? "bg-primary-foreground/30" : "bg-primary-foreground/10"
