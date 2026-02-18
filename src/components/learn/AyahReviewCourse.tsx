@@ -66,9 +66,10 @@ interface AyahReviewCourseProps {
   onClose: () => void;
   onXPGain?: (xp: number) => void;
   gameMode?: GameMode;
+  sessionLimit?: number;
 }
 
-const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, gameMode = 'mixed' }) => {
+const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, gameMode = 'mixed', sessionLimit = 5 }) => {
   const { progress, updateProgress, showTransliteration, useTajweed, selectedEdition } = useQuran();
   const { fetchSurah } = useQuranData();
 
@@ -155,9 +156,9 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
         }
       }
 
-      // Shuffle the queue and limit to 5 ayahs per session
+      // Shuffle the queue and limit session size
       const shuffled = [...allAyahData].sort(() => Math.random() - 0.5);
-      const limitedQueue = shuffled.slice(0, 5);
+      const limitedQueue = shuffled.slice(0, sessionLimit);
       hasLoadedRef.current = true;
       setReviewQueue(limitedQueue);
       // Setup the first question immediately with the queue data

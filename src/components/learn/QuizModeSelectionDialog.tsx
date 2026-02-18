@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
 import ModeSelector from './ModeSelector';
 
 type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
@@ -8,9 +9,13 @@ type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'reci
 interface QuizModeSelectionDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onStart: (mode: GameMode) => void;
+  onStart: (mode: GameMode, sessionSize?: number) => void;
   title: string;
   subtitle?: string;
+  showSessionSlider?: boolean;
+  totalAyahs?: number;
+  sessionSize?: number;
+  onSessionSizeChange?: (size: number) => void;
 }
 
 const QuizModeSelectionDialog: React.FC<QuizModeSelectionDialogProps> = ({
@@ -19,6 +24,10 @@ const QuizModeSelectionDialog: React.FC<QuizModeSelectionDialogProps> = ({
   onStart,
   title,
   subtitle,
+  showSessionSlider = false,
+  totalAyahs = 0,
+  sessionSize = 5,
+  onSessionSizeChange,
 }) => {
   const [selectedMode, setSelectedMode] = React.useState<GameMode>('mixed');
 
@@ -42,12 +51,35 @@ const QuizModeSelectionDialog: React.FC<QuizModeSelectionDialogProps> = ({
         <p className="text-sm text-muted-foreground mb-4">Choose your practice mode:</p>
         
         <ModeSelector selected={selectedMode} onChange={setSelectedMode} />
+
+        {showSessionSlider && totalAyahs > 0 && (
+          <div className="mt-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-medium">Ayahs per session</label>
+              <span className="text-sm font-bold text-primary">
+                {sessionSize >= totalAyahs ? 'All' : sessionSize}
+              </span>
+            </div>
+            <Slider
+              value={[sessionSize]}
+              onValueChange={([v]) => onSessionSizeChange?.(v)}
+              min={5}
+              max={Math.max(totalAyahs, 5)}
+              step={5}
+              className="w-full"
+            />
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>5</span>
+              <span>{totalAyahs} total</span>
+            </div>
+          </div>
+        )}
         
         <Button 
           variant="gold" 
           size="lg" 
           className="w-full mt-6 h-14 text-base"
-          onClick={() => onStart(selectedMode)}
+          onClick={() => onStart(selectedMode, showSessionSlider ? sessionSize : undefined)}
         >
           <Play className="w-5 h-5 mr-2" />
           Start Practice
