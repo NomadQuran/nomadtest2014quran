@@ -139,7 +139,7 @@ const SurahPage: React.FC = () => {
         setFocusedAyahIndex(0);
       }
     }
-  }, [repeatMode, surahPlaybackIndex, ayahs.length]);
+  }, [repeatMode, surahPlaybackIndex, ayahs.length, surahNumber, navigate]);
 
   const { isPlaying, isLoading, play, stop, cleanup } = useQuranAudio({
     onEnded: handleAudioEnded,
@@ -377,12 +377,17 @@ const SurahPage: React.FC = () => {
   }, [ayahs.length, rangeEnd]);
 
   // Auto-play all ayahs when navigating from "continue to next surah"
+  const autoPlayTriggered = useRef(false);
   useEffect(() => {
-    if (location.state?.autoPlayAll && ayahs.length > 0 && surahNumber) {
+    if (location.state?.autoPlayAll && ayahs.length > 0 && surahNumber && !autoPlayTriggered.current) {
+      autoPlayTriggered.current = true;
       // Clear the state so it doesn't re-trigger
       window.history.replaceState({}, '');
-      // Auto-start range playback for all ayahs with continue-to-next-surah enabled
-      handleRangePlay(1, ayahs.length, false, 1, true);
+      // Delay to ensure audio element is fully ready after mount
+      const timer = setTimeout(() => {
+        handleRangePlay(1, ayahs.length, false, 1, true);
+      }, 500);
+      return () => clearTimeout(timer);
     }
   }, [location.state?.autoPlayAll, ayahs.length, surahNumber, handleRangePlay]);
 
