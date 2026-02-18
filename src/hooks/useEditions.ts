@@ -3,7 +3,7 @@ import { useProfile } from '@/context/ProfileContext';
 
 const FAWAZ_EDITIONS_URL = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions.json';
 const FAWAZ_EDITIONS_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions.json';
-const CACHE_KEY = 'fawaz-editions-cache-v3';
+const CACHE_KEY = 'fawaz-editions-cache-v4';
 const CACHE_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 days
 const FAVORITES_KEY = 'quran-favorite-editions';
 
@@ -107,13 +107,11 @@ function parseEditions(data: Record<string, any>): FawazEdition[] {
     
     const editionId = editionName;
     
-    // Deduplicate by author + language to catch remaining duplicates
-    const dedupeKey = `${(value.author || '').toLowerCase().trim()}_${(value.language || '').toLowerCase().trim()}`;
-    if (seenIds.has(editionId) || seenIds.has(dedupeKey)) {
+    // Skip duplicates (same edition id)
+    if (seenIds.has(editionId)) {
       continue;
     }
     seenIds.add(editionId);
-    seenIds.add(dedupeKey);
     
     const languageCode = getLanguageCode(value.language || '');
     
