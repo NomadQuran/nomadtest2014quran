@@ -1,6 +1,7 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { getAudioUrl } from '@/data/reciters';
 import { useQuran } from '@/context/QuranContext';
+import { surahList } from '@/data/surahs';
 import { toast } from 'sonner';
 
 interface UseQuranAudioOptions {
@@ -8,7 +9,7 @@ interface UseQuranAudioOptions {
   onError?: (error: string) => void;
 }
 
-export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
+export const useQuranAudio = (options: UseQuranAudioOptions & { onMediaPause?: () => void; onMediaPlay?: () => void } = {}) => {
   const { selectedReciter } = useQuran();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -24,6 +25,28 @@ export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
       audio.preload = 'auto';
       
       audioRef.current = audio;
+
+      // Register Media Session action handlers for lock screen controls
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.setActionHandler('pause', () => {
+          audio.pause();
+          setIsPlaying(false);
+          navigator.mediaSession.playbackState = 'paused';
+          options.onMediaPause?.();
+        });
+        navigator.mediaSession.setActionHandler('play', () => {
+          audio.play().catch(() => {});
+          setIsPlaying(true);
+          navigator.mediaSession.playbackState = 'playing';
+          options.onMediaPlay?.();
+        });
+        navigator.mediaSession.setActionHandler('stop', () => {
+          audio.pause();
+          audio.currentTime = 0;
+          setIsPlaying(false);
+          navigator.mediaSession.playbackState = 'none';
+        });
+      }
     }
     return audioRef.current;
   }, []);
@@ -50,11 +73,25 @@ export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
       console.log('[QuranAudio] Playing');
       setIsPlaying(true);
       setIsLoading(false);
+      
+      // Set Media Session metadata for lock screen controls
+      if ('mediaSession' in navigator) {
+        const surah = surahList.find(s => s.number === surahNumber);
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `Ayah ${ayahNumber}`,
+          artist: selectedReciter.name,
+          album: surah ? `${surah.englishName} (${surah.name})` : `Surah ${surahNumber}`,
+        });
+        navigator.mediaSession.playbackState = 'playing';
+      }
     };
 
     const handleEnded = () => {
       console.log('[QuranAudio] Ended');
       setIsPlaying(false);
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = 'none';
+      }
       options.onEnded?.();
     };
 
@@ -115,12 +152,15 @@ export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
         }
       }
     }
-  }, [selectedReciter.id, getOrCreateAudio, options]);
+  }, [selectedReciter.id, selectedReciter.name, getOrCreateAudio, options]);
 
   const pause = useCallback(() => {
     if (audioRef.current) {
       audioRef.current.pause();
       setIsPlaying(false);
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = 'paused';
+      }
     }
   }, []);
 
@@ -129,6 +169,9 @@ export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
       setIsPlaying(false);
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = 'none';
+      }
     }
   }, []);
 
