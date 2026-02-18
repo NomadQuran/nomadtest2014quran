@@ -43,6 +43,14 @@ const SurahPage: React.FC = () => {
     const s = surahList.find(s => s.number === Number(surahNumber));
     return s?.numberOfAyahs || 1;
   });
+
+  // Reset range controls when surah changes
+  useEffect(() => {
+    const s = surahList.find(s => s.number === Number(surahNumber));
+    const total = s?.numberOfAyahs || 1;
+    setRangeStart(1);
+    setRangeEnd(total);
+  }, [surahNumber]);
   const [rangeLoop, setRangeLoop] = useState(true);
   const [rangePlaybackActive, setRangePlaybackActive] = useState(false);
   const [showRangeHeader, setShowRangeHeader] = useState(false);
@@ -509,6 +517,7 @@ const SurahPage: React.FC = () => {
               </Button>
             ) : (
               <PlaybackControlSheet
+                key={surahNumber}
                 totalAyahs={ayahs.length}
                 isPlaying={false}
                 isLoading={isLoading}
