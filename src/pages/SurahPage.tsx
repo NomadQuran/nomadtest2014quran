@@ -1073,7 +1073,7 @@ const SurahPage: React.FC = () => {
         numberOfAyahs={surah.numberOfAyahs}
       />
 
-      {!showRangeHeader && <BottomNav />}
+      
       </div>
     </>
   );
