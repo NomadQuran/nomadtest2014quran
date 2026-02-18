@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Info, ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Play, Pause, BookmarkPlus, BookmarkCheck, Repeat, Repeat1, ListMusic, RotateCcw, Settings2, SkipForward } from 'lucide-react';
 import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import Header from '@/components/layout/Header';
@@ -28,7 +28,6 @@ import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 const SurahPage: React.FC = () => {
   const { surahNumber } = useParams<{ surahNumber: string }>();
   const navigate = useNavigate();
-  const location = useLocation();
   const [ayahs, setAyahs] = useState<{ arabic: string; translation: string; transliteration: string; isTajweed?: boolean }[]>([]);
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
@@ -109,7 +108,8 @@ const SurahPage: React.FC = () => {
           rangePlaybackRef.current.active = false;
           setRangePlaybackActive(false);
           setShowRangeHeader(false);
-          navigate(`/surah/${currentSurahNum + 1}`, { state: { autoPlayAll: true } });
+          sessionStorage.setItem('autoPlayNextSurah', 'true');
+          navigate(`/surah/${currentSurahNum + 1}`);
         } else {
           rangePlaybackRef.current.active = false;
           setRangePlaybackActive(false);
@@ -378,19 +378,24 @@ const SurahPage: React.FC = () => {
 
   // Auto-play all ayahs when navigating from "continue to next surah"
   const autoPlayTriggered = useRef<string | null>(null);
+  const handleRangePlayRef = useRef(handleRangePlay);
+  handleRangePlayRef.current = handleRangePlay;
+  
+  const expectedAyahCount = surah?.numberOfAyahs || 0;
+  
   useEffect(() => {
-    if (location.state?.autoPlayAll && ayahs.length > 0 && surahNumber && autoPlayTriggered.current !== surahNumber) {
+    const shouldAutoPlay = sessionStorage.getItem('autoPlayNextSurah');
+    // Only trigger when ayahs match the expected count for this surah (not stale data)
+    if (shouldAutoPlay && ayahs.length === expectedAyahCount && expectedAyahCount > 0 && surahNumber && autoPlayTriggered.current !== surahNumber) {
       autoPlayTriggered.current = surahNumber;
-      // Clear the navigation state properly via React Router
-      navigate(`/surah/${surahNumber}`, { replace: true, state: {} });
-      // Delay to ensure audio element is fully ready after mount
+      sessionStorage.removeItem('autoPlayNextSurah');
+      console.log('[SurahPage] Auto-starting range playback for surah', surahNumber, 'with', ayahs.length, 'ayahs');
       const timer = setTimeout(() => {
-        console.log('[SurahPage] Auto-starting range playback for surah', surahNumber, 'with', ayahs.length, 'ayahs');
-        handleRangePlay(1, ayahs.length, false, 1, true);
+        handleRangePlayRef.current(1, expectedAyahCount, false, 1, true);
       }, 600);
       return () => clearTimeout(timer);
     }
-  }, [location.state?.autoPlayAll, ayahs.length, surahNumber, handleRangePlay, navigate]);
+  }, [ayahs.length, surahNumber, expectedAyahCount]);
 
   // Cleanup on unmount
   useEffect(() => {
