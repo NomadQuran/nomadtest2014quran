@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Play, Pause, RotateCcw, Settings2, Repeat1 } from 'lucide-react';
+import { Play, Pause, RotateCcw, Settings2, Repeat1, SkipForward } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -12,7 +12,8 @@ interface PlaybackControlSheetProps {
   isPlaying: boolean;
   isLoading: boolean;
   currentAyah: number;
-  onPlay: (startAyah: number, endAyah: number, loop: boolean, repeatCount: number) => void;
+  onPlay: (startAyah: number, endAyah: number, loop: boolean, repeatCount: number, continueNextSurah: boolean) => void;
+  isLastSurah?: boolean;
   onPause: () => void;
   onStop: () => void;
 }
@@ -25,12 +26,14 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
   onPlay,
   onPause,
   onStop,
+  isLastSurah = false,
 }) => {
   const [open, setOpen] = useState(false);
   const [startAyah, setStartAyah] = useState(1);
   const [endAyah, setEndAyah] = useState(totalAyahs);
   const [loopEnabled, setLoopEnabled] = useState(true);
   const [repeatCount, setRepeatCount] = useState(1);
+  const [continueNextSurah, setContinueNextSurah] = useState(false);
 
   // Update end ayah when totalAyahs changes
   useEffect(() => {
@@ -63,7 +66,7 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
     if (isPlaying) {
       onPause();
     } else {
-      onPlay(startAyah, endAyah, loopEnabled, repeatCount);
+      onPlay(startAyah, endAyah, loopEnabled, repeatCount, continueNextSurah);
     }
     setOpen(false);
   };
@@ -73,6 +76,7 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
     setStartAyah(1);
     setEndAyah(totalAyahs);
     setRepeatCount(1);
+    setContinueNextSurah(false);
   };
 
   const rangeCount = endAyah - startAyah + 1;
@@ -216,6 +220,28 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
               onCheckedChange={setLoopEnabled}
             />
           </div>
+
+          {/* Continue to Next Surah Toggle */}
+          {!isLastSurah && (
+            <div className="flex items-center justify-between p-4 bg-card rounded-xl border border-border">
+              <div className="flex items-center gap-3">
+                <SkipForward className={cn(
+                  "w-5 h-5",
+                  continueNextSurah ? "text-primary" : "text-muted-foreground"
+                )} />
+                <div>
+                  <Label className="text-base font-medium">Continue to Next Surah</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Auto-play next surah when done
+                  </p>
+                </div>
+              </div>
+              <Switch
+                checked={continueNextSurah}
+                onCheckedChange={setContinueNextSurah}
+              />
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="flex gap-3 pt-2">
