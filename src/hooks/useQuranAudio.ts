@@ -90,7 +90,10 @@ export const useQuranAudio = (options: UseQuranAudioOptions & { onMediaPause?: (
       console.log('[QuranAudio] Ended');
       setIsPlaying(false);
       if ('mediaSession' in navigator) {
-        navigator.mediaSession.playbackState = 'none';
+        // Keep session as 'paused' (not 'none') so the OS doesn't kill
+        // the audio session between ayahs during range/continuous playback.
+        // This prevents lockscreen playback from stopping.
+        navigator.mediaSession.playbackState = 'paused';
       }
       options.onEnded?.();
     };
