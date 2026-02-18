@@ -3,7 +3,7 @@ import { useProfile } from '@/context/ProfileContext';
 
 const FAWAZ_EDITIONS_URL = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions.json';
 const FAWAZ_EDITIONS_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions.json';
-const CACHE_KEY = 'fawaz-editions-cache-v7';
+const CACHE_KEY = 'fawaz-editions-cache-v8';
 const CACHE_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 days
 const FAVORITES_KEY = 'quran-favorite-editions';
 
@@ -96,9 +96,9 @@ function parseEditions(data: Record<string, any>): FawazEdition[] {
       const isAllowed = 
         author.includes('abdel haleem') ||
         author.includes('umm muhammad') ||
-        (author.includes('mustafa khattab') && name.includes('allah')) ||
-        (author.includes('mustafa khattab') && name.includes('god')) ||
-        name.includes('mustafakhlat'); // The Clear Quran (Khattab) from legacy
+        author.includes('mustafa khattab') ||
+        name.includes('mustafakhlat') ||
+        name.includes('mustafakhattab');
       if (!isAllowed) continue;
     }
 
@@ -131,10 +131,22 @@ function parseEditions(data: Record<string, any>): FawazEdition[] {
     const authorLower = displayAuthor.toLowerCase();
     if (authorLower.includes('umm muhammad')) {
       displayAuthor = 'Sahih International';
-    } else if (authorLower.includes('mustafa khattab') && nameLower.includes('allah')) {
-      displayAuthor = 'The Clear Quran Allah Edition';
-    } else if (authorLower.includes('mustafa khattab') && nameLower.includes('god')) {
-      displayAuthor = 'The Clear Quran God Edition';
+    } else if (authorLower.includes('mustafa khattab')) {
+      // Distinguish between Allah and God editions by key
+      if (normalizedKey.includes('allah') || nameLower.includes('allah')) {
+        displayAuthor = 'The Clear Quran Allah Edition';
+      } else if (normalizedKey.includes('god') || nameLower.includes('god')) {
+        displayAuthor = 'The Clear Quran God Edition';
+      } else {
+        // If only one Khattab edition, default to a sensible name
+        // Track if we've already seen a Khattab edition
+        if (seenIds.has('__khattab_first')) {
+          displayAuthor = 'The Clear Quran God Edition';
+        } else {
+          seenIds.add('__khattab_first');
+          displayAuthor = 'The Clear Quran Allah Edition';
+        }
+      }
     }
 
     editions.push({
