@@ -64,6 +64,7 @@ const SurahPage: React.FC = () => {
   });
   
   const rangePlaybackRef = useRef({ start: 1, end: 1, loop: false, current: 1, active: false, repeatCount: 1, currentRepeat: 1, continueNextSurah: false });
+  const playRef = useRef<(surahNumber: number, ayahNumber: number) => Promise<void>>();
   const ayahRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   const { loading, error, fetchSurah } = useQuranData();
@@ -82,8 +83,11 @@ const SurahPage: React.FC = () => {
       
       // Check if we need to repeat the current ayah
       if (currentRepeat < repeatCount) {
-        // Repeat same ayah — auto-play effect will fire since isPlaying becomes false
         rangePlaybackRef.current.currentRepeat = currentRepeat + 1;
+        // Play immediately to keep audio session alive on lock screen
+        if (playRef.current && surahNumber) {
+          playRef.current(Number(surahNumber), current);
+        }
         return;
       }
       
@@ -96,11 +100,18 @@ const SurahPage: React.FC = () => {
         rangePlaybackRef.current.current = nextAyah;
         setCurrentRangeAyah(nextAyah);
         setFocusedAyahIndex(nextAyah - 1);
+        // Play immediately — no setTimeout that would get suspended on lock screen
+        if (playRef.current && surahNumber) {
+          playRef.current(Number(surahNumber), nextAyah);
+        }
       } else if (loop) {
         // Loop back to start
         rangePlaybackRef.current.current = start;
         setCurrentRangeAyah(start);
         setFocusedAyahIndex(start - 1);
+        if (playRef.current && surahNumber) {
+          playRef.current(Number(surahNumber), start);
+        }
       } else if (rangePlaybackRef.current.continueNextSurah) {
         // Continue to next surah
         const currentSurahNum = Number(surahNumber);
@@ -145,14 +156,18 @@ const SurahPage: React.FC = () => {
     onEnded: handleAudioEnded,
   });
 
-  // Auto-play next ayah in range playback
+  // Keep playRef in sync so handleAudioEnded can call play() directly
+  playRef.current = play;
+
+  // Fallback: Auto-play next ayah in range playback (for cases where direct play didn't fire)
   useEffect(() => {
     if (rangePlaybackActive && !isPlaying && !isLoading && surahNumber) {
+      // Use a short timeout as fallback only — primary path is direct play in onEnded
       const timer = setTimeout(() => {
         if (rangePlaybackRef.current.active) {
           play(Number(surahNumber), rangePlaybackRef.current.current);
         }
-      }, 300);
+      }, 100);
       return () => clearTimeout(timer);
     }
   }, [currentRangeAyah, rangePlaybackActive, isPlaying, isLoading, surahNumber, play]);
