@@ -35,7 +35,7 @@ const languageCodeMap: Record<string, string> = {
   'achinese': 'ace', 'afar': 'aa', 'afrikaans': 'af', 'albanian': 'sq', 'amharic': 'am', 'arabic': 'ar',
   'assamese': 'as', 'azerbaijani': 'az', 'bambara': 'bm', 'bangla': 'bn', 'bengali': 'bn', 'bosnian': 'bs',
   'bulgarian': 'bg', 'burmese': 'my', 'catalan': 'ca', 'chechen': 'ce', 'chichewa': 'ny', 'chinese': 'zh',
-  'croatian': 'hr', 'czech': 'cs', 'danish': 'da', 'dari': 'prs', 'divehi': 'dv', 'dutch': 'nl',
+  'croatian': 'hr', 'czech': 'cs', 'dagbani': 'dag', 'danish': 'da', 'dari': 'prs', 'divehi': 'dv', 'dutch': 'nl',
   'english': 'en', 'esperanto': 'eo', 'estonian': 'et', 'farsi': 'fa', 'filipino': 'fil', 'finnish': 'fi',
   'french': 'fr', 'fulah': 'ff', 'german': 'de', 'gujarati': 'gu', 'hausa': 'ha', 'hebrew': 'he',
   'hindi': 'hi', 'hungarian': 'hu', 'indonesian': 'id', 'iranun': 'ilp', 'italian': 'it', 'japanese': 'ja',
