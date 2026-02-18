@@ -720,7 +720,7 @@ const SurahPage: React.FC = () => {
                   <span className="text-sm font-medium">Range Player</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-primary-foreground/70">
+                  <span className="text-xs text-primary-foreground font-medium bg-primary-foreground/20 px-2 py-1 rounded-lg">
                     Ayah {rangeStart} → {rangeEnd}
                   </span>
                   <ChevronRight className={cn(
