@@ -659,7 +659,7 @@ const LearnPage: React.FC = () => {
               <LearnArabicCourse onClose={() => setShowAlphabetCourse(false)} />
             )}
             {showWuduCourse && (
-              <div className="fixed inset-0 bg-background z-50 overflow-auto p-4 pb-24">
+              <div className="fixed inset-0 bg-background z-50 overflow-auto p-4 pb-8">
                 <WuduCourse 
                   onBack={() => setShowWuduCourse(false)}
                   onComplete={(xp) => {
@@ -702,7 +702,7 @@ const LearnPage: React.FC = () => {
             {/* Mode Selection Sheet */}
             {showModeSelector && (
               <div className="fixed inset-0 bg-black/50 z-50 flex items-end">
-                <div className="bg-background rounded-t-3xl w-full p-6 pb-24 animate-slide-in-up">
+                <div className="bg-background rounded-t-3xl w-full p-6 pb-8 animate-slide-in-up">
                   <div className="flex items-center justify-between mb-6">
                     <h3 className="text-lg font-semibold">Choose Practice Mode</h3>
                     <Button variant="ghost" size="sm" onClick={() => setShowModeSelector(false)}>

@@ -238,7 +238,7 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none">
-          <div className="px-4 py-6 pb-32 flex flex-col items-center gap-8">
+          <div className="px-4 py-6 pb-8 flex flex-col items-center gap-8">
             <div className="text-center w-full">
               <p className="text-muted-foreground mb-4">What is this vowel mark?</p>
               <div className="text-8xl font-arabic mb-4">{currentQuestion.withLetter}</div>
@@ -465,7 +465,7 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
         </div>
 
         <div className="flex-1 overflow-y-auto scrollbar-none">
-          <TabsContent value={selectedCategory} className="p-4 m-0 pb-24">
+          <TabsContent value={selectedCategory} className="p-4 m-0 pb-8">
             {selectedCategory !== 'all' && (
               <div className="mb-4">
                 <h3 className="font-semibold">

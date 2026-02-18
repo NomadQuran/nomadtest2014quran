@@ -161,7 +161,7 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
   if (!selectedDhikr) {
     return (
       <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
-        <div className="max-w-lg mx-auto px-4 py-6 pb-24">
+        <div className="max-w-lg mx-auto px-4 py-6 pb-8">
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">

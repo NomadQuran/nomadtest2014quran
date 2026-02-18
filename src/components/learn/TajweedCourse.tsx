@@ -217,7 +217,7 @@ export const TajweedCourse = ({ onClose }: TajweedCourseProps) => {
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none">
-          <div className="px-4 py-6 pb-32 flex flex-col items-center gap-6">
+          <div className="px-4 py-6 pb-8 flex flex-col items-center gap-6">
             <div className="text-center w-full max-w-md">
               <p className="text-muted-foreground mb-4">Which Tajweed rule applies to this example?</p>
               <div className="text-4xl font-arabic mb-2">{quizState.currentExample.arabic}</div>
@@ -448,7 +448,7 @@ export const TajweedCourse = ({ onClose }: TajweedCourseProps) => {
         </div>
 
         <div className="flex-1 overflow-y-auto scrollbar-none">
-          <TabsContent value={selectedCategory} className="p-4 m-0 pb-24">
+          <TabsContent value={selectedCategory} className="p-4 m-0 pb-8">
             {selectedCategory !== 'all' && (
               <div className="mb-4">
                 <h3 className="font-semibold">
