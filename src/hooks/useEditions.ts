@@ -96,6 +96,11 @@ function parseEditions(data: Record<string, any>): FawazEdition[] {
     if (normalizedKey === 'quran' || (normalizedKey.includes('quran-') && !normalizedKey.includes('tajwee'))) {
       continue;
     }
+
+    // Skip Latin transliteration variants (-la, -lad, -la1, -la2, etc.)
+    if (/-la\d*$/.test(normalizedKey) || /-lad\d*$/.test(normalizedKey)) {
+      continue;
+    }
     
     const editionId = value.name || normalizedKey;
     
