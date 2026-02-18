@@ -43,7 +43,7 @@ const languageCodeMap: Record<string, string> = {
   'kurdish': 'ku', 'kyrgyz': 'ky', 'lao': 'lo', 'malay': 'ms', 'malayalam': 'ml',
   'mandarin': 'zh', 'marathi': 'mr', 'nepali': 'ne', 'norwegian': 'no', 'oriya': 'or',
   'oromo': 'om', 'pashto': 'ps', 'persian': 'fa', 'polish': 'pl', 'portuguese': 'pt',
-  'punjabi': 'pa', 'romanian': 'ro', 'russian': 'ru', 'sindhi': 'sd', 'sinhala': 'si',
+  'punjabi': 'pa', 'romanian': 'ro', 'rundi': 'run', 'russian': 'ru', 'sindhi': 'sd', 'sinhala': 'si',
   'somali': 'so', 'sotho': 'st', 'spanish': 'es', 'sundanese': 'su', 'swahili': 'sw', 'swedish': 'sv',
   'tagalog': 'tl', 'tajik': 'tg', 'tamil': 'ta', 'tatar': 'tt', 'telugu': 'te',
   'thai': 'th', 'turkish': 'tr', 'turkmen': 'tk', 'ukrainian': 'uk', 'urdu': 'ur',
