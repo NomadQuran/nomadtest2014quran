@@ -3,7 +3,7 @@ import { useProfile } from '@/context/ProfileContext';
 
 const FAWAZ_EDITIONS_URL = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions.json';
 const FAWAZ_EDITIONS_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions.json';
-const CACHE_KEY = 'fawaz-editions-cache-v5';
+const CACHE_KEY = 'fawaz-editions-cache-v6';
 const CACHE_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 days
 const FAVORITES_KEY = 'quran-favorite-editions';
 
@@ -89,6 +89,19 @@ function parseEditions(data: Record<string, any>): FawazEdition[] {
       continue;
     }
     
+    // Only keep 4 specific English translations
+    if ((value.language || '').toLowerCase() === 'english') {
+      const author = (value.author || '').toLowerCase();
+      const name = (value.name || normalizedKey).toLowerCase();
+      const isAllowed = 
+        author.includes('abdel haleem') ||
+        author.includes('umm muhammad') ||
+        (author.includes('mustafa khattab') && name.includes('allah')) ||
+        (author.includes('mustafa khattab') && name.includes('god')) ||
+        name.includes('mustafakhlat'); // The Clear Quran (Khattab) from legacy
+      if (!isAllowed) continue;
+    }
+
     // Skip if it's a Quran text edition (not translation)
     if (normalizedKey === 'quran' || (normalizedKey.includes('quran-') && !normalizedKey.includes('tajwee'))) {
       continue;
