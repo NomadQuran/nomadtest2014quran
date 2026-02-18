@@ -379,17 +379,24 @@ const SurahPage: React.FC = () => {
   // Auto-play all ayahs when navigating from "continue to next surah"
   const autoPlayTriggered = useRef(false);
   useEffect(() => {
+    console.log('[SurahPage] autoPlayAll check:', { 
+      autoPlayAll: location.state?.autoPlayAll, 
+      ayahsLength: ayahs.length, 
+      surahNumber, 
+      triggered: autoPlayTriggered.current 
+    });
     if (location.state?.autoPlayAll && ayahs.length > 0 && surahNumber && !autoPlayTriggered.current) {
       autoPlayTriggered.current = true;
-      // Clear the state so it doesn't re-trigger
-      window.history.replaceState({}, '');
+      // Clear the navigation state properly via React Router
+      navigate(`/surah/${surahNumber}`, { replace: true, state: {} });
       // Delay to ensure audio element is fully ready after mount
       const timer = setTimeout(() => {
+        console.log('[SurahPage] Auto-starting range playback for surah', surahNumber, 'with', ayahs.length, 'ayahs');
         handleRangePlay(1, ayahs.length, false, 1, true);
-      }, 500);
+      }, 600);
       return () => clearTimeout(timer);
     }
-  }, [location.state?.autoPlayAll, ayahs.length, surahNumber, handleRangePlay]);
+  }, [location.state?.autoPlayAll, ayahs.length, surahNumber, handleRangePlay, navigate]);
 
   // Cleanup on unmount
   useEffect(() => {
