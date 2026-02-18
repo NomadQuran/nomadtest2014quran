@@ -202,14 +202,23 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
           </div>
 
           {/* Loop Toggle */}
-          <div className="flex items-center justify-between p-4 bg-card rounded-xl border border-border">
+          <button
+            type="button"
+            onClick={() => setLoopEnabled(!loopEnabled)}
+            className={cn(
+              "flex items-center justify-between w-full p-4 rounded-xl border-2 transition-all",
+              loopEnabled
+                ? "bg-primary/15 border-primary shadow-sm"
+                : "bg-card border-border"
+            )}
+          >
             <div className="flex items-center gap-3">
               <RotateCcw className={cn(
                 "w-5 h-5",
                 loopEnabled ? "text-primary" : "text-muted-foreground"
               )} />
-              <div>
-                <Label className="text-base font-medium">Loop Playback</Label>
+              <div className="text-left">
+                <Label className="text-base font-medium pointer-events-none">Loop Playback</Label>
                 <p className="text-sm text-muted-foreground">
                   Repeat the selected range
                 </p>
@@ -218,19 +227,29 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
             <Switch
               checked={loopEnabled}
               onCheckedChange={setLoopEnabled}
+              className="pointer-events-none"
             />
-          </div>
+          </button>
 
           {/* Continue to Next Surah Toggle */}
           {!isLastSurah && (
-            <div className="flex items-center justify-between p-4 bg-card rounded-xl border border-border">
+            <button
+              type="button"
+              onClick={() => setContinueNextSurah(!continueNextSurah)}
+              className={cn(
+                "flex items-center justify-between w-full p-4 rounded-xl border-2 transition-all",
+                continueNextSurah
+                  ? "bg-primary/15 border-primary shadow-sm"
+                  : "bg-card border-border"
+              )}
+            >
               <div className="flex items-center gap-3">
                 <SkipForward className={cn(
                   "w-5 h-5",
                   continueNextSurah ? "text-primary" : "text-muted-foreground"
                 )} />
-                <div>
-                  <Label className="text-base font-medium">Continue to Next Surah</Label>
+                <div className="text-left">
+                  <Label className="text-base font-medium pointer-events-none">Continue to Next Surah</Label>
                   <p className="text-sm text-muted-foreground">
                     Auto-play next surah when done
                   </p>
@@ -239,20 +258,19 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
               <Switch
                 checked={continueNextSurah}
                 onCheckedChange={setContinueNextSurah}
+                className="pointer-events-none"
               />
-            </div>
+            </button>
           )}
 
           {/* Action Buttons */}
           <div className="flex gap-3 pt-2">
             <Button
               variant="outline"
-              onClick={handleReset}
+              onClick={() => setOpen(false)}
               className="flex-1"
-              disabled={isLoading}
             >
-              <RotateCcw className="w-4 h-4 mr-2" />
-              Reset
+              Close
             </Button>
             <Button
               variant={isPlaying ? "destructive" : "default"}
