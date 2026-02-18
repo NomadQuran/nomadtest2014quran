@@ -43,7 +43,7 @@ const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-3">
           {showBack && (
             <Button
-              variant="ghost"
+              variant="secondary"
               size="icon"
               onClick={handleBack}
               className="shrink-0"
