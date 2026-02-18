@@ -816,21 +816,72 @@ const SurahPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Loop toggle and actions */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <RotateCcw className={cn(
-                        "w-4 h-4",
+                  {/* Loop & Next Surah Toggles */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newVal = !rangeLoop;
+                        setRangeLoop(newVal);
+                        if (newVal) setRangeContinueNext(false);
+                      }}
+                      className={cn(
+                        "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-center",
+                        rangeLoop
+                          ? "bg-primary-foreground/25 border-primary-foreground/60 shadow-sm"
+                          : "bg-transparent border-primary-foreground/15"
+                      )}
+                    >
+                      <div className={cn(
+                        "w-8 h-8 rounded-full flex items-center justify-center",
+                        rangeLoop ? "bg-primary-foreground/30" : "bg-primary-foreground/10"
+                      )}>
+                        <RotateCcw className={cn(
+                          "w-4 h-4",
+                          rangeLoop ? "text-primary-foreground" : "text-primary-foreground/40"
+                        )} />
+                      </div>
+                      <span className={cn(
+                        "text-xs font-semibold",
                         rangeLoop ? "text-primary-foreground" : "text-primary-foreground/50"
-                      )} />
-                      <span className="text-sm text-primary-foreground/80">Loop</span>
-                      <Switch
-                        checked={rangeLoop}
-                        onCheckedChange={setRangeLoop}
-                        className="data-[state=checked]:bg-primary-foreground/30"
-                      />
-                    </div>
-                    {rangePlaybackActive && (
+                      )}>Loop</span>
+                    </button>
+
+                    {Number(surahNumber) < 114 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newVal = !rangeContinueNext;
+                          setRangeContinueNext(newVal);
+                          if (newVal) setRangeLoop(false);
+                        }}
+                        className={cn(
+                          "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-center",
+                          rangeContinueNext
+                            ? "bg-primary-foreground/25 border-primary-foreground/60 shadow-sm"
+                            : "bg-transparent border-primary-foreground/15"
+                        )}
+                      >
+                        <div className={cn(
+                          "w-8 h-8 rounded-full flex items-center justify-center",
+                          rangeContinueNext ? "bg-primary-foreground/30" : "bg-primary-foreground/10"
+                        )}>
+                          <SkipForward className={cn(
+                            "w-4 h-4",
+                            rangeContinueNext ? "text-primary-foreground" : "text-primary-foreground/40"
+                          )} />
+                        </div>
+                        <span className={cn(
+                          "text-xs font-semibold",
+                          rangeContinueNext ? "text-primary-foreground" : "text-primary-foreground/50"
+                        )}>Next Surah</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Stop button when active */}
+                  {rangePlaybackActive && (
+                    <div className="flex justify-center">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -840,24 +891,6 @@ const SurahPage: React.FC = () => {
                         <X className="w-4 h-4 mr-1" />
                         Stop
                       </Button>
-                    )}
-                   </div>
-
-                  {/* Continue to Next Surah */}
-                  {Number(surahNumber) < 114 && (
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <SkipForward className={cn(
-                          "w-4 h-4",
-                          rangeContinueNext ? "text-primary-foreground" : "text-primary-foreground/50"
-                        )} />
-                        <span className="text-sm text-primary-foreground/80">Next Surah</span>
-                        <Switch
-                          checked={rangeContinueNext}
-                          onCheckedChange={setRangeContinueNext}
-                          className="data-[state=checked]:bg-primary-foreground/30"
-                        />
-                      </div>
                     </div>
                   )}
                 </div>
