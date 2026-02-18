@@ -343,11 +343,11 @@ const LearnPage: React.FC = () => {
     }
     
     const current = session[currentIndex];
-    updateProgress(
-      current.surahNumber, 
-      current.ayahNumber, 
-      Math.min((progress.find(p => p.surahNumber === current.surahNumber && p.ayahNumber === current.ayahNumber)?.level || 0) + 1, 5)
-    );
+    const practiceLevel = progress.find(p => p.surahNumber === current.surahNumber && p.ayahNumber === current.ayahNumber)?.level || 0;
+    // Practice only marks as learned (level 1), doesn't level up beyond that — only Ayah Review levels up retention
+    if (practiceLevel < 1) {
+      updateProgress(current.surahNumber, current.ayahNumber, 1);
+    }
     
     setGameState(prev => ({
       ...prev,
