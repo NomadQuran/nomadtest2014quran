@@ -264,7 +264,7 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
 
       {/* Content */}
       <ScrollArea className="flex-1">
-        <div className="p-4 pb-24 space-y-3">
+        <div className="p-4 pb-8 space-y-3">
           {filteredContent.type === 'chapters' && (
             <>
               {filteredContent.chapters.map(chapter => (

@@ -454,7 +454,7 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto scrollbar-none p-4 pb-24">
+        <div className="flex-1 overflow-y-auto scrollbar-none p-4 pb-8">
           <div className="max-w-lg mx-auto space-y-3 pb-8">
             <div className="bg-islamic rounded-2xl p-5 mb-4 text-center">
               <p className="font-arabic text-2xl text-primary-foreground mb-2">الصَّلَاة</p>

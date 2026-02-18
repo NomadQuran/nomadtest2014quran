@@ -654,7 +654,7 @@ const handleReviewAnswer = (answer: string) => {
         />
 
         <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none">
-          <div className="px-4 py-6 pb-32 flex flex-col items-center gap-6">
+          <div className="px-4 py-6 pb-8 flex flex-col items-center gap-6">
             <div className="flex items-center gap-2 text-gold">
               <RotateCcw className="w-5 h-5" />
               <span className="font-medium">Spaced Repetition Review</span>
@@ -732,7 +732,7 @@ const handleReviewAnswer = (answer: string) => {
         />
 
         <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none">
-          <div className="max-w-md mx-auto px-4 py-6 pb-32">
+          <div className="max-w-md mx-auto px-4 py-6 pb-8">
             <LetterTracingCanvas
               letter={currentLetter}
               onComplete={handlePracticeComplete}
@@ -786,7 +786,7 @@ const handleReviewAnswer = (answer: string) => {
         />
 
         <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none">
-          <div className="px-4 py-6 pb-32 flex flex-col items-center gap-6">
+          <div className="px-4 py-6 pb-8 flex flex-col items-center gap-6">
             <p className="text-muted-foreground text-center">
               {quizState.quizType === 'name' ? 'What is the name of this letter?' : 
                quizState.quizType === 'form' ? 'Select the correct letter:' : 
@@ -855,7 +855,7 @@ const handleReviewAnswer = (answer: string) => {
 
     return (
       <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
-        <div className="max-w-lg mx-auto px-4 py-6 pb-24">
+        <div className="max-w-lg mx-auto px-4 py-6 pb-8">
           <div className="flex items-center justify-between mb-6">
             <Button variant="ghost" size="icon" onClick={() => setSelectedLetter(null)}>
               <ArrowLeft className="w-5 h-5" />
@@ -983,7 +983,7 @@ const handleReviewAnswer = (answer: string) => {
 
     return (
       <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
-        <div className="max-w-lg mx-auto px-4 py-6 pb-24">
+        <div className="max-w-lg mx-auto px-4 py-6 pb-8">
           <div className="flex items-center justify-between mb-6">
             <Button variant="ghost" size="icon" onClick={() => setCurrentLesson(null)}>
               <ArrowLeft className="w-5 h-5" />
@@ -1084,7 +1084,7 @@ const handleReviewAnswer = (answer: string) => {
   // Main View
   return (
     <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
-      <div className="max-w-lg mx-auto px-4 py-6 pb-24">
+      <div className="max-w-lg mx-auto px-4 py-6 pb-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
