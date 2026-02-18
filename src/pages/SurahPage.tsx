@@ -663,7 +663,7 @@ const SurahPage: React.FC = () => {
         }}
       />
       
-      <div className={cn("min-h-screen", !showRangeHeader && "pb-20")}>
+      <div className={cn("min-h-screen", !showRangeHeader && "pb-4")}>
       {showRangeHeader ? (
         <RangePlaybackHeader
           currentAyah={currentRangeAyah}
