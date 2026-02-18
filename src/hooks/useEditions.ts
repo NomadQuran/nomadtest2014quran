@@ -84,11 +84,8 @@ function parseEditions(data: Record<string, any>): FawazEdition[] {
     // Normalize key (convert underscores to dashes for consistency)
     const normalizedKey = key.replace(/_/g, '-');
     
-    // Skip Arabic-only editions (Quran text, not translations)
-    if (normalizedKey.startsWith('ara-qurantajwee') || 
-        normalizedKey.startsWith('ara-quranuthmanisimple') ||
-        normalizedKey.startsWith('ara-quransimple') ||
-        normalizedKey.startsWith('ara-quran')) {
+    // Skip all Arabic editions entirely
+    if (normalizedKey.startsWith('ara-') || (value.language || '').toLowerCase() === 'arabic') {
       continue;
     }
     
