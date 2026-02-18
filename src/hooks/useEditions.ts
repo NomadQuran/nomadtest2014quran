@@ -3,7 +3,7 @@ import { useProfile } from '@/context/ProfileContext';
 
 const FAWAZ_EDITIONS_URL = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions.json';
 const FAWAZ_EDITIONS_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions.json';
-const CACHE_KEY = 'fawaz-editions-cache-v6';
+const CACHE_KEY = 'fawaz-editions-cache-v7';
 const CACHE_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 days
 const FAVORITES_KEY = 'quran-favorite-editions';
 
@@ -125,10 +125,22 @@ function parseEditions(data: Record<string, any>): FawazEdition[] {
     
     const languageCode = getLanguageCode(value.language || '');
     
+    // Override display names for specific editions
+    let displayAuthor = value.author || 'Unknown';
+    const nameLower = (value.name || normalizedKey).toLowerCase();
+    const authorLower = displayAuthor.toLowerCase();
+    if (authorLower.includes('umm muhammad')) {
+      displayAuthor = 'Sahih International';
+    } else if (authorLower.includes('mustafa khattab') && nameLower.includes('allah')) {
+      displayAuthor = 'The Clear Quran Allah Edition';
+    } else if (authorLower.includes('mustafa khattab') && nameLower.includes('god')) {
+      displayAuthor = 'The Clear Quran God Edition';
+    }
+
     editions.push({
       id: editionId,
-      name: formatEditionName(value.name, value.author, value.language),
-      author: value.author || 'Unknown',
+      name: formatEditionName(value.name, displayAuthor, value.language),
+      author: displayAuthor,
       language: value.language || 'Unknown',
       languageCode,
       direction: value.direction === 'rtl' ? 'rtl' : 'ltr',
