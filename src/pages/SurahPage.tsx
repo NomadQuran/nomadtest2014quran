@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { Info, ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Play, Pause, BookmarkPlus, BookmarkCheck, Repeat, Repeat1, ListMusic, RotateCcw, Settings2 } from 'lucide-react';
+import { Info, ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Play, Pause, BookmarkPlus, BookmarkCheck, Repeat, Repeat1, ListMusic, RotateCcw, Settings2, SkipForward } from 'lucide-react';
 import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
@@ -50,6 +50,7 @@ const SurahPage: React.FC = () => {
   const [showRangeControls, setShowRangeControls] = useState(false);
   const [currentRangeAyah, setCurrentRangeAyah] = useState(1);
   const [rangeRepeatCount, setRangeRepeatCount] = useState(1);
+  const [rangeContinueNext, setRangeContinueNext] = useState(false);
   const [wordByWordMode, setWordByWordMode] = useState(() => {
     const saved = localStorage.getItem('quran-wbw-mode');
     return saved ? JSON.parse(saved) : false;
@@ -805,7 +806,25 @@ const SurahPage: React.FC = () => {
                         Stop
                       </Button>
                     )}
-                  </div>
+                   </div>
+
+                  {/* Continue to Next Surah */}
+                  {Number(surahNumber) < 114 && (
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <SkipForward className={cn(
+                          "w-4 h-4",
+                          rangeContinueNext ? "text-primary-foreground" : "text-primary-foreground/50"
+                        )} />
+                        <span className="text-sm text-primary-foreground/80">Next Surah</span>
+                        <Switch
+                          checked={rangeContinueNext}
+                          onCheckedChange={setRangeContinueNext}
+                          className="data-[state=checked]:bg-primary-foreground/30"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -820,7 +839,7 @@ const SurahPage: React.FC = () => {
                         handleRangeResume();
                       }
                     } else {
-                      handleRangePlay(rangeStart, rangeEnd, rangeLoop, rangeRepeatCount);
+                      handleRangePlay(rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext);
                     }
                     setShowRangeControls(false);
                   }}
