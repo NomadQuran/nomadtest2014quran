@@ -35,6 +35,16 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
   const [repeatCount, setRepeatCount] = useState(1);
   const [continueNextSurah, setContinueNextSurah] = useState(false);
 
+  const handleLoopChange = (val: boolean) => {
+    setLoopEnabled(val);
+    if (val) setContinueNextSurah(false);
+  };
+
+  const handleContinueChange = (val: boolean) => {
+    setContinueNextSurah(val);
+    if (val) setLoopEnabled(false);
+  };
+
   // Update end ayah when totalAyahs changes
   useEffect(() => {
     if (endAyah > totalAyahs) {
@@ -204,7 +214,7 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
           {/* Loop Toggle */}
           <button
             type="button"
-            onClick={() => setLoopEnabled(!loopEnabled)}
+            onClick={() => handleLoopChange(!loopEnabled)}
             className={cn(
               "flex items-center justify-between w-full p-4 rounded-xl border-2 transition-all",
               loopEnabled
@@ -226,7 +236,7 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
             </div>
             <Switch
               checked={loopEnabled}
-              onCheckedChange={setLoopEnabled}
+              onCheckedChange={handleLoopChange}
               className="pointer-events-none"
             />
           </button>
@@ -235,7 +245,7 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
           {!isLastSurah && (
             <button
               type="button"
-              onClick={() => setContinueNextSurah(!continueNextSurah)}
+              onClick={() => handleContinueChange(!continueNextSurah)}
               className={cn(
                 "flex items-center justify-between w-full p-4 rounded-xl border-2 transition-all",
                 continueNextSurah
@@ -257,7 +267,7 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
               </div>
               <Switch
                 checked={continueNextSurah}
-                onCheckedChange={setContinueNextSurah}
+                onCheckedChange={handleContinueChange}
                 className="pointer-events-none"
               />
             </button>
