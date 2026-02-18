@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Play, Pause, RotateCcw, Settings2, Repeat1, SkipForward } from 'lucide-react';
+import { Play, Pause, RotateCcw, Settings2, Repeat1, SkipForward, Check } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -217,21 +217,25 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => {
-                  if (loopEnabled) {
-                    handleLoopChange(false);
-                  } else {
-                    handleLoopChange(true);
-                  }
-                }}
+                onClick={() => handleLoopChange(!loopEnabled)}
                 className={cn(
-                  "flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all text-center",
+                  "relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all text-center",
                   loopEnabled
-                    ? "bg-primary text-primary-foreground border-primary shadow-md"
-                    : "bg-muted/50 text-muted-foreground border-transparent hover:border-border"
+                    ? "bg-primary text-primary-foreground border-primary shadow-md scale-[1.02]"
+                    : "bg-muted/40 text-muted-foreground border-border/50"
                 )}
               >
-                <RotateCcw className="w-6 h-6" />
+                {loopEnabled && (
+                  <span className="absolute top-2 right-2 bg-primary-foreground/20 rounded-full p-0.5">
+                    <Check className="w-3.5 h-3.5" />
+                  </span>
+                )}
+                <div className={cn(
+                  "w-10 h-10 rounded-full flex items-center justify-center",
+                  loopEnabled ? "bg-primary-foreground/20" : "bg-muted"
+                )}>
+                  <RotateCcw className="w-5 h-5" />
+                </div>
                 <span className="text-sm font-semibold">Loop</span>
                 <span className={cn("text-xs", loopEnabled ? "text-primary-foreground/80" : "text-muted-foreground")}>
                   Repeat range
@@ -241,21 +245,25 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
               {!isLastSurah && (
                 <button
                   type="button"
-                  onClick={() => {
-                    if (continueNextSurah) {
-                      handleContinueChange(false);
-                    } else {
-                      handleContinueChange(true);
-                    }
-                  }}
+                  onClick={() => handleContinueChange(!continueNextSurah)}
                   className={cn(
-                    "flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all text-center",
+                    "relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all text-center",
                     continueNextSurah
-                      ? "bg-primary text-primary-foreground border-primary shadow-md"
-                      : "bg-muted/50 text-muted-foreground border-transparent hover:border-border"
+                      ? "bg-primary text-primary-foreground border-primary shadow-md scale-[1.02]"
+                      : "bg-muted/40 text-muted-foreground border-border/50"
                   )}
                 >
-                  <SkipForward className="w-6 h-6" />
+                  {continueNextSurah && (
+                    <span className="absolute top-2 right-2 bg-primary-foreground/20 rounded-full p-0.5">
+                      <Check className="w-3.5 h-3.5" />
+                    </span>
+                  )}
+                  <div className={cn(
+                    "w-10 h-10 rounded-full flex items-center justify-center",
+                    continueNextSurah ? "bg-primary-foreground/20" : "bg-muted"
+                  )}>
+                    <SkipForward className="w-5 h-5" />
+                  </div>
                   <span className="text-sm font-semibold">Next Surah</span>
                   <span className={cn("text-xs", continueNextSurah ? "text-primary-foreground/80" : "text-muted-foreground")}>
                     Auto-continue
