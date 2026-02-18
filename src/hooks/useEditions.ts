@@ -98,17 +98,22 @@ function parseEditions(data: Record<string, any>): FawazEdition[] {
     }
 
     // Skip Latin transliteration variants (-la, -lad, -la1, -la2, etc.)
-    if (/-la\d*$/.test(normalizedKey) || /-lad\d*$/.test(normalizedKey)) {
+    // Check both the key and the edition name for these suffixes
+    const editionName = value.name || normalizedKey;
+    if (/-la\d*$/.test(normalizedKey) || /-lad\d*$/.test(normalizedKey) ||
+        /-la\d*$/.test(editionName) || /-lad\d*$/.test(editionName)) {
       continue;
     }
     
-    const editionId = value.name || normalizedKey;
+    const editionId = editionName;
     
-    // Skip duplicates (same edition id)
-    if (seenIds.has(editionId)) {
+    // Deduplicate by author + language to catch remaining duplicates
+    const dedupeKey = `${(value.author || '').toLowerCase().trim()}_${(value.language || '').toLowerCase().trim()}`;
+    if (seenIds.has(editionId) || seenIds.has(dedupeKey)) {
       continue;
     }
     seenIds.add(editionId);
+    seenIds.add(dedupeKey);
     
     const languageCode = getLanguageCode(value.language || '');
     
