@@ -81,6 +81,7 @@ const LearnPage: React.FC = () => {
   const [showSurahModeSelector, setShowSurahModeSelector] = useState(false);
   const [showReviewModeSelector, setShowReviewModeSelector] = useState(false);
   const [reviewGameMode, setReviewGameMode] = useState<GameMode>('mixed');
+  const [reviewSessionSize, setReviewSessionSize] = useState(5);
   const [session, setSession] = useState<LearnSession[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentQuizMode, setCurrentQuizMode] = useState<QuizMode>('flashcard');
@@ -683,6 +684,7 @@ const LearnPage: React.FC = () => {
               <AyahReviewCourse 
                 onClose={() => setShowAyahReview(false)}
                 gameMode={reviewGameMode}
+                sessionLimit={reviewSessionSize}
                 onXPGain={(xp) => {
                   const newXp = gameState.xp + xp;
                   const newLevel = Math.floor(newXp / 100) + 1;
@@ -769,13 +771,18 @@ const LearnPage: React.FC = () => {
             <QuizModeSelectionDialog
               isOpen={showReviewModeSelector}
               onClose={() => setShowReviewModeSelector(false)}
-              onStart={(mode) => {
+              onStart={(mode, size) => {
                 setReviewGameMode(mode);
+                if (size) setReviewSessionSize(size);
                 setShowReviewModeSelector(false);
                 setShowAyahReview(true);
               }}
               title="Review Due Ayahs"
               subtitle={`${ayahsDueForReview.length} ayah${ayahsDueForReview.length !== 1 ? 's' : ''} ready for review`}
+              showSessionSlider
+              totalAyahs={ayahsDueForReview.length}
+              sessionSize={reviewSessionSize}
+              onSessionSizeChange={setReviewSessionSize}
             />
 
             {/* Surah Selection */}
