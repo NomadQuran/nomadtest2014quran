@@ -22,7 +22,7 @@ import desertMoon from '@/assets/backgrounds/desert-moon.jpg';
 import nabawiArches from '@/assets/backgrounds/nabawi-arches.jpg';
 import alhambraArchway from '@/assets/backgrounds/alhambra-archway.jpg';
 import alhambraColumns from '@/assets/backgrounds/alhambra-columns.jpg';
-import nabawiCorridor from '@/assets/backgrounds/nabawi-corridor.jpg';
+
 
 export const backgroundImages: Record<string, string | null> = {
   none: null,
@@ -47,7 +47,7 @@ export const backgroundImages: Record<string, string | null> = {
   'nabawi-arches': nabawiArches,
   'alhambra-archway': alhambraArchway,
   'alhambra-columns': alhambraColumns,
-  'nabawi-corridor': nabawiCorridor,
+  
 };
 
 const applyBackground = () => {
