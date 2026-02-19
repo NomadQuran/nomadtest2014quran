@@ -42,10 +42,12 @@ const SettingsPage: React.FC = () => {
     <>
       {/* Fixed background image layer */}
       <div 
-        className="fixed inset-0 bg-cover bg-center bg-no-repeat -z-10"
+        className="fixed inset-0 bg-center -z-10"
         style={{ 
           backgroundImage: 'var(--app-background-image)',
-          backgroundColor: 'hsl(var(--custom-background))'
+          backgroundColor: 'hsl(var(--custom-background))',
+          backgroundSize: 'var(--app-background-size, cover)',
+          backgroundRepeat: 'var(--app-background-repeat, no-repeat)',
         }}
       />
       {/* Overlay for readability */}

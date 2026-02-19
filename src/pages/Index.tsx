@@ -75,10 +75,12 @@ const Index: React.FC = () => {
     <>
       {/* Fixed background image layer - uses lvh to prevent resize on mobile */}
       <div 
-        className="fixed top-0 left-0 right-0 -z-10 bg-cover bg-center bg-no-repeat"
+        className="fixed top-0 left-0 right-0 -z-10 bg-center"
         style={{ 
           backgroundImage: 'var(--app-background-image)',
           backgroundColor: 'hsl(var(--custom-background))',
+          backgroundSize: 'var(--app-background-size, cover)',
+          backgroundRepeat: 'var(--app-background-repeat, no-repeat)',
           height: '100lvh',
           minHeight: '100vh',
         }}
