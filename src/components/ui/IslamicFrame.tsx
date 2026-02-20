@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-export type FrameVariant = 'none' | 'classic' | 'arabesque' | 'geometric' | 'minimal' | 'royal' | 'star';
+export type FrameVariant = 'none' | 'ornate' | 'flourish' | 'banner';
 export type FrameColor = 'gold' | 'silver' | 'copper' | 'emerald' | 'sapphire' | 'ruby' | 'ivory';
 
 interface IslamicFrameProps {
@@ -15,7 +15,9 @@ const FRAME_KEY = 'islamic-frame-variant';
 const FRAME_COLOR_KEY = 'islamic-frame-color';
 
 export function getStoredFrameVariant(): FrameVariant {
-  return (localStorage.getItem(FRAME_KEY) as FrameVariant) || 'none';
+  const stored = localStorage.getItem(FRAME_KEY) as FrameVariant;
+  if (stored && allFrameVariants.includes(stored)) return stored;
+  return 'none';
 }
 export function setStoredFrameVariant(v: FrameVariant) {
   localStorage.setItem(FRAME_KEY, v);
@@ -49,176 +51,183 @@ export const frameColorLabels: Record<FrameColor, string> = {
 
 export const allFrameColors: FrameColor[] = ['gold', 'silver', 'copper', 'emerald', 'sapphire', 'ruby', 'ivory'];
 
-// Helper to get the HSL color string
 function fc(hsl: string, opacity?: number) {
   return opacity !== undefined ? `hsl(${hsl} / ${opacity})` : `hsl(${hsl})`;
 }
 
-/** Classic */
-const ClassicFrame: React.FC<{ children: React.ReactNode; className?: string; hsl: string }> = ({ children, className, hsl }) => (
-  <div className={cn("relative flex items-center justify-center py-4 px-8", className)} style={{ color: fc(hsl) }}>
-    <div className="absolute inset-0 rounded-2xl border-2" style={{ borderColor: fc(hsl, 0.4) }} />
-    <div className="absolute inset-[5px] rounded-xl border" style={{ borderColor: fc(hsl, 0.25) }} />
-    {[
-      'top-[-4px] left-[-4px]', 'top-[-4px] right-[-4px]',
-      'bottom-[-4px] left-[-4px]', 'bottom-[-4px] right-[-4px]'
-    ].map((pos, i) => {
-      const cx = i % 2 === 0 ? 8 : 24;
-      const cy = i < 2 ? 8 : 24;
-      const path = i === 0 ? "M4 28 L4 8 Q4 4 8 4 L28 4" : i === 1 ? "M28 28 L28 8 Q28 4 24 4 L4 4" : i === 2 ? "M4 4 L4 24 Q4 28 8 28 L28 28" : "M28 4 L28 24 Q28 28 24 28 L4 28";
-      return (
-        <svg key={i} className={`absolute ${pos} w-8 h-8`} viewBox="0 0 32 32" fill="none">
-          <path d={path} stroke="currentColor" strokeWidth="2" fill="none" />
-          <circle cx={cx} cy={cy} r="2.5" fill="currentColor" opacity="0.7" />
-        </svg>
-      );
-    })}
-    {['left-[-6px] top-1/2 -translate-y-1/2', 'right-[-6px] top-1/2 -translate-y-1/2', 'top-[-6px] left-1/2 -translate-x-1/2', 'bottom-[-6px] left-1/2 -translate-x-1/2'].map((pos, i) => (
-      <svg key={i} className={`absolute ${pos} w-3 h-3`} viewBox="0 0 12 12">
-        <path d="M6 0 L12 6 L6 12 L0 6 Z" fill="currentColor" opacity="0.6" />
-      </svg>
-    ))}
-    <div className="absolute inset-[6px] rounded-xl" style={{ backgroundColor: fc(hsl, 0.04) }} />
-    <div className="relative z-10">{children}</div>
-  </div>
-);
-
-/** Arabesque */
-const ArabesqueFrame: React.FC<{ children: React.ReactNode; className?: string; hsl: string }> = ({ children, className, hsl }) => (
-  <div className={cn("relative flex items-center justify-center py-5 px-10", className)} style={{ color: fc(hsl) }}>
-    <div className="absolute inset-0 rounded-2xl border" style={{ borderColor: fc(hsl, 0.3) }} />
-    <svg className="absolute top-[-1px] left-1/2 -translate-x-1/2 w-24 h-6" viewBox="0 0 96 24" fill="none">
-      <path d="M0 24 Q12 24 20 16 Q28 8 36 4 Q44 0 48 0 Q52 0 60 4 Q68 8 76 16 Q84 24 96 24" stroke="currentColor" strokeWidth="1.5" fill="none" />
-      <circle cx="48" cy="1" r="2" fill="currentColor" opacity="0.7" />
-    </svg>
-    <svg className="absolute bottom-[-1px] left-1/2 -translate-x-1/2 w-24 h-6 rotate-180" viewBox="0 0 96 24" fill="none">
-      <path d="M0 24 Q12 24 20 16 Q28 8 36 4 Q44 0 48 0 Q52 0 60 4 Q68 8 76 16 Q84 24 96 24" stroke="currentColor" strokeWidth="1.5" fill="none" />
-      <circle cx="48" cy="1" r="2" fill="currentColor" opacity="0.7" />
-    </svg>
-    {['top-1 left-1', 'top-1 right-1 scale-x-[-1]', 'bottom-1 left-1 scale-y-[-1]', 'bottom-1 right-1 scale-[-1]'].map((pos, i) => (
-      <svg key={i} className={`absolute ${pos} w-5 h-5`} viewBox="0 0 20 20" fill="none">
-        <path d="M2 2 Q2 10 10 10 Q10 2 2 2 Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.08" />
-      </svg>
-    ))}
-    <div className="absolute inset-[4px] rounded-xl" style={{ backgroundColor: fc(hsl, 0.03) }} />
-    <div className="relative z-10">{children}</div>
-  </div>
-);
-
-/** Geometric */
-const GeometricFrame: React.FC<{ children: React.ReactNode; className?: string; hsl: string }> = ({ children, className, hsl }) => (
-  <div className={cn("relative flex items-center justify-center py-4 px-8", className)} style={{ color: fc(hsl) }}>
-    <svg className="absolute inset-0 w-full h-full" viewBox="0 0 200 60" preserveAspectRatio="none" fill="none">
-      <path d="M12 0 L188 0 L200 12 L200 48 L188 60 L12 60 L0 48 L0 12 Z" stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity="0.03" />
-      <path d="M14 3 L186 3 L197 14 L197 46 L186 57 L14 57 L3 46 L3 14 Z" stroke="currentColor" strokeWidth="0.7" strokeOpacity="0.3" fill="none" />
-    </svg>
-    {['top-[-3px] left-[-3px]', 'top-[-3px] right-[-3px]', 'bottom-[-3px] left-[-3px]', 'bottom-[-3px] right-[-3px]'].map((pos, i) => (
-      <svg key={i} className={`absolute ${pos} w-4 h-4`} viewBox="0 0 16 16">
-        <rect x="3" y="3" width="10" height="10" transform="rotate(45 8 8)" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.15" />
-      </svg>
-    ))}
-    <div className="relative z-10">{children}</div>
-  </div>
-);
-
-/** Minimal */
-const MinimalFrame: React.FC<{ children: React.ReactNode; className?: string; hsl: string }> = ({ children, className, hsl }) => (
-  <div className={cn("relative flex items-center justify-center py-4 px-8", className)} style={{ color: fc(hsl) }}>
-    <div className="absolute inset-0 rounded-xl border" style={{ borderColor: fc(hsl, 0.25) }} />
-    {['top-[-2px]', 'bottom-[-2px]'].map((pos, i) => (
-      <div key={i} className={`absolute ${pos} left-1/2 -translate-x-1/2 flex items-center gap-2`}>
-        <div className="w-6 h-[1px]" style={{ backgroundColor: fc(hsl, 0.3) }} />
-        <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: fc(hsl, 0.6) }} />
-        <div className="w-6 h-[1px]" style={{ backgroundColor: fc(hsl, 0.3) }} />
-      </div>
-    ))}
-    {['left-[-2px] top-1/2 -translate-y-1/2', 'right-[-2px] top-1/2 -translate-y-1/2'].map((pos, i) => (
-      <div key={i} className={`absolute ${pos}`}>
-        <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: fc(hsl, 0.5) }} />
-      </div>
-    ))}
-    <div className="relative z-10">{children}</div>
-  </div>
-);
-
-/** Royal */
-const RoyalFrame: React.FC<{ children: React.ReactNode; className?: string; hsl: string }> = ({ children, className, hsl }) => (
-  <div className={cn("relative flex items-center justify-center py-5 px-10", className)} style={{ color: fc(hsl) }}>
-    <div className="absolute inset-0 rounded-2xl border-2" style={{ borderColor: fc(hsl, 0.35) }} />
-    <div className="absolute inset-[4px] rounded-xl border" style={{ borderColor: fc(hsl, 0.2) }} />
-    <div className="absolute inset-[8px] rounded-lg border" style={{ borderColor: fc(hsl, 0.1) }} />
-    <svg className="absolute top-[-8px] left-1/2 -translate-x-1/2 w-16 h-5" viewBox="0 0 64 20" fill="none">
-      <path d="M0 20 Q8 20 16 14 Q24 8 28 4 Q30 1 32 0 Q34 1 36 4 Q40 8 48 14 Q56 20 64 20" stroke="currentColor" strokeWidth="1.5" fill="none" />
-      <path d="M24 20 Q28 14 30 8 Q31 4 32 2 Q33 4 34 8 Q36 14 40 20" stroke="currentColor" strokeWidth="0.8" strokeOpacity="0.3" fill="none" />
-    </svg>
-    <svg className="absolute bottom-[-8px] left-1/2 -translate-x-1/2 w-16 h-5 rotate-180" viewBox="0 0 64 20" fill="none">
-      <path d="M0 20 Q8 20 16 14 Q24 8 28 4 Q30 1 32 0 Q34 1 36 4 Q40 8 48 14 Q56 20 64 20" stroke="currentColor" strokeWidth="1.5" fill="none" />
-    </svg>
-    {['top-0 left-0', 'top-0 right-0 scale-x-[-1]', 'bottom-0 left-0 scale-y-[-1]', 'bottom-0 right-0 scale-[-1]'].map((pos, i) => (
-      <svg key={i} className={`absolute ${pos} w-6 h-6`} viewBox="0 0 24 24" fill="none">
-        <path d="M2 2 Q2 8 4 10 Q6 12 8 12 Q6 12 4 14 Q2 16 2 22" stroke="currentColor" strokeWidth="1" opacity="0.4" fill="none" />
-        <circle cx="4" cy="4" r="1.5" fill="currentColor" opacity="0.5" />
-      </svg>
-    ))}
-    <div className="absolute inset-[9px] rounded-lg" style={{ backgroundColor: fc(hsl, 0.03) }} />
-    <div className="relative z-10">{children}</div>
-  </div>
-);
-
-/** Star */
-const StarFrame: React.FC<{ children: React.ReactNode; className?: string; hsl: string }> = ({ children, className, hsl }) => (
-  <div className={cn("relative flex items-center justify-center py-4 px-8", className)} style={{ color: fc(hsl) }}>
-    <div className="absolute inset-0 rounded-xl border" style={{ borderColor: fc(hsl, 0.3) }} />
-    <div className="absolute inset-[3px] rounded-lg border" style={{ borderColor: fc(hsl, 0.15) }} />
-    {[
-      'top-[-5px] left-[-5px]', 'top-[-5px] right-[-5px]',
-      'bottom-[-5px] left-[-5px]', 'bottom-[-5px] right-[-5px]',
-      'top-[-5px] left-1/2 -translate-x-1/2', 'bottom-[-5px] left-1/2 -translate-x-1/2',
-      'left-[-5px] top-1/2 -translate-y-1/2', 'right-[-5px] top-1/2 -translate-y-1/2',
-    ].map((pos, i) => (
-      <svg key={i} className={`absolute ${pos} w-[10px] h-[10px]`} viewBox="0 0 20 20">
-        <path d="M10 0 L12 7 L20 7 L14 12 L16 20 L10 15 L4 20 L6 12 L0 7 L8 7 Z" fill="currentColor" opacity={i < 4 ? 0.7 : 0.45} />
-      </svg>
-    ))}
-    <div className="absolute inset-[4px] rounded-lg" style={{ backgroundColor: fc(hsl, 0.03) }} />
-    <div className="relative z-10">{children}</div>
-  </div>
-);
-
 type FrameSubProps = { children: React.ReactNode; className?: string; hsl: string };
+
 const NoneFrame: React.FC<FrameSubProps> = ({ children, className }) => (
   <div className={cn("relative flex items-center justify-center py-4 px-8", className)}>
     <div className="relative z-10">{children}</div>
   </div>
 );
 
+/** Ornate — thick double border with elaborate floral scroll corners (ref image 1) */
+const OrnateFrame: React.FC<FrameSubProps> = ({ children, className, hsl }) => {
+  const main = fc(hsl);
+  const dim = fc(hsl, 0.5);
+  const bg = fc(hsl, 0.06);
+  // Corner ornament SVG path — elaborate floral scroll
+  const corner = (
+    <svg viewBox="0 0 80 80" fill="none" className="w-10 h-10">
+      {/* Main scroll */}
+      <path d="M4 4 C4 20 8 28 16 32 C24 36 28 32 28 24 C28 18 24 14 20 16 C16 18 16 22 20 24" stroke={main} strokeWidth="2" fill="none"/>
+      {/* Secondary scroll */}
+      <path d="M4 4 C12 4 20 8 24 16 C28 24 24 28 18 26 C14 24 12 20 16 18" stroke={main} strokeWidth="1.5" fill="none"/>
+      {/* Leaf shapes */}
+      <path d="M8 8 Q16 4 20 10 Q16 14 8 8Z" fill={main} opacity="0.25"/>
+      <path d="M8 8 Q4 16 10 20 Q14 16 8 8Z" fill={main} opacity="0.25"/>
+      {/* Small dots */}
+      <circle cx="28" cy="8" r="2" fill={main} opacity="0.5"/>
+      <circle cx="8" cy="28" r="2" fill={main} opacity="0.5"/>
+      <circle cx="36" cy="12" r="1.5" fill={main} opacity="0.4"/>
+      <circle cx="12" cy="36" r="1.5" fill={main} opacity="0.4"/>
+      {/* Tendril */}
+      <path d="M32 4 Q36 8 34 14 Q32 18 28 16" stroke={main} strokeWidth="1" fill="none" opacity="0.5"/>
+      <path d="M4 32 Q8 36 14 34 Q18 32 16 28" stroke={main} strokeWidth="1" fill="none" opacity="0.5"/>
+      {/* Inner leaf detail */}
+      <path d="M14 14 Q18 10 22 14 Q18 18 14 14Z" fill={main} opacity="0.15"/>
+    </svg>
+  );
+
+  return (
+    <div className={cn("relative flex items-center justify-center py-6 px-12", className)}>
+      {/* Outer border */}
+      <div className="absolute inset-0 rounded-lg border-[2.5px]" style={{ borderColor: main }} />
+      {/* Inner border */}
+      <div className="absolute inset-[5px] rounded-md border-[1.5px]" style={{ borderColor: dim }} />
+      {/* Background fill */}
+      <div className="absolute inset-[6px] rounded-md" style={{ backgroundColor: bg }} />
+      {/* Decorative lines between borders */}
+      <div className="absolute top-[3px] left-[20%] right-[20%] h-[1px]" style={{ backgroundColor: dim }} />
+      <div className="absolute bottom-[3px] left-[20%] right-[20%] h-[1px]" style={{ backgroundColor: dim }} />
+      {/* Corner ornaments */}
+      <div className="absolute top-[-6px] left-[-6px]">{corner}</div>
+      <div className="absolute top-[-6px] right-[-6px] scale-x-[-1]">{corner}</div>
+      <div className="absolute bottom-[-6px] left-[-6px] scale-y-[-1]">{corner}</div>
+      <div className="absolute bottom-[-6px] right-[-6px] scale-[-1]">{corner}</div>
+      {/* Side accents */}
+      {['top-1/2 left-[-3px] -translate-y-1/2', 'top-1/2 right-[-3px] -translate-y-1/2'].map((pos, i) => (
+        <svg key={i} className={`absolute ${pos} w-[6px] h-4`} viewBox="0 0 12 32">
+          <path d="M6 0 Q12 8 6 16 Q0 24 6 32" stroke={main} strokeWidth="1.5" fill="none"/>
+        </svg>
+      ))}
+      <div className="relative z-10">{children}</div>
+    </div>
+  );
+};
+
+/** Flourish — horizontal lines with elaborate flourish ornaments at corners (ref image 2) */
+const FlourishFrame: React.FC<FrameSubProps> = ({ children, className, hsl }) => {
+  const main = fc(hsl);
+  const dim = fc(hsl, 0.4);
+  // Flourish corner ornament — elaborate swirl with dots
+  const flourish = (
+    <svg viewBox="0 0 100 100" fill="none" className="w-12 h-12">
+      {/* Main spiral */}
+      <path d="M50 50 C50 36 44 28 36 24 C28 20 20 24 20 32 C20 38 24 42 30 40 C34 38 36 34 32 30" stroke={main} strokeWidth="2" fill="none"/>
+      {/* Counter spiral */}
+      <path d="M50 50 C36 50 28 44 24 36 C20 28 24 20 32 20 C38 20 42 24 40 30 C38 34 34 36 30 32" stroke={main} strokeWidth="2" fill="none"/>
+      {/* Leaf extensions */}
+      <path d="M20 32 Q12 28 8 20 Q12 16 18 22" stroke={main} strokeWidth="1.5" fill="none"/>
+      <path d="M32 20 Q28 12 20 8 Q16 12 22 18" stroke={main} strokeWidth="1.5" fill="none"/>
+      {/* Small leaves */}
+      <path d="M10 18 Q14 12 18 16 Q14 20 10 18Z" fill={main} opacity="0.3"/>
+      <path d="M18 10 Q12 14 16 18 Q20 14 18 10Z" fill={main} opacity="0.3"/>
+      {/* Dots cluster */}
+      <circle cx="6" cy="14" r="2.5" fill={main} opacity="0.6"/>
+      <circle cx="14" cy="6" r="2.5" fill={main} opacity="0.6"/>
+      <circle cx="4" cy="8" r="1.5" fill={main} opacity="0.4"/>
+      <circle cx="8" cy="4" r="1.5" fill={main} opacity="0.4"/>
+      <circle cx="10" cy="10" r="1" fill={main} opacity="0.5"/>
+      {/* Tendril curls */}
+      <path d="M8 20 Q4 24 6 28 Q8 26 8 22" stroke={main} strokeWidth="1" fill="none" opacity="0.5"/>
+      <path d="M20 8 Q24 4 28 6 Q26 8 22 8" stroke={main} strokeWidth="1" fill="none" opacity="0.5"/>
+    </svg>
+  );
+
+  return (
+    <div className={cn("relative flex items-center justify-center py-5 px-14", className)}>
+      {/* Top lines */}
+      <div className="absolute top-[8px] left-[48px] right-[48px] h-[1.5px]" style={{ backgroundColor: main }} />
+      <div className="absolute top-[12px] left-[48px] right-[48px] h-[0.75px]" style={{ backgroundColor: dim }} />
+      {/* Bottom lines */}
+      <div className="absolute bottom-[8px] left-[48px] right-[48px] h-[1.5px]" style={{ backgroundColor: main }} />
+      <div className="absolute bottom-[12px] left-[48px] right-[48px] h-[0.75px]" style={{ backgroundColor: dim }} />
+      {/* Corner flourishes */}
+      <div className="absolute top-[-8px] left-[-8px]">{flourish}</div>
+      <div className="absolute top-[-8px] right-[-8px] scale-x-[-1]">{flourish}</div>
+      <div className="absolute bottom-[-8px] left-[-8px] scale-y-[-1]">{flourish}</div>
+      <div className="absolute bottom-[-8px] right-[-8px] scale-[-1]">{flourish}</div>
+      <div className="relative z-10">{children}</div>
+    </div>
+  );
+};
+
+/** Banner — pointed arrow ends with ornate corner pieces and double borders (ref image 3) */
+const BannerFrame: React.FC<FrameSubProps> = ({ children, className, hsl }) => {
+  const main = fc(hsl);
+  const dim = fc(hsl, 0.4);
+  const bg = fc(hsl, 0.05);
+
+  return (
+    <div className={cn("relative flex items-center justify-center py-5 px-14", className)}>
+      {/* Main banner shape with pointed ends */}
+      <svg className="absolute inset-0 w-full h-full" viewBox="0 0 400 80" preserveAspectRatio="none" fill="none">
+        {/* Outer shape — pointed ends */}
+        <path d="M20 4 L380 4 L396 20 L396 24 L392 40 L396 56 L396 60 L380 76 L20 76 L4 60 L4 56 L8 40 L4 24 L4 20 Z" 
+          stroke={main} strokeWidth="2" fill={bg}/>
+        {/* Inner shape */}
+        <path d="M24 10 L376 10 L390 22 L390 26 L386 40 L390 54 L390 58 L376 70 L24 70 L10 58 L10 54 L14 40 L10 26 L10 22 Z" 
+          stroke={dim} strokeWidth="1" fill="none"/>
+        {/* Horizontal accent lines */}
+        <line x1="40" y1="16" x2="360" y2="16" stroke={dim} strokeWidth="0.5"/>
+        <line x1="40" y1="64" x2="360" y2="64" stroke={dim} strokeWidth="0.5"/>
+      </svg>
+      {/* Corner ornaments */}
+      {[
+        'top-[-4px] left-[-2px]',
+        'top-[-4px] right-[-2px] scale-x-[-1]',
+        'bottom-[-4px] left-[-2px] scale-y-[-1]',
+        'bottom-[-4px] right-[-2px] scale-[-1]',
+      ].map((pos, i) => (
+        <svg key={i} className={`absolute ${pos} w-8 h-8`} viewBox="0 0 60 60" fill="none">
+          {/* Ornate corner scroll */}
+          <path d="M8 8 C8 16 12 24 20 28 C28 32 32 28 30 22 C28 18 24 16 22 18" stroke={main} strokeWidth="1.5" fill="none"/>
+          <path d="M8 8 C16 8 24 12 28 20 C32 28 28 32 22 30 C18 28 16 24 18 22" stroke={main} strokeWidth="1.5" fill="none"/>
+          <path d="M12 12 Q18 8 22 14 Q18 18 12 12Z" fill={main} opacity="0.2"/>
+          <circle cx="8" cy="8" r="2" fill={main} opacity="0.6"/>
+          <circle cx="30" cy="10" r="1.5" fill={main} opacity="0.35"/>
+          <circle cx="10" cy="30" r="1.5" fill={main} opacity="0.35"/>
+        </svg>
+      ))}
+      <div className="relative z-10">{children}</div>
+    </div>
+  );
+};
+
 const frameComponents: Record<FrameVariant, React.FC<FrameSubProps>> = {
   none: NoneFrame,
-  classic: ClassicFrame,
-  arabesque: ArabesqueFrame,
-  geometric: GeometricFrame,
-  minimal: MinimalFrame,
-  royal: RoyalFrame,
-  star: StarFrame,
+  ornate: OrnateFrame,
+  flourish: FlourishFrame,
+  banner: BannerFrame,
 };
 
 export const frameLabels: Record<FrameVariant, string> = {
   none: 'None',
-  classic: 'Classic',
-  arabesque: 'Arabesque',
-  geometric: 'Geometric',
-  minimal: 'Minimal',
-  royal: 'Royal',
-  star: 'Star',
+  ornate: 'Ornate',
+  flourish: 'Flourish',
+  banner: 'Banner',
 };
 
-export const allFrameVariants: FrameVariant[] = ['none', 'classic', 'arabesque', 'geometric', 'minimal', 'royal', 'star'];
+export const allFrameVariants: FrameVariant[] = ['none', 'ornate', 'flourish', 'banner'];
 
 const IslamicFrame: React.FC<IslamicFrameProps> = ({ children, className, variant, color }) => {
   const v = variant || getStoredFrameVariant();
   const c = color || getStoredFrameColor();
   const hsl = frameColorValues[c] || frameColorValues.gold;
-  const FrameComponent = frameComponents[v] || ClassicFrame;
+  const FrameComponent = frameComponents[v] || NoneFrame;
   return <FrameComponent className={className} hsl={hsl}>{children}</FrameComponent>;
 };
 
