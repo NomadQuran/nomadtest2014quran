@@ -713,24 +713,36 @@ const SurahPage: React.FC = () => {
           {/* Range Player Controls - always render using static surah data */}
             <div className="mt-5 pt-5 border-t border-primary-foreground/20">
               {/* Toggle to show/hide range controls */}
-              <button
-                onClick={() => setShowRangeControls(!showRangeControls)}
-                className="w-full flex items-center justify-between text-primary-foreground/90 hover:text-primary-foreground transition-colors"
-              >
-                <div className="flex items-center gap-2">
-                  <Settings2 className="w-4 h-4" />
-                  <span className="text-sm font-medium">Range Player</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-primary-foreground font-medium px-2 py-1">
-                    Ayah {rangeStart} → {rangeEnd}
-                  </span>
-                  <ChevronRight className={cn(
-                    "w-4 h-4 transition-transform",
-                    showRangeControls && "rotate-90"
-                  )} />
-                </div>
-              </button>
+              <div className="flex items-center justify-between">
+                <button
+                  onClick={() => setShowRangeControls(!showRangeControls)}
+                  className="flex-1 flex items-center justify-between text-primary-foreground/90 hover:text-primary-foreground transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    <Settings2 className="w-4 h-4" />
+                    <span className="text-sm font-medium">Range Player</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-primary-foreground font-medium px-2 py-1">
+                      Ayah {rangeStart} → {rangeEnd}
+                    </span>
+                    <ChevronRight className={cn(
+                      "w-4 h-4 transition-transform",
+                      showRangeControls && "rotate-90"
+                    )} />
+                  </div>
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRangePlay(rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext);
+                    setShowRangeControls(false);
+                  }}
+                  className="ml-3 w-9 h-9 rounded-full bg-primary-foreground/20 hover:bg-primary-foreground/30 flex items-center justify-center text-primary-foreground transition-colors shrink-0"
+                >
+                  <Play className="w-4 h-4 ml-0.5" />
+                </button>
+              </div>
 
               {/* Collapsible range controls */}
               {showRangeControls && (
