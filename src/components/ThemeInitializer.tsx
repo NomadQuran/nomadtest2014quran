@@ -22,6 +22,7 @@ import desertMoon from '@/assets/backgrounds/desert-moon.jpg';
 import nabawiArches from '@/assets/backgrounds/nabawi-arches.jpg';
 import alhambraArchway from '@/assets/backgrounds/alhambra-archway.jpg';
 import alhambraColumns from '@/assets/backgrounds/alhambra-columns.jpg';
+import zelligeRiad from '@/assets/backgrounds/zellige-riad.jpg';
 
 // CSS pattern definitions
 export const cssPatterns: Record<string, { image: string; size: string }> = {
@@ -66,6 +67,7 @@ export const backgroundImages: Record<string, string | null> = {
   'nabawi-arches': nabawiArches,
   'alhambra-archway': alhambraArchway,
   'alhambra-columns': alhambraColumns,
+  'zellige-riad': zelligeRiad,
 };
 
 const applyBackground = () => {

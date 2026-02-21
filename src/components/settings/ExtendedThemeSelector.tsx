@@ -33,6 +33,7 @@ import desertMoon from '@/assets/backgrounds/desert-moon.jpg';
 import nabawiArches from '@/assets/backgrounds/nabawi-arches.jpg';
 import alhambraArchway from '@/assets/backgrounds/alhambra-archway.jpg';
 import alhambraColumns from '@/assets/backgrounds/alhambra-columns.jpg';
+import zelligeRiad from '@/assets/backgrounds/zellige-riad.jpg';
 
 
 // Background image options
@@ -63,6 +64,7 @@ const backgroundImageOptions = [
   { id: 'nabawi-arches', name: 'Nabawi Arches', src: nabawiArches, isPattern: false },
   { id: 'alhambra-archway', name: 'Alhambra Archway', src: alhambraArchway, isPattern: false },
   { id: 'alhambra-columns', name: 'Alhambra Columns', src: alhambraColumns, isPattern: false },
+  { id: 'zellige-riad', name: 'Zellige Riad', src: zelligeRiad, isPattern: false },
 ];
 
 const BG_IMAGE_KEY = 'app-background-image';
