@@ -1,8 +1,25 @@
 // Cache translations in localStorage for offline access
 
 const CACHE_PREFIX = 'quran_translation_';
-const CACHE_VERSION = 'v15'; // Bumped for KFGQPC Uthmanic Script HAFS font
+const CACHE_VERSION = 'v16'; // Force re-fetch for KFGQPC font rendering
 const CACHE_EXPIRY_DAYS = 30;
+
+// Purge ALL old cache entries on load to force fresh data
+(function purgeOldCache() {
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(CACHE_PREFIX) && !key.includes(CACHE_VERSION)) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+    if (keysToRemove.length > 0) {
+      console.log(`[Cache] Purged ${keysToRemove.length} old cache entries`);
+    }
+  } catch (e) { /* ignore */ }
+})();
 
 export interface CachedSurahData {
   arabic: { number: number; text: string; numberInSurah: number }[];
