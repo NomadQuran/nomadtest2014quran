@@ -3,7 +3,14 @@
 @tailwind utilities;
 
 @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Scheherazade+New:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
-@import url('https://fonts.cdnfonts.com/css/kfgqpc-hafs-uthmanic-script');
+
+@font-face {
+  font-family: 'KFGQPC HAFS Uthmanic Script';
+  src: url('/fonts/KFGQPC-HAFS.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
 
 @layer base {
   /* Default: Emerald Night - Deep immersive emerald theme */
