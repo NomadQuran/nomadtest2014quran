@@ -122,7 +122,7 @@ async function fetchPlainUthmaniFromQuranCom(surahNumber: number): Promise<Tajwe
       .map((v: any) => {
         const verseKey = typeof v.verse_key === 'string' ? v.verse_key : '';
         const verseNum = parseInt(verseKey.split(':')[1], 10);
-        const text = typeof v.text_uthmani === 'string' ? v.text_uthmani : '';
+        const text = stripEndOfAyahMarkers(typeof v.text_uthmani === 'string' ? v.text_uthmani : '');
         return { verse: verseNum, text };
       })
       .filter((a: any) => Number.isFinite(a.verse) && a.verse > 0 && a.text.length > 0);
@@ -150,7 +150,7 @@ async function fetchTajweedFromQuranCom(surahNumber: number): Promise<TajweedSur
       .map((v: any) => {
         const verseKey = typeof v.verse_key === 'string' ? v.verse_key : '';
         const verseNum = parseInt(verseKey.split(':')[1], 10);
-        const rawText = typeof v.text_uthmani_tajweed === 'string' ? v.text_uthmani_tajweed : '';
+        const rawText = stripEndOfAyahMarkers(typeof v.text_uthmani_tajweed === 'string' ? v.text_uthmani_tajweed : '');
         // Convert <tajweed> custom elements to <span> for browser rendering
         const htmlText = convertTajweedTagsToSpans(rawText);
         return { verse: verseNum, text: htmlText };
