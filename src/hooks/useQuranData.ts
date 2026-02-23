@@ -10,6 +10,15 @@ const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
 const FAWAZ_AHMED_API = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1';
 const FAWAZ_AHMED_API_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1';
 
+// Strip Unicode characters that KFGQPC font can't render (end-of-ayah markers, ornate symbols)
+function stripEndOfAyahMarkers(text: string): string {
+  return text
+    .replace(/<span\s+class=end>.*?<\/span>/gi, '')  // tajweed end markers
+    .replace(/[\u06DD\u0600-\u0605\u08E2]/g, '')     // Unicode end-of-ayah / number signs
+    .replace(/\s{2,}/g, ' ')                          // collapse double spaces
+    .trim();
+}
+
 // NOTE: Some large editions (notably tajweed) are stored as per-surah files
 // e.g. /editions/ara-qurantajwee/1.json instead of a single ara-qurantajwee.json.
 async function fetchSurahFileFromFawazDir(edition: string, surahNumber: number): Promise<any> {
