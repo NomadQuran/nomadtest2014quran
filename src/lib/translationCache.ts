@@ -1,7 +1,7 @@
 // Cache translations in localStorage for offline access
 
 const CACHE_PREFIX = 'quran_translation_';
-const CACHE_VERSION = 'v14'; // Bumped for Quran.com Uthmani script source
+const CACHE_VERSION = 'v15'; // Bumped for KFGQPC Uthmanic Script HAFS font
 const CACHE_EXPIRY_DAYS = 30;
 
 export interface CachedSurahData {
