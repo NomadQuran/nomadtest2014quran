@@ -38,29 +38,33 @@ import zelligeRiad from '@/assets/backgrounds/zellige-riad.jpg';
 
 // Background image options
 const backgroundImageOptions = [
-  { id: 'none', name: 'None', src: null },
-  { id: 'alhambra', name: 'Alhambra Palace', src: alhambraInterior },
-  { id: 'riad', name: 'Moroccan Riad', src: moroccanRiad },
-  { id: 'mosque', name: 'Mosque Interior', src: mosqueInterior },
-  { id: 'ocean', name: 'Ocean Tide', src: oceanTide },
-  { id: 'mountains', name: 'Mountains', src: mountains },
-  { id: 'desert', name: 'Desert Dunes', src: desertDunes },
-  { id: 'jungle', name: 'Jungle', src: jungle },
-  { id: 'cosmos', name: 'Cosmos', src: cosmos },
-  { id: 'monstera', name: 'Monstera Leaf', src: monsteraLeaf },
-  { id: 'tropical-plant', name: 'Tropical Plant', src: tropicalPlant },
-  { id: 'waterfall', name: 'Jungle Waterfall', src: jungleWaterfall },
-  { id: 'aerial-shore', name: 'Aerial Shore', src: aerialShore },
-  { id: 'sahara', name: 'Sahara Dunes', src: saharaDunes },
-  { id: 'sunset-clouds', name: 'Sunset Clouds', src: sunsetClouds },
-  { id: 'palm-moon', name: 'Palm Moon', src: palmMoon },
-  { id: 'arch-palms', name: 'Arch & Palms', src: archPalms },
-  { id: 'coconuts', name: 'Coconuts', src: coconuts },
-  { id: 'desert-moon', name: 'Desert Moon', src: desertMoon },
-  { id: 'nabawi-arches', name: 'Nabawi Arches', src: nabawiArches },
-  { id: 'alhambra-archway', name: 'Alhambra Archway', src: alhambraArchway },
-  { id: 'alhambra-columns', name: 'Alhambra Columns', src: alhambraColumns },
-  { id: 'zellige-riad', name: 'Zellige Riad', src: zelligeRiad },
+  { id: 'none', name: 'None', src: null, isPattern: false },
+  { id: 'pattern-diamonds', name: 'Diamonds', src: null, isPattern: true },
+  { id: 'pattern-chevrons', name: 'Chevrons', src: null, isPattern: true },
+  { id: 'pattern-dots', name: 'Dots', src: null, isPattern: true },
+  { id: 'pattern-crosses', name: 'Grid', src: null, isPattern: true },
+  { id: 'alhambra', name: 'Alhambra Palace', src: alhambraInterior, isPattern: false },
+  { id: 'riad', name: 'Moroccan Riad', src: moroccanRiad, isPattern: false },
+  { id: 'mosque', name: 'Mosque Interior', src: mosqueInterior, isPattern: false },
+  { id: 'ocean', name: 'Ocean Tide', src: oceanTide, isPattern: false },
+  { id: 'mountains', name: 'Mountains', src: mountains, isPattern: false },
+  { id: 'desert', name: 'Desert Dunes', src: desertDunes, isPattern: false },
+  { id: 'jungle', name: 'Jungle', src: jungle, isPattern: false },
+  { id: 'cosmos', name: 'Cosmos', src: cosmos, isPattern: false },
+  { id: 'monstera', name: 'Monstera Leaf', src: monsteraLeaf, isPattern: false },
+  { id: 'tropical-plant', name: 'Tropical Plant', src: tropicalPlant, isPattern: false },
+  { id: 'waterfall', name: 'Jungle Waterfall', src: jungleWaterfall, isPattern: false },
+  { id: 'aerial-shore', name: 'Aerial Shore', src: aerialShore, isPattern: false },
+  { id: 'sahara', name: 'Sahara Dunes', src: saharaDunes, isPattern: false },
+  { id: 'sunset-clouds', name: 'Sunset Clouds', src: sunsetClouds, isPattern: false },
+  { id: 'palm-moon', name: 'Palm Moon', src: palmMoon, isPattern: false },
+  { id: 'arch-palms', name: 'Arch & Palms', src: archPalms, isPattern: false },
+  { id: 'coconuts', name: 'Coconuts', src: coconuts, isPattern: false },
+  { id: 'desert-moon', name: 'Desert Moon', src: desertMoon, isPattern: false },
+  { id: 'nabawi-arches', name: 'Nabawi Arches', src: nabawiArches, isPattern: false },
+  { id: 'alhambra-archway', name: 'Alhambra Archway', src: alhambraArchway, isPattern: false },
+  { id: 'alhambra-columns', name: 'Alhambra Columns', src: alhambraColumns, isPattern: false },
+  { id: 'zellige-riad', name: 'Zellige Riad', src: zelligeRiad, isPattern: false },
 ];
 
 const BG_IMAGE_KEY = 'app-background-image';
@@ -549,11 +553,24 @@ const ExtendedThemeSelector: React.FC = () => {
     const selectedBg = backgroundImageOptions.find(bg => bg.id === bgId);
     const root = document.documentElement;
     
-    if (selectedBg && selectedBg.src) {
+    if (selectedBg?.isPattern) {
+      const { cssPatterns } = await import('@/components/ThemeInitializer');
+      const pattern = cssPatterns[bgId];
+      if (pattern) {
+        root.style.setProperty('--app-background-image', pattern.image);
+        root.style.setProperty('--app-background-size', pattern.size);
+        root.style.setProperty('--app-background-repeat', 'repeat');
+        root.style.setProperty('--app-background-overlay', '0');
+      }
+    } else if (selectedBg && selectedBg.src) {
       root.style.setProperty('--app-background-image', `url(${selectedBg.src})`);
+      root.style.setProperty('--app-background-size', 'cover');
+      root.style.setProperty('--app-background-repeat', 'no-repeat');
       root.style.setProperty('--app-background-overlay', String(overlayOpacity));
     } else {
       root.style.setProperty('--app-background-image', 'none');
+      root.style.setProperty('--app-background-size', 'cover');
+      root.style.setProperty('--app-background-repeat', 'no-repeat');
       root.style.setProperty('--app-background-overlay', '0');
     }
     
@@ -581,11 +598,25 @@ const ExtendedThemeSelector: React.FC = () => {
     const selectedBg = backgroundImageOptions.find(bg => bg.id === selectedBackground);
     const root = document.documentElement;
     
-    if (selectedBg && selectedBg.src) {
+    if (selectedBg?.isPattern) {
+      import('@/components/ThemeInitializer').then(({ cssPatterns }) => {
+        const pattern = cssPatterns[selectedBackground];
+        if (pattern) {
+          root.style.setProperty('--app-background-image', pattern.image);
+          root.style.setProperty('--app-background-size', pattern.size);
+          root.style.setProperty('--app-background-repeat', 'repeat');
+          root.style.setProperty('--app-background-overlay', '0');
+        }
+      });
+    } else if (selectedBg && selectedBg.src) {
       root.style.setProperty('--app-background-image', `url(${selectedBg.src})`);
+      root.style.setProperty('--app-background-size', 'cover');
+      root.style.setProperty('--app-background-repeat', 'no-repeat');
       root.style.setProperty('--app-background-overlay', String(overlayOpacity));
     } else {
       root.style.setProperty('--app-background-image', 'none');
+      root.style.setProperty('--app-background-size', 'cover');
+      root.style.setProperty('--app-background-repeat', 'no-repeat');
       root.style.setProperty('--app-background-overlay', '0');
     }
   }, [selectedBackground, overlayOpacity]);
@@ -713,6 +744,24 @@ const ExtendedThemeSelector: React.FC = () => {
                   alt={bg.name}
                   className="w-full h-full object-cover"
                 />
+              ) : bg.isPattern ? (
+                <div className={cn(
+                  "w-full h-full",
+                  bg.id === 'pattern-diamonds' && "bg-muted/50",
+                  bg.id === 'pattern-chevrons' && "bg-muted/50",
+                  bg.id === 'pattern-dots' && "bg-muted/50",
+                  bg.id === 'pattern-crosses' && "bg-muted/50",
+                )} style={{
+                  backgroundColor: 'hsl(var(--custom-background))',
+                  backgroundImage: bg.id === 'pattern-diamonds' 
+                    ? 'repeating-linear-gradient(45deg, transparent, transparent 8px, hsl(var(--muted) / 0.25) 8px, hsl(var(--muted) / 0.25) 9px), repeating-linear-gradient(-45deg, transparent, transparent 8px, hsl(var(--muted) / 0.25) 8px, hsl(var(--muted) / 0.25) 9px)'
+                    : bg.id === 'pattern-chevrons'
+                    ? 'linear-gradient(135deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(225deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(315deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(45deg, hsl(var(--muted) / 0.18) 25%, transparent 25%)'
+                    : bg.id === 'pattern-dots'
+                    ? 'radial-gradient(circle, hsl(var(--muted) / 0.3) 2px, transparent 2px)'
+                    : 'linear-gradient(hsl(var(--muted) / 0.2) 1.5px, transparent 1.5px), linear-gradient(90deg, hsl(var(--muted) / 0.2) 1.5px, transparent 1.5px)',
+                  backgroundSize: bg.id === 'pattern-chevrons' ? '20px 20px' : bg.id === 'pattern-dots' ? '12px 12px' : bg.id === 'pattern-crosses' ? '16px 16px' : 'auto',
+                }} />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-muted to-muted/50 flex items-center justify-center">
                   <X className="w-8 h-8 text-muted-foreground" />

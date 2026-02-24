@@ -5,6 +5,7 @@ import { useQuran } from '@/context/QuranContext';
 import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { sanitizeTajweedHTML } from '@/lib/sanitize';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 
 interface AyahCardProps {
@@ -217,20 +218,23 @@ const AyahCard: React.FC<AyahCardProps> = ({
       </div>
 
       {/* Arabic text */}
-      <div className="mb-4">
+      {(isTajweed && useTajweed) ? (
+        <div className="mb-4 p-4 bg-background/50 rounded-xl border border-border/30">
+          <p 
+            className="tajweed-text text-center"
+            style={{ fontSize: '1.85rem', lineHeight: '2.8' }}
+            dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
+          />
+        </div>
+      ) : (
         <p 
-          className="text-right leading-loose"
-          style={{ 
-            fontFamily: "'KFGQPC Uthmanic Script HAFS', 'Amiri Quran', 'Scheherazade New', serif",
-            fontSize: '1.6rem',
-            lineHeight: 2.2,
-            color: 'hsl(var(--foreground))',
-            direction: 'rtl',
-            wordSpacing: '0.05em',
-          }}
-          dangerouslySetInnerHTML={{ __html: arabicText }}
-        />
-      </div>
+          className="arabic-text text-2xl leading-loose mb-4 text-right"
+          style={{ color: 'hsl(var(--custom-arabic-text))' }}
+        >
+          {/* Strip HTML tags when rendering plain (non-tajweed) mode */}
+          {arabicText.replace(/<[^>]*>/g, '')}
+        </p>
+      )}
 
       {/* Transliteration */}
       {showTransliteration && transliteration && (

@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useEffect, useState } from 'react';
 
 // Import background images
 import alhambraInterior from '@/assets/backgrounds/alhambra-interior.jpg';
@@ -23,6 +23,26 @@ import nabawiArches from '@/assets/backgrounds/nabawi-arches.jpg';
 import alhambraArchway from '@/assets/backgrounds/alhambra-archway.jpg';
 import alhambraColumns from '@/assets/backgrounds/alhambra-columns.jpg';
 import zelligeRiad from '@/assets/backgrounds/zellige-riad.jpg';
+
+// CSS pattern definitions
+export const cssPatterns: Record<string, { image: string; size: string }> = {
+  'pattern-diamonds': {
+    image: `repeating-linear-gradient(45deg, transparent, transparent 18px, hsl(var(--muted) / 0.25) 18px, hsl(var(--muted) / 0.25) 19px), repeating-linear-gradient(-45deg, transparent, transparent 18px, hsl(var(--muted) / 0.25) 18px, hsl(var(--muted) / 0.25) 19px)`,
+    size: 'auto',
+  },
+  'pattern-chevrons': {
+    image: `linear-gradient(135deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(225deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(315deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(45deg, hsl(var(--muted) / 0.18) 25%, transparent 25%)`,
+    size: '40px 40px',
+  },
+  'pattern-dots': {
+    image: `radial-gradient(circle, hsl(var(--muted) / 0.3) 2px, transparent 2px)`,
+    size: '24px 24px',
+  },
+  'pattern-crosses': {
+    image: `linear-gradient(hsl(var(--muted) / 0.2) 1.5px, transparent 1.5px), linear-gradient(90deg, hsl(var(--muted) / 0.2) 1.5px, transparent 1.5px)`,
+    size: '32px 32px',
+  },
+};
 
 export const backgroundImages: Record<string, string | null> = {
   none: null,
@@ -50,23 +70,21 @@ export const backgroundImages: Record<string, string | null> = {
   'zellige-riad': zelligeRiad,
 };
 
-const ThemeInitializer: React.FC = () => {
-  // Use useLayoutEffect to apply before paint
-  useLayoutEffect(() => {
-    const root = document.documentElement;
+const applyBackground = () => {
+  const root = document.documentElement;
+  const pendingBgId = root.dataset.pendingBg;
+  const selectedBgId = pendingBgId || localStorage.getItem('app-background-image') || 'mosque';
+  const overlayOpacity = parseFloat(localStorage.getItem('app-background-opacity') || '0.6');
 
-    // Check if there's a pending background from the inline script
-    const pendingBgId = root.dataset.pendingBg;
-    // Default to 'mosque' if no preference saved
-    let storedBgId = localStorage.getItem('app-background-image');
-    if (storedBgId === null) {
-      storedBgId = 'mosque';
-      localStorage.setItem('app-background-image', 'mosque');
-    }
-    const selectedBgId = pendingBgId || storedBgId;
-    const overlayOpacity = parseFloat(localStorage.getItem('app-background-opacity') || '0.6');
+  // Check if it's a CSS pattern
+  const pattern = cssPatterns[selectedBgId];
+  if (pattern) {
+    root.style.setProperty('--app-background-image', pattern.image);
+    root.style.setProperty('--app-background-size', pattern.size);
+    root.style.setProperty('--app-background-repeat', 'repeat');
+    root.style.setProperty('--app-background-overlay', '0');
+  } else {
     const bgSrc = backgroundImages[selectedBgId];
-
     if (bgSrc) {
       root.style.setProperty('--app-background-image', `url(${bgSrc})`);
       root.style.setProperty('--app-background-overlay', String(overlayOpacity));
@@ -74,9 +92,35 @@ const ThemeInitializer: React.FC = () => {
       root.style.setProperty('--app-background-image', 'none');
       root.style.setProperty('--app-background-overlay', '0');
     }
+    root.style.setProperty('--app-background-size', 'cover');
+    root.style.setProperty('--app-background-repeat', 'no-repeat');
+  }
 
-    // Clean up the pending marker
-    delete root.dataset.pendingBg;
+  // Clean up the pending marker
+  delete root.dataset.pendingBg;
+};
+
+// Apply immediately on module load (before React mounts)
+applyBackground();
+
+const ThemeInitializer: React.FC = () => {
+  const [, setMounted] = useState(false);
+
+  // Also apply in useLayoutEffect to catch any changes
+  useLayoutEffect(() => {
+    applyBackground();
+    setMounted(true);
+  }, []);
+
+  // Listen for storage changes (in case settings change in another tab)
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'app-background-image' || e.key === 'app-background-opacity') {
+        applyBackground();
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
   return null;
