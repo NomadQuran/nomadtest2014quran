@@ -5,21 +5,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Scheherazade+New:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
 
 @font-face {
-  font-family: 'KFGQPC HAFS Uthmanic Script';
-  src: url('/fonts/KFGQPC-HAFS.otf') format('opentype');
+  font-family: 'KFGQPC Uthmanic Script HAFS';
+  src: url('https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/hafs/font/hafs.18.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
-}
-
-/* Fallback font for superscript alef / madda characters that KFGQPC renders as circles */
-@font-face {
-  font-family: 'KFGQPC HAFS Uthmanic Script';
-  src: local('Scheherazade New'), local('Amiri Quran'), local('Amiri'), local('Traditional Arabic');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0670, U+0653, U+0654, U+0655, U+06DF, U+06E0, U+06E1, U+06E2, U+06E3, U+06E4, U+06E5, U+06E6, U+06E7, U+06E8, U+06EA, U+06EB, U+06EC, U+06ED;
 }
 
 @layer base {
@@ -424,18 +414,14 @@
     @apply bg-background text-foreground font-sans antialiased;
   }
 
-  /* Arabic text styling - KFGQPC Uthmanic Script HAFS (King Fahd Complex) */
+  /* Arabic text styling - Uthmanic Script */
   .arabic-text {
-    font-family: 'KFGQPC HAFS Uthmanic Script', 'Scheherazade New', 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
+    font-family: 'Scheherazade New', 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
     direction: rtl;
-    line-height: 2.6;
-    font-size: 2rem;
+    line-height: 2.4;
+    font-size: 1.75rem;
     letter-spacing: 0;
-    word-spacing: 0.12em;
-    -webkit-font-feature-settings: "rlig" 1, "calt" 1, "kern" 1;
-    font-feature-settings: "rlig" 1, "calt" 1, "kern" 1;
-    text-rendering: geometricPrecision;
-    -webkit-font-smoothing: antialiased;
+    word-spacing: 0.15em;
   }
 
 }
@@ -443,16 +429,12 @@
 @layer components {
   /* Tajweed Mushaf styling - Uses CSS variables for theming */
   .tajweed-text {
-    font-family: 'KFGQPC HAFS Uthmanic Script', 'Scheherazade New', 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
+    font-family: 'Scheherazade New', 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
     direction: rtl;
-    line-height: 2.8;
-    font-size: 2.1rem;
+    line-height: 2.6;
+    font-size: 1.85rem;
     letter-spacing: 0;
-    word-spacing: 0.12em;
-    -webkit-font-feature-settings: "rlig" 1, "calt" 1, "kern" 1;
-    font-feature-settings: "rlig" 1, "calt" 1, "kern" 1;
-    text-rendering: geometricPrecision;
-    -webkit-font-smoothing: antialiased;
+    word-spacing: 0.18em;
     /* Base color for unmarked text */
     color: hsl(var(--foreground));
   }
