@@ -9,15 +9,8 @@ const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
 // Use raw GitHub URL as primary (jsDelivr has 50MB package size limit issues)
 const FAWAZ_AHMED_API = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1';
 const FAWAZ_AHMED_API_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1';
-
-// Strip Unicode characters that KFGQPC font can't render (end-of-ayah markers, ornate symbols)
-function stripEndOfAyahMarkers(text: string): string {
-  return text
-    .replace(/<span\s+class=end>.*?<\/span>/gi, '')  // tajweed end markers
-    .replace(/[\u06DD\u0600-\u0605\u08E2]/g, '')     // Unicode end-of-ayah / number signs
-    .replace(/\s{2,}/g, ' ')                          // collapse double spaces
-    .trim();
-}
+// Quran.com API for accurate transliteration (tajweed-aware)
+const QURAN_COM_API = 'https://api.quran.com/api/v4';
 
 // NOTE: Some large editions (notably tajweed) are stored as per-surah files
 // e.g. /editions/ara-qurantajwee/1.json instead of a single ara-qurantajwee.json.
@@ -57,124 +50,31 @@ async function fetchSurahFileFromFawazDir(edition: string, surahNumber: number):
 
 type TajweedSurahData = { chapter: { verse: number; text: string }[] };
 
-/**
- * Convert <tajweed class=RULE>text</tajweed> custom elements to <span class="RULE">text</span>
- * Quran.com v4 API uses custom <tajweed> elements; we convert them to standard spans.
- */
-function convertTajweedTagsToSpans(html: string): string {
-  let result = html
-    .replace(/<tajweed\s+class\s*=\s*"?([^"\s>]+)"?\s*>/gi, '<span class="$1">')
-    .replace(/<\/tajweed>/gi, '</span>');
-  // Add tafkhim (heavy/emphatic) spans for letters not already inside a tajweed span.
-  // Always-tafkhim letters: ص ض ط ظ خ غ ق and ر (Ra, heavy in most Quranic contexts).
-  // We wrap bare tafkhim letters (with their diacritics) that are NOT already inside a <span>.
-  result = addTafkhimSpans(result);
-  return result;
-}
-
-/**
- * Post-process tajweed HTML to wrap tafkhim (heavy) letters that aren't already
- * inside a tajweed span. Tafkhim letters: خ ص ض غ ط ق ظ ر
- * Each letter may be followed by diacritical marks (U+064B-U+065F, U+0670, U+06D6-U+06ED).
- */
-function addTafkhimSpans(html: string): string {
-  // Always-heavy letters (NOT including Ra which is context-dependent)
-  const alwaysHeavyLetters = '\u062E\u0635\u0636\u063A\u0637\u0642\u0638'; // خصضغطق ظ
-  // Diacritical marks that may follow a letter
-  const diacritics = '\u064B-\u0655\u0670\u06D6-\u06ED\u0657-\u065F';
-  
-  // Split HTML into segments: spans (tagged) and plain text (untagged)
-  const parts = html.split(/(<span[^>]*>.*?<\/span>)/g);
-  
-  // Always-heavy letters regex
-  const alwaysHeavyRegex = new RegExp(`([${alwaysHeavyLetters}][${diacritics}]*)`, 'g');
-  
-  // Ra with context-dependent tafkhim:
-  // Heavy when followed by fatha(َ U+064E), damma(ُ U+064F), fathatan(ً U+064B), dammatan(ٌ U+064C),
-  // or shadda(ّ U+0651) + fatha/damma/fathatan/dammatan, or superscript alef (ٰ U+0670)
-  // Light when followed by kasra(ِ U+0650), kasratan(ٍ U+064D), or shadda + kasra/kasratan
-  // Ra + shadda then vowel: check the vowel after shadda
-  const raHeavyRegex = new RegExp(
-    `(\u0631` +                                   // Ra
-    `(?:` +
-      `\u0651[\u064E\u064F\u064B\u064C\u0670]` + // shadda + heavy vowel
-      `|[\u064E\u064F\u064B\u064C\u0670]` +       // direct heavy vowel (fatha/damma/tanween)
-    `)` +
-    `[${diacritics}]*)`,                           // any trailing diacritics
-    'g'
-  );
-  
-  for (let i = 0; i < parts.length; i++) {
-    // Skip parts that are already span elements
-    if (parts[i].startsWith('<span')) continue;
-    // First wrap always-heavy letters
-    parts[i] = parts[i].replace(alwaysHeavyRegex, '<span class="tafkhim">$1</span>');
-    // Then wrap heavy Ra (context-dependent)
-    parts[i] = parts[i].replace(raHeavyRegex, '<span class="tafkhim">$1</span>');
-  }
-  
-  return parts.join('');
-}
-
-async function fetchPlainUthmaniFromQuranCom(surahNumber: number): Promise<TajweedSurahData | null> {
+async function fetchTajweedSurahFromAlquranCloud(surahNumber: number): Promise<TajweedSurahData | null> {
   try {
-    const res = await fetch(
-      `https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number=${surahNumber}`
-    );
+    // This API returns per-surah tajweed markup and avoids downloading massive full-edition files.
+    const res = await fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/quran-tajweed`);
     if (!res.ok) return null;
 
     const data = await res.json();
-    const verses = data?.verses;
-    if (!Array.isArray(verses)) return null;
+    const ayahs = data?.data?.ayahs;
+    if (!Array.isArray(ayahs)) return null;
 
-    const chapter = verses
-      .map((v: any) => {
-        const verseKey = typeof v.verse_key === 'string' ? v.verse_key : '';
-        const verseNum = parseInt(verseKey.split(':')[1], 10);
-        const text = stripEndOfAyahMarkers(typeof v.text_uthmani === 'string' ? v.text_uthmani : '');
-        return { verse: verseNum, text };
+    const chapter = ayahs
+      .map((a: any) => {
+        const verse = Number(a?.numberInSurah ?? a?.number);
+        const text = typeof a?.text === 'string' ? a.text : '';
+        return { verse, text };
       })
-      .filter((a: any) => Number.isFinite(a.verse) && a.verse > 0 && a.text.length > 0);
+      .filter((a: any) => Number.isFinite(a.verse) && a.verse > 0 && typeof a.text === 'string' && a.text.length > 0);
 
     if (chapter.length === 0) return null;
     return { chapter };
   } catch (err) {
-    console.log('Quran.com plain uthmani fetch failed:', err);
+    console.log('alquran.cloud tajweed fetch failed:', err);
     return null;
   }
 }
-
-async function fetchTajweedFromQuranCom(surahNumber: number): Promise<TajweedSurahData | null> {
-  try {
-    const res = await fetch(
-      `https://api.quran.com/api/v4/quran/verses/uthmani_tajweed?chapter_number=${surahNumber}`
-    );
-    if (!res.ok) return null;
-
-    const data = await res.json();
-    const verses = data?.verses;
-    if (!Array.isArray(verses)) return null;
-
-    const chapter = verses
-      .map((v: any) => {
-        const verseKey = typeof v.verse_key === 'string' ? v.verse_key : '';
-        const verseNum = parseInt(verseKey.split(':')[1], 10);
-        const rawText = stripEndOfAyahMarkers(typeof v.text_uthmani_tajweed === 'string' ? v.text_uthmani_tajweed : '');
-        // Convert <tajweed> custom elements to <span> for browser rendering
-        const htmlText = convertTajweedTagsToSpans(rawText);
-        return { verse: verseNum, text: htmlText };
-      })
-      .filter((a: any) => Number.isFinite(a.verse) && a.verse > 0 && a.text.length > 0);
-
-    if (chapter.length === 0) return null;
-    return { chapter };
-  } catch (err) {
-    console.log('Quran.com tajweed fetch failed:', err);
-    return null;
-  }
-}
-
-
 
 // Map language codes to Fawaz Ahmed API edition codes
 const fawazEditionsByLanguage: Record<string, string> = {
@@ -243,8 +143,7 @@ function extractSurahFromEdition(quran: any[], surahNumber: number): any {
   const surahVerses = quran.filter((verse: any) => {
     // Verse key format could be "chapter:verse" or the verse has chapter property
     if (typeof verse === 'object' && verse !== null) {
-      // Use loose equality (==) to handle both string and number chapter values
-      return Number(verse.chapter) === surahNumber;
+      return verse.chapter === surahNumber;
     }
     return false;
   });
@@ -294,28 +193,40 @@ export const useQuranData = () => {
       const quranApiRes = await fetch(`${QURAN_API}/${surahNumber}.json`);
       const quranApiData = await quranApiRes.json();
 
-      // Fetch Arabic text from Quran.com — tajweed or plain Uthmani
+      // Fetch Arabic text - use tajweed markup if needed
       let arabicAyahs: { number: number; text: string; numberInSurah: number }[];
       if (useTajweed) {
-        const tajweedData = await fetchTajweedFromQuranCom(surahNumber);
-        if (!tajweedData || !tajweedData.chapter || !Array.isArray(tajweedData.chapter)) {
-          throw new Error('Failed to fetch tajweed text from Quran.com');
+        // Fetch tajweed text from alquran.cloud (per-surah) to avoid huge edition downloads.
+        const tajweedData = await fetchTajweedSurahFromAlquranCloud(surahNumber);
+        
+        if (tajweedData && tajweedData.chapter && Array.isArray(tajweedData.chapter)) {
+          arabicAyahs = tajweedData.chapter.map((ayah: any) => {
+            const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
+            const rawText = typeof ayah.text === 'string' ? ayah.text : '';
+            // Some sources provide bracket-notation, others already provide <span> markup.
+            const htmlText = rawText.includes('[') ? parseTajweedToHtml(rawText) : rawText;
+            return {
+              number: verseNum,
+              text: htmlText,
+              numberInSurah: verseNum,
+            };
+          });
+        } else {
+          // Fallback to plain Arabic from quranapi
+          console.log('Tajweed not available, using plain Arabic');
+          arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
+            number: idx + 1,
+            text: text,
+            numberInSurah: idx + 1,
+          }));
         }
-        arabicAyahs = tajweedData.chapter.map((ayah: any) => {
-          const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
-          const rawText = typeof ayah.text === 'string' ? ayah.text : '';
-          const htmlText = rawText.includes('[') ? parseTajweedToHtml(rawText) : rawText;
-          return { number: verseNum, text: htmlText, numberInSurah: verseNum };
-        });
       } else {
-        const plainData = await fetchPlainUthmaniFromQuranCom(surahNumber);
-        if (!plainData || !plainData.chapter || !Array.isArray(plainData.chapter)) {
-          throw new Error('Failed to fetch Uthmani text from Quran.com');
-        }
-        arabicAyahs = plainData.chapter.map((ayah: any) => {
-          const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
-          return { number: verseNum, text: ayah.text, numberInSurah: verseNum };
-        });
+        // Use arabic1 (Uthmani script) from quranapi
+        arabicAyahs = quranApiData.arabic1.map((text: string, idx: number) => ({
+          number: idx + 1,
+          text: text,
+          numberInSurah: idx + 1,
+        }));
       }
 
       // Get translation from Fawaz Ahmed API
@@ -328,7 +239,7 @@ export const useQuranData = () => {
       
       if (translationData && translationData.chapter && Array.isArray(translationData.chapter)) {
         translationAyahs = translationData.chapter.map((ayah: any) => {
-          const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : Number(ayah.verse);
+          const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
           return {
             number: verseNum,
             text: ayah.text,
@@ -345,46 +256,40 @@ export const useQuranData = () => {
         }));
       }
 
-      // Get transliteration from alquran.cloud (en.transliteration edition)
-      // This edition handles tajweed rules properly (silent letters, assimilation, etc.)
+      // Get transliteration from Quran.com API (more accurate, tajweed-aware)
       let transliterationAyahs: { number: number; text: string; numberInSurah: number }[] = [];
       
       try {
-        const translitRes = await fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/en.transliteration`);
+        // Use translation ID 57 which is the curated transliteration from Quran.com
+        const translitRes = await fetch(
+          `${QURAN_COM_API}/verses/by_chapter/${surahNumber}?translations=57&per_page=300`
+        );
         if (translitRes.ok) {
           const translitJson = await translitRes.json();
-          const ayahs = translitJson?.data?.ayahs;
-          if (Array.isArray(ayahs)) {
-            transliterationAyahs = ayahs.map((a: any) => ({
-              number: a.numberInSurah,
-              text: a.text,
-              numberInSurah: a.numberInSurah,
-            }));
+          if (translitJson.verses && Array.isArray(translitJson.verses)) {
+            transliterationAyahs = translitJson.verses.map((verse: any) => {
+              const verseNum = verse.verse_number || verse.id;
+              // Get transliteration from translations array (ID 57)
+              const translitText = verse.translations?.[0]?.text || '';
+              return {
+                number: verseNum,
+                text: translitText.replace(/<[^>]*>/g, ''), // Strip any HTML tags
+                numberInSurah: verseNum,
+              };
+            });
           }
         }
       } catch (err) {
-        console.log('alquran.cloud transliteration fetch failed:', err);
+        console.log('Quran.com transliteration fetch failed:', err);
       }
-
-      // Fallback chain: Fawaz ara-quran-la → quranapi.pages.dev
-      if (transliterationAyahs.length === 0) {
-        const translitData = await fetchFromFawaz('ara-quran-la', surahNumber);
-        if (translitData && translitData.chapter && Array.isArray(translitData.chapter)) {
-          transliterationAyahs = translitData.chapter.map((ayah: any) => {
-            const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : Number(ayah.verse);
-            return {
-              number: verseNum,
-              text: ayah.text,
-              numberInSurah: verseNum,
-            };
-          });
-        } else if (quranApiData.englishTransliteration) {
-          transliterationAyahs = quranApiData.englishTransliteration.map((text: string, idx: number) => ({
-            number: idx + 1,
-            text: text,
-            numberInSurah: idx + 1,
-          }));
-        }
+      
+      // Fallback to quranapi if Quran.com failed
+      if (transliterationAyahs.length === 0 && quranApiData.englishTransliteration) {
+        transliterationAyahs = quranApiData.englishTransliteration.map((text: string, idx: number) => ({
+          number: idx + 1,
+          text: text,
+          numberInSurah: idx + 1,
+        }));
       }
 
       const result: CachedSurahData = {
@@ -395,33 +300,6 @@ export const useQuranData = () => {
 
       // Cache the result for offline access
       setCachedTranslation(surahNumber, cacheKey, useTajweed, result);
-      
-      // Also cache under the base language key so offline lookups always find it
-      if (cacheKey !== languageCode) {
-        setCachedTranslation(surahNumber, languageCode, useTajweed, result);
-      }
-      
-      // Cache the plain (non-tajweed) variant too when viewing with tajweed,
-      // so toggling tajweed off still loads instantly from cache.
-      if (useTajweed) {
-        const plainData = await fetchPlainUthmaniFromQuranCom(surahNumber);
-        if (plainData && plainData.chapter) {
-          const plainArabic = plainData.chapter.map((ayah: any) => ({
-            number: typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse,
-            text: ayah.text,
-            numberInSurah: typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse,
-          }));
-          const plainResult: CachedSurahData = {
-            arabic: plainArabic,
-            translation: translationAyahs,
-            transliteration: transliterationAyahs,
-          };
-          setCachedTranslation(surahNumber, cacheKey, false, plainResult);
-          if (cacheKey !== languageCode) {
-            setCachedTranslation(surahNumber, languageCode, false, plainResult);
-          }
-        }
-      }
       
       return result;
     } catch (err) {

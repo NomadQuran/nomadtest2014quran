@@ -1,7 +1,7 @@
 // Cache translations in localStorage for offline access
 
 const CACHE_PREFIX = 'quran_translation_';
-const CACHE_VERSION = 'v18'; // Font fallback for superscript alef/madda glyphs
+const CACHE_VERSION = 'v19'; // Mirrored fetching from Nomad v5
 const CACHE_EXPIRY_DAYS = 30;
 
 // Purge ALL old cache entries on load to force fresh data

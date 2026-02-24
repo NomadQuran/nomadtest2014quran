@@ -184,27 +184,17 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       // Trigger re-application of background and frame
       window.dispatchEvent(new Event('frame-changed'));
       // Re-apply background
-      const { backgroundImages, cssPatterns } = await import('@/components/ThemeInitializer');
+      const { backgroundImages } = await import('@/components/ThemeInitializer');
       const root = document.documentElement;
       const bgId = profile.background_image || 'mosque';
       const opacity = profile.background_opacity ?? 0.6;
-      const pattern = cssPatterns[bgId];
-      if (pattern) {
-        root.style.setProperty('--app-background-image', pattern.image);
-        root.style.setProperty('--app-background-size', pattern.size);
-        root.style.setProperty('--app-background-repeat', 'repeat');
-        root.style.setProperty('--app-background-overlay', '0');
+      const bgSrc = backgroundImages[bgId];
+      if (bgSrc) {
+        root.style.setProperty('--app-background-image', `url(${bgSrc})`);
+        root.style.setProperty('--app-background-overlay', String(opacity));
       } else {
-        const bgSrc = backgroundImages[bgId];
-        if (bgSrc) {
-          root.style.setProperty('--app-background-image', `url(${bgSrc})`);
-          root.style.setProperty('--app-background-overlay', String(opacity));
-        } else {
-          root.style.setProperty('--app-background-image', 'none');
-          root.style.setProperty('--app-background-overlay', '0');
-        }
-        root.style.setProperty('--app-background-size', 'cover');
-        root.style.setProperty('--app-background-repeat', 'no-repeat');
+        root.style.setProperty('--app-background-image', 'none');
+        root.style.setProperty('--app-background-overlay', '0');
       }
       
       // Re-apply custom theme colors
