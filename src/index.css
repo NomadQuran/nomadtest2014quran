@@ -12,6 +12,16 @@
   font-display: swap;
 }
 
+/* Fallback font for superscript alef / madda characters that KFGQPC renders as circles */
+@font-face {
+  font-family: 'KFGQPC HAFS Uthmanic Script';
+  src: local('Scheherazade New'), local('Amiri Quran'), local('Amiri'), local('Traditional Arabic');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0670, U+0653, U+0654, U+0655, U+06DF, U+06E0, U+06E1, U+06E2, U+06E3, U+06E4, U+06E5, U+06E6, U+06E7, U+06E8, U+06EA, U+06EB, U+06EC, U+06ED;
+}
+
 @layer base {
   /* Default: Emerald Night - Deep immersive emerald theme */
   :root, [data-scheme="emerald-gold"] {
