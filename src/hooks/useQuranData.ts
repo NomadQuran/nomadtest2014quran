@@ -3,6 +3,7 @@ import { Surah } from '@/types/quran';
 import { FawazEdition } from '@/hooks/useEditions';
 import { getCachedTranslation, setCachedTranslation, CachedSurahData } from '@/lib/translationCache';
 import { parseTajweedToHtml } from '@/lib/tajweedParser';
+import { getKfgqpcSurah } from '@/lib/kfgqpcData';
 
 const QURAN_API = 'https://quranapi.pages.dev/api';
 const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
@@ -294,7 +295,7 @@ export const useQuranData = () => {
       const quranApiRes = await fetch(`${QURAN_API}/${surahNumber}.json`);
       const quranApiData = await quranApiRes.json();
 
-      // Fetch Arabic text from Quran.com — tajweed or plain Uthmani
+      // Fetch Arabic text — KFGQPC v18 dataset for plain, Quran.com for tajweed
       let arabicAyahs: { number: number; text: string; numberInSurah: number }[];
       if (useTajweed) {
         const tajweedData = await fetchTajweedFromQuranCom(surahNumber);
@@ -308,14 +309,24 @@ export const useQuranData = () => {
           return { number: verseNum, text: htmlText, numberInSurah: verseNum };
         });
       } else {
-        const plainData = await fetchPlainUthmaniFromQuranCom(surahNumber);
-        if (!plainData || !plainData.chapter || !Array.isArray(plainData.chapter)) {
-          throw new Error('Failed to fetch Uthmani text from Quran.com');
+        // Use KFGQPC v18 dataset — Unicode specifically designed for KFGQPC font
+        const kfgqpcData = await getKfgqpcSurah(surahNumber);
+        if (kfgqpcData && kfgqpcData.chapter && Array.isArray(kfgqpcData.chapter)) {
+          arabicAyahs = kfgqpcData.chapter.map((ayah: any) => {
+            const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
+            return { number: verseNum, text: ayah.text, numberInSurah: verseNum };
+          });
+        } else {
+          // Fallback to Quran.com plain Uthmani if KFGQPC fails
+          const plainData = await fetchPlainUthmaniFromQuranCom(surahNumber);
+          if (!plainData || !plainData.chapter || !Array.isArray(plainData.chapter)) {
+            throw new Error('Failed to fetch plain Arabic text');
+          }
+          arabicAyahs = plainData.chapter.map((ayah: any) => {
+            const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
+            return { number: verseNum, text: ayah.text, numberInSurah: verseNum };
+          });
         }
-        arabicAyahs = plainData.chapter.map((ayah: any) => {
-          const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
-          return { number: verseNum, text: ayah.text, numberInSurah: verseNum };
-        });
       }
 
       // Get translation from Fawaz Ahmed API
@@ -404,9 +415,9 @@ export const useQuranData = () => {
       // Cache the plain (non-tajweed) variant too when viewing with tajweed,
       // so toggling tajweed off still loads instantly from cache.
       if (useTajweed) {
-        const plainData = await fetchPlainUthmaniFromQuranCom(surahNumber);
-        if (plainData && plainData.chapter) {
-          const plainArabic = plainData.chapter.map((ayah: any) => ({
+        const kfgqpcData = await getKfgqpcSurah(surahNumber);
+        if (kfgqpcData && kfgqpcData.chapter) {
+          const plainArabic = kfgqpcData.chapter.map((ayah: any) => ({
             number: typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse,
             text: ayah.text,
             numberInSurah: typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse,
