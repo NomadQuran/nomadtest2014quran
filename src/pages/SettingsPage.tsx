@@ -155,8 +155,8 @@ const SettingsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Tajweed Toggle */}
-        <div className="bg-card rounded-2xl p-5 border border-border">
+        {/* Tajweed Toggle - hidden until tajweed rendering is fixed */}
+        {/* <div className="bg-card rounded-2xl p-5 border border-border">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-accent/10 rounded-xl flex items-center justify-center">
@@ -174,10 +174,9 @@ const SettingsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Tajweed Theme Selector */}
         <div className="bg-card rounded-2xl p-5 border border-border">
           <TajweedThemeSelector />
-        </div>
+        </div> */}
 
         {/* Reciter Selection */}
         <div className="bg-card rounded-2xl p-5 border border-border">
