@@ -259,7 +259,7 @@ const LearnPage: React.FC = () => {
     setShowSurahModeSelector(false);
     setPendingSurah(null);
     
-    const data = await fetchSurah(surahNumber, useTajweed, selectedEdition?.languageCode || 'en');
+    const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en');
     
     if (data) {
       const sessionData = shuffleArray(data.arabic.map((arabic, index) => ({
@@ -292,7 +292,7 @@ const LearnPage: React.FC = () => {
     
     // Fetch all surahs that have memorized ayahs
     for (const [surahNum, ayahNums] of Object.entries(surahGroups)) {
-      const data = await fetchSurah(Number(surahNum), useTajweed, selectedEdition?.languageCode || 'en');
+      const data = await fetchSurah(Number(surahNum), false, selectedEdition?.languageCode || 'en');
       if (data) {
         for (const ayahNum of ayahNums) {
           const index = ayahNum - 1;

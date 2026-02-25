@@ -17,7 +17,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Outfit', 'system-ui', 'sans-serif'],
-        arabic: ['Amiri', 'Traditional Arabic', 'serif'],
+        arabic: ['KFGQPC HAFS Uthmanic Script', 'Traditional Arabic', 'serif'],
       },
       colors: {
         border: "hsl(var(--border))",
