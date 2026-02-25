@@ -28,7 +28,7 @@ import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 const SurahPage: React.FC = () => {
   const { surahNumber } = useParams<{ surahNumber: string }>();
   const navigate = useNavigate();
-  const [ayahs, setAyahs] = useState<{ arabic: string; translation: string; transliteration: string; isTajweed?: boolean }[]>([]);
+  const [ayahs, setAyahs] = useState<{ plainArabic: string; tajweedArabic: string; arabic: string; translation: string; transliteration: string; isTajweed?: boolean }[]>([]);
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
@@ -369,23 +369,40 @@ const SurahPage: React.FC = () => {
     const loadSurah = async () => {
       if (!surahNumber) return;
 
-      // Always fetch tajweed data so it's available when the user toggles tajweed on.
-      // The AyahCard will use the live useTajweed value from context to decide rendering.
-      const data = await fetchSurah(Number(surahNumber), true, selectedEdition?.languageCode || 'en', selectedEdition);
+      const num = Number(surahNumber);
+      const lang = selectedEdition?.languageCode || 'en';
+
+      // Fetch BOTH plain and tajweed Arabic text in parallel so we always
+      // use the correct Unicode set for the KFGQPC font (tajweed API uses
+      // different Unicode chars that render as dotted circles in KFGQPC).
+      const [plainData, tajweedData] = await Promise.all([
+        fetchSurah(num, false, lang, selectedEdition),
+        fetchSurah(num, true, lang, selectedEdition),
+      ]);
       if (cancelled) return;
-      if (data) {
-        const translationByAyah = new Map(data.translation.map(a => [a.numberInSurah, a.text] as const));
-        const transliterationByAyah = new Map(data.transliteration.map(a => [a.numberInSurah, a.text] as const));
 
-        const combinedAyahs = data.arabic.map((arabic) => ({
-          arabic: arabic.text,
-          translation: translationByAyah.get(arabic.numberInSurah) || '',
-          transliteration: transliterationByAyah.get(arabic.numberInSurah) || '',
-          isTajweed: true, // Always store as tajweed; AyahCard checks useTajweed from context
-        }));
+      // Use plain as the primary source; fall back to tajweed if plain fails
+      const baseData = plainData || tajweedData;
+      if (!baseData) return;
 
-        setAyahs(combinedAyahs);
-      }
+      const translationByAyah = new Map(baseData.translation.map(a => [a.numberInSurah, a.text] as const));
+      const transliterationByAyah = new Map(baseData.transliteration.map(a => [a.numberInSurah, a.text] as const));
+
+      // Build a lookup for tajweed Arabic text keyed by ayah number
+      const tajweedByAyah = new Map(
+        (tajweedData?.arabic || []).map(a => [a.numberInSurah, a.text] as const)
+      );
+
+      const combinedAyahs = baseData.arabic.map((arabic) => ({
+        plainArabic: plainData ? arabic.text : arabic.text.replace(/<[^>]*>/g, ''),
+        tajweedArabic: tajweedByAyah.get(arabic.numberInSurah) || arabic.text,
+        arabic: arabic.text, // kept for backward compat (will use plain/tajweed dynamically)
+        translation: translationByAyah.get(arabic.numberInSurah) || '',
+        transliteration: transliterationByAyah.get(arabic.numberInSurah) || '',
+        isTajweed: tajweedByAyah.has(arabic.numberInSurah),
+      }));
+
+      setAyahs(combinedAyahs);
     };
 
     loadSurah();
@@ -584,12 +601,12 @@ const SurahPage: React.FC = () => {
                 <p 
                   className="tajweed-text text-center"
                   style={{ fontSize: '2rem', lineHeight: '3' }}
-                  dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(currentAyah.arabic) }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(currentAyah.tajweedArabic) }}
                 />
               </div>
             ) : (
               <p className="arabic-text text-3xl text-foreground leading-loose mb-6 text-center">
-                {currentAyah.arabic.replace(/<[^>]*>/g, '')}
+                {currentAyah.plainArabic}
               </p>
             )}
 
@@ -1052,10 +1069,10 @@ const SurahPage: React.FC = () => {
                   <AyahCard
                     surahNumber={Number(surahNumber)}
                     ayahNumber={index + 1}
-                    arabicText={ayah.arabic}
+                    arabicText={useTajweed && ayah.isTajweed ? ayah.tajweedArabic : ayah.plainArabic}
                     translation={ayah.translation}
                     transliteration={ayah.transliteration}
-                    isTajweed={ayah.isTajweed}
+                    isTajweed={useTajweed && ayah.isTajweed}
                     index={index}
                     isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
                     isRangePlaybackActive={rangePlaybackActive}

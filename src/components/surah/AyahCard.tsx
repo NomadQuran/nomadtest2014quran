@@ -231,8 +231,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
           className="arabic-text text-2xl leading-loose mb-4 text-right"
           style={{ color: 'hsl(var(--custom-arabic-text))' }}
         >
-          {/* Strip HTML tags when rendering plain (non-tajweed) mode */}
-          {arabicText.replace(/<[^>]*>/g, '')}
+          {arabicText}
         </p>
       )}
 
