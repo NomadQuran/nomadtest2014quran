@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { getWBWData } from '@/lib/wbwStorage';
+import { getKfgqpcSurah } from '@/lib/kfgqpcData';
 
 export interface WordData {
   id: number;
@@ -18,8 +19,33 @@ export interface VerseWords {
 
 // Cache for word-by-word data
 const wbwCache = new Map<string, VerseWords>();
+// Cache for KFGQPC words per surah: surahNumber → Map<verseNumber, string[]>
+const kfgqpcWordsCache = new Map<number, Map<number, string[]>>();
 
 const QURAN_COM_API = 'https://api.quran.com/api/v4';
+
+/**
+ * Get KFGQPC-encoded words for a specific verse.
+ * Splits the KFGQPC ayah text by whitespace, stripping the trailing ayah number marker.
+ */
+async function getKfgqpcWords(surahNumber: number, verseNumber: number): Promise<string[] | null> {
+  if (!kfgqpcWordsCache.has(surahNumber)) {
+    const data = await getKfgqpcSurah(surahNumber);
+    if (!data) return null;
+    const map = new Map<number, string[]>();
+    for (const entry of data.chapter) {
+      const allTokens = entry.text.trim().split(/\s+/);
+      // Last token is the ayah number marker (Arabic-Indic digits) — exclude it from words
+      const markerRegex = /^[٠-٩]+$/;
+      const words = markerRegex.test(allTokens[allTokens.length - 1])
+        ? allTokens.slice(0, -1)
+        : allTokens;
+      map.set(entry.verse, words);
+    }
+    kfgqpcWordsCache.set(surahNumber, map);
+  }
+  return kfgqpcWordsCache.get(surahNumber)?.get(verseNumber) ?? null;
+}
 
 export const useWordByWord = () => {
   const [loading, setLoading] = useState(false);
@@ -79,12 +105,20 @@ export const useWordByWord = () => {
         throw new Error('No word data found');
       }
 
-      const words: WordData[] = verse.words
-        .filter((w: any) => w.char_type_name === 'word') // Filter out end markers and pause marks for the main display
-        .map((word: any) => ({
+      // Get KFGQPC words to overlay onto the API data
+      const kfgqpcWords = await getKfgqpcWords(surahNumber, verseNumber);
+
+      const filteredWords = verse.words
+        .filter((w: any) => w.char_type_name === 'word');
+
+      const words: WordData[] = filteredWords
+        .map((word: any, idx: number) => ({
           id: word.id,
           position: word.position,
-          text: word.text_uthmani || word.text_imlaei || word.text || '',
+          // Use KFGQPC-encoded text if available for font compatibility
+          text: (kfgqpcWords && idx < kfgqpcWords.length)
+            ? kfgqpcWords[idx]
+            : (word.text_uthmani || word.text_imlaei || word.text || ''),
           translation: word.translation?.text || '',
           transliteration: word.transliteration?.text || '',
           audioUrl: word.audio_url ? `https://audio.qurancdn.com/${word.audio_url}` : undefined,
