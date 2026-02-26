@@ -38,9 +38,8 @@ let fetchPromise: Promise<Map<number, { verse: number; text: string }[]>> | null
  * (the app displays ayah numbers separately).
  */
 function stripAyahNumberSuffix(text: string): string {
-  // Arabic-Indic digits: ٠١٢٣٤٥٦٧٨٩  (U+0660–U+0669)
-  // The dataset appends a space + digits + optional non-breaking space at the end
-  return text.replace(/[\s\u00A0]*[٠-٩]+[\s\u00A0]*$/, '').trim();
+  // Keep the text as-is — preserve ayah end markers for display
+  return text.trim();
 }
 
 async function loadFullDataset(): Promise<Map<number, { verse: number; text: string }[]>> {
