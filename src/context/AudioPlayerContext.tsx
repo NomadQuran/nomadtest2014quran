@@ -11,22 +11,56 @@ interface AudioTrack {
   reciterName: string;
 }
 
+export interface RangePlaybackState {
+  active: boolean;
+  surahNumber: number;
+  start: number;
+  end: number;
+  current: number;
+  loop: boolean;
+  repeatCount: number;
+  currentRepeat: number;
+  continueNextSurah: boolean;
+}
+
+const INITIAL_RANGE: RangePlaybackState = {
+  active: false,
+  surahNumber: 0,
+  start: 1,
+  end: 1,
+  current: 1,
+  loop: false,
+  repeatCount: 1,
+  currentRepeat: 1,
+  continueNextSurah: false,
+};
+
 interface AudioPlayerContextType {
   // State
   isPlaying: boolean;
   isLoading: boolean;
   currentTrack: AudioTrack | null;
-  
+
+  // Range playback state (persists across navigation)
+  rangePlayback: RangePlaybackState;
+
   // Controls
   play: (surahNumber: number, ayahNumber: number) => Promise<void>;
   pause: () => void;
   stop: () => void;
   resume: () => void;
-  
-  // For range playback integration
-  onEnded: React.MutableRefObject<(() => void) | null>;
-  onMediaPause: React.MutableRefObject<(() => void) | null>;
-  onMediaPlay: React.MutableRefObject<(() => void) | null>;
+
+  // Range playback controls
+  startRangePlayback: (surahNumber: number, start: number, end: number, loop: boolean, repeatCount?: number, continueNextSurah?: boolean) => void;
+  pauseRange: () => void;
+  resumeRange: () => void;
+  stopRange: () => void;
+
+  // Navigation callback for "continue to next surah"
+  navigateRef: React.MutableRefObject<((path: string) => void) | null>;
+
+  // Optional external onEnded hook for page-local repeat modes (ayah/surah repeat in focus mode)
+  localOnEnded: React.MutableRefObject<(() => void) | null>;
 }
 
 const AudioPlayerContext = createContext<AudioPlayerContextType | undefined>(undefined);
@@ -37,11 +71,13 @@ export const AudioPlayerProvider: React.FC<{ children: ReactNode }> = ({ childre
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [currentTrack, setCurrentTrack] = useState<AudioTrack | null>(null);
-  
-  // Callback refs so SurahPage can wire in its range playback logic
-  const onEnded = useRef<(() => void) | null>(null);
-  const onMediaPause = useRef<(() => void) | null>(null);
-  const onMediaPlay = useRef<(() => void) | null>(null);
+  const [rangePlayback, setRangePlayback] = useState<RangePlaybackState>(INITIAL_RANGE);
+
+  // Mutable ref mirrors rangePlayback for synchronous access in onEnded
+  const rangeRef = useRef<RangePlaybackState>(INITIAL_RANGE);
+  const navigateRef = useRef<((path: string) => void) | null>(null);
+  const localOnEnded = useRef<(() => void) | null>(null);
+  const playFnRef = useRef<(surahNumber: number, ayahNumber: number) => Promise<void>>();
 
   const getOrCreateAudio = useCallback(() => {
     if (!audioRef.current) {
@@ -56,13 +92,11 @@ export const AudioPlayerProvider: React.FC<{ children: ReactNode }> = ({ childre
           audio.pause();
           setIsPlaying(false);
           navigator.mediaSession.playbackState = 'paused';
-          onMediaPause.current?.();
         });
         navigator.mediaSession.setActionHandler('play', () => {
           audio.play().catch(() => {});
           setIsPlaying(true);
           navigator.mediaSession.playbackState = 'playing';
-          onMediaPlay.current?.();
         });
         navigator.mediaSession.setActionHandler('stop', () => {
           audio.pause();
@@ -75,6 +109,7 @@ export const AudioPlayerProvider: React.FC<{ children: ReactNode }> = ({ childre
     return audioRef.current;
   }, []);
 
+  // ─── Core play function ───
   const play = useCallback(async (surahNumber: number, ayahNumber: number) => {
     const audio = getOrCreateAudio();
     audio.pause();
@@ -109,7 +144,7 @@ export const AudioPlayerProvider: React.FC<{ children: ReactNode }> = ({ childre
       if ('mediaSession' in navigator) {
         navigator.mediaSession.playbackState = 'paused';
       }
-      onEnded.current?.();
+      handleOnEnded();
     };
     audio.onerror = (e: Event) => {
       const el = e.target as HTMLAudioElement;
@@ -140,6 +175,110 @@ export const AudioPlayerProvider: React.FC<{ children: ReactNode }> = ({ childre
     }
   }, [selectedReciter.id, selectedReciter.name, getOrCreateAudio]);
 
+  // Keep playFnRef in sync
+  playFnRef.current = play;
+
+  // ─── Range playback onEnded handler ───
+  const handleOnEnded = useCallback(() => {
+    const r = rangeRef.current;
+
+    if (!r.active) {
+      // Delegate to page-local handler (e.g., focus-mode ayah/surah repeat)
+      localOnEnded.current?.();
+      return;
+    }
+
+    // Repeat current ayah?
+    if (r.currentRepeat < r.repeatCount) {
+      rangeRef.current = { ...r, currentRepeat: r.currentRepeat + 1 };
+      setRangePlayback(rangeRef.current);
+      playFnRef.current?.(r.surahNumber, r.current);
+      return;
+    }
+
+    // Move to next ayah
+    rangeRef.current = { ...r, currentRepeat: 1 };
+    const nextAyah = r.current + 1;
+
+    if (nextAyah <= r.end) {
+      rangeRef.current = { ...rangeRef.current, current: nextAyah };
+      setRangePlayback(rangeRef.current);
+      playFnRef.current?.(r.surahNumber, nextAyah);
+    } else if (r.loop) {
+      rangeRef.current = { ...rangeRef.current, current: r.start };
+      setRangePlayback(rangeRef.current);
+      playFnRef.current?.(r.surahNumber, r.start);
+    } else if (r.continueNextSurah) {
+      if (r.surahNumber < 114) {
+        // Stop current range, start next surah
+        rangeRef.current = { ...INITIAL_RANGE };
+        setRangePlayback(rangeRef.current);
+        sessionStorage.setItem('autoPlayNextSurah', 'true');
+        navigateRef.current?.(`/surah/${r.surahNumber + 1}`);
+      } else {
+        rangeRef.current = { ...INITIAL_RANGE };
+        setRangePlayback(rangeRef.current);
+        toast.success('Finished playing — last surah reached');
+      }
+    } else {
+      // End playback
+      rangeRef.current = { ...INITIAL_RANGE };
+      setRangePlayback(rangeRef.current);
+      toast.success('Finished playing selected range');
+    }
+  }, []);
+
+  // ─── Range controls ───
+  const startRangePlayback = useCallback((surahNumber: number, start: number, end: number, loop: boolean, repeatCount = 1, continueNextSurah = false) => {
+    const state: RangePlaybackState = {
+      active: true,
+      surahNumber,
+      start,
+      end,
+      current: start,
+      loop,
+      repeatCount,
+      currentRepeat: 1,
+      continueNextSurah,
+    };
+    rangeRef.current = state;
+    setRangePlayback(state);
+    play(surahNumber, start);
+
+    const repeatInfo = repeatCount > 1 ? ` · ${repeatCount}x each` : '';
+    const nextSurahInfo = continueNextSurah ? ' → next surah' : '';
+    toast.info(`Playing ayahs ${start} to ${end}${loop ? ' (looping)' : ''}${repeatInfo}${nextSurahInfo}`);
+  }, [play]);
+
+  const pauseRange = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+    }
+    rangeRef.current = { ...rangeRef.current, active: false };
+    setRangePlayback({ ...rangeRef.current });
+  }, []);
+
+  const resumeRange = useCallback(() => {
+    const r = rangeRef.current;
+    rangeRef.current = { ...r, active: true };
+    setRangePlayback(rangeRef.current);
+    play(r.surahNumber, r.current);
+  }, [play]);
+
+  const stopRange = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      setIsPlaying(false);
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
+    }
+    rangeRef.current = { ...INITIAL_RANGE };
+    setRangePlayback(INITIAL_RANGE);
+    setCurrentTrack(null);
+  }, []);
+
   const pause = useCallback(() => {
     if (audioRef.current) {
       audioRef.current.pause();
@@ -163,10 +302,12 @@ export const AudioPlayerProvider: React.FC<{ children: ReactNode }> = ({ childre
       setIsPlaying(false);
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
     }
+    rangeRef.current = { ...INITIAL_RANGE };
+    setRangePlayback(INITIAL_RANGE);
     setCurrentTrack(null);
   }, []);
 
-  // Cleanup on unmount (app-level, so rarely called)
+  // Cleanup on unmount
   useEffect(() => {
     return () => {
       if (audioRef.current) {
@@ -187,13 +328,17 @@ export const AudioPlayerProvider: React.FC<{ children: ReactNode }> = ({ childre
       isPlaying,
       isLoading,
       currentTrack,
+      rangePlayback,
       play,
       pause,
       stop,
       resume,
-      onEnded,
-      onMediaPause,
-      onMediaPlay,
+      startRangePlayback,
+      pauseRange,
+      resumeRange,
+      stopRange,
+      navigateRef,
+      localOnEnded,
     }}>
       {children}
     </AudioPlayerContext.Provider>
