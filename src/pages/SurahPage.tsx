@@ -19,7 +19,7 @@ import { useQuranData } from '@/hooks/useQuranData';
 import { useQuran } from '@/context/QuranContext';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
-import { useQuranAudio } from '@/hooks/useQuranAudio';
+import { useAudioPlayer } from '@/context/AudioPlayerContext';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
@@ -161,9 +161,14 @@ const SurahPage: React.FC = () => {
     }
   }, [repeatMode, surahPlaybackIndex, ayahs.length, surahNumber, navigate]);
 
-  const { isPlaying, isLoading, play, stop, cleanup } = useQuranAudio({
-    onEnded: handleAudioEnded,
-  });
+  const audioPlayer = useAudioPlayer();
+  const { isPlaying, isLoading, play, stop } = audioPlayer;
+
+  // Wire range playback onEnded callback into the global audio player
+  useEffect(() => {
+    audioPlayer.onEnded.current = handleAudioEnded;
+    return () => { audioPlayer.onEnded.current = null; };
+  }, [handleAudioEnded, audioPlayer.onEnded]);
 
   // Keep playRef in sync so handleAudioEnded can call play() directly
   playRef.current = play;
@@ -434,12 +439,7 @@ const SurahPage: React.FC = () => {
     }
   }, [ayahs.length, surahNumber, expectedAyahCount]);
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      cleanup();
-    };
-  }, [cleanup]);
+  // No cleanup needed — audio is managed globally by AudioPlayerContext
 
   if (!surah) {
     return <div>Surah not found</div>;

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Volume2, CheckCircle, XCircle, SkipForward, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useQuran } from '@/context/QuranContext';
-import { useQuranAudio } from '@/hooks/useQuranAudio';
+import { useAudioPlayer } from '@/context/AudioPlayerContext';
 import { cn } from '@/lib/utils';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
 
@@ -31,12 +31,17 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
   const [hasListened, setHasListened] = useState(false);
   const [showGrading, setShowGrading] = useState(false);
 
-  const { isPlaying, isLoading, play, stop, cleanup } = useQuranAudio({
-    onEnded: () => {
+  const audioPlayer = useAudioPlayer();
+  const { isPlaying, isLoading, play, stop } = audioPlayer;
+
+  // Wire onEnded for recitation test
+  useEffect(() => {
+    audioPlayer.onEnded.current = () => {
       setHasListened(true);
       setShowGrading(true);
-    },
-  });
+    };
+    return () => { audioPlayer.onEnded.current = null; };
+  }, [audioPlayer.onEnded]);
 
   // Reset state when ayah changes
   useEffect(() => {
@@ -44,13 +49,6 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
     setShowGrading(false);
     stop();
   }, [arabicText, ayahNumber, surahNumber, stop]);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      cleanup();
-    };
-  }, [cleanup]);
 
   const playAudio = async () => {
     await play(surahNumber, ayahNumber);

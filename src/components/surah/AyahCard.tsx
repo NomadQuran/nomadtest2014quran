@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Play, Pause, BookmarkPlus, BookmarkCheck, CheckCircle2, Pin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useQuran } from '@/context/QuranContext';
-import { useQuranAudio } from '@/hooks/useQuranAudio';
+import { useAudioPlayer } from '@/context/AudioPlayerContext';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
@@ -50,12 +50,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   
   const [isThisPlaying, setIsThisPlaying] = useState(false);
   
-  const { isPlaying, isLoading, play, stop } = useQuranAudio({
-    onEnded: () => {
-      setIsThisPlaying(false);
-      setGlobalIsPlaying(false);
-    },
-  });
+  const { isPlaying, isLoading, play, stop } = useAudioPlayer();
   
   const isCurrentAyah = currentAyah?.surah === surahNumber && currentAyah?.ayah === ayahNumber;
   const ayahProgress = progress.find(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
