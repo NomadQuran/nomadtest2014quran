@@ -36,12 +36,12 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
 
   // Wire onEnded for recitation test
   useEffect(() => {
-    audioPlayer.onEnded.current = () => {
+    audioPlayer.localOnEnded.current = () => {
       setHasListened(true);
       setShowGrading(true);
     };
-    return () => { audioPlayer.onEnded.current = null; };
-  }, [audioPlayer.onEnded]);
+    return () => { audioPlayer.localOnEnded.current = null; };
+  }, [audioPlayer.localOnEnded]);
 
   // Reset state when ayah changes
   useEffect(() => {
