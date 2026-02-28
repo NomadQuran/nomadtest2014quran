@@ -242,7 +242,7 @@ const SurahPage: React.FC = () => {
     if (!surahNumber) return;
 
     if (isPlaying) {
-      stop();
+      audioPlayer.pause();
     } else {
       await play(Number(surahNumber), currentAyahNumber);
     }
