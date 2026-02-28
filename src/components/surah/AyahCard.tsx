@@ -50,26 +50,25 @@ const AyahCard: React.FC<AyahCardProps> = ({
   
   const [isThisPlaying, setIsThisPlaying] = useState(false);
   
-  const { isPlaying, isLoading, play, stop } = useAudioPlayer();
+  const { isPlaying, isLoading, play, pause } = useAudioPlayer();
   
   const isCurrentAyah = currentAyah?.surah === surahNumber && currentAyah?.ayah === ayahNumber;
   const ayahProgress = progress.find(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
   const isMemorized = ayahProgress && ayahProgress.level >= 1;
   const isMastered = ayahProgress && ayahProgress.level >= 3;
 
-  // Sync local state with hook state
+  // Sync local state — do NOT stop global audio, just update local UI
   useEffect(() => {
     if (!isCurrentAyah && isThisPlaying) {
-      stop();
       setIsThisPlaying(false);
     }
-  }, [isCurrentAyah, isThisPlaying, stop]);
+  }, [isCurrentAyah, isThisPlaying]);
 
   const handlePlayPause = async (e: React.MouseEvent) => {
     e.stopPropagation();
 
     if (isThisPlaying) {
-      stop();
+      pause();
       setIsThisPlaying(false);
       setGlobalIsPlaying(false);
     } else {
