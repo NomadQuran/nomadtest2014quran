@@ -39,7 +39,7 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
     updateProgress,
   } = useQuran();
 
-  const { isPlaying, isLoading, play, stop } = useAudioPlayer();
+  const { isPlaying, isLoading, play, pause } = useAudioPlayer();
 
   const isCurrentAyah = currentAyah?.surah === surahNumber && currentAyah?.ayah === ayahNumber;
   const ayahProgress = progress.find(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
@@ -56,13 +56,12 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
     loadWords();
   }, [surahNumber, ayahNumber, fetchVerseWords]);
 
-  // Sync local state with hook state
+  // Sync local state — do NOT stop global audio, just update local UI
   useEffect(() => {
     if (!isCurrentAyah && isThisPlaying) {
-      stop();
       setIsThisPlaying(false);
     }
-  }, [isCurrentAyah, isThisPlaying, stop]);
+  }, [isCurrentAyah, isThisPlaying]);
 
   // Update local state based on hook state
   useEffect(() => {
@@ -75,7 +74,7 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
     e.stopPropagation();
 
     if (isThisPlaying) {
-      stop();
+      pause();
       setIsThisPlaying(false);
       setGlobalIsPlaying(false);
     } else {

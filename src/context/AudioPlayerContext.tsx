@@ -98,12 +98,9 @@ export const AudioPlayerProvider: React.FC<{ children: ReactNode }> = ({ childre
           setIsPlaying(true);
           navigator.mediaSession.playbackState = 'playing';
         });
-        navigator.mediaSession.setActionHandler('stop', () => {
-          audio.pause();
-          audio.currentTime = 0;
-          setIsPlaying(false);
-          navigator.mediaSession.playbackState = 'none';
-        });
+        // Do NOT register a 'stop' handler — on mobile lockscreen, 'stop' kills
+        // the audio session and prevents continued background playback.
+        // Pausing is sufficient; users can stop via the app UI.
       }
     }
     return audioRef.current;
@@ -140,6 +137,8 @@ export const AudioPlayerProvider: React.FC<{ children: ReactNode }> = ({ childre
       }
     };
     audio.onended = () => {
+      // Keep mediaSession in 'paused' (not 'none') to preserve the audio session
+      // on mobile lockscreen between ayahs, preventing the OS from killing JS execution.
       setIsPlaying(false);
       if ('mediaSession' in navigator) {
         navigator.mediaSession.playbackState = 'paused';
