@@ -3,7 +3,7 @@ import { Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useFillInBlankQuiz, FillInBlankQuestion } from '@/hooks/useFillInBlankQuiz';
-import { useAudioPlayer } from '@/context/AudioPlayerContext';
+import { useQuran } from '@/context/QuranContext';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 
 interface FillInBlankCardProps {
@@ -22,7 +22,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   onIncorrect,
 }) => {
   const { generateQuestion, loading: questionLoading, error: questionError } = useFillInBlankQuiz();
-  const { isPlaying, isLoading: audioLoading, play } = useAudioPlayer();
+  const { isPlaying, isAudioLoading: audioLoading, playAyah: play } = useQuran();
   
   const [question, setQuestion] = useState<FillInBlankQuestion | null>(null);
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);

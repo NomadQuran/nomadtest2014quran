@@ -5,7 +5,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import WordByWordView from './WordByWordView';
 import { useWordByWord, VerseWords } from '@/hooks/useWordByWord';
 import { useQuran } from '@/context/QuranContext';
-import { useAudioPlayer } from '@/context/AudioPlayerContext';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
@@ -26,22 +25,23 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
   skipAnimation = false,
 }) => {
   const [verseWords, setVerseWords] = useState<VerseWords | null>(null);
-  const [isThisPlaying, setIsThisPlaying] = useState(false);
 
   const { fetchVerseWords, loading: wbwLoading } = useWordByWord();
   const {
     showTransliteration,
     showTranslation,
     currentAyah,
-    setCurrentAyah,
-    setIsPlaying: setGlobalIsPlaying,
+    isPlaying,
+    isAudioLoading,
+    playAyah,
+    pauseAudio,
     progress,
     updateProgress,
   } = useQuran();
 
-  const { isPlaying, isLoading, play, pause } = useAudioPlayer();
-
   const isCurrentAyah = currentAyah?.surah === surahNumber && currentAyah?.ayah === ayahNumber;
+  const isThisPlaying = isCurrentAyah && isPlaying;
+  const isThisLoading = isCurrentAyah && isAudioLoading;
   const ayahProgress = progress.find(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
   const isMemorized = ayahProgress && ayahProgress.level >= 1;
 
@@ -56,32 +56,13 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
     loadWords();
   }, [surahNumber, ayahNumber, fetchVerseWords]);
 
-  // Sync local state — do NOT stop global audio, just update local UI
-  useEffect(() => {
-    if (!isCurrentAyah && isThisPlaying) {
-      setIsThisPlaying(false);
-    }
-  }, [isCurrentAyah, isThisPlaying]);
-
-  // Update local state based on hook state
-  useEffect(() => {
-    if (isCurrentAyah) {
-      setIsThisPlaying(isPlaying);
-    }
-  }, [isPlaying, isCurrentAyah]);
-
   const handlePlayPause = async (e: React.MouseEvent) => {
     e.stopPropagation();
 
     if (isThisPlaying) {
-      pause();
-      setIsThisPlaying(false);
-      setGlobalIsPlaying(false);
+      pauseAudio();
     } else {
-      setCurrentAyah({ surah: surahNumber, ayah: ayahNumber });
-      await play(surahNumber, ayahNumber);
-      setIsThisPlaying(true);
-      setGlobalIsPlaying(true);
+      await playAyah(surahNumber, ayahNumber);
     }
   };
 
@@ -151,12 +132,12 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
             variant={isThisPlaying ? "gold" : "ghost"}
             size="icon"
             onClick={handlePlayPause}
-            disabled={isLoading}
+            disabled={isThisLoading}
             className={cn(
               isThisPlaying && "animate-pulse-gold"
             )}
           >
-            {isLoading ? (
+            {isThisLoading ? (
               <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
             ) : isThisPlaying ? (
               <Pause className="w-5 h-5" />

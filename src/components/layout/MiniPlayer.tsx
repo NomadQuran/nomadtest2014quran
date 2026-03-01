@@ -1,100 +1,168 @@
 import React from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { Play, Pause, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Play, Pause, X, SkipForward, SkipBack, RotateCcw } from 'lucide-react';
+import { useQuran } from '@/context/QuranContext';
+import { surahList } from '@/data/surahs';
+import { cn } from '@/lib/utils';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Progress } from '@/components/ui/progress';
-import { useAudioPlayer } from '@/context/AudioPlayerContext';
 
 const MiniPlayer: React.FC = () => {
-  const { isPlaying, isLoading, currentTrack, pause, resume, stop, rangePlayback, pauseRange, resumeRange, stopRange } = useAudioPlayer();
-  const navigate = useNavigate();
+  const {
+    currentAyah,
+    isPlaying,
+    isAudioLoading,
+    selectedReciter,
+    pauseAudio,
+    resumeAudio,
+    stopAudio,
+    rangePlayback,
+    pauseRangePlayback,
+    resumeRangePlayback,
+    stopRangePlayback,
+    skipNextAyah,
+    skipPrevAyah,
+  } = useQuran();
   const location = useLocation();
+  const navigate = useNavigate();
 
-  // Don't show if no track
-  if (!currentTrack) return null;
+  const isSurahPage = location.pathname.startsWith('/surah/');
 
-  const isOnSurahPage = location.pathname === `/surah/${currentTrack.surahNumber}`;
-  if (isOnSurahPage) return null;
+  if (!currentAyah || isSurahPage) return null;
 
-  const isRange = rangePlayback.surahNumber > 0 && rangePlayback.start > 0;
-  const totalAyahs = isRange ? rangePlayback.end - rangePlayback.start + 1 : 0;
-  const currentPosition = isRange ? rangePlayback.current - rangePlayback.start + 1 : 0;
-  const progressPercent = totalAyahs > 0 ? (currentPosition / totalAyahs) * 100 : 0;
+  const surah = surahList.find(s => s.number === currentAyah.surah);
+  const surahName = surah?.englishName || `Surah ${currentAyah.surah}`;
+
+  const isRangeActive = rangePlayback.surahNumber > 0;
+  const rangeTotal = rangePlayback.end - rangePlayback.start + 1;
+  const rangeCurrent = rangePlayback.current - rangePlayback.start + 1;
+  const rangeProgress = rangeTotal > 0 ? (rangeCurrent / rangeTotal) * 100 : 0;
+
+  const canSkipPrev = isRangeActive && rangePlayback.current > rangePlayback.start;
+  const canSkipNext = isRangeActive && (rangePlayback.current < rangePlayback.end || rangePlayback.loop);
 
   const handlePlayPause = () => {
-    if (isPlaying) {
-      isRange ? pauseRange() : pause();
+    if (isRangeActive) {
+      if (isPlaying) {
+        pauseRangePlayback();
+      } else {
+        resumeRangePlayback();
+      }
     } else {
-      isRange ? resumeRange() : resume();
+      if (isPlaying) {
+        pauseAudio();
+      } else {
+        resumeAudio();
+      }
     }
   };
 
   const handleStop = () => {
-    isRange ? stopRange() : stop();
-  };
-
-  const handleNavigate = () => {
-    navigate(`/surah/${currentTrack.surahNumber}`);
+    if (isRangeActive) {
+      stopRangePlayback();
+    }
+    stopAudio();
   };
 
   return (
-    <div className="fixed bottom-20 left-0 right-0 z-40 px-4 animate-fade-in">
+    <div className="fixed left-0 right-0 z-40 px-3 transition-all duration-300 animate-fade-in-up bottom-[4.5rem]">
       <div
-        className="max-w-lg mx-auto rounded-2xl border border-border/30 shadow-lg overflow-hidden"
+        className="max-w-md mx-auto rounded-2xl border border-border/40 shadow-lg overflow-hidden"
         style={{
-          backgroundColor: 'hsl(var(--card) / 0.95)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
+          backgroundColor: 'hsl(var(--card) / 0.92)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
         }}
       >
-        {/* Range progress bar (thin, on top) */}
-        {isRange && totalAyahs > 1 && (
-          <Progress value={progressPercent} className="h-1 rounded-none" />
+        {/* Range progress bar */}
+        {isRangeActive && (
+          <Progress value={rangeProgress} className="h-1 rounded-none" />
         )}
 
-        <div className="p-3 flex items-center gap-3">
-          {/* Play/Pause */}
-          <Button
-            variant={isPlaying ? "default" : "outline"}
-            size="icon"
-            className="h-10 w-10 shrink-0 rounded-full"
-            onClick={handlePlayPause}
-            disabled={isLoading}
+        <div className="flex items-center gap-2 px-3 py-2.5">
+          {/* Info — left side */}
+          <div
+            className="flex-1 min-w-0 cursor-pointer"
+            onClick={() => navigate(`/surah/${currentAyah.surah}?ayah=${currentAyah.ayah}`)}
           >
-            {isLoading ? (
-              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-            ) : isPlaying ? (
-              <Pause className="w-4 h-4" />
-            ) : (
-              <Play className="w-4 h-4" />
-            )}
-          </Button>
-
-          {/* Track Info - tappable to navigate */}
-          <button
-            onClick={handleNavigate}
-            className="flex-1 min-w-0 text-left"
-          >
-            <p className="text-sm font-medium text-foreground truncate">
-              {currentTrack.surahName} · Ayah {currentTrack.ayahNumber}
+            <p className="text-sm font-semibold text-foreground truncate">
+              {surahName} · Ayah {currentAyah.ayah}
             </p>
             <p className="text-xs text-muted-foreground truncate">
-              {isRange
-                ? `${currentPosition}/${totalAyahs} ${rangePlayback.loop ? '🔄' : ''}`
-                : currentTrack.reciterName
-              }
+              {isRangeActive ? (
+                <>
+                  {rangeCurrent}/{rangeTotal}
+                  {rangePlayback.loop && <RotateCcw className="inline w-3 h-3 ml-1 text-primary" />}
+                  {rangePlayback.repeatCount > 1 && ` · ${rangePlayback.currentRepeat}/${rangePlayback.repeatCount}`}
+                  <span className="ml-1">· {selectedReciter.name}</span>
+                </>
+              ) : (
+                selectedReciter.name
+              )}
             </p>
-          </button>
+          </div>
 
-          {/* Close */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
-            onClick={handleStop}
-          >
-            <X className="w-4 h-4" />
-          </Button>
+          {/* Playback controls — center/right */}
+          <div className="flex items-center gap-1 shrink-0">
+            {/* Previous */}
+            {isRangeActive && (
+              <button
+                onClick={skipPrevAyah}
+                disabled={!canSkipPrev}
+                className={cn(
+                  "w-8 h-8 rounded-full flex items-center justify-center transition-colors",
+                  canSkipPrev
+                    ? "text-foreground hover:bg-muted/60"
+                    : "text-muted-foreground/40"
+                )}
+              >
+                <SkipBack className="w-4 h-4" />
+              </button>
+            )}
+
+            {/* Play/Pause */}
+            <button
+              onClick={handlePlayPause}
+              disabled={isAudioLoading}
+              className={cn(
+                "w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors",
+                isPlaying
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-primary/15 text-primary"
+              )}
+            >
+              {isAudioLoading ? (
+                <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+              ) : isPlaying ? (
+                <Pause className="w-4 h-4" />
+              ) : (
+                <Play className="w-4 h-4 ml-0.5" />
+              )}
+            </button>
+
+            {/* Next */}
+            {isRangeActive && (
+              <button
+                onClick={skipNextAyah}
+                disabled={!canSkipNext}
+                className={cn(
+                  "w-8 h-8 rounded-full flex items-center justify-center transition-colors",
+                  canSkipNext
+                    ? "text-foreground hover:bg-muted/60"
+                    : "text-muted-foreground/40"
+                )}
+              >
+                <SkipForward className="w-4 h-4" />
+              </button>
+            )}
+
+            {/* Stop/dismiss */}
+            <button
+              onClick={handleStop}
+              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </div>

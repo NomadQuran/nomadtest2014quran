@@ -6,7 +6,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { ProfileProvider } from "@/context/ProfileContext";
 import { QuranProvider } from "@/context/QuranContext";
-import { AudioPlayerProvider } from "@/context/AudioPlayerContext";
 import NotificationChecker from "@/components/learn/NotificationChecker";
 import ThemeInitializer from "@/components/ThemeInitializer";
 import MiniPlayer from "@/components/layout/MiniPlayer";
@@ -26,27 +25,25 @@ const App = () => (
     <QueryClientProvider client={queryClient}>
       <ProfileProvider>
         <QuranProvider>
-          <AudioPlayerProvider>
-            <ThemeInitializer />
-            <NotificationChecker />
-            <TooltipProvider>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter>
-                <ScrollToTop />
-                <MiniPlayer />
-                <Routes>
-                  <Route path="/" element={<Index />} />
-                  <Route path="/auth" element={<AuthPage />} />
-                  <Route path="/surah/:surahNumber" element={<SurahPage />} />
-                  <Route path="/learn" element={<LearnPage />} />
-                  <Route path="/progress" element={<ProgressPage />} />
-                  <Route path="/settings" element={<SettingsPage />} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </BrowserRouter>
-            </TooltipProvider>
-          </AudioPlayerProvider>
+          <ThemeInitializer />
+          <NotificationChecker />
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <ScrollToTop />
+              <MiniPlayer />
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/auth" element={<AuthPage />} />
+                <Route path="/surah/:surahNumber" element={<SurahPage />} />
+                <Route path="/learn" element={<LearnPage />} />
+                <Route path="/progress" element={<ProgressPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </BrowserRouter>
+          </TooltipProvider>
         </QuranProvider>
       </ProfileProvider>
     </QueryClientProvider>

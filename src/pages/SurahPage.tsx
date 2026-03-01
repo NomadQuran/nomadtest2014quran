@@ -19,7 +19,7 @@ import { useQuranData } from '@/hooks/useQuranData';
 import { useQuran } from '@/context/QuranContext';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
-import { useAudioPlayer } from '@/context/AudioPlayerContext';
+// Audio is now managed globally by QuranContext
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
@@ -73,26 +73,31 @@ const SurahPage: React.FC = () => {
   const ayahRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   const { loading, error, fetchSurah } = useQuranData();
-  const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration } = useQuran();
+  const { 
+    useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration,
+    isPlaying, isAudioLoading: isLoading, playAyah: play, pauseAudio, stopAudio: stop, setAudioEndedCallback,
+    currentAyah: globalCurrentAyah, setCurrentAyah,
+    rangePlayback, startRangePlayback, pauseRangePlayback, resumeRangePlayback, stopRangePlayback,
+  } = useQuran();
 
   const surah = surahList.find(s => s.number === Number(surahNumber));
   const currentAyahNumber = focusedAyahIndex + 1;
   const ayahProgress = progress.find(p => p.surahNumber === Number(surahNumber) && p.ayahNumber === currentAyahNumber);
   const isMemorized = ayahProgress && ayahProgress.level >= 1;
 
-  // ─── Global audio player with built-in range playback ───
-  const audioPlayer = useAudioPlayer();
-  const { isPlaying, isLoading, play, stop, rangePlayback, startRangePlayback, pauseRange, resumeRange, stopRange } = audioPlayer;
-
   // Derived range state from global context
-  const rangePlaybackActive = rangePlayback.active || (rangePlayback.surahNumber === Number(surahNumber) && rangePlayback.current > 0 && rangePlayback.start > 0);
+  const rangePlaybackActive = rangePlayback.surahNumber === Number(surahNumber) && (rangePlayback.active || rangePlayback.surahNumber > 0 && rangePlayback.current >= rangePlayback.start);
   const currentRangeAyah = rangePlayback.current;
 
-  // Provide navigate ref for cross-page "continue to next surah"
+  // Listen for navigate-surah events (from QuranContext for continue-next-surah)
   useEffect(() => {
-    audioPlayer.navigateRef.current = navigate;
-    return () => { audioPlayer.navigateRef.current = null; };
-  }, [navigate, audioPlayer.navigateRef]);
+    const handler = (e: Event) => {
+      const nextSurah = (e as CustomEvent).detail;
+      navigate(`/surah/${nextSurah}`);
+    };
+    window.addEventListener('navigate-surah', handler);
+    return () => window.removeEventListener('navigate-surah', handler);
+  }, [navigate]);
 
   // Wire local repeat mode handler (ayah/surah repeat in focus mode)
   const handleLocalRepeatEnded = useCallback(() => {
@@ -113,10 +118,10 @@ const SurahPage: React.FC = () => {
   useEffect(() => {
     // Only wire local handler when range is NOT active (range has priority)
     if (!rangePlayback.active) {
-      audioPlayer.localOnEnded.current = handleLocalRepeatEnded;
+      setAudioEndedCallback(handleLocalRepeatEnded);
     }
-    return () => { audioPlayer.localOnEnded.current = null; };
-  }, [handleLocalRepeatEnded, rangePlayback.active, audioPlayer.localOnEnded]);
+    return () => { setAudioEndedCallback(null); };
+  }, [handleLocalRepeatEnded, rangePlayback.active, setAudioEndedCallback]);
 
   // Sync focused ayah index with range playback current
   useEffect(() => {
@@ -181,17 +186,17 @@ const SurahPage: React.FC = () => {
   }, [surahNumber, startRangePlayback]);
 
   const handleRangePause = useCallback(() => {
-    pauseRange();
-  }, [pauseRange]);
+    pauseRangePlayback();
+  }, [pauseRangePlayback]);
 
   const handleRangeResume = useCallback(() => {
-    resumeRange();
-  }, [resumeRange]);
+    resumeRangePlayback();
+  }, [resumeRangePlayback]);
 
   const handleRangeStop = useCallback(() => {
-    stopRange();
+    stopRangePlayback();
     setShowRangeHeader(false);
-  }, [stopRange]);
+  }, [stopRangePlayback]);
 
   const handleRangeHeaderBack = useCallback(() => {
     setShowRangeHeader(false);
@@ -242,7 +247,7 @@ const SurahPage: React.FC = () => {
     if (!surahNumber) return;
 
     if (isPlaying) {
-      audioPlayer.pause();
+      pauseAudio();
     } else {
       await play(Number(surahNumber), currentAyahNumber);
     }

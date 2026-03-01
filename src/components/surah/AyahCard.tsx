@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Play, Pause, BookmarkPlus, BookmarkCheck, CheckCircle2, Pin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useQuran } from '@/context/QuranContext';
-import { useAudioPlayer } from '@/context/AudioPlayerContext';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
@@ -42,49 +41,30 @@ const AyahCard: React.FC<AyahCardProps> = ({
     showTranslation,
     useTajweed,
     currentAyah, 
-    setCurrentAyah,
-    setIsPlaying: setGlobalIsPlaying,
+    isPlaying,
+    isAudioLoading,
+    playAyah,
+    pauseAudio,
     progress,
     updateProgress
   } = useQuran();
   
-  const [isThisPlaying, setIsThisPlaying] = useState(false);
-  
-  const { isPlaying, isLoading, play, pause } = useAudioPlayer();
-  
   const isCurrentAyah = currentAyah?.surah === surahNumber && currentAyah?.ayah === ayahNumber;
+  const isThisPlaying = isCurrentAyah && isPlaying;
+  const isThisLoading = isCurrentAyah && isAudioLoading;
   const ayahProgress = progress.find(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
   const isMemorized = ayahProgress && ayahProgress.level >= 1;
   const isMastered = ayahProgress && ayahProgress.level >= 3;
-
-  // Sync local state — do NOT stop global audio, just update local UI
-  useEffect(() => {
-    if (!isCurrentAyah && isThisPlaying) {
-      setIsThisPlaying(false);
-    }
-  }, [isCurrentAyah, isThisPlaying]);
 
   const handlePlayPause = async (e: React.MouseEvent) => {
     e.stopPropagation();
 
     if (isThisPlaying) {
-      pause();
-      setIsThisPlaying(false);
-      setGlobalIsPlaying(false);
+      pauseAudio();
     } else {
-      setCurrentAyah({ surah: surahNumber, ayah: ayahNumber });
-      await play(surahNumber, ayahNumber);
-      setIsThisPlaying(true);
-      setGlobalIsPlaying(true);
+      await playAyah(surahNumber, ayahNumber);
     }
   };
-
-  // Update local state based on hook state
-  useEffect(() => {
-    if (isCurrentAyah) {
-      setIsThisPlaying(isPlaying);
-    }
-  }, [isPlaying, isCurrentAyah]);
 
   const handleToggleMemorized = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -194,13 +174,13 @@ const AyahCard: React.FC<AyahCardProps> = ({
             variant={isThisPlaying ? "gold" : "ghost"}
             size="icon"
             onClick={handlePlayPause}
-            disabled={isLoading}
+            disabled={isThisLoading}
             className={cn(
               "h-8 w-8",
               isThisPlaying && "animate-pulse-gold"
             )}
           >
-            {isLoading ? (
+            {isThisLoading ? (
               <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
             ) : isThisPlaying ? (
               <Pause className="w-4 h-4" />

@@ -3,7 +3,7 @@ import { Volume2, Check, X, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useQuran } from '@/context/QuranContext';
-import { useAudioPlayer } from '@/context/AudioPlayerContext';
+// Audio controls now come from QuranContext
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
 
 type QuizMode = 'flashcard' | 'audio' | 'fillblank' | 'choice';
@@ -56,7 +56,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
     ayahNumber,
   });
 
-  const { isPlaying, isLoading, play, stop } = useAudioPlayer();
+  const { isPlaying, isAudioLoading: isLoading, playAyah: play, stopAudio: stop } = useQuran();
 
   useEffect(() => {
     // Only update displayed content when NOT transitioning
