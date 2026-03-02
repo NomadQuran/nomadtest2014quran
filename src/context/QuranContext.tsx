@@ -454,14 +454,16 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       }
     };
     audio.onended = () => {
-      setIsPlaying(false);
-      if ('mediaSession' in navigator) {
-        navigator.mediaSession.playbackState = 'paused';
-      }
       // Handle range playback advancement internally
       if (rangeRef.current.active) {
+        // Keep playbackState as 'playing' to prevent mobile OS from killing the session
+        // Don't set isPlaying=false — the next track will start immediately
         handleRangeAudioEnded();
       } else {
+        setIsPlaying(false);
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.playbackState = 'paused';
+        }
         audioEndedCallbackRef.current?.();
       }
     };
@@ -565,39 +567,37 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   }, []);
 
-  // Helper to play an ayah within range (avoids circular dep with playAyah)
+  // Helper to play an ayah within range — plays IMMEDIATELY (no microtask delay)
+  // to keep the audio session alive on mobile lockscreens
   const playAyahForRange = useCallback((surahNumber: number, ayahNumber: number) => {
-    // Use a microtask to call after the current callback stack
-    Promise.resolve().then(() => {
-      const audio = getOrCreateGlobalAudio();
-      audio.pause();
-      audio.currentTime = 0;
-      setIsAudioLoading(true);
+    const audio = getOrCreateGlobalAudio();
+    // Don't pause — reuse the same element to keep the session alive
+    audio.currentTime = 0;
+    setIsAudioLoading(true);
 
-      const audioUrl = getAudioUrl(selectedReciter.id, surahNumber, ayahNumber);
+    const audioUrl = getAudioUrl(selectedReciter.id, surahNumber, ayahNumber);
 
-      setCurrentAyah({ surah: surahNumber, ayah: ayahNumber });
+    setCurrentAyah({ surah: surahNumber, ayah: ayahNumber });
 
-      // Update MediaSession metadata for lock screen
-      if ('mediaSession' in navigator) {
-        const surah = surahList.find(s => s.number === surahNumber);
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: `Ayah ${ayahNumber}`,
-          artist: selectedReciter.name,
-          album: surah ? `${surah.englishName} (${surah.name})` : `Surah ${surahNumber}`,
-        });
-        navigator.mediaSession.playbackState = 'playing';
-      }
-
-      audio.src = audioUrl;
-      audio.load();
-      audio.play().then(() => {
-        setIsPlaying(true);
-        setIsAudioLoading(false);
-      }).catch(() => {
-        setIsAudioLoading(false);
-        setIsPlaying(false);
+    // Update MediaSession metadata for lock screen BEFORE loading
+    if ('mediaSession' in navigator) {
+      const surah = surahList.find(s => s.number === surahNumber);
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: `Ayah ${ayahNumber}`,
+        artist: selectedReciter.name,
+        album: surah ? `${surah.englishName} (${surah.name})` : `Surah ${surahNumber}`,
       });
+      navigator.mediaSession.playbackState = 'playing';
+    }
+
+    audio.src = audioUrl;
+    audio.load();
+    audio.play().then(() => {
+      setIsPlaying(true);
+      setIsAudioLoading(false);
+    }).catch(() => {
+      setIsAudioLoading(false);
+      setIsPlaying(false);
     });
   }, [selectedReciter.id, selectedReciter.name, getOrCreateGlobalAudio]);
 
@@ -733,7 +733,9 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           resumeAudio();
         }
       });
-      navigator.mediaSession.setActionHandler('stop', () => stopAudio());
+      // Don't register 'stop' — mobile OS sends this when swiping away the notification,
+      // which kills the audio session during range playback on lockscreen
+      navigator.mediaSession.setActionHandler('stop', null);
       navigator.mediaSession.setActionHandler('nexttrack', () => skipNextAyah());
       navigator.mediaSession.setActionHandler('previoustrack', () => skipPrevAyah());
     }
