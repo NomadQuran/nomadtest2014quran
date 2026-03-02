@@ -165,6 +165,9 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [rangePlayback, setRangePlayback] = useState<RangePlaybackState>(INITIAL_RANGE);
   const rangeRef = useRef<RangePlaybackState>(INITIAL_RANGE);
   const playAyahForRangeRef = useRef<(surahNumber: number, ayahNumber: number) => void>(() => {});
+  const userInitiatedPauseRef = useRef(false);
+  const autoResumeAttemptRef = useRef(0);
+  const rangeRetryRef = useRef<{ key: string; attempts: number }>({ key: '', attempts: 0 });
 
   // Keep ref in sync with state
   useEffect(() => {
@@ -433,7 +436,9 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const playAyah = useCallback(async (surahNumber: number, ayahNumber: number) => {
     const audio = getOrCreateGlobalAudio();
+    userInitiatedPauseRef.current = true;
     audio.pause();
+    userInitiatedPauseRef.current = false;
     audio.currentTime = 0;
     setIsAudioLoading(true);
 
@@ -441,6 +446,8 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     audio.oncanplay = () => setIsAudioLoading(false);
     audio.onplay = () => {
+      userInitiatedPauseRef.current = false;
+      autoResumeAttemptRef.current = 0;
       setIsPlaying(true);
       setIsAudioLoading(false);
       if ('mediaSession' in navigator) {
@@ -451,6 +458,44 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           album: surah ? `${surah.englishName} (${surah.name})` : `Surah ${surahNumber}`,
         });
         navigator.mediaSession.playbackState = 'playing';
+      }
+    };
+    audio.onpause = () => {
+      if (audio.ended) return;
+
+      if (userInitiatedPauseRef.current) {
+        userInitiatedPauseRef.current = false;
+        setIsPlaying(false);
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.playbackState = 'paused';
+        }
+        return;
+      }
+
+      // Some mobile lockscreen transitions trigger an unexpected pause.
+      // If range playback is active, auto-resume a limited number of times.
+      if (rangeRef.current.active && autoResumeAttemptRef.current < 2) {
+        autoResumeAttemptRef.current += 1;
+        const pausedAudio = globalAudioRef.current;
+        setTimeout(() => {
+          if (!pausedAudio) return;
+          if (rangeRef.current.active && pausedAudio.paused && !pausedAudio.ended) {
+            pausedAudio.play().then(() => {
+              setIsPlaying(true);
+              if ('mediaSession' in navigator) {
+                navigator.mediaSession.playbackState = 'playing';
+              }
+            }).catch(() => {
+              // Ignore — retry limit handled by autoResumeAttemptRef
+            });
+          }
+        }, 120);
+        return;
+      }
+
+      setIsPlaying(false);
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = 'paused';
       }
     };
     audio.onended = () => {
@@ -591,11 +636,36 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
 
     audio.src = audioUrl;
-    audio.load();
     audio.play().then(() => {
+      rangeRetryRef.current = { key: '', attempts: 0 };
+      userInitiatedPauseRef.current = false;
+      autoResumeAttemptRef.current = 0;
       setIsPlaying(true);
       setIsAudioLoading(false);
     }).catch(() => {
+      const retryKey = `${surahNumber}:${ayahNumber}`;
+
+      if (rangeRef.current.active) {
+        if (rangeRetryRef.current.key !== retryKey) {
+          rangeRetryRef.current = { key: retryKey, attempts: 1 };
+        } else {
+          rangeRetryRef.current = {
+            key: retryKey,
+            attempts: rangeRetryRef.current.attempts + 1,
+          };
+        }
+
+        if (rangeRetryRef.current.attempts <= 2) {
+          setTimeout(() => {
+            const r = rangeRef.current;
+            if (r.active && r.surahNumber === surahNumber && r.current === ayahNumber) {
+              playAyahForRangeRef.current(surahNumber, ayahNumber);
+            }
+          }, 250);
+          return;
+        }
+      }
+
       setIsAudioLoading(false);
       setIsPlaying(false);
     });
@@ -608,6 +678,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const pauseAudio = useCallback(() => {
     if (globalAudioRef.current) {
+      userInitiatedPauseRef.current = true;
       globalAudioRef.current.pause();
       setIsPlaying(false);
       if ('mediaSession' in navigator) {
@@ -628,6 +699,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const stopAudio = useCallback(() => {
     if (globalAudioRef.current) {
+      userInitiatedPauseRef.current = true;
       globalAudioRef.current.pause();
       globalAudioRef.current.currentTime = 0;
     }
