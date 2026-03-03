@@ -165,9 +165,6 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [rangePlayback, setRangePlayback] = useState<RangePlaybackState>(INITIAL_RANGE);
   const rangeRef = useRef<RangePlaybackState>(INITIAL_RANGE);
   const playAyahForRangeRef = useRef<(surahNumber: number, ayahNumber: number) => void>(() => {});
-  const userInitiatedPauseRef = useRef(false);
-  const autoResumeAttemptRef = useRef(0);
-  const rangeRetryRef = useRef<{ key: string; attempts: number }>({ key: '', attempts: 0 });
 
   // Keep ref in sync with state
   useEffect(() => {
@@ -436,9 +433,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const playAyah = useCallback(async (surahNumber: number, ayahNumber: number) => {
     const audio = getOrCreateGlobalAudio();
-    userInitiatedPauseRef.current = true;
     audio.pause();
-    userInitiatedPauseRef.current = false;
     audio.currentTime = 0;
     setIsAudioLoading(true);
 
@@ -446,8 +441,6 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     audio.oncanplay = () => setIsAudioLoading(false);
     audio.onplay = () => {
-      userInitiatedPauseRef.current = false;
-      autoResumeAttemptRef.current = 0;
       setIsPlaying(true);
       setIsAudioLoading(false);
       if ('mediaSession' in navigator) {
@@ -460,55 +453,15 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         navigator.mediaSession.playbackState = 'playing';
       }
     };
-    audio.onpause = () => {
-      if (audio.ended) return;
-
-      if (userInitiatedPauseRef.current) {
-        userInitiatedPauseRef.current = false;
-        setIsPlaying(false);
-        if ('mediaSession' in navigator) {
-          navigator.mediaSession.playbackState = 'paused';
-        }
-        return;
-      }
-
-      // Some mobile lockscreen transitions trigger an unexpected pause.
-      // If range playback is active, auto-resume a limited number of times.
-      if (rangeRef.current.active && autoResumeAttemptRef.current < 2) {
-        autoResumeAttemptRef.current += 1;
-        const pausedAudio = globalAudioRef.current;
-        setTimeout(() => {
-          if (!pausedAudio) return;
-          if (rangeRef.current.active && pausedAudio.paused && !pausedAudio.ended) {
-            pausedAudio.play().then(() => {
-              setIsPlaying(true);
-              if ('mediaSession' in navigator) {
-                navigator.mediaSession.playbackState = 'playing';
-              }
-            }).catch(() => {
-              // Ignore — retry limit handled by autoResumeAttemptRef
-            });
-          }
-        }, 120);
-        return;
-      }
-
+    audio.onended = () => {
       setIsPlaying(false);
       if ('mediaSession' in navigator) {
         navigator.mediaSession.playbackState = 'paused';
       }
-    };
-    audio.onended = () => {
       // Handle range playback advancement internally
       if (rangeRef.current.active) {
-        // Keep playbackState as 'playing' to prevent mobile OS from killing the session
-        // Don't set isPlaying=false — the next track will start immediately
         handleRangeAudioEnded();
       } else {
-        setIsPlaying(false);
-        if ('mediaSession' in navigator) {
-          navigator.mediaSession.playbackState = 'paused';
-        }
         audioEndedCallbackRef.current?.();
       }
     };
@@ -612,62 +565,40 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   }, []);
 
-  // Helper to play an ayah within range — plays IMMEDIATELY (no microtask delay)
-  // to keep the audio session alive on mobile lockscreens
+  // Helper to play an ayah within range (avoids circular dep with playAyah)
+  // Keep ref in sync so handleRangeAudioEnded always calls the latest version
   const playAyahForRange = useCallback((surahNumber: number, ayahNumber: number) => {
-    const audio = getOrCreateGlobalAudio();
-    // Don't pause — reuse the same element to keep the session alive
-    audio.currentTime = 0;
-    setIsAudioLoading(true);
+    // Use a microtask to call after the current callback stack
+    Promise.resolve().then(() => {
+      const audio = getOrCreateGlobalAudio();
+      audio.pause();
+      audio.currentTime = 0;
+      setIsAudioLoading(true);
 
-    const audioUrl = getAudioUrl(selectedReciter.id, surahNumber, ayahNumber);
+      const audioUrl = getAudioUrl(selectedReciter.id, surahNumber, ayahNumber);
 
-    setCurrentAyah({ surah: surahNumber, ayah: ayahNumber });
+      setCurrentAyah({ surah: surahNumber, ayah: ayahNumber });
 
-    // Update MediaSession metadata for lock screen BEFORE loading
-    if ('mediaSession' in navigator) {
-      const surah = surahList.find(s => s.number === surahNumber);
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: `Ayah ${ayahNumber}`,
-        artist: selectedReciter.name,
-        album: surah ? `${surah.englishName} (${surah.name})` : `Surah ${surahNumber}`,
-      });
-      navigator.mediaSession.playbackState = 'playing';
-    }
-
-    audio.src = audioUrl;
-    audio.play().then(() => {
-      rangeRetryRef.current = { key: '', attempts: 0 };
-      userInitiatedPauseRef.current = false;
-      autoResumeAttemptRef.current = 0;
-      setIsPlaying(true);
-      setIsAudioLoading(false);
-    }).catch(() => {
-      const retryKey = `${surahNumber}:${ayahNumber}`;
-
-      if (rangeRef.current.active) {
-        if (rangeRetryRef.current.key !== retryKey) {
-          rangeRetryRef.current = { key: retryKey, attempts: 1 };
-        } else {
-          rangeRetryRef.current = {
-            key: retryKey,
-            attempts: rangeRetryRef.current.attempts + 1,
-          };
-        }
-
-        if (rangeRetryRef.current.attempts <= 2) {
-          setTimeout(() => {
-            const r = rangeRef.current;
-            if (r.active && r.surahNumber === surahNumber && r.current === ayahNumber) {
-              playAyahForRangeRef.current(surahNumber, ayahNumber);
-            }
-          }, 250);
-          return;
-        }
+      // Update MediaSession metadata for lock screen
+      if ('mediaSession' in navigator) {
+        const surah = surahList.find(s => s.number === surahNumber);
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `Ayah ${ayahNumber}`,
+          artist: selectedReciter.name,
+          album: surah ? `${surah.englishName} (${surah.name})` : `Surah ${surahNumber}`,
+        });
+        navigator.mediaSession.playbackState = 'playing';
       }
 
-      setIsAudioLoading(false);
-      setIsPlaying(false);
+      audio.src = audioUrl;
+      audio.load();
+      audio.play().then(() => {
+        setIsPlaying(true);
+        setIsAudioLoading(false);
+      }).catch(() => {
+        setIsAudioLoading(false);
+        setIsPlaying(false);
+      });
     });
   }, [selectedReciter.id, selectedReciter.name, getOrCreateGlobalAudio]);
 
@@ -678,7 +609,6 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const pauseAudio = useCallback(() => {
     if (globalAudioRef.current) {
-      userInitiatedPauseRef.current = true;
       globalAudioRef.current.pause();
       setIsPlaying(false);
       if ('mediaSession' in navigator) {
@@ -699,7 +629,6 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const stopAudio = useCallback(() => {
     if (globalAudioRef.current) {
-      userInitiatedPauseRef.current = true;
       globalAudioRef.current.pause();
       globalAudioRef.current.currentTime = 0;
     }
@@ -805,9 +734,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           resumeAudio();
         }
       });
-      // Don't register 'stop' — mobile OS sends this when swiping away the notification,
-      // which kills the audio session during range playback on lockscreen
-      navigator.mediaSession.setActionHandler('stop', null);
+      navigator.mediaSession.setActionHandler('stop', () => stopAudio());
       navigator.mediaSession.setActionHandler('nexttrack', () => skipNextAyah());
       navigator.mediaSession.setActionHandler('previoustrack', () => skipPrevAyah());
     }
