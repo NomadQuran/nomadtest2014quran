@@ -99,8 +99,11 @@ const SurahPage: React.FC = () => {
     return () => window.removeEventListener('navigate-surah', handler);
   }, [navigate]);
 
-  // Wire local repeat mode handler (ayah/surah repeat in focus mode)
-  const handleLocalRepeatEnded = useCallback(() => {
+  // Audio handling for repeat modes (non-range)
+  const handleAudioEnded = useCallback(() => {
+    // Range playback is handled by QuranContext now, so only handle repeat modes here
+    if (rangePlayback.active) return;
+
     if (repeatMode === 'ayah') {
       // Will be handled by auto-replay effect
     } else if (repeatMode === 'surah') {
@@ -113,15 +116,13 @@ const SurahPage: React.FC = () => {
         setFocusedAyahIndex(0);
       }
     }
-  }, [repeatMode, surahPlaybackIndex, ayahs.length]);
+  }, [repeatMode, surahPlaybackIndex, ayahs.length, rangePlayback.active]);
 
+  // Set the audio ended callback for repeat playback (non-range)
   useEffect(() => {
-    // Only wire local handler when range is NOT active (range has priority)
-    if (!rangePlayback.active) {
-      setAudioEndedCallback(handleLocalRepeatEnded);
-    }
-    return () => { setAudioEndedCallback(null); };
-  }, [handleLocalRepeatEnded, rangePlayback.active, setAudioEndedCallback]);
+    setAudioEndedCallback(handleAudioEnded);
+    return () => setAudioEndedCallback(null);
+  }, [handleAudioEnded, setAudioEndedCallback]);
 
   // Sync focused ayah index with range playback current
   useEffect(() => {
@@ -130,25 +131,25 @@ const SurahPage: React.FC = () => {
     }
   }, [rangePlayback.current, rangePlayback.active, rangePlayback.surahNumber, surahNumber]);
 
-  // Restore showRangeHeader when returning to a surah with active range
+  // Show range header when range is active for this surah
   useEffect(() => {
-    if (rangePlayback.surahNumber === Number(surahNumber) && (rangePlayback.active || isPlaying)) {
+    if (rangePlayback.surahNumber === Number(surahNumber) && rangePlayback.surahNumber > 0) {
       setShowRangeHeader(true);
     }
-  }, [surahNumber, rangePlayback.surahNumber, rangePlayback.active, isPlaying]);
+  }, [rangePlayback.surahNumber, surahNumber]);
 
   // Auto-scroll to current ayah during range playback
   useEffect(() => {
-    if (rangePlayback.active && rangePlayback.current && !focusMode && rangePlayback.surahNumber === Number(surahNumber)) {
+    if (rangePlaybackActive && currentRangeAyah && !focusMode) {
       const timer = setTimeout(() => {
-        const ayahElement = ayahRefs.current.get(rangePlayback.current);
+        const ayahElement = ayahRefs.current.get(currentRangeAyah);
         if (ayahElement) {
           ayahElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       }, 100);
       return () => clearTimeout(timer);
     }
-  }, [rangePlayback.current, rangePlayback.active, rangePlayback.surahNumber, surahNumber, focusMode]);
+  }, [currentRangeAyah, rangePlaybackActive, focusMode]);
 
   // Scroll to top in focus mode when ayah changes
   useEffect(() => {
@@ -422,7 +423,7 @@ const SurahPage: React.FC = () => {
               <p className="font-semibold text-foreground">{surah.englishName}</p>
               <p className="text-sm text-muted-foreground">
                 {rangePlaybackActive 
-                  ? `Ayah ${currentRangeAyah} (${currentRangeAyah - rangeStart + 1}/${rangeEnd - rangeStart + 1})`
+                  ? `Ayah ${currentRangeAyah} (${currentRangeAyah - rangePlayback.start + 1}/${rangePlayback.end - rangePlayback.start + 1})`
                   : `Ayah ${currentAyahNumber} of ${ayahs.length}`
                 }
               </p>
@@ -498,22 +499,22 @@ const SurahPage: React.FC = () => {
         {rangePlaybackActive && (
           <div className="px-4 py-2 bg-primary/10 border-b border-border">
             <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-              <span>Ayah {rangeStart}</span>
+              <span>Ayah {rangePlayback.start}</span>
               <span className="text-primary font-medium">
-                {currentRangeAyah - rangeStart + 1} / {rangeEnd - rangeStart + 1}
+                {currentRangeAyah - rangePlayback.start + 1} / {rangePlayback.end - rangePlayback.start + 1}
                 {rangePlayback.repeatCount > 1 && (
                   <span className="text-muted-foreground ml-1">
                     (play {rangePlayback.currentRepeat}/{rangePlayback.repeatCount})
                   </span>
                 )}
               </span>
-              <span>Ayah {rangeEnd}</span>
+              <span>Ayah {rangePlayback.end}</span>
             </div>
             <div className="h-1.5 bg-muted rounded-full overflow-hidden">
               <div 
                 className="h-full bg-primary rounded-full transition-all duration-300"
                 style={{ 
-                  width: `${((currentRangeAyah - rangeStart + 1) / (rangeEnd - rangeStart + 1)) * 100}%` 
+                  width: `${((currentRangeAyah - rangePlayback.start + 1) / (rangePlayback.end - rangePlayback.start + 1)) * 100}%` 
                 }}
               />
             </div>
@@ -614,11 +615,11 @@ const SurahPage: React.FC = () => {
       {showRangeHeader ? (
         <RangePlaybackHeader
           currentAyah={currentRangeAyah}
-          startAyah={rangeStart}
-          endAyah={rangeEnd}
+          startAyah={rangePlayback.start}
+          endAyah={rangePlayback.end}
           isPlaying={isPlaying}
           isLoading={isLoading}
-          isLooping={rangeLoop}
+          isLooping={rangePlayback.loop}
           repeatInfo={rangePlayback.repeatCount > 1 ? `${rangePlayback.currentRepeat}/${rangePlayback.repeatCount}` : undefined}
           onPause={handleRangePause}
           onResume={handleRangeResume}

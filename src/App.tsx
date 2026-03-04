@@ -32,7 +32,6 @@ const App = () => (
             <Sonner />
             <BrowserRouter>
               <ScrollToTop />
-              <MiniPlayer />
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/auth" element={<AuthPage />} />
@@ -42,6 +41,7 @@ const App = () => (
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              <MiniPlayer />
             </BrowserRouter>
           </TooltipProvider>
         </QuranProvider>
