@@ -11,6 +11,7 @@ interface AyahCardProps {
   surahNumber: number;
   ayahNumber: number;
   arabicText: string;
+  arabicPlainText?: string;
   translation: string;
   transliteration?: string;
   isTajweed?: boolean;
@@ -26,6 +27,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   surahNumber,
   ayahNumber,
   arabicText,
+  arabicPlainText,
   translation,
   transliteration,
   isTajweed,
@@ -201,12 +203,21 @@ const AyahCard: React.FC<AyahCardProps> = ({
           />
         </div>
       ) : (
-        <p 
-          className="arabic-text text-2xl leading-loose mb-4 text-right"
-          style={{ color: 'hsl(var(--custom-arabic-text))' }}
-        >
-          {arabicText}
-        </p>
+        <div className="mb-4">
+          <p 
+            className="text-right leading-loose"
+            style={{ 
+              fontFamily: "'KFGQPC Uthmanic Script HAFS', 'Traditional Arabic', serif",
+              fontSize: '1.6rem',
+              lineHeight: 2.2,
+              color: 'hsl(var(--foreground))',
+              direction: 'rtl',
+              wordSpacing: '0.05em',
+            }}
+          >
+            {arabicPlainText || arabicText.replace(/<[^>]*>/g, '')}
+          </p>
+        </div>
       )}
 
       {/* Transliteration */}
