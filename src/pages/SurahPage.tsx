@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Info, ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Play, Pause, BookmarkPlus, BookmarkCheck, Repeat, Repeat1, ListMusic, RotateCcw, Settings2, SkipForward, Check } from 'lucide-react';
 import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import Header from '@/components/layout/Header';
@@ -19,17 +19,16 @@ import { useQuranData } from '@/hooks/useQuranData';
 import { useQuran } from '@/context/QuranContext';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
-// Audio is now managed globally by QuranContext
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
-import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
 
 const SurahPage: React.FC = () => {
   const { surahNumber } = useParams<{ surahNumber: string }>();
   const navigate = useNavigate();
-  const [ayahs, setAyahs] = useState<{ plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean }[]>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [ayahs, setAyahs] = useState<{ arabic: string; arabicPlain: string; translation: string; transliteration: string; isTajweed?: boolean }[]>([]);
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
@@ -38,12 +37,17 @@ const SurahPage: React.FC = () => {
   const focusScrollRef = useRef<HTMLDivElement>(null);
   const [surahPlaybackIndex, setSurahPlaybackIndex] = useState(0);
   
-  // Interval playback UI state (local to page)
+  // Range player UI state (local to this page)
   const [rangeStart, setRangeStart] = useState(1);
   const [rangeEnd, setRangeEnd] = useState(() => {
     const s = surahList.find(s => s.number === Number(surahNumber));
     return s?.numberOfAyahs || 1;
   });
+  const [rangeLoop, setRangeLoop] = useState(true);
+  const [rangeRepeatCount, setRangeRepeatCount] = useState(1);
+  const [rangeContinueNext, setRangeContinueNext] = useState(false);
+  const [showRangeHeader, setShowRangeHeader] = useState(false);
+  const [showRangeControls, setShowRangeControls] = useState(false);
 
   // Reset range controls when surah changes
   useEffect(() => {
@@ -52,11 +56,7 @@ const SurahPage: React.FC = () => {
     setRangeStart(1);
     setRangeEnd(total);
   }, [surahNumber]);
-  const [rangeLoop, setRangeLoop] = useState(true);
-  const [showRangeHeader, setShowRangeHeader] = useState(false);
-  const [showRangeControls, setShowRangeControls] = useState(false);
-  const [rangeRepeatCount, setRangeRepeatCount] = useState(1);
-  const [rangeContinueNext, setRangeContinueNext] = useState(false);
+
   const [wordByWordMode, setWordByWordMode] = useState(() => {
     const saved = localStorage.getItem('quran-wbw-mode');
     return saved ? JSON.parse(saved) : false;
@@ -74,8 +74,8 @@ const SurahPage: React.FC = () => {
 
   const { loading, error, fetchSurah } = useQuranData();
   const { 
-    useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration,
-    isPlaying, isAudioLoading: isLoading, playAyah, pauseAudio, setAudioEndedCallback,
+    useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, 
+    isPlaying, isAudioLoading: isLoading, playAyah, pauseAudio, stopAudio, setAudioEndedCallback, 
     currentAyah: globalCurrentAyah, setCurrentAyah,
     rangePlayback, startRangePlayback, pauseRangePlayback, resumeRangePlayback, stopRangePlayback,
   } = useQuran();
@@ -85,9 +85,16 @@ const SurahPage: React.FC = () => {
   const ayahProgress = progress.find(p => p.surahNumber === Number(surahNumber) && p.ayahNumber === currentAyahNumber);
   const isMemorized = ayahProgress && ayahProgress.level >= 1;
 
-  // Derived range state from global context
+  // Derived: is the global range playback active for THIS surah?
   const rangePlaybackActive = rangePlayback.surahNumber === Number(surahNumber) && (rangePlayback.active || rangePlayback.surahNumber > 0 && rangePlayback.current >= rangePlayback.start);
   const currentRangeAyah = rangePlayback.current;
+
+  // Show range header when range is active for this surah
+  useEffect(() => {
+    if (rangePlayback.surahNumber === Number(surahNumber) && rangePlayback.surahNumber > 0) {
+      setShowRangeHeader(true);
+    }
+  }, [rangePlayback.surahNumber, surahNumber]);
 
   // Listen for navigate-surah events (from QuranContext for continue-next-surah)
   useEffect(() => {
@@ -124,19 +131,12 @@ const SurahPage: React.FC = () => {
     return () => setAudioEndedCallback(null);
   }, [handleAudioEnded, setAudioEndedCallback]);
 
-  // Sync focused ayah index with range playback current
+  // Sync focused ayah index with range playback
   useEffect(() => {
     if (rangePlayback.active && rangePlayback.surahNumber === Number(surahNumber)) {
       setFocusedAyahIndex(rangePlayback.current - 1);
     }
   }, [rangePlayback.current, rangePlayback.active, rangePlayback.surahNumber, surahNumber]);
-
-  // Show range header when range is active for this surah
-  useEffect(() => {
-    if (rangePlayback.surahNumber === Number(surahNumber) && rangePlayback.surahNumber > 0) {
-      setShowRangeHeader(true);
-    }
-  }, [rangePlayback.surahNumber, surahNumber]);
 
   // Auto-scroll to current ayah during range playback
   useEffect(() => {
@@ -158,24 +158,42 @@ const SurahPage: React.FC = () => {
     }
   }, [focusedAyahIndex, focusMode]);
 
-  // Auto-replay for ayah repeat mode
+  // Scroll to ayah from query param (?ayah=N)
   useEffect(() => {
-    if (repeatMode === 'ayah' && !isPlaying && focusMode && surahNumber && !rangePlayback.active) {
+    const ayahParam = searchParams.get('ayah');
+    if (ayahParam && ayahs.length > 0) {
+      const ayahNum = Number(ayahParam);
+      if (ayahNum >= 1 && ayahNum <= ayahs.length) {
+        requestAnimationFrame(() => {
+          const el = ayahRefs.current.get(ayahNum);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+        // Clean up the query param
+        searchParams.delete('ayah');
+        setSearchParams(searchParams, { replace: true });
+      }
+    }
+  }, [ayahs.length, searchParams, setSearchParams]);
+
+  useEffect(() => {
+    if (repeatMode === 'ayah' && !isPlaying && focusMode && surahNumber && !rangePlaybackActive) {
       const timer = setTimeout(() => {
         playAyah(Number(surahNumber), currentAyahNumber);
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [isPlaying, repeatMode, focusMode, surahNumber, currentAyahNumber, playAyah, rangePlayback.active]);
+  }, [isPlaying, repeatMode, focusMode, surahNumber, currentAyahNumber, playAyah, rangePlaybackActive]);
 
   // Auto-play when surah playback index changes in surah repeat mode
   useEffect(() => {
-    if (repeatMode === 'surah' && surahNumber && !rangePlayback.active) {
+    if (repeatMode === 'surah' && surahNumber && !rangePlaybackActive) {
       playAyah(Number(surahNumber), surahPlaybackIndex + 1);
     }
   }, [surahPlaybackIndex]);
 
-  // Range playback controls - delegate to global context
+  // Range playback controls (delegates to context)
   const handleRangePlay = useCallback((start: number, end: number, loop: boolean, repeatCount: number = 1, continueNextSurah: boolean = false) => {
     if (!surahNumber) return;
     setRangeStart(start);
@@ -301,11 +319,6 @@ const SurahPage: React.FC = () => {
     loadBismillahTranslation();
   }, [selectedEdition?.languageCode, selectedEdition, surahNumber, fetchSurah]);
 
-  // Pre-fetch tajweed data whenever surah changes
-  useEffect(() => {
-    if (surahNumber) prefetchTajweedData(Number(surahNumber));
-  }, [surahNumber]);
-
   useEffect(() => {
     let cancelled = false;
 
@@ -315,28 +328,31 @@ const SurahPage: React.FC = () => {
       const num = Number(surahNumber);
       const lang = selectedEdition?.languageCode || 'en';
 
-      // Fetch plain KFGQPC data only — tajweed is an overlay, not a separate text
+      // Fetch plain Arabic text (no tajweed)
       const plainData = await fetchSurah(num, false, lang, selectedEdition);
-      if (cancelled || !plainData) return;
-
-      const translationByAyah = new Map(plainData.translation.map(a => [a.numberInSurah, a.text] as const));
-      const transliterationByAyah = new Map(plainData.transliteration.map(a => [a.numberInSurah, a.text] as const));
-
-      // Build tajweed HTML overlay from alquran.cloud bracket notation onto KFGQPC text
-      const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-      const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
       if (cancelled) return;
 
-      const combinedAyahs = plainData.arabic.map((arabic) => ({
-        plainArabic: arabic.text,
-        tajweedHtml: tajweedMap.get(arabic.numberInSurah) || arabic.text,
-        arabic: arabic.text,
-        translation: translationByAyah.get(arabic.numberInSurah) || '',
-        transliteration: transliterationByAyah.get(arabic.numberInSurah) || '',
-        hasTajweed: tajweedMap.has(arabic.numberInSurah),
-      }));
+      // Also fetch tajweed data separately
+      const tajweedData = await fetchSurah(num, true, lang, selectedEdition);
+      if (cancelled) return;
 
-      setAyahs(combinedAyahs);
+      if (plainData) {
+        const translationByAyah = new Map(plainData.translation.map(a => [a.numberInSurah, a.text] as const));
+        const transliterationByAyah = new Map(plainData.transliteration.map(a => [a.numberInSurah, a.text] as const));
+        const tajweedByAyah = new Map(
+          tajweedData?.arabic.map(a => [a.numberInSurah, a.text] as const) || []
+        );
+
+        const combinedAyahs = plainData.arabic.map((arabic) => ({
+          arabicPlain: arabic.text,
+          arabic: tajweedByAyah.get(arabic.numberInSurah) || arabic.text,
+          translation: translationByAyah.get(arabic.numberInSurah) || '',
+          transliteration: transliterationByAyah.get(arabic.numberInSurah) || '',
+          isTajweed: !!tajweedByAyah.has(arabic.numberInSurah),
+        }));
+
+        setAyahs(combinedAyahs);
+      }
     };
 
     loadSurah();
@@ -359,7 +375,6 @@ const SurahPage: React.FC = () => {
   
   useEffect(() => {
     const shouldAutoPlay = sessionStorage.getItem('autoPlayNextSurah');
-    // Only trigger when ayahs match the expected count for this surah (not stale data)
     if (shouldAutoPlay && ayahs.length === expectedAyahCount && expectedAyahCount > 0 && surahNumber && autoPlayTriggered.current !== surahNumber) {
       autoPlayTriggered.current = surahNumber;
       sessionStorage.removeItem('autoPlayNextSurah');
@@ -370,12 +385,6 @@ const SurahPage: React.FC = () => {
       return () => clearTimeout(timer);
     }
   }, [ayahs.length, surahNumber, expectedAyahCount]);
-
-  // No cleanup needed — audio is managed globally by AudioPlayerContext
-
-  if (!surah) {
-    return <div>Surah not found</div>;
-  }
 
   const enterFocusMode = (index: number) => {
     setFocusedAyahIndex(index);
@@ -400,6 +409,10 @@ const SurahPage: React.FC = () => {
       }
     });
   };
+
+  if (!surah) {
+    return <div>Surah not found</div>;
+  }
 
   // Focus mode - full screen swipeable ayah view
   if (focusMode && ayahs.length > 0) {
@@ -525,17 +538,23 @@ const SurahPage: React.FC = () => {
         <div ref={focusScrollRef} className="flex-1 overflow-y-auto scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
           <div className="min-h-full p-6 flex flex-col justify-center">
             {/* Arabic text */}
-            {(currentAyah.hasTajweed && useTajweed) ? (
+            {(currentAyah.isTajweed && useTajweed) ? (
               <div className="mb-6 p-6 bg-card rounded-2xl border border-border">
                 <p 
                   className="tajweed-text text-center"
                   style={{ fontSize: '2rem', lineHeight: '3' }}
-                  dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(currentAyah.tajweedHtml) }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(currentAyah.arabic) }}
                 />
               </div>
             ) : (
-              <p className="arabic-text text-3xl text-foreground leading-loose mb-6 text-center">
-                {currentAyah.plainArabic}
+              <p 
+                className="text-3xl text-foreground leading-loose mb-6 text-center"
+                style={{ 
+                  fontFamily: "'KFGQPC Uthmanic Script HAFS', 'Traditional Arabic', serif",
+                  direction: 'rtl',
+                }}
+              >
+                {currentAyah.arabicPlain}
               </p>
             )}
 
@@ -589,7 +608,7 @@ const SurahPage: React.FC = () => {
 
   return (
     <>
-      {/* Fixed background image layer - uses lvh to prevent resize on mobile */}
+      {/* Fixed background image layer */}
       <div 
         className="fixed top-0 left-0 right-0 -z-10 bg-center"
         style={{ 
@@ -656,7 +675,7 @@ const SurahPage: React.FC = () => {
             </p>
           </div>
 
-          {/* Range Player Controls - always render using static surah data */}
+          {/* Range Player Controls */}
             <div className="mt-5 pt-5 border-t border-primary-foreground/20">
               {/* Toggle to show/hide range controls */}
               <div className="flex items-center justify-between">
@@ -998,10 +1017,11 @@ const SurahPage: React.FC = () => {
                   <AyahCard
                     surahNumber={Number(surahNumber)}
                     ayahNumber={index + 1}
-                    arabicText={useTajweed && ayah.hasTajweed ? ayah.tajweedHtml : ayah.plainArabic}
+                    arabicText={ayah.arabic}
+                    arabicPlainText={ayah.arabicPlain}
                     translation={ayah.translation}
                     transliteration={ayah.transliteration}
-                    isTajweed={useTajweed && ayah.hasTajweed}
+                    isTajweed={ayah.isTajweed}
                     index={index}
                     isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
                     isRangePlaybackActive={rangePlaybackActive}
