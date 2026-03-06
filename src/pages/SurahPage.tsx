@@ -70,8 +70,6 @@ const SurahPage: React.FC = () => {
     return stored ? JSON.parse(stored) : null;
   });
   
-  const rangePlaybackRef = useRef({ start: 1, end: 1, loop: false, current: 1, active: false, repeatCount: 1, currentRepeat: 1, continueNextSurah: false });
-  const playRef = useRef<(surahNumber: number, ayahNumber: number) => Promise<void>>();
   const ayahRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   const { loading, error, fetchSurah } = useQuranData();
