@@ -327,6 +327,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       audioRef.current.oncanplay = null;
       audioRef.current.onplay = null;
       audioRef.current.onended = null;
+      audioRef.current.ontimeupdate = null;
       audioRef.current.onerror = null;
       audioRef.current.onabort = null;
       setIsPlaying(false);
