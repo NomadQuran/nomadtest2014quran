@@ -530,6 +530,7 @@ const ExtendedThemeSelector: React.FC = () => {
     root.style.setProperty('--popover-foreground', customTheme.foreground);
     root.style.setProperty('--card-foreground', customTheme.foreground);
     root.style.setProperty('--ring', customTheme.primary);
+    root.style.setProperty('--ayah-card-opacity', localStorage.getItem('ayah-card-opacity') || '0.85');
     
     // Save to localStorage
     localStorage.setItem(STORAGE_KEY, JSON.stringify(customTheme));
