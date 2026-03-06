@@ -81,7 +81,7 @@ const SurahPage: React.FC = () => {
   const isMemorized = ayahProgress && ayahProgress.level >= 1;
 
   // Global audio engine
-  const { isPlaying, isLoading, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback: globalRange, startRangePlayback, stopRangePlayback } = useAudio();
+  const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback: globalRange, startRangePlayback, stopRangePlayback } = useAudio();
 
   // Derive range state from global audio
   const rangePlaybackActive = globalRange !== null && globalRange.surahNumber === Number(surahNumber);
