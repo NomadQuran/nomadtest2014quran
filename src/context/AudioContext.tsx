@@ -204,55 +204,31 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       }
     };
     audio.onended = () => {
-      const r = rangeRef.current;
-      if (r) {
-        // Repeat current ayah
-        if (r.currentRepeat < r.repeatCount) {
-          r.currentRepeat += 1;
-          setRangePlayback({ ...r });
-          corePlayRef.current?.(r.surahNumber, r.current, true);
-          return;
-        }
-        r.currentRepeat = 1;
-        const next = r.current + 1;
-        if (next <= r.end) {
-          r.current = next;
-          setRangePlayback({ ...r });
-          corePlayRef.current?.(r.surahNumber, next, true);
-          return;
-        }
-        if (r.loop) {
-          r.current = r.start;
-          setRangePlayback({ ...r });
-          corePlayRef.current?.(r.surahNumber, r.start, true);
-          return;
-        }
-        if (r.continueNextSurah && surahNumber < 114) {
-          const nextSurah = surahNumber + 1;
-          const nextSurahInfo = surahList.find(s => s.number === nextSurah);
-          const totalAyahs = nextSurahInfo?.numberOfAyahs || 286;
-          const newState: RangePlaybackState = {
-            surahNumber: nextSurah, start: 1, end: totalAyahs,
-            current: 1, loop: r.loop, repeatCount: r.repeatCount,
-            currentRepeat: 1, continueNextSurah: true,
-          };
-          rangeRef.current = newState;
-          setRangePlayback(newState);
-          corePlayRef.current?.(nextSurah, 1, true);
-          return;
-        }
-        // Range finished
-        rangeRef.current = null;
-        setRangePlayback(null);
-        setIsPlaying(false);
-        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-        toast.success('Finished playing selected range');
-        return;
-      }
+      if (advanceRangePlayback()) return;
+
       // Single ayah ended
       setIsPlaying(false);
+      transitionInFlightRef.current = false;
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
     };
+
+    // Fallback for lock screen/background where ended events can be delayed/dropped
+    audio.ontimeupdate = () => {
+      if (document.visibilityState !== 'hidden') return;
+      if (transitionInFlightRef.current) return;
+
+      const r = rangeRef.current;
+      if (!r) return;
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+
+      const remaining = audio.duration - audio.currentTime;
+      if (remaining <= 0.18 && remaining > 0) {
+        if (!advanceRangePlayback()) {
+          transitionInFlightRef.current = false;
+        }
+      }
+    };
+
     audio.onerror = (e: Event) => {
       const el = e.target as HTMLAudioElement;
 
