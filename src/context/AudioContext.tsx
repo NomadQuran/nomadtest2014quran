@@ -59,6 +59,68 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const currentTrackRef = useRef(currentTrack);
   currentTrackRef.current = currentTrack;
 
+  const advanceRangePlayback = useCallback(() => {
+    const r = rangeRef.current;
+    if (!r) return false;
+
+    // Repeat current ayah
+    if (r.currentRepeat < r.repeatCount) {
+      r.currentRepeat += 1;
+      setRangePlayback({ ...r });
+      transitionInFlightRef.current = true;
+      corePlayRef.current?.(r.surahNumber, r.current, true);
+      return true;
+    }
+
+    r.currentRepeat = 1;
+    const next = r.current + 1;
+    if (next <= r.end) {
+      r.current = next;
+      setRangePlayback({ ...r });
+      transitionInFlightRef.current = true;
+      corePlayRef.current?.(r.surahNumber, next, true);
+      return true;
+    }
+
+    if (r.loop) {
+      r.current = r.start;
+      setRangePlayback({ ...r });
+      transitionInFlightRef.current = true;
+      corePlayRef.current?.(r.surahNumber, r.start, true);
+      return true;
+    }
+
+    if (r.continueNextSurah && r.surahNumber < 114) {
+      const nextSurah = r.surahNumber + 1;
+      const nextSurahInfo = surahList.find(s => s.number === nextSurah);
+      const totalAyahs = nextSurahInfo?.numberOfAyahs || 286;
+      const newState: RangePlaybackState = {
+        surahNumber: nextSurah,
+        start: 1,
+        end: totalAyahs,
+        current: 1,
+        loop: r.loop,
+        repeatCount: r.repeatCount,
+        currentRepeat: 1,
+        continueNextSurah: true,
+      };
+      rangeRef.current = newState;
+      setRangePlayback(newState);
+      transitionInFlightRef.current = true;
+      corePlayRef.current?.(nextSurah, 1, true);
+      return true;
+    }
+
+    // Range finished
+    rangeRef.current = null;
+    setRangePlayback(null);
+    setIsPlaying(false);
+    transitionInFlightRef.current = false;
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+    toast.success('Finished playing selected range');
+    return true;
+  }, []);
+
   const getOrCreateAudio = useCallback(() => {
     if (!audioRef.current) {
       const audio = new Audio();
