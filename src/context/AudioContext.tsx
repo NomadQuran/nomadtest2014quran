@@ -122,10 +122,15 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     const audioUrl = getAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
 
-    audio.oncanplay = () => setIsLoading(false);
+    audio.oncanplay = () => {
+      setIsLoading(false);
+      transitionInFlightRef.current = false;
+    };
     audio.onplay = () => {
       setIsPlaying(true);
       setIsLoading(false);
+      transitionInFlightRef.current = false;
+      transitionRetryUrlRef.current = null;
       if ('mediaSession' in navigator) {
         const surah = surahList.find(s => s.number === surahNumber);
         navigator.mediaSession.metadata = new MediaMetadata({
@@ -188,6 +193,17 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     };
     audio.onerror = (e: Event) => {
       const el = e.target as HTMLAudioElement;
+
+      // iOS/lockscreen transitions can emit transient source errors; retry once silently
+      if (transitionInFlightRef.current && transitionRetryUrlRef.current !== audioUrl) {
+        transitionRetryUrlRef.current = audioUrl;
+        setTimeout(() => {
+          corePlayRef.current?.(surahNumber, ayahNumber, true);
+        }, 0);
+        return;
+      }
+
+      transitionInFlightRef.current = false;
       setIsPlaying(false);
       setIsLoading(false);
       let msg = 'Could not play audio';
@@ -205,12 +221,24 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     };
 
     try {
+      transitionInFlightRef.current = isTransition;
       audio.src = audioUrl;
-      audio.load();
+      if (!isTransition) audio.load();
       await audio.play();
     } catch (error) {
       setIsLoading(false);
-      if (!isTransition) setIsPlaying(false);
+
+      // Retry once silently for transition failures on lock screen/background
+      if (isTransition && transitionRetryUrlRef.current !== audioUrl) {
+        transitionRetryUrlRef.current = audioUrl;
+        setTimeout(() => {
+          corePlayRef.current?.(surahNumber, ayahNumber, true);
+        }, 0);
+        return;
+      }
+
+      transitionInFlightRef.current = false;
+      setIsPlaying(false);
       if (error instanceof Error) {
         if (error.name === 'NotAllowedError') toast.error('Tap the play button to enable audio');
         else if (error.name === 'NotSupportedError') toast.error('Audio format not supported');
