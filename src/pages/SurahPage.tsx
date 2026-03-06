@@ -608,30 +608,31 @@ const SurahPage: React.FC = () => {
 
       <main className="max-w-lg mx-auto px-4 py-4">
         {/* Surah Header Card */}
-        <div className="bg-islamic rounded-2xl p-6 mb-6">
+        <div className="rounded-2xl p-6 mb-6" style={{ background: `linear-gradient(135deg, hsl(var(--custom-surah-header, var(--primary))), hsl(var(--custom-surah-header, var(--primary)) / 0.85))` }}>
           <div className="text-center">
-            <p className="font-arabic text-4xl text-primary-foreground mb-2">
+            <p className="font-arabic text-4xl mb-2" style={{ color: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)))' }}>
               {surah.name}
             </p>
-            <p className="text-primary-foreground/80 text-sm">
+            <p className="text-sm" style={{ color: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)) / 0.8)' }}>
               {surah.summary}
             </p>
           </div>
 
           {/* Range Player Controls - always render using static surah data */}
-            <div className="mt-5 pt-5 border-t border-primary-foreground/20">
+            <div className="mt-5 pt-5" style={{ borderTop: '1px solid hsl(var(--custom-surah-header-text, var(--primary-foreground)) / 0.2)' }}>
               {/* Toggle to show/hide range controls */}
               <div className="flex items-center justify-between">
                 <button
                   onClick={() => setShowRangeControls(!showRangeControls)}
-                  className="flex-1 flex items-center justify-between text-primary-foreground/90 hover:text-primary-foreground transition-colors"
+                  className="flex-1 flex items-center justify-between transition-colors"
+                  style={{ color: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)) / 0.9)' }}
                 >
                   <div className="flex items-center gap-2">
                     <Settings2 className="w-4 h-4" />
                     <span className="text-sm font-medium">Range Player</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-primary-foreground font-medium px-2 py-1">
+                    <span className="text-xs font-medium px-2 py-1" style={{ color: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)))' }}>
                       Ayah {rangeStart} → {rangeEnd}
                     </span>
                     <ChevronRight className={cn(
@@ -646,7 +647,11 @@ const SurahPage: React.FC = () => {
                     handleRangePlay(rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext);
                     setShowRangeControls(false);
                   }}
-                  className="ml-3 w-9 h-9 rounded-full bg-primary-foreground/20 hover:bg-primary-foreground/30 flex items-center justify-center text-primary-foreground transition-colors shrink-0"
+                  className="ml-3 w-9 h-9 rounded-full flex items-center justify-center transition-colors shrink-0"
+                  style={{ 
+                    backgroundColor: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)) / 0.2)',
+                    color: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)))'
+                  }}
                 >
                   <Play className="w-4 h-4 ml-0.5" />
                 </button>

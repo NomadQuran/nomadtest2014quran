@@ -34,7 +34,7 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
         style={{ 
           backgroundColor: isBookmarked 
             ? 'hsl(var(--gold) / 0.15)' 
-            : 'hsl(var(--custom-card) / 0.85)' 
+            : 'hsl(var(--custom-surah-card, var(--custom-card)) / 0.85)' 
         }}
       >
         {/* Progress indicator */}
