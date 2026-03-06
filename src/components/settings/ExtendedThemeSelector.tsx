@@ -638,11 +638,7 @@ const ExtendedThemeSelector: React.FC = () => {
     toast.success('Theme reset to default');
   };
 
-  const modes = [
-    { id: 'light', label: 'Light', icon: Sun },
-    { id: 'dark', label: 'Dark', icon: Moon },
-    { id: 'system', label: 'Auto', icon: Monitor },
-  ];
+  // Dark mode only — no light/system toggle
 
   // Color categories for custom section
   const colorCategories = [
