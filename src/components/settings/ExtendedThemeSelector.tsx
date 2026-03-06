@@ -673,11 +673,6 @@ const ExtendedThemeSelector: React.FC = () => {
 
   return (
     <div className="space-y-6">
-          ))}
-        </div>
-      </div>
-
-      <Separator />
 
       {/* Background Image Selector */}
       <div>
