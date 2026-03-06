@@ -581,8 +581,8 @@ const SurahPage: React.FC = () => {
           endAyah={rangeEnd}
           isPlaying={isPlaying}
           isLoading={isLoading}
-          isLooping={rangeLoop}
-          repeatInfo={rangePlaybackRef.current.repeatCount > 1 ? `${rangePlaybackRef.current.currentRepeat}/${rangePlaybackRef.current.repeatCount}` : undefined}
+          isLooping={globalRange?.loop ?? rangeLoop}
+          repeatInfo={(globalRange?.repeatCount ?? 1) > 1 ? `${globalRange?.currentRepeat ?? 1}/${globalRange?.repeatCount ?? 1}` : undefined}
           onPause={handleRangePause}
           onResume={handleRangeResume}
           onStop={handleRangeStop}

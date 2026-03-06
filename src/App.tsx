@@ -32,16 +32,19 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
-              <ScrollToTop />
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/auth" element={<AuthPage />} />
-                <Route path="/surah/:surahNumber" element={<SurahPage />} />
-                <Route path="/learn" element={<LearnPage />} />
-                <Route path="/progress" element={<ProgressPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
+              <AudioProvider>
+                <ScrollToTop />
+                <MiniPlayer />
+                <Routes>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/auth" element={<AuthPage />} />
+                  <Route path="/surah/:surahNumber" element={<SurahPage />} />
+                  <Route path="/learn" element={<LearnPage />} />
+                  <Route path="/progress" element={<ProgressPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </AudioProvider>
             </BrowserRouter>
           </TooltipProvider>
         </QuranProvider>
