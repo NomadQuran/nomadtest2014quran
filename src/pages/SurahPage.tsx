@@ -53,10 +53,8 @@ const SurahPage: React.FC = () => {
     setRangeEnd(total);
   }, [surahNumber]);
   const [rangeLoop, setRangeLoop] = useState(true);
-  const [rangePlaybackActive, setRangePlaybackActive] = useState(false);
   const [showRangeHeader, setShowRangeHeader] = useState(false);
   const [showRangeControls, setShowRangeControls] = useState(false);
-  const [currentRangeAyah, setCurrentRangeAyah] = useState(1);
   const [rangeRepeatCount, setRangeRepeatCount] = useState(1);
   const [rangeContinueNext, setRangeContinueNext] = useState(false);
   const [wordByWordMode, setWordByWordMode] = useState(() => {
