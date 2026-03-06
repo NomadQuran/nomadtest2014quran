@@ -148,10 +148,10 @@ export async function buildTajweedForSurah(
       )
       .join(' ');
 
-    // End marker (ayah number) — render with Unicode KFGQPC font
+    // End marker (ayah number) — render with same per-page QCF V4 font
     const endWord = verse.words.find(w => w.char_type_name === 'end');
     const endSpan = endWord
-      ? ` <span class="qcf-end arabic-text">${endWord.code_v2 || ''}</span>`
+      ? ` <span class="qcf-end" style="font-family:'p${endWord.page_number}-v4',serif">${endWord.code_v2 || ''}</span>`
       : '';
 
     result.set(verse.verse_number, wordSpans + endSpan);
