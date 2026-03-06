@@ -198,27 +198,26 @@ const SurahPage: React.FC = () => {
     if (focusedAyahIndex < ayahs.length - 1) {
       triggerHaptic('light');
       setFocusedAyahIndex(prev => prev + 1);
-      stop();
+      stopAudio();
       focusScrollRef.current?.scrollTo({ top: 0 });
     }
-  }, [focusedAyahIndex, ayahs.length, stop]);
+  }, [focusedAyahIndex, ayahs.length, stopAudio]);
 
   const goToPrevAyah = useCallback(() => {
     if (focusedAyahIndex > 0) {
       triggerHaptic('light');
       setFocusedAyahIndex(prev => prev - 1);
-      stop();
+      stopAudio();
       focusScrollRef.current?.scrollTo({ top: 0 });
     }
-  }, [focusedAyahIndex, stop]);
+  }, [focusedAyahIndex, stopAudio]);
 
   const handlePlayPause = async () => {
     if (!surahNumber) return;
-
     if (isPlaying) {
-      stop();
+      stopAudio();
     } else {
-      await play(Number(surahNumber), currentAyahNumber);
+      await playAyah(Number(surahNumber), currentAyahNumber);
     }
   };
 
