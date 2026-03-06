@@ -140,47 +140,32 @@ const SurahPage: React.FC = () => {
     }
   }, [surahPlaybackIndex]);
 
-  // Range playback controls
+  // Range playback controls — delegate to global AudioContext
   const handleRangePlay = useCallback((start: number, end: number, loop: boolean, repeatCount: number = 1, continueNextSurah: boolean = false) => {
     if (!surahNumber) return;
-    
     setRangeStart(start);
     setRangeEnd(end);
     setRangeLoop(loop);
-    setCurrentRangeAyah(start);
-    setFocusedAyahIndex(start - 1);
-    
-    rangePlaybackRef.current = { start, end, loop, current: start, active: true, repeatCount, currentRepeat: 1, continueNextSurah };
-    setRangePlaybackActive(true);
+    startRangePlayback(Number(surahNumber), start, end, loop, repeatCount, continueNextSurah);
     setShowRangeHeader(true);
-    
-    // Start playing
-    play(Number(surahNumber), start);
+    setShowRangeControls(false);
     const repeatInfo = repeatCount > 1 ? ` • ${repeatCount}x each` : '';
     const nextSurahInfo = continueNextSurah ? ' → next surah' : '';
     toast.info(`Playing ayahs ${start} to ${end}${loop ? ' (looping)' : ''}${repeatInfo}${nextSurahInfo}`);
-  }, [surahNumber, play]);
+  }, [surahNumber, startRangePlayback]);
 
   const handleRangePause = useCallback(() => {
-    stop();
-    // Keep rangePlaybackActive true so progress bar stays visible
-    // Only set ref.active to false to prevent auto-play
-    rangePlaybackRef.current.active = false;
-  }, [stop]);
+    pauseAudio();
+  }, [pauseAudio]);
 
   const handleRangeResume = useCallback(() => {
-    if (!surahNumber) return;
-    rangePlaybackRef.current.active = true;
-    play(Number(surahNumber), currentRangeAyah);
-  }, [surahNumber, play, currentRangeAyah]);
+    resumePlayback();
+  }, [resumePlayback]);
 
   const handleRangeStop = useCallback(() => {
-    stop();
-    rangePlaybackRef.current = { start: 1, end: ayahs.length || 1, loop: false, current: 1, active: false, repeatCount: 1, currentRepeat: 1, continueNextSurah: false };
-    setRangePlaybackActive(false);
+    stopRangePlayback();
     setShowRangeHeader(false);
-    setCurrentRangeAyah(1);
-  }, [stop, ayahs.length]);
+  }, [stopRangePlayback]);
 
   const handleRangeHeaderBack = useCallback(() => {
     setShowRangeHeader(false);
