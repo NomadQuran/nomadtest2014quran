@@ -524,17 +524,40 @@ const SurahPage: React.FC = () => {
             size="sm"
             onClick={goToPrevAyah}
             disabled={focusedAyahIndex === 0}
-            className="gap-1"
+            className="gap-1 w-28"
           >
             <ChevronLeft className="w-4 h-4" />
             Previous
           </Button>
+          {!rangePlaybackActive && (
+            <Button
+              variant={isPlaying && currentTrack?.surah === Number(surahNumber) && currentTrack?.ayah === currentAyahNumber ? "gold" : "secondary"}
+              size="icon"
+              onClick={() => {
+                if (isPlaying && currentTrack?.surah === Number(surahNumber) && currentTrack?.ayah === currentAyahNumber) {
+                  pauseAudio();
+                } else {
+                  playAyah(Number(surahNumber), currentAyahNumber);
+                }
+              }}
+              disabled={isLoading}
+              className="rounded-full w-10 h-10"
+            >
+              {isLoading ? (
+                <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+              ) : isPlaying && currentTrack?.surah === Number(surahNumber) && currentTrack?.ayah === currentAyahNumber ? (
+                <Pause className="w-5 h-5" />
+              ) : (
+                <Play className="w-5 h-5" />
+              )}
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
             onClick={goToNextAyah}
             disabled={focusedAyahIndex === ayahs.length - 1}
-            className="gap-1"
+            className="gap-1 w-28"
           >
             Next
             <ChevronRight className="w-4 h-4" />
