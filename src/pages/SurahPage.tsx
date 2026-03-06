@@ -351,7 +351,7 @@ const SurahPage: React.FC = () => {
     triggerHaptic('light');
     // Only stop audio if range playback is NOT active (let it continue in normal view)
     if (!rangePlaybackActive) {
-      stop();
+      stopAudio();
     }
     // Scroll to the ayah that was being viewed in focus mode
     requestAnimationFrame(() => {
