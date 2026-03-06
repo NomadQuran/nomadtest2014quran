@@ -101,18 +101,6 @@ const SurahPage: React.FC = () => {
     }
   }, [rangePlaybackActive]);
 
-  // Fallback: Auto-play next ayah in range playback (for cases where direct play didn't fire)
-  useEffect(() => {
-    if (rangePlaybackActive && !isPlaying && !isLoading && surahNumber) {
-      // Use a short timeout as fallback only — primary path is direct play in onEnded
-      const timer = setTimeout(() => {
-        if (rangePlaybackRef.current.active) {
-          play(Number(surahNumber), rangePlaybackRef.current.current);
-        }
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [currentRangeAyah, rangePlaybackActive, isPlaying, isLoading, surahNumber, play]);
 
   // Auto-scroll to current ayah during range playback
   useEffect(() => {
