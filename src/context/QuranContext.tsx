@@ -1,11 +1,9 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode, useEffect, useRef } from 'react';
 import { Reciter, MemorizationProgress } from '@/types/quran';
-import { reciters, getAudioUrl } from '@/data/reciters';
-import { surahList } from '@/data/surahs';
+import { reciters } from '@/data/reciters';
 import { TajweedTheme, tajweedThemes, getThemeById } from '@/data/tajweedThemes';
 import { updateDailyStats } from '@/components/learn/AyahReviewStats';
 import { FawazEdition } from '@/hooks/useEditions';
-import { toast } from 'sonner';
 import { useProfile } from '@/context/ProfileContext';
 import {
   loadProgressFromCloud,
@@ -28,18 +26,6 @@ const DEFAULT_EDITION: FawazEdition = {
   link: 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/eng-mustafakhlat.json',
 };
 
-export interface RangePlaybackState {
-  active: boolean;
-  surahNumber: number;
-  start: number;
-  end: number;
-  current: number;
-  loop: boolean;
-  repeatCount: number;
-  currentRepeat: number;
-  continueNextSurah: boolean;
-}
-
 interface QuranContextType {
   // Settings
   selectedReciter: Reciter;
@@ -61,23 +47,6 @@ interface QuranContextType {
   currentAyah: { surah: number; ayah: number } | null;
   setCurrentAyah: (ayah: { surah: number; ayah: number } | null) => void;
   
-  // Global audio controls
-  playAyah: (surahNumber: number, ayahNumber: number) => Promise<void>;
-  pauseAudio: () => void;
-  resumeAudio: () => void;
-  stopAudio: () => void;
-  isAudioLoading: boolean;
-  setAudioEndedCallback: (cb: (() => void) | null) => void;
-  
-  // Range playback (global)
-  rangePlayback: RangePlaybackState;
-  startRangePlayback: (surahNumber: number, start: number, end: number, loop: boolean, repeatCount?: number, continueNextSurah?: boolean) => void;
-  pauseRangePlayback: () => void;
-  resumeRangePlayback: () => void;
-  stopRangePlayback: () => void;
-  skipNextAyah: () => void;
-  skipPrevAyah: () => void;
-  
   // Progress
   progress: MemorizationProgress[];
   updateProgress: (surahNumber: number, ayahNumber: number, level: number) => void;
@@ -91,18 +60,6 @@ interface QuranContextType {
 const EDITION_CACHE_KEY = 'quran-selected-edition-v2';
 
 const QuranContext = createContext<QuranContextType | undefined>(undefined);
-
-const INITIAL_RANGE: RangePlaybackState = {
-  active: false,
-  surahNumber: 0,
-  start: 1,
-  end: 1,
-  current: 1,
-  loop: false,
-  repeatCount: 1,
-  currentRepeat: 1,
-  continueNextSurah: false,
-};
 
 export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { profile, settingsLoaded, updateSettings, isAuthenticated, user } = useProfile();
@@ -153,23 +110,10 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentAyah, setCurrentAyah] = useState<{ surah: number; ayah: number } | null>(null);
-  const [isAudioLoading, setIsAudioLoading] = useState(false);
-  const globalAudioRef = useRef<HTMLAudioElement | null>(null);
-  const audioEndedCallbackRef = useRef<(() => void) | null>(null);
   const [progress, setProgress] = useState<MemorizationProgress[]>(() => {
     const saved = localStorage.getItem('quran-progress');
     return saved ? JSON.parse(saved) : [];
   });
-
-  // === Range Playback State (global) ===
-  const [rangePlayback, setRangePlayback] = useState<RangePlaybackState>(INITIAL_RANGE);
-  const rangeRef = useRef<RangePlaybackState>(INITIAL_RANGE);
-  const playAyahForRangeRef = useRef<(surahNumber: number, ayahNumber: number) => void>(() => {});
-
-  // Keep ref in sync with state
-  useEffect(() => {
-    rangeRef.current = rangePlayback;
-  }, [rangePlayback]);
 
   // Load settings from profile when authenticated
   useEffect(() => {
@@ -419,326 +363,6 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     root.style.setProperty('--tajweed-tafkhim', tajweedTheme.colors.tafkhim);
   }, [tajweedTheme]);
 
-  // === Global Audio Management ===
-  const getOrCreateGlobalAudio = useCallback(() => {
-    if (!globalAudioRef.current) {
-      const audio = new Audio();
-      audio.setAttribute('playsinline', 'true');
-      audio.setAttribute('webkit-playsinline', 'true');
-      audio.preload = 'auto';
-      globalAudioRef.current = audio;
-    }
-    return globalAudioRef.current;
-  }, []);
-
-  const playAyah = useCallback(async (surahNumber: number, ayahNumber: number) => {
-    const audio = getOrCreateGlobalAudio();
-    audio.pause();
-    audio.currentTime = 0;
-    setIsAudioLoading(true);
-
-    const audioUrl = getAudioUrl(selectedReciter.id, surahNumber, ayahNumber);
-
-    audio.oncanplay = () => setIsAudioLoading(false);
-    audio.onplay = () => {
-      setIsPlaying(true);
-      setIsAudioLoading(false);
-      if ('mediaSession' in navigator) {
-        const surah = surahList.find(s => s.number === surahNumber);
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: `Ayah ${ayahNumber}`,
-          artist: selectedReciter.name,
-          album: surah ? `${surah.englishName} (${surah.name})` : `Surah ${surahNumber}`,
-        });
-        navigator.mediaSession.playbackState = 'playing';
-      }
-    };
-    audio.onended = () => {
-      // For active range playback, transition immediately without publishing a paused state
-      // to reduce lockscreen session teardown between ayahs on iOS.
-      if (rangeRef.current.active) {
-        handleRangeAudioEnded();
-        return;
-      }
-
-      setIsPlaying(false);
-      if ('mediaSession' in navigator) {
-        navigator.mediaSession.playbackState = 'paused';
-      }
-      audioEndedCallbackRef.current?.();
-    };
-    audio.onerror = () => {
-      setIsPlaying(false);
-      setIsAudioLoading(false);
-      toast.error('Could not play audio');
-    };
-    audio.onabort = () => {
-      setIsPlaying(false);
-      setIsAudioLoading(false);
-    };
-
-    setCurrentAyah({ surah: surahNumber, ayah: ayahNumber });
-    audio.src = audioUrl;
-    audio.load();
-
-    try {
-      await audio.play();
-    } catch (error) {
-      setIsAudioLoading(false);
-      setIsPlaying(false);
-      if (error instanceof Error && error.name === 'NotAllowedError') {
-        toast.error('Tap the play button to enable audio');
-      } else {
-        toast.error('Could not play audio');
-      }
-    }
-  }, [selectedReciter.id, selectedReciter.name, getOrCreateGlobalAudio]);
-
-  // Internal handler for range playback audio ended
-  // Uses refs to avoid stale closures — called from onended which captures a single reference
-  const handleRangeAudioEnded = useCallback(() => {
-    const r = rangeRef.current;
-    if (!r.active) return;
-
-    // Check if we need to repeat the current ayah
-    if (r.currentRepeat < r.repeatCount) {
-      const newState = { ...r, currentRepeat: r.currentRepeat + 1 };
-      rangeRef.current = newState;
-      setRangePlayback(newState);
-      playAyahForRangeRef.current(r.surahNumber, r.current);
-      return;
-    }
-
-    // Done repeating current ayah, move to next
-    const nextAyah = r.current + 1;
-
-    if (nextAyah <= r.end) {
-      const newState = { ...r, current: nextAyah, currentRepeat: 1 };
-      rangeRef.current = newState;
-      setRangePlayback(newState);
-      playAyahForRangeRef.current(r.surahNumber, nextAyah);
-    } else if (r.loop) {
-      const newState = { ...r, current: r.start, currentRepeat: 1 };
-      rangeRef.current = newState;
-      setRangePlayback(newState);
-      playAyahForRangeRef.current(r.surahNumber, r.start);
-    } else if (r.continueNextSurah) {
-      // Continue to next surah — works even when SurahPage is not mounted
-      const currentSurahNum = r.surahNumber;
-      if (currentSurahNum < 114) {
-        const nextSurah = surahList.find(s => s.number === currentSurahNum + 1);
-        const nextTotalAyahs = nextSurah?.numberOfAyahs || 0;
-        if (nextTotalAyahs > 0) {
-          const newState: RangePlaybackState = {
-            active: true,
-            surahNumber: currentSurahNum + 1,
-            start: 1,
-            end: nextTotalAyahs,
-            current: 1,
-            loop: false,
-            repeatCount: r.repeatCount,
-            currentRepeat: 1,
-            continueNextSurah: true,
-          };
-          rangeRef.current = newState;
-          setRangePlayback(newState);
-          console.log(`[RangePlayback] Continuing to surah ${currentSurahNum + 1} (${nextTotalAyahs} ayahs)`);
-          // Notify SurahPage to navigate if mounted
-          window.dispatchEvent(new CustomEvent('navigate-surah', { detail: currentSurahNum + 1 }));
-          // Start playing regardless of navigation
-          playAyahForRangeRef.current(currentSurahNum + 1, 1);
-        } else {
-          const newState = { ...INITIAL_RANGE };
-          rangeRef.current = newState;
-          setRangePlayback(newState);
-          toast.success('Finished playing — last surah reached');
-        }
-      } else {
-        const newState = { ...INITIAL_RANGE };
-        rangeRef.current = newState;
-        setRangePlayback(newState);
-        toast.success('Finished playing — last surah reached');
-      }
-    } else {
-      const newState = { ...INITIAL_RANGE };
-      rangeRef.current = newState;
-      setRangePlayback(newState);
-      toast.success('Finished playing selected range');
-    }
-  }, []);
-
-  // Helper to play an ayah within range (avoids circular dep with playAyah)
-  // Keep ref in sync so handleRangeAudioEnded always calls the latest version
-  const playAyahForRange = useCallback((surahNumber: number, ayahNumber: number) => {
-    const audio = getOrCreateGlobalAudio();
-    audio.pause();
-    audio.currentTime = 0;
-    setIsAudioLoading(true);
-
-    const audioUrl = getAudioUrl(selectedReciter.id, surahNumber, ayahNumber);
-
-    setCurrentAyah({ surah: surahNumber, ayah: ayahNumber });
-
-    // Update MediaSession metadata for lock screen
-    if ('mediaSession' in navigator) {
-      const surah = surahList.find(s => s.number === surahNumber);
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: `Ayah ${ayahNumber}`,
-        artist: selectedReciter.name,
-        album: surah ? `${surah.englishName} (${surah.name})` : `Surah ${surahNumber}`,
-      });
-      navigator.mediaSession.playbackState = 'playing';
-    }
-
-    audio.src = audioUrl;
-    audio.load();
-    audio.play().then(() => {
-      setIsPlaying(true);
-      setIsAudioLoading(false);
-    }).catch(() => {
-      setIsAudioLoading(false);
-      setIsPlaying(false);
-    });
-  }, [selectedReciter.id, selectedReciter.name, getOrCreateGlobalAudio]);
-
-  // Keep ref in sync so the stable handleRangeAudioEnded always uses the latest playAyahForRange
-  useEffect(() => {
-    playAyahForRangeRef.current = playAyahForRange;
-  }, [playAyahForRange]);
-
-  const pauseAudio = useCallback(() => {
-    if (globalAudioRef.current) {
-      globalAudioRef.current.pause();
-      setIsPlaying(false);
-      if ('mediaSession' in navigator) {
-        navigator.mediaSession.playbackState = 'paused';
-      }
-    }
-  }, []);
-
-  const resumeAudio = useCallback(() => {
-    if (globalAudioRef.current && globalAudioRef.current.src) {
-      globalAudioRef.current.play().catch(() => {});
-      setIsPlaying(true);
-      if ('mediaSession' in navigator) {
-        navigator.mediaSession.playbackState = 'playing';
-      }
-    }
-  }, []);
-
-  const stopAudio = useCallback(() => {
-    if (globalAudioRef.current) {
-      globalAudioRef.current.pause();
-      globalAudioRef.current.currentTime = 0;
-    }
-    setIsPlaying(false);
-    setCurrentAyah(null);
-    // Also stop range playback
-    rangeRef.current = { ...INITIAL_RANGE };
-    setRangePlayback({ ...INITIAL_RANGE });
-    if ('mediaSession' in navigator) {
-      navigator.mediaSession.playbackState = 'none';
-    }
-  }, []);
-
-  const setAudioEndedCallback = useCallback((cb: (() => void) | null) => {
-    audioEndedCallbackRef.current = cb;
-  }, []);
-
-  // === Range Playback Controls ===
-  const startRangePlayback = useCallback((surahNumber: number, start: number, end: number, loop: boolean, repeatCount: number = 1, continueNextSurah: boolean = false) => {
-    const newState: RangePlaybackState = {
-      active: true,
-      surahNumber,
-      start,
-      end,
-      current: start,
-      loop,
-      repeatCount,
-      currentRepeat: 1,
-      continueNextSurah,
-    };
-    rangeRef.current = newState;
-    setRangePlayback(newState);
-    playAyah(surahNumber, start);
-
-    const repeatInfo = repeatCount > 1 ? ` • ${repeatCount}x each` : '';
-    const nextSurahInfo = continueNextSurah ? ' → next surah' : '';
-    toast.info(`Playing ayahs ${start} to ${end}${loop ? ' (looping)' : ''}${repeatInfo}${nextSurahInfo}`);
-  }, [playAyah]);
-
-  const pauseRangePlayback = useCallback(() => {
-    pauseAudio();
-    // Keep range state but mark as paused
-    const newState = { ...rangeRef.current, active: false };
-    rangeRef.current = newState;
-    setRangePlayback(newState);
-  }, [pauseAudio]);
-
-  const resumeRangePlayback = useCallback(() => {
-    const r = rangeRef.current;
-    if (r.surahNumber > 0) {
-      const newState = { ...r, active: true };
-      rangeRef.current = newState;
-      setRangePlayback(newState);
-      playAyah(r.surahNumber, r.current);
-    }
-  }, [playAyah]);
-
-  const stopRangePlayback = useCallback(() => {
-    pauseAudio();
-    rangeRef.current = { ...INITIAL_RANGE };
-    setRangePlayback({ ...INITIAL_RANGE });
-  }, [pauseAudio]);
-
-  // Skip to next ayah in range
-  const skipNextAyah = useCallback(() => {
-    const r = rangeRef.current;
-    if (!r.surahNumber) return;
-    const nextAyah = r.current + 1;
-    if (nextAyah <= r.end) {
-      const newState = { ...r, active: true, current: nextAyah, currentRepeat: 1 };
-      rangeRef.current = newState;
-      setRangePlayback(newState);
-      playAyahForRangeRef.current(r.surahNumber, nextAyah);
-    } else if (r.loop) {
-      const newState = { ...r, active: true, current: r.start, currentRepeat: 1 };
-      rangeRef.current = newState;
-      setRangePlayback(newState);
-      playAyahForRangeRef.current(r.surahNumber, r.start);
-    }
-  }, []);
-
-  // Skip to previous ayah in range
-  const skipPrevAyah = useCallback(() => {
-    const r = rangeRef.current;
-    if (!r.surahNumber) return;
-    const prevAyah = r.current - 1;
-    if (prevAyah >= r.start) {
-      const newState = { ...r, active: true, current: prevAyah, currentRepeat: 1 };
-      rangeRef.current = newState;
-      setRangePlayback(newState);
-      playAyahForRangeRef.current(r.surahNumber, prevAyah);
-    }
-  }, []);
-
-  // Media Session lock screen controls
-  useEffect(() => {
-    if ('mediaSession' in navigator) {
-      navigator.mediaSession.setActionHandler('pause', () => pauseAudio());
-      navigator.mediaSession.setActionHandler('play', () => {
-        if (rangeRef.current.surahNumber > 0 && !rangeRef.current.active) {
-          resumeRangePlayback();
-        } else {
-          resumeAudio();
-        }
-      });
-      navigator.mediaSession.setActionHandler('stop', () => stopAudio());
-      navigator.mediaSession.setActionHandler('nexttrack', () => skipNextAyah());
-      navigator.mediaSession.setActionHandler('previoustrack', () => skipPrevAyah());
-    }
-  }, [pauseAudio, resumeAudio, resumeRangePlayback, stopAudio, skipNextAyah, skipPrevAyah]);
-
   const updateProgress = useCallback((surahNumber: number, ayahNumber: number, level: number) => {
     setProgress(prev => {
       const existing = prev.findIndex(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
@@ -808,19 +432,6 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         setIsPlaying,
         currentAyah,
         setCurrentAyah,
-        playAyah,
-        pauseAudio,
-        resumeAudio,
-        stopAudio,
-        isAudioLoading,
-        setAudioEndedCallback,
-        rangePlayback,
-        startRangePlayback,
-        pauseRangePlayback,
-        resumeRangePlayback,
-        stopRangePlayback,
-        skipNextAyah,
-        skipPrevAyah,
         progress,
         updateProgress,
         clearAllProgress,

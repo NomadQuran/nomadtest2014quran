@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Play, Pause, BookmarkPlus, BookmarkCheck, CheckCircle2, Pin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useQuran } from '@/context/QuranContext';
+import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
@@ -11,7 +12,6 @@ interface AyahCardProps {
   surahNumber: number;
   ayahNumber: number;
   arabicText: string;
-  arabicPlainText?: string;
   translation: string;
   transliteration?: string;
   isTajweed?: boolean;
@@ -27,7 +27,6 @@ const AyahCard: React.FC<AyahCardProps> = ({
   surahNumber,
   ayahNumber,
   arabicText,
-  arabicPlainText,
   translation,
   transliteration,
   isTajweed,
@@ -43,30 +42,55 @@ const AyahCard: React.FC<AyahCardProps> = ({
     showTranslation,
     useTajweed,
     currentAyah, 
-    isPlaying,
-    isAudioLoading,
-    playAyah,
-    pauseAudio,
+    setCurrentAyah,
+    setIsPlaying: setGlobalIsPlaying,
     progress,
     updateProgress
   } = useQuran();
   
+  const [isThisPlaying, setIsThisPlaying] = useState(false);
+  
+  const { isPlaying, isLoading, play, stop } = useQuranAudio({
+    onEnded: () => {
+      setIsThisPlaying(false);
+      setGlobalIsPlaying(false);
+    },
+  });
+  
   const isCurrentAyah = currentAyah?.surah === surahNumber && currentAyah?.ayah === ayahNumber;
-  const isThisPlaying = isCurrentAyah && isPlaying;
-  const isThisLoading = isCurrentAyah && isAudioLoading;
   const ayahProgress = progress.find(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
   const isMemorized = ayahProgress && ayahProgress.level >= 1;
   const isMastered = ayahProgress && ayahProgress.level >= 3;
+
+  // Sync local state with hook state
+  useEffect(() => {
+    if (!isCurrentAyah && isThisPlaying) {
+      stop();
+      setIsThisPlaying(false);
+    }
+  }, [isCurrentAyah, isThisPlaying, stop]);
 
   const handlePlayPause = async (e: React.MouseEvent) => {
     e.stopPropagation();
 
     if (isThisPlaying) {
-      pauseAudio();
+      stop();
+      setIsThisPlaying(false);
+      setGlobalIsPlaying(false);
     } else {
-      await playAyah(surahNumber, ayahNumber);
+      setCurrentAyah({ surah: surahNumber, ayah: ayahNumber });
+      await play(surahNumber, ayahNumber);
+      setIsThisPlaying(true);
+      setGlobalIsPlaying(true);
     }
   };
+
+  // Update local state based on hook state
+  useEffect(() => {
+    if (isCurrentAyah) {
+      setIsThisPlaying(isPlaying);
+    }
+  }, [isPlaying, isCurrentAyah]);
 
   const handleToggleMemorized = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -176,13 +200,13 @@ const AyahCard: React.FC<AyahCardProps> = ({
             variant={isThisPlaying ? "gold" : "ghost"}
             size="icon"
             onClick={handlePlayPause}
-            disabled={isThisLoading}
+            disabled={isLoading}
             className={cn(
               "h-8 w-8",
               isThisPlaying && "animate-pulse-gold"
             )}
           >
-            {isThisLoading ? (
+            {isLoading ? (
               <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
             ) : isThisPlaying ? (
               <Pause className="w-4 h-4" />
@@ -203,21 +227,12 @@ const AyahCard: React.FC<AyahCardProps> = ({
           />
         </div>
       ) : (
-        <div className="mb-4">
-          <p 
-            className="text-right leading-loose"
-            style={{ 
-              fontFamily: "'KFGQPC Uthmanic Script HAFS', 'Traditional Arabic', serif",
-              fontSize: '1.6rem',
-              lineHeight: 2.2,
-              color: 'hsl(var(--foreground))',
-              direction: 'rtl',
-              wordSpacing: '0.05em',
-            }}
-          >
-            {arabicPlainText || arabicText.replace(/<[^>]*>/g, '')}
-          </p>
-        </div>
+        <p 
+          className="arabic-text text-2xl leading-loose mb-4 text-right"
+          style={{ color: 'hsl(var(--custom-arabic-text))' }}
+        >
+          {arabicText}
+        </p>
       )}
 
       {/* Transliteration */}

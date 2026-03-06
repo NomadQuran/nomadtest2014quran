@@ -8,7 +8,6 @@ import { ProfileProvider } from "@/context/ProfileContext";
 import { QuranProvider } from "@/context/QuranContext";
 import NotificationChecker from "@/components/learn/NotificationChecker";
 import ThemeInitializer from "@/components/ThemeInitializer";
-import MiniPlayer from "@/components/layout/MiniPlayer";
 import Index from "./pages/Index";
 import SurahPage from "./pages/SurahPage";
 import LearnPage from "./pages/LearnPage";
@@ -41,7 +40,6 @@ const App = () => (
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
-              <MiniPlayer />
             </BrowserRouter>
           </TooltipProvider>
         </QuranProvider>
