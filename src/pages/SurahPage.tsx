@@ -19,7 +19,7 @@ import { useQuranData } from '@/hooks/useQuranData';
 import { useQuran } from '@/context/QuranContext';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
-import { useQuranAudio } from '@/hooks/useQuranAudio';
+import { useAudio } from '@/context/AudioContext';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
