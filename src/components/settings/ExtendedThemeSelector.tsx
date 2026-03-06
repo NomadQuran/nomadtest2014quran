@@ -66,7 +66,104 @@ const backgroundImageOptions = [
   { id: 'zellige-riad', name: 'Zellige Riad', src: zelligeRiad, isPattern: false },
 ];
 
+const patternOptions = backgroundImageOptions.filter(bg => bg.isPattern);
+const pictureOptions = backgroundImageOptions.filter(bg => bg.src !== null && !bg.isPattern);
+
 const BG_IMAGE_KEY = 'app-background-image';
+
+// Collapsible folder for background options
+const BackgroundFolder: React.FC<{
+  title: string;
+  icon: React.ReactNode;
+  count: number;
+  hasActiveSelection: boolean;
+  children: React.ReactNode;
+}> = ({ title, icon, count, hasActiveSelection, children }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <div className="mb-3">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className={cn(
+          "w-full flex items-center justify-between p-3 rounded-xl border transition-all",
+          hasActiveSelection
+            ? "border-primary/50 bg-primary/5"
+            : "border-border hover:border-primary/30 bg-card"
+        )}
+      >
+        <div className="flex items-center gap-3">
+          <div className={cn(
+            "w-8 h-8 rounded-lg flex items-center justify-center",
+            hasActiveSelection ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
+          )}>
+            {icon}
+          </div>
+          <div className="text-left">
+            <span className="text-sm font-medium text-foreground">{title}</span>
+            <p className="text-xs text-muted-foreground">{count} options</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {hasActiveSelection && (
+            <div className="w-2 h-2 rounded-full bg-primary" />
+          )}
+          <ChevronDown className={cn(
+            "w-4 h-4 text-muted-foreground transition-transform",
+            isOpen && "rotate-180"
+          )} />
+        </div>
+      </button>
+      {isOpen && (
+        <div className="mt-2 p-3 rounded-xl border border-border bg-muted/20">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Single background option tile
+const BackgroundOption: React.FC<{
+  bg: typeof backgroundImageOptions[0];
+  isSelected: boolean;
+  onSelect: (id: string) => void;
+}> = ({ bg, isSelected, onSelect }) => (
+  <button
+    onClick={() => onSelect(bg.id)}
+    className={cn(
+      "relative rounded-xl border-2 transition-all overflow-hidden",
+      bg.isPattern ? "aspect-square" : "aspect-[3/4]",
+      isSelected
+        ? "border-primary ring-2 ring-primary/20"
+        : "border-border hover:border-primary/50"
+    )}
+  >
+    {bg.src ? (
+      <img src={bg.src} alt={bg.name} className="w-full h-full object-cover" />
+    ) : bg.isPattern ? (
+      <div className="w-full h-full" style={{
+        backgroundColor: 'hsl(var(--custom-background))',
+        backgroundImage: bg.id === 'pattern-diamonds'
+          ? 'repeating-linear-gradient(45deg, transparent, transparent 8px, hsl(var(--muted) / 0.25) 8px, hsl(var(--muted) / 0.25) 9px), repeating-linear-gradient(-45deg, transparent, transparent 8px, hsl(var(--muted) / 0.25) 8px, hsl(var(--muted) / 0.25) 9px)'
+          : bg.id === 'pattern-chevrons'
+          ? 'linear-gradient(135deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(225deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(315deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(45deg, hsl(var(--muted) / 0.18) 25%, transparent 25%)'
+          : bg.id === 'pattern-dots'
+          ? 'radial-gradient(circle, hsl(var(--muted) / 0.3) 2px, transparent 2px)'
+          : 'linear-gradient(hsl(var(--muted) / 0.2) 1.5px, transparent 1.5px), linear-gradient(90deg, hsl(var(--muted) / 0.2) 1.5px, transparent 1.5px)',
+        backgroundSize: bg.id === 'pattern-chevrons' ? '20px 20px' : bg.id === 'pattern-dots' ? '12px 12px' : bg.id === 'pattern-crosses' ? '16px 16px' : 'auto',
+      }} />
+    ) : null}
+    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-1.5">
+      <p className="text-white text-[10px] font-medium text-center">{bg.name}</p>
+    </div>
+    {isSelected && (
+      <div className="absolute top-1.5 right-1.5 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
+        <Check className="w-3 h-3 text-primary-foreground" />
+      </div>
+    )}
+  </button>
+);
 
 export interface CustomTheme {
   primary: string;
