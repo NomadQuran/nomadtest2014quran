@@ -608,12 +608,12 @@ const SurahPage: React.FC = () => {
 
       <main className="max-w-lg mx-auto px-4 py-4">
         {/* Surah Header Card */}
-        <div className="bg-islamic rounded-2xl p-6 mb-6">
+        <div className="rounded-2xl p-6 mb-6" style={{ background: `linear-gradient(135deg, hsl(var(--custom-surah-header, var(--primary))), hsl(var(--custom-surah-header, var(--primary)) / 0.85))` }}>
           <div className="text-center">
-            <p className="font-arabic text-4xl text-primary-foreground mb-2">
+            <p className="font-arabic text-4xl mb-2" style={{ color: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)))' }}>
               {surah.name}
             </p>
-            <p className="text-primary-foreground/80 text-sm">
+            <p className="text-sm" style={{ color: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)) / 0.8)' }}>
               {surah.summary}
             </p>
           </div>
