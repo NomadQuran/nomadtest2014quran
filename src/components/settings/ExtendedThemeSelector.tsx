@@ -766,6 +766,32 @@ const ExtendedThemeSelector: React.FC = () => {
             <p className="text-xs text-muted-foreground mt-2">
               Lower = more visible background, Higher = better text readability
             </p>
+           </div>
+
+          {/* Ayah Card Opacity */}
+          <div className="mt-4 p-4 rounded-xl border border-border bg-muted/30">
+            <div className="flex items-center justify-between mb-3">
+              <Label className="text-sm font-medium">Ayah Card Opacity</Label>
+              <span className="text-xs font-mono bg-muted px-2 py-0.5 rounded">
+                {Math.round(ayahCardOpacity * 100)}%
+              </span>
+            </div>
+            <Slider
+              value={[ayahCardOpacity]}
+              onValueChange={(v) => {
+                const val = v[0];
+                setAyahCardOpacity(val);
+                localStorage.setItem('ayah-card-opacity', String(val));
+                document.documentElement.style.setProperty('--ayah-card-opacity', String(val));
+              }}
+              min={0}
+              max={1}
+              step={0.05}
+              className="w-full"
+            />
+            <p className="text-xs text-muted-foreground mt-2">
+              Controls transparency of verse cards
+            </p>
           </div>
         )}
       </div>
