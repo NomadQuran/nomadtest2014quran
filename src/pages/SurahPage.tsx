@@ -126,18 +126,17 @@ const SurahPage: React.FC = () => {
   // Auto-replay for ayah repeat mode
   useEffect(() => {
     if (repeatMode === 'ayah' && !isPlaying && focusMode && surahNumber && !rangePlaybackActive) {
-      // Small delay before replaying
       const timer = setTimeout(() => {
-        play(Number(surahNumber), currentAyahNumber);
+        playAyah(Number(surahNumber), currentAyahNumber);
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [isPlaying, repeatMode, focusMode, surahNumber, currentAyahNumber, play, rangePlaybackActive]);
+  }, [isPlaying, repeatMode, focusMode, surahNumber, currentAyahNumber, playAyah, rangePlaybackActive]);
 
   // Auto-play when surah playback index changes in surah repeat mode
   useEffect(() => {
     if (repeatMode === 'surah' && surahNumber && !rangePlaybackActive) {
-      play(Number(surahNumber), surahPlaybackIndex + 1);
+      playAyah(Number(surahNumber), surahPlaybackIndex + 1);
     }
   }, [surahPlaybackIndex]);
 
