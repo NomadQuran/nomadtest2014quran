@@ -16,6 +16,8 @@ import SettingsPage from "./pages/SettingsPage";
 import AuthPage from "./pages/AuthPage";
 import NotFound from "./pages/NotFound";
 import { ScrollToTop } from "./components/ScrollToTop";
+import { AudioProvider } from "@/context/AudioContext";
+import MiniPlayer from "@/components/layout/MiniPlayer";
 
 const queryClient = new QueryClient();
 
