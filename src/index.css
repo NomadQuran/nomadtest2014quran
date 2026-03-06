@@ -6,7 +6,7 @@
 
 @font-face {
   font-family: 'KFGQPC HAFS Uthmanic Script';
-  src: url('/fonts/KFGQPC-HAFS.otf') format('opentype');
+  src: url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -448,86 +448,41 @@
     color: hsl(var(--foreground));
   }
 
-  /* 
-   * Tajweed Color Scheme - Dynamic via CSS variables
-   * Set by TajweedThemeSelector in QuranContext
-   */
-  
-  /* Ghunnah / Ikhfa - GREEN */
-  .tajweed-text .ghunnah { 
-    color: var(--tajweed-ghunnah, #2E7D32) !important;
+  /* QCF V4 per-page color font words */
+  .qcf-word {
+    display: inline;
+    font-size: inherit;
+    line-height: inherit;
+    direction: rtl;
   }
+  
+  .qcf-end {
+    display: inline;
+    font-size: 0.7em;
+    opacity: 0.6;
+  }
+
+  /* Legacy tajweed CSS color rules (kept for fallback) */
+  .tajweed-text .ghunnah { color: var(--tajweed-ghunnah, #2E7D32) !important; }
   .tajweed-text .ikhafa,
   .tajweed-text .ikhafa_shafawi,
-  .tajweed-text .ikhafa_with_meem { 
-    color: var(--tajweed-ikhfa, #2E7D32) !important;
-  }
+  .tajweed-text .ikhafa_with_meem { color: var(--tajweed-ikhfa, #2E7D32) !important; }
   .tajweed-text .idgham_ghunnah,
   .tajweed-text .idgham_shafawi,
   .tajweed-text .idgham_mutajanisayn,
-  .tajweed-text .idgham_mutaqaribayn { 
-    color: var(--tajweed-idgham-ghunnah, #2E7D32) !important;
-  }
-  .tajweed-text .idgham_wo_ghunnah { 
-    color: var(--tajweed-idgham-no-ghunnah, #AAAAAA) !important;
-  }
-  .tajweed-text .iqlab { 
-    color: var(--tajweed-iqlab, #2E7D32) !important;
-  }
-  
-  /* Qalqalah - LIGHT BLUE */
-  .tajweed-text .qalaqala { 
-    color: var(--tajweed-qalqalah, #42A5F5) !important;
-  }
-  
-  /* Normal madd (2) - YELLOW/GOLD */
-  .tajweed-text .madda_normal { 
-    color: var(--tajweed-madd-normal, #C5A028) !important;
-  }
-  /* Separated madd (2/4/6) - ORANGE */
-  .tajweed-text .madda_permissible { 
-    color: var(--tajweed-madd-permissible, #E8870E) !important;
-  }
-  /* Connected madd (4/5) - RED */
-  .tajweed-text .madda_obligatory { 
-    color: var(--tajweed-madd-obligatory, #D93025) !important;
-    font-weight: 600;
-  }
-  
-  /* Lam Shamsiyyah - GRAY */
-  .tajweed-text .laam_shamsiyah { 
-    color: var(--tajweed-laam-shamsiyah, #AAAAAA) !important;
-  }
-  
-  /* Silent letters - GRAY */
-  .tajweed-text .slnt { 
-    color: var(--tajweed-silent, #AAAAAA) !important;
-    opacity: 0.6;
-  }
-  
-  /* Hamzat Al-Wasl - GRAY */
-  .tajweed-text .ham_wasl { 
-    color: var(--tajweed-hamza-wasl, #AAAAAA) !important;
-    opacity: 0.8;
-  }
-  
-  /* Tafkhim (heavy) - DARK BLUE */
-  .tajweed-text .tafkhim { 
-    color: var(--tajweed-tafkhim, #3949AB) !important;
-  }
-
-  /* Verse end number marker from Quran.com API */
-  .tajweed-text .end {
-    color: var(--tajweed-silent, #AAAAAA) !important;
-    opacity: 0.5;
-    font-size: 0.7em;
-  }
-
-  /* Madda necessary (6 counts) - DARK RED */
-  .tajweed-text .madda_necessary {
-    color: var(--tajweed-madd-necessary, #B71C1C) !important;
-    font-weight: 600;
-  }
+  .tajweed-text .idgham_mutaqaribayn { color: var(--tajweed-idgham-ghunnah, #2E7D32) !important; }
+  .tajweed-text .idgham_wo_ghunnah { color: var(--tajweed-idgham-no-ghunnah, #AAAAAA) !important; }
+  .tajweed-text .iqlab { color: var(--tajweed-iqlab, #2E7D32) !important; }
+  .tajweed-text .qalaqala { color: var(--tajweed-qalqalah, #42A5F5) !important; }
+  .tajweed-text .madda_normal { color: var(--tajweed-madd-normal, #C5A028) !important; }
+  .tajweed-text .madda_permissible { color: var(--tajweed-madd-permissible, #E8870E) !important; }
+  .tajweed-text .madda_obligatory { color: var(--tajweed-madd-obligatory, #D93025) !important; font-weight: 600; }
+  .tajweed-text .laam_shamsiyah { color: var(--tajweed-laam-shamsiyah, #AAAAAA) !important; }
+  .tajweed-text .slnt { color: var(--tajweed-silent, #AAAAAA) !important; opacity: 0.6; }
+  .tajweed-text .ham_wasl { color: var(--tajweed-hamza-wasl, #AAAAAA) !important; opacity: 0.8; }
+  .tajweed-text .tafkhim { color: var(--tajweed-tafkhim, #3949AB) !important; }
+  .tajweed-text .end { color: var(--tajweed-silent, #AAAAAA) !important; opacity: 0.5; font-size: 0.7em; }
+  .tajweed-text .madda_necessary { color: var(--tajweed-madd-necessary, #B71C1C) !important; font-weight: 600; }
 }
 
 @layer utilities {

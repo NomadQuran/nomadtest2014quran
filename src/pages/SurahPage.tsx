@@ -22,7 +22,7 @@ import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { sanitizeTajweedHTML } from '@/lib/sanitize';
+
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
 
@@ -598,7 +598,8 @@ const SurahPage: React.FC = () => {
                 <p 
                   className="tajweed-text text-center"
                   style={{ fontSize: '2rem', lineHeight: '3' }}
-                  dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(currentAyah.tajweedHtml) }}
+                  dir="rtl"
+                  dangerouslySetInnerHTML={{ __html: currentAyah.tajweedHtml }}
                 />
               </div>
             ) : (
