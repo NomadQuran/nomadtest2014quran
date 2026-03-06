@@ -51,7 +51,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [currentTrack, setCurrentTrack] = useState<{ surahNumber: number; ayahNumber: number } | null>(null);
   const [rangePlayback, setRangePlayback] = useState<RangePlaybackState | null>(null);
   const rangeRef = useRef<RangePlaybackState | null>(null);
-  const corePlayRef = useRef<(sn: number, an: number) => Promise<void>>();
+  const corePlayRef = useRef<(sn: number, an: number, isTransition?: boolean) => Promise<void>>();
   const reciterRef = useRef(selectedReciter);
   reciterRef.current = selectedReciter;
   const currentTrackRef = useRef(currentTrack);
