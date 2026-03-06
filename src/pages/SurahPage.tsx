@@ -487,7 +487,7 @@ const SurahPage: React.FC = () => {
           <div className="min-h-full p-6 flex flex-col justify-center">
             {/* Arabic text */}
             {(currentAyah.hasTajweed && useTajweed) ? (
-              <div className="mb-6 p-6 bg-card rounded-2xl border border-border">
+              <div className="mb-6 p-6 bg-white rounded-2xl border border-border">
                 <p 
                   className="tajweed-text text-center"
                   style={{ fontSize: '2rem', lineHeight: '3' }}
