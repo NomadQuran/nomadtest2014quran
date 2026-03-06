@@ -496,6 +496,13 @@ const ExtendedThemeSelector: React.FC = () => {
     return 0.6;
   });
 
+  const [ayahCardOpacity, setAyahCardOpacity] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      return parseFloat(localStorage.getItem('ayah-card-opacity') || '0.85');
+    }
+    return 0.85;
+  });
+
   // Apply all theme CSS variables
   useEffect(() => {
     const root = document.documentElement;
