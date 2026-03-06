@@ -106,10 +106,15 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, []);
 
   // Core play — does NOT touch range state
-  const corePlay = useCallback(async (surahNumber: number, ayahNumber: number) => {
+  // isTransition flag prevents pausing/state resets that kill lock-screen sessions
+  const corePlay = useCallback(async (surahNumber: number, ayahNumber: number, isTransition = false) => {
     const audio = getOrCreateAudio();
-    audio.pause();
-    audio.currentTime = 0;
+
+    if (!isTransition) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+
     setIsLoading(true);
     setCurrentTrack({ surahNumber, ayahNumber });
 
@@ -136,7 +141,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         if (r.currentRepeat < r.repeatCount) {
           r.currentRepeat += 1;
           setRangePlayback({ ...r });
-          corePlayRef.current?.(r.surahNumber, r.current);
+          corePlayRef.current?.(r.surahNumber, r.current, true);
           return;
         }
         r.currentRepeat = 1;
@@ -144,13 +149,13 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         if (next <= r.end) {
           r.current = next;
           setRangePlayback({ ...r });
-          corePlayRef.current?.(r.surahNumber, next);
+          corePlayRef.current?.(r.surahNumber, next, true);
           return;
         }
         if (r.loop) {
           r.current = r.start;
           setRangePlayback({ ...r });
-          corePlayRef.current?.(r.surahNumber, r.start);
+          corePlayRef.current?.(r.surahNumber, r.start, true);
           return;
         }
         if (r.continueNextSurah && surahNumber < 114) {
@@ -164,7 +169,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           };
           rangeRef.current = newState;
           setRangePlayback(newState);
-          corePlayRef.current?.(nextSurah, 1);
+          corePlayRef.current?.(nextSurah, 1, true);
           return;
         }
         // Range finished
@@ -189,6 +194,8 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       toast.error(msg);
     };
     audio.onabort = () => {
+      // During transitions, ignore abort events from source swap
+      if (rangeRef.current) return;
       if (audioRef.current?.src) {
         setIsPlaying(false);
         setIsLoading(false);
@@ -201,7 +208,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       await audio.play();
     } catch (error) {
       setIsLoading(false);
-      setIsPlaying(false);
+      if (!isTransition) setIsPlaying(false);
       if (error instanceof Error) {
         if (error.name === 'NotAllowedError') toast.error('Tap the play button to enable audio');
         else if (error.name === 'NotSupportedError') toast.error('Audio format not supported');
