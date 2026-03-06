@@ -531,10 +531,10 @@ const SurahPage: React.FC = () => {
           </Button>
           {!rangePlaybackActive && (
             <Button
-              variant={isPlaying && currentTrack?.surah === Number(surahNumber) && currentTrack?.ayah === currentAyahNumber ? "gold" : "secondary"}
+              variant={isPlaying && currentTrack?.surahNumber === Number(surahNumber) && currentTrack?.ayahNumber === currentAyahNumber ? "gold" : "secondary"}
               size="icon"
               onClick={() => {
-                if (isPlaying && currentTrack?.surah === Number(surahNumber) && currentTrack?.ayah === currentAyahNumber) {
+                if (isPlaying && currentTrack?.surahNumber === Number(surahNumber) && currentTrack?.ayahNumber === currentAyahNumber) {
                   pauseAudio();
                 } else {
                   playAyah(Number(surahNumber), currentAyahNumber);
@@ -545,7 +545,7 @@ const SurahPage: React.FC = () => {
             >
               {isLoading ? (
                 <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              ) : isPlaying && currentTrack?.surah === Number(surahNumber) && currentTrack?.ayah === currentAyahNumber ? (
+              ) : isPlaying && currentTrack?.surahNumber === Number(surahNumber) && currentTrack?.ayahNumber === currentAyahNumber ? (
                 <Pause className="w-5 h-5" />
               ) : (
                 <Play className="w-5 h-5" />
