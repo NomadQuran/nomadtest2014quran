@@ -183,7 +183,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
       {/* Arabic text */}
       {(isTajweed && useTajweed) ? (
-        <div className="mb-4 p-4 bg-background/50 rounded-xl border border-border/30">
+        <div className="mb-4 p-4 bg-white rounded-xl border border-border/30">
           <p 
             className="tajweed-text text-center"
             style={{ fontSize: '1.85rem', lineHeight: '2.8' }}
