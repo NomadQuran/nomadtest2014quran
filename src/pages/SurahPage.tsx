@@ -463,9 +463,9 @@ const SurahPage: React.FC = () => {
               <span>Ayah {rangeStart}</span>
               <span className="text-primary font-medium">
                 {currentRangeAyah - rangeStart + 1} / {rangeEnd - rangeStart + 1}
-                {rangePlaybackRef.current.repeatCount > 1 && (
+                {rangePlayback && rangePlayback.repeatCount > 1 && (
                   <span className="text-muted-foreground ml-1">
-                    (play {rangePlaybackRef.current.currentRepeat}/{rangePlaybackRef.current.repeatCount})
+                    (play {rangePlayback.currentRepeat}/{rangePlayback.repeatCount})
                   </span>
                 )}
               </span>
