@@ -5,7 +5,6 @@ import { useQuran } from '@/context/QuranContext';
 import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { sanitizeTajweedHTML } from '@/lib/sanitize';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 
 interface AyahCardProps {
@@ -223,7 +222,8 @@ const AyahCard: React.FC<AyahCardProps> = ({
           <p 
             className="tajweed-text text-center"
             style={{ fontSize: '1.85rem', lineHeight: '2.8' }}
-            dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
+            dir="rtl"
+            dangerouslySetInnerHTML={{ __html: arabicText }}
           />
         </div>
       ) : (
