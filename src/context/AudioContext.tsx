@@ -154,12 +154,17 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           return;
         }
         if (r.continueNextSurah && surahNumber < 114) {
-          rangeRef.current = null;
-          setRangePlayback(null);
-          setIsPlaying(false);
-          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-          sessionStorage.setItem('autoPlayNextSurah', 'true');
-          navigateRef.current(`/surah/${surahNumber + 1}`);
+          const nextSurah = surahNumber + 1;
+          const nextSurahInfo = surahList.find(s => s.number === nextSurah);
+          const totalAyahs = nextSurahInfo?.numberOfAyahs || 286;
+          const newState: RangePlaybackState = {
+            surahNumber: nextSurah, start: 1, end: totalAyahs,
+            current: 1, loop: r.loop, repeatCount: r.repeatCount,
+            currentRepeat: 1, continueNextSurah: true,
+          };
+          rangeRef.current = newState;
+          setRangePlayback(newState);
+          corePlayRef.current?.(nextSurah, 1);
           return;
         }
         // Range finished
