@@ -80,89 +80,26 @@ const SurahPage: React.FC = () => {
   const ayahProgress = progress.find(p => p.surahNumber === Number(surahNumber) && p.ayahNumber === currentAyahNumber);
   const isMemorized = ayahProgress && ayahProgress.level >= 1;
 
-  // Audio handling with repeat logic
-  const handleAudioEnded = useCallback(() => {
-    // Handle range playback
-    if (rangePlaybackRef.current.active) {
-      const { start, end, loop, current, repeatCount, currentRepeat } = rangePlaybackRef.current;
-      
-      // Check if we need to repeat the current ayah
-      if (currentRepeat < repeatCount) {
-        rangePlaybackRef.current.currentRepeat = currentRepeat + 1;
-        // Play immediately to keep audio session alive on lock screen
-        if (playRef.current && surahNumber) {
-          playRef.current(Number(surahNumber), current);
-        }
-        return;
-      }
-      
-      // Done repeating current ayah, move to next
-      rangePlaybackRef.current.currentRepeat = 1;
-      const nextAyah = current + 1;
-      
-      if (nextAyah <= end) {
-        // Continue to next ayah in range
-        rangePlaybackRef.current.current = nextAyah;
-        setCurrentRangeAyah(nextAyah);
-        setFocusedAyahIndex(nextAyah - 1);
-        // Play immediately — no setTimeout that would get suspended on lock screen
-        if (playRef.current && surahNumber) {
-          playRef.current(Number(surahNumber), nextAyah);
-        }
-      } else if (loop) {
-        // Loop back to start
-        rangePlaybackRef.current.current = start;
-        setCurrentRangeAyah(start);
-        setFocusedAyahIndex(start - 1);
-        if (playRef.current && surahNumber) {
-          playRef.current(Number(surahNumber), start);
-        }
-      } else if (rangePlaybackRef.current.continueNextSurah) {
-        // Continue to next surah
-        const currentSurahNum = Number(surahNumber);
-        if (currentSurahNum < 114) {
-          rangePlaybackRef.current.active = false;
-          setRangePlaybackActive(false);
-          setShowRangeHeader(false);
-          sessionStorage.setItem('autoPlayNextSurah', 'true');
-          navigate(`/surah/${currentSurahNum + 1}`);
-        } else {
-          rangePlaybackRef.current.active = false;
-          setRangePlaybackActive(false);
-          toast.success('Finished playing — last surah reached');
-        }
-        return;
-      } else {
-        // End playback
-        rangePlaybackRef.current.active = false;
-        setRangePlaybackActive(false);
-        toast.success('Finished playing selected range');
-        return;
-      }
-      return;
+  // Global audio engine
+  const { isPlaying, isLoading, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback: globalRange, startRangePlayback, stopRangePlayback } = useAudio();
+
+  // Derive range state from global audio
+  const rangePlaybackActive = globalRange !== null && globalRange.surahNumber === Number(surahNumber);
+  const currentRangeAyah = globalRange?.current ?? 1;
+
+  // Sync focused ayah with range playback
+  useEffect(() => {
+    if (rangePlaybackActive) {
+      setFocusedAyahIndex(currentRangeAyah - 1);
     }
+  }, [currentRangeAyah, rangePlaybackActive]);
 
-    // Existing repeat mode logic
-    if (repeatMode === 'ayah') {
-      // Will be handled by playing again
-    } else if (repeatMode === 'surah') {
-      const nextIndex = surahPlaybackIndex + 1;
-      if (nextIndex < ayahs.length) {
-        setSurahPlaybackIndex(nextIndex);
-        setFocusedAyahIndex(nextIndex);
-      } else {
-        setSurahPlaybackIndex(0);
-        setFocusedAyahIndex(0);
-      }
+  // Hide range header when range ends
+  useEffect(() => {
+    if (!rangePlaybackActive) {
+      setShowRangeHeader(false);
     }
-  }, [repeatMode, surahPlaybackIndex, ayahs.length, surahNumber, navigate]);
-
-  const { isPlaying, isLoading, play, stop, cleanup } = useQuranAudio({
-    onEnded: handleAudioEnded,
-  });
-
-  // Keep playRef in sync so handleAudioEnded can call play() directly
-  playRef.current = play;
+  }, [rangePlaybackActive]);
 
   // Fallback: Auto-play next ayah in range playback (for cases where direct play didn't fire)
   useEffect(() => {
