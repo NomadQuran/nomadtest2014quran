@@ -18,18 +18,12 @@ import moroccanRiad from '@/assets/backgrounds/moroccan-riad.jpg';
 import mosqueInterior from '@/assets/backgrounds/mosque-interior.jpg';
 import oceanTide from '@/assets/backgrounds/ocean-tide.jpg';
 import mountains from '@/assets/backgrounds/mountains.jpg';
-import desertDunes from '@/assets/backgrounds/desert-dunes.jpg';
 import jungle from '@/assets/backgrounds/jungle.jpg';
 import cosmos from '@/assets/backgrounds/cosmos.jpg';
-import monsteraLeaf from '@/assets/backgrounds/monstera-leaf.jpg';
-import tropicalPlant from '@/assets/backgrounds/tropical-plant.jpg';
 import jungleWaterfall from '@/assets/backgrounds/jungle-waterfall.jpg';
 import aerialShore from '@/assets/backgrounds/aerial-shore.jpg';
-import saharaDunes from '@/assets/backgrounds/sahara-dunes.jpg';
 import sunsetClouds from '@/assets/backgrounds/sunset-clouds.jpg';
 import palmMoon from '@/assets/backgrounds/palm-moon.jpg';
-import archPalms from '@/assets/backgrounds/arch-palms.jpg';
-import coconuts from '@/assets/backgrounds/coconuts.jpg';
 import desertMoon from '@/assets/backgrounds/desert-moon.jpg';
 import nabawiArches from '@/assets/backgrounds/nabawi-arches.jpg';
 import alhambraArchway from '@/assets/backgrounds/alhambra-archway.jpg';
@@ -47,18 +41,12 @@ const backgroundImageOptions = [
   { id: 'mosque', name: 'Mosque Interior', src: mosqueInterior, isPattern: false },
   { id: 'ocean', name: 'Ocean Tide', src: oceanTide, isPattern: false },
   { id: 'mountains', name: 'Mountains', src: mountains, isPattern: false },
-  { id: 'desert', name: 'Desert Dunes', src: desertDunes, isPattern: false },
   { id: 'jungle', name: 'Jungle', src: jungle, isPattern: false },
   { id: 'cosmos', name: 'Cosmos', src: cosmos, isPattern: false },
-  { id: 'monstera', name: 'Monstera Leaf', src: monsteraLeaf, isPattern: false },
-  { id: 'tropical-plant', name: 'Tropical Plant', src: tropicalPlant, isPattern: false },
   { id: 'waterfall', name: 'Jungle Waterfall', src: jungleWaterfall, isPattern: false },
   { id: 'aerial-shore', name: 'Aerial Shore', src: aerialShore, isPattern: false },
-  { id: 'sahara', name: 'Sahara Dunes', src: saharaDunes, isPattern: false },
   { id: 'sunset-clouds', name: 'Sunset Clouds', src: sunsetClouds, isPattern: false },
   { id: 'palm-moon', name: 'Palm Moon', src: palmMoon, isPattern: false },
-  { id: 'arch-palms', name: 'Arch & Palms', src: archPalms, isPattern: false },
-  { id: 'coconuts', name: 'Coconuts', src: coconuts, isPattern: false },
   { id: 'desert-moon', name: 'Desert Moon', src: desertMoon, isPattern: false },
   { id: 'nabawi-arches', name: 'Nabawi Arches', src: nabawiArches, isPattern: false },
   { id: 'alhambra-archway', name: 'Alhambra Archway', src: alhambraArchway, isPattern: false },
