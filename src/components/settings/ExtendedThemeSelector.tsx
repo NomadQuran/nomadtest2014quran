@@ -638,11 +638,7 @@ const ExtendedThemeSelector: React.FC = () => {
     toast.success('Theme reset to default');
   };
 
-  const modes = [
-    { id: 'light', label: 'Light', icon: Sun },
-    { id: 'dark', label: 'Dark', icon: Moon },
-    { id: 'system', label: 'Auto', icon: Monitor },
-  ];
+  // Dark mode only — no light/system toggle
 
   // Color categories for custom section
   const colorCategories = [
@@ -677,42 +673,6 @@ const ExtendedThemeSelector: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Dark Mode Toggle */}
-      <div>
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
-            {resolvedTheme === 'dark' ? (
-              <Moon className="w-5 h-5 text-primary" />
-            ) : (
-              <Sun className="w-5 h-5 text-primary" />
-            )}
-          </div>
-          <div>
-            <p className="font-medium">Appearance</p>
-            <p className="text-sm text-muted-foreground">Light, dark, or system</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2">
-          {modes.map((mode) => (
-            <button
-              key={mode.id}
-              onClick={() => handleThemeChange(mode.id)}
-              className={cn(
-                "flex flex-col items-center gap-2 p-3 rounded-xl border transition-all",
-                theme === mode.id
-                  ? "border-primary bg-primary/5 text-primary"
-                  : "border-border hover:border-primary/50"
-              )}
-            >
-              <mode.icon className="w-5 h-5" />
-              <span className="text-xs font-medium">{mode.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <Separator />
 
       {/* Background Image Selector */}
       <div>

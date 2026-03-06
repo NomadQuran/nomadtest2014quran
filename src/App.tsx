@@ -22,7 +22,7 @@ import MiniPlayer from "@/components/layout/MiniPlayer";
 const queryClient = new QueryClient();
 
 const App = () => (
-  <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+  <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark" enableSystem={false}>
     <QueryClientProvider client={queryClient}>
       <ProfileProvider>
         <QuranProvider>
