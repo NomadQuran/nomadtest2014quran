@@ -319,31 +319,20 @@ const SurahPage: React.FC = () => {
 
   // Auto-play all ayahs when navigating from "continue to next surah"
   const autoPlayTriggered = useRef<string | null>(null);
-  const handleRangePlayRef = useRef(handleRangePlay);
-  handleRangePlayRef.current = handleRangePlay;
-  
   const expectedAyahCount = surah?.numberOfAyahs || 0;
   
   useEffect(() => {
     const shouldAutoPlay = sessionStorage.getItem('autoPlayNextSurah');
-    // Only trigger when ayahs match the expected count for this surah (not stale data)
     if (shouldAutoPlay && ayahs.length === expectedAyahCount && expectedAyahCount > 0 && surahNumber && autoPlayTriggered.current !== surahNumber) {
       autoPlayTriggered.current = surahNumber;
       sessionStorage.removeItem('autoPlayNextSurah');
-      console.log('[SurahPage] Auto-starting range playback for surah', surahNumber, 'with', ayahs.length, 'ayahs');
       const timer = setTimeout(() => {
-        handleRangePlayRef.current(1, expectedAyahCount, false, 1, true);
+        startRangePlayback(Number(surahNumber), 1, expectedAyahCount, false, 1, true);
+        setShowRangeHeader(true);
       }, 600);
       return () => clearTimeout(timer);
     }
-  }, [ayahs.length, surahNumber, expectedAyahCount]);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      cleanup();
-    };
-  }, [cleanup]);
+  }, [ayahs.length, surahNumber, expectedAyahCount, startRangePlayback]);
 
   if (!surah) {
     return <div>Surah not found</div>;
