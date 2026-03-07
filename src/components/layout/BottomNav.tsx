@@ -1,11 +1,12 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, GraduationCap, Settings, BarChart3 } from 'lucide-react';
+import { BookOpen, GraduationCap, Settings, BarChart3, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { icon: BookOpen, label: 'Surahs', path: '/' },
   { icon: GraduationCap, label: 'Learn', path: '/learn' },
+  { icon: Users, label: 'Friends', path: '/friends' },
   { icon: BarChart3, label: 'Progress', path: '/progress' },
   { icon: Settings, label: 'Settings', path: '/settings' },
 ];
