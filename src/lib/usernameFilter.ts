@@ -10,9 +10,20 @@ const BLOCKED_WORDS = [
   'prophet','mohamed','mohammad','mohammed','muhammad','muhammed','muhamad',
   'aisha','ayesha','aysha','aesha',
   'pbuh','pdf',
+  'yearold','years','year','yrs','yr',
+  'old','olde',
+  'six','6ix','s1x',
+  'nine','n1ne','9ine',
+  'marry','married','marriage','marries','marrying',
+  'consummate','consumate','consummated','consumated','consummation',
+  'sex','sexx','s3x',
 ];
 
 export const isUsernameClean = (username: string): boolean => {
   const lower = username.toLowerCase();
-  return !BLOCKED_WORDS.some(word => lower.includes(word));
+  const stripped = lower.replace(/[^a-z]/g, ''); // letters only for bypass detection
+  
+  if (/[69]/.test(lower)) return false;
+  
+  return !BLOCKED_WORDS.some(word => lower.includes(word) || stripped.includes(word));
 };
