@@ -358,7 +358,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         else if (error.message !== 'Audio load failed') toast.error('Could not play audio');
       }
     }
-  }, [getOrCreateAudio, advanceRangePlayback]);
+  }, [getOrCreateAudio, advanceRangePlayback, preloadNextAyah]);
 
   corePlayRef.current = corePlay;
 
