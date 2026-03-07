@@ -153,7 +153,7 @@ const ProgressPage: React.FC = () => {
       .slice(0, 8);
   }, [progress]);
 
-  // Compute Hafiz badges: surahs where ALL ayahs are at master level (>= 5)
+  // Compute Hafiz badges: surahs where ALL ayahs are at level 10 AND have passed hafiz test
   const hafizSurahs = useMemo(() => {
     const surahMastery: Record<number, { mastered: number; total: number }> = {};
     
@@ -162,18 +162,25 @@ const ProgressPage: React.FC = () => {
     });
 
     progress.forEach(p => {
-      if (surahMastery[p.surahNumber] && p.level >= 5) {
+      if (surahMastery[p.surahNumber] && p.level >= 10) {
         surahMastery[p.surahNumber].mastered++;
       }
     });
 
-    return surahList.map(surah => ({
-      surah,
-      mastered: surahMastery[surah.number]?.mastered || 0,
-      total: surahMastery[surah.number]?.total || surah.numberOfAyahs,
-      isComplete: surahMastery[surah.number]?.mastered === surahMastery[surah.number]?.total,
-      progress: (surahMastery[surah.number]?.mastered || 0) / (surahMastery[surah.number]?.total || 1),
-    }));
+    // Check which surahs have passed the hafiz test
+    const passedTests: number[] = JSON.parse(localStorage.getItem('hafiz-passed-tests') || '[]');
+
+    return surahList.map(surah => {
+      const allLevel10 = surahMastery[surah.number]?.mastered === surahMastery[surah.number]?.total;
+      return {
+        surah,
+        mastered: surahMastery[surah.number]?.mastered || 0,
+        total: surahMastery[surah.number]?.total || surah.numberOfAyahs,
+        isComplete: allLevel10 && passedTests.includes(surah.number),
+        isReadyForTest: allLevel10 && !passedTests.includes(surah.number),
+        progress: (surahMastery[surah.number]?.mastered || 0) / (surahMastery[surah.number]?.total || 1),
+      };
+    });
   }, [progress]);
 
   const completedHafizCount = hafizSurahs.filter(h => h.isComplete).length;

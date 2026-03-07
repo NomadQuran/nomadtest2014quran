@@ -30,7 +30,7 @@ export interface Reciter {
 export interface MemorizationProgress {
   surahNumber: number;
   ayahNumber: number;
-  level: number; // 0-5 mastery level
+  level: number; // 0-10 mastery level
   lastReviewed: Date;
   nextReview: Date;
 }

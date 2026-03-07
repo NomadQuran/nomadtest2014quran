@@ -45,7 +45,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
   const ayahProgress = progress.find(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
   const isMemorized = ayahProgress && ayahProgress.level >= 1;
-  const isMastered = ayahProgress && ayahProgress.level >= 3;
+  const isMastered = ayahProgress && ayahProgress.level >= 5;
 
   const handlePlayPause = async (e: React.MouseEvent) => {
     e.stopPropagation();

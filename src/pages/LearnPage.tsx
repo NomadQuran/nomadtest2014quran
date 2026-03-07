@@ -824,7 +824,7 @@ const LearnPage: React.FC = () => {
             <div className="grid grid-cols-2 gap-3">
               {displayedSurahs.map((surah) => {
                 const surahProgress = progress.filter(
-                  p => p.surahNumber === surah.number && p.level >= 3
+                  p => p.surahNumber === surah.number && p.level >= 5
                 ).length;
                 const progressPercent = Math.round((surahProgress / surah.numberOfAyahs) * 100);
 
