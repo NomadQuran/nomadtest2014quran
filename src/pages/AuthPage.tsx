@@ -126,6 +126,8 @@ const AuthPage: React.FC = () => {
       const usernameResult = usernameSchema.safeParse(username);
       if (!usernameResult.success) {
         newErrors.username = usernameResult.error.errors[0].message;
+      } else if (!isUsernameClean(username)) {
+        newErrors.username = 'This username contains inappropriate content. Please choose another.';
       }
       if (!selectedAvatar) {
         newErrors.avatar = 'Please select an avatar';
