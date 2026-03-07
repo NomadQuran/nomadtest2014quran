@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { BarChart3, Trophy, Flame, Target, Award, Zap, ChevronRight, TrendingUp, BookOpen, BookMarked, Clock, Brain, Calendar } from 'lucide-react';
 import Header from '@/components/layout/Header';
+import HafizTestCourse from '@/components/learn/HafizTestCourse';
 import BottomNav from '@/components/layout/BottomNav';
 import { Progress } from '@/components/ui/progress';
 import { Card } from '@/components/ui/card';
