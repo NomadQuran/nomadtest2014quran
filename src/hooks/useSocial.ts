@@ -67,11 +67,11 @@ export const useActivityFeed = (userId: string | undefined) => {
 
   const postActivity = useCallback(async (eventType: string, eventData: Record<string, unknown>) => {
     if (!userId) return;
-    await supabase.from('activity_feed').insert({
+    await supabase.from('activity_feed').insert([{
       user_id: userId,
       event_type: eventType,
-      event_data: eventData,
-    });
+      event_data: eventData as unknown as import('@/integrations/supabase/types').Json,
+    }]);
   }, [userId]);
 
   return { activities, loading, postActivity, refetch: fetchActivities };
