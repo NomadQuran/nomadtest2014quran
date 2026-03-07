@@ -351,24 +351,36 @@ const OfflineDownload: React.FC = () => {
     setIsDownloading(true);
     setDownloadProgress(0);
 
-    const nonWbwTypes = selectedTypes.filter(t => t !== 'wordByWord');
+    const nonWbwNonTajweedTypes = selectedTypes.filter(t => t !== 'wordByWord' && t !== 'tajweed');
     const hasWbw = selectedTypes.includes('wordByWord');
+    const hasTajweed = selectedTypes.includes('tajweed');
     
-    const totalOperations = TOTAL_SURAHS * (nonWbwTypes.length > 0 ? 1 : 0) + (hasWbw ? TOTAL_SURAHS : 0);
+    const phases = (nonWbwNonTajweedTypes.length > 0 ? 1 : 0) + (hasTajweed ? 1 : 0) + (hasWbw ? 1 : 0);
+    const totalOperations = TOTAL_SURAHS * phases;
     let completedOperations = 0;
     let failCount = 0;
 
-    // Download arabic/tajweed/translation/transliteration together per surah
-    if (nonWbwTypes.length > 0) {
-      setCurrentType(nonWbwTypes.map(t => downloadOptions.find(o => o.id === t)?.label).join(', '));
+    // Download arabic/translation/transliteration together per surah
+    if (nonWbwNonTajweedTypes.length > 0) {
+      setCurrentType(nonWbwNonTajweedTypes.map(t => downloadOptions.find(o => o.id === t)?.label).join(', '));
       for (let i = 1; i <= TOTAL_SURAHS; i++) {
         setCurrentSurah(i);
-        const success = await downloadSurahToCache(i, nonWbwTypes);
+        const success = await downloadSurahToCache(i, nonWbwNonTajweedTypes);
         if (!success) failCount++;
         completedOperations++;
         setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
         if (i % 10 === 0) await new Promise(resolve => setTimeout(resolve, 300));
       }
+    }
+
+    // Download tajweed QCF V4 data (per-page color fonts)
+    if (hasTajweed) {
+      setCurrentType('Tajweed (QCF V4)');
+      await downloadAllTajweedData((surah) => {
+        setCurrentSurah(surah);
+        completedOperations++;
+        setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
+      });
     }
 
     // Download word-by-word separately
@@ -380,7 +392,6 @@ const OfflineDownload: React.FC = () => {
         if (!success) failCount++;
         completedOperations++;
         setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
-        // Longer delay for WBW to avoid rate limiting
         await new Promise(resolve => setTimeout(resolve, 800));
       }
     }
@@ -390,6 +401,62 @@ const OfflineDownload: React.FC = () => {
 
     if (failCount === 0) {
       toast.success('Download complete! Content available offline.');
+    } else {
+      toast.warning(`Download complete with ${failCount} failures.`);
+    }
+  };
+
+  const handleDownloadAll = async () => {
+    if (!navigator.onLine) {
+      toast.error('You need an internet connection to download');
+      return;
+    }
+
+    // Select all options
+    setDownloadOptions(prev => prev.map(opt => ({ ...opt, selected: true })));
+    
+    setIsDownloading(true);
+    setDownloadProgress(0);
+
+    const totalOperations = TOTAL_SURAHS * 4; // arabic+translation+transliteration, tajweed, wbw = 4 phases but some combined
+    let completedOperations = 0;
+    let failCount = 0;
+
+    // Phase 1: Arabic + Translation + Transliteration
+    setCurrentType('Arabic, Translation & Transliteration');
+    for (let i = 1; i <= TOTAL_SURAHS; i++) {
+      setCurrentSurah(i);
+      const success = await downloadSurahToCache(i, ['arabic', 'translation', 'transliteration']);
+      if (!success) failCount++;
+      completedOperations++;
+      setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
+      if (i % 10 === 0) await new Promise(resolve => setTimeout(resolve, 300));
+    }
+
+    // Phase 2: Tajweed QCF V4
+    setCurrentType('Tajweed (QCF V4)');
+    await downloadAllTajweedData((surah) => {
+      setCurrentSurah(surah);
+      completedOperations++;
+      setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
+    });
+
+    // Phase 3: Word by Word
+    setCurrentType('Word by Word');
+    for (let i = 1; i <= TOTAL_SURAHS; i++) {
+      setCurrentSurah(i);
+      const success = await downloadWordByWord(i);
+      if (!success) failCount++;
+      completedOperations++;
+      setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
+      await new Promise(resolve => setTimeout(resolve, 800));
+    }
+
+    setIsDownloading(false);
+    setManifest(loadManifest());
+
+    if (failCount === 0) {
+      toast.success('Everything downloaded! Full offline access ready.');
     } else {
       toast.warning(`Download complete with ${failCount} failures.`);
     }
