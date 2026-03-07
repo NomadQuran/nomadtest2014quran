@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Check, Loader2, User } from 'lucide-react';
 import { toast } from 'sonner';
 import { useProfile } from '@/context/ProfileContext';
+import { isUsernameClean } from '@/lib/usernameFilter';
 
 import cherryBlossoms from '@/assets/avatars/cherry-blossoms.jpg';
 import oceanSunset from '@/assets/avatars/ocean-sunset.jpg';
