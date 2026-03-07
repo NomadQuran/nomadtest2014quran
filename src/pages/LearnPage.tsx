@@ -420,6 +420,13 @@ const LearnPage: React.FC = () => {
   const isSessionComplete = session.length > 0 && currentIndex === session.length - 1 && gameState.total >= session.length;
   const progressPercent = session.length > 0 ? ((currentIndex + 1) / session.length) * 100 : 0;
 
+  // Report session for anti-cheat analysis when complete
+  useEffect(() => {
+    if (isSessionComplete && isAuthenticated && gameState.total >= 5) {
+      reportSession(gameState.xp, gameState.correct, gameState.total);
+    }
+  }, [isSessionComplete]);
+
   return (
     <>
       {/* Fixed background image layer */}
