@@ -273,6 +273,12 @@ const SurahPage: React.FC = () => {
     if (surahNumber) prefetchTajweedData(Number(surahNumber));
   }, [surahNumber]);
 
+  // Clear ayahs immediately when surah changes to prevent stale tajweed from previous surah
+  useEffect(() => {
+    setAyahs([]);
+    setFocusedAyahIndex(0);
+  }, [surahNumber]);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -289,7 +295,7 @@ const SurahPage: React.FC = () => {
       const translationByAyah = new Map(plainData.translation.map(a => [a.numberInSurah, a.text] as const));
       const transliterationByAyah = new Map(plainData.transliteration.map(a => [a.numberInSurah, a.text] as const));
 
-      // Build tajweed HTML overlay from alquran.cloud bracket notation onto KFGQPC text
+      // Build tajweed HTML overlay — must complete fully before displaying
       const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
       const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
       if (cancelled) return;
@@ -487,9 +493,9 @@ const SurahPage: React.FC = () => {
           <div className="min-h-full p-6 flex flex-col justify-center">
             {/* Arabic text */}
             {(currentAyah.hasTajweed && useTajweed) ? (
-              <div className="mb-6 p-6 bg-white rounded-2xl border border-border">
+              <div className="mb-6 p-6 bg-white rounded-2xl border border-border flex items-center justify-center">
                 <p 
-                  className="tajweed-text text-center"
+                  className="tajweed-text text-center w-full"
                   style={{ fontSize: '2rem', lineHeight: '3' }}
                   dir="rtl"
                   dangerouslySetInnerHTML={{ __html: currentAyah.tajweedHtml }}

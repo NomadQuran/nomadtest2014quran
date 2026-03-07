@@ -62,12 +62,43 @@ interface QcfVerse {
 const qcfCache = new Map<number, QcfVerse[]>();
 const qcfFetchPromises = new Map<number, Promise<QcfVerse[] | null>>();
 
+// Persistent cache key prefix
+const TAJWEED_CACHE_PREFIX = 'tajweed-qcf-v4-';
+
+/**
+ * Try to load QCF data from localStorage.
+ */
+function loadFromStorage(surahNumber: number): QcfVerse[] | null {
+  try {
+    const raw = localStorage.getItem(`${TAJWEED_CACHE_PREFIX}${surahNumber}`);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch { return null; }
+}
+
+/**
+ * Save QCF data to localStorage for instant future loads.
+ */
+function saveToStorage(surahNumber: number, verses: QcfVerse[]): void {
+  try {
+    localStorage.setItem(`${TAJWEED_CACHE_PREFIX}${surahNumber}`, JSON.stringify(verses));
+  } catch { /* storage full — ignore */ }
+}
+
 /**
  * Fetch QCF V4 word-level data for an entire surah from Quran.com API v4.
  * Uses mushaf=19 which returns code_v2 glyph codes for QCF V4 color fonts.
  */
 async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
   if (qcfCache.has(surahNumber)) return qcfCache.get(surahNumber)!;
+  
+  // Check persistent storage first
+  const stored = loadFromStorage(surahNumber);
+  if (stored) {
+    qcfCache.set(surahNumber, stored);
+    return stored;
+  }
+  
   if (qcfFetchPromises.has(surahNumber)) return qcfFetchPromises.get(surahNumber)!;
 
   const promise = (async () => {
@@ -103,6 +134,7 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
 
       console.log(`QCF V4 data loaded: ${allVerses.length} verses for surah ${surahNumber}`);
       qcfCache.set(surahNumber, allVerses);
+      saveToStorage(surahNumber, allVerses);
       qcfFetchPromises.delete(surahNumber);
       return allVerses;
     } catch (err) {
