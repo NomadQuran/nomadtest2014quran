@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { Loader2, BookOpen, Mail, Lock, User, Check } from 'lucide-react';
 import { z } from 'zod';
+import { isUsernameClean } from '@/lib/usernameFilter';
 
 import cherryBlossoms from '@/assets/avatars/cherry-blossoms.jpg';
 import oceanSunset from '@/assets/avatars/ocean-sunset.jpg';
@@ -43,6 +44,7 @@ const AuthPage: React.FC = () => {
   const [username, setUsername] = useState('');
   const [selectedAvatar, setSelectedAvatar] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [honeypot, setHoneypot] = useState(''); // Bot trap
   const [errors, setErrors] = useState<{ email?: string; password?: string; username?: string; avatar?: string }>({});
   
   // Track pending profile updates after signup
@@ -124,6 +126,8 @@ const AuthPage: React.FC = () => {
       const usernameResult = usernameSchema.safeParse(username);
       if (!usernameResult.success) {
         newErrors.username = usernameResult.error.errors[0].message;
+      } else if (!isUsernameClean(username)) {
+        newErrors.username = 'This username contains inappropriate content. Please choose another.';
       }
       if (!selectedAvatar) {
         newErrors.avatar = 'Please select an avatar';
@@ -138,6 +142,12 @@ const AuthPage: React.FC = () => {
     e.preventDefault();
     
     if (!validateForm()) return;
+
+    // Bot detection: honeypot field should be empty
+    if (honeypot) {
+      toast.error('An error occurred. Please try again.');
+      return;
+    }
     
     setIsLoading(true);
 
@@ -266,6 +276,20 @@ const AuthPage: React.FC = () => {
                 </div>
               </>
             )}
+            {/* Honeypot - hidden from real users, bots will fill it */}
+            <div className="absolute opacity-0 pointer-events-none h-0 overflow-hidden" aria-hidden="true" tabIndex={-1}>
+              <label htmlFor="website">Website</label>
+              <input
+                id="website"
+                name="website"
+                type="text"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                autoComplete="off"
+                tabIndex={-1}
+              />
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <div className="relative">
