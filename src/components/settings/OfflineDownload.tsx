@@ -71,7 +71,7 @@ const OfflineDownload: React.FC = () => {
       case 'arabic':
         return manifest.arabic.length;
       case 'tajweed':
-        return manifest.tajweed.length;
+        return getTajweedCachedCount();
       case 'translation':
         return (manifest.translation[selectedEdition?.id || 'eng-mustafakhlat'] || []).length;
       case 'transliteration':
