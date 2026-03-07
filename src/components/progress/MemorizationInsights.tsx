@@ -101,13 +101,18 @@ const MemorizationInsights: React.FC<MemorizationInsightsProps> = ({ progress })
     // Due for review
     const dueNow = memorized.filter(p => new Date(p.nextReview) <= now).length;
 
-    // Mastery breakdown
+    // Mastery breakdown (10 levels)
     const mastery = {
       level1: progress.filter(p => p.level === 1).length,
       level2: progress.filter(p => p.level === 2).length,
       level3: progress.filter(p => p.level === 3).length,
       level4: progress.filter(p => p.level === 4).length,
-      level5: progress.filter(p => p.level >= 5).length,
+      level5: progress.filter(p => p.level === 5).length,
+      level6: progress.filter(p => p.level === 6).length,
+      level7: progress.filter(p => p.level === 7).length,
+      level8: progress.filter(p => p.level === 8).length,
+      level9: progress.filter(p => p.level === 9).length,
+      level10: progress.filter(p => p.level >= 10).length,
     };
 
     return {
