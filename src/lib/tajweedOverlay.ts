@@ -91,6 +91,14 @@ function saveToStorage(surahNumber: number, verses: QcfVerse[]): void {
  */
 async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
   if (qcfCache.has(surahNumber)) return qcfCache.get(surahNumber)!;
+  
+  // Check persistent storage first
+  const stored = loadFromStorage(surahNumber);
+  if (stored) {
+    qcfCache.set(surahNumber, stored);
+    return stored;
+  }
+  
   if (qcfFetchPromises.has(surahNumber)) return qcfFetchPromises.get(surahNumber)!;
 
   const promise = (async () => {
