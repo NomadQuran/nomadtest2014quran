@@ -495,10 +495,10 @@ const SurahPage: React.FC = () => {
           <div className="min-h-full p-6 flex flex-col justify-center">
             {/* Arabic text */}
             {(currentAyah.hasTajweed && useTajweed) ? (
-              <div className="mb-6 p-6 bg-white rounded-2xl border border-border flex items-center justify-center">
+              <div className="mb-6 p-6 bg-white rounded-2xl border border-border overflow-hidden">
                 <p 
-                  className="tajweed-text text-center w-full"
-                  style={{ fontSize: '2rem', lineHeight: '3' }}
+                  className="tajweed-text text-center"
+                  style={{ fontSize: 'clamp(1.4rem, 5vw, 2rem)', lineHeight: '3' }}
                   dir="rtl"
                   dangerouslySetInnerHTML={{ __html: currentAyah.tajweedHtml }}
                 />
