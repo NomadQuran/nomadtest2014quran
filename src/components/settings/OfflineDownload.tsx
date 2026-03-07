@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Download, Wifi, WifiOff, Trash2, CheckCircle2, Loader2, BookOpen, Type, Palette, Globe, ChevronDown, ChevronUp, ArrowDownToLine } from 'lucide-react';
+import { Download, Wifi, WifiOff, Trash2, CheckCircle2, Loader2, BookOpen, Type, Palette, Globe, ChevronDown, ChevronUp, ArrowDownToLine, PackageCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
@@ -7,6 +7,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { useQuran } from '@/context/QuranContext';
 import { getCacheStats, clearAllCache, setCachedTranslation, getCachedTranslation, CachedSurahData } from '@/lib/translationCache';
 import { getWBWData, setWBWData, clearAllWBWData } from '@/lib/wbwStorage';
+import { downloadAllTajweedData, getTajweedCachedCount, isTajweedCached } from '@/lib/tajweedOverlay';
 import { toast } from 'sonner';
 
 const TOTAL_SURAHS = 114;
@@ -70,7 +71,7 @@ const OfflineDownload: React.FC = () => {
       case 'arabic':
         return manifest.arabic.length;
       case 'tajweed':
-        return manifest.tajweed.length;
+        return getTajweedCachedCount();
       case 'translation':
         return (manifest.translation[selectedEdition?.id || 'eng-mustafakhlat'] || []).length;
       case 'transliteration':
@@ -350,24 +351,36 @@ const OfflineDownload: React.FC = () => {
     setIsDownloading(true);
     setDownloadProgress(0);
 
-    const nonWbwTypes = selectedTypes.filter(t => t !== 'wordByWord');
+    const nonWbwNonTajweedTypes = selectedTypes.filter(t => t !== 'wordByWord' && t !== 'tajweed');
     const hasWbw = selectedTypes.includes('wordByWord');
+    const hasTajweed = selectedTypes.includes('tajweed');
     
-    const totalOperations = TOTAL_SURAHS * (nonWbwTypes.length > 0 ? 1 : 0) + (hasWbw ? TOTAL_SURAHS : 0);
+    const phases = (nonWbwNonTajweedTypes.length > 0 ? 1 : 0) + (hasTajweed ? 1 : 0) + (hasWbw ? 1 : 0);
+    const totalOperations = TOTAL_SURAHS * phases;
     let completedOperations = 0;
     let failCount = 0;
 
-    // Download arabic/tajweed/translation/transliteration together per surah
-    if (nonWbwTypes.length > 0) {
-      setCurrentType(nonWbwTypes.map(t => downloadOptions.find(o => o.id === t)?.label).join(', '));
+    // Download arabic/translation/transliteration together per surah
+    if (nonWbwNonTajweedTypes.length > 0) {
+      setCurrentType(nonWbwNonTajweedTypes.map(t => downloadOptions.find(o => o.id === t)?.label).join(', '));
       for (let i = 1; i <= TOTAL_SURAHS; i++) {
         setCurrentSurah(i);
-        const success = await downloadSurahToCache(i, nonWbwTypes);
+        const success = await downloadSurahToCache(i, nonWbwNonTajweedTypes);
         if (!success) failCount++;
         completedOperations++;
         setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
         if (i % 10 === 0) await new Promise(resolve => setTimeout(resolve, 300));
       }
+    }
+
+    // Download tajweed QCF V4 data (per-page color fonts)
+    if (hasTajweed) {
+      setCurrentType('Tajweed (QCF V4)');
+      await downloadAllTajweedData((surah) => {
+        setCurrentSurah(surah);
+        completedOperations++;
+        setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
+      });
     }
 
     // Download word-by-word separately
@@ -379,7 +392,6 @@ const OfflineDownload: React.FC = () => {
         if (!success) failCount++;
         completedOperations++;
         setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
-        // Longer delay for WBW to avoid rate limiting
         await new Promise(resolve => setTimeout(resolve, 800));
       }
     }
@@ -394,12 +406,77 @@ const OfflineDownload: React.FC = () => {
     }
   };
 
+  const handleDownloadAll = async () => {
+    if (!navigator.onLine) {
+      toast.error('You need an internet connection to download');
+      return;
+    }
+
+    // Select all options
+    setDownloadOptions(prev => prev.map(opt => ({ ...opt, selected: true })));
+    
+    setIsDownloading(true);
+    setDownloadProgress(0);
+
+    const totalOperations = TOTAL_SURAHS * 4; // arabic+translation+transliteration, tajweed, wbw = 4 phases but some combined
+    let completedOperations = 0;
+    let failCount = 0;
+
+    // Phase 1: Arabic + Translation + Transliteration
+    setCurrentType('Arabic, Translation & Transliteration');
+    for (let i = 1; i <= TOTAL_SURAHS; i++) {
+      setCurrentSurah(i);
+      const success = await downloadSurahToCache(i, ['arabic', 'translation', 'transliteration']);
+      if (!success) failCount++;
+      completedOperations++;
+      setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
+      if (i % 10 === 0) await new Promise(resolve => setTimeout(resolve, 300));
+    }
+
+    // Phase 2: Tajweed QCF V4
+    setCurrentType('Tajweed (QCF V4)');
+    await downloadAllTajweedData((surah) => {
+      setCurrentSurah(surah);
+      completedOperations++;
+      setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
+    });
+
+    // Phase 3: Word by Word
+    setCurrentType('Word by Word');
+    for (let i = 1; i <= TOTAL_SURAHS; i++) {
+      setCurrentSurah(i);
+      const success = await downloadWordByWord(i);
+      if (!success) failCount++;
+      completedOperations++;
+      setDownloadProgress(Math.round((completedOperations / totalOperations) * 100));
+      await new Promise(resolve => setTimeout(resolve, 800));
+    }
+
+    setIsDownloading(false);
+    setManifest(loadManifest());
+
+    if (failCount === 0) {
+      toast.success('Everything downloaded! Full offline access ready.');
+    } else {
+      toast.warning(`Download complete with ${failCount} failures.`);
+    }
+  };
+
   const handleClearAll = async () => {
     if (confirm('Clear all offline downloads? This cannot be undone.')) {
       // Clear WBW from IndexedDB
       await clearAllWBWData();
       // Clear the translation cache
       clearAllCache();
+      // Clear tajweed QCF V4 cache from localStorage
+      try {
+        const keysToRemove: string[] = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key?.startsWith('tajweed-qcf-v4-')) keysToRemove.push(key);
+        }
+        keysToRemove.forEach(k => localStorage.removeItem(k));
+      } catch {}
       // Clear manifest
       localStorage.removeItem(OFFLINE_MANIFEST_KEY);
       setManifest({ arabic: [], tajweed: [], translation: {}, transliteration: [], wordByWord: [] });
@@ -526,11 +603,12 @@ const OfflineDownload: React.FC = () => {
       )}
 
       {/* Actions */}
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2">
         <Button
-          className="flex-1"
-          onClick={handleDownload}
-          disabled={isDownloading || !navigator.onLine || selectedCount === 0}
+          className="w-full"
+          onClick={handleDownloadAll}
+          disabled={isDownloading || !navigator.onLine}
+          variant="default"
         >
           {isDownloading ? (
             <>
@@ -539,23 +617,34 @@ const OfflineDownload: React.FC = () => {
             </>
           ) : (
             <>
-              <Download className="w-4 h-4 mr-2" />
-              Download Selected
+              <PackageCheck className="w-4 h-4 mr-2" />
+              Download Everything
             </>
           )}
         </Button>
-        
-        {totalCached > 0 && (
+        <div className="flex gap-2">
           <Button
+            className="flex-1"
             variant="outline"
-            size="icon"
-            onClick={handleClearAll}
-            disabled={isDownloading}
-            className="text-destructive hover:text-destructive"
+            onClick={handleDownload}
+            disabled={isDownloading || !navigator.onLine || selectedCount === 0}
           >
-            <Trash2 className="w-4 h-4" />
+            <Download className="w-4 h-4 mr-2" />
+            Download Selected
           </Button>
-        )}
+          
+          {totalCached > 0 && (
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={handleClearAll}
+              disabled={isDownloading}
+              className="text-destructive hover:text-destructive"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Auto-cached info */}

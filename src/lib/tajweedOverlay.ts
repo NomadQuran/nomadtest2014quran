@@ -198,3 +198,44 @@ export async function buildTajweedForSurah(
 export function prefetchTajweedData(surahNumber: number): void {
   fetchQcfV4Data(surahNumber).catch(() => {});
 }
+
+/**
+ * Check if QCF V4 tajweed data is already cached for a surah.
+ */
+export function isTajweedCached(surahNumber: number): boolean {
+  return qcfCache.has(surahNumber) || loadFromStorage(surahNumber) !== null;
+}
+
+/**
+ * Download QCF V4 tajweed data for all 114 surahs.
+ * Calls onProgress(surahNumber) after each surah is fetched.
+ * Returns the number of successfully downloaded surahs.
+ */
+export async function downloadAllTajweedData(
+  onProgress?: (surah: number) => void
+): Promise<number> {
+  let successCount = 0;
+  for (let i = 1; i <= 114; i++) {
+    try {
+      const data = await fetchQcfV4Data(i);
+      if (data && data.length > 0) successCount++;
+    } catch {}
+    onProgress?.(i);
+    // Small delay every 10 surahs to avoid overwhelming the API
+    if (i % 10 === 0) {
+      await new Promise(r => setTimeout(r, 200));
+    }
+  }
+  return successCount;
+}
+
+/**
+ * Count how many surahs have cached tajweed data.
+ */
+export function getTajweedCachedCount(): number {
+  let count = 0;
+  for (let i = 1; i <= 114; i++) {
+    if (qcfCache.has(i) || loadFromStorage(i) !== null) count++;
+  }
+  return count;
+}
