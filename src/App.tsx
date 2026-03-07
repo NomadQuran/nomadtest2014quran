@@ -45,6 +45,7 @@ const App = () => (
                   <Route path="/progress" element={<ProgressPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route path="/friends" element={<FriendsPage />} />
+                  <Route path="/admin" element={<AdminPage />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </AudioProvider>
