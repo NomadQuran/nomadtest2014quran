@@ -475,12 +475,14 @@
     font-size: inherit;
     line-height: inherit;
     direction: rtl;
+    unicode-bidi: bidi-override;
   }
   
   .qcf-end {
     display: inline;
     font-size: 0.7em;
     opacity: 0.6;
+    unicode-bidi: bidi-override;
   }
 
   /* Legacy tajweed CSS color rules (kept for fallback) */
