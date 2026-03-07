@@ -316,6 +316,7 @@ const LearnPage: React.FC = () => {
     setCurrentIndex(0);
     setGameState(prev => ({ ...prev, streak: 0, maxStreak: 0, correct: 0, total: 0 }));
     setupQuestion(limitedSession, 0);
+    startSessionTracking();
   };
 
   const handleCorrect = () => {
