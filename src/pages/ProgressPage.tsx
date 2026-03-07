@@ -80,8 +80,8 @@ const ProgressPage: React.FC = () => {
 
   const localStats = useMemo(() => {
     const totalAyahs = 6236;
-    const memorized = progress.filter(p => p.level >= 3).length;
-    const learning = progress.filter(p => p.level >= 1 && p.level < 3).length;
+    const memorized = progress.filter(p => p.level >= 5).length;
+    const learning = progress.filter(p => p.level >= 1 && p.level < 5).length;
     const totalLearning = progress.filter(p => p.level >= 1).length;
     const percentComplete = Math.round((memorized / totalAyahs) * 100);
     const percentLearning = Math.round((totalLearning / totalAyahs) * 100);
