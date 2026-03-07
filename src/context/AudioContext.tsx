@@ -323,44 +323,11 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
       if (isTransition) {
         // For transitions (especially background/lockscreen):
-        // Set src, call load() to start fetching, then play once ready.
-        // This keeps the audio session alive while ensuring the new source loads.
+        // Set src and call play() IMMEDIATELY to keep the iOS audio session alive.
+        // Waiting for canplay causes iOS to suspend JS when no audio is active.
+        // The browser will buffer internally and start playback when ready.
         audio.src = audioUrl;
         audio.load();
-
-        // Wait for the audio to be ready before playing
-        await new Promise<void>((resolve, reject) => {
-          const onReady = () => {
-            audio.removeEventListener('canplay', onReady);
-            audio.removeEventListener('error', onErr);
-            clearTimeout(timeout);
-            resolve();
-          };
-          const onErr = () => {
-            audio.removeEventListener('canplay', onReady);
-            audio.removeEventListener('error', onErr);
-            clearTimeout(timeout);
-            reject(new Error('Audio load failed'));
-          };
-          // Timeout: if canplay doesn't fire within 10s, try playing anyway
-          const timeout = setTimeout(() => {
-            audio.removeEventListener('canplay', onReady);
-            audio.removeEventListener('error', onErr);
-            resolve();
-          }, 10000);
-
-          // If already ready (e.g., cached), resolve immediately
-          if (audio.readyState >= 3) {
-            clearTimeout(timeout);
-            audio.removeEventListener('canplay', onReady);
-            audio.removeEventListener('error', onErr);
-            resolve();
-          } else {
-            audio.addEventListener('canplay', onReady, { once: true });
-            audio.addEventListener('error', onErr, { once: true });
-          }
-        });
-
         await audio.play();
       } else {
         audio.src = audioUrl;
