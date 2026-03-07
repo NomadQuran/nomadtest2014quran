@@ -12,16 +12,27 @@ interface FlaggedUser {
   created_at: string;
 }
 
+interface UserReport {
+  id: string;
+  reporter_id: string;
+  reported_user_id: string;
+  reason: string;
+  details: string | null;
+  status: string;
+  created_at: string;
+  reporter_username?: string;
+  reported_username?: string;
+}
+
 export const useAdmin = () => {
   const { user } = useProfile();
   const [isAdmin, setIsAdmin] = useState(false);
   const [flaggedUsers, setFlaggedUsers] = useState<FlaggedUser[]>([]);
+  const [reports, setReports] = useState<UserReport[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Check admin status
   useEffect(() => {
     if (!user) { setIsAdmin(false); setLoading(false); return; }
-    
     supabase
       .from('user_roles')
       .select('role')
@@ -43,22 +54,46 @@ export const useAdmin = () => {
     setFlaggedUsers((data || []) as FlaggedUser[]);
   }, [isAdmin]);
 
+  const fetchReports = useCallback(async () => {
+    if (!isAdmin) return;
+    const { data } = await supabase
+      .from('user_reports')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (!data) { setReports([]); return; }
+
+    // Fetch profile names for reporters and reported users
+    const allIds = [...new Set(data.flatMap(r => [r.reporter_id, r.reported_user_id]))];
+    let profileMap: Record<string, string> = {};
+    if (allIds.length > 0) {
+      const { data: profiles } = await supabase.from('profiles').select('id, username').in('id', allIds);
+      if (profiles) {
+        profileMap = Object.fromEntries(profiles.map(p => [p.id, p.username || 'Unknown']));
+      }
+    }
+
+    setReports(data.map(r => ({
+      ...r,
+      reporter_username: profileMap[r.reporter_id],
+      reported_username: profileMap[r.reported_user_id],
+    })));
+  }, [isAdmin]);
+
   useEffect(() => {
-    if (isAdmin) fetchFlaggedUsers();
-  }, [isAdmin, fetchFlaggedUsers]);
+    if (isAdmin) {
+      fetchFlaggedUsers();
+      fetchReports();
+    }
+  }, [isAdmin, fetchFlaggedUsers, fetchReports]);
 
   const banUser = useCallback(async (flagId: string, userId: string, reason: string) => {
     if (!user) return;
-    // Update flag status
     await supabase
       .from('flagged_users')
       .update({ status: 'banned', reviewed_by: user.id, reviewed_at: new Date().toISOString() })
       .eq('id', flagId);
-    // Insert ban
-    await supabase
-      .from('banned_users')
-      .upsert({ user_id: userId, reason });
-    // Remove from leaderboard
+    await supabase.from('banned_users').upsert({ user_id: userId, reason });
     await supabase.from('weekly_xp').delete().eq('user_id', userId);
     await fetchFlaggedUsers();
   }, [user, fetchFlaggedUsers]);
@@ -74,7 +109,6 @@ export const useAdmin = () => {
 
   const unbanUser = useCallback(async (userId: string) => {
     await supabase.from('banned_users').delete().eq('user_id', userId);
-    // Update any flagged records too
     await supabase
       .from('flagged_users')
       .update({ status: 'cleared' })
@@ -83,5 +117,30 @@ export const useAdmin = () => {
     await fetchFlaggedUsers();
   }, [fetchFlaggedUsers]);
 
-  return { isAdmin, flaggedUsers, loading, banUser, clearUser, unbanUser, refetch: fetchFlaggedUsers };
+  const resolveReport = useCallback(async (reportId: string, action: 'dismissed' | 'actioned') => {
+    if (!user) return;
+    await supabase
+      .from('user_reports')
+      .update({ status: action, reviewed_by: user.id, reviewed_at: new Date().toISOString() })
+      .eq('id', reportId);
+    await fetchReports();
+  }, [user, fetchReports]);
+
+  const banFromReport = useCallback(async (reportId: string, userId: string, reason: string) => {
+    if (!user) return;
+    await supabase.from('banned_users').upsert({ user_id: userId, reason });
+    await supabase.from('weekly_xp').delete().eq('user_id', userId);
+    await supabase
+      .from('user_reports')
+      .update({ status: 'actioned', reviewed_by: user.id, reviewed_at: new Date().toISOString() })
+      .eq('id', reportId);
+    await fetchReports();
+  }, [user, fetchReports]);
+
+  return {
+    isAdmin, flaggedUsers, reports, loading,
+    banUser, clearUser, unbanUser,
+    resolveReport, banFromReport,
+    refetch: () => { fetchFlaggedUsers(); fetchReports(); },
+  };
 };

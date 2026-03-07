@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Users, UserPlus, Search, Share2, Copy, MessageCircle, Swords, Activity, Trophy, Flame, Zap, BookOpen, Check, X, Clock, ArrowLeft, Send, UserX, UserCheck } from 'lucide-react';
+import { Users, UserPlus, Search, Share2, Copy, MessageCircle, Swords, Activity, Trophy, Flame, Zap, BookOpen, Check, X, Clock, ArrowLeft, Send, UserX, UserCheck, Flag } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import { Button } from '@/components/ui/button';
@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { useSearchParams } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import DOMPurify from 'dompurify';
+import ReportUserDialog from '@/components/social/ReportUserDialog';
 
 const FriendsPage: React.FC = () => {
   const { user, profile, isAuthenticated } = useProfile();
@@ -49,6 +50,7 @@ const FriendsPage: React.FC = () => {
   const [challengeSurah, setChallengeSurah] = useState('1');
   const [chatFriendId, setChatFriendId] = useState<string | null>(null);
   const [inviteCode, setInviteCode] = useState('');
+  const [reportTarget, setReportTarget] = useState<{ id: string; username: string | null } | null>(null);
 
   // Handle invite code from URL — sends a friend request
   useEffect(() => {
@@ -249,25 +251,30 @@ const FriendsPage: React.FC = () => {
                           <p className="font-medium text-sm truncate">{p.username || 'Anonymous'}</p>
                           <p className="text-xs text-muted-foreground">Lvl {p.level} • {p.xp} XP</p>
                         </div>
-                        {state === 'friend' ? (
-                          <Badge variant="outline" className="text-[10px]">
-                            <UserCheck className="w-3 h-3 mr-1" /> Friends
-                          </Badge>
-                        ) : state === 'pending' ? (
-                          <Button size="sm" variant="outline" onClick={async () => {
-                            await cancelRequest(p.id);
-                            toast.info('Request cancelled');
-                          }}>
-                            <Clock className="w-4 h-4 mr-1" /> Pending
+                        <div className="flex items-center gap-1">
+                          {state === 'friend' ? (
+                            <Badge variant="outline" className="text-[10px]">
+                              <UserCheck className="w-3 h-3 mr-1" /> Friends
+                            </Badge>
+                          ) : state === 'pending' ? (
+                            <Button size="sm" variant="outline" onClick={async () => {
+                              await cancelRequest(p.id);
+                              toast.info('Request cancelled');
+                            }}>
+                              <Clock className="w-4 h-4 mr-1" /> Pending
+                            </Button>
+                          ) : (
+                            <Button size="sm" onClick={async () => {
+                              await sendRequest(p.id);
+                              toast.success('Friend request sent!');
+                            }}>
+                              <UserPlus className="w-4 h-4 mr-1" /> Add Friend
+                            </Button>
+                          )}
+                          <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground" onClick={() => setReportTarget({ id: p.id, username: p.username })}>
+                            <Flag className="w-3.5 h-3.5" />
                           </Button>
-                        ) : (
-                          <Button size="sm" onClick={async () => {
-                            await sendRequest(p.id);
-                            toast.success('Friend request sent!');
-                          }}>
-                            <UserPlus className="w-4 h-4 mr-1" /> Add Friend
-                          </Button>
-                        )}
+                        </div>
                       </Card>
                     );
                   })}
@@ -370,6 +377,9 @@ const FriendsPage: React.FC = () => {
                           </Button>
                           <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setChallengeTarget(friend.id); setShowChallengeDialog(true); }}>
                             <Swords className="w-4 h-4" />
+                          </Button>
+                          <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground" onClick={() => setReportTarget({ id: friend.id, username: friend.username })}>
+                            <Flag className="w-3.5 h-3.5" />
                           </Button>
                         </div>
                       </Card>
@@ -531,6 +541,17 @@ const FriendsPage: React.FC = () => {
             </div>
           </DialogContent>
         </Dialog>
+
+        {/* Report Dialog */}
+        {reportTarget && user && (
+          <ReportUserDialog
+            open={!!reportTarget}
+            onOpenChange={(open) => !open && setReportTarget(null)}
+            reportedUserId={reportTarget.id}
+            reportedUsername={reportTarget.username}
+            reporterId={user.id}
+          />
+        )}
 
         <BottomNav />
       </div>
