@@ -10,6 +10,13 @@ const BLOCKED_WORDS = [
   'prophet','mohamed','mohammad','mohammed','muhammad','muhammed','muhamad',
   'aisha','ayesha','aysha','aesha',
   'pbuh','pdf',
+  'yearold','years','year','yrs','yr',
+  'old','olde',
+  'six','6ix','s1x',
+  'nine','n1ne','9ine',
+  'marry','married','marriage','marries','marrying',
+  'consummate','consumate','consummated','consumated','consummation',
+  'sex','sexx','s3x',
 ];
 
 export const isUsernameClean = (username: string): boolean => {
