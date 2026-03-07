@@ -394,6 +394,7 @@ const LearnPage: React.FC = () => {
   };
 
   const handleIncorrect = () => {
+    recordAnswer();
     setGameState(prev => ({
       ...prev,
       streak: 0,
