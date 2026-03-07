@@ -134,7 +134,7 @@ const ProgressPage: React.FC = () => {
 
     progress.forEach(p => {
       if (surahProgress[p.surahNumber]) {
-        if (p.level >= 3) {
+      if (p.level >= 5) {
           surahProgress[p.surahNumber].memorized++;
         } else if (p.level >= 1) {
           surahProgress[p.surahNumber].learning++;
