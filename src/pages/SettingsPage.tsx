@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Type, Trash2, BookOpen, User, LogOut, LogIn, Languages, Mail, Palette, Headphones, Users } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Type, Trash2, BookOpen, User, LogOut, LogIn, Languages, Mail, Palette, Headphones, Users, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
@@ -19,12 +19,25 @@ import { useQuran } from '@/context/QuranContext';
 import { useProfile } from '@/context/ProfileContext';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
 
 const SettingsPage: React.FC = () => {
   const navigate = useNavigate();
   const { showTransliteration, setShowTransliteration, showTranslation, setShowTranslation, useTajweed, setUseTajweed, selectedEdition, setSelectedEdition, clearAllProgress } = useQuran();
   const { user, profile, signOut, isAuthenticated } = useProfile();
   const [showProfileEditor, setShowProfileEditor] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    if (!user) { setIsAdmin(false); return; }
+    supabase
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', user.id)
+      .eq('role', 'admin')
+      .maybeSingle()
+      .then(({ data }) => setIsAdmin(!!data));
+  }, [user]);
 
   const handleClearProgress = async () => {
     if (confirm('Are you sure you want to clear all progress? This cannot be undone.')) {
@@ -251,6 +264,21 @@ const SettingsPage: React.FC = () => {
                   Open Friends
                 </Button>
               </div>
+
+              {/* Admin Panel - only visible to admins */}
+              {isAdmin && (
+                <div 
+                  className="bg-card rounded-2xl p-5 border border-border text-center py-6 cursor-pointer hover:border-primary/30 transition-colors"
+                  onClick={() => navigate('/admin')}
+                >
+                  <Shield className="w-8 h-8 text-destructive mx-auto mb-2" />
+                  <p className="font-medium text-foreground">Admin Panel</p>
+                  <p className="text-sm text-muted-foreground mt-1">Review flagged accounts</p>
+                  <Button variant="outline" className="mt-3" onClick={() => navigate('/admin')}>
+                    Open Admin
+                  </Button>
+                </div>
+              )}
             </TabsContent>
 
             {/* General */}

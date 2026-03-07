@@ -34,6 +34,7 @@ import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { cn } from '@/lib/utils';
 import { useProfile } from '@/context/ProfileContext';
 import { useAchievements } from '@/hooks/useAchievements';
+import { startSessionTracking, recordAnswer, reportSession } from '@/lib/antiCheat';
 
 type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
 type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
@@ -315,9 +316,11 @@ const LearnPage: React.FC = () => {
     setCurrentIndex(0);
     setGameState(prev => ({ ...prev, streak: 0, maxStreak: 0, correct: 0, total: 0 }));
     setupQuestion(limitedSession, 0);
+    startSessionTracking();
   };
 
   const handleCorrect = () => {
+    recordAnswer();
     // Calculate XP with streak multiplier
     const streakMultiplier = Math.min(1 + gameState.streak * 0.2, 3);
     const baseXP = 10;
@@ -391,6 +394,7 @@ const LearnPage: React.FC = () => {
   };
 
   const handleIncorrect = () => {
+    recordAnswer();
     setGameState(prev => ({
       ...prev,
       streak: 0,
@@ -415,6 +419,13 @@ const LearnPage: React.FC = () => {
 
   const isSessionComplete = session.length > 0 && currentIndex === session.length - 1 && gameState.total >= session.length;
   const progressPercent = session.length > 0 ? ((currentIndex + 1) / session.length) * 100 : 0;
+
+  // Report session for anti-cheat analysis when complete
+  useEffect(() => {
+    if (isSessionComplete && isAuthenticated && gameState.total >= 5) {
+      reportSession(gameState.xp, gameState.correct, gameState.total);
+    }
+  }, [isSessionComplete]);
 
   return (
     <>

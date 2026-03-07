@@ -51,8 +51,21 @@ const AuthPage: React.FC = () => {
   const pendingProfileUpdate = useRef<{ username: string; avatar_url: string } | null>(null);
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (session?.user) {
+        // Check if user is banned
+        const { data: banRecord } = await supabase
+          .from('banned_users')
+          .select('user_id')
+          .eq('user_id', session.user.id)
+          .maybeSingle();
+        
+        if (banRecord) {
+          await supabase.auth.signOut();
+          toast.error('This account has been suspended for suspicious activity.');
+          return;
+        }
+
         // If we have pending profile data from signup, apply it now
         if (pendingProfileUpdate.current) {
           const profileData = pendingProfileUpdate.current;
