@@ -373,6 +373,9 @@ const FriendsPage: React.FC = () => {
                           <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setChallengeTarget(friend.id); setShowChallengeDialog(true); }}>
                             <Swords className="w-4 h-4" />
                           </Button>
+                          <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground" onClick={() => setReportTarget({ id: friend.id, username: friend.username })}>
+                            <Flag className="w-3.5 h-3.5" />
+                          </Button>
                         </div>
                       </Card>
                     ))}
