@@ -547,21 +547,28 @@ const ProgressPage: React.FC = () => {
               </div>
               
               <div className="grid grid-cols-5 gap-3">
-                {hafizSurahs.map(({ surah, isComplete, progress: prog, mastered, total }) => (
+                {hafizSurahs.map(({ surah, isComplete, isReadyForTest, progress: prog, mastered, total }) => (
                   <div key={surah.number} className="flex flex-col items-center gap-1">
-                    <div className={cn(
-                      "relative w-12 h-12 rounded-full flex items-center justify-center text-xs font-bold transition-all",
-                      isComplete
-                        ? "bg-gradient-to-br from-yellow-400 to-yellow-600 text-secondary-foreground shadow-lg"
-                        : "bg-muted/50 text-muted-foreground"
-                    )}>
+                    <div 
+                      className={cn(
+                        "relative w-12 h-12 rounded-full flex items-center justify-center text-xs font-bold transition-all",
+                        isComplete
+                          ? "bg-gradient-to-br from-yellow-400 to-yellow-600 text-secondary-foreground shadow-lg"
+                          : isReadyForTest
+                            ? "bg-primary/20 text-primary ring-2 ring-primary/50 cursor-pointer"
+                            : "bg-muted/50 text-muted-foreground"
+                      )}
+                      onClick={isReadyForTest ? () => setHafizTestSurah(surah.number) : undefined}
+                    >
                       {isComplete ? (
                         <span className="text-base">🏅</span>
+                      ) : isReadyForTest ? (
+                        <span className="text-[9px]">TEST</span>
                       ) : (
                         <span>{surah.number}</span>
                       )}
                       {/* Progress ring */}
-                      {!isComplete && prog > 0 && (
+                      {!isComplete && !isReadyForTest && prog > 0 && (
                         <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100">
                           <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeWidth="6" className="text-muted" />
                           <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeWidth="6" strokeDasharray={`${prog * 283} 283`} className="text-primary" />
@@ -570,11 +577,14 @@ const ProgressPage: React.FC = () => {
                     </div>
                     <p className={cn(
                       "text-[10px] text-center leading-tight truncate w-full",
-                      isComplete ? "font-medium text-foreground" : "text-muted-foreground"
+                      isComplete ? "font-medium text-foreground" : isReadyForTest ? "font-medium text-primary" : "text-muted-foreground"
                     )}>
                       {surah.englishName}
                     </p>
-                    {prog > 0 && !isComplete && (
+                    {isReadyForTest && (
+                      <p className="text-[9px] text-primary font-medium">Take Test</p>
+                    )}
+                    {prog > 0 && !isComplete && !isReadyForTest && (
                       <p className="text-[9px] text-muted-foreground">{mastered}/{total}</p>
                     )}
                   </div>
