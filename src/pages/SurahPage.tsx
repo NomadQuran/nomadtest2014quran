@@ -956,7 +956,7 @@ const SurahPage: React.FC = () => {
         )}
 
         {/* Ayahs */}
-        {loading ? (
+        {(!surahReady || loading) ? (
           <div className="space-y-4">
             {[...Array(5)].map((_, i) => (
               <Skeleton key={i} className="h-48 rounded-2xl" />
