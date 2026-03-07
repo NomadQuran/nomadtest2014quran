@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { BarChart3, Trophy, Flame, Target, Award, Zap, ChevronRight, TrendingUp, BookOpen, BookMarked, Clock, Brain, Calendar } from 'lucide-react';
 import Header from '@/components/layout/Header';
+import HafizTestCourse from '@/components/learn/HafizTestCourse';
 import BottomNav from '@/components/layout/BottomNav';
 import { Progress } from '@/components/ui/progress';
 import { Card } from '@/components/ui/card';
@@ -49,6 +50,7 @@ const ProgressPage: React.FC = () => {
 
   const [dailyChallenge, setDailyChallenge] = useState(getDailyChallengeProgress());
   const [showingAchievement, setShowingAchievement] = useState<typeof achievements[0] | null>(null);
+  const [hafizTestSurah, setHafizTestSurah] = useState<number | null>(null);
 
   // Show new achievements one by one
   const shownAchievementIds = React.useRef<Set<string>>(new Set());
@@ -80,8 +82,8 @@ const ProgressPage: React.FC = () => {
 
   const localStats = useMemo(() => {
     const totalAyahs = 6236;
-    const memorized = progress.filter(p => p.level >= 3).length;
-    const learning = progress.filter(p => p.level >= 1 && p.level < 3).length;
+    const memorized = progress.filter(p => p.level >= 5).length;
+    const learning = progress.filter(p => p.level >= 1 && p.level < 5).length;
     const totalLearning = progress.filter(p => p.level >= 1).length;
     const percentComplete = Math.round((memorized / totalAyahs) * 100);
     const percentLearning = Math.round((totalLearning / totalAyahs) * 100);
@@ -134,7 +136,7 @@ const ProgressPage: React.FC = () => {
 
     progress.forEach(p => {
       if (surahProgress[p.surahNumber]) {
-        if (p.level >= 3) {
+      if (p.level >= 5) {
           surahProgress[p.surahNumber].memorized++;
         } else if (p.level >= 1) {
           surahProgress[p.surahNumber].learning++;
@@ -153,7 +155,7 @@ const ProgressPage: React.FC = () => {
       .slice(0, 8);
   }, [progress]);
 
-  // Compute Hafiz badges: surahs where ALL ayahs are at master level (>= 5)
+  // Compute Hafiz badges: surahs where ALL ayahs are at level 10 AND have passed hafiz test
   const hafizSurahs = useMemo(() => {
     const surahMastery: Record<number, { mastered: number; total: number }> = {};
     
@@ -162,18 +164,25 @@ const ProgressPage: React.FC = () => {
     });
 
     progress.forEach(p => {
-      if (surahMastery[p.surahNumber] && p.level >= 5) {
+      if (surahMastery[p.surahNumber] && p.level >= 10) {
         surahMastery[p.surahNumber].mastered++;
       }
     });
 
-    return surahList.map(surah => ({
-      surah,
-      mastered: surahMastery[surah.number]?.mastered || 0,
-      total: surahMastery[surah.number]?.total || surah.numberOfAyahs,
-      isComplete: surahMastery[surah.number]?.mastered === surahMastery[surah.number]?.total,
-      progress: (surahMastery[surah.number]?.mastered || 0) / (surahMastery[surah.number]?.total || 1),
-    }));
+    // Check which surahs have passed the hafiz test
+    const passedTests: number[] = JSON.parse(localStorage.getItem('hafiz-passed-tests') || '[]');
+
+    return surahList.map(surah => {
+      const allLevel10 = surahMastery[surah.number]?.mastered === surahMastery[surah.number]?.total;
+      return {
+        surah,
+        mastered: surahMastery[surah.number]?.mastered || 0,
+        total: surahMastery[surah.number]?.total || surah.numberOfAyahs,
+        isComplete: allLevel10 && passedTests.includes(surah.number),
+        isReadyForTest: allLevel10 && !passedTests.includes(surah.number),
+        progress: (surahMastery[surah.number]?.mastered || 0) / (surahMastery[surah.number]?.total || 1),
+      };
+    });
   }, [progress]);
 
   const completedHafizCount = hafizSurahs.filter(h => h.isComplete).length;
@@ -538,21 +547,28 @@ const ProgressPage: React.FC = () => {
               </div>
               
               <div className="grid grid-cols-5 gap-3">
-                {hafizSurahs.map(({ surah, isComplete, progress: prog, mastered, total }) => (
+                {hafizSurahs.map(({ surah, isComplete, isReadyForTest, progress: prog, mastered, total }) => (
                   <div key={surah.number} className="flex flex-col items-center gap-1">
-                    <div className={cn(
-                      "relative w-12 h-12 rounded-full flex items-center justify-center text-xs font-bold transition-all",
-                      isComplete
-                        ? "bg-gradient-to-br from-yellow-400 to-yellow-600 text-secondary-foreground shadow-lg"
-                        : "bg-muted/50 text-muted-foreground"
-                    )}>
+                    <div 
+                      className={cn(
+                        "relative w-12 h-12 rounded-full flex items-center justify-center text-xs font-bold transition-all",
+                        isComplete
+                          ? "bg-gradient-to-br from-yellow-400 to-yellow-600 text-secondary-foreground shadow-lg"
+                          : isReadyForTest
+                            ? "bg-primary/20 text-primary ring-2 ring-primary/50 cursor-pointer"
+                            : "bg-muted/50 text-muted-foreground"
+                      )}
+                      onClick={isReadyForTest ? () => setHafizTestSurah(surah.number) : undefined}
+                    >
                       {isComplete ? (
                         <span className="text-base">🏅</span>
+                      ) : isReadyForTest ? (
+                        <span className="text-[9px]">TEST</span>
                       ) : (
                         <span>{surah.number}</span>
                       )}
                       {/* Progress ring */}
-                      {!isComplete && prog > 0 && (
+                      {!isComplete && !isReadyForTest && prog > 0 && (
                         <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100">
                           <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeWidth="6" className="text-muted" />
                           <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeWidth="6" strokeDasharray={`${prog * 283} 283`} className="text-primary" />
@@ -561,11 +577,14 @@ const ProgressPage: React.FC = () => {
                     </div>
                     <p className={cn(
                       "text-[10px] text-center leading-tight truncate w-full",
-                      isComplete ? "font-medium text-foreground" : "text-muted-foreground"
+                      isComplete ? "font-medium text-foreground" : isReadyForTest ? "font-medium text-primary" : "text-muted-foreground"
                     )}>
                       {surah.englishName}
                     </p>
-                    {prog > 0 && !isComplete && (
+                    {isReadyForTest && (
+                      <p className="text-[9px] text-primary font-medium">Take Test</p>
+                    )}
+                    {prog > 0 && !isComplete && !isReadyForTest && (
                       <p className="text-[9px] text-muted-foreground">{mastered}/{total}</p>
                     )}
                   </div>
@@ -763,6 +782,16 @@ const ProgressPage: React.FC = () => {
         <AchievementUnlocked
           achievement={showingAchievement}
           onClose={handleAchievementClose}
+        />
+      )}
+
+      {/* Hafiz Test Modal */}
+      {hafizTestSurah !== null && (
+        <HafizTestCourse
+          surahNumber={hafizTestSurah}
+          onClose={() => setHafizTestSurah(null)}
+          onPass={() => setHafizTestSurah(null)}
+          onFail={() => setHafizTestSurah(null)}
         />
       )}
 

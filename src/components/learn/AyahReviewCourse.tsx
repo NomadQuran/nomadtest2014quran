@@ -249,13 +249,12 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     console.log(`[AyahReview] handleAnswer: quality=${quality}, isCorrect=${isCorrect}, ayah=${currentAyah.surahNumber}:${currentAyah.ayahNumber}, correctChoice=${correctChoice}, choices=${JSON.stringify(choices.map(c => c.slice(0,30)))}`);
     const currentProgress = currentAyah.progress;
     
-    // Calculate new interval using tighter spaced repetition
-    // Intervals: Level 1 = 4h, Level 2 = 1d, Level 3 = 3d, Level 4 = 7d, Level 5 = 14d
+    // Calculate new interval using 10-level spaced repetition
     let newLevel = currentProgress.level;
 
     if (isCorrect) {
-      // Increase level (max 5)
-      newLevel = Math.min(currentProgress.level + 1, 5);
+      // Increase level (max 10)
+      newLevel = Math.min(currentProgress.level + 1, 10);
     } else {
       // Drop one level on failure (min 1), so progress isn't fully lost
       newLevel = Math.max(currentProgress.level - 1, 1);

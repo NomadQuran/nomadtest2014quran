@@ -101,13 +101,18 @@ const MemorizationInsights: React.FC<MemorizationInsightsProps> = ({ progress })
     // Due for review
     const dueNow = memorized.filter(p => new Date(p.nextReview) <= now).length;
 
-    // Mastery breakdown
+    // Mastery breakdown (10 levels)
     const mastery = {
       level1: progress.filter(p => p.level === 1).length,
       level2: progress.filter(p => p.level === 2).length,
       level3: progress.filter(p => p.level === 3).length,
       level4: progress.filter(p => p.level === 4).length,
-      level5: progress.filter(p => p.level >= 5).length,
+      level5: progress.filter(p => p.level === 5).length,
+      level6: progress.filter(p => p.level === 6).length,
+      level7: progress.filter(p => p.level === 7).length,
+      level8: progress.filter(p => p.level === 8).length,
+      level9: progress.filter(p => p.level === 9).length,
+      level10: progress.filter(p => p.level >= 10).length,
     };
 
     return {
@@ -159,13 +164,18 @@ const MemorizationInsights: React.FC<MemorizationInsightsProps> = ({ progress })
           <span className="text-xs text-muted-foreground ml-auto">{insights.totalLearning} total</span>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {[
-            { label: 'Introduced', count: insights.mastery.level1, level: 1, color: 'bg-blue-400' },
-            { label: 'Familiar', count: insights.mastery.level2, level: 2, color: 'bg-blue-500' },
-            { label: 'Reviewing', count: insights.mastery.level3, level: 3, color: 'bg-yellow-400' },
-            { label: 'Strong', count: insights.mastery.level4, level: 4, color: 'bg-yellow-500' },
-            { label: 'Mastered', count: insights.mastery.level5, level: 5, color: 'bg-primary' },
+            { label: 'Introduced', count: insights.mastery.level1, level: 1, color: 'bg-blue-300' },
+            { label: 'Familiar', count: insights.mastery.level2, level: 2, color: 'bg-blue-400' },
+            { label: 'Practicing', count: insights.mastery.level3, level: 3, color: 'bg-blue-500' },
+            { label: 'Reviewing', count: insights.mastery.level4, level: 4, color: 'bg-cyan-500' },
+            { label: 'Confident', count: insights.mastery.level5, level: 5, color: 'bg-yellow-400' },
+            { label: 'Strong', count: insights.mastery.level6, level: 6, color: 'bg-yellow-500' },
+            { label: 'Proficient', count: insights.mastery.level7, level: 7, color: 'bg-orange-400' },
+            { label: 'Advanced', count: insights.mastery.level8, level: 8, color: 'bg-orange-500' },
+            { label: 'Expert', count: insights.mastery.level9, level: 9, color: 'bg-primary/80' },
+            { label: 'Mastered', count: insights.mastery.level10, level: 10, color: 'bg-primary' },
           ].map(tier => (
             <div key={tier.level} className="flex items-center gap-2">
               <span className="text-[10px] text-muted-foreground w-16 text-right">{tier.label}</span>

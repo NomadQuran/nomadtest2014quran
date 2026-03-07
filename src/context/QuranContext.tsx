@@ -368,8 +368,8 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       const existing = prev.findIndex(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
       const previousLevel = existing >= 0 ? prev[existing].level : 0;
       const now = new Date();
-      // Tighter spaced repetition intervals: 4h, 1d, 3d, 7d, 14d
-      const intervalHours = [0, 4, 24, 72, 168, 336][Math.min(level, 5)] || 4;
+      // 10-level spaced repetition: 4h, 8h, 1d, 2d, 3d, 5d, 7d, 14d, 21d, 30d
+      const intervalHours = [0, 4, 8, 24, 48, 72, 120, 168, 336, 504, 720][Math.min(level, 10)] || 4;
       const nextReview = new Date(now.getTime() + intervalHours * 60 * 60 * 1000);
       
       const newProgress: MemorizationProgress = {
