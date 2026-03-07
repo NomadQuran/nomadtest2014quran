@@ -53,61 +53,15 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const rangeRef = useRef<RangePlaybackState | null>(null);
   const corePlayRef = useRef<(sn: number, an: number, isTransition?: boolean) => Promise<void>>();
   const transitionInFlightRef = useRef(false);
-  const advanceGuardRef = useRef(false); // prevents double-advance
+  const transitionRetryUrlRef = useRef<string | null>(null);
   const reciterRef = useRef(selectedReciter);
   reciterRef.current = selectedReciter;
   const currentTrackRef = useRef(currentTrack);
   currentTrackRef.current = currentTrack;
-  const retryCountRef = useRef(0);
-  const MAX_RETRIES = 2;
-  const preloadRef = useRef<HTMLAudioElement | null>(null);
-
-  // Preload the next ayah URL to minimize buffering gap on lockscreen transitions
-  const preloadNextAyah = useCallback((surahNumber: number, ayahNumber: number) => {
-    try {
-      const r = rangeRef.current;
-      if (!r) return;
-
-      let nextSurah = surahNumber;
-      let nextAyah = ayahNumber + 1;
-
-      if (nextAyah > r.end) {
-        // If repeating current ayah, preload same ayah
-        if (r.currentRepeat < r.repeatCount) {
-          nextAyah = ayahNumber;
-        } else if (r.loop) {
-          nextAyah = r.start;
-        } else if (r.continueNextSurah && surahNumber < 114) {
-          nextSurah = surahNumber + 1;
-          nextAyah = 1;
-        } else {
-          return; // nothing to preload
-        }
-      }
-
-      const url = getAudioUrl(reciterRef.current.id, nextSurah, nextAyah);
-      if (!preloadRef.current) {
-        preloadRef.current = new Audio();
-        preloadRef.current.preload = 'auto';
-      }
-      preloadRef.current.src = url;
-      preloadRef.current.load();
-    } catch {
-      // Preloading is best-effort
-    }
-  }, []);
 
   const advanceRangePlayback = useCallback(() => {
     const r = rangeRef.current;
     if (!r) return false;
-
-    // Guard against double-fire (onended + ontimeupdate race)
-    if (advanceGuardRef.current) return true;
-    advanceGuardRef.current = true;
-    // Reset guard after a delay to allow next advance
-    setTimeout(() => { advanceGuardRef.current = false; }, 800);
-
-    retryCountRef.current = 0;
 
     // Repeat current ayah
     if (r.currentRepeat < r.repeatCount) {
@@ -216,7 +170,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, []);
 
   // Core play — does NOT touch range state
-  // isTransition flag keeps the audio session alive for seamless background playback
+  // isTransition flag prevents pausing/state resets that kill lock-screen sessions
   const corePlay = useCallback(async (surahNumber: number, ayahNumber: number, isTransition = false) => {
     const audio = getOrCreateAudio();
 
@@ -232,12 +186,13 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     audio.oncanplay = () => {
       setIsLoading(false);
+      transitionInFlightRef.current = false;
     };
     audio.onplay = () => {
       setIsPlaying(true);
       setIsLoading(false);
       transitionInFlightRef.current = false;
-      retryCountRef.current = 0;
+      transitionRetryUrlRef.current = null;
       if ('mediaSession' in navigator) {
         const surah = surahList.find(s => s.number === surahNumber);
         navigator.mediaSession.metadata = new MediaMetadata({
@@ -247,8 +202,6 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         });
         navigator.mediaSession.playbackState = 'playing';
       }
-      // Preload next ayah as soon as current starts playing
-      preloadNextAyah(surahNumber, ayahNumber);
     };
     audio.onended = () => {
       if (advanceRangePlayback()) return;
@@ -259,51 +212,38 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
     };
 
-    // Fallback for lock screen/background where onended can be delayed or dropped.
-    // iOS throttles timeupdate to ~1/sec in background, so use a generous threshold.
+    // Fallback for lock screen/background where ended events can be delayed/dropped
     audio.ontimeupdate = () => {
       if (document.visibilityState !== 'hidden') return;
       if (transitionInFlightRef.current) return;
-      if (advanceGuardRef.current) return;
 
       const r = rangeRef.current;
       if (!r) return;
       if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
 
       const remaining = audio.duration - audio.currentTime;
-      if (remaining <= 0.8 && remaining >= 0) {
-        advanceRangePlayback();
+      if (remaining <= 0.18 && remaining > 0) {
+        if (!advanceRangePlayback()) {
+          transitionInFlightRef.current = false;
+        }
       }
     };
 
-    // Recovery for stalled playback in background
-    audio.onstalled = () => {
-      if (document.visibilityState === 'hidden' && transitionInFlightRef.current) {
-        // Audio stalled during a background transition — retry loading
-        audio.load();
-        audio.play().catch(() => {});
-      }
-    };
+    audio.onerror = (e: Event) => {
+      const el = e.target as HTMLAudioElement;
 
-    audio.onerror = () => {
-      // Retry with escalating delay for background/lockscreen transient errors
-      if (transitionInFlightRef.current && retryCountRef.current < MAX_RETRIES) {
-        retryCountRef.current += 1;
-        const delay = retryCountRef.current * 350;
+      // iOS/lockscreen transitions can emit transient source errors; retry once silently
+      if (transitionInFlightRef.current && transitionRetryUrlRef.current !== audioUrl) {
+        transitionRetryUrlRef.current = audioUrl;
         setTimeout(() => {
-          if (rangeRef.current) {
-            corePlayRef.current?.(surahNumber, ayahNumber, true);
-          }
-        }, delay);
+          corePlayRef.current?.(surahNumber, ayahNumber, true);
+        }, 0);
         return;
       }
 
       transitionInFlightRef.current = false;
-      retryCountRef.current = 0;
       setIsPlaying(false);
       setIsLoading(false);
-
-      const el = audio;
       let msg = 'Could not play audio';
       if (el.error?.code === MediaError.MEDIA_ERR_NETWORK) msg = 'Network error. Check your connection.';
       else if (el.error?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) msg = 'Audio format not supported. Try a different reciter.';
@@ -311,7 +251,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     };
     audio.onabort = () => {
       // During transitions, ignore abort events from source swap
-      if (rangeRef.current || transitionInFlightRef.current) return;
+      if (rangeRef.current) return;
       if (audioRef.current?.src) {
         setIsPlaying(false);
         setIsLoading(false);
@@ -320,45 +260,30 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     try {
       transitionInFlightRef.current = isTransition;
-
-      if (isTransition) {
-        // For transitions (especially background/lockscreen):
-        // Set src and call play() IMMEDIATELY to keep the iOS audio session alive.
-        // Waiting for canplay causes iOS to suspend JS when no audio is active.
-        // The browser will buffer internally and start playback when ready.
-        audio.src = audioUrl;
-        audio.load();
-        await audio.play();
-      } else {
-        audio.src = audioUrl;
-        audio.load();
-        await audio.play();
-      }
+      audio.src = audioUrl;
+      if (!isTransition) audio.load();
+      await audio.play();
     } catch (error) {
       setIsLoading(false);
 
-      // Retry for transition failures (lockscreen/background)
-      if (isTransition && retryCountRef.current < MAX_RETRIES) {
-        retryCountRef.current += 1;
-        const delay = retryCountRef.current * 350;
+      // Retry once silently for transition failures on lock screen/background
+      if (isTransition && transitionRetryUrlRef.current !== audioUrl) {
+        transitionRetryUrlRef.current = audioUrl;
         setTimeout(() => {
-          if (rangeRef.current) {
-            corePlayRef.current?.(surahNumber, ayahNumber, true);
-          }
-        }, delay);
+          corePlayRef.current?.(surahNumber, ayahNumber, true);
+        }, 0);
         return;
       }
 
       transitionInFlightRef.current = false;
-      retryCountRef.current = 0;
       setIsPlaying(false);
       if (error instanceof Error) {
         if (error.name === 'NotAllowedError') toast.error('Tap the play button to enable audio');
         else if (error.name === 'NotSupportedError') toast.error('Audio format not supported');
-        else if (error.message !== 'Audio load failed') toast.error('Could not play audio');
+        else toast.error('Could not play audio');
       }
     }
-  }, [getOrCreateAudio, advanceRangePlayback, preloadNextAyah]);
+  }, [getOrCreateAudio]);
 
   corePlayRef.current = corePlay;
 
@@ -405,21 +330,12 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       audioRef.current.ontimeupdate = null;
       audioRef.current.onerror = null;
       audioRef.current.onabort = null;
-      audioRef.current.onstalled = null;
       setIsPlaying(false);
       setCurrentTrack(null);
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
     }
     rangeRef.current = null;
     setRangePlayback(null);
-    retryCountRef.current = 0;
-    transitionInFlightRef.current = false;
-    advanceGuardRef.current = false;
-    // Clean up preload
-    if (preloadRef.current) {
-      preloadRef.current.src = '';
-      preloadRef.current = null;
-    }
   }, []);
 
   const startRangePlayback = useCallback((surahNumber: number, start: number, end: number, loop: boolean, repeatCount = 1, continueNext = false) => {
@@ -428,7 +344,6 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     };
     rangeRef.current = state;
     setRangePlayback(state);
-    retryCountRef.current = 0;
     corePlay(surahNumber, start);
   }, [corePlay]);
 
