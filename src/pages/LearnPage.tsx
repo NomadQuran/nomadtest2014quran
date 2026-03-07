@@ -320,6 +320,7 @@ const LearnPage: React.FC = () => {
   };
 
   const handleCorrect = () => {
+    recordAnswer();
     // Calculate XP with streak multiplier
     const streakMultiplier = Math.min(1 + gameState.streak * 0.2, 3);
     const baseXP = 10;
