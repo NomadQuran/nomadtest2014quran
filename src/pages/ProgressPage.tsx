@@ -50,6 +50,7 @@ const ProgressPage: React.FC = () => {
 
   const [dailyChallenge, setDailyChallenge] = useState(getDailyChallengeProgress());
   const [showingAchievement, setShowingAchievement] = useState<typeof achievements[0] | null>(null);
+  const [hafizTestSurah, setHafizTestSurah] = useState<number | null>(null);
 
   // Show new achievements one by one
   const shownAchievementIds = React.useRef<Set<string>>(new Set());
