@@ -34,6 +34,7 @@ import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { cn } from '@/lib/utils';
 import { useProfile } from '@/context/ProfileContext';
 import { useAchievements } from '@/hooks/useAchievements';
+import { startSessionTracking, recordAnswer, reportSession } from '@/lib/antiCheat';
 
 type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
 type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
