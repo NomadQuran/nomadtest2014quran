@@ -30,6 +30,7 @@ const SurahPage: React.FC = () => {
   const { surahNumber } = useParams<{ surahNumber: string }>();
   const navigate = useNavigate();
   const [ayahs, setAyahs] = useState<{ plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean }[]>([]);
+  const [surahReady, setSurahReady] = useState(false);
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
@@ -273,14 +274,13 @@ const SurahPage: React.FC = () => {
     if (surahNumber) prefetchTajweedData(Number(surahNumber));
   }, [surahNumber]);
 
-  // Clear ayahs immediately when surah changes to prevent stale tajweed from previous surah
-  useEffect(() => {
-    setAyahs([]);
-    setFocusedAyahIndex(0);
-  }, [surahNumber]);
-
   useEffect(() => {
     let cancelled = false;
+
+    // Immediately hide previous surah content — show skeletons until new data is ready
+    setAyahs([]);
+    setSurahReady(false);
+    setFocusedAyahIndex(0);
 
     const loadSurah = async () => {
       if (!surahNumber) return;
@@ -309,7 +309,9 @@ const SurahPage: React.FC = () => {
         hasTajweed: tajweedMap.has(arabic.numberInSurah),
       }));
 
+      // Atomic update: set ayahs and mark ready in same tick — no flash possible
       setAyahs(combinedAyahs);
+      setSurahReady(true);
     };
 
     loadSurah();
@@ -954,7 +956,7 @@ const SurahPage: React.FC = () => {
         )}
 
         {/* Ayahs */}
-        {loading ? (
+        {(!surahReady || loading) ? (
           <div className="space-y-4">
             {[...Array(5)].map((_, i) => (
               <Skeleton key={i} className="h-48 rounded-2xl" />
