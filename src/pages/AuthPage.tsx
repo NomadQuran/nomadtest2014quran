@@ -142,6 +142,12 @@ const AuthPage: React.FC = () => {
     e.preventDefault();
     
     if (!validateForm()) return;
+
+    // Bot detection: honeypot field should be empty
+    if (honeypot) {
+      toast.error('An error occurred. Please try again.');
+      return;
+    }
     
     setIsLoading(true);
 
