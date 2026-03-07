@@ -603,11 +603,12 @@ const OfflineDownload: React.FC = () => {
       )}
 
       {/* Actions */}
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2">
         <Button
-          className="flex-1"
-          onClick={handleDownload}
-          disabled={isDownloading || !navigator.onLine || selectedCount === 0}
+          className="w-full"
+          onClick={handleDownloadAll}
+          disabled={isDownloading || !navigator.onLine}
+          variant="default"
         >
           {isDownloading ? (
             <>
@@ -616,23 +617,34 @@ const OfflineDownload: React.FC = () => {
             </>
           ) : (
             <>
-              <Download className="w-4 h-4 mr-2" />
-              Download Selected
+              <PackageCheck className="w-4 h-4 mr-2" />
+              Download Everything
             </>
           )}
         </Button>
-        
-        {totalCached > 0 && (
+        <div className="flex gap-2">
           <Button
+            className="flex-1"
             variant="outline"
-            size="icon"
-            onClick={handleClearAll}
-            disabled={isDownloading}
-            className="text-destructive hover:text-destructive"
+            onClick={handleDownload}
+            disabled={isDownloading || !navigator.onLine || selectedCount === 0}
           >
-            <Trash2 className="w-4 h-4" />
+            <Download className="w-4 h-4 mr-2" />
+            Download Selected
           </Button>
-        )}
+          
+          {totalCached > 0 && (
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={handleClearAll}
+              disabled={isDownloading}
+              className="text-destructive hover:text-destructive"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Auto-cached info */}
