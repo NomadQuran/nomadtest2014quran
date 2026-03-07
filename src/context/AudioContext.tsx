@@ -415,6 +415,11 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     retryCountRef.current = 0;
     transitionInFlightRef.current = false;
     advanceGuardRef.current = false;
+    // Clean up preload
+    if (preloadRef.current) {
+      preloadRef.current.src = '';
+      preloadRef.current = null;
+    }
   }, []);
 
   const startRangePlayback = useCallback((surahNumber: number, start: number, end: number, loop: boolean, repeatCount = 1, continueNext = false) => {
