@@ -44,6 +44,7 @@ const AuthPage: React.FC = () => {
   const [username, setUsername] = useState('');
   const [selectedAvatar, setSelectedAvatar] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [honeypot, setHoneypot] = useState(''); // Bot trap
   const [errors, setErrors] = useState<{ email?: string; password?: string; username?: string; avatar?: string }>({});
   
   // Track pending profile updates after signup
