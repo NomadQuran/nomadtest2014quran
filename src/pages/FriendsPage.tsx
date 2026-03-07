@@ -542,6 +542,17 @@ const FriendsPage: React.FC = () => {
           </DialogContent>
         </Dialog>
 
+        {/* Report Dialog */}
+        {reportTarget && user && (
+          <ReportUserDialog
+            open={!!reportTarget}
+            onOpenChange={(open) => !open && setReportTarget(null)}
+            reportedUserId={reportTarget.id}
+            reportedUsername={reportTarget.username}
+            reporterId={user.id}
+          />
+        )}
+
         <BottomNav />
       </div>
     </>
