@@ -273,6 +273,12 @@ const SurahPage: React.FC = () => {
     if (surahNumber) prefetchTajweedData(Number(surahNumber));
   }, [surahNumber]);
 
+  // Clear ayahs immediately when surah changes to prevent stale tajweed from previous surah
+  useEffect(() => {
+    setAyahs([]);
+    setFocusedAyahIndex(0);
+  }, [surahNumber]);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -289,7 +295,7 @@ const SurahPage: React.FC = () => {
       const translationByAyah = new Map(plainData.translation.map(a => [a.numberInSurah, a.text] as const));
       const transliterationByAyah = new Map(plainData.transliteration.map(a => [a.numberInSurah, a.text] as const));
 
-      // Build tajweed HTML overlay from alquran.cloud bracket notation onto KFGQPC text
+      // Build tajweed HTML overlay — must complete fully before displaying
       const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
       const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
       if (cancelled) return;
