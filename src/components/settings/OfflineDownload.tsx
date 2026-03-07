@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Download, Wifi, WifiOff, Trash2, CheckCircle2, Loader2, BookOpen, Type, Palette, Globe, ChevronDown, ChevronUp, ArrowDownToLine } from 'lucide-react';
+import { Download, Wifi, WifiOff, Trash2, CheckCircle2, Loader2, BookOpen, Type, Palette, Globe, ChevronDown, ChevronUp, ArrowDownToLine, PackageCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
@@ -7,6 +7,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { useQuran } from '@/context/QuranContext';
 import { getCacheStats, clearAllCache, setCachedTranslation, getCachedTranslation, CachedSurahData } from '@/lib/translationCache';
 import { getWBWData, setWBWData, clearAllWBWData } from '@/lib/wbwStorage';
+import { downloadAllTajweedData, getTajweedCachedCount, isTajweedCached } from '@/lib/tajweedOverlay';
 import { toast } from 'sonner';
 
 const TOTAL_SURAHS = 114;
