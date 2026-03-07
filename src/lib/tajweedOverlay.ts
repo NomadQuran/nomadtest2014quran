@@ -134,6 +134,7 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
 
       console.log(`QCF V4 data loaded: ${allVerses.length} verses for surah ${surahNumber}`);
       qcfCache.set(surahNumber, allVerses);
+      saveToStorage(surahNumber, allVerses);
       qcfFetchPromises.delete(surahNumber);
       return allVerses;
     } catch (err) {
