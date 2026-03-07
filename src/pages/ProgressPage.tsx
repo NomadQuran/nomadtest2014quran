@@ -785,6 +785,16 @@ const ProgressPage: React.FC = () => {
         />
       )}
 
+      {/* Hafiz Test Modal */}
+      {hafizTestSurah !== null && (
+        <HafizTestCourse
+          surahNumber={hafizTestSurah}
+          onClose={() => setHafizTestSurah(null)}
+          onPass={() => setHafizTestSurah(null)}
+          onFail={() => setHafizTestSurah(null)}
+        />
+      )}
+
       <BottomNav />
       </div>
     </>
