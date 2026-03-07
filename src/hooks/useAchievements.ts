@@ -26,7 +26,7 @@ const getDailyStatsFromStorage = () => {
 
 const getProgressStats = () => {
   const progress = JSON.parse(localStorage.getItem('quran-progress') || '[]');
-  const memorizedCount = progress.filter((p: { level: number }) => p.level >= 3).length;
+  const memorizedCount = progress.filter((p: { level: number }) => p.level >= 5).length;
   const learningCount = progress.filter((p: { level: number }) => p.level >= 1).length;
   
   const surahsWithProgress = new Set(
