@@ -19,12 +19,25 @@ import { useQuran } from '@/context/QuranContext';
 import { useProfile } from '@/context/ProfileContext';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
 
 const SettingsPage: React.FC = () => {
   const navigate = useNavigate();
   const { showTransliteration, setShowTransliteration, showTranslation, setShowTranslation, useTajweed, setUseTajweed, selectedEdition, setSelectedEdition, clearAllProgress } = useQuran();
   const { user, profile, signOut, isAuthenticated } = useProfile();
   const [showProfileEditor, setShowProfileEditor] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    if (!user) { setIsAdmin(false); return; }
+    supabase
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', user.id)
+      .eq('role', 'admin')
+      .maybeSingle()
+      .then(({ data }) => setIsAdmin(!!data));
+  }, [user]);
 
   const handleClearProgress = async () => {
     if (confirm('Are you sure you want to clear all progress? This cannot be undone.')) {
