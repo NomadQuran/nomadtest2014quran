@@ -60,6 +60,42 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   currentTrackRef.current = currentTrack;
   const retryCountRef = useRef(0);
   const MAX_RETRIES = 2;
+  const preloadRef = useRef<HTMLAudioElement | null>(null);
+
+  // Preload the next ayah URL to minimize buffering gap on lockscreen transitions
+  const preloadNextAyah = useCallback((surahNumber: number, ayahNumber: number) => {
+    try {
+      const r = rangeRef.current;
+      if (!r) return;
+
+      let nextSurah = surahNumber;
+      let nextAyah = ayahNumber + 1;
+
+      if (nextAyah > r.end) {
+        // If repeating current ayah, preload same ayah
+        if (r.currentRepeat < r.repeatCount) {
+          nextAyah = ayahNumber;
+        } else if (r.loop) {
+          nextAyah = r.start;
+        } else if (r.continueNextSurah && surahNumber < 114) {
+          nextSurah = surahNumber + 1;
+          nextAyah = 1;
+        } else {
+          return; // nothing to preload
+        }
+      }
+
+      const url = getAudioUrl(reciterRef.current.id, nextSurah, nextAyah);
+      if (!preloadRef.current) {
+        preloadRef.current = new Audio();
+        preloadRef.current.preload = 'auto';
+      }
+      preloadRef.current.src = url;
+      preloadRef.current.load();
+    } catch {
+      // Preloading is best-effort
+    }
+  }, []);
 
   const advanceRangePlayback = useCallback(() => {
     const r = rangeRef.current;
