@@ -6,142 +6,210 @@ export interface UserFollow {
   id: string;
   follower_id: string;
   following_id: string;
+  status: string;
   created_at: string;
 }
 
 export const useFriends = (userId: string | undefined) => {
-  const [following, setFollowing] = useState<Profile[]>([]);
-  const [followers, setFollowers] = useState<Profile[]>([]);
-  const [followingIds, setFollowingIds] = useState<Set<string>>(new Set());
+  const [friends, setFriends] = useState<Profile[]>([]);
+  const [pendingReceived, setPendingReceived] = useState<(UserFollow & { profile?: Profile })[]>([]);
+  const [pendingSent, setPendingSent] = useState<(UserFollow & { profile?: Profile })[]>([]);
+  const [friendIds, setFriendIds] = useState<Set<string>>(new Set());
+  const [pendingSentIds, setPendingSentIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
 
-  const fetchFollowing = useCallback(async () => {
+  const fetchFriends = useCallback(async () => {
     if (!userId) {
-      setFollowing([]);
-      setFollowingIds(new Set());
+      setFriends([]);
+      setFriendIds(new Set());
+      setPendingReceived([]);
+      setPendingSent([]);
+      setPendingSentIds(new Set());
       setLoading(false);
       return;
     }
 
     try {
-      // Get who the user follows
-      const { data: followData, error: followError } = await supabase
+      // Get all follow relationships involving this user
+      const { data: followData, error } = await supabase
         .from('user_follows')
-        .select('following_id')
-        .eq('follower_id', userId);
+        .select('*')
+        .or(`follower_id.eq.${userId},following_id.eq.${userId}`);
 
-      if (followError) throw followError;
+      if (error) throw error;
 
-      const ids = followData?.map(f => f.following_id) || [];
-      setFollowingIds(new Set(ids));
+      const rows = followData || [];
 
-      if (ids.length > 0) {
-        const { data: profiles, error: profilesError } = await supabase
+      // Accepted friends: where I sent and it's accepted
+      const acceptedOutgoing = rows.filter(r => r.follower_id === userId && r.status === 'accepted');
+      const acceptedIds = acceptedOutgoing.map(r => r.following_id);
+      setFriendIds(new Set(acceptedIds));
+
+      // Pending requests I received
+      const receivedPending = rows.filter(r => r.following_id === userId && r.status === 'pending');
+
+      // Pending requests I sent
+      const sentPending = rows.filter(r => r.follower_id === userId && r.status === 'pending');
+      setPendingSentIds(new Set(sentPending.map(r => r.following_id)));
+
+      // Fetch all relevant profiles
+      const allProfileIds = [
+        ...acceptedIds,
+        ...receivedPending.map(r => r.follower_id),
+        ...sentPending.map(r => r.following_id),
+      ];
+      const uniqueIds = [...new Set(allProfileIds)].filter(Boolean);
+
+      let profileMap: Record<string, Profile> = {};
+      if (uniqueIds.length > 0) {
+        const { data: profiles } = await supabase
           .from('profiles')
           .select('*')
-          .in('id', ids);
-
-        if (profilesError) throw profilesError;
-        setFollowing(profiles || []);
-      } else {
-        setFollowing([]);
+          .in('id', uniqueIds);
+        if (profiles) {
+          profileMap = Object.fromEntries(profiles.map(p => [p.id, p as unknown as Profile]));
+        }
       }
+
+      setFriends(acceptedIds.map(id => profileMap[id]).filter(Boolean));
+      setPendingReceived(receivedPending.map(r => ({ ...r, profile: profileMap[r.follower_id] })));
+      setPendingSent(sentPending.map(r => ({ ...r, profile: profileMap[r.following_id] })));
     } catch (error) {
-      console.error('Error fetching following:', error);
+      console.error('Error fetching friends:', error);
     } finally {
       setLoading(false);
     }
   }, [userId]);
 
-  const fetchFollowers = useCallback(async () => {
-    if (!userId) {
-      setFollowers([]);
-      return;
-    }
-
-    try {
-      const { data: followerData, error: followerError } = await supabase
-        .from('user_follows')
-        .select('follower_id')
-        .eq('following_id', userId);
-
-      if (followerError) throw followerError;
-
-      const ids = followerData?.map(f => f.follower_id) || [];
-
-      if (ids.length > 0) {
-        const { data: profiles, error: profilesError } = await supabase
-          .from('profiles')
-          .select('*')
-          .in('id', ids);
-
-        if (profilesError) throw profilesError;
-        setFollowers(profiles || []);
-      } else {
-        setFollowers([]);
-      }
-    } catch (error) {
-      console.error('Error fetching followers:', error);
-    }
-  }, [userId]);
-
   useEffect(() => {
-    fetchFollowing();
-    fetchFollowers();
-  }, [fetchFollowing, fetchFollowers]);
+    fetchFriends();
+  }, [fetchFriends]);
 
-  const follow = async (targetUserId: string) => {
-    if (!userId || userId === targetUserId) return { error: new Error('Invalid follow') };
+  // Realtime updates
+  useEffect(() => {
+    if (!userId) return;
+    const channel = supabase
+      .channel('friend-requests')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_follows' }, () => {
+        fetchFriends();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [userId, fetchFriends]);
 
+  const sendRequest = async (targetUserId: string) => {
+    if (!userId || userId === targetUserId) return { error: new Error('Invalid request') };
     try {
       const { error } = await supabase
         .from('user_follows')
-        .insert({ follower_id: userId, following_id: targetUserId });
-
+        .insert({ follower_id: userId, following_id: targetUserId, status: 'pending' });
       if (error) throw error;
-
-      setFollowingIds(prev => new Set([...prev, targetUserId]));
-      await fetchFollowing();
+      await fetchFriends();
       return { error: null };
     } catch (error) {
       return { error };
     }
   };
 
-  const unfollow = async (targetUserId: string) => {
-    if (!userId) return { error: new Error('Not authenticated') };
+  const acceptRequest = async (requestId: string) => {
+    try {
+      const { error } = await supabase
+        .from('user_follows')
+        .update({ status: 'accepted' })
+        .eq('id', requestId);
+      if (error) throw error;
 
+      // Find the request to create the reverse follow
+      const request = pendingReceived.find(r => r.id === requestId);
+      if (request) {
+        await supabase
+          .from('user_follows')
+          .insert({ follower_id: userId!, following_id: request.follower_id, status: 'accepted' });
+      }
+
+      await fetchFriends();
+      return { error: null };
+    } catch (error) {
+      return { error };
+    }
+  };
+
+  const declineRequest = async (requestId: string) => {
+    try {
+      // Delete the request instead of keeping declined rows
+      const { error } = await supabase
+        .from('user_follows')
+        .delete()
+        .eq('id', requestId);
+      if (error) throw error;
+      await fetchFriends();
+      return { error: null };
+    } catch (error) {
+      return { error };
+    }
+  };
+
+  const cancelRequest = async (targetUserId: string) => {
+    if (!userId) return { error: new Error('Not authenticated') };
     try {
       const { error } = await supabase
         .from('user_follows')
         .delete()
         .eq('follower_id', userId)
-        .eq('following_id', targetUserId);
-
+        .eq('following_id', targetUserId)
+        .eq('status', 'pending');
       if (error) throw error;
-
-      setFollowingIds(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(targetUserId);
-        return newSet;
-      });
-      await fetchFollowing();
+      await fetchFriends();
       return { error: null };
     } catch (error) {
       return { error };
     }
   };
 
-  const isFollowing = (targetUserId: string) => followingIds.has(targetUserId);
+  const removeFriend = async (targetUserId: string) => {
+    if (!userId) return { error: new Error('Not authenticated') };
+    try {
+      // Delete both directions
+      await supabase
+        .from('user_follows')
+        .delete()
+        .eq('follower_id', userId)
+        .eq('following_id', targetUserId);
+      await supabase
+        .from('user_follows')
+        .delete()
+        .eq('follower_id', targetUserId)
+        .eq('following_id', userId);
+      await fetchFriends();
+      return { error: null };
+    } catch (error) {
+      return { error };
+    }
+  };
+
+  const isFriend = (targetUserId: string) => friendIds.has(targetUserId);
+  const hasPendingSent = (targetUserId: string) => pendingSentIds.has(targetUserId);
 
   return {
-    following,
-    followers,
-    followingIds,
+    friends,
+    pendingReceived,
+    pendingSent,
+    friendIds,
     loading,
-    follow,
-    unfollow,
-    isFollowing,
-    refetch: fetchFollowing,
+    sendRequest,
+    acceptRequest,
+    declineRequest,
+    cancelRequest,
+    removeFriend,
+    isFriend,
+    hasPendingSent,
+    // Keep old names for compatibility
+    following: friends,
+    followers: friends,
+    followingIds: friendIds,
+    isFollowing: isFriend,
+    follow: sendRequest,
+    unfollow: removeFriend,
+    refetch: fetchFriends,
   };
 };

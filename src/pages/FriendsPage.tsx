@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Users, UserPlus, Search, Share2, Copy, MessageCircle, Swords, Activity, Trophy, Flame, Zap, BookOpen, Check, X, Clock, ArrowLeft, Send } from 'lucide-react';
+import { Users, UserPlus, Search, Share2, Copy, MessageCircle, Swords, Activity, Trophy, Flame, Zap, BookOpen, Check, X, Clock, ArrowLeft, Send, UserX, UserCheck } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import { Button } from '@/components/ui/button';
@@ -23,37 +23,42 @@ import DOMPurify from 'dompurify';
 
 const FriendsPage: React.FC = () => {
   const { user, profile, isAuthenticated } = useProfile();
-  const { following, followers, isFollowing, follow, unfollow, loading: friendsLoading } = useFriends(user?.id);
-  const { activities, loading: activityLoading, postActivity } = useActivityFeed(user?.id);
+  const {
+    friends,
+    pendingReceived,
+    pendingSent,
+    isFriend,
+    hasPendingSent,
+    sendRequest,
+    acceptRequest,
+    declineRequest,
+    cancelRequest,
+    removeFriend,
+    loading: friendsLoading,
+  } = useFriends(user?.id);
+  const { activities, loading: activityLoading } = useActivityFeed(user?.id);
   const { challenges, createChallenge, respondToChallenge, submitScore } = useChallenges(user?.id);
   const unreadCount = useUnreadCount(user?.id);
 
   const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<typeof following>([]);
+  const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
-  const [showInviteDialog, setShowInviteDialog] = useState(false);
   const [showChallengeDialog, setShowChallengeDialog] = useState(false);
   const [challengeTarget, setChallengeTarget] = useState<string | null>(null);
   const [challengeSurah, setChallengeSurah] = useState('1');
   const [chatFriendId, setChatFriendId] = useState<string | null>(null);
   const [inviteCode, setInviteCode] = useState('');
 
-  // Get mutual friends (both follow each other)
-  const mutualFriends = useMemo(() => {
-    const followerIds = new Set(followers.map(f => f.id));
-    return following.filter(f => followerIds.has(f.id));
-  }, [following, followers]);
-
-  // Handle invite code from URL
+  // Handle invite code from URL — sends a friend request
   useEffect(() => {
     const invite = searchParams.get('invite');
     if (invite && isAuthenticated && user) {
       findUserByInviteCode(invite).then(async (inviteUser) => {
         if (inviteUser && inviteUser.id !== user.id) {
-          if (!isFollowing(inviteUser.id)) {
-            await follow(inviteUser.id);
-            toast.success(`Now following ${inviteUser.username || 'user'}!`);
+          if (!isFriend(inviteUser.id) && !hasPendingSent(inviteUser.id)) {
+            await sendRequest(inviteUser.id);
+            toast.success(`Friend request sent to ${inviteUser.username || 'user'}!`);
           }
         }
       });
@@ -80,7 +85,7 @@ const FriendsPage: React.FC = () => {
         .neq('id', user?.id || '')
         .limit(20);
       if (error) throw error;
-      setSearchResults((data || []) as typeof following);
+      setSearchResults(data || []);
     } catch (error) {
       console.error('Search error:', error);
     } finally {
@@ -138,6 +143,12 @@ const FriendsPage: React.FC = () => {
     return challenge.status;
   };
 
+  const getSearchButtonState = (profileId: string) => {
+    if (isFriend(profileId)) return 'friend';
+    if (hasPendingSent(profileId)) return 'pending';
+    return 'none';
+  };
+
   if (!isAuthenticated) {
     return (
       <>
@@ -159,8 +170,9 @@ const FriendsPage: React.FC = () => {
 
   // Chat view
   if (chatFriendId) {
-    const friend = [...following, ...followers].find(f => f.id === chatFriendId);
-    return <ChatView userId={user!.id} friend={friend!} onClose={() => setChatFriendId(null)} />;
+    const friend = friends.find(f => f.id === chatFriendId);
+    if (!friend) { setChatFriendId(null); return null; }
+    return <ChatView userId={user!.id} friend={friend} onClose={() => setChatFriendId(null)} />;
   }
 
   return (
@@ -169,16 +181,19 @@ const FriendsPage: React.FC = () => {
       <div className="fixed inset-0 -z-10" style={{ backgroundColor: `hsl(var(--custom-background) / var(--app-background-overlay, 0))` }} />
 
       <div className="min-h-screen pb-20">
-        <Header title="Friends" subtitle={`${mutualFriends.length} friends`} />
+        <Header title="Friends" subtitle={`${friends.length} friend${friends.length !== 1 ? 's' : ''}`} />
 
         <main className="max-w-lg mx-auto px-4 py-4">
           <Tabs defaultValue="friends" className="w-full">
             <TabsList className="grid w-full grid-cols-4 mb-4">
-              <TabsTrigger value="friends">Friends</TabsTrigger>
-              <TabsTrigger value="feed">Feed</TabsTrigger>
-              <TabsTrigger value="challenges">
-                Challenges
+              <TabsTrigger value="friends" className="relative">
+                Friends
+                {pendingReceived.length > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-destructive-foreground rounded-full text-[10px] flex items-center justify-center">{pendingReceived.length}</span>
+                )}
               </TabsTrigger>
+              <TabsTrigger value="feed">Feed</TabsTrigger>
+              <TabsTrigger value="challenges">Challenges</TabsTrigger>
               <TabsTrigger value="chat" className="relative">
                 Chat
                 {unreadCount > 0 && (
@@ -222,44 +237,118 @@ const FriendsPage: React.FC = () => {
               {searchResults.length > 0 && (
                 <div className="space-y-2">
                   <p className="text-xs text-muted-foreground">{searchResults.length} results</p>
-                  {searchResults.map(p => (
-                    <Card key={p.id} className="p-3 flex items-center gap-3">
-                      <Avatar className="w-10 h-10">
-                        <AvatarImage src={p.avatar_url || undefined} />
-                        <AvatarFallback className="bg-primary/10 text-primary">{p.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm truncate">{p.username || 'Anonymous'}</p>
-                        <p className="text-xs text-muted-foreground">Lvl {p.level} • {p.xp} XP</p>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant={isFollowing(p.id) ? "outline" : "default"}
-                        onClick={async () => {
-                          if (isFollowing(p.id)) { await unfollow(p.id); toast.info('Unfollowed'); }
-                          else { await follow(p.id); toast.success('Following!'); }
-                        }}
-                      >
-                        {isFollowing(p.id) ? 'Unfollow' : 'Follow'}
-                      </Button>
-                    </Card>
-                  ))}
+                  {searchResults.map(p => {
+                    const state = getSearchButtonState(p.id);
+                    return (
+                      <Card key={p.id} className="p-3 flex items-center gap-3">
+                        <Avatar className="w-10 h-10">
+                          <AvatarImage src={p.avatar_url || undefined} />
+                          <AvatarFallback className="bg-primary/10 text-primary">{p.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-sm truncate">{p.username || 'Anonymous'}</p>
+                          <p className="text-xs text-muted-foreground">Lvl {p.level} • {p.xp} XP</p>
+                        </div>
+                        {state === 'friend' ? (
+                          <Badge variant="outline" className="text-[10px]">
+                            <UserCheck className="w-3 h-3 mr-1" /> Friends
+                          </Badge>
+                        ) : state === 'pending' ? (
+                          <Button size="sm" variant="outline" onClick={async () => {
+                            await cancelRequest(p.id);
+                            toast.info('Request cancelled');
+                          }}>
+                            <Clock className="w-4 h-4 mr-1" /> Pending
+                          </Button>
+                        ) : (
+                          <Button size="sm" onClick={async () => {
+                            await sendRequest(p.id);
+                            toast.success('Friend request sent!');
+                          }}>
+                            <UserPlus className="w-4 h-4 mr-1" /> Add Friend
+                          </Button>
+                        )}
+                      </Card>
+                    );
+                  })}
                 </div>
               )}
 
-              {/* Mutual Friends List */}
+              {/* Pending Received Requests */}
+              {pendingReceived.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold text-muted-foreground mb-3">
+                    Friend Requests ({pendingReceived.length})
+                  </h3>
+                  <div className="space-y-2">
+                    {pendingReceived.map(req => (
+                      <Card key={req.id} className="p-3 flex items-center gap-3">
+                        <Avatar className="w-10 h-10">
+                          <AvatarImage src={req.profile?.avatar_url || undefined} />
+                          <AvatarFallback className="bg-primary/10 text-primary">{req.profile?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-sm truncate">{req.profile?.username || 'Anonymous'}</p>
+                          <p className="text-xs text-muted-foreground">Wants to be your friend</p>
+                        </div>
+                        <div className="flex gap-1">
+                          <Button size="sm" onClick={async () => {
+                            await acceptRequest(req.id);
+                            toast.success(`You and ${req.profile?.username || 'user'} are now friends!`);
+                          }}>
+                            <Check className="w-4 h-4" />
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={async () => {
+                            await declineRequest(req.id);
+                            toast.info('Request declined');
+                          }}>
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Pending Sent Requests */}
+              {pendingSent.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold text-muted-foreground mb-3">
+                    Sent Requests ({pendingSent.length})
+                  </h3>
+                  <div className="space-y-2">
+                    {pendingSent.map(req => (
+                      <Card key={req.id} className="p-3 flex items-center gap-3">
+                        <Avatar className="w-8 h-8">
+                          <AvatarImage src={req.profile?.avatar_url || undefined} />
+                          <AvatarFallback className="bg-muted text-muted-foreground text-xs">{req.profile?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm truncate">{req.profile?.username || 'Anonymous'}</p>
+                        </div>
+                        <Badge variant="outline" className="text-[10px]">
+                          <Clock className="w-3 h-3 mr-1" /> Pending
+                        </Badge>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Friends List */}
               <div>
                 <h3 className="text-sm font-semibold text-muted-foreground mb-3">
-                  Mutual Friends ({mutualFriends.length})
+                  Friends ({friends.length})
                 </h3>
-                {mutualFriends.length === 0 ? (
+                {friends.length === 0 ? (
                   <Card className="p-6 text-center">
                     <Users className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
-                    <p className="text-sm text-muted-foreground">No mutual friends yet. Follow someone and have them follow you back!</p>
+                    <p className="text-sm text-muted-foreground">No friends yet. Search for users or share your invite link!</p>
                   </Card>
                 ) : (
                   <div className="space-y-2">
-                    {mutualFriends.map(friend => (
+                    {friends.map(friend => (
                       <Card key={friend.id} className="p-3 flex items-center gap-3">
                         <Avatar className="w-10 h-10">
                           <AvatarImage src={friend.avatar_url || undefined} />
@@ -288,27 +377,6 @@ const FriendsPage: React.FC = () => {
                   </div>
                 )}
               </div>
-
-              {/* Following (not mutual) */}
-              {following.filter(f => !mutualFriends.some(m => m.id === f.id)).length > 0 && (
-                <div>
-                  <h3 className="text-sm font-semibold text-muted-foreground mb-3">Following</h3>
-                  <div className="space-y-2">
-                    {following.filter(f => !mutualFriends.some(m => m.id === f.id)).map(f => (
-                      <Card key={f.id} className="p-3 flex items-center gap-3">
-                        <Avatar className="w-8 h-8">
-                          <AvatarImage src={f.avatar_url || undefined} />
-                          <AvatarFallback className="bg-muted text-muted-foreground text-xs">{f.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm truncate">{f.username || 'Anonymous'}</p>
-                        </div>
-                        <Badge variant="outline" className="text-[10px]">Waiting for follow-back</Badge>
-                      </Card>
-                    ))}
-                  </div>
-                </div>
-              )}
             </TabsContent>
 
             {/* ── Feed Tab ── */}
@@ -358,7 +426,7 @@ const FriendsPage: React.FC = () => {
                   const surah = surahList.find(s => s.number === c.surah_number);
                   const myScore = c.challenger_id === user?.id ? c.challenger_score : c.challenged_score;
                   const theirScore = c.challenger_id === user?.id ? c.challenged_score : c.challenger_score;
-                  
+
                   return (
                     <Card key={c.id} className="p-4">
                       <div className="flex items-center gap-3 mb-2">
@@ -407,13 +475,13 @@ const FriendsPage: React.FC = () => {
 
             {/* ── Chat Tab ── */}
             <TabsContent value="chat" className="space-y-2">
-              {mutualFriends.length === 0 ? (
+              {friends.length === 0 ? (
                 <Card className="p-6 text-center">
                   <MessageCircle className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">Add mutual friends to start chatting!</p>
+                  <p className="text-sm text-muted-foreground">Add friends to start chatting!</p>
                 </Card>
               ) : (
-                mutualFriends.map(friend => (
+                friends.map(friend => (
                   <Card
                     key={friend.id}
                     className="p-3 flex items-center gap-3 cursor-pointer hover:border-primary/30 transition-colors"
@@ -500,7 +568,6 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
       <div className="fixed inset-0 -z-10" style={{ backgroundColor: `hsl(var(--custom-background) / var(--app-background-overlay, 0))` }} />
 
       <div className="min-h-screen flex flex-col">
-        {/* Header */}
         <div className="flex items-center gap-3 p-4 border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-10">
           <Button variant="ghost" size="icon" onClick={onClose}>
             <ArrowLeft className="w-5 h-5" />
@@ -512,7 +579,6 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
           <p className="font-medium">{friend.username || 'Anonymous'}</p>
         </div>
 
-        {/* Messages */}
         <div className="flex-1 overflow-auto p-4 space-y-2">
           {loading ? (
             <div className="text-center py-8">
@@ -543,7 +609,6 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input */}
         <div className="p-4 border-t border-border bg-card/80 backdrop-blur-md">
           <div className="flex gap-2 max-w-lg mx-auto">
             <Input

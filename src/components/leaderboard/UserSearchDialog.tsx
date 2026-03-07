@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { Search, UserPlus, UserMinus, User } from 'lucide-react';
+import { Search, UserPlus, UserCheck, Clock, User } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { supabase } from '@/integrations/supabase/client';
 import { Profile } from '@/context/ProfileContext';
 import { useFriends } from '@/hooks/useFriends';
-import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 interface UserSearchDialogProps {
   open: boolean;
@@ -23,11 +24,10 @@ const UserSearchDialog: React.FC<UserSearchDialogProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [results, setResults] = useState<Profile[]>([]);
   const [searching, setSearching] = useState(false);
-  const { isFollowing, follow, unfollow } = useFriends(currentUserId);
+  const { isFriend, hasPendingSent, sendRequest, cancelRequest } = useFriends(currentUserId);
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;
-
     setSearching(true);
     try {
       const { data, error } = await supabase
@@ -36,7 +36,6 @@ const UserSearchDialog: React.FC<UserSearchDialogProps> = ({
         .ilike('username', `%${searchQuery}%`)
         .neq('id', currentUserId || '')
         .limit(20);
-
       if (error) throw error;
       setResults(data || []);
     } catch (error) {
@@ -46,11 +45,14 @@ const UserSearchDialog: React.FC<UserSearchDialogProps> = ({
     }
   };
 
-  const handleFollowToggle = async (userId: string) => {
-    if (isFollowing(userId)) {
-      await unfollow(userId);
+  const handleAction = async (userId: string) => {
+    if (isFriend(userId)) return;
+    if (hasPendingSent(userId)) {
+      await cancelRequest(userId);
+      toast.info('Request cancelled');
     } else {
-      await follow(userId);
+      await sendRequest(userId);
+      toast.success('Friend request sent!');
     }
   };
 
@@ -95,23 +97,19 @@ const UserSearchDialog: React.FC<UserSearchDialogProps> = ({
                 <p className="text-xs text-muted-foreground">Level {profile.level}</p>
               </div>
 
-              <Button
-                size="sm"
-                variant={isFollowing(profile.id) ? "destructive" : "default"}
-                onClick={() => handleFollowToggle(profile.id)}
-              >
-                {isFollowing(profile.id) ? (
-                  <>
-                    <UserMinus className="w-4 h-4 mr-1" />
-                    Unfollow
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="w-4 h-4 mr-1" />
-                    Follow
-                  </>
-                )}
-              </Button>
+              {isFriend(profile.id) ? (
+                <Badge variant="outline" className="text-[10px]">
+                  <UserCheck className="w-3 h-3 mr-1" /> Friends
+                </Badge>
+              ) : hasPendingSent(profile.id) ? (
+                <Button size="sm" variant="outline" onClick={() => handleAction(profile.id)}>
+                  <Clock className="w-4 h-4 mr-1" /> Pending
+                </Button>
+              ) : (
+                <Button size="sm" onClick={() => handleAction(profile.id)}>
+                  <UserPlus className="w-4 h-4 mr-1" /> Add Friend
+                </Button>
+              )}
             </div>
           ))}
         </div>
