@@ -21,5 +21,9 @@ const BLOCKED_WORDS = [
 
 export const isUsernameClean = (username: string): boolean => {
   const lower = username.toLowerCase();
-  return !BLOCKED_WORDS.some(word => lower.includes(word));
+  const stripped = lower.replace(/[^a-z]/g, ''); // letters only for bypass detection
+  
+  if (/[69]/.test(lower)) return false;
+  
+  return !BLOCKED_WORDS.some(word => lower.includes(word) || stripped.includes(word));
 };
