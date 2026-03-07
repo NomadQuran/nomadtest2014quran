@@ -247,6 +247,8 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         });
         navigator.mediaSession.playbackState = 'playing';
       }
+      // Preload next ayah as soon as current starts playing
+      preloadNextAyah(surahNumber, ayahNumber);
     };
     audio.onended = () => {
       if (advanceRangePlayback()) return;
