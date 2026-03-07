@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Type, Trash2, BookOpen, User, LogOut, LogIn, Languages, Mail, Palette, Headphones, Users } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Type, Trash2, BookOpen, User, LogOut, LogIn, Languages, Mail, Palette, Headphones, Users, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
