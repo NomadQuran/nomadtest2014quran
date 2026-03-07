@@ -99,6 +99,10 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
       toast.error('Username must be at least 3 characters');
       return;
     }
+    if (!isUsernameClean(username)) {
+      toast.error('This username contains inappropriate content. Please choose another.');
+      return;
+    }
 
     setLoading(true);
 
