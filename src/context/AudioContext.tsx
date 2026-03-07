@@ -60,6 +60,42 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   currentTrackRef.current = currentTrack;
   const retryCountRef = useRef(0);
   const MAX_RETRIES = 2;
+  const preloadRef = useRef<HTMLAudioElement | null>(null);
+
+  // Preload the next ayah URL to minimize buffering gap on lockscreen transitions
+  const preloadNextAyah = useCallback((surahNumber: number, ayahNumber: number) => {
+    try {
+      const r = rangeRef.current;
+      if (!r) return;
+
+      let nextSurah = surahNumber;
+      let nextAyah = ayahNumber + 1;
+
+      if (nextAyah > r.end) {
+        // If repeating current ayah, preload same ayah
+        if (r.currentRepeat < r.repeatCount) {
+          nextAyah = ayahNumber;
+        } else if (r.loop) {
+          nextAyah = r.start;
+        } else if (r.continueNextSurah && surahNumber < 114) {
+          nextSurah = surahNumber + 1;
+          nextAyah = 1;
+        } else {
+          return; // nothing to preload
+        }
+      }
+
+      const url = getAudioUrl(reciterRef.current.id, nextSurah, nextAyah);
+      if (!preloadRef.current) {
+        preloadRef.current = new Audio();
+        preloadRef.current.preload = 'auto';
+      }
+      preloadRef.current.src = url;
+      preloadRef.current.load();
+    } catch {
+      // Preloading is best-effort
+    }
+  }, []);
 
   const advanceRangePlayback = useCallback(() => {
     const r = rangeRef.current;
@@ -211,6 +247,8 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         });
         navigator.mediaSession.playbackState = 'playing';
       }
+      // Preload next ayah as soon as current starts playing
+      preloadNextAyah(surahNumber, ayahNumber);
     };
     audio.onended = () => {
       if (advanceRangePlayback()) return;
@@ -285,44 +323,11 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
       if (isTransition) {
         // For transitions (especially background/lockscreen):
-        // Set src, call load() to start fetching, then play once ready.
-        // This keeps the audio session alive while ensuring the new source loads.
+        // Set src and call play() IMMEDIATELY to keep the iOS audio session alive.
+        // Waiting for canplay causes iOS to suspend JS when no audio is active.
+        // The browser will buffer internally and start playback when ready.
         audio.src = audioUrl;
         audio.load();
-
-        // Wait for the audio to be ready before playing
-        await new Promise<void>((resolve, reject) => {
-          const onReady = () => {
-            audio.removeEventListener('canplay', onReady);
-            audio.removeEventListener('error', onErr);
-            clearTimeout(timeout);
-            resolve();
-          };
-          const onErr = () => {
-            audio.removeEventListener('canplay', onReady);
-            audio.removeEventListener('error', onErr);
-            clearTimeout(timeout);
-            reject(new Error('Audio load failed'));
-          };
-          // Timeout: if canplay doesn't fire within 10s, try playing anyway
-          const timeout = setTimeout(() => {
-            audio.removeEventListener('canplay', onReady);
-            audio.removeEventListener('error', onErr);
-            resolve();
-          }, 10000);
-
-          // If already ready (e.g., cached), resolve immediately
-          if (audio.readyState >= 3) {
-            clearTimeout(timeout);
-            audio.removeEventListener('canplay', onReady);
-            audio.removeEventListener('error', onErr);
-            resolve();
-          } else {
-            audio.addEventListener('canplay', onReady, { once: true });
-            audio.addEventListener('error', onErr, { once: true });
-          }
-        });
-
         await audio.play();
       } else {
         audio.src = audioUrl;
@@ -353,7 +358,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         else if (error.message !== 'Audio load failed') toast.error('Could not play audio');
       }
     }
-  }, [getOrCreateAudio, advanceRangePlayback]);
+  }, [getOrCreateAudio, advanceRangePlayback, preloadNextAyah]);
 
   corePlayRef.current = corePlay;
 
@@ -410,6 +415,11 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     retryCountRef.current = 0;
     transitionInFlightRef.current = false;
     advanceGuardRef.current = false;
+    // Clean up preload
+    if (preloadRef.current) {
+      preloadRef.current.src = '';
+      preloadRef.current = null;
+    }
   }, []);
 
   const startRangePlayback = useCallback((surahNumber: number, start: number, end: number, loop: boolean, repeatCount = 1, continueNext = false) => {
