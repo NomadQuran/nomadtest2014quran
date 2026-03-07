@@ -14,6 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_feed: {
+        Row: {
+          created_at: string
+          event_data: Json
+          event_type: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_data?: Json
+          event_type: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_data?: Json
+          event_type?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      friend_challenges: {
+        Row: {
+          challenged_id: string
+          challenged_score: number | null
+          challenger_id: string
+          challenger_score: number | null
+          created_at: string
+          id: string
+          session_limit: number
+          status: string
+          surah_number: number
+          updated_at: string
+        }
+        Insert: {
+          challenged_id: string
+          challenged_score?: number | null
+          challenger_id: string
+          challenger_score?: number | null
+          created_at?: string
+          id?: string
+          session_limit?: number
+          status?: string
+          surah_number: number
+          updated_at?: string
+        }
+        Update: {
+          challenged_id?: string
+          challenged_score?: number | null
+          challenger_id?: string
+          challenger_score?: number | null
+          created_at?: string
+          id?: string
+          session_limit?: number
+          status?: string
+          surah_number?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       friend_leagues: {
         Row: {
           created_at: string
@@ -112,6 +175,33 @@ export type Database = {
         }
         Relationships: []
       }
+      messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          read: boolean
+          receiver_id: string
+          sender_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          read?: boolean
+          receiver_id: string
+          sender_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          read?: boolean
+          receiver_id?: string
+          sender_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -124,6 +214,7 @@ export type Database = {
           frame_color: string | null
           frame_variant: string | null
           id: string
+          invite_code: string | null
           level: number
           reciter_id: string | null
           show_translation: boolean | null
@@ -148,6 +239,7 @@ export type Database = {
           frame_color?: string | null
           frame_variant?: string | null
           id: string
+          invite_code?: string | null
           level?: number
           reciter_id?: string | null
           show_translation?: boolean | null
@@ -172,6 +264,7 @@ export type Database = {
           frame_color?: string | null
           frame_variant?: string | null
           id?: string
+          invite_code?: string | null
           level?: number
           reciter_id?: string | null
           show_translation?: boolean | null

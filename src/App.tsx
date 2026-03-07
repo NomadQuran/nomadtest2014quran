@@ -13,6 +13,7 @@ import SurahPage from "./pages/SurahPage";
 import LearnPage from "./pages/LearnPage";
 import ProgressPage from "./pages/ProgressPage";
 import SettingsPage from "./pages/SettingsPage";
+import FriendsPage from "./pages/FriendsPage";
 import AuthPage from "./pages/AuthPage";
 import NotFound from "./pages/NotFound";
 import { ScrollToTop } from "./components/ScrollToTop";
@@ -42,6 +43,7 @@ const App = () => (
                   <Route path="/learn" element={<LearnPage />} />
                   <Route path="/progress" element={<ProgressPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="/friends" element={<FriendsPage />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </AudioProvider>

@@ -238,12 +238,18 @@ const SettingsPage: React.FC = () => {
 
             {/* Friends */}
             <TabsContent value="friends" className="space-y-4 mt-4">
-              <div className="bg-card rounded-2xl p-5 border border-border text-center py-10">
-                <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-                <p className="font-medium text-foreground">Friends & Leagues</p>
+              <div 
+                className="bg-card rounded-2xl p-5 border border-border text-center py-10 cursor-pointer hover:border-primary/30 transition-colors"
+                onClick={() => navigate('/friends')}
+              >
+                <Users className="w-10 h-10 text-primary mx-auto mb-3" />
+                <p className="font-medium text-foreground">Friends & Social</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Coming soon — compete with friends and track each other's progress.
+                  Chat, compete, and track each other's progress.
                 </p>
+                <Button className="mt-4" onClick={() => navigate('/friends')}>
+                  Open Friends
+                </Button>
               </div>
             </TabsContent>
 
