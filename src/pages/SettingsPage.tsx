@@ -266,6 +266,22 @@ const SettingsPage: React.FC = () => {
               </div>
             </TabsContent>
 
+              {/* Admin Panel - only visible to admins */}
+              {isAdmin && (
+                <div 
+                  className="bg-card rounded-2xl p-5 border border-border text-center py-6 cursor-pointer hover:border-primary/30 transition-colors"
+                  onClick={() => navigate('/admin')}
+                >
+                  <Shield className="w-8 h-8 text-destructive mx-auto mb-2" />
+                  <p className="font-medium text-foreground">Admin Panel</p>
+                  <p className="text-sm text-muted-foreground mt-1">Review flagged accounts</p>
+                  <Button variant="outline" className="mt-3" onClick={() => navigate('/admin')}>
+                    Open Admin
+                  </Button>
+                </div>
+              )}
+            </TabsContent>
+
             {/* General */}
             <TabsContent value="general" className="space-y-4 mt-4">
               {/* Notifications */}
