@@ -50,6 +50,7 @@ const FriendsPage: React.FC = () => {
   const [challengeSurah, setChallengeSurah] = useState('1');
   const [chatFriendId, setChatFriendId] = useState<string | null>(null);
   const [inviteCode, setInviteCode] = useState('');
+  const [reportTarget, setReportTarget] = useState<{ id: string; username: string | null } | null>(null);
 
   // Handle invite code from URL — sends a friend request
   useEffect(() => {
