@@ -274,14 +274,13 @@ const SurahPage: React.FC = () => {
     if (surahNumber) prefetchTajweedData(Number(surahNumber));
   }, [surahNumber]);
 
-  // Clear ayahs immediately when surah changes to prevent stale tajweed from previous surah
-  useEffect(() => {
-    setAyahs([]);
-    setFocusedAyahIndex(0);
-  }, [surahNumber]);
-
   useEffect(() => {
     let cancelled = false;
+
+    // Immediately hide previous surah content — show skeletons until new data is ready
+    setAyahs([]);
+    setSurahReady(false);
+    setFocusedAyahIndex(0);
 
     const loadSurah = async () => {
       if (!surahNumber) return;
@@ -310,7 +309,9 @@ const SurahPage: React.FC = () => {
         hasTajweed: tajweedMap.has(arabic.numberInSurah),
       }));
 
+      // Atomic update: set ayahs and mark ready in same tick — no flash possible
       setAyahs(combinedAyahs);
+      setSurahReady(true);
     };
 
     loadSurah();
