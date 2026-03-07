@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { useSearchParams } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import DOMPurify from 'dompurify';
+import ReportUserDialog from '@/components/social/ReportUserDialog';
 
 const FriendsPage: React.FC = () => {
   const { user, profile, isAuthenticated } = useProfile();
