@@ -264,7 +264,6 @@ const SettingsPage: React.FC = () => {
                   Open Friends
                 </Button>
               </div>
-            </TabsContent>
 
               {/* Admin Panel - only visible to admins */}
               {isAdmin && (
