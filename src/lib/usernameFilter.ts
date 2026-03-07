@@ -7,6 +7,9 @@ const BLOCKED_WORDS = [
   'onlyfans','xnxx','pornhub','xvideos','brazzers',
   'kaffir','kafir','haram_user','shaitan','iblis',
   'admin','moderator','system','support','official','staff',
+  'prophet','mohamed','mohammad','mohammed','muhammad','muhammed','muhamad',
+  'aisha','ayesha','aysha','aesha',
+  'pbuh','pdf',
 ];
 
 export const isUsernameClean = (username: string): boolean => {
