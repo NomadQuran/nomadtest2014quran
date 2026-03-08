@@ -57,6 +57,17 @@ const OfflineDownload: React.FC = () => {
   const [currentType, setCurrentType] = useState<string>('');
   const [isExpanded, setIsExpanded] = useState(false);
   const [manifest, setManifest] = useState<OfflineManifest>(loadManifest);
+  const [tajweedCount, setTajweedCount] = useState(0);
+  
+  // Load tajweed count from IndexedDB on mount and after downloads
+  const refreshTajweedCount = useCallback(async () => {
+    const count = await getTajweedCachedCount();
+    setTajweedCount(count);
+  }, []);
+
+  useEffect(() => {
+    refreshTajweedCount();
+  }, [refreshTajweedCount]);
   
   const [downloadOptions, setDownloadOptions] = useState<DownloadOption[]>([
     { id: 'arabic', label: 'Quran (Arabic)', description: 'Plain Arabic text', icon: <BookOpen className="w-4 h-4" />, selected: true },
@@ -71,7 +82,7 @@ const OfflineDownload: React.FC = () => {
       case 'arabic':
         return manifest.arabic.length;
       case 'tajweed':
-        return getTajweedCachedCount();
+        return tajweedCount;
       case 'translation':
         return (manifest.translation[selectedEdition?.id || 'eng-mustafakhlat'] || []).length;
       case 'transliteration':
@@ -81,7 +92,7 @@ const OfflineDownload: React.FC = () => {
       default:
         return 0;
     }
-  }, [manifest, selectedEdition?.id]);
+  }, [manifest, selectedEdition?.id, tajweedCount]);
 
   useEffect(() => {
     setDownloadOptions(prev => prev.map(opt => 
