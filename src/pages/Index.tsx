@@ -157,17 +157,22 @@ const Index: React.FC = () => {
           </div>
 
           {/* Surah List */}
-          <div className="space-y-3">
-          {filteredSurahs.map((surah, index) => (
-              <SurahCard
-                key={surah.number}
-                surah={surah}
-                progress={surahProgressMap.get(surah.number) || 0}
-                index={index}
-                isBookmarked={bookmarkedSurahs.includes(surah.number)}
-                onToggleBookmark={toggleBookmark}
-              />
-            ))}
+          <div ref={virtualContainerRef} className="space-y-3">
+            {shouldVirtualize && <div style={{ height: spacerTopHeight }} />}
+            {filteredSurahs.map((surah, index) => {
+              if (shouldVirtualize && (index < visibleRange.start || index >= visibleRange.end)) return null;
+              return (
+                <SurahCard
+                  key={surah.number}
+                  surah={surah}
+                  progress={surahProgressMap.get(surah.number) || 0}
+                  index={index}
+                  isBookmarked={bookmarkedSurahs.includes(surah.number)}
+                  onToggleBookmark={toggleBookmark}
+                />
+              );
+            })}
+            {shouldVirtualize && <div style={{ height: spacerBottomHeight }} />}
           </div>
 
           {filteredSurahs.length === 0 && (
