@@ -85,7 +85,7 @@ const MiniPlayer: React.FC = () => {
               {surah?.englishName} • Ayah {currentTrack.ayahNumber}
             </p>
             <p className="text-xs text-muted-foreground truncate">
-              {selectedReciter.name}
+              {surah?.name || ''}
               {hasRange && ` • ${rangePlayback.current - rangePlayback.start + 1}/${rangePlayback.end - rangePlayback.start + 1}`}
               {hasRange && rangePlayback.loop && ' 🔄'}
             </p>

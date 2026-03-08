@@ -116,3 +116,6 @@ export const surahList: SurahInfo[] = [
   { number: 113, name: "الفلق", englishName: "Al-Falaq", englishNameTranslation: "The Daybreak", revelationType: "Meccan", numberOfAyahs: 5, summary: "Seeking refuge" },
   { number: 114, name: "الناس", englishName: "An-Nas", englishNameTranslation: "Mankind", revelationType: "Meccan", numberOfAyahs: 6, summary: "Protection from evil" },
 ];
+
+// O(1) lookup map — built once at module level
+export const surahMap = new Map(surahList.map(s => [s.number, s]));
