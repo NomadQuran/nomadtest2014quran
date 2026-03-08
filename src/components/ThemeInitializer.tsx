@@ -11,8 +11,8 @@ export const cssPatterns: Record<string, { image: string; size: string }> = {
     size: '24px 24px',
   },
   'pattern-squares': {
-    image: `conic-gradient(from 90deg at 5px 5px, hsl(var(--muted) / 0.25) 90deg, transparent 0)`,
-    size: '48px 48px',
+    image: `conic-gradient(from 90deg at 3px 3px, hsl(var(--muted) / 0.25) 90deg, transparent 0)`,
+    size: '44px 44px',
   },
 };
 
