@@ -88,6 +88,8 @@ const AyahCard: React.FC<AyahCardProps> = ({
   const isSolidOverride = isSolidWhite || isSolidBeige;
   const solidColor = isSolidWhite ? '#ffffff' : isSolidBeige ? '#e8dcc8' : undefined;
   const hideBorders = isSolidOverride && isTajweed && useTajweed;
+  const effectivePlainArabicFontSize = useTajweed && !isTajweed ? tajweedFontSize : arabicFontSize;
+  const effectiveTajweedFontSizeRem = `${2.1 * tajweedFontSize}rem`;
 
   return (
     <div 
