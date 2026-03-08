@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { BookOpen, Brain, TrendingUp, Target, Layers, Clock } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { MemorizationProgress } from '@/types/quran';
-import { surahMap } from '@/data/surahs';
+import { surahList, surahMap } from '@/data/surahs';
 import { loadDailyStats } from '@/components/learn/AyahReviewStats';
 
 interface MemorizationInsightsProps {

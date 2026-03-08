@@ -14,7 +14,7 @@ import { useProfile } from '@/context/ProfileContext';
 import { useFriends } from '@/hooks/useFriends';
 import { useActivityFeed, useChallenges, useMessages, useUnreadCount, getInviteLink, findUserByInviteCode, Challenge } from '@/hooks/useSocial';
 import { supabase } from '@/integrations/supabase/client';
-import { surahMap } from '@/data/surahs';
+import { surahList, surahMap } from '@/data/surahs';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useSearchParams } from 'react-router-dom';
