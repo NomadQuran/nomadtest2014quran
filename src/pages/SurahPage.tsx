@@ -95,9 +95,11 @@ const SurahPage: React.FC = () => {
     }
   }, [currentRangeAyah, rangePlaybackActive]);
 
-  // Hide range header when range ends
+  // Sync range header visibility with range playback state
   useEffect(() => {
-    if (!rangePlaybackActive) {
+    if (rangePlaybackActive) {
+      setShowRangeHeader(true);
+    } else {
       setShowRangeHeader(false);
     }
   }, [rangePlaybackActive]);
