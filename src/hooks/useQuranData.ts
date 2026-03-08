@@ -245,7 +245,7 @@ async function fetchFromFawaz(edition: string, surahNumber: number): Promise<any
   // Cache the full edition data
   editionCache.set(edition, { quran: fullEditionData.quran, timestamp: Date.now() });
   
-  return extractSurahFromEdition(fullEditionData.quran, surahNumber);
+  return extractSurahFromEdition(fullEditionData.quran, surahNumber, edition);
 }
 
 // Pre-built surah index: edition key → Map<surahNumber, verses[]>
