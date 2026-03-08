@@ -656,6 +656,7 @@ const SurahPage: React.FC = () => {
                       index={index}
                       isCurrentlyPlaying={isAyahPlaying}
                       skipAnimation={skipAnimation}
+                      memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
                     />
                   ) : (
                     <AyahCard
