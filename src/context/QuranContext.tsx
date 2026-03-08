@@ -245,22 +245,11 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             return merged;
           });
         } else {
-          // No cloud data - upload localStorage data to cloud
+          // No cloud data - batch upload localStorage data to cloud in a single call
           const localProgress = JSON.parse(localStorage.getItem('quran-progress') || '[]');
           if (localProgress.length > 0) {
-            // Batch upload local progress to cloud
-            Promise.all(
-              localProgress.map((p: MemorizationProgress) =>
-                saveProgressToCloud(
-                  user.id,
-                  p.surahNumber,
-                  p.ayahNumber,
-                  p.level,
-                  new Date(p.lastReviewed),
-                  new Date(p.nextReview)
-                )
-              )
-            ).catch(err => console.error('Error uploading local progress to cloud:', err));
+            batchUploadProgressToCloud(user.id, localProgress)
+              .catch(err => console.error('Error uploading local progress to cloud:', err));
           }
         }
       }).catch(err => console.error('Error loading cloud progress:', err));
