@@ -433,7 +433,7 @@ const SurahPage: React.FC = () => {
   if (focusMode && ayahs.length > 0 && surah) {
     return (
       <FocusModeView
-        surahNumber={Number(surahNumber)}
+        surahNumber={surahNum}
         surahName={surah.englishName}
         ayahs={ayahs}
         focusedAyahIndex={focusedAyahIndex}
