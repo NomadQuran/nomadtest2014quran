@@ -13,7 +13,7 @@ import RangePlayerControls from '@/components/surah/RangePlayerControls';
 import FocusModeView from '@/components/surah/FocusModeView';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { surahList } from '@/data/surahs';
+import { surahList, surahMap } from '@/data/surahs';
 import { useQuranData } from '@/hooks/useQuranData';
 import { useQuran } from '@/context/QuranContext';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
