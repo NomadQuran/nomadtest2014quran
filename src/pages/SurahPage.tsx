@@ -470,27 +470,7 @@ const SurahPage: React.FC = () => {
 
   return (
     <>
-      {/* Fixed background image layer - uses lvh to prevent resize on mobile */}
-      <div 
-        className="fixed top-0 left-0 right-0 -z-10 bg-center"
-        style={{ 
-          backgroundImage: 'var(--app-background-image)',
-          backgroundColor: 'hsl(var(--custom-background))',
-          backgroundSize: 'var(--app-background-size, cover)',
-          backgroundRepeat: 'var(--app-background-repeat, no-repeat)',
-          height: '100lvh',
-          minHeight: '100vh',
-        }}
-      />
-      {/* Overlay for readability */}
-      <div 
-        className="fixed top-0 left-0 right-0 -z-10"
-        style={{ 
-          backgroundColor: `hsl(var(--custom-background) / var(--app-background-overlay, 0))`,
-          height: '100lvh',
-          minHeight: '100vh',
-        }}
-      />
+      <BackgroundLayer />
       
       <div className={cn("min-h-screen", !showRangeHeader && "pb-4")}>
       {showRangeHeader ? (
