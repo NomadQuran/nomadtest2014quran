@@ -810,12 +810,11 @@ const ExtendedThemeSelector: React.FC = () => {
               <p className="text-xs text-muted-foreground mt-0.5">Use a fully white card background</p>
             </div>
             <Switch
-              checked={localStorage.getItem('ayah-card-solid-white') === 'true'}
+              checked={solidWhiteCard}
               onCheckedChange={(checked) => {
+                setSolidWhiteCard(checked);
                 localStorage.setItem('ayah-card-solid-white', String(checked));
-                document.documentElement.style.setProperty('--ayah-card-solid-white', checked ? '1' : '0');
-                // Force re-render
-                setAyahCardOpacity(prev => prev);
+                document.documentElement.dataset.solidWhiteCard = checked ? '1' : '0';
               }}
             />
           </div>
