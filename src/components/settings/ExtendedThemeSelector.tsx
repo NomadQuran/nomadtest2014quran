@@ -52,6 +52,11 @@ const backgroundImageOptions = [
   { id: 'alhambra-archway', name: 'Alhambra Archway', src: alhambraArchway, isPattern: false },
   { id: 'alhambra-columns', name: 'Alhambra Columns', src: alhambraColumns, isPattern: false },
   { id: 'zellige-riad', name: 'Zellige Riad', src: zelligeRiad, isPattern: false },
+  { id: 'dome-interior', name: 'Dome Interior', src: domeInterior, isPattern: false },
+  { id: 'courtyard-fountain', name: 'Courtyard Fountain', src: courtyardFountain, isPattern: false },
+  { id: 'mihrab-golden', name: 'Golden Mihrab', src: mihrabGolden, isPattern: false },
+  { id: 'arches-corridor', name: 'Arches Corridor', src: archesCorridor, isPattern: false },
+  { id: 'geometric-ceiling', name: 'Geometric Ceiling', src: geometricCeiling, isPattern: false },
 ];
 
 const patternOptions = backgroundImageOptions.filter(bg => bg.isPattern);

@@ -68,6 +68,11 @@ export const backgroundImages: Record<string, string | null> = {
   'alhambra-archway': alhambraArchway,
   'alhambra-columns': alhambraColumns,
   'zellige-riad': zelligeRiad,
+  'dome-interior': domeInterior,
+  'courtyard-fountain': courtyardFountain,
+  'mihrab-golden': mihrabGolden,
+  'arches-corridor': archesCorridor,
+  'geometric-ceiling': geometricCeiling,
 };
 
 const applyBackground = () => {
