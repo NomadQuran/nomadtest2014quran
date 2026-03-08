@@ -306,22 +306,22 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     setSettingsLoaded(false);
   };
 
+  const contextValue = useMemo(() => ({
+    user,
+    profile,
+    loading,
+    settingsLoaded,
+    updateProfile,
+    updateSettings,
+    uploadAvatar,
+    syncXP,
+    addWeeklyXP,
+    signOut,
+    isAuthenticated: !!user,
+  }), [user, profile, loading, settingsLoaded, updateProfile, updateSettings, uploadAvatar, syncXP, addWeeklyXP, signOut]);
+
   return (
-    <ProfileContext.Provider
-      value={{
-        user,
-        profile,
-        loading,
-        settingsLoaded,
-        updateProfile,
-        updateSettings,
-        uploadAvatar,
-        syncXP,
-        addWeeklyXP,
-        signOut,
-        isAuthenticated: !!user,
-      }}
-    >
+    <ProfileContext.Provider value={contextValue}>
       {children}
     </ProfileContext.Provider>
   );
