@@ -106,10 +106,10 @@ export function setCachedTranslation(
   }
 }
 
-function clearOldCacheEntries(): void {
+/** Remove oldest cache entries to stay under the given limit */
+function enforceMaxCacheEntries(limit: number): void {
   try {
-    const keysToRemove: { key: string; timestamp: number }[] = [];
-    
+    const entries: { key: string; timestamp: number }[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (key?.startsWith(CACHE_PREFIX)) {
@@ -117,25 +117,24 @@ function clearOldCacheEntries(): void {
           const cached = localStorage.getItem(key);
           if (cached) {
             const parsed: CachedTranslation = JSON.parse(cached);
-            keysToRemove.push({ key, timestamp: parsed.timestamp });
+            entries.push({ key, timestamp: parsed.timestamp });
           }
         } catch {
-          // Invalid cache entry, mark for removal
-          keysToRemove.push({ key, timestamp: 0 });
+          entries.push({ key, timestamp: 0 });
         }
       }
     }
-    
-    // Sort by timestamp (oldest first) and remove oldest half
-    keysToRemove.sort((a, b) => a.timestamp - b.timestamp);
-    const removeCount = Math.ceil(keysToRemove.length / 2);
-    
+    if (entries.length <= limit) return;
+    entries.sort((a, b) => a.timestamp - b.timestamp);
+    const removeCount = entries.length - limit;
     for (let i = 0; i < removeCount; i++) {
-      localStorage.removeItem(keysToRemove[i].key);
+      localStorage.removeItem(entries[i].key);
     }
-  } catch (error) {
-    console.error('Error clearing old cache entries:', error);
-  }
+  } catch {}
+}
+
+function clearOldCacheEntries(): void {
+  enforceMaxCacheEntries(Math.floor(MAX_CACHE_ENTRIES / 2));
 }
 
 export function getCacheStats(): { count: number; languages: string[] } {

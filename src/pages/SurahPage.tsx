@@ -53,6 +53,8 @@ const SurahPage: React.FC = () => {
     const total = s?.numberOfAyahs || 1;
     setRangeStart(1);
     setRangeEnd(total);
+    // Clear stale DOM refs from previous surah
+    ayahRefs.current.clear();
   }, [surahNumber]);
   const [rangeLoop, setRangeLoop] = useState(true);
   const [showRangeHeader, setShowRangeHeader] = useState(false);
