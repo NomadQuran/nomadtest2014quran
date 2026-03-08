@@ -375,6 +375,7 @@ const SurahPage: React.FC = () => {
   // Focus mode - full screen swipeable ayah view
   if (focusMode && ayahs.length > 0) {
     const currentAyah = ayahs[focusedAyahIndex];
+    const isFatihaBismillah = Number(surahNumber) === 1 && currentAyahNumber === 1;
     
     return (
       <div 
@@ -497,10 +498,10 @@ const SurahPage: React.FC = () => {
           <div className="min-h-full p-6 flex flex-col justify-center">
             {/* Arabic text */}
             {(currentAyah.hasTajweed && useTajweed) ? (
-              <div className={cn("mb-6 rounded-2xl border border-border overflow-hidden")} style={{ backgroundColor: document.documentElement.dataset.solidBeigeCard === '1' ? '#e8dcc8' : '#ffffff' }}>
+              <div className={cn("mb-6 rounded-2xl border border-border overflow-hidden text-center")} style={{ backgroundColor: document.documentElement.dataset.solidBeigeCard === '1' ? '#e8dcc8' : '#ffffff' }}>
                 <p 
-                  className="tajweed-text text-center"
-                  style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: '3', padding: '1.5rem', maxWidth: '100%', whiteSpace: 'normal', overflow: 'visible' }}
+                  className="tajweed-text text-center inline-block"
+                  style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: isFatihaBismillah ? '2.5' : '3', padding: '1.5rem', maxWidth: '100%', whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal', overflow: 'visible' }}
                   dir="rtl"
                   dangerouslySetInnerHTML={{ __html: currentAyah.tajweedHtml }}
                 />
