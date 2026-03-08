@@ -33,26 +33,9 @@ export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
       
       audioRef.current = audio;
 
-      if ('mediaSession' in navigator) {
-        navigator.mediaSession.setActionHandler('pause', () => {
-          audio.pause();
-          setIsPlaying(false);
-          navigator.mediaSession.playbackState = 'paused';
-          optionsRef.current.onMediaPause?.();
-        });
-        navigator.mediaSession.setActionHandler('play', () => {
-          audio.play().catch(() => {});
-          setIsPlaying(true);
-          navigator.mediaSession.playbackState = 'playing';
-          optionsRef.current.onMediaPlay?.();
-        });
-        navigator.mediaSession.setActionHandler('stop', () => {
-          audio.pause();
-          audio.currentTime = 0;
-          setIsPlaying(false);
-          navigator.mediaSession.playbackState = 'none';
-        });
-      }
+      // Skip Media Session registration — the global AudioContext owns it.
+      // Registering handlers here would overwrite the global ones and break
+      // lock-screen controls for surah range playback.
     }
     return audioRef.current;
   }, []);
