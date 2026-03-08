@@ -557,7 +557,7 @@ const SurahPage: React.FC = () => {
               }
             }}
             disabled={surah.number <= 1}
-            className="shrink-0"
+            className="shrink-0 !opacity-100"
           >
             <ChevronLeft className="w-5 h-5" />
           </Button>
@@ -582,7 +582,7 @@ const SurahPage: React.FC = () => {
               }
             }}
             disabled={surah.number >= 114}
-            className="shrink-0"
+            className="shrink-0 !opacity-100"
           >
             <ChevronRight className="w-5 h-5" />
           </Button>
