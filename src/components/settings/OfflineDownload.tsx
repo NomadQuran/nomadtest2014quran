@@ -409,6 +409,7 @@ const OfflineDownload: React.FC = () => {
 
     setIsDownloading(false);
     setManifest(loadManifest());
+    refreshTajweedCount();
 
     if (failCount === 0) {
       toast.success('Download complete! Content available offline.');
