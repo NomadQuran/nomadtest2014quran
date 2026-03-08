@@ -2,17 +2,17 @@ import { useLayoutEffect, useEffect, useState } from 'react';
 
 // CSS pattern definitions
 export const cssPatterns: Record<string, { image: string; size: string }> = {
-  'pattern-chevrons': {
-    image: `linear-gradient(135deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(225deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(315deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(45deg, hsl(var(--muted) / 0.18) 25%, transparent 25%)`,
-    size: '40px 40px',
+  'pattern-star-lattice': {
+    image: `repeating-linear-gradient(0deg, transparent, transparent 28px, hsl(var(--muted) / 0.15) 28px, hsl(var(--muted) / 0.15) 29px), repeating-linear-gradient(60deg, transparent, transparent 28px, hsl(var(--muted) / 0.15) 28px, hsl(var(--muted) / 0.15) 29px), repeating-linear-gradient(120deg, transparent, transparent 28px, hsl(var(--muted) / 0.15) 28px, hsl(var(--muted) / 0.15) 29px)`,
+    size: 'auto',
   },
-  'pattern-dots': {
-    image: `radial-gradient(circle, hsl(var(--muted) / 0.3) 2px, transparent 2px)`,
-    size: '24px 24px',
+  'pattern-diamond-trellis': {
+    image: `repeating-linear-gradient(45deg, transparent, transparent 22px, hsl(var(--muted) / 0.18) 22px, hsl(var(--muted) / 0.18) 23px), repeating-linear-gradient(-45deg, transparent, transparent 22px, hsl(var(--muted) / 0.18) 22px, hsl(var(--muted) / 0.18) 23px)`,
+    size: 'auto',
   },
-  'pattern-squares': {
-    image: `conic-gradient(from 90deg at 2px 2px, hsl(var(--muted) / 0.25) 90deg, transparent 0)`,
-    size: '25vw 25vw',
+  'pattern-mosaic': {
+    image: `linear-gradient(135deg, hsl(var(--muted) / 0.12) 25%, transparent 25%), linear-gradient(225deg, hsl(var(--muted) / 0.12) 25%, transparent 25%), linear-gradient(315deg, hsl(var(--muted) / 0.12) 25%, transparent 25%), linear-gradient(45deg, hsl(var(--muted) / 0.12) 25%, transparent 25%)`,
+    size: '32px 32px',
   },
 };
 
