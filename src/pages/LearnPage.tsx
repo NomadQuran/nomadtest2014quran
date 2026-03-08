@@ -559,7 +559,7 @@ const LearnPage: React.FC = () => {
               <Button
                 onClick={() => setShowAlphabetCourse(true)}
                 variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card transition-colors duration-200"
                 style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
               >
                 <div className="flex items-center gap-4 w-full">
@@ -577,7 +577,7 @@ const LearnPage: React.FC = () => {
               <Button
                 onClick={() => setShowHarakatCourse(true)}
                 variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card transition-colors duration-200"
                 style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
               >
                 <div className="flex items-center gap-4 w-full">
@@ -595,7 +595,7 @@ const LearnPage: React.FC = () => {
               <Button
                 onClick={() => setShowPopularVerses(true)}
                 variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card transition-colors duration-200"
                 style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
               >
                 <div className="flex items-center gap-4 w-full">
@@ -613,7 +613,7 @@ const LearnPage: React.FC = () => {
               <Button
                 onClick={() => setShowDhikrCourse(true)}
                 variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card transition-colors duration-200"
                 style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
               >
                 <div className="flex items-center gap-4 w-full">
@@ -631,7 +631,7 @@ const LearnPage: React.FC = () => {
               <Button
                 onClick={() => setShowWuduCourse(true)}
                 variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card transition-colors duration-200"
                 style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
               >
                 <div className="flex items-center gap-4 w-full">
@@ -649,7 +649,7 @@ const LearnPage: React.FC = () => {
               <Button
                 onClick={() => setShowHisnCourse(true)}
                 variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card transition-colors duration-200"
                 style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
               >
                 <div className="flex items-center gap-4 w-full">
