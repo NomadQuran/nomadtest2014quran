@@ -197,7 +197,7 @@ const SurahPage: React.FC = () => {
   // Auto-play when surah playback index changes in surah repeat mode
   useEffect(() => {
     if (repeatMode === 'surah' && surahNumber && !rangePlaybackActive) {
-      playAyah(Number(surahNumber), surahPlaybackIndex + 1);
+      playAyah(surahNum, surahPlaybackIndex + 1);
     }
   }, [surahPlaybackIndex]);
 
