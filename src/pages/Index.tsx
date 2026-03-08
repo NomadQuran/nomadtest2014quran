@@ -13,7 +13,7 @@ const BOOKMARKS_KEY = 'surah-bookmarks';
 
 const Index: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [bookmarkedSurahs, setBookmarkedSurahs] = useState<number[]>([]);
+  const [bookmarkedSurahs, setBookmarkedSurahs] = useState<Set<number>>(new Set());
   const [frameVariant, setFrameVariant] = useState<FrameVariant>(getStoredFrameVariant());
   const [frameColor, setFrameColor] = useState<FrameColor>(getStoredFrameColor());
   const { progress } = useQuran();

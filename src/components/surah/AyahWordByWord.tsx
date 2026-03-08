@@ -4,8 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import WordByWordView from './WordByWordView';
 import { useWordByWord, VerseWords } from '@/hooks/useWordByWord';
-import { useQuran } from '@/context/QuranContext';
-import { useAudio } from '@/context/AudioContext';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
@@ -17,6 +15,14 @@ interface AyahWordByWordProps {
   isCurrentlyPlaying?: boolean;
   skipAnimation?: boolean;
   memorizedLevel?: number;
+  // Props lifted from contexts to avoid context subscriptions bypassing memo
+  showTransliteration: boolean;
+  showTranslation: boolean;
+  isThisPlaying: boolean;
+  isThisLoading: boolean;
+  onPlayAyah: (surahNumber: number, ayahNumber: number) => Promise<void>;
+  onStopAudio: () => void;
+  onUpdateProgress: (surahNumber: number, ayahNumber: number, level: number) => void;
 }
 
 const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
@@ -26,24 +32,19 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
   isCurrentlyPlaying = false,
   skipAnimation = false,
   memorizedLevel,
+  showTransliteration,
+  showTranslation,
+  isThisPlaying,
+  isThisLoading,
+  onPlayAyah,
+  onStopAudio,
+  onUpdateProgress,
 }) => {
   const [verseWords, setVerseWords] = useState<VerseWords | null>(null);
 
   const { fetchVerseWords, loading: wbwLoading } = useWordByWord();
-  const {
-    showTransliteration,
-    showTranslation,
-    progress,
-    updateProgress,
-  } = useQuran();
 
-  const { isPlaying, isLoading, currentTrack, playAyah, stopAudio } = useAudio();
-
-  const isThisTrack = currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === ayahNumber;
-  const isThisPlaying = isPlaying && isThisTrack;
-  const isThisLoading = isLoading && isThisTrack;
-
-  const resolvedLevel = memorizedLevel ?? progress.find(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber)?.level ?? 0;
+  const resolvedLevel = memorizedLevel ?? 0;
   const isMemorized = resolvedLevel >= 1;
 
   // Fetch word-by-word data
@@ -61,19 +62,19 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
     e.stopPropagation();
 
     if (isThisPlaying) {
-      stopAudio();
+      onStopAudio();
     } else {
-      await playAyah(surahNumber, ayahNumber);
+      await onPlayAyah(surahNumber, ayahNumber);
     }
-  }, [isThisPlaying, stopAudio, playAyah, surahNumber, ayahNumber]);
+  }, [isThisPlaying, onStopAudio, onPlayAyah, surahNumber, ayahNumber]);
 
-  const handleToggleMemorized = (e: React.MouseEvent) => {
+  const handleToggleMemorized = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
     if (isMemorized) {
-      updateProgress(surahNumber, ayahNumber, 0);
+      onUpdateProgress(surahNumber, ayahNumber, 0);
       toast.info('Removed from memorized');
     } else {
-      updateProgress(surahNumber, ayahNumber, 1);
+      onUpdateProgress(surahNumber, ayahNumber, 1);
       incrementDailyChallengeProgress('memorize');
       toast.success('Added to memorized! Practice in Learn mode', {
         action: {
@@ -82,13 +83,17 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
         },
       });
     }
-  };
+  }, [isMemorized, onUpdateProgress, surahNumber, ayahNumber]);
+
+  // Cap staggered animations like AyahCard
+  const shouldAnimate = !skipAnimation && index < 8;
+  const animationDelay = shouldAnimate ? `${index * 50}ms` : undefined;
 
   return (
     <div
       className={cn(
         "bg-card rounded-2xl p-5 shadow-soft border transition-all duration-300",
-        !skipAnimation && "animate-fade-in-up",
+        shouldAnimate && "animate-fade-in-up",
         isCurrentlyPlaying
           ? "border-primary ring-2 ring-primary/30 shadow-lg bg-primary/5"
           : isThisPlaying
@@ -96,7 +101,7 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
             : "border-border/50 hover:border-primary/30",
         isMemorized && !isCurrentlyPlaying && "ring-2 ring-gold/30"
       )}
-      style={{ animationDelay: skipAnimation ? undefined : `${index * 50}ms` }}
+      style={{ animationDelay }}
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
@@ -174,4 +179,5 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
   );
 };
 
-export default AyahWordByWord;
+// Memoize to prevent re-renders when parent state changes but props are same
+export default React.memo(AyahWordByWord);
