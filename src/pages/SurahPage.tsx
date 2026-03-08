@@ -24,8 +24,30 @@ import { cn } from '@/lib/utils';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
 
-// Virtualization threshold - only virtualize long surahs
-const VIRTUALIZATION_THRESHOLD = 50;
+// Stable wrapper to avoid re-creating ref/onClick callbacks inside .map()
+const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusMode, children }: {
+  index: number;
+  ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
+  wordByWordMode: boolean;
+  onEnterFocusMode: (i: number) => void;
+  children: React.ReactNode;
+}) => {
+  const refCb = useCallback((el: HTMLDivElement | null) => {
+    if (el) ayahRefs.current.set(index, el);
+  }, [index, ayahRefs]);
+
+  const handleClick = useCallback(() => {
+    if (!wordByWordMode) onEnterFocusMode(index - 1);
+  }, [wordByWordMode, onEnterFocusMode, index]);
+
+  return (
+    <div ref={refCb} onClick={handleClick} className={cn(!wordByWordMode && "cursor-pointer")}>
+      {children}
+    </div>
+  );
+});
+AyahWrapper.displayName = 'AyahWrapper';
+
 
 const SurahPage: React.FC = () => {
   const { surahNumber } = useParams<{ surahNumber: string }>();
