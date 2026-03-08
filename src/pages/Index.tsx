@@ -30,17 +30,20 @@ const Index: React.FC = () => {
   useEffect(() => {
     const stored = localStorage.getItem(BOOKMARKS_KEY);
     if (stored) {
-      setBookmarkedSurahs(JSON.parse(stored));
+      setBookmarkedSurahs(new Set(JSON.parse(stored) as number[]));
     }
   }, []);
 
   const toggleBookmark = useCallback((surahNumber: number) => {
     setBookmarkedSurahs(prev => {
-      const updated = prev.includes(surahNumber)
-        ? prev.filter(n => n !== surahNumber)
-        : [...prev, surahNumber];
-      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(updated));
-      return updated;
+      const next = new Set(prev);
+      if (next.has(surahNumber)) {
+        next.delete(surahNumber);
+      } else {
+        next.add(surahNumber);
+      }
+      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify([...next]));
+      return next;
     });
   }, []);
 
