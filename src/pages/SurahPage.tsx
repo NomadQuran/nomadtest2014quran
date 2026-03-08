@@ -311,7 +311,7 @@ const SurahPage: React.FC = () => {
 
   // Fetch Bismillah translation using lightweight cached fetch
   useEffect(() => {
-    if (!surahNumber || Number(surahNumber) === 1 || Number(surahNumber) === 9) return;
+    if (!surahNumber || surahNum === 1 || surahNum === 9) return;
     
     fetchBismillahTranslation(selectedEdition?.languageCode || 'en', selectedEdition)
       .then(text => { if (text) setBismillahTranslation(text); })
