@@ -101,14 +101,9 @@ const AyahCard: React.FC<AyahCardProps> = ({
         animationDelay: skipAnimation ? undefined : `${index * 50}ms`,
         backgroundColor: isPinned
           ? 'hsl(var(--gold) / 0.15)'
-          : isRangePlaybackActive
-            ? (isCurrentlyPlaying 
-                ? `hsl(var(--custom-ayah-card) / var(--ayah-card-opacity, 0.85))` 
-                : 'hsl(var(--primary) / 0.15)')
-            : `hsl(var(--custom-ayah-card) / var(--ayah-card-opacity, 0.85))`,
-        ...((!isPinned && !(isRangePlaybackActive && !isCurrentlyPlaying)) && {
-          backgroundColor: 'var(--ayah-card-bg-override, ' + (isPinned ? 'hsl(var(--gold) / 0.15)' : `hsl(var(--custom-ayah-card) / var(--ayah-card-opacity, 0.85))`) + ')',
-        })
+          : isRangePlaybackActive && !isCurrentlyPlaying
+            ? 'hsl(var(--primary) / 0.15)'
+            : 'var(--ayah-card-resolved-bg)'
       }}
     >
       {/* Header */}
