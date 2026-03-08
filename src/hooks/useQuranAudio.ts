@@ -78,7 +78,7 @@ export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
       setIsLoading(false);
       
       if ('mediaSession' in navigator) {
-        const surah = surahList.find(s => s.number === surahNumber);
+        const surah = surahMap.get(surahNumber);
         navigator.mediaSession.metadata = new MediaMetadata({
           title: `Ayah ${ayahNumber}`,
           artist: reciterRef.current.name,

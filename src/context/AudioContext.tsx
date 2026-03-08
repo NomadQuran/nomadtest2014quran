@@ -201,7 +201,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       transitionInFlightRef.current = false;
       transitionRetryUrlRef.current = null;
       if ('mediaSession' in navigator) {
-        const surah = surahList.find(s => s.number === surahNumber);
+        const surah = surahMap.get(surahNumber);
         navigator.mediaSession.metadata = new MediaMetadata({
           title: `Ayah ${ayahNumber}`,
           artist: reciterRef.current.name,
