@@ -180,7 +180,11 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
 
     setIsLoading(true);
-    setCurrentTrack({ surahNumber, ayahNumber });
+    setCurrentTrack(prev =>
+      prev && prev.surahNumber === surahNumber && prev.ayahNumber === ayahNumber
+        ? prev
+        : { surahNumber, ayahNumber }
+    );
 
     const audioUrl = getAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
 
