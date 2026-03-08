@@ -29,6 +29,7 @@ const VIRTUALIZATION_THRESHOLD = 50;
 
 const SurahPage: React.FC = () => {
   const { surahNumber } = useParams<{ surahNumber: string }>();
+  const surahNum = useMemo(() => Number(surahNumber), [surahNumber]);
   const navigate = useNavigate();
   const [ayahs, setAyahs] = useState<{ plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean }[]>([]);
   const [surahReady, setSurahReady] = useState(false);
