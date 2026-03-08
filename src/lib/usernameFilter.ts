@@ -17,6 +17,7 @@ const BLOCKED_WORDS = [
   'marry','married','marriage','marries','marrying',
   'consummate','consumate','consummated','consumated','consummation',
   'sex','sexx','s3x',
+  'momo','m0m0','m0mo','mom0','moe','m0e',
 ];
 
 export const isUsernameClean = (username: string): boolean => {
