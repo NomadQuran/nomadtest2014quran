@@ -76,8 +76,7 @@ const SurahPage: React.FC = () => {
   });
   
   const ayahRefs = useRef<Map<number, HTMLDivElement>>(new Map());
-  const listRef = useRef<List>(null);
-  const itemSizeCache = useRef<Map<number, number>>(new Map());
+  
   
   // Lift DOM reads out of render - compute once per surah load
   const [solidWhiteCard, setSolidWhiteCard] = useState(false);
