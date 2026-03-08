@@ -292,12 +292,20 @@ export async function downloadAllTajweedData(
 }
 
 /**
- * Count how many surahs have cached tajweed data.
+ * Count how many surahs have cached tajweed data (async, checks IndexedDB).
  */
-export function getTajweedCachedCount(): number {
-  let count = 0;
-  for (let i = 1; i <= 114; i++) {
-    if (qcfCache.has(i) || loadFromStorage(i) !== null) count++;
+export async function getTajweedCachedCount(): Promise<number> {
+  try {
+    const db = await openTajweedDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(TAJWEED_STORE_NAME, 'readonly');
+      const store = tx.objectStore(TAJWEED_STORE_NAME);
+      const req = store.count();
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    // Fallback: count in-memory cache
+    return qcfCache.size;
   }
-  return count;
 }
