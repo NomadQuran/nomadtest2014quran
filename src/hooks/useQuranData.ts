@@ -233,6 +233,15 @@ async function fetchFromFawaz(edition: string, surahNumber: number): Promise<any
     return null;
   }
   
+  // LRU eviction: remove oldest if at capacity
+  if (editionCache.size >= MAX_EDITION_CACHE) {
+    let oldestKey: string | null = null;
+    let oldestTs = Infinity;
+    for (const [k, v] of editionCache) {
+      if (v.timestamp < oldestTs) { oldestTs = v.timestamp; oldestKey = k; }
+    }
+    if (oldestKey) editionCache.delete(oldestKey);
+  }
   // Cache the full edition data
   editionCache.set(edition, { quran: fullEditionData.quran, timestamp: Date.now() });
   

@@ -64,6 +64,7 @@ export function useVirtualizedList({
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, [shouldVirtualize, itemCount, updateVisibleRange]);
 
