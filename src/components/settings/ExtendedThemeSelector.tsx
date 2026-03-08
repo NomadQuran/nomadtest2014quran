@@ -533,6 +533,7 @@ const ExtendedThemeSelector: React.FC = () => {
     root.style.setProperty('--card-foreground', customTheme.foreground);
     root.style.setProperty('--ring', customTheme.primary);
     root.style.setProperty('--ayah-card-opacity', localStorage.getItem('ayah-card-opacity') || '0.85');
+    root.dataset.solidWhiteCard = localStorage.getItem('ayah-card-solid-white') === 'true' ? '1' : '0';
     
     localStorage.setItem(STORAGE_KEY, JSON.stringify(customTheme));
     
