@@ -503,6 +503,13 @@ const ExtendedThemeSelector: React.FC = () => {
     return false;
   });
 
+  const [solidBeigeCard, setSolidBeigeCard] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('ayah-card-solid-beige') === 'true';
+    }
+    return false;
+  });
+
   // Apply all theme CSS variables
   useEffect(() => {
     const root = document.documentElement;
