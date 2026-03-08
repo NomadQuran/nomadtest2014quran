@@ -45,11 +45,6 @@ interface QuranContextType {
   tajweedFontSize: number;
   setTajweedFontSize: (size: number) => void;
   
-  // Audio
-  isPlaying: boolean;
-  setIsPlaying: (playing: boolean) => void;
-  currentAyah: { surah: number; ayah: number } | null;
-  setCurrentAyah: (ayah: { surah: number; ayah: number } | null) => void;
   
   // Progress
   progress: MemorizationProgress[];
