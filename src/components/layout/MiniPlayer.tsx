@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { useAudio } from '@/context/AudioContext';
 import { surahMap } from '@/data/surahs';
-import { cn } from '@/lib/utils';
 
 const MiniPlayer: React.FC = () => {
   const {
@@ -121,4 +120,4 @@ const MiniPlayer: React.FC = () => {
   );
 };
 
-export default MiniPlayer;
+export default React.memo(MiniPlayer);

@@ -213,7 +213,7 @@ const SurahPage: React.FC = () => {
     const repeatInfo = repeatCount > 1 ? ` • ${repeatCount}x each` : '';
     const nextSurahInfo = continueNextSurah ? ' → next surah' : '';
     toast.info(`Playing ayahs ${start} to ${end}${loop ? ' (looping)' : ''}${repeatInfo}${nextSurahInfo}`);
-  }, [surahNumber, startRangePlayback]);
+  }, [surahNumber, startRangePlayback, surahNum]);
 
   const handleRangePause = useCallback(() => {
     pauseAudio();
@@ -231,6 +231,15 @@ const SurahPage: React.FC = () => {
   const handleRangeHeaderBack = useCallback(() => {
     navigate('/');
   }, [navigate]);
+
+  const handleToggleRangeControls = useCallback(() => {
+    setShowRangeControls(prev => !prev);
+  }, []);
+
+  const handleRangePlayAndClose = useCallback(() => {
+    handleRangePlay(rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext);
+    setShowRangeControls(false);
+  }, [handleRangePlay, rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext]);
 
   // Toggle pinned ayah
   const togglePinnedAyah = useCallback((ayahNum: number) => {
@@ -545,11 +554,8 @@ const SurahPage: React.FC = () => {
             onSetRangeLoop={setRangeLoop}
             onSetRangeRepeatCount={setRangeRepeatCount}
             onSetRangeContinueNext={setRangeContinueNext}
-            onToggleControls={() => setShowRangeControls(!showRangeControls)}
-            onPlay={() => {
-              handleRangePlay(rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext);
-              setShowRangeControls(false);
-            }}
+            onToggleControls={handleToggleRangeControls}
+            onPlay={handleRangePlayAndClose}
             onPause={handleRangePause}
             onResume={handleRangeResume}
             onStop={handleRangeStop}
@@ -657,6 +663,13 @@ const SurahPage: React.FC = () => {
                       isCurrentlyPlaying={isAyahPlaying}
                       skipAnimation={skipAnimation}
                       memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
+                      showTransliteration={showTransliteration}
+                      showTranslation={showTranslation}
+                      isThisPlaying={isPlaying && trackMatch}
+                      isThisLoading={isLoading && trackMatch}
+                      onPlayAyah={playAyah}
+                      onStopAudio={stopAudio}
+                      onUpdateProgress={updateProgress}
                     />
                   ) : (
                     <AyahCard

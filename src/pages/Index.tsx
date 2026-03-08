@@ -13,7 +13,7 @@ const BOOKMARKS_KEY = 'surah-bookmarks';
 
 const Index: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [bookmarkedSurahs, setBookmarkedSurahs] = useState<number[]>([]);
+  const [bookmarkedSurahs, setBookmarkedSurahs] = useState<Set<number>>(new Set());
   const [frameVariant, setFrameVariant] = useState<FrameVariant>(getStoredFrameVariant());
   const [frameColor, setFrameColor] = useState<FrameColor>(getStoredFrameColor());
   const { progress } = useQuran();
@@ -30,17 +30,20 @@ const Index: React.FC = () => {
   useEffect(() => {
     const stored = localStorage.getItem(BOOKMARKS_KEY);
     if (stored) {
-      setBookmarkedSurahs(JSON.parse(stored));
+      setBookmarkedSurahs(new Set(JSON.parse(stored) as number[]));
     }
   }, []);
 
   const toggleBookmark = useCallback((surahNumber: number) => {
     setBookmarkedSurahs(prev => {
-      const updated = prev.includes(surahNumber)
-        ? prev.filter(n => n !== surahNumber)
-        : [...prev, surahNumber];
-      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(updated));
-      return updated;
+      const next = new Set(prev);
+      if (next.has(surahNumber)) {
+        next.delete(surahNumber);
+      } else {
+        next.add(surahNumber);
+      }
+      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify([...next]));
+      return next;
     });
   }, []);
 
@@ -167,7 +170,7 @@ const Index: React.FC = () => {
                   surah={surah}
                   progress={surahProgressMap.get(surah.number) || 0}
                   index={index}
-                  isBookmarked={bookmarkedSurahs.includes(surah.number)}
+                  isBookmarked={bookmarkedSurahs.has(surah.number)}
                   onToggleBookmark={toggleBookmark}
                 />
               );
