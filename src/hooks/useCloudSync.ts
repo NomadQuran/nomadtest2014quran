@@ -154,29 +154,18 @@ export async function saveLearningDataToCloud(userId: string, field: keyof Learn
 }
 
 export async function saveLearningDataToCloudBatch(userId: string, updates: Partial<LearningData>): Promise<void> {
-  const { data: existing } = await supabase
-    .from('user_learning_data')
-    .select('id')
-    .eq('user_id', userId)
-    .maybeSingle();
-
   const jsonUpdates: Record<string, Json> = {};
   for (const [key, value] of Object.entries(updates)) {
     jsonUpdates[key] = value as Json;
   }
 
-  if (existing) {
-    const { error } = await supabase
-      .from('user_learning_data')
-      .update(jsonUpdates)
-      .eq('user_id', userId);
-    if (error) console.error('Error updating learning data batch:', error);
-  } else {
-    const { error } = await supabase
-      .from('user_learning_data')
-      .insert({ user_id: userId, ...jsonUpdates } as any);
-    if (error) console.error('Error inserting learning data batch:', error);
-  }
+  const { error } = await supabase
+    .from('user_learning_data')
+    .upsert(
+      { user_id: userId, ...jsonUpdates } as any,
+      { onConflict: 'user_id' }
+    );
+  if (error) console.error('Error saving learning data batch:', error);
 }
 
 // Sync all localStorage learning data to cloud

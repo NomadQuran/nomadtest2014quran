@@ -270,7 +270,11 @@ const LeaderboardList: React.FC = () => {
 
   return (
     <>
-      <Tabs defaultValue="weekly" className="w-full">
+      <Tabs defaultValue="weekly" className="w-full" onValueChange={(tab) => {
+        if (tab === 'weekly') fetchWeeklyLeaderboard();
+        else if (tab === 'alltime') fetchLeaderboard();
+        else if (tab === 'friends') fetchFriendsLeaderboard();
+      }}>
         <TabsList className="grid w-full grid-cols-4 mb-4">
           <TabsTrigger value="weekly" className="flex items-center gap-1 text-xs">
             <Calendar className="w-3 h-3" />

@@ -90,9 +90,18 @@ export const useFriends = (userId: string | undefined) => {
     if (!userId) return;
     const channel = supabase
       .channel('friend-requests')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_follows' }, () => {
-        fetchFriends();
-      })
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'user_follows',
+        filter: `follower_id=eq.${userId}`,
+      }, () => { fetchFriends(); })
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'user_follows',
+        filter: `following_id=eq.${userId}`,
+      }, () => { fetchFriends(); })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [userId, fetchFriends]);
