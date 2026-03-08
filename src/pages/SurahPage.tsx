@@ -320,7 +320,7 @@ const SurahPage: React.FC = () => {
 
   // Pre-fetch tajweed data only when tajweed is enabled
   useEffect(() => {
-    if (surahNumber && useTajweed) prefetchTajweedData(Number(surahNumber));
+    if (surahNumber && useTajweed) prefetchTajweedData(surahNum);
   }, [surahNumber, useTajweed]);
 
   useEffect(() => {
