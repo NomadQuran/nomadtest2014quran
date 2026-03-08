@@ -481,18 +481,12 @@ const OfflineDownload: React.FC = () => {
       await clearAllWBWData();
       // Clear the translation cache
       clearAllCache();
-      // Clear tajweed QCF V4 cache from localStorage
-      try {
-        const keysToRemove: string[] = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key?.startsWith('tajweed-qcf-v4-')) keysToRemove.push(key);
-        }
-        keysToRemove.forEach(k => localStorage.removeItem(k));
-      } catch {}
+      // Clear tajweed data from IndexedDB + localStorage
+      await clearAllTajweedData();
       // Clear manifest
       localStorage.removeItem(OFFLINE_MANIFEST_KEY);
       setManifest({ arabic: [], tajweed: [], translation: {}, transliteration: [], wordByWord: [] });
+      refreshTajweedCount();
       toast.success('Offline data cleared');
     }
   };
