@@ -385,29 +385,32 @@ const SurahPage: React.FC = () => {
     });
   };
 
-  // Focus mode - full screen swipeable ayah view
-  if (focusMode && ayahs.length > 0) {
-    const currentAyah = ayahs[focusedAyahIndex];
-    const isFatihaBismillah = Number(surahNumber) === 1 && currentAyahNumber === 1;
-    
+  // Focus mode - use extracted component
+  if (focusMode && ayahs.length > 0 && surah) {
     return (
-      <div 
-        className="fixed inset-0 bg-background z-50 flex flex-col"
-        {...swipeHandlers}
-      >
-        {/* Focus mode header */}
-        <div className="flex items-center justify-between p-4 border-b border-border">
-          <div className="flex items-center gap-3">
-            <span className={cn(
-              "flex items-center justify-center w-10 h-10 rounded-full text-sm font-medium",
-              isMemorized ? "bg-gold/20 text-gold" : "bg-primary/10 text-primary"
-            )}>
-              {currentAyahNumber}
-            </span>
-            <div>
-              <p className="font-semibold text-foreground">{surah.englishName}</p>
-              <p className="text-sm text-muted-foreground">
-                {rangePlaybackActive 
+      <FocusModeView
+        surahNumber={Number(surahNumber)}
+        surahName={surah.englishName}
+        ayahs={ayahs}
+        focusedAyahIndex={focusedAyahIndex}
+        isMemorized={isMemorized}
+        rangePlaybackActive={rangePlaybackActive}
+        rangeStart={rangeStart}
+        rangeEnd={rangeEnd}
+        currentRangeAyah={currentRangeAyah}
+        globalRange={globalRange}
+        solidBeigeCard={solidBeigeCard}
+        onGoNext={goToNextAyah}
+        onGoPrev={goToPrevAyah}
+        onToggleMemorized={handleToggleMemorized}
+        onRangePause={handleRangePause}
+        onRangeResume={handleRangeResume}
+        onRangeStop={handleRangeStop}
+        onRangePlay={handleRangePlay}
+        onExit={exitFocusMode}
+      />
+    );
+  }
                   ? `Ayah ${currentRangeAyah} (${currentRangeAyah - rangeStart + 1}/${rangeEnd - rangeStart + 1})`
                   : `Ayah ${currentAyahNumber} of ${ayahs.length}`
                 }
