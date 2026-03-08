@@ -113,14 +113,7 @@ const SurahPage: React.FC = () => {
 
   const { loading, error, fetchSurah, fetchBismillahTranslation } = useQuranData();
 
-  // Virtualization for long surahs
-  const { containerRef: virtualContainerRef, visibleRange, shouldVirtualize, spacerTopHeight, spacerBottomHeight, refresh: refreshVirtualization } = useVirtualizedList({
-    itemCount: ayahs.length,
-    estimatedItemHeight: 280,
-    overscan: 4,
-    threshold: VIRTUALIZATION_THRESHOLD,
-    enabled: surahReady && !loading,
-  });
+  const virtualContainerRef = useRef<HTMLDivElement>(null);
 
   const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
 
