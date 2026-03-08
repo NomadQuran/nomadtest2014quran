@@ -220,7 +220,15 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Enter your username"
+              disabled={usernameChangeLocked}
             />
+            {hasExistingUsername && (
+              <p className={`text-xs ${usernameChangeLocked ? 'text-destructive' : 'text-muted-foreground'}`}>
+                {usernameChangeLocked
+                  ? 'You have used all 2 username changes.'
+                  : `${usernameChangesRemaining} username change${usernameChangesRemaining === 1 ? '' : 's'} remaining`}
+              </p>
+            )}
           </div>
 
           {/* Stats (read-only) */}
