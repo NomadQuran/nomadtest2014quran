@@ -24,6 +24,9 @@ import { cn } from '@/lib/utils';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
 
+// Virtualization threshold - only virtualize long surahs
+const VIRTUALIZATION_THRESHOLD = 50;
+
 // Stable wrapper to avoid re-creating ref/onClick callbacks inside .map()
 const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusMode, children }: {
   index: number;
