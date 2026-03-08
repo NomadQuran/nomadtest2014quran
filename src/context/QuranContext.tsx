@@ -197,29 +197,11 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       
       // Trigger re-application of background and frame
       window.dispatchEvent(new Event('frame-changed'));
-      // Re-apply background
-      const { backgroundImages, cssPatterns } = await import('@/components/ThemeInitializer');
-      const root = document.documentElement;
-      const bgId = profile.background_image || 'mosque';
-      const opacity = profile.background_opacity ?? 0.6;
-      const pattern = cssPatterns[bgId];
-      if (pattern) {
-        root.style.setProperty('--app-background-image', pattern.image);
-        root.style.setProperty('--app-background-size', pattern.size);
-        root.style.setProperty('--app-background-repeat', 'repeat');
-        root.style.setProperty('--app-background-overlay', '0');
-      } else {
-        const bgSrc = backgroundImages[bgId];
-        if (bgSrc) {
-          root.style.setProperty('--app-background-image', `url(${bgSrc})`);
-          root.style.setProperty('--app-background-overlay', String(opacity));
-        } else {
-          root.style.setProperty('--app-background-image', 'none');
-          root.style.setProperty('--app-background-overlay', '0');
-        }
-        root.style.setProperty('--app-background-size', 'cover');
-        root.style.setProperty('--app-background-repeat', 'no-repeat');
-      }
+      // Re-apply background using the lazy-loading helper
+      const { applyBackground } = await import('@/components/ThemeInitializer');
+      localStorage.setItem('app-background-image', profile.background_image || 'mosque');
+      localStorage.setItem('app-background-opacity', String(profile.background_opacity ?? 0.6));
+      applyBackground(profile.background_image || 'mosque');
       
       // Re-apply custom theme colors
       if (profile.custom_theme_colors && typeof profile.custom_theme_colors === 'object') {
