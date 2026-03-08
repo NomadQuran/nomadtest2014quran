@@ -134,9 +134,9 @@ const SurahPage: React.FC = () => {
     return map;
   }, [progress]);
 
-  const surah = surahList.find(s => s.number === Number(surahNumber));
+  const surah = surahList.find(s => s.number === surahNum);
   const currentAyahNumber = focusedAyahIndex + 1;
-  const currentAyahLevel = progressMap.get(`${Number(surahNumber)}:${currentAyahNumber}`) ?? 0;
+  const currentAyahLevel = progressMap.get(`${surahNum}:${currentAyahNumber}`) ?? 0;
   const isMemorized = currentAyahLevel >= 1;
 
   // Global audio engine
