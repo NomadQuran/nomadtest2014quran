@@ -1,0 +1,86 @@
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+
+/**
+ * Lightweight virtualization hook for variable-height items.
+ * Only renders items that are visible in the viewport (plus overscan).
+ * Falls back to rendering all items when count is below threshold.
+ */
+export function useVirtualizedList({
+  itemCount,
+  estimatedItemHeight = 300,
+  overscan = 3,
+  threshold = 50,
+  enabled = true,
+}: {
+  itemCount: number;
+  estimatedItemHeight?: number;
+  overscan?: number;
+  threshold?: number;
+  enabled?: boolean;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [visibleRange, setVisibleRange] = useState({ start: 0, end: Math.min(20, itemCount) });
+  
+  const shouldVirtualize = enabled && itemCount > threshold;
+
+  const updateVisibleRange = useCallback(() => {
+    if (!shouldVirtualize || !containerRef.current) return;
+    
+    const scrollTop = window.scrollY;
+    const viewportHeight = window.innerHeight;
+    const containerTop = containerRef.current.offsetTop;
+    
+    // Calculate which items are visible
+    const relativeScrollTop = Math.max(0, scrollTop - containerTop);
+    const startIndex = Math.max(0, Math.floor(relativeScrollTop / estimatedItemHeight) - overscan);
+    const visibleCount = Math.ceil(viewportHeight / estimatedItemHeight) + overscan * 2;
+    const endIndex = Math.min(itemCount, startIndex + visibleCount);
+    
+    setVisibleRange(prev => {
+      if (prev.start === startIndex && prev.end === endIndex) return prev;
+      return { start: startIndex, end: endIndex };
+    });
+  }, [shouldVirtualize, itemCount, estimatedItemHeight, overscan]);
+
+  useEffect(() => {
+    if (!shouldVirtualize) {
+      setVisibleRange({ start: 0, end: itemCount });
+      return;
+    }
+    
+    updateVisibleRange();
+    
+    let ticking = false;
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(() => {
+          updateVisibleRange();
+          ticking = false;
+        });
+      }
+    };
+    
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [shouldVirtualize, itemCount, updateVisibleRange]);
+
+  const spacerTopHeight = shouldVirtualize ? visibleRange.start * estimatedItemHeight : 0;
+  const spacerBottomHeight = shouldVirtualize 
+    ? Math.max(0, (itemCount - visibleRange.end) * estimatedItemHeight) 
+    : 0;
+
+  return {
+    containerRef,
+    visibleRange,
+    shouldVirtualize,
+    spacerTopHeight,
+    spacerBottomHeight,
+    /** Call this after scrolling programmatically to update visible range */
+    refresh: updateVisibleRange,
+  };
+}
