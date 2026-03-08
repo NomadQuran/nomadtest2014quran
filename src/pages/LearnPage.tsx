@@ -147,7 +147,7 @@ const LearnPage: React.FC = () => {
       );
     }
     // Default: Al-Fatiha + Juz Amma (78-114)
-    const fatiha = surahList.find(s => s.number === 1);
+    const fatiha = surahMap.get(1);
     const juzAmma = surahList.filter(s => s.number >= 78 && s.number <= 114).reverse();
     return fatiha ? [fatiha, ...juzAmma] : juzAmma;
   }, [surahSearch]);
