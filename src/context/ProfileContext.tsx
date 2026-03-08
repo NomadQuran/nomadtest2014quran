@@ -184,6 +184,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
         color_scheme: data.color_scheme || 'emerald-gold',
         theme_mode: data.theme_mode || 'system',
         favorite_editions: (data as any).favorite_editions || null,
+        username_changes: (data as any).username_changes ?? 0,
       };
       
       setProfile(profileData);
