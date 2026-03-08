@@ -401,33 +401,34 @@ const SurahPage: React.FC = () => {
     }
   }, [ayahs.length, surahNumber, expectedAyahCount, startRangePlayback]);
 
-  if (!surah) {
-    return <div>Surah not found</div>;
-  }
-
-  const enterFocusMode = (index: number) => {
+  const enterFocusMode = useCallback((index: number) => {
     setFocusedAyahIndex(index);
     setFocusMode(true);
     triggerHaptic('medium');
-  };
+  }, []);
 
-  const exitFocusMode = () => {
-    const ayahToScrollTo = focusedAyahIndex + 1;
+  const exitFocusMode = useCallback(() => {
+    setFocusedAyahIndex(prev => {
+      const ayahToScrollTo = prev + 1;
+      requestAnimationFrame(() => {
+        const ayahElement = ayahRefs.current.get(ayahToScrollTo);
+        if (ayahElement) {
+          ayahElement.scrollIntoView({ behavior: 'instant', block: 'center' });
+        }
+      });
+      return prev;
+    });
     setSkipAnimation(true);
     setFocusMode(false);
     triggerHaptic('light');
-    // Only stop audio if range playback is NOT active (let it continue in normal view)
     if (!rangePlaybackActive) {
       stopAudio();
     }
-    // Scroll to the ayah that was being viewed in focus mode
-    requestAnimationFrame(() => {
-      const ayahElement = ayahRefs.current.get(ayahToScrollTo);
-      if (ayahElement) {
-        ayahElement.scrollIntoView({ behavior: 'instant', block: 'center' });
-      }
-    });
-  };
+  }, [rangePlaybackActive, stopAudio]);
+
+  if (!surah) {
+    return <div>Surah not found</div>;
+  }
 
   // Focus mode - use extracted component
   if (focusMode && ayahs.length > 0 && surah) {
