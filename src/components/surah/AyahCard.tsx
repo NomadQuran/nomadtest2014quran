@@ -36,7 +36,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   onTogglePin,
   skipAnimation = false,
 }) => {
-  const { showTransliteration, showTranslation, useTajweed, progress, updateProgress } = useQuran();
+  const { showTransliteration, showTranslation, useTajweed, progress, updateProgress, arabicFontSize, tajweedFontSize } = useQuran();
   const { isPlaying: globalIsPlaying, isLoading: globalIsLoading, currentTrack, playAyah, stopAudio } = useAudio();
 
   const isThisPlaying = globalIsPlaying && currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === ayahNumber;
@@ -194,15 +194,18 @@ const AyahCard: React.FC<AyahCardProps> = ({
         <div className={cn("mb-4 p-4 rounded-xl overflow-hidden", !hideBorders && "border border-border/30")} style={{ backgroundColor: isSolidBeige ? '#e8dcc8' : '#ffffff' }}>
           <p 
             className="tajweed-text text-center"
-            style={{ fontSize: 'clamp(1.2rem, 4.5vw, 1.85rem)', lineHeight: '2.8' }}
+            style={{ fontSize: `clamp(${0.9 * tajweedFontSize}rem, ${4.5 * tajweedFontSize}vw, ${1.85 * tajweedFontSize}rem)`, lineHeight: '2.8' }}
             dir="rtl"
             dangerouslySetInnerHTML={{ __html: arabicText }}
           />
         </div>
       ) : (
         <p 
-          className="arabic-text text-2xl leading-loose mb-4 text-right"
-          style={{ color: isSolidOverride ? '#1a1a1a' : 'hsl(var(--custom-arabic-text))' }}
+          className="arabic-text leading-loose mb-4 text-right"
+          style={{ 
+            color: isSolidOverride ? '#1a1a1a' : 'hsl(var(--custom-arabic-text))',
+            fontSize: `${2 * arabicFontSize}rem`,
+          }}
         >
           {arabicText}
         </p>

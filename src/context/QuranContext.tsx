@@ -40,6 +40,10 @@ interface QuranContextType {
   setUseTajweed: (use: boolean) => void;
   tajweedTheme: TajweedTheme;
   setTajweedTheme: (theme: TajweedTheme) => void;
+  arabicFontSize: number;
+  setArabicFontSize: (size: number) => void;
+  tajweedFontSize: number;
+  setTajweedFontSize: (size: number) => void;
   
   // Audio
   isPlaying: boolean;
@@ -106,6 +110,16 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [tajweedTheme, setTajweedThemeState] = useState<TajweedTheme>(() => {
     const saved = localStorage.getItem('quran-tajweed-theme');
     return saved ? getThemeById(saved) : tajweedThemes[0];
+  });
+
+  const [arabicFontSize, setArabicFontSizeState] = useState<number>(() => {
+    const saved = localStorage.getItem('quran-arabic-font-size');
+    return saved ? parseFloat(saved) : 1;
+  });
+
+  const [tajweedFontSize, setTajweedFontSizeState] = useState<number>(() => {
+    const saved = localStorage.getItem('quran-tajweed-font-size');
+    return saved ? parseFloat(saved) : 1;
   });
   
   const [isPlaying, setIsPlaying] = useState(false);
@@ -344,6 +358,16 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   }, [isAuthenticated, updateSettings]);
 
+  const setArabicFontSize = useCallback((size: number) => {
+    setArabicFontSizeState(size);
+    localStorage.setItem('quran-arabic-font-size', String(size));
+  }, []);
+
+  const setTajweedFontSize = useCallback((size: number) => {
+    setTajweedFontSizeState(size);
+    localStorage.setItem('quran-tajweed-font-size', String(size));
+  }, []);
+
   // Apply Tajweed theme CSS variables
   useEffect(() => {
     const root = document.documentElement;
@@ -428,6 +452,10 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         setUseTajweed,
         tajweedTheme,
         setTajweedTheme,
+        arabicFontSize,
+        setArabicFontSize,
+        tajweedFontSize,
+        setTajweedFontSize,
         isPlaying,
         setIsPlaying,
         currentAyah,

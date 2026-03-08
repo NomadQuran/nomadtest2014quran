@@ -7,6 +7,7 @@ import ReciterSelector from '@/components/settings/ReciterSelector';
 import LanguageSelector from '@/components/settings/LanguageSelector';
 import OfflineDownload from '@/components/settings/OfflineDownload';
 import TajweedThemeSelector from '@/components/settings/TajweedThemeSelector';
+import FontSizeSelector from '@/components/settings/FontSizeSelector';
 import ExtendedThemeSelector from '@/components/settings/ExtendedThemeSelector';
 import FrameSelector from '@/components/settings/FrameSelector';
 import NotificationSettings from '@/components/settings/NotificationSettings';
@@ -216,6 +217,10 @@ const SettingsPage: React.FC = () => {
 
               <div className="bg-card rounded-2xl p-5 border border-border">
                 <TajweedThemeSelector />
+              </div>
+
+              <div className="bg-card rounded-2xl p-5 border border-border">
+                <FontSizeSelector />
               </div>
 
               {/* Language & Translation Selection */}
