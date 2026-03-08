@@ -124,8 +124,6 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return saved ? parseFloat(saved) : 0.7;
   });
   
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentAyah, setCurrentAyah] = useState<{ surah: number; ayah: number } | null>(null);
   const [progress, setProgress] = useState<MemorizationProgress[]>(() => {
     const saved = initialSettings['quran-progress'];
     return saved ? JSON.parse(saved) : [];
