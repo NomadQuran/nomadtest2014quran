@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Info, ChevronLeft, ChevronRight, Maximize2, Play } from 'lucide-react';
-import { useVirtualizedList } from '@/hooks/useVirtualizedList';
 import Header from '@/components/layout/Header';
 import BackgroundLayer from '@/components/layout/BackgroundLayer';
 import BottomNav from '@/components/layout/BottomNav';
