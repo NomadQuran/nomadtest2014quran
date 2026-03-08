@@ -35,7 +35,7 @@ const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose,
   const [isComplete, setIsComplete] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
 
-  const surahInfo = surahList.find(s => s.number === surahNumber);
+  const surahInfo = surahMap.get(surahNumber);
 
   useEffect(() => {
     scrollToTopAll();

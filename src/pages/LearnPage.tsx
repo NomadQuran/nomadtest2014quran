@@ -902,7 +902,7 @@ const LearnPage: React.FC = () => {
                   arabicText={session[currentIndex].arabic}
                   translation={session[currentIndex].translation}
                   transliteration={session[currentIndex].transliteration}
-                  surahName={surahList.find(s => s.number === session[currentIndex].surahNumber)?.englishName || ''}
+                  surahName={surahMap.get(session[currentIndex].surahNumber)?.englishName || ''}
                   surahNumber={session[currentIndex].surahNumber}
                   ayahNumber={session[currentIndex].ayahNumber}
                   choices={choices}

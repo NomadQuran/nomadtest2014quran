@@ -91,7 +91,7 @@ const MemorizationInsights: React.FC<MemorizationInsightsProps> = ({ progress })
     const strongestSurah = Object.entries(surahCompletion)
       .filter(([, d]) => d.learned > 0)
       .map(([num, d]) => ({
-        surah: surahList.find(s => s.number === Number(num))!,
+        surah: surahMap.get(Number(num))!,
         percent: Math.round((d.learned / d.total) * 100),
         learned: d.learned,
         total: d.total,

@@ -146,7 +146,7 @@ const ProgressPage: React.FC = () => {
 
     return Object.entries(surahProgress)
       .map(([num, data]) => ({
-        surah: surahList.find(s => s.number === Number(num))!,
+        surah: surahMap.get(Number(num))!,
         ...data,
         percent: Math.round(((data.memorized + data.learning) / data.total) * 100),
       }))

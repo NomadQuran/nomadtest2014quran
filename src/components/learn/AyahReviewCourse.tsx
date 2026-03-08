@@ -435,7 +435,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     );
   }
 
-  const surahInfo = surahList.find(s => s.number === currentAyah.surahNumber);
+  const surahInfo = surahMap.get(currentAyah.surahNumber);
 
   return (
     <div className="fixed inset-0 bg-background z-50 flex flex-col">

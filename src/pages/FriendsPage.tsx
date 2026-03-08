@@ -433,7 +433,7 @@ const FriendsPage: React.FC = () => {
                 challenges.map(c => {
                   const status = getChallengeStatus(c);
                   const opponent = c.challenger_id === user?.id ? c.challenged_profile : c.challenger_profile;
-                  const surah = surahList.find(s => s.number === c.surah_number);
+                  const surah = surahMap.get(c.surah_number);
                   const myScore = c.challenger_id === user?.id ? c.challenger_score : c.challenged_score;
                   const theirScore = c.challenger_id === user?.id ? c.challenged_score : c.challenger_score;
 
