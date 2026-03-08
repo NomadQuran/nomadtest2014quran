@@ -1,34 +1,5 @@
 import { useLayoutEffect, useEffect, useState } from 'react';
 
-// Import background images
-import alhambraInterior from '@/assets/backgrounds/alhambra-interior.jpg';
-import moroccanRiad from '@/assets/backgrounds/moroccan-riad.jpg';
-import mosqueInterior from '@/assets/backgrounds/mosque-interior.jpg';
-import oceanTide from '@/assets/backgrounds/ocean-tide.jpg';
-import mountains from '@/assets/backgrounds/mountains.jpg';
-import desertDunes from '@/assets/backgrounds/desert-dunes.jpg';
-import jungle from '@/assets/backgrounds/jungle.jpg';
-import cosmos from '@/assets/backgrounds/cosmos.jpg';
-import monsteraLeaf from '@/assets/backgrounds/monstera-leaf.jpg';
-import tropicalPlant from '@/assets/backgrounds/tropical-plant.jpg';
-import jungleWaterfall from '@/assets/backgrounds/jungle-waterfall.jpg';
-import aerialShore from '@/assets/backgrounds/aerial-shore.jpg';
-import saharaDunes from '@/assets/backgrounds/sahara-dunes.jpg';
-import sunsetClouds from '@/assets/backgrounds/sunset-clouds.jpg';
-import palmMoon from '@/assets/backgrounds/palm-moon.jpg';
-import archPalms from '@/assets/backgrounds/arch-palms.jpg';
-import coconuts from '@/assets/backgrounds/coconuts.jpg';
-import desertMoon from '@/assets/backgrounds/desert-moon.jpg';
-import nabawiArches from '@/assets/backgrounds/nabawi-arches.jpg';
-import alhambraArchway from '@/assets/backgrounds/alhambra-archway.jpg';
-import alhambraColumns from '@/assets/backgrounds/alhambra-columns.jpg';
-import zelligeRiad from '@/assets/backgrounds/zellige-riad.jpg';
-import domeInterior from '@/assets/backgrounds/dome-interior.jpg';
-import courtyardFountain from '@/assets/backgrounds/courtyard-fountain.jpg';
-import mihrabGolden from '@/assets/backgrounds/mihrab-golden.jpg';
-import archesCorridor from '@/assets/backgrounds/arches-corridor.jpg';
-import geometricCeiling from '@/assets/backgrounds/geometric-ceiling.jpg';
-
 // CSS pattern definitions
 export const cssPatterns: Record<string, { image: string; size: string }> = {
   'pattern-diamonds': {
@@ -49,86 +20,123 @@ export const cssPatterns: Record<string, { image: string; size: string }> = {
   },
 };
 
-export const backgroundImages: Record<string, string | null> = {
-  none: null,
-  alhambra: alhambraInterior,
-  riad: moroccanRiad,
-  mosque: mosqueInterior,
-  ocean: oceanTide,
-  mountains: mountains,
-  desert: desertDunes,
-  jungle: jungle,
-  cosmos: cosmos,
-  monstera: monsteraLeaf,
-  'tropical-plant': tropicalPlant,
-  waterfall: jungleWaterfall,
-  'aerial-shore': aerialShore,
-  sahara: saharaDunes,
-  'sunset-clouds': sunsetClouds,
-  'palm-moon': palmMoon,
-  'arch-palms': archPalms,
-  coconuts: coconuts,
-  'desert-moon': desertMoon,
-  'nabawi-arches': nabawiArches,
-  'alhambra-archway': alhambraArchway,
-  'alhambra-columns': alhambraColumns,
-  'zellige-riad': zelligeRiad,
-  'dome-interior': domeInterior,
-  'courtyard-fountain': courtyardFountain,
-  'mihrab-golden': mihrabGolden,
-  'arches-corridor': archesCorridor,
-  'geometric-ceiling': geometricCeiling,
+// Map of background IDs to their dynamic import functions
+const backgroundImportMap: Record<string, () => Promise<{ default: string }>> = {
+  alhambra: () => import('@/assets/backgrounds/alhambra-interior.jpg'),
+  riad: () => import('@/assets/backgrounds/moroccan-riad.jpg'),
+  mosque: () => import('@/assets/backgrounds/mosque-interior.jpg'),
+  ocean: () => import('@/assets/backgrounds/ocean-tide.jpg'),
+  mountains: () => import('@/assets/backgrounds/mountains.jpg'),
+  desert: () => import('@/assets/backgrounds/desert-dunes.jpg'),
+  jungle: () => import('@/assets/backgrounds/jungle.jpg'),
+  cosmos: () => import('@/assets/backgrounds/cosmos.jpg'),
+  monstera: () => import('@/assets/backgrounds/monstera-leaf.jpg'),
+  'tropical-plant': () => import('@/assets/backgrounds/tropical-plant.jpg'),
+  waterfall: () => import('@/assets/backgrounds/jungle-waterfall.jpg'),
+  'aerial-shore': () => import('@/assets/backgrounds/aerial-shore.jpg'),
+  sahara: () => import('@/assets/backgrounds/sahara-dunes.jpg'),
+  'sunset-clouds': () => import('@/assets/backgrounds/sunset-clouds.jpg'),
+  'palm-moon': () => import('@/assets/backgrounds/palm-moon.jpg'),
+  'arch-palms': () => import('@/assets/backgrounds/arch-palms.jpg'),
+  coconuts: () => import('@/assets/backgrounds/coconuts.jpg'),
+  'desert-moon': () => import('@/assets/backgrounds/desert-moon.jpg'),
+  'nabawi-arches': () => import('@/assets/backgrounds/nabawi-arches.jpg'),
+  'alhambra-archway': () => import('@/assets/backgrounds/alhambra-archway.jpg'),
+  'alhambra-columns': () => import('@/assets/backgrounds/alhambra-columns.jpg'),
+  'zellige-riad': () => import('@/assets/backgrounds/zellige-riad.jpg'),
+  'dome-interior': () => import('@/assets/backgrounds/dome-interior.jpg'),
+  'courtyard-fountain': () => import('@/assets/backgrounds/courtyard-fountain.jpg'),
+  'mihrab-golden': () => import('@/assets/backgrounds/mihrab-golden.jpg'),
+  'arches-corridor': () => import('@/assets/backgrounds/arches-corridor.jpg'),
+  'geometric-ceiling': () => import('@/assets/backgrounds/geometric-ceiling.jpg'),
 };
 
-const applyBackground = () => {
-  const root = document.documentElement;
-  const pendingBgId = root.dataset.pendingBg;
-  const selectedBgId = pendingBgId || localStorage.getItem('app-background-image') || 'mosque';
-  const overlayOpacity = parseFloat(localStorage.getItem('app-background-opacity') || '0.6');
+// Cache loaded images to avoid re-importing
+const loadedImages: Record<string, string> = {};
 
-  // Check if it's a CSS pattern
+// Exported for settings pages that need the full list of IDs
+export const backgroundImages: Record<string, string | null> = {
+  none: null,
+  ...Object.fromEntries(Object.keys(backgroundImportMap).map(k => [k, k])), // placeholder keys
+};
+
+const applyPatternOrClear = (selectedBgId: string, overlayOpacity: number) => {
+  const root = document.documentElement;
   const pattern = cssPatterns[selectedBgId];
   if (pattern) {
     root.style.setProperty('--app-background-image', pattern.image);
     root.style.setProperty('--app-background-size', pattern.size);
     root.style.setProperty('--app-background-repeat', 'repeat');
     root.style.setProperty('--app-background-overlay', '0');
-  } else {
-    const bgSrc = backgroundImages[selectedBgId];
-    if (bgSrc) {
-      root.style.setProperty('--app-background-image', `url(${bgSrc})`);
-      root.style.setProperty('--app-background-overlay', String(overlayOpacity));
-    } else {
-      root.style.setProperty('--app-background-image', 'none');
-      root.style.setProperty('--app-background-overlay', '0');
-    }
+    return true;
+  }
+  if (selectedBgId === 'none' || !backgroundImportMap[selectedBgId]) {
+    root.style.setProperty('--app-background-image', 'none');
+    root.style.setProperty('--app-background-overlay', '0');
     root.style.setProperty('--app-background-size', 'cover');
     root.style.setProperty('--app-background-repeat', 'no-repeat');
+    return true;
+  }
+  return false;
+};
+
+const loadAndApplyBackground = async (selectedBgId: string, overlayOpacity: number) => {
+  const root = document.documentElement;
+
+  // Handle patterns and "none" synchronously
+  if (applyPatternOrClear(selectedBgId, overlayOpacity)) {
+    delete root.dataset.pendingBg;
+    return;
   }
 
-  // Clean up the pending marker
+  // Check cache first
+  if (loadedImages[selectedBgId]) {
+    root.style.setProperty('--app-background-image', `url(${loadedImages[selectedBgId]})`);
+    root.style.setProperty('--app-background-overlay', String(overlayOpacity));
+    root.style.setProperty('--app-background-size', 'cover');
+    root.style.setProperty('--app-background-repeat', 'no-repeat');
+    delete root.dataset.pendingBg;
+    return;
+  }
+
+  // Dynamic import
+  try {
+    const mod = await backgroundImportMap[selectedBgId]();
+    loadedImages[selectedBgId] = mod.default;
+    root.style.setProperty('--app-background-image', `url(${mod.default})`);
+    root.style.setProperty('--app-background-overlay', String(overlayOpacity));
+    root.style.setProperty('--app-background-size', 'cover');
+    root.style.setProperty('--app-background-repeat', 'no-repeat');
+  } catch {
+    root.style.setProperty('--app-background-image', 'none');
+    root.style.setProperty('--app-background-overlay', '0');
+  }
   delete root.dataset.pendingBg;
 };
 
-// Apply immediately on module load (before React mounts)
-applyBackground();
+// Apply initial background on module load (non-blocking)
+const initBgId = document.documentElement.dataset.pendingBg || localStorage.getItem('app-background-image') || 'mosque';
+const initOpacity = parseFloat(localStorage.getItem('app-background-opacity') || '0.6');
+loadAndApplyBackground(initBgId, initOpacity);
 
 const ThemeInitializer: React.FC = () => {
   const [, setMounted] = useState(false);
 
-  // Also apply in useLayoutEffect to catch any changes
   useLayoutEffect(() => {
-    applyBackground();
+    const bgId = localStorage.getItem('app-background-image') || 'mosque';
+    const opacity = parseFloat(localStorage.getItem('app-background-opacity') || '0.6');
+    loadAndApplyBackground(bgId, opacity);
     document.documentElement.dataset.solidWhiteCard = localStorage.getItem('ayah-card-solid-white') === 'true' ? '1' : '0';
     document.documentElement.dataset.solidBeigeCard = localStorage.getItem('ayah-card-solid-beige') === 'true' ? '1' : '0';
     setMounted(true);
   }, []);
 
-  // Listen for storage changes (in case settings change in another tab)
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'app-background-image' || e.key === 'app-background-opacity') {
-        applyBackground();
+        const bgId = localStorage.getItem('app-background-image') || 'mosque';
+        const opacity = parseFloat(localStorage.getItem('app-background-opacity') || '0.6');
+        loadAndApplyBackground(bgId, opacity);
       }
     };
     window.addEventListener('storage', handleStorageChange);
@@ -136,6 +144,13 @@ const ThemeInitializer: React.FC = () => {
   }, []);
 
   return null;
+};
+
+// Export for settings page to trigger background change
+export const applyBackground = (bgId?: string) => {
+  const id = bgId || localStorage.getItem('app-background-image') || 'mosque';
+  const opacity = parseFloat(localStorage.getItem('app-background-opacity') || '0.6');
+  loadAndApplyBackground(id, opacity);
 };
 
 export default ThemeInitializer;

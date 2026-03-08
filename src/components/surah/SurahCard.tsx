@@ -28,7 +28,7 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
     >
       <div 
         className={cn(
-          "group relative rounded-xl p-3 shadow-soft hover:shadow-card transition-all duration-300 border border-border/50 hover:border-primary/30 card-shine overflow-hidden backdrop-blur-md",
+          "group relative rounded-xl p-3 shadow-soft hover:shadow-card transition-colors duration-200 border border-border/50 hover:border-primary/30 overflow-hidden",
           isBookmarked && "border-gold/50 hover:border-gold shadow-[0_4px_20px_-4px_hsl(var(--gold)/0.3)]"
         )}
         style={{ 

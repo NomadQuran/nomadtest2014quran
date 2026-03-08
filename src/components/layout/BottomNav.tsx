@@ -39,7 +39,7 @@ const BottomNav: React.FC = () => {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Icon className={cn("w-6 h-6", isActive && "animate-scale-in")} />
+              <Icon className="w-6 h-6" />
             </Link>
           );
         })}
