@@ -194,7 +194,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
         <div className={cn("mb-4 p-4 rounded-xl overflow-hidden", !hideBorders && "border border-border/30")} style={{ backgroundColor: isSolidBeige ? '#e8dcc8' : '#ffffff' }}>
           <p 
             className="tajweed-text text-center"
-            style={{ fontSize: 'clamp(1.2rem, 4.5vw, 1.85rem)', lineHeight: '2.8' }}
+            style={{ fontSize: `clamp(${0.9 * tajweedFontSize}rem, ${4.5 * tajweedFontSize}vw, ${1.85 * tajweedFontSize}rem)`, lineHeight: '2.8' }}
             dir="rtl"
             dangerouslySetInnerHTML={{ __html: arabicText }}
           />
