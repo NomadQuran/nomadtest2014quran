@@ -309,3 +309,33 @@ export async function getTajweedCachedCount(): Promise<number> {
     return qcfCache.size;
   }
 }
+
+/**
+ * Clear all cached tajweed data from IndexedDB and localStorage.
+ */
+export async function clearAllTajweedData(): Promise<void> {
+  // Clear IndexedDB
+  try {
+    const db = await openTajweedDB();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(TAJWEED_STORE_NAME, 'readwrite');
+      const store = tx.objectStore(TAJWEED_STORE_NAME);
+      store.clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {}
+  
+  // Clear in-memory cache
+  qcfCache.clear();
+  
+  // Clear legacy localStorage entries
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(TAJWEED_CACHE_PREFIX)) keysToRemove.push(key);
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+  } catch {}
+}
