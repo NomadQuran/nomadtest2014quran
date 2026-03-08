@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Play, Pause, BookmarkPlus, BookmarkCheck, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import WordByWordView from './WordByWordView';
 import { useWordByWord, VerseWords } from '@/hooks/useWordByWord';
 import { useQuran } from '@/context/QuranContext';
-import { useQuranAudio } from '@/hooks/useQuranAudio';
+import { useAudio } from '@/context/AudioContext';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
@@ -26,7 +26,6 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
   skipAnimation = false,
 }) => {
   const [verseWords, setVerseWords] = useState<VerseWords | null>(null);
-  const [isThisPlaying, setIsThisPlaying] = useState(false);
 
   const { fetchVerseWords, loading: wbwLoading } = useWordByWord();
   const {
@@ -36,11 +35,11 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
     updateProgress,
   } = useQuran();
 
-  const { isPlaying, isLoading, play, stop } = useQuranAudio({
-    onEnded: () => {
-      setIsThisPlaying(false);
-    },
-  });
+  const { isPlaying, isLoading, currentTrack, playAyah, stopAudio } = useAudio();
+
+  const isThisTrack = currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === ayahNumber;
+  const isThisPlaying = isPlaying && isThisTrack;
+  const isThisLoading = isLoading && isThisTrack;
 
   const ayahProgress = progress.find(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
   const isMemorized = ayahProgress && ayahProgress.level >= 1;
@@ -56,22 +55,15 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
     loadWords();
   }, [surahNumber, ayahNumber, fetchVerseWords]);
 
-  // Sync local playing state with hook state
-  useEffect(() => {
-    setIsThisPlaying(isPlaying);
-  }, [isPlaying]);
-
-  const handlePlayPause = async (e: React.MouseEvent) => {
+  const handlePlayPause = useCallback(async (e: React.MouseEvent) => {
     e.stopPropagation();
 
     if (isThisPlaying) {
-      stop();
-      setIsThisPlaying(false);
+      stopAudio();
     } else {
-      await play(surahNumber, ayahNumber);
-      setIsThisPlaying(true);
+      await playAyah(surahNumber, ayahNumber);
     }
-  };
+  }, [isThisPlaying, stopAudio, playAyah, surahNumber, ayahNumber]);
 
   const handleToggleMemorized = (e: React.MouseEvent) => {
     e.stopPropagation();
