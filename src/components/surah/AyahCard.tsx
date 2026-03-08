@@ -90,6 +90,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   const hideBorders = isSolidOverride && isTajweed && useTajweed;
   const effectivePlainArabicFontSize = useTajweed && !isTajweed ? tajweedFontSize : arabicFontSize;
   const effectiveTajweedFontSizeRem = `${2.1 * tajweedFontSize}rem`;
+  const isFatihaBismillah = surahNumber === 1 && ayahNumber === 1;
 
   return (
     <div 
