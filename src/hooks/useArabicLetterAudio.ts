@@ -1,5 +1,6 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
+import { playAudioUrl, stopCurrentPlayback, ensureAudioContextResumed } from '@/lib/webAudioPlayer';
 
 // Audio files from Wikimedia Commons - reliable Arabic letter pronunciations
 const LETTER_AUDIO_MAP: Record<string, string> = {
@@ -41,90 +42,63 @@ interface UseArabicLetterAudioOptions {
 export const useArabicLetterAudio = (options: UseArabicLetterAudioOptions = {}) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const mountedRef = useRef(true);
 
-  const getOrCreateAudio = useCallback(() => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio();
-      audioRef.current.preload = 'auto';
-    }
-    return audioRef.current;
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      stopCurrentPlayback();
+    };
   }, []);
 
   const play = useCallback(async (letterId: string) => {
     const audioUrl = LETTER_AUDIO_MAP[letterId];
     
     if (!audioUrl) {
-      // Fallback to speech synthesis if no audio file available
-      console.warn(`No audio file for letter: ${letterId}, falling back to speech synthesis`);
+      console.warn(`No audio file for letter: ${letterId}`);
       return false;
     }
-
-    const audio = getOrCreateAudio();
-
-    // Clean up previous listeners
-    audio.onended = null;
-    audio.onerror = null;
-    audio.oncanplaythrough = null;
-
-    // Stop any current playback
-    audio.pause();
-    audio.currentTime = 0;
 
     setIsLoading(true);
     triggerHaptic('light');
 
-    return new Promise<boolean>((resolve) => {
-      audio.oncanplaythrough = () => {
-        setIsLoading(false);
-        setIsPlaying(true);
-        audio.play().catch((error) => {
-          console.error('Failed to play audio:', error);
+    // Ensure AudioContext is resumed (required by iOS after user gesture)
+    await ensureAudioContextResumed();
+
+    const result = await playAudioUrl(audioUrl, {
+      onPlay: () => {
+        if (mountedRef.current) {
+          setIsLoading(false);
+          setIsPlaying(true);
+        }
+      },
+      onEnded: () => {
+        if (mountedRef.current) {
+          setIsPlaying(false);
+          options.onEnded?.();
+        }
+      },
+      onError: (error) => {
+        if (mountedRef.current) {
+          setIsLoading(false);
           setIsPlaying(false);
           options.onError?.(error);
-          resolve(false);
-        });
-      };
-
-      audio.onended = () => {
-        setIsPlaying(false);
-        options.onEnded?.();
-        resolve(true);
-      };
-
-      audio.onerror = (e) => {
-        setIsLoading(false);
-        setIsPlaying(false);
-        console.error('Audio error:', e);
-        options.onError?.(new Error('Failed to load audio'));
-        resolve(false);
-      };
-
-      audio.src = audioUrl;
-      audio.load();
+        }
+      },
     });
-  }, [getOrCreateAudio, options]);
 
-  const stop = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
+    if (!result && mountedRef.current) {
+      setIsLoading(false);
       setIsPlaying(false);
     }
-  }, []);
 
-  // Auto-cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.onended = null;
-        audioRef.current.onerror = null;
-        audioRef.current.oncanplaythrough = null;
-        audioRef.current.src = '';
-        audioRef.current = null;
-      }
-    };
+    return result;
+  }, [options]);
+
+  const stop = useCallback(() => {
+    stopCurrentPlayback();
+    setIsPlaying(false);
   }, []);
 
   const hasAudio = useCallback((letterId: string) => {
