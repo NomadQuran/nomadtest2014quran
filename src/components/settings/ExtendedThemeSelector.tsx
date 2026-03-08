@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useProfile } from '@/context/ProfileContext';
 import { toast } from 'sonner';
@@ -795,6 +796,22 @@ const ExtendedThemeSelector: React.FC = () => {
           <p className="text-xs text-muted-foreground mt-2">
             Controls transparency of verse cards
           </p>
+
+          <div className="flex items-center justify-between mt-4 pt-3 border-t border-border/50">
+            <div>
+              <Label className="text-sm font-medium">Solid White Background</Label>
+              <p className="text-xs text-muted-foreground mt-0.5">Use a fully white card background</p>
+            </div>
+            <Switch
+              checked={localStorage.getItem('ayah-card-solid-white') === 'true'}
+              onCheckedChange={(checked) => {
+                localStorage.setItem('ayah-card-solid-white', String(checked));
+                document.documentElement.style.setProperty('--ayah-card-solid-white', checked ? '1' : '0');
+                // Force re-render
+                setAyahCardOpacity(prev => prev);
+              }}
+            />
+          </div>
         </div>
       </div>
 
