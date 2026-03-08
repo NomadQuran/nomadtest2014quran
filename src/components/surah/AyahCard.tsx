@@ -194,15 +194,15 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
       {/* Arabic text */}
       {(isTajweed && useTajweed) ? (
-        <div className={cn("mb-4 rounded-xl overflow-hidden", !hideBorders && "border border-border/30")} style={{ backgroundColor: isSolidBeige ? '#e8dcc8' : '#ffffff' }}>
+        <div className={cn("mb-4 rounded-xl overflow-hidden text-center", !hideBorders && "border border-border/30")} style={{ backgroundColor: isSolidBeige ? '#e8dcc8' : '#ffffff' }}>
           <p 
-            className="tajweed-text text-center"
+            className="tajweed-text text-center inline-block"
             style={{
               fontSize: effectiveTajweedFontSizeRem,
-              lineHeight: '2.8',
+              lineHeight: isFatihaBismillah ? '2.4' : '2.8',
               padding: '1rem',
               maxWidth: '100%',
-              whiteSpace: 'normal',
+              whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal',
               overflow: 'visible',
             }}
             dir="rtl"
