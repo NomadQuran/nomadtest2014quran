@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useRef, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, useRef, useMemo, ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getAudioUrl } from '@/data/reciters';
 import { useQuran } from '@/context/QuranContext';
