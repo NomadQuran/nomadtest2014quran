@@ -275,22 +275,14 @@ const SurahPage: React.FC = () => {
     threshold: 50,
   });
 
-  // Fetch Bismillah translation from Surah 1 Ayah 1
+  // Fetch Bismillah translation using lightweight cached fetch
   useEffect(() => {
-    const loadBismillahTranslation = async () => {
-      if (!surahNumber || Number(surahNumber) === 1 || Number(surahNumber) === 9) return;
-      
-      const data = await fetchSurah(1, false, selectedEdition?.languageCode || 'en', selectedEdition);
-      if (data && data.translation.length > 0) {
-        const firstAyah = data.translation.find(a => a.numberInSurah === 1);
-        if (firstAyah) {
-          setBismillahTranslation(firstAyah.text);
-        }
-      }
-    };
-
-    loadBismillahTranslation();
-  }, [selectedEdition?.languageCode, selectedEdition, surahNumber, fetchSurah]);
+    if (!surahNumber || Number(surahNumber) === 1 || Number(surahNumber) === 9) return;
+    
+    fetchBismillahTranslation(selectedEdition?.languageCode || 'en', selectedEdition)
+      .then(text => { if (text) setBismillahTranslation(text); })
+      .catch(() => {});
+  }, [selectedEdition?.languageCode, selectedEdition, surahNumber, fetchBismillahTranslation]);
 
   // Pre-fetch tajweed data whenever surah changes
   useEffect(() => {
