@@ -557,7 +557,7 @@ const SurahPage: React.FC = () => {
               }
             }}
             disabled={surah.number <= 1}
-            className="shrink-0 opacity-100 disabled:opacity-100"
+            className="shrink-0 !opacity-100"
           >
             <ChevronLeft className="w-5 h-5" />
           </Button>
