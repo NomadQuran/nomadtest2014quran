@@ -554,11 +554,8 @@ const SurahPage: React.FC = () => {
             onSetRangeLoop={setRangeLoop}
             onSetRangeRepeatCount={setRangeRepeatCount}
             onSetRangeContinueNext={setRangeContinueNext}
-            onToggleControls={() => setShowRangeControls(!showRangeControls)}
-            onPlay={() => {
-              handleRangePlay(rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext);
-              setShowRangeControls(false);
-            }}
+            onToggleControls={handleToggleRangeControls}
+            onPlay={handleRangePlayAndClose}
             onPause={handleRangePause}
             onResume={handleRangeResume}
             onStop={handleRangeStop}
