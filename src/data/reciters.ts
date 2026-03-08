@@ -90,6 +90,33 @@ export const reciters: Reciter[] = [
     subfolder: 'ar.saoodshuraym',
     bitrate: 64,
   },
+  {
+    id: 'abdulbasitmurattal',
+    name: 'Abdul Basit Abdul Samad',
+    style: 'Murattal',
+    subfolder: 'ar.abdulbasitmurattal',
+    bitrate: 64,
+  },
+  {
+    id: 'abdullahbasfar',
+    name: 'Abdullah Basfar',
+    style: 'Murattal',
+    subfolder: 'ar.abdullahbasfar',
+    bitrate: 64,
+  },
+  {
+    id: 'minshawi',
+    name: 'Mohamed Siddiq Al-Minshawi',
+    style: 'Murattal',
+    subfolder: 'ar.minshawi',
+  },
+  {
+    id: 'aymanswoaid',
+    name: 'Ayman Sowaid',
+    style: 'Murattal',
+    subfolder: 'ar.aymanswoaid',
+    bitrate: 64,
+  },
 ];
 
 // Calculate global ayah number from surah and ayah number
