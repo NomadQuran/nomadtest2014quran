@@ -1,8 +1,6 @@
 import React from 'react';
 import { Play, Pause, BookmarkPlus, BookmarkCheck, CheckCircle2, Pin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useQuran } from '@/context/QuranContext';
-import { useAudio } from '@/context/AudioContext';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
@@ -25,6 +23,18 @@ interface AyahCardProps {
   solidBeigeCard?: boolean;
   /** Pre-computed memorization level from parent to avoid O(n) lookups */
   memorizedLevel?: number;
+  // Props lifted from contexts to avoid context subscriptions bypassing memo
+  showTransliteration: boolean;
+  showTranslation: boolean;
+  useTajweed: boolean;
+  arabicFontSize: number;
+  tajweedFontSize: number;
+  onUpdateProgress: (surahNumber: number, ayahNumber: number, level: number) => void;
+  isThisPlaying: boolean;
+  isThisLoading: boolean;
+  isCurrentAyah: boolean;
+  onPlayAyah: (surahNumber: number, ayahNumber: number) => Promise<void>;
+  onStopAudio: () => void;
 }
 
 const AyahCard: React.FC<AyahCardProps> = ({
@@ -43,14 +53,18 @@ const AyahCard: React.FC<AyahCardProps> = ({
   solidWhiteCard = false,
   solidBeigeCard = false,
   memorizedLevel,
+  showTransliteration,
+  showTranslation,
+  useTajweed,
+  arabicFontSize,
+  tajweedFontSize,
+  onUpdateProgress,
+  isThisPlaying,
+  isThisLoading,
+  isCurrentAyah,
+  onPlayAyah,
+  onStopAudio,
 }) => {
-  const { showTransliteration, showTranslation, useTajweed, updateProgress, arabicFontSize, tajweedFontSize } = useQuran();
-  const { isPlaying: globalIsPlaying, isLoading: globalIsLoading, currentTrack, playAyah, stopAudio } = useAudio();
-
-  const isThisPlaying = globalIsPlaying && currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === ayahNumber;
-  const isThisLoading = globalIsLoading && currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === ayahNumber;
-  const isCurrentAyah = currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === ayahNumber;
-
   // Use pre-computed level from parent (O(1)) instead of progress.find() (O(n))
   const level = memorizedLevel ?? 0;
   const isMemorized = level >= 1;
@@ -59,19 +73,19 @@ const AyahCard: React.FC<AyahCardProps> = ({
   const handlePlayPause = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isThisPlaying) {
-      stopAudio();
+      onStopAudio();
     } else {
-      await playAyah(surahNumber, ayahNumber);
+      await onPlayAyah(surahNumber, ayahNumber);
     }
   };
 
   const handleToggleMemorized = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isMemorized) {
-      updateProgress(surahNumber, ayahNumber, 0);
+      onUpdateProgress(surahNumber, ayahNumber, 0);
       toast.info('Removed from memorized');
     } else {
-      updateProgress(surahNumber, ayahNumber, 1);
+      onUpdateProgress(surahNumber, ayahNumber, 1);
       incrementDailyChallengeProgress('memorize');
       toast.success('Added to memorized! Practice in Learn mode', {
         action: {

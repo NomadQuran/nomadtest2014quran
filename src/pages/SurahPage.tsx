@@ -27,8 +27,34 @@ import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay'
 // Virtualization threshold - only virtualize long surahs
 const VIRTUALIZATION_THRESHOLD = 50;
 
+// Stable wrapper to avoid re-creating ref/onClick callbacks inside .map()
+const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusMode, children }: {
+  index: number;
+  ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
+  wordByWordMode: boolean;
+  onEnterFocusMode: (i: number) => void;
+  children: React.ReactNode;
+}) => {
+  const refCb = useCallback((el: HTMLDivElement | null) => {
+    if (el) ayahRefs.current.set(index, el);
+  }, [index, ayahRefs]);
+
+  const handleClick = useCallback(() => {
+    if (!wordByWordMode) onEnterFocusMode(index - 1);
+  }, [wordByWordMode, onEnterFocusMode, index]);
+
+  return (
+    <div ref={refCb} onClick={handleClick} className={cn(!wordByWordMode && "cursor-pointer")}>
+      {children}
+    </div>
+  );
+});
+AyahWrapper.displayName = 'AyahWrapper';
+
+
 const SurahPage: React.FC = () => {
   const { surahNumber } = useParams<{ surahNumber: string }>();
+  const surahNum = useMemo(() => Number(surahNumber), [surahNumber]);
   const navigate = useNavigate();
   const [ayahs, setAyahs] = useState<{ plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean }[]>([]);
   const [surahReady, setSurahReady] = useState(false);
@@ -43,13 +69,13 @@ const SurahPage: React.FC = () => {
   // Interval playback state
   const [rangeStart, setRangeStart] = useState(1);
   const [rangeEnd, setRangeEnd] = useState(() => {
-    const s = surahList.find(s => s.number === Number(surahNumber));
+    const s = surahList.find(s => s.number === surahNum);
     return s?.numberOfAyahs || 1;
   });
 
   // Reset range controls when surah changes
   useEffect(() => {
-    const s = surahList.find(s => s.number === Number(surahNumber));
+    const s = surahList.find(s => s.number === surahNum);
     const total = s?.numberOfAyahs || 1;
     setRangeStart(1);
     setRangeEnd(total);
@@ -108,16 +134,16 @@ const SurahPage: React.FC = () => {
     return map;
   }, [progress]);
 
-  const surah = surahList.find(s => s.number === Number(surahNumber));
+  const surah = surahList.find(s => s.number === surahNum);
   const currentAyahNumber = focusedAyahIndex + 1;
-  const currentAyahLevel = progressMap.get(`${Number(surahNumber)}:${currentAyahNumber}`) ?? 0;
+  const currentAyahLevel = progressMap.get(`${surahNum}:${currentAyahNumber}`) ?? 0;
   const isMemorized = currentAyahLevel >= 1;
 
   // Global audio engine
   const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback: globalRange, startRangePlayback, stopRangePlayback } = useAudio();
 
   // Derive range state from global audio
-  const rangePlaybackActive = globalRange !== null && globalRange.surahNumber === Number(surahNumber);
+  const rangePlaybackActive = globalRange !== null && globalRange.surahNumber === surahNum;
   const currentRangeAyah = globalRange?.current ?? 1;
 
   // Sync focused ayah with range playback
@@ -162,7 +188,7 @@ const SurahPage: React.FC = () => {
   useEffect(() => {
     if (repeatMode === 'ayah' && !isPlaying && focusMode && surahNumber && !rangePlaybackActive) {
       const timer = setTimeout(() => {
-        playAyah(Number(surahNumber), currentAyahNumber);
+        playAyah(surahNum, currentAyahNumber);
       }, 500);
       return () => clearTimeout(timer);
     }
@@ -171,7 +197,7 @@ const SurahPage: React.FC = () => {
   // Auto-play when surah playback index changes in surah repeat mode
   useEffect(() => {
     if (repeatMode === 'surah' && surahNumber && !rangePlaybackActive) {
-      playAyah(Number(surahNumber), surahPlaybackIndex + 1);
+      playAyah(surahNum, surahPlaybackIndex + 1);
     }
   }, [surahPlaybackIndex]);
 
@@ -181,7 +207,7 @@ const SurahPage: React.FC = () => {
     setRangeStart(start);
     setRangeEnd(end);
     setRangeLoop(loop);
-    startRangePlayback(Number(surahNumber), start, end, loop, repeatCount, continueNextSurah);
+    startRangePlayback(surahNum, start, end, loop, repeatCount, continueNextSurah);
     setShowRangeHeader(true);
     setShowRangeControls(false);
     const repeatInfo = repeatCount > 1 ? ` • ${repeatCount}x each` : '';
@@ -252,7 +278,7 @@ const SurahPage: React.FC = () => {
     if (isPlaying) {
       stopAudio();
     } else {
-      await playAyah(Number(surahNumber), currentAyahNumber);
+      await playAyah(surahNum, currentAyahNumber);
     }
   };
 
@@ -260,10 +286,10 @@ const SurahPage: React.FC = () => {
     if (!surahNumber) return;
     triggerHaptic('medium');
     if (isMemorized) {
-      updateProgress(Number(surahNumber), currentAyahNumber, 0);
+      updateProgress(surahNum, currentAyahNumber, 0);
       toast.info('Removed from memorized');
     } else {
-      updateProgress(Number(surahNumber), currentAyahNumber, 1);
+      updateProgress(surahNum, currentAyahNumber, 1);
       incrementDailyChallengeProgress('memorize');
       toast.success('Added to memorized!');
     }
@@ -285,7 +311,7 @@ const SurahPage: React.FC = () => {
 
   // Fetch Bismillah translation using lightweight cached fetch
   useEffect(() => {
-    if (!surahNumber || Number(surahNumber) === 1 || Number(surahNumber) === 9) return;
+    if (!surahNumber || surahNum === 1 || surahNum === 9) return;
     
     fetchBismillahTranslation(selectedEdition?.languageCode || 'en', selectedEdition)
       .then(text => { if (text) setBismillahTranslation(text); })
@@ -294,7 +320,7 @@ const SurahPage: React.FC = () => {
 
   // Pre-fetch tajweed data only when tajweed is enabled
   useEffect(() => {
-    if (surahNumber && useTajweed) prefetchTajweedData(Number(surahNumber));
+    if (surahNumber && useTajweed) prefetchTajweedData(surahNum);
   }, [surahNumber, useTajweed]);
 
   useEffect(() => {
@@ -308,7 +334,7 @@ const SurahPage: React.FC = () => {
     const loadSurah = async () => {
       if (!surahNumber) return;
 
-      const num = Number(surahNumber);
+      const num = surahNum;
       const lang = selectedEdition?.languageCode || 'en';
 
       // Fetch plain KFGQPC data only — tajweed is an overlay, not a separate text
@@ -318,28 +344,38 @@ const SurahPage: React.FC = () => {
       const translationByAyah = new Map(plainData.translation.map(a => [a.numberInSurah, a.text] as const));
       const transliterationByAyah = new Map(plainData.transliteration.map(a => [a.numberInSurah, a.text] as const));
 
-      // Build tajweed HTML overlay — must complete fully before displaying
+      // Show plain text immediately — tajweed overlay will be applied async
+      const initialAyahs = plainData.arabic.map((arabic) => ({
+        plainArabic: arabic.text,
+        tajweedHtml: arabic.text, // placeholder until tajweed loads
+        arabic: arabic.text,
+        translation: translationByAyah.get(arabic.numberInSurah) || '',
+        transliteration: transliterationByAyah.get(arabic.numberInSurah) || '',
+        hasTajweed: false,
+      }));
+
+      // Atomic update: show content with plain Arabic right away
+      setAyahs(initialAyahs);
+      setSurahReady(true);
+
+      // Build tajweed HTML overlay asynchronously — update in place when ready
       const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
       const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
       if (cancelled) return;
 
-      const combinedAyahs = plainData.arabic.map((arabic) => ({
-        plainArabic: arabic.text,
-        tajweedHtml: tajweedMap.get(arabic.numberInSurah) || arabic.text,
-        arabic: arabic.text,
-        translation: translationByAyah.get(arabic.numberInSurah) || '',
-        transliteration: transliterationByAyah.get(arabic.numberInSurah) || '',
-        hasTajweed: tajweedMap.has(arabic.numberInSurah),
-      }));
-
-      // Atomic update: set ayahs and mark ready in same tick — no flash possible
-      setAyahs(combinedAyahs);
-      setSurahReady(true);
+      if (tajweedMap.size > 0) {
+        setAyahs(prev => prev.map((ayah, i) => {
+          const ayahNum = i + 1;
+          const tajweedHtml = tajweedMap.get(ayahNum);
+          if (!tajweedHtml) return ayah;
+          return { ...ayah, tajweedHtml, hasTajweed: true };
+        }));
+      }
     };
 
     loadSurah();
     return () => { cancelled = true; };
-  }, [surahNumber, fetchSurah, selectedEdition?.languageCode, selectedEdition, showTransliteration]);
+  }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition, showTransliteration]);
 
   // Update range end when ayahs load
   useEffect(() => {
@@ -358,7 +394,7 @@ const SurahPage: React.FC = () => {
       autoPlayTriggered.current = surahNumber;
       sessionStorage.removeItem('autoPlayNextSurah');
       const timer = setTimeout(() => {
-        startRangePlayback(Number(surahNumber), 1, expectedAyahCount, false, 1, true);
+        startRangePlayback(surahNum, 1, expectedAyahCount, false, 1, true);
         setShowRangeHeader(true);
       }, 600);
       return () => clearTimeout(timer);
@@ -397,7 +433,7 @@ const SurahPage: React.FC = () => {
   if (focusMode && ayahs.length > 0 && surah) {
     return (
       <FocusModeView
-        surahNumber={Number(surahNumber)}
+        surahNumber={surahNum}
         surahName={surah.englishName}
         ayahs={ayahs}
         focusedAyahIndex={focusedAyahIndex}
@@ -491,7 +527,7 @@ const SurahPage: React.FC = () => {
           </div>
 
           <RangePlayerControls
-            surahNumber={Number(surahNumber)}
+            surahNumber={surahNum}
             totalAyahs={ayahs.length || surah.numberOfAyahs}
             rangeStart={rangeStart}
             rangeEnd={rangeEnd}
@@ -600,43 +636,57 @@ const SurahPage: React.FC = () => {
               // Skip items outside visible range when virtualized
               if (shouldVirtualize && (index < visibleRange.start || index >= visibleRange.end)) return null;
               
+              const ayahNum = index + 1;
+              const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
+              const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
+
               return (
-                <div 
-                  key={index} 
-                  ref={(el) => {
-                    if (el) ayahRefs.current.set(index + 1, el);
-                  }}
-                  onClick={() => !wordByWordMode && enterFocusMode(index)}
-                  className={cn(!wordByWordMode && "cursor-pointer")}
+                <AyahWrapper
+                  key={index}
+                  index={ayahNum}
+                  ayahRefs={ayahRefs}
+                  wordByWordMode={wordByWordMode}
+                  onEnterFocusMode={enterFocusMode}
                 >
                   {wordByWordMode ? (
                     <AyahWordByWord
-                      surahNumber={Number(surahNumber)}
-                      ayahNumber={index + 1}
+                      surahNumber={surahNum}
+                      ayahNumber={ayahNum}
                       index={index}
-                      isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
+                      isCurrentlyPlaying={isAyahPlaying}
                       skipAnimation={skipAnimation}
                     />
                   ) : (
                     <AyahCard
-                      surahNumber={Number(surahNumber)}
-                      ayahNumber={index + 1}
+                      surahNumber={surahNum}
+                      ayahNumber={ayahNum}
                       arabicText={useTajweed && ayah.hasTajweed ? ayah.tajweedHtml : ayah.plainArabic}
                       translation={ayah.translation}
                       transliteration={ayah.transliteration}
                       isTajweed={useTajweed && ayah.hasTajweed}
                       index={index}
-                      isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
+                      isCurrentlyPlaying={isAyahPlaying}
                       isRangePlaybackActive={rangePlaybackActive}
-                      isPinned={pinnedAyah === index + 1}
+                      isPinned={pinnedAyah === ayahNum}
                       onTogglePin={togglePinnedAyah}
                       skipAnimation={skipAnimation}
                       solidWhiteCard={solidWhiteCard}
                       solidBeigeCard={solidBeigeCard}
-                      memorizedLevel={progressMap.get(`${Number(surahNumber)}:${index + 1}`) ?? 0}
+                      memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
+                      showTransliteration={showTransliteration}
+                      showTranslation={showTranslation}
+                      useTajweed={useTajweed}
+                      arabicFontSize={arabicFontSize}
+                      tajweedFontSize={tajweedFontSize}
+                      onUpdateProgress={updateProgress}
+                      isThisPlaying={isPlaying && trackMatch}
+                      isThisLoading={isLoading && trackMatch}
+                      isCurrentAyah={trackMatch}
+                      onPlayAyah={playAyah}
+                      onStopAudio={stopAudio}
                     />
                   )}
-                </div>
+                </AyahWrapper>
               );
             })}
             {shouldVirtualize && <div style={{ height: spacerBottomHeight }} />}
