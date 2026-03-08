@@ -162,8 +162,11 @@ const Index: React.FC = () => {
           {/* Surah List */}
           <div ref={virtualContainerRef} className="space-y-3">
             {shouldVirtualize && <div style={{ height: spacerTopHeight }} />}
-            {filteredSurahs.map((surah, index) => {
-              if (shouldVirtualize && (index < visibleRange.start || index >= visibleRange.end)) return null;
+            {(shouldVirtualize
+              ? filteredSurahs.slice(visibleRange.start, visibleRange.end)
+              : filteredSurahs
+            ).map((surah, i) => {
+              const index = shouldVirtualize ? visibleRange.start + i : i;
               return (
                 <SurahCard
                   key={surah.number}

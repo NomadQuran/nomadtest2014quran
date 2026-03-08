@@ -639,10 +639,10 @@ const SurahPage: React.FC = () => {
         ) : (
           <div ref={virtualContainerRef} className="space-y-4">
             {shouldVirtualize && <div style={{ height: spacerTopHeight }} />}
-            {ayahs.map((ayah, index) => {
-              // Skip items outside visible range when virtualized
-              if (shouldVirtualize && (index < visibleRange.start || index >= visibleRange.end)) return null;
-              
+            {(shouldVirtualize
+              ? ayahs.slice(visibleRange.start, visibleRange.end).map((ayah, i) => ({ ayah, index: visibleRange.start + i }))
+              : ayahs.map((ayah, index) => ({ ayah, index }))
+            ).map(({ ayah, index }) => {
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
               const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
@@ -665,8 +665,8 @@ const SurahPage: React.FC = () => {
                       memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
                       showTransliteration={showTransliteration}
                       showTranslation={showTranslation}
-                      isThisPlaying={isPlaying && trackMatch}
-                      isThisLoading={isLoading && trackMatch}
+                      isThisPlaying={isPlaying && !!trackMatch}
+                      isThisLoading={isLoading && !!trackMatch}
                       onPlayAyah={playAyah}
                       onStopAudio={stopAudio}
                       onUpdateProgress={updateProgress}
@@ -694,9 +694,9 @@ const SurahPage: React.FC = () => {
                       arabicFontSize={arabicFontSize}
                       tajweedFontSize={tajweedFontSize}
                       onUpdateProgress={updateProgress}
-                      isThisPlaying={isPlaying && trackMatch}
-                      isThisLoading={isLoading && trackMatch}
-                      isCurrentAyah={trackMatch}
+                      isThisPlaying={isPlaying && !!trackMatch}
+                      isThisLoading={isLoading && !!trackMatch}
+                      isCurrentAyah={!!trackMatch}
                       onPlayAyah={playAyah}
                       onStopAudio={stopAudio}
                     />
