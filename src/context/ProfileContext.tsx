@@ -233,33 +233,30 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     }
   }, [user]);
 
-  const uploadAvatar = async (file: File) => {
+  const uploadAvatar = useCallback(async (file: File) => {
     if (!user) return { error: new Error('Not authenticated'), url: null };
 
     const fileExt = file.name.split('.').pop();
     const filePath = `${user.id}/avatar.${fileExt}`;
 
     try {
-      // Upload file
       const { error: uploadError } = await supabase.storage
         .from('avatars')
         .upload(filePath, file, { upsert: true });
 
       if (uploadError) throw uploadError;
 
-      // Get public URL
       const { data: { publicUrl } } = supabase.storage
         .from('avatars')
         .getPublicUrl(filePath);
 
-      // Update profile
       await updateProfile({ avatar_url: publicUrl });
 
       return { error: null, url: publicUrl };
     } catch (error) {
       return { error, url: null };
     }
-  };
+  }, [user, updateProfile]);
 
   const syncXP = async (xp: number, level: number, streak: number) => {
     if (!user) return;
