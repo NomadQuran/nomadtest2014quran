@@ -232,6 +232,15 @@ const SurahPage: React.FC = () => {
     navigate('/');
   }, [navigate]);
 
+  const handleToggleRangeControls = useCallback(() => {
+    setShowRangeControls(prev => !prev);
+  }, []);
+
+  const handleRangePlayAndClose = useCallback(() => {
+    handleRangePlay(rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext);
+    setShowRangeControls(false);
+  }, [handleRangePlay, rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext]);
+
   // Toggle pinned ayah
   const togglePinnedAyah = useCallback((ayahNum: number) => {
     setPinnedAyah(prev => {
