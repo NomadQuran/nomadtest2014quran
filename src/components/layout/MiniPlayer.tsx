@@ -4,8 +4,7 @@ import { Play, Pause, X, SkipBack, SkipForward } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { useAudio } from '@/context/AudioContext';
-import { useQuran } from '@/context/QuranContext';
-import { surahList } from '@/data/surahs';
+import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
 
 const MiniPlayer: React.FC = () => {
