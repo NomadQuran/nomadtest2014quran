@@ -193,13 +193,15 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
       {/* Arabic text */}
       {(isTajweed && useTajweed) ? (
-        <div className={cn("mb-4 p-4 rounded-xl overflow-x-auto", !hideBorders && "border border-border/30")} style={{ backgroundColor: isSolidBeige ? '#e8dcc8' : '#ffffff' }}>
-          <p 
-            className="tajweed-text"
-            style={{ fontSize: effectiveTajweedFontSizeRem, lineHeight: '2.8', textAlign: 'center', width: 'fit-content', minWidth: '100%', margin: '0 auto' }}
-            dir="rtl"
-            dangerouslySetInnerHTML={{ __html: arabicText }}
-          />
+        <div className={cn("mb-4 rounded-xl", !hideBorders && "border border-border/30")} style={{ backgroundColor: isSolidBeige ? '#e8dcc8' : '#ffffff' }}>
+          <div className="overflow-x-auto px-4 py-4">
+            <p 
+              className="tajweed-text text-center"
+              style={{ fontSize: effectiveTajweedFontSizeRem, lineHeight: '2.8', marginInline: 'auto', paddingInline: '0.35em', maxWidth: '100%' }}
+              dir="rtl"
+              dangerouslySetInnerHTML={{ __html: arabicText }}
+            />
+          </div>
         </div>
       ) : (
         <p 
