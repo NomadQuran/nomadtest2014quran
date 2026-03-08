@@ -125,6 +125,8 @@ const SurahPage: React.FC = () => {
   const virtualContainerRef = useRef<HTMLDivElement>(null);
 
   const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
+  const showTransliterationRef = useRef(showTransliteration);
+  showTransliterationRef.current = showTransliteration;
 
   // Pre-compute progress lookup map: O(n) once instead of O(n) per card
   const progressMap = useMemo(() => {
@@ -347,8 +349,9 @@ const SurahPage: React.FC = () => {
       const num = surahNum;
       const lang = selectedEdition?.languageCode || 'en';
 
-      // Fetch plain KFGQPC data only — tajweed is an overlay, not a separate text
-      const plainData = await fetchSurah(num, false, lang, selectedEdition, { skipTransliteration: !showTransliteration });
+      // Read transliteration setting from ref to avoid re-fetch dependency
+      const shouldSkipTranslit = !showTransliterationRef.current;
+      const plainData = await fetchSurah(num, false, lang, selectedEdition, { skipTransliteration: shouldSkipTranslit });
       if (cancelled || !plainData) return;
 
       const translationByAyah = new Map(plainData.translation.map(a => [a.numberInSurah, a.text] as const));
@@ -385,7 +388,7 @@ const SurahPage: React.FC = () => {
 
     loadSurah();
     return () => { cancelled = true; };
-  }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition, showTransliteration]);
+  }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition]);
 
   // Update range end when ayahs load
   useEffect(() => {

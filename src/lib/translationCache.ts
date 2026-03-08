@@ -84,8 +84,11 @@ export function setCachedTranslation(
   data: CachedSurahData
 ): void {
   try {
-    // LRU eviction: if we're at capacity, remove oldest entries first
-    enforceMaxCacheEntries(MAX_CACHE_ENTRIES - 1);
+    // Only run LRU eviction every 10 writes to avoid parsing all entries on each save
+    const writeCount = (setCachedTranslation as any).__writeCount = ((setCachedTranslation as any).__writeCount || 0) + 1;
+    if (writeCount % 10 === 0) {
+      enforceMaxCacheEntries(MAX_CACHE_ENTRIES - 1);
+    }
 
     const key = getCacheKey(surahNumber, languageCode, useTajweed);
     const cacheEntry: CachedTranslation = {

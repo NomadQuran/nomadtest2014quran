@@ -78,6 +78,35 @@ export async function saveProgressToCloud(
   }
 }
 
+/**
+ * Batch upload multiple progress entries in chunks of 50 (single upsert per chunk).
+ * Much more efficient than individual saveProgressToCloud calls.
+ */
+export async function batchUploadProgressToCloud(
+  userId: string,
+  progressItems: MemorizationProgress[]
+): Promise<void> {
+  const CHUNK_SIZE = 50;
+  for (let i = 0; i < progressItems.length; i += CHUNK_SIZE) {
+    const chunk = progressItems.slice(i, i + CHUNK_SIZE).map(p => ({
+      user_id: userId,
+      surah_number: p.surahNumber,
+      ayah_number: p.ayahNumber,
+      level: p.level,
+      last_reviewed: new Date(p.lastReviewed).toISOString(),
+      next_review: new Date(p.nextReview).toISOString(),
+    }));
+
+    const { error } = await supabase
+      .from('memorization_progress')
+      .upsert(chunk, { onConflict: 'user_id,surah_number,ayah_number' });
+
+    if (error) {
+      console.error('Error batch uploading progress:', error);
+    }
+  }
+}
+
 export async function deleteProgressFromCloud(userId: string): Promise<void> {
   const { error } = await supabase
     .from('memorization_progress')
