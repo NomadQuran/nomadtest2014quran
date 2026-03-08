@@ -84,7 +84,10 @@ const AyahCard: React.FC<AyahCardProps> = ({
   };
 
   const isSolidWhite = document.documentElement.dataset.solidWhiteCard === '1';
-  const hideBorders = isSolidWhite && isTajweed && useTajweed;
+  const isSolidBeige = document.documentElement.dataset.solidBeigeCard === '1';
+  const isSolidOverride = isSolidWhite || isSolidBeige;
+  const solidColor = isSolidWhite ? '#ffffff' : isSolidBeige ? '#f5f0e8' : undefined;
+  const hideBorders = isSolidOverride && isTajweed && useTajweed;
 
   return (
     <div 
@@ -108,9 +111,8 @@ const AyahCard: React.FC<AyahCardProps> = ({
           ? 'hsl(var(--gold) / 0.15)'
           : isRangePlaybackActive && !isCurrentlyPlaying
             ? 'hsl(var(--primary) / 0.15)'
-            : document.documentElement.dataset.solidWhiteCard === '1'
-              ? '#ffffff'
-              : `hsl(var(--custom-ayah-card) / var(--ayah-card-opacity, 0.85))`
+            : solidColor
+              ?? `hsl(var(--custom-ayah-card) / var(--ayah-card-opacity, 0.85))`
       }}
     >
       {/* Header */}
