@@ -264,6 +264,9 @@ function extractSurahFromEdition(quran: any[], surahNumber: number): any {
   return null;
 }
 
+// Bismillah translation cache: editionKey → translation text
+const bismillahCache = new Map<string, string>();
+
 export const useQuranData = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -273,7 +276,8 @@ export const useQuranData = () => {
     surahNumber: number, 
     useTajweed: boolean = false,
     languageCode: string = 'en',
-    edition?: FawazEdition
+    edition?: FawazEdition,
+    options?: { skipTransliteration?: boolean }
   ): Promise<CachedSurahData | null> => {
     setLoading(true);
     setError(null);
@@ -356,45 +360,46 @@ export const useQuranData = () => {
         }));
       }
 
-      // Get transliteration from alquran.cloud (en.transliteration edition)
-      // This edition handles tajweed rules properly (silent letters, assimilation, etc.)
+      // Get transliteration — skip if caller says so (e.g. transliteration toggle is off)
       let transliterationAyahs: { number: number; text: string; numberInSurah: number }[] = [];
       
-      try {
-        const translitRes = await fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/en.transliteration`);
-        if (translitRes.ok) {
-          const translitJson = await translitRes.json();
-          const ayahs = translitJson?.data?.ayahs;
-          if (Array.isArray(ayahs)) {
-            transliterationAyahs = ayahs.map((a: any) => ({
-              number: a.numberInSurah,
-              text: a.text,
-              numberInSurah: a.numberInSurah,
+      if (!options?.skipTransliteration) {
+        try {
+          const translitRes = await fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/en.transliteration`);
+          if (translitRes.ok) {
+            const translitJson = await translitRes.json();
+            const ayahs = translitJson?.data?.ayahs;
+            if (Array.isArray(ayahs)) {
+              transliterationAyahs = ayahs.map((a: any) => ({
+                number: a.numberInSurah,
+                text: a.text,
+                numberInSurah: a.numberInSurah,
+              }));
+            }
+          }
+        } catch (err) {
+          console.log('alquran.cloud transliteration fetch failed:', err);
+        }
+
+        // Fallback chain: Fawaz ara-quran-la → quranapi.pages.dev
+        if (transliterationAyahs.length === 0) {
+          const translitData = await fetchFromFawaz('ara-quran-la', surahNumber);
+          if (translitData && translitData.chapter && Array.isArray(translitData.chapter)) {
+            transliterationAyahs = translitData.chapter.map((ayah: any) => {
+              const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : Number(ayah.verse);
+              return {
+                number: verseNum,
+                text: ayah.text,
+                numberInSurah: verseNum,
+              };
+            });
+          } else if (quranApiData.englishTransliteration) {
+            transliterationAyahs = quranApiData.englishTransliteration.map((text: string, idx: number) => ({
+              number: idx + 1,
+              text: text,
+              numberInSurah: idx + 1,
             }));
           }
-        }
-      } catch (err) {
-        console.log('alquran.cloud transliteration fetch failed:', err);
-      }
-
-      // Fallback chain: Fawaz ara-quran-la → quranapi.pages.dev
-      if (transliterationAyahs.length === 0) {
-        const translitData = await fetchFromFawaz('ara-quran-la', surahNumber);
-        if (translitData && translitData.chapter && Array.isArray(translitData.chapter)) {
-          transliterationAyahs = translitData.chapter.map((ayah: any) => {
-            const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : Number(ayah.verse);
-            return {
-              number: verseNum,
-              text: ayah.text,
-              numberInSurah: verseNum,
-            };
-          });
-        } else if (quranApiData.englishTransliteration) {
-          transliterationAyahs = quranApiData.englishTransliteration.map((text: string, idx: number) => ({
-            number: idx + 1,
-            text: text,
-            numberInSurah: idx + 1,
-          }));
         }
       }
 
@@ -480,11 +485,54 @@ export const useQuranData = () => {
     }
   }, []);
 
+  /**
+   * Fetch just the Bismillah translation for a given edition.
+   * Uses an in-memory cache to avoid re-fetching Surah 1 each time.
+   */
+  const fetchBismillahTranslation = useCallback(async (
+    languageCode: string,
+    edition?: FawazEdition
+  ): Promise<string | null> => {
+    const cacheKey = edition?.id || languageCode;
+    if (bismillahCache.has(cacheKey)) return bismillahCache.get(cacheKey)!;
+
+    // Try to get from translation cache first (if Surah 1 was already loaded)
+    const translationCacheKey = edition ? `${languageCode}_${edition.id}` : languageCode;
+    const cached = getCachedTranslation(1, translationCacheKey, false);
+    if (cached && cached.translation.length > 0) {
+      const ayah1 = cached.translation.find(a => a.numberInSurah === 1);
+      if (ayah1) {
+        bismillahCache.set(cacheKey, ayah1.text);
+        return ayah1.text;
+      }
+    }
+
+    // Fetch only the translation for Surah 1 from Fawaz API (lightweight)
+    try {
+      const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhlat';
+      const data = await fetchFromFawaz(editionToUse, 1);
+      if (data?.chapter && Array.isArray(data.chapter)) {
+        const ayah1 = data.chapter.find((a: any) => {
+          const v = typeof a.verse === 'string' ? parseInt(a.verse, 10) : a.verse;
+          return v === 1;
+        });
+        if (ayah1) {
+          bismillahCache.set(cacheKey, ayah1.text);
+          return ayah1.text;
+        }
+      }
+    } catch (err) {
+      console.log('Bismillah translation fetch failed:', err);
+    }
+    return null;
+  }, []);
+
   return {
     loading,
     error,
     isOffline,
     fetchSurah,
     fetchSurahInfo,
+    fetchBismillahTranslation,
   };
 };

@@ -1,8 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Info, ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Play, Pause, BookmarkPlus, BookmarkCheck, Repeat, Repeat1, ListMusic, RotateCcw, Settings2, SkipForward, Check } from 'lucide-react';
+import { Info, ChevronLeft, ChevronRight, Maximize2, Play } from 'lucide-react';
 import { useVirtualizedList } from '@/hooks/useVirtualizedList';
-import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import AyahCard from '@/components/surah/AyahCard';
@@ -10,15 +9,13 @@ import AyahWordByWord from '@/components/surah/AyahWordByWord';
 import WordByWordToggle from '@/components/surah/WordByWordToggle';
 import SurahInfoDialog from '@/components/surah/SurahInfoDialog';
 import RangePlaybackHeader from '@/components/surah/RangePlaybackHeader';
-import { Slider } from '@/components/ui/slider';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
+import RangePlayerControls from '@/components/surah/RangePlayerControls';
+import FocusModeView from '@/components/surah/FocusModeView';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { surahList } from '@/data/surahs';
 import { useQuranData } from '@/hooks/useQuranData';
 import { useQuran } from '@/context/QuranContext';
-import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { useAudio } from '@/context/AudioContext';
 import { toast } from 'sonner';
@@ -87,7 +84,7 @@ const SurahPage: React.FC = () => {
     setSolidBeigeCard(document.documentElement.dataset.solidBeigeCard === '1');
   }, [surahNumber]);
 
-  const { loading, error, fetchSurah } = useQuranData();
+  const { loading, error, fetchSurah, fetchBismillahTranslation } = useQuranData();
 
   // Virtualization for long surahs
   const { containerRef: virtualContainerRef, visibleRange, shouldVirtualize, spacerTopHeight, spacerBottomHeight, refresh: refreshVirtualization } = useVirtualizedList({
@@ -272,28 +269,17 @@ const SurahPage: React.FC = () => {
     toast.info(modeLabels[nextMode]);
   };
 
-  const swipeHandlers = useSwipeGesture({
-    onSwipeLeft: goToNextAyah,
-    onSwipeRight: goToPrevAyah,
-    threshold: 50,
-  });
 
-  // Fetch Bismillah translation from Surah 1 Ayah 1
+
+
+  // Fetch Bismillah translation using lightweight cached fetch
   useEffect(() => {
-    const loadBismillahTranslation = async () => {
-      if (!surahNumber || Number(surahNumber) === 1 || Number(surahNumber) === 9) return;
-      
-      const data = await fetchSurah(1, false, selectedEdition?.languageCode || 'en', selectedEdition);
-      if (data && data.translation.length > 0) {
-        const firstAyah = data.translation.find(a => a.numberInSurah === 1);
-        if (firstAyah) {
-          setBismillahTranslation(firstAyah.text);
-        }
-      }
-    };
-
-    loadBismillahTranslation();
-  }, [selectedEdition?.languageCode, selectedEdition, surahNumber, fetchSurah]);
+    if (!surahNumber || Number(surahNumber) === 1 || Number(surahNumber) === 9) return;
+    
+    fetchBismillahTranslation(selectedEdition?.languageCode || 'en', selectedEdition)
+      .then(text => { if (text) setBismillahTranslation(text); })
+      .catch(() => {});
+  }, [selectedEdition?.languageCode, selectedEdition, surahNumber, fetchBismillahTranslation]);
 
   // Pre-fetch tajweed data whenever surah changes
   useEffect(() => {
@@ -396,216 +382,33 @@ const SurahPage: React.FC = () => {
     });
   };
 
-  // Focus mode - full screen swipeable ayah view
-  if (focusMode && ayahs.length > 0) {
-    const currentAyah = ayahs[focusedAyahIndex];
-    const isFatihaBismillah = Number(surahNumber) === 1 && currentAyahNumber === 1;
-    
+  // Focus mode - use extracted component
+  if (focusMode && ayahs.length > 0 && surah) {
     return (
-      <div 
-        className="fixed inset-0 bg-background z-50 flex flex-col"
-        {...swipeHandlers}
-      >
-        {/* Focus mode header */}
-        <div className="flex items-center justify-between p-4 border-b border-border">
-          <div className="flex items-center gap-3">
-            <span className={cn(
-              "flex items-center justify-center w-10 h-10 rounded-full text-sm font-medium",
-              isMemorized ? "bg-gold/20 text-gold" : "bg-primary/10 text-primary"
-            )}>
-              {currentAyahNumber}
-            </span>
-            <div>
-              <p className="font-semibold text-foreground">{surah.englishName}</p>
-              <p className="text-sm text-muted-foreground">
-                {rangePlaybackActive 
-                  ? `Ayah ${currentRangeAyah} (${currentRangeAyah - rangeStart + 1}/${rangeEnd - rangeStart + 1})`
-                  : `Ayah ${currentAyahNumber} of ${ayahs.length}`
-                }
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant={isMemorized ? "gold" : "ghost"}
-              size="icon"
-              onClick={handleToggleMemorized}
-              className={cn(
-                isMemorized ? "text-secondary-foreground" : "text-muted-foreground hover:text-gold"
-              )}
-            >
-              {isMemorized ? (
-                <BookmarkCheck className="w-5 h-5" />
-              ) : (
-                <BookmarkPlus className="w-5 h-5" />
-              )}
-            </Button>
-            {/* Play/Pause: direct action when range is active, otherwise open settings */}
-            {rangePlaybackActive ? (
-              <Button
-                variant={isPlaying ? "gold" : "ghost"}
-                size="icon"
-                onClick={isPlaying ? handleRangePause : handleRangeResume}
-                disabled={isLoading}
-                className={cn(isPlaying && "animate-pulse-gold")}
-              >
-                {isLoading ? (
-                  <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                ) : isPlaying ? (
-                  <Pause className="w-5 h-5" />
-                ) : (
-                  <Play className="w-5 h-5" />
-                )}
-              </Button>
-            ) : (
-              <PlaybackControlSheet
-                key={surahNumber}
-                totalAyahs={ayahs.length}
-                isPlaying={false}
-                isLoading={isLoading}
-                currentAyah={currentRangeAyah}
-                onPlay={handleRangePlay}
-                onPause={handleRangePause}
-                onStop={handleRangeStop}
-                isLastSurah={Number(surahNumber) >= 114}
-              />
-            )}
-            {/* Minimize: exit focus mode but keep range playing */}
-            <Button variant="ghost" size="icon" onClick={exitFocusMode} className="text-muted-foreground">
-              <Minimize2 className="w-5 h-5" />
-            </Button>
-            {/* X: stop range completely and exit */}
-            {rangePlaybackActive && (
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                onClick={() => {
-                  handleRangeStop();
-                  exitFocusMode();
-                }} 
-                className="text-muted-foreground hover:text-destructive"
-              >
-                <X className="w-5 h-5" />
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* Range playback progress bar */}
-        {rangePlaybackActive && (
-          <div className="px-4 py-2 bg-primary/10 border-b border-border">
-            <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-              <span>Ayah {rangeStart}</span>
-              <span className="text-primary font-medium">
-                {currentRangeAyah - rangeStart + 1} / {rangeEnd - rangeStart + 1}
-                {globalRange && globalRange.repeatCount > 1 && (
-                  <span className="text-muted-foreground ml-1">
-                    (play {globalRange.currentRepeat}/{globalRange.repeatCount})
-                  </span>
-                )}
-              </span>
-              <span>Ayah {rangeEnd}</span>
-            </div>
-            <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-primary rounded-full transition-all duration-300"
-                style={{ 
-                  width: `${((currentRangeAyah - rangeStart + 1) / (rangeEnd - rangeStart + 1)) * 100}%` 
-                }}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Ayah content - scrollable */}
-        <div ref={focusScrollRef} className="flex-1 overflow-y-auto scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
-          <div className="min-h-full p-6 flex flex-col justify-center">
-            {/* Arabic text */}
-            {(currentAyah.hasTajweed && useTajweed) ? (
-              <div className={cn("mb-6 rounded-2xl border border-border overflow-hidden text-center")} style={{ backgroundColor: solidBeigeCard ? '#e8dcc8' : '#ffffff' }}>
-                <p 
-                  className="tajweed-text text-center inline-block"
-                  style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: isFatihaBismillah ? '2.5' : '3', padding: '1.5rem', maxWidth: '100%', whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal', overflow: 'visible' }}
-                  dir="rtl"
-                  dangerouslySetInnerHTML={{ __html: currentAyah.tajweedHtml }}
-                />
-              </div>
-            ) : (
-              <p className="arabic-text text-foreground leading-loose mb-6 text-center" style={{ fontSize: `${1.875 * arabicFontSize}rem` }}>
-                {currentAyah.plainArabic}
-              </p>
-            )}
-
-            {/* Transliteration */}
-            {showTransliteration && currentAyah.transliteration && (
-              <p className="text-base text-primary/80 italic mb-4 text-center leading-relaxed">
-                {currentAyah.transliteration}
-              </p>
-            )}
-
-            {/* Translation */}
-            {showTranslation && (
-              <p className="text-lg text-muted-foreground text-center leading-relaxed pb-4">
-                {currentAyah.translation}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Navigation footer */}
-        <div className="p-4 border-t border-border flex items-center justify-center gap-3">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={goToPrevAyah}
-            disabled={focusedAyahIndex === 0}
-            className="gap-1 w-28"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Previous
-          </Button>
-          {!rangePlaybackActive && (
-            <Button
-              variant={isPlaying && currentTrack?.surahNumber === Number(surahNumber) && currentTrack?.ayahNumber === currentAyahNumber ? "gold" : "secondary"}
-              size="icon"
-              onClick={() => {
-                if (isPlaying && currentTrack?.surahNumber === Number(surahNumber) && currentTrack?.ayahNumber === currentAyahNumber) {
-                  pauseAudio();
-                } else {
-                  playAyah(Number(surahNumber), currentAyahNumber);
-                }
-              }}
-              disabled={isLoading}
-              className="rounded-full w-10 h-10"
-            >
-              {isLoading ? (
-                <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              ) : isPlaying && currentTrack?.surahNumber === Number(surahNumber) && currentTrack?.ayahNumber === currentAyahNumber ? (
-                <Pause className="w-5 h-5" />
-              ) : (
-                <Play className="w-5 h-5" />
-              )}
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={goToNextAyah}
-            disabled={focusedAyahIndex === ayahs.length - 1}
-            className="gap-1 w-28"
-          >
-            Next
-            <ChevronRight className="w-4 h-4" />
-          </Button>
-        </div>
-
-        {/* Swipe hint */}
-        <p className="text-center text-xs text-muted-foreground pb-4">
-          Swipe left or right to navigate
-        </p>
-      </div>
+      <FocusModeView
+        surahNumber={Number(surahNumber)}
+        surahName={surah.englishName}
+        ayahs={ayahs}
+        focusedAyahIndex={focusedAyahIndex}
+        isMemorized={isMemorized}
+        rangePlaybackActive={rangePlaybackActive}
+        rangeStart={rangeStart}
+        rangeEnd={rangeEnd}
+        currentRangeAyah={currentRangeAyah}
+        globalRange={globalRange}
+        solidBeigeCard={solidBeigeCard}
+        onGoNext={goToNextAyah}
+        onGoPrev={goToPrevAyah}
+        onToggleMemorized={handleToggleMemorized}
+        onRangePause={handleRangePause}
+        onRangeResume={handleRangeResume}
+        onRangeStop={handleRangeStop}
+        onRangePlay={handleRangePlay}
+        onExit={exitFocusMode}
+      />
     );
   }
+
 
   return (
     <>
@@ -676,254 +479,33 @@ const SurahPage: React.FC = () => {
             </p>
           </div>
 
-          {/* Range Player Controls - always render using static surah data */}
-            <div className="mt-5 pt-5" style={{ borderTop: '1px solid hsl(var(--custom-surah-header-text, var(--primary-foreground)) / 0.2)' }}>
-              {/* Toggle to show/hide range controls */}
-              <div className="flex items-center justify-between">
-                <button
-                  onClick={() => setShowRangeControls(!showRangeControls)}
-                  className="flex-1 flex items-center justify-between transition-colors"
-                  style={{ color: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)) / 0.9)' }}
-                >
-                  <div className="flex items-center gap-2">
-                    <Settings2 className="w-4 h-4" />
-                    <span className="text-sm font-medium">Range Player</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-medium px-2 py-1" style={{ color: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)))' }}>
-                      Ayah {rangeStart} → {rangeEnd}
-                    </span>
-                    <ChevronRight className={cn(
-                      "w-4 h-4 transition-transform",
-                      showRangeControls && "rotate-90"
-                    )} />
-                  </div>
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRangePlay(rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext);
-                    setShowRangeControls(false);
-                  }}
-                  className="ml-3 w-9 h-9 rounded-full flex items-center justify-center transition-colors shrink-0"
-                  style={{ 
-                    backgroundColor: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)) / 0.2)',
-                    color: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)))'
-                  }}
-                >
-                  <Play className="w-4 h-4 ml-0.5" />
-                </button>
-              </div>
-
-              {/* Collapsible range controls */}
-              {showRangeControls && (
-                <div className="mt-4 space-y-4 bg-card/95 backdrop-blur-sm rounded-xl p-4 -mx-2">
-                  {/* Now Playing indicator */}
-                  {rangePlaybackActive && (
-                    <div className="bg-primary/10 rounded-xl p-3 text-center">
-                      <p className="text-xs text-muted-foreground">Now Playing</p>
-                      <p className="text-lg font-semibold text-primary">Ayah {currentRangeAyah}</p>
-                    </div>
-                  )}
-
-                  {/* Start Ayah */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-foreground font-medium">Start Ayah</span>
-                      <span className="text-sm font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                        {rangeStart}
-                      </span>
-                    </div>
-                    <Slider
-                      value={[rangeStart]}
-                      onValueChange={(value) => {
-                        const newStart = value[0];
-                        setRangeStart(newStart);
-                        if (newStart > rangeEnd) setRangeEnd(newStart);
-                      }}
-                      min={1}
-                      max={ayahs.length || surah.numberOfAyahs}
-                      step={1}
-                      className="py-2"
-                    />
-                  </div>
-
-                  {/* End Ayah */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-foreground font-medium">End Ayah</span>
-                      <span className="text-sm font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                        {rangeEnd}
-                      </span>
-                    </div>
-                    <Slider
-                      value={[rangeEnd]}
-                      onValueChange={(value) => {
-                        const newEnd = value[0];
-                        setRangeEnd(newEnd);
-                        if (newEnd < rangeStart) setRangeStart(newEnd);
-                      }}
-                      min={1}
-                      max={ayahs.length || surah.numberOfAyahs}
-                      step={1}
-                      className="py-2"
-                    />
-                  </div>
-
-                  {/* Repeat Each Ayah */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Repeat1 className={cn(
-                          "w-4 h-4",
-                          rangeRepeatCount > 1 ? "text-primary" : "text-muted-foreground"
-                        )} />
-                        <span className="text-sm text-foreground font-medium">Repeat Each Ayah</span>
-                      </div>
-                      <span className="text-sm font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                        {rangeRepeatCount}x
-                      </span>
-                    </div>
-                    <Slider
-                      value={[rangeRepeatCount]}
-                      onValueChange={(value) => setRangeRepeatCount(value[0])}
-                      min={1}
-                      max={5}
-                      step={1}
-                      className="py-2"
-                    />
-                    <div className="flex justify-between text-xs text-muted-foreground px-1">
-                      <span>1x</span>
-                      <span>2x</span>
-                      <span>3x</span>
-                      <span>4x</span>
-                      <span>5x</span>
-                    </div>
-                  </div>
-
-                  {/* Range summary */}
-                  <div className="bg-muted/50 rounded-xl p-3 text-center">
-                    <p className="text-sm text-muted-foreground">Selected Range</p>
-                    <p className="text-lg font-semibold text-foreground">
-                      Ayah {rangeStart} → {rangeEnd}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {rangeEnd - rangeStart + 1} {rangeEnd - rangeStart + 1 === 1 ? 'verse' : 'verses'}
-                      {rangeRepeatCount > 1 && ` • ${rangeRepeatCount}x each`}
-                    </p>
-                  </div>
-
-                  {/* Loop & Next Surah Toggles */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const newVal = !rangeLoop;
-                        setRangeLoop(newVal);
-                        if (newVal) setRangeContinueNext(false);
-                      }}
-                      className={cn(
-                        "relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all text-center",
-                        rangeLoop
-                          ? "bg-primary text-primary-foreground border-primary shadow-md scale-[1.02]"
-                          : "bg-muted/40 text-muted-foreground border-border/50"
-                      )}
-                    >
-                      {rangeLoop && (
-                        <span className="absolute top-2 right-2 bg-primary-foreground/20 rounded-full p-0.5">
-                          <Check className="w-3.5 h-3.5" />
-                        </span>
-                      )}
-                      <div className={cn(
-                        "w-10 h-10 rounded-full flex items-center justify-center",
-                        rangeLoop ? "bg-primary-foreground/20" : "bg-muted"
-                      )}>
-                        <RotateCcw className="w-5 h-5" />
-                      </div>
-                      <span className="text-sm font-semibold">Loop</span>
-                      <span className={cn("text-xs", rangeLoop ? "text-primary-foreground/80" : "text-muted-foreground")}>
-                        Repeat range
-                      </span>
-                    </button>
-
-                    {Number(surahNumber) < 114 && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const newVal = !rangeContinueNext;
-                          setRangeContinueNext(newVal);
-                          if (newVal) setRangeLoop(false);
-                        }}
-                        className={cn(
-                          "relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all text-center",
-                          rangeContinueNext
-                            ? "bg-primary text-primary-foreground border-primary shadow-md scale-[1.02]"
-                            : "bg-muted/40 text-muted-foreground border-border/50"
-                        )}
-                      >
-                        {rangeContinueNext && (
-                          <span className="absolute top-2 right-2 bg-primary-foreground/20 rounded-full p-0.5">
-                            <Check className="w-3.5 h-3.5" />
-                          </span>
-                        )}
-                        <div className={cn(
-                          "w-10 h-10 rounded-full flex items-center justify-center",
-                          rangeContinueNext ? "bg-primary-foreground/20" : "bg-muted"
-                        )}>
-                          <SkipForward className="w-5 h-5" />
-                        </div>
-                        <span className="text-sm font-semibold">Next Surah</span>
-                        <span className={cn("text-xs", rangeContinueNext ? "text-primary-foreground/80" : "text-muted-foreground")}>
-                          Auto-continue
-                        </span>
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Action Buttons */}
-                  <div className="flex gap-3 pt-2">
-                    {rangePlaybackActive && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleRangeStop}
-                        className="flex-1 bg-card text-foreground border-border"
-                      >
-                        <X className="w-4 h-4 mr-1" />
-                        Stop
-                      </Button>
-                    )}
-                    <Button
-                      variant={rangePlaybackActive && isPlaying ? "destructive" : "default"}
-                      size="sm"
-                      onClick={() => {
-                        if (rangePlaybackActive) {
-                          if (isPlaying) {
-                            handleRangePause();
-                          } else {
-                            handleRangeResume();
-                          }
-                        } else {
-                          handleRangePlay(rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext);
-                        }
-                        setShowRangeControls(false);
-                      }}
-                      disabled={isLoading}
-                      className="flex-1"
-                    >
-                      {isLoading ? (
-                        <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2" />
-                      ) : rangePlaybackActive && isPlaying ? (
-                        <Pause className="w-4 h-4 mr-2" />
-                      ) : (
-                        <Play className="w-4 h-4 mr-2" />
-                      )}
-                      {rangePlaybackActive ? (isPlaying ? 'Pause' : 'Resume') : 'Play Range'}
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
+          <RangePlayerControls
+            surahNumber={Number(surahNumber)}
+            totalAyahs={ayahs.length || surah.numberOfAyahs}
+            rangeStart={rangeStart}
+            rangeEnd={rangeEnd}
+            rangeLoop={rangeLoop}
+            rangeRepeatCount={rangeRepeatCount}
+            rangeContinueNext={rangeContinueNext}
+            showRangeControls={showRangeControls}
+            rangePlaybackActive={rangePlaybackActive}
+            isPlaying={isPlaying}
+            isLoading={isLoading}
+            currentRangeAyah={currentRangeAyah}
+            onSetRangeStart={setRangeStart}
+            onSetRangeEnd={setRangeEnd}
+            onSetRangeLoop={setRangeLoop}
+            onSetRangeRepeatCount={setRangeRepeatCount}
+            onSetRangeContinueNext={setRangeContinueNext}
+            onToggleControls={() => setShowRangeControls(!showRangeControls)}
+            onPlay={() => {
+              handleRangePlay(rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext);
+              setShowRangeControls(false);
+            }}
+            onPause={handleRangePause}
+            onResume={handleRangeResume}
+            onStop={handleRangeStop}
+          />
         </div>
 
         {/* View Mode Toggle with Surah Navigation */}
