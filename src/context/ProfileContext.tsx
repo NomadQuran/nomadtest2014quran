@@ -70,17 +70,24 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
   const [settingsLoaded, setSettingsLoaded] = useState(false);
 
   useEffect(() => {
+    // Track which user ID we've already fetched to prevent double-fetch
+    let fetchedUserId: string | null = null;
+
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_, session) => {
         setUser(session?.user ?? null);
         
         if (session?.user) {
+          // Skip if we already fetched for this user (from getSession)
+          if (fetchedUserId === session.user.id) return;
+          fetchedUserId = session.user.id;
           // Defer profile fetch to avoid deadlock
           setTimeout(() => {
             fetchProfile(session.user.id);
           }, 0);
         } else {
+          fetchedUserId = null;
           setProfile(null);
           setSettingsLoaded(false);
           setLoading(false);
@@ -92,6 +99,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       if (session?.user) {
+        fetchedUserId = session.user.id;
         fetchProfile(session.user.id);
       } else {
         setLoading(false);
