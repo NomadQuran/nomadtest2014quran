@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Info, ChevronLeft, ChevronRight, Maximize2, Play } from 'lucide-react';
-import { useVirtualizedList } from '@/hooks/useVirtualizedList';
 import Header from '@/components/layout/Header';
 import BackgroundLayer from '@/components/layout/BackgroundLayer';
 import BottomNav from '@/components/layout/BottomNav';
@@ -25,10 +24,10 @@ import { cn } from '@/lib/utils';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
 
-// Virtualization threshold - only virtualize long surahs
-const VIRTUALIZATION_THRESHOLD = 50;
+// Long surahs use CSS content-visibility for smooth native virtualization
 
 // Stable wrapper to avoid re-creating ref/onClick callbacks inside .map()
+// Uses content-visibility: auto for native browser virtualization (no scroll jumps)
 const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusMode, children }: {
   index: number;
   ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
@@ -45,7 +44,15 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
   }, [wordByWordMode, onEnterFocusMode, index]);
 
   return (
-    <div ref={refCb} onClick={handleClick} className={cn(!wordByWordMode && "cursor-pointer")}>
+    <div
+      ref={refCb}
+      onClick={handleClick}
+      className={cn(!wordByWordMode && "cursor-pointer")}
+      style={{
+        contentVisibility: 'auto',
+        containIntrinsicSize: 'auto 300px',
+      }}
+    >
       {children}
     </div>
   );
@@ -115,14 +122,7 @@ const SurahPage: React.FC = () => {
 
   const { loading, error, fetchSurah, fetchBismillahTranslation } = useQuranData();
 
-  // Virtualization for long surahs
-  const { containerRef: virtualContainerRef, visibleRange, shouldVirtualize, spacerTopHeight, spacerBottomHeight, refresh: refreshVirtualization } = useVirtualizedList({
-    itemCount: ayahs.length,
-    estimatedItemHeight: 280,
-    overscan: 4,
-    threshold: VIRTUALIZATION_THRESHOLD,
-    enabled: surahReady && !loading,
-  });
+  const virtualContainerRef = useRef<HTMLDivElement>(null);
 
   const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
 
@@ -619,11 +619,7 @@ const SurahPage: React.FC = () => {
           </div>
         ) : (
           <div ref={virtualContainerRef} className="space-y-4">
-            {shouldVirtualize && <div style={{ height: spacerTopHeight }} />}
-            {(shouldVirtualize
-              ? ayahs.slice(visibleRange.start, visibleRange.end).map((ayah, i) => ({ ayah, index: visibleRange.start + i }))
-              : ayahs.map((ayah, index) => ({ ayah, index }))
-            ).map(({ ayah, index }) => {
+            {ayahs.map((ayah, index) => {
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
               const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
@@ -685,7 +681,6 @@ const SurahPage: React.FC = () => {
                 </AyahWrapper>
               );
             })}
-            {shouldVirtualize && <div style={{ height: spacerBottomHeight }} />}
           </div>
         )}
       </main>
