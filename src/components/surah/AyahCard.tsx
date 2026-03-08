@@ -20,6 +20,9 @@ interface AyahCardProps {
   isPinned?: boolean;
   onTogglePin?: (ayahNumber: number) => void;
   skipAnimation?: boolean;
+  /** Pre-computed from parent to avoid DOM reads in render */
+  solidWhiteCard?: boolean;
+  solidBeigeCard?: boolean;
 }
 
 const AyahCard: React.FC<AyahCardProps> = ({
@@ -35,6 +38,8 @@ const AyahCard: React.FC<AyahCardProps> = ({
   isPinned = false,
   onTogglePin,
   skipAnimation = false,
+  solidWhiteCard = false,
+  solidBeigeCard = false,
 }) => {
   const { showTransliteration, showTranslation, useTajweed, progress, updateProgress, arabicFontSize, tajweedFontSize } = useQuran();
   const { isPlaying: globalIsPlaying, isLoading: globalIsLoading, currentTrack, playAyah, stopAudio } = useAudio();
@@ -83,20 +88,23 @@ const AyahCard: React.FC<AyahCardProps> = ({
     }
   };
 
-  const isSolidWhite = document.documentElement.dataset.solidWhiteCard === '1';
-  const isSolidBeige = document.documentElement.dataset.solidBeigeCard === '1';
-  const isSolidOverride = isSolidWhite || isSolidBeige;
-  const solidColor = isSolidWhite ? '#ffffff' : isSolidBeige ? '#e8dcc8' : undefined;
+  // Use props instead of DOM reads (lifted to parent)
+  const isSolidOverride = solidWhiteCard || solidBeigeCard;
+  const solidColor = solidWhiteCard ? '#ffffff' : solidBeigeCard ? '#e8dcc8' : undefined;
   const hideBorders = isSolidOverride && isTajweed && useTajweed;
   const effectivePlainArabicFontSize = useTajweed && !isTajweed ? tajweedFontSize : arabicFontSize;
   const effectiveTajweedFontSizeRem = `${2.1 * tajweedFontSize}rem`;
   const isFatihaBismillah = surahNumber === 1 && ayahNumber === 1;
 
+  // Cap staggered animations: only first 8 items get staggered, rest appear instantly
+  const shouldAnimate = !skipAnimation && index < 8;
+  const animationDelay = shouldAnimate ? `${index * 40}ms` : undefined;
+
   return (
     <div 
       className={cn(
         "rounded-2xl p-5 shadow-soft border transition-all duration-300 backdrop-blur-md",
-        !skipAnimation && "animate-fade-in-up",
+        shouldAnimate && "animate-fade-in-up",
         hideBorders
           ? "border-transparent shadow-none"
           : isPinned
@@ -109,7 +117,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
         !hideBorders && isMemorized && !isCurrentlyPlaying && !isPinned && "ring-2 ring-gold/30"
       )}
       style={{ 
-        animationDelay: skipAnimation ? undefined : `${index * 50}ms`,
+        animationDelay,
         backgroundColor: isPinned
           ? 'hsl(var(--gold) / 0.15)'
           : isRangePlaybackActive && !isCurrentlyPlaying
@@ -194,7 +202,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
       {/* Arabic text */}
       {(isTajweed && useTajweed) ? (
-        <div className={cn("mb-4 rounded-xl overflow-hidden text-center", !hideBorders && "border border-border/30")} style={{ backgroundColor: isSolidBeige ? '#e8dcc8' : '#ffffff' }}>
+        <div className={cn("mb-4 rounded-xl overflow-hidden text-center", !hideBorders && "border border-border/30")} style={{ backgroundColor: solidBeigeCard ? '#e8dcc8' : '#ffffff' }}>
           <p 
             className="tajweed-text text-center inline-block"
             style={{
@@ -244,4 +252,5 @@ const AyahCard: React.FC<AyahCardProps> = ({
   );
 };
 
-export default AyahCard;
+// Memoize to prevent re-renders when parent state changes but props are same
+export default React.memo(AyahCard);
