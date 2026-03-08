@@ -401,10 +401,6 @@ const SurahPage: React.FC = () => {
     }
   }, [ayahs.length, surahNumber, expectedAyahCount, startRangePlayback]);
 
-  if (!surah) {
-    return <div>Surah not found</div>;
-  }
-
   const enterFocusMode = useCallback((index: number) => {
     setFocusedAyahIndex(index);
     setFocusMode(true);
@@ -429,6 +425,10 @@ const SurahPage: React.FC = () => {
       stopAudio();
     }
   }, [rangePlaybackActive, stopAudio]);
+
+  if (!surah) {
+    return <div>Surah not found</div>;
+  }
 
   // Focus mode - use extracted component
   if (focusMode && ayahs.length > 0 && surah) {
