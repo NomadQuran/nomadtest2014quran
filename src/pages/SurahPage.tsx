@@ -76,6 +76,17 @@ const SurahPage: React.FC = () => {
   });
   
   const ayahRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const listRef = useRef<List>(null);
+  const itemSizeCache = useRef<Map<number, number>>(new Map());
+  
+  // Lift DOM reads out of render - compute once per surah load
+  const [solidWhiteCard, setSolidWhiteCard] = useState(false);
+  const [solidBeigeCard, setSolidBeigeCard] = useState(false);
+  
+  useEffect(() => {
+    setSolidWhiteCard(document.documentElement.dataset.solidWhiteCard === '1');
+    setSolidBeigeCard(document.documentElement.dataset.solidBeigeCard === '1');
+  }, [surahNumber]);
 
   const { loading, error, fetchSurah } = useQuranData();
   const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
