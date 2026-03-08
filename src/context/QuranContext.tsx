@@ -358,6 +358,16 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   }, [isAuthenticated, updateSettings]);
 
+  const setArabicFontSize = useCallback((size: number) => {
+    setArabicFontSizeState(size);
+    localStorage.setItem('quran-arabic-font-size', String(size));
+  }, []);
+
+  const setTajweedFontSize = useCallback((size: number) => {
+    setTajweedFontSizeState(size);
+    localStorage.setItem('quran-tajweed-font-size', String(size));
+  }, []);
+
   // Apply Tajweed theme CSS variables
   useEffect(() => {
     const root = document.documentElement;
