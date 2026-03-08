@@ -276,7 +276,8 @@ export const useQuranData = () => {
     surahNumber: number, 
     useTajweed: boolean = false,
     languageCode: string = 'en',
-    edition?: FawazEdition
+    edition?: FawazEdition,
+    options?: { skipTransliteration?: boolean }
   ): Promise<CachedSurahData | null> => {
     setLoading(true);
     setError(null);
