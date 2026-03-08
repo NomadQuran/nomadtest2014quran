@@ -120,6 +120,7 @@ const ThemeInitializer: React.FC = () => {
   useLayoutEffect(() => {
     applyBackground();
     document.documentElement.dataset.solidWhiteCard = localStorage.getItem('ayah-card-solid-white') === 'true' ? '1' : '0';
+    document.documentElement.dataset.solidBeigeCard = localStorage.getItem('ayah-card-solid-beige') === 'true' ? '1' : '0';
     setMounted(true);
   }, []);
 

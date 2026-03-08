@@ -503,6 +503,13 @@ const ExtendedThemeSelector: React.FC = () => {
     return false;
   });
 
+  const [solidBeigeCard, setSolidBeigeCard] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('ayah-card-solid-beige') === 'true';
+    }
+    return false;
+  });
+
   // Apply all theme CSS variables
   useEffect(() => {
     const root = document.documentElement;
@@ -814,8 +821,25 @@ const ExtendedThemeSelector: React.FC = () => {
               checked={solidWhiteCard}
               onCheckedChange={(checked) => {
                 setSolidWhiteCard(checked);
+                if (checked) { setSolidBeigeCard(false); localStorage.setItem('ayah-card-solid-beige', 'false'); document.documentElement.dataset.solidBeigeCard = '0'; }
                 localStorage.setItem('ayah-card-solid-white', String(checked));
                 document.documentElement.dataset.solidWhiteCard = checked ? '1' : '0';
+              }}
+            />
+          </div>
+
+          <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/50">
+            <div>
+              <Label className="text-sm font-medium">Solid Beige Background</Label>
+              <p className="text-xs text-muted-foreground mt-0.5">Use a light beige card background</p>
+            </div>
+            <Switch
+              checked={solidBeigeCard}
+              onCheckedChange={(checked) => {
+                setSolidBeigeCard(checked);
+                if (checked) { setSolidWhiteCard(false); localStorage.setItem('ayah-card-solid-white', 'false'); document.documentElement.dataset.solidWhiteCard = '0'; }
+                localStorage.setItem('ayah-card-solid-beige', String(checked));
+                document.documentElement.dataset.solidBeigeCard = checked ? '1' : '0';
               }}
             />
           </div>
