@@ -74,6 +74,9 @@ export function getCachedTranslation(
   }
 }
 
+// Maximum number of cache entries before LRU eviction
+const MAX_CACHE_ENTRIES = 40;
+
 export function setCachedTranslation(
   surahNumber: number,
   languageCode: string,
@@ -81,6 +84,9 @@ export function setCachedTranslation(
   data: CachedSurahData
 ): void {
   try {
+    // LRU eviction: if we're at capacity, remove oldest entries first
+    enforceMaxCacheEntries(MAX_CACHE_ENTRIES - 1);
+
     const key = getCacheKey(surahNumber, languageCode, useTajweed);
     const cacheEntry: CachedTranslation = {
       data,
