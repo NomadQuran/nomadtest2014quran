@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Play, Pause, X, SkipBack, SkipForward } from 'lucide-react';
+import { Play, Pause, X, SkipBack, SkipForward, Repeat } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { useAudio } from '@/context/AudioContext';
@@ -86,7 +86,7 @@ const MiniPlayer: React.FC = () => {
             <p className="text-xs text-muted-foreground truncate">
               {surah?.name || ''}
               {hasRange && ` • ${rangePlayback.current - rangePlayback.start + 1}/${rangePlayback.end - rangePlayback.start + 1}`}
-              {hasRange && rangePlayback.loop && ' 🔄'}
+              {hasRange && rangePlayback.loop && <Repeat className="inline w-3 h-3 ml-1 text-primary" />}
             </p>
             {hasRange && (
               <Progress value={progressPercent} className="h-1 mt-1" />
