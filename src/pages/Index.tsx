@@ -76,6 +76,15 @@ const Index: React.FC = () => {
     return map;
   }, [progress]);
 
+  // Virtualize the surah list to reduce DOM nodes
+  const { containerRef: virtualContainerRef, visibleRange, shouldVirtualize, spacerTopHeight, spacerBottomHeight } = useVirtualizedList({
+    itemCount: filteredSurahs.length,
+    estimatedItemHeight: 80,
+    overscan: 6,
+    threshold: 30,
+    enabled: true,
+  });
+
   // Throttled scroll position save
   useEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
