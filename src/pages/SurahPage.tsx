@@ -328,7 +328,7 @@ const SurahPage: React.FC = () => {
 
     loadSurah();
     return () => { cancelled = true; };
-  }, [surahNumber, fetchSurah, selectedEdition?.languageCode, selectedEdition]);
+  }, [surahNumber, fetchSurah, selectedEdition?.languageCode, selectedEdition, showTransliteration]);
 
   // Update range end when ayahs load
   useEffect(() => {
