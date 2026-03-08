@@ -295,12 +295,12 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     return monday.toISOString().split('T')[0];
   };
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     await supabase.auth.signOut();
     setUser(null);
     setProfile(null);
     setSettingsLoaded(false);
-  };
+  }, []);
 
   const contextValue = useMemo(() => ({
     user,
