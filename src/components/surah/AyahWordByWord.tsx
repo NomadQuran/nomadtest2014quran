@@ -136,7 +136,7 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
               isThisPlaying && "animate-pulse-gold"
             )}
           >
-            {isLoading ? (
+            {isThisLoading ? (
               <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
             ) : isThisPlaying ? (
               <Pause className="w-5 h-5" />
