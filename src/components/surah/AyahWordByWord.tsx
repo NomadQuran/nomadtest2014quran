@@ -56,20 +56,10 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
     loadWords();
   }, [surahNumber, ayahNumber, fetchVerseWords]);
 
-  // Sync local state with hook state
+  // Sync local playing state with hook state
   useEffect(() => {
-    if (!isCurrentAyah && isThisPlaying) {
-      stop();
-      setIsThisPlaying(false);
-    }
-  }, [isCurrentAyah, isThisPlaying, stop]);
-
-  // Update local state based on hook state
-  useEffect(() => {
-    if (isCurrentAyah) {
-      setIsThisPlaying(isPlaying);
-    }
-  }, [isPlaying, isCurrentAyah]);
+    setIsThisPlaying(isPlaying);
+  }, [isPlaying]);
 
   const handlePlayPause = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -77,12 +67,9 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
     if (isThisPlaying) {
       stop();
       setIsThisPlaying(false);
-      setGlobalIsPlaying(false);
     } else {
-      setCurrentAyah({ surah: surahNumber, ayah: ayahNumber });
       await play(surahNumber, ayahNumber);
       setIsThisPlaying(true);
-      setGlobalIsPlaying(true);
     }
   };
 
