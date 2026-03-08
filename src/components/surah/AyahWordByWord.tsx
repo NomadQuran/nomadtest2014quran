@@ -97,7 +97,7 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
         !skipAnimation && "animate-fade-in-up",
         isCurrentlyPlaying
           ? "border-primary ring-2 ring-primary/30 shadow-lg bg-primary/5"
-          : isCurrentAyah
+          : isThisPlaying
             ? "border-gold shadow-glow"
             : "border-border/50 hover:border-primary/30",
         isMemorized && !isCurrentlyPlaying && "ring-2 ring-gold/30"
