@@ -432,7 +432,14 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   }, [isAuthenticated, user]);
 
-  const contextValue = useMemo(() => ({
+  // Flush pending progress writes on unmount
+  useEffect(() => {
+    return () => {
+      if (progressWriteTimer.current) clearTimeout(progressWriteTimer.current);
+      flushProgressToStorage();
+    };
+  }, [flushProgressToStorage]);
+
     selectedReciter,
     setSelectedReciter,
     selectedEdition,
