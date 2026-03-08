@@ -506,7 +506,7 @@ const SurahPage: React.FC = () => {
                 />
               </div>
             ) : (
-              <p className="arabic-text text-3xl text-foreground leading-loose mb-6 text-center">
+              <p className="arabic-text text-foreground leading-loose mb-6 text-center" style={{ fontSize: `${1.875 * arabicFontSize}rem` }}>
                 {currentAyah.plainArabic}
               </p>
             )}
