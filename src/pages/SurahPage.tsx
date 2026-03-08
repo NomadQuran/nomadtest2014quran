@@ -74,7 +74,7 @@ const SurahPage: React.FC = () => {
   const ayahRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   const { loading, error, fetchSurah } = useQuranData();
-  const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration } = useQuran();
+  const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
 
   const surah = surahList.find(s => s.number === Number(surahNumber));
   const currentAyahNumber = focusedAyahIndex + 1;
