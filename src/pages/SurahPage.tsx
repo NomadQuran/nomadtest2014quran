@@ -278,7 +278,7 @@ const SurahPage: React.FC = () => {
     if (isPlaying) {
       stopAudio();
     } else {
-      await playAyah(Number(surahNumber), currentAyahNumber);
+      await playAyah(surahNum, currentAyahNumber);
     }
   };
 
