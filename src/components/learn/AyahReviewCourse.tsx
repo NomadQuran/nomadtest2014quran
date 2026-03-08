@@ -8,7 +8,7 @@ import { Progress } from '@/components/ui/progress';
 import { Card } from '@/components/ui/card';
 import { useQuran } from '@/context/QuranContext';
 import { useQuranData } from '@/hooks/useQuranData';
-import { surahList } from '@/data/surahs';
+import { surahMap } from '@/data/surahs';
 import { MemorizationProgress } from '@/types/quran';
 import { updateDailyStats } from './AyahReviewStats';
 import QuizCard from './QuizCard';
