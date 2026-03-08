@@ -103,7 +103,9 @@ const AyahCard: React.FC<AyahCardProps> = ({
           ? 'hsl(var(--gold) / 0.15)'
           : isRangePlaybackActive && !isCurrentlyPlaying
             ? 'hsl(var(--primary) / 0.15)'
-            : 'var(--ayah-card-resolved-bg)'
+            : document.documentElement.dataset.solidWhiteCard === '1'
+              ? '#ffffff'
+              : `hsl(var(--custom-ayah-card) / var(--ayah-card-opacity, 0.85))`
       }}
     >
       {/* Header */}
