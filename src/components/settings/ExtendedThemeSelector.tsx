@@ -38,9 +38,9 @@ import geometricCeiling from '@/assets/backgrounds/geometric-ceiling.jpg';
 
 const backgroundImageOptions = [
   { id: 'none', name: 'None', src: null, isPattern: false },
-  { id: 'pattern-chevrons', name: 'Chevrons', src: null, isPattern: true },
-  { id: 'pattern-dots', name: 'Dots', src: null, isPattern: true },
-  { id: 'pattern-squares', name: 'Squares', src: null, isPattern: true },
+  { id: 'pattern-star-lattice', name: 'Star Lattice', src: null, isPattern: true },
+  { id: 'pattern-diamond-trellis', name: 'Diamond Trellis', src: null, isPattern: true },
+  { id: 'pattern-mosaic', name: 'Mosaic', src: null, isPattern: true },
   { id: 'alhambra', name: 'Alhambra Palace', src: alhambraInterior, isPattern: false },
   { id: 'riad', name: 'Moroccan Riad', src: moroccanRiad, isPattern: false },
   { id: 'mosque', name: 'Mosque Interior', src: mosqueInterior, isPattern: false },
