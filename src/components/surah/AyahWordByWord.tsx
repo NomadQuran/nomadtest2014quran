@@ -32,9 +32,6 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
   const {
     showTransliteration,
     showTranslation,
-    currentAyah,
-    setCurrentAyah,
-    setIsPlaying: setGlobalIsPlaying,
     progress,
     updateProgress,
   } = useQuran();
@@ -42,11 +39,9 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
   const { isPlaying, isLoading, play, stop } = useQuranAudio({
     onEnded: () => {
       setIsThisPlaying(false);
-      setGlobalIsPlaying(false);
     },
   });
 
-  const isCurrentAyah = currentAyah?.surah === surahNumber && currentAyah?.ayah === ayahNumber;
   const ayahProgress = progress.find(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
   const isMemorized = ayahProgress && ayahProgress.level >= 1;
 
