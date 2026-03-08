@@ -263,12 +263,11 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     await updateProfile({ xp, level, streak });
   }, [user, updateProfile]);
 
-  const addWeeklyXP = async (xpToAdd: number) => {
+  const addWeeklyXP = useCallback(async (xpToAdd: number) => {
     if (!user) return;
     
     const weekStart = getWeekStart();
     
-    // Try to update existing record, or insert new one
     const { data: existing } = await supabase
       .from('weekly_xp')
       .select('id, xp')
@@ -286,7 +285,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
         .from('weekly_xp')
         .insert({ user_id: user.id, xp: xpToAdd, week_start: weekStart });
     }
-  };
+  }, [user]);
 
   const getWeekStart = () => {
     const now = new Date();
