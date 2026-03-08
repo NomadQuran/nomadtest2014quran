@@ -108,4 +108,5 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
   );
 };
 
-export default SurahCard;
+// Memoize to prevent re-renders when parent state changes but props are same
+export default React.memo(SurahCard);

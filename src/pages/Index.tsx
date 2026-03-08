@@ -33,7 +33,7 @@ const Index: React.FC = () => {
     }
   }, []);
 
-  const toggleBookmark = (surahNumber: number) => {
+  const toggleBookmark = useCallback((surahNumber: number) => {
     setBookmarkedSurahs(prev => {
       const updated = prev.includes(surahNumber)
         ? prev.filter(n => n !== surahNumber)
@@ -41,7 +41,7 @@ const Index: React.FC = () => {
       localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(updated));
       return updated;
     });
-  };
+  }, []);
 
   const filteredSurahs = useMemo(() => {
     if (!searchQuery.trim()) return surahList;
@@ -54,21 +54,44 @@ const Index: React.FC = () => {
     );
   }, [searchQuery]);
 
-  const getSurahProgress = (surahNumber: number) => {
-    const surah = surahList.find(s => s.number === surahNumber);
-    if (!surah) return 0;
+  // Pre-compute progress for all surahs once (O(n) instead of O(n*m))
+  const surahProgressMap = useMemo(() => {
+    const map = new Map<number, number>();
     
-    const surahProgress = progress.filter(p => p.surahNumber === surahNumber && p.level >= 3);
-    return Math.round((surahProgress.length / surah.numberOfAyahs) * 100);
-  };
+    // Group progress by surah
+    const progressBySurah = new Map<number, number>();
+    for (const p of progress) {
+      if (p.level >= 3) {
+        progressBySurah.set(p.surahNumber, (progressBySurah.get(p.surahNumber) || 0) + 1);
+      }
+    }
+    
+    // Calculate percentage for each surah
+    for (const surah of surahList) {
+      const count = progressBySurah.get(surah.number) || 0;
+      map.set(surah.number, Math.round((count / surah.numberOfAyahs) * 100));
+    }
+    
+    return map;
+  }, [progress]);
 
-  // Continuously save scroll position so it's available when navigating away
+  // Throttled scroll position save
   useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    
     const handleScroll = () => {
-      sessionStorage.setItem('home-scroll-position', String(window.scrollY));
+      if (timeoutId) return;
+      timeoutId = setTimeout(() => {
+        sessionStorage.setItem('home-scroll-position', String(window.scrollY));
+        timeoutId = null;
+      }, 100);
     };
+    
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (timeoutId) clearTimeout(timeoutId);
+    };
   }, []);
 
   return (
@@ -129,7 +152,7 @@ const Index: React.FC = () => {
               <SurahCard
                 key={surah.number}
                 surah={surah}
-                progress={getSurahProgress(surah.number)}
+                progress={surahProgressMap.get(surah.number) || 0}
                 index={index}
                 isBookmarked={bookmarkedSurahs.includes(surah.number)}
                 onToggleBookmark={toggleBookmark}

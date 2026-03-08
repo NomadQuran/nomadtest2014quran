@@ -1,6 +1,7 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Info, ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Play, Pause, BookmarkPlus, BookmarkCheck, Repeat, Repeat1, ListMusic, RotateCcw, Settings2, SkipForward, Check } from 'lucide-react';
+import { useVirtualizedList } from '@/hooks/useVirtualizedList';
 import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
@@ -25,6 +26,9 @@ import { cn } from '@/lib/utils';
 
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
+
+// Virtualization threshold - only virtualize long surahs
+const VIRTUALIZATION_THRESHOLD = 50;
 
 const SurahPage: React.FC = () => {
   const { surahNumber } = useParams<{ surahNumber: string }>();
@@ -72,8 +76,28 @@ const SurahPage: React.FC = () => {
   });
   
   const ayahRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  
+  
+  // Lift DOM reads out of render - compute once per surah load
+  const [solidWhiteCard, setSolidWhiteCard] = useState(false);
+  const [solidBeigeCard, setSolidBeigeCard] = useState(false);
+  
+  useEffect(() => {
+    setSolidWhiteCard(document.documentElement.dataset.solidWhiteCard === '1');
+    setSolidBeigeCard(document.documentElement.dataset.solidBeigeCard === '1');
+  }, [surahNumber]);
 
   const { loading, error, fetchSurah } = useQuranData();
+
+  // Virtualization for long surahs
+  const { containerRef: virtualContainerRef, visibleRange, shouldVirtualize, spacerTopHeight, spacerBottomHeight, refresh: refreshVirtualization } = useVirtualizedList({
+    itemCount: ayahs.length,
+    estimatedItemHeight: 280,
+    overscan: 4,
+    threshold: VIRTUALIZATION_THRESHOLD,
+    enabled: surahReady && !loading,
+  });
+
   const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
 
   const surah = surahList.find(s => s.number === Number(surahNumber));
@@ -498,7 +522,7 @@ const SurahPage: React.FC = () => {
           <div className="min-h-full p-6 flex flex-col justify-center">
             {/* Arabic text */}
             {(currentAyah.hasTajweed && useTajweed) ? (
-              <div className={cn("mb-6 rounded-2xl border border-border overflow-hidden text-center")} style={{ backgroundColor: document.documentElement.dataset.solidBeigeCard === '1' ? '#e8dcc8' : '#ffffff' }}>
+              <div className={cn("mb-6 rounded-2xl border border-border overflow-hidden text-center")} style={{ backgroundColor: solidBeigeCard ? '#e8dcc8' : '#ffffff' }}>
                 <p 
                   className="tajweed-text text-center inline-block"
                   style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: isFatihaBismillah ? '2.5' : '3', padding: '1.5rem', maxWidth: '100%', whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal', overflow: 'visible' }}
@@ -977,42 +1001,51 @@ const SurahPage: React.FC = () => {
             </Button>
           </div>
         ) : (
-          <div className="space-y-4">
-            {ayahs.map((ayah, index) => (
-              <div 
-                key={index} 
-                ref={(el) => {
-                  if (el) ayahRefs.current.set(index + 1, el);
-                }}
-                onClick={() => !wordByWordMode && enterFocusMode(index)}
-                className={cn(!wordByWordMode && "cursor-pointer")}
-              >
-                {wordByWordMode ? (
-                  <AyahWordByWord
-                    surahNumber={Number(surahNumber)}
-                    ayahNumber={index + 1}
-                    index={index}
-                    isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
-                    skipAnimation={skipAnimation}
-                  />
-                ) : (
-                  <AyahCard
-                    surahNumber={Number(surahNumber)}
-                    ayahNumber={index + 1}
-                    arabicText={useTajweed && ayah.hasTajweed ? ayah.tajweedHtml : ayah.plainArabic}
-                    translation={ayah.translation}
-                    transliteration={ayah.transliteration}
-                    isTajweed={useTajweed && ayah.hasTajweed}
-                    index={index}
-                    isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
-                    isRangePlaybackActive={rangePlaybackActive}
-                    isPinned={pinnedAyah === index + 1}
-                    onTogglePin={togglePinnedAyah}
-                    skipAnimation={skipAnimation}
-                  />
-                )}
-              </div>
-            ))}
+          <div ref={virtualContainerRef} className="space-y-4">
+            {shouldVirtualize && <div style={{ height: spacerTopHeight }} />}
+            {ayahs.map((ayah, index) => {
+              // Skip items outside visible range when virtualized
+              if (shouldVirtualize && (index < visibleRange.start || index >= visibleRange.end)) return null;
+              
+              return (
+                <div 
+                  key={index} 
+                  ref={(el) => {
+                    if (el) ayahRefs.current.set(index + 1, el);
+                  }}
+                  onClick={() => !wordByWordMode && enterFocusMode(index)}
+                  className={cn(!wordByWordMode && "cursor-pointer")}
+                >
+                  {wordByWordMode ? (
+                    <AyahWordByWord
+                      surahNumber={Number(surahNumber)}
+                      ayahNumber={index + 1}
+                      index={index}
+                      isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
+                      skipAnimation={skipAnimation}
+                    />
+                  ) : (
+                    <AyahCard
+                      surahNumber={Number(surahNumber)}
+                      ayahNumber={index + 1}
+                      arabicText={useTajweed && ayah.hasTajweed ? ayah.tajweedHtml : ayah.plainArabic}
+                      translation={ayah.translation}
+                      transliteration={ayah.transliteration}
+                      isTajweed={useTajweed && ayah.hasTajweed}
+                      index={index}
+                      isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
+                      isRangePlaybackActive={rangePlaybackActive}
+                      isPinned={pinnedAyah === index + 1}
+                      onTogglePin={togglePinnedAyah}
+                      skipAnimation={skipAnimation}
+                      solidWhiteCard={solidWhiteCard}
+                      solidBeigeCard={solidBeigeCard}
+                    />
+                  )}
+                </div>
+              );
+            })}
+            {shouldVirtualize && <div style={{ height: spacerBottomHeight }} />}
           </div>
         )}
       </main>
