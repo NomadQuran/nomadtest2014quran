@@ -7,38 +7,44 @@ import { toast } from 'sonner';
 interface UseQuranAudioOptions {
   onEnded?: () => void;
   onError?: (error: string) => void;
+  onMediaPause?: () => void;
+  onMediaPlay?: () => void;
 }
 
-export const useQuranAudio = (options: UseQuranAudioOptions & { onMediaPause?: () => void; onMediaPlay?: () => void } = {}) => {
+export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
   const { selectedReciter } = useQuran();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  // Stabilize options via ref so callbacks don't depend on object identity
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+
+  const reciterRef = useRef(selectedReciter);
+  reciterRef.current = selectedReciter;
+
   const getOrCreateAudio = useCallback(() => {
     if (!audioRef.current) {
       const audio = new Audio();
-      // Critical for iOS Safari
       audio.setAttribute('playsinline', 'true');
       audio.setAttribute('webkit-playsinline', 'true');
-      // Don't set crossOrigin here; some CDNs reject CORS media loads and browsers surface it as "no supported source".
       audio.preload = 'auto';
       
       audioRef.current = audio;
 
-      // Register Media Session action handlers for lock screen controls
       if ('mediaSession' in navigator) {
         navigator.mediaSession.setActionHandler('pause', () => {
           audio.pause();
           setIsPlaying(false);
           navigator.mediaSession.playbackState = 'paused';
-          options.onMediaPause?.();
+          optionsRef.current.onMediaPause?.();
         });
         navigator.mediaSession.setActionHandler('play', () => {
           audio.play().catch(() => {});
           setIsPlaying(true);
           navigator.mediaSession.playbackState = 'playing';
-          options.onMediaPlay?.();
+          optionsRef.current.onMediaPlay?.();
         });
         navigator.mediaSession.setActionHandler('stop', () => {
           audio.pause();
@@ -54,58 +60,45 @@ export const useQuranAudio = (options: UseQuranAudioOptions & { onMediaPause?: (
   const play = useCallback(async (surahNumber: number, ayahNumber: number) => {
     const audio = getOrCreateAudio();
     
-    // Stop any current playback
     audio.pause();
     audio.currentTime = 0;
     
     setIsLoading(true);
     
-    const audioUrl = getAudioUrl(selectedReciter.id, surahNumber, ayahNumber);
-    console.log('[QuranAudio] Playing:', audioUrl);
+    const audioUrl = getAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
 
-    // Set up event handlers
-    const handleCanPlay = () => {
-      console.log('[QuranAudio] Can play');
+    audio.oncanplay = () => {
       setIsLoading(false);
     };
 
-    const handlePlay = () => {
-      console.log('[QuranAudio] Playing');
+    audio.onplay = () => {
       setIsPlaying(true);
       setIsLoading(false);
       
-      // Set Media Session metadata for lock screen controls
       if ('mediaSession' in navigator) {
         const surah = surahList.find(s => s.number === surahNumber);
         navigator.mediaSession.metadata = new MediaMetadata({
           title: `Ayah ${ayahNumber}`,
-          artist: selectedReciter.name,
+          artist: reciterRef.current.name,
           album: surah ? `${surah.englishName} (${surah.name})` : `Surah ${surahNumber}`,
         });
         navigator.mediaSession.playbackState = 'playing';
       }
     };
 
-    const handleEnded = () => {
-      console.log('[QuranAudio] Ended');
+    audio.onended = () => {
       setIsPlaying(false);
       if ('mediaSession' in navigator) {
-        // Keep session as 'paused' (not 'none') so the OS doesn't kill
-        // the audio session between ayahs during range/continuous playback.
-        // This prevents lockscreen playback from stopping.
         navigator.mediaSession.playbackState = 'paused';
       }
-      options.onEnded?.();
+      optionsRef.current.onEnded?.();
     };
 
-    const handleError = (e: Event) => {
+    audio.onerror = (e: Event) => {
       const audioElement = e.target as HTMLAudioElement;
-      const errorMessage = audioElement.error?.message || 'Unknown audio error';
-      console.error('[QuranAudio] Error:', audioElement.error?.code, errorMessage);
       setIsPlaying(false);
       setIsLoading(false);
       
-      // Provide user-friendly error messages
       let userMessage = 'Could not play audio';
       if (audioElement.error?.code === MediaError.MEDIA_ERR_NETWORK) {
         userMessage = 'Network error. Check your connection.';
@@ -114,34 +107,21 @@ export const useQuranAudio = (options: UseQuranAudioOptions & { onMediaPause?: (
       }
       
       toast.error(userMessage);
-      options.onError?.(userMessage);
+      optionsRef.current.onError?.(userMessage);
     };
 
-    const handleAbort = () => {
-      // Only log abort if src is set (ignore cleanup-triggered aborts)
+    audio.onabort = () => {
       if (audioRef.current?.src) {
-        console.log('[QuranAudio] Aborted');
+        setIsPlaying(false);
+        setIsLoading(false);
       }
-      setIsPlaying(false);
-      setIsLoading(false);
     };
-
-    // Remove old listeners and add new ones
-    audio.oncanplay = handleCanPlay;
-    audio.onplay = handlePlay;
-    audio.onended = handleEnded;
-    audio.onerror = handleError;
-    audio.onabort = handleAbort;
 
     try {
-      // Set source and load
       audio.src = audioUrl;
       audio.load();
-      
-      // Wait for the audio to be ready enough to play
       await audio.play();
     } catch (error) {
-      console.error('[QuranAudio] Play failed:', error);
       setIsLoading(false);
       setIsPlaying(false);
       
@@ -155,7 +135,7 @@ export const useQuranAudio = (options: UseQuranAudioOptions & { onMediaPause?: (
         }
       }
     }
-  }, [selectedReciter.id, selectedReciter.name, getOrCreateAudio, options]);
+  }, [getOrCreateAudio]);
 
   const pause = useCallback(() => {
     if (audioRef.current) {
