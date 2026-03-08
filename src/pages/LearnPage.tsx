@@ -892,7 +892,7 @@ const LearnPage: React.FC = () => {
                   key={`fillblank-${session[currentIndex].surahNumber}-${session[currentIndex].ayahNumber}-${currentIndex}`}
                   surahNumber={session[currentIndex].surahNumber}
                   ayahNumber={session[currentIndex].ayahNumber}
-                  surahName={surahList.find(s => s.number === session[currentIndex].surahNumber)?.englishName || ''}
+                  surahName={surahMap.get(session[currentIndex].surahNumber)?.englishName || ''}
                   onCorrect={handleCorrect}
                   onIncorrect={handleIncorrect}
                 />
