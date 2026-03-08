@@ -27,6 +27,7 @@ export interface Profile {
   xp: number;
   level: number;
   streak: number;
+  username_changes: number;
   created_at: string;
   updated_at: string;
   // Settings
