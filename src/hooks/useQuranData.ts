@@ -202,7 +202,7 @@ async function fetchFromFawaz(edition: string, surahNumber: number): Promise<any
   // Check in-memory cache first
   const cached = editionCache.get(edition);
   if (cached && Date.now() - cached.timestamp < EDITION_CACHE_TTL) {
-    return extractSurahFromEdition(cached.quran, surahNumber);
+    return extractSurahFromEdition(cached.quran, surahNumber, edition);
   }
 
   let fullEditionData = null;
