@@ -21,6 +21,9 @@ const LeaderboardList: React.FC = () => {
   const { leagues, loading: leaguesLoading, createLeague, joinLeague, leaveLeague, deleteLeague, getLeagueMembers, getLeagueLeaderboard } = useLeagues(user?.id);
   const [showSearch, setShowSearch] = useState(false);
 
+  // Fetch default tab (weekly) on mount
+  useEffect(() => { fetchWeeklyLeaderboard(); }, [fetchWeeklyLeaderboard]);
+
   const getRankStyle = (rank: number) => {
     if (rank === 1) return 'bg-yellow-500 text-white';
     if (rank === 2) return 'bg-slate-400 text-white';
