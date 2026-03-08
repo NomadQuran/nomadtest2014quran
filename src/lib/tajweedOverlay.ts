@@ -261,14 +261,18 @@ export function prefetchTajweedData(surahNumber: number): void {
  * Check if QCF V4 tajweed data is already cached for a surah.
  */
 export function isTajweedCached(surahNumber: number): boolean {
-  return qcfCache.has(surahNumber) || loadFromStorage(surahNumber) !== null;
+  // Sync check: only in-memory cache (fast)
+  return qcfCache.has(surahNumber);
 }
 
 /**
- * Download QCF V4 tajweed data for all 114 surahs.
- * Calls onProgress(surahNumber) after each surah is fetched.
- * Returns the number of successfully downloaded surahs.
+ * Async check if QCF V4 tajweed data is cached (checks IndexedDB too).
  */
+export async function isTajweedCachedAsync(surahNumber: number): Promise<boolean> {
+  if (qcfCache.has(surahNumber)) return true;
+  const stored = await loadFromStorage(surahNumber);
+  return stored !== null;
+}
 export async function downloadAllTajweedData(
   onProgress?: (surah: number) => void
 ): Promise<number> {
