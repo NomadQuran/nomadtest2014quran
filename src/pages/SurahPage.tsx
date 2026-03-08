@@ -610,11 +610,7 @@ const SurahPage: React.FC = () => {
           </div>
         ) : (
           <div ref={virtualContainerRef} className="space-y-4">
-            {shouldVirtualize && <div style={{ height: spacerTopHeight }} />}
-            {(shouldVirtualize
-              ? ayahs.slice(visibleRange.start, visibleRange.end).map((ayah, i) => ({ ayah, index: visibleRange.start + i }))
-              : ayahs.map((ayah, index) => ({ ayah, index }))
-            ).map(({ ayah, index }) => {
+            {ayahs.map((ayah, index) => {
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
               const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
@@ -676,7 +672,6 @@ const SurahPage: React.FC = () => {
                 </AyahWrapper>
               );
             })}
-            {shouldVirtualize && <div style={{ height: spacerBottomHeight }} />}
           </div>
         )}
       </main>
