@@ -648,3 +648,5 @@ const SurahPage: React.FC = () => {
     </>
   );
 };
+
+export default SurahPage;
