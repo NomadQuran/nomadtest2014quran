@@ -75,7 +75,7 @@ const SurahPage: React.FC = () => {
 
   // Reset range controls when surah changes
   useEffect(() => {
-    const s = surahList.find(s => s.number === Number(surahNumber));
+    const s = surahList.find(s => s.number === surahNum);
     const total = s?.numberOfAyahs || 1;
     setRangeStart(1);
     setRangeEnd(total);
