@@ -50,15 +50,13 @@ export function useVirtualizedList({
     
     updateVisibleRange();
     
-    let ticking = false;
+    let rafId: number | null = null;
     const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(() => {
-          updateVisibleRange();
-          ticking = false;
-        });
-      }
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        updateVisibleRange();
+        rafId = null;
+      });
     };
     
     window.addEventListener('scroll', onScroll, { passive: true });
