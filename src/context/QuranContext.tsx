@@ -119,7 +119,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const [tajweedFontSize, setTajweedFontSizeState] = useState<number>(() => {
     const saved = localStorage.getItem('quran-tajweed-font-size');
-    return saved ? parseFloat(saved) : 1;
+    return saved ? parseFloat(saved) : 0.7;
   });
   
   const [isPlaying, setIsPlaying] = useState(false);
