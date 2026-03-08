@@ -203,6 +203,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       localStorage.setItem('app-background-opacity', String(profile.background_opacity ?? 0.6));
       applyBackground(profile.background_image || 'mosque');
       
+      const root = document.documentElement;
       // Re-apply custom theme colors
       if (profile.custom_theme_colors && typeof profile.custom_theme_colors === 'object') {
         const colors = profile.custom_theme_colors as Record<string, string>;
