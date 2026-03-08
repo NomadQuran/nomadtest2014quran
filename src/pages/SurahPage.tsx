@@ -309,7 +309,7 @@ const SurahPage: React.FC = () => {
     const loadSurah = async () => {
       if (!surahNumber) return;
 
-      const num = Number(surahNumber);
+      const num = surahNum;
       const lang = selectedEdition?.languageCode || 'en';
 
       // Fetch plain KFGQPC data only — tajweed is an overlay, not a separate text
@@ -319,28 +319,38 @@ const SurahPage: React.FC = () => {
       const translationByAyah = new Map(plainData.translation.map(a => [a.numberInSurah, a.text] as const));
       const transliterationByAyah = new Map(plainData.transliteration.map(a => [a.numberInSurah, a.text] as const));
 
-      // Build tajweed HTML overlay — must complete fully before displaying
+      // Show plain text immediately — tajweed overlay will be applied async
+      const initialAyahs = plainData.arabic.map((arabic) => ({
+        plainArabic: arabic.text,
+        tajweedHtml: arabic.text, // placeholder until tajweed loads
+        arabic: arabic.text,
+        translation: translationByAyah.get(arabic.numberInSurah) || '',
+        transliteration: transliterationByAyah.get(arabic.numberInSurah) || '',
+        hasTajweed: false,
+      }));
+
+      // Atomic update: show content with plain Arabic right away
+      setAyahs(initialAyahs);
+      setSurahReady(true);
+
+      // Build tajweed HTML overlay asynchronously — update in place when ready
       const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
       const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
       if (cancelled) return;
 
-      const combinedAyahs = plainData.arabic.map((arabic) => ({
-        plainArabic: arabic.text,
-        tajweedHtml: tajweedMap.get(arabic.numberInSurah) || arabic.text,
-        arabic: arabic.text,
-        translation: translationByAyah.get(arabic.numberInSurah) || '',
-        transliteration: transliterationByAyah.get(arabic.numberInSurah) || '',
-        hasTajweed: tajweedMap.has(arabic.numberInSurah),
-      }));
-
-      // Atomic update: set ayahs and mark ready in same tick — no flash possible
-      setAyahs(combinedAyahs);
-      setSurahReady(true);
+      if (tajweedMap.size > 0) {
+        setAyahs(prev => prev.map((ayah, i) => {
+          const ayahNum = i + 1;
+          const tajweedHtml = tajweedMap.get(ayahNum);
+          if (!tajweedHtml) return ayah;
+          return { ...ayah, tajweedHtml, hasTajweed: true };
+        }));
+      }
     };
 
     loadSurah();
     return () => { cancelled = true; };
-  }, [surahNumber, fetchSurah, selectedEdition?.languageCode, selectedEdition, showTransliteration]);
+  }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition, showTransliteration]);
 
   // Update range end when ayahs load
   useEffect(() => {
