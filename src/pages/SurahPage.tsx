@@ -611,43 +611,57 @@ const SurahPage: React.FC = () => {
               // Skip items outside visible range when virtualized
               if (shouldVirtualize && (index < visibleRange.start || index >= visibleRange.end)) return null;
               
+              const ayahNum = index + 1;
+              const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
+              const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
+
               return (
-                <div 
-                  key={index} 
-                  ref={(el) => {
-                    if (el) ayahRefs.current.set(index + 1, el);
-                  }}
-                  onClick={() => !wordByWordMode && enterFocusMode(index)}
-                  className={cn(!wordByWordMode && "cursor-pointer")}
+                <AyahWrapper
+                  key={index}
+                  index={ayahNum}
+                  ayahRefs={ayahRefs}
+                  wordByWordMode={wordByWordMode}
+                  onEnterFocusMode={enterFocusMode}
                 >
                   {wordByWordMode ? (
                     <AyahWordByWord
-                      surahNumber={Number(surahNumber)}
-                      ayahNumber={index + 1}
+                      surahNumber={surahNum}
+                      ayahNumber={ayahNum}
                       index={index}
-                      isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
+                      isCurrentlyPlaying={isAyahPlaying}
                       skipAnimation={skipAnimation}
                     />
                   ) : (
                     <AyahCard
-                      surahNumber={Number(surahNumber)}
-                      ayahNumber={index + 1}
+                      surahNumber={surahNum}
+                      ayahNumber={ayahNum}
                       arabicText={useTajweed && ayah.hasTajweed ? ayah.tajweedHtml : ayah.plainArabic}
                       translation={ayah.translation}
                       transliteration={ayah.transliteration}
                       isTajweed={useTajweed && ayah.hasTajweed}
                       index={index}
-                      isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
+                      isCurrentlyPlaying={isAyahPlaying}
                       isRangePlaybackActive={rangePlaybackActive}
-                      isPinned={pinnedAyah === index + 1}
+                      isPinned={pinnedAyah === ayahNum}
                       onTogglePin={togglePinnedAyah}
                       skipAnimation={skipAnimation}
                       solidWhiteCard={solidWhiteCard}
                       solidBeigeCard={solidBeigeCard}
-                      memorizedLevel={progressMap.get(`${Number(surahNumber)}:${index + 1}`) ?? 0}
+                      memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
+                      showTransliteration={showTransliteration}
+                      showTranslation={showTranslation}
+                      useTajweed={useTajweed}
+                      arabicFontSize={arabicFontSize}
+                      tajweedFontSize={tajweedFontSize}
+                      onUpdateProgress={updateProgress}
+                      isThisPlaying={isPlaying && trackMatch}
+                      isThisLoading={isLoading && trackMatch}
+                      isCurrentAyah={trackMatch}
+                      onPlayAyah={playAyah}
+                      onStopAudio={stopAudio}
                     />
                   )}
-                </div>
+                </AyahWrapper>
               );
             })}
             {shouldVirtualize && <div style={{ height: spacerBottomHeight }} />}
