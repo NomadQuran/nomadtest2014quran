@@ -188,6 +188,7 @@ const AuthPage: React.FC = () => {
             emailRedirectTo: `${window.location.origin}/`,
             data: {
               username: username.trim(),
+              avatar_url: avatarSrc,
             },
           },
         });
