@@ -188,7 +188,7 @@ const SurahPage: React.FC = () => {
   useEffect(() => {
     if (repeatMode === 'ayah' && !isPlaying && focusMode && surahNumber && !rangePlaybackActive) {
       const timer = setTimeout(() => {
-        playAyah(Number(surahNumber), currentAyahNumber);
+        playAyah(surahNum, currentAyahNumber);
       }, 500);
       return () => clearTimeout(timer);
     }
