@@ -16,6 +16,7 @@ interface AyahWordByWordProps {
   index: number;
   isCurrentlyPlaying?: boolean;
   skipAnimation?: boolean;
+  memorizedLevel?: number;
 }
 
 const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
