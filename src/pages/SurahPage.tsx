@@ -69,7 +69,7 @@ const SurahPage: React.FC = () => {
   // Interval playback state
   const [rangeStart, setRangeStart] = useState(1);
   const [rangeEnd, setRangeEnd] = useState(() => {
-    const s = surahList.find(s => s.number === surahNum);
+    const s = surahMap.get(surahNum);
     return s?.numberOfAyahs || 1;
   });
 
