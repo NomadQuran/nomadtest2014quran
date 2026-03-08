@@ -16,6 +16,7 @@ interface AyahWordByWordProps {
   index: number;
   isCurrentlyPlaying?: boolean;
   skipAnimation?: boolean;
+  memorizedLevel?: number;
 }
 
 const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
@@ -24,6 +25,7 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
   index,
   isCurrentlyPlaying = false,
   skipAnimation = false,
+  memorizedLevel,
 }) => {
   const [verseWords, setVerseWords] = useState<VerseWords | null>(null);
 
@@ -41,8 +43,8 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
   const isThisPlaying = isPlaying && isThisTrack;
   const isThisLoading = isLoading && isThisTrack;
 
-  const ayahProgress = progress.find(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
-  const isMemorized = ayahProgress && ayahProgress.level >= 1;
+  const resolvedLevel = memorizedLevel ?? progress.find(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber)?.level ?? 0;
+  const isMemorized = resolvedLevel >= 1;
 
   // Fetch word-by-word data
   useEffect(() => {

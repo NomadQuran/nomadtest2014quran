@@ -13,7 +13,7 @@ import RangePlayerControls from '@/components/surah/RangePlayerControls';
 import FocusModeView from '@/components/surah/FocusModeView';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { surahList } from '@/data/surahs';
+import { surahList, surahMap } from '@/data/surahs';
 import { useQuranData } from '@/hooks/useQuranData';
 import { useQuran } from '@/context/QuranContext';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
@@ -69,13 +69,13 @@ const SurahPage: React.FC = () => {
   // Interval playback state
   const [rangeStart, setRangeStart] = useState(1);
   const [rangeEnd, setRangeEnd] = useState(() => {
-    const s = surahList.find(s => s.number === surahNum);
+    const s = surahMap.get(surahNum);
     return s?.numberOfAyahs || 1;
   });
 
   // Reset range controls when surah changes
   useEffect(() => {
-    const s = surahList.find(s => s.number === surahNum);
+    const s = surahMap.get(surahNum);
     const total = s?.numberOfAyahs || 1;
     setRangeStart(1);
     setRangeEnd(total);
@@ -134,7 +134,7 @@ const SurahPage: React.FC = () => {
     return map;
   }, [progress]);
 
-  const surah = surahList.find(s => s.number === surahNum);
+  const surah = surahMap.get(surahNum);
   const currentAyahNumber = focusedAyahIndex + 1;
   const currentAyahLevel = progressMap.get(`${surahNum}:${currentAyahNumber}`) ?? 0;
   const isMemorized = currentAyahLevel >= 1;
@@ -656,6 +656,7 @@ const SurahPage: React.FC = () => {
                       index={index}
                       isCurrentlyPlaying={isAyahPlaying}
                       skipAnimation={skipAnimation}
+                      memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
                     />
                   ) : (
                     <AyahCard

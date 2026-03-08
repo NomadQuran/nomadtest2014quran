@@ -7,7 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useQuran } from '@/context/QuranContext';
-import { surahList } from '@/data/surahs';
+import { surahList, surahMap } from '@/data/surahs';
 import { achievements } from '@/data/achievements';
 import { getDailyChallengeProgress } from '@/data/dailyChallenges';
 import { useAchievements } from '@/hooks/useAchievements';
@@ -146,7 +146,7 @@ const ProgressPage: React.FC = () => {
 
     return Object.entries(surahProgress)
       .map(([num, data]) => ({
-        surah: surahList.find(s => s.number === Number(num))!,
+        surah: surahMap.get(Number(num))!,
         ...data,
         percent: Math.round(((data.memorized + data.learning) / data.total) * 100),
       }))

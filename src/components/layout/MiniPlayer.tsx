@@ -4,8 +4,7 @@ import { Play, Pause, X, SkipBack, SkipForward } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { useAudio } from '@/context/AudioContext';
-import { useQuran } from '@/context/QuranContext';
-import { surahList } from '@/data/surahs';
+import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
 
 const MiniPlayer: React.FC = () => {
@@ -14,7 +13,6 @@ const MiniPlayer: React.FC = () => {
     pauseAudio, resumePlayback, stopAudio,
     rangePlayback, skipNextAyah, skipPrevAyah,
   } = useAudio();
-  const { selectedReciter } = useQuran();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -24,7 +22,7 @@ const MiniPlayer: React.FC = () => {
   const currentSurahPath = `/surah/${currentTrack.surahNumber}`;
   if (location.pathname === currentSurahPath) return null;
 
-  const surah = surahList.find(s => s.number === currentTrack.surahNumber);
+  const surah = surahMap.get(currentTrack.surahNumber);
   const hasRange = rangePlayback !== null;
 
   let progressPercent = 0;
@@ -87,7 +85,7 @@ const MiniPlayer: React.FC = () => {
               {surah?.englishName} • Ayah {currentTrack.ayahNumber}
             </p>
             <p className="text-xs text-muted-foreground truncate">
-              {selectedReciter.name}
+              {surah?.name || ''}
               {hasRange && ` • ${rangePlayback.current - rangePlayback.start + 1}/${rangePlayback.end - rangePlayback.start + 1}`}
               {hasRange && rangePlayback.loop && ' 🔄'}
             </p>

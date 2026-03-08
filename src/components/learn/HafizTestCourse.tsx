@@ -5,7 +5,7 @@ import { Progress } from '@/components/ui/progress';
 import { Card } from '@/components/ui/card';
 import { useQuran } from '@/context/QuranContext';
 import { useQuranData } from '@/hooks/useQuranData';
-import { surahList } from '@/data/surahs';
+import { surahMap } from '@/data/surahs';
 import FlashCard from './FlashCard';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { toast } from 'sonner';
@@ -35,7 +35,7 @@ const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose,
   const [isComplete, setIsComplete] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
 
-  const surahInfo = surahList.find(s => s.number === surahNumber);
+  const surahInfo = surahMap.get(surahNumber);
 
   useEffect(() => {
     scrollToTopAll();

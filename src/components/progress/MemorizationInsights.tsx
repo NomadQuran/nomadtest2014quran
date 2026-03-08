@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { BookOpen, Brain, TrendingUp, Target, Layers, Clock } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { MemorizationProgress } from '@/types/quran';
-import { surahList } from '@/data/surahs';
+import { surahList, surahMap } from '@/data/surahs';
 import { loadDailyStats } from '@/components/learn/AyahReviewStats';
 
 interface MemorizationInsightsProps {
@@ -91,7 +91,7 @@ const MemorizationInsights: React.FC<MemorizationInsightsProps> = ({ progress })
     const strongestSurah = Object.entries(surahCompletion)
       .filter(([, d]) => d.learned > 0)
       .map(([num, d]) => ({
-        surah: surahList.find(s => s.number === Number(num))!,
+        surah: surahMap.get(Number(num))!,
         percent: Math.round((d.learned / d.total) * 100),
         learned: d.learned,
         total: d.total,

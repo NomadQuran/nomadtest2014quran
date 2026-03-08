@@ -8,7 +8,7 @@ import { Progress } from '@/components/ui/progress';
 import { Card } from '@/components/ui/card';
 import { useQuran } from '@/context/QuranContext';
 import { useQuranData } from '@/hooks/useQuranData';
-import { surahList } from '@/data/surahs';
+import { surahMap } from '@/data/surahs';
 import { MemorizationProgress } from '@/types/quran';
 import { updateDailyStats } from './AyahReviewStats';
 import QuizCard from './QuizCard';
@@ -435,7 +435,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     );
   }
 
-  const surahInfo = surahList.find(s => s.number === currentAyah.surahNumber);
+  const surahInfo = surahMap.get(currentAyah.surahNumber);
 
   return (
     <div className="fixed inset-0 bg-background z-50 flex flex-col">

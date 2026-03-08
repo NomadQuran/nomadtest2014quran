@@ -28,7 +28,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
 import { useQuran } from '@/context/QuranContext';
-import { surahList } from '@/data/surahs';
+import { surahList, surahMap } from '@/data/surahs';
 import { useQuranData } from '@/hooks/useQuranData';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { cn } from '@/lib/utils';
@@ -147,7 +147,7 @@ const LearnPage: React.FC = () => {
       );
     }
     // Default: Al-Fatiha + Juz Amma (78-114)
-    const fatiha = surahList.find(s => s.number === 1);
+    const fatiha = surahMap.get(1);
     const juzAmma = surahList.filter(s => s.number >= 78 && s.number <= 114).reverse();
     return fatiha ? [fatiha, ...juzAmma] : juzAmma;
   }, [surahSearch]);
@@ -776,8 +776,8 @@ const LearnPage: React.FC = () => {
                   startSurahSession(pendingSurah, mode);
                 }
               }}
-              title={`Practice ${surahList.find(s => s.number === pendingSurah)?.englishName || 'Surah'}`}
-              subtitle={`${surahList.find(s => s.number === pendingSurah)?.numberOfAyahs || 0} verses`}
+              title={`Practice ${surahMap.get(pendingSurah!)?.englishName || 'Surah'}`}
+              subtitle={`${surahMap.get(pendingSurah!)?.numberOfAyahs || 0} verses`}
             />
 
             {/* Review Mode Selection Dialog */}
@@ -892,7 +892,7 @@ const LearnPage: React.FC = () => {
                   key={`fillblank-${session[currentIndex].surahNumber}-${session[currentIndex].ayahNumber}-${currentIndex}`}
                   surahNumber={session[currentIndex].surahNumber}
                   ayahNumber={session[currentIndex].ayahNumber}
-                  surahName={surahList.find(s => s.number === session[currentIndex].surahNumber)?.englishName || ''}
+                  surahName={surahMap.get(session[currentIndex].surahNumber)?.englishName || ''}
                   onCorrect={handleCorrect}
                   onIncorrect={handleIncorrect}
                 />
@@ -902,7 +902,7 @@ const LearnPage: React.FC = () => {
                   arabicText={session[currentIndex].arabic}
                   translation={session[currentIndex].translation}
                   transliteration={session[currentIndex].transliteration}
-                  surahName={surahList.find(s => s.number === session[currentIndex].surahNumber)?.englishName || ''}
+                  surahName={surahMap.get(session[currentIndex].surahNumber)?.englishName || ''}
                   surahNumber={session[currentIndex].surahNumber}
                   ayahNumber={session[currentIndex].ayahNumber}
                   choices={choices}
