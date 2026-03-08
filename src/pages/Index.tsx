@@ -170,7 +170,7 @@ const Index: React.FC = () => {
                   surah={surah}
                   progress={surahProgressMap.get(surah.number) || 0}
                   index={index}
-                  isBookmarked={bookmarkedSurahs.includes(surah.number)}
+                  isBookmarked={bookmarkedSurahs.has(surah.number)}
                   onToggleBookmark={toggleBookmark}
                 />
               );
