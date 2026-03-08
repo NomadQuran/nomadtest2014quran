@@ -222,7 +222,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       {showTranslation && (
         <p 
           className="leading-relaxed"
-          style={{ color: isSolidWhite ? '#333333' : 'hsl(var(--custom-translation-text))' }}
+          style={{ color: isSolidOverride ? '#333333' : 'hsl(var(--custom-translation-text))' }}
         >
           {translation}
         </p>
