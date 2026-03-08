@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Search } from 'lucide-react';
 
 import BottomNav from '@/components/layout/BottomNav';
@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import IslamicFrame, { getStoredFrameVariant, FrameVariant, getStoredFrameColor, FrameColor } from '@/components/ui/IslamicFrame';
 import { surahList } from '@/data/surahs';
 import { useQuran } from '@/context/QuranContext';
+import { useVirtualizedList } from '@/hooks/useVirtualizedList';
 
 const BOOKMARKS_KEY = 'surah-bookmarks';
 
