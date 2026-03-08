@@ -8,6 +8,7 @@ import { useProfile } from '@/context/ProfileContext';
 import {
   loadProgressFromCloud,
   saveProgressToCloud,
+  batchUploadProgressToCloud,
   deleteProgressFromCloud,
   mergeProgress,
   loadLearningDataFromCloud,

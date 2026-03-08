@@ -125,6 +125,8 @@ const SurahPage: React.FC = () => {
   const virtualContainerRef = useRef<HTMLDivElement>(null);
 
   const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
+  const showTransliterationRef = useRef(showTransliteration);
+  showTransliterationRef.current = showTransliteration;
 
   // Pre-compute progress lookup map: O(n) once instead of O(n) per card
   const progressMap = useMemo(() => {

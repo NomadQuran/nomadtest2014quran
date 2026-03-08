@@ -276,6 +276,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     
     const weekStart = getWeekStart();
     
+    // Use a single upsert with raw SQL increment via RPC or fallback
     const { data: existing } = await supabase
       .from('weekly_xp')
       .select('id, xp')
@@ -291,7 +292,10 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     } else {
       await supabase
         .from('weekly_xp')
-        .insert({ user_id: user.id, xp: xpToAdd, week_start: weekStart });
+        .upsert(
+          { user_id: user.id, xp: xpToAdd, week_start: weekStart },
+          { onConflict: 'user_id,week_start' }
+        );
     }
   }, [user]);
 
