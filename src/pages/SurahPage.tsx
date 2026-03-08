@@ -74,7 +74,7 @@ const SurahPage: React.FC = () => {
   const ayahRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   const { loading, error, fetchSurah } = useQuranData();
-  const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration } = useQuran();
+  const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
 
   const surah = surahList.find(s => s.number === Number(surahNumber));
   const currentAyahNumber = focusedAyahIndex + 1;
@@ -500,13 +500,13 @@ const SurahPage: React.FC = () => {
               <div className={cn("mb-6 p-6 rounded-2xl border border-border overflow-hidden")} style={{ backgroundColor: document.documentElement.dataset.solidBeigeCard === '1' ? '#e8dcc8' : '#ffffff' }}>
                 <p 
                   className="tajweed-text text-center"
-                  style={{ fontSize: 'clamp(1.4rem, 5vw, 2rem)', lineHeight: '3' }}
+                  style={{ fontSize: `clamp(${1.4 * tajweedFontSize}rem, ${5 * tajweedFontSize}vw, ${2 * tajweedFontSize}rem)`, lineHeight: '3' }}
                   dir="rtl"
                   dangerouslySetInnerHTML={{ __html: currentAyah.tajweedHtml }}
                 />
               </div>
             ) : (
-              <p className="arabic-text text-3xl text-foreground leading-loose mb-6 text-center">
+              <p className="arabic-text text-foreground leading-loose mb-6 text-center" style={{ fontSize: `${1.875 * arabicFontSize}rem` }}>
                 {currentAyah.plainArabic}
               </p>
             )}
