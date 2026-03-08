@@ -248,29 +248,49 @@ async function fetchFromFawaz(edition: string, surahNumber: number): Promise<any
   return extractSurahFromEdition(fullEditionData.quran, surahNumber);
 }
 
-// Extract a specific surah from the full edition data
-function extractSurahFromEdition(quran: any[], surahNumber: number): any {
-  // The quran array contains all verses with chapter/verse info
-  const surahVerses = quran.filter((verse: any) => {
-    // Verse key format could be "chapter:verse" or the verse has chapter property
-    if (typeof verse === 'object' && verse !== null) {
-      // Use loose equality (==) to handle both string and number chapter values
-      return Number(verse.chapter) === surahNumber;
-    }
-    return false;
-  });
-  
-  if (surahVerses.length > 0) {
-    return {
-      chapter: surahVerses.map((v: any) => ({
-        verse: v.verse,
-        text: v.text,
-      })),
-    };
+// Pre-built surah index: edition key → Map<surahNumber, verses[]>
+const surahIndexCache = new Map<string, Map<number, { verse: number; text: string }[]>>();
+
+// Build an O(1) lookup index from a full edition's verse array
+function buildSurahIndex(editionKey: string, quran: any[]): Map<number, { verse: number; text: string }[]> {
+  const existing = surahIndexCache.get(editionKey);
+  if (existing) return existing;
+
+  const index = new Map<number, { verse: number; text: string }[]>();
+  for (const verse of quran) {
+    if (typeof verse !== 'object' || verse === null) continue;
+    const ch = Number(verse.chapter);
+    if (!Number.isFinite(ch)) continue;
+    let arr = index.get(ch);
+    if (!arr) { arr = []; index.set(ch, arr); }
+    arr.push({ verse: verse.verse, text: verse.text });
   }
-  
-  // Alternative format: indexed array where index 0 = verse 1
-  // Try to determine surah boundaries
+
+  // Cap index cache at 5 editions
+  if (surahIndexCache.size >= 5) {
+    const firstKey = surahIndexCache.keys().next().value;
+    if (firstKey !== undefined) surahIndexCache.delete(firstKey);
+  }
+  surahIndexCache.set(editionKey, index);
+  return index;
+}
+
+// Extract a specific surah from the full edition data using indexed lookup
+function extractSurahFromEdition(quran: any[], surahNumber: number, editionKey?: string): any {
+  if (editionKey) {
+    const index = buildSurahIndex(editionKey, quran);
+    const verses = index.get(surahNumber);
+    if (verses && verses.length > 0) return { chapter: verses };
+    return null;
+  }
+
+  // Fallback: linear scan (shouldn't happen with proper calls)
+  const surahVerses = quran.filter((verse: any) =>
+    typeof verse === 'object' && verse !== null && Number(verse.chapter) === surahNumber
+  );
+  if (surahVerses.length > 0) {
+    return { chapter: surahVerses.map((v: any) => ({ verse: v.verse, text: v.text })) };
+  }
   return null;
 }
 
