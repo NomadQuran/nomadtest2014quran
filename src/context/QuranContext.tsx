@@ -45,11 +45,6 @@ interface QuranContextType {
   tajweedFontSize: number;
   setTajweedFontSize: (size: number) => void;
   
-  // Audio
-  isPlaying: boolean;
-  setIsPlaying: (playing: boolean) => void;
-  currentAyah: { surah: number; ayah: number } | null;
-  setCurrentAyah: (ayah: { surah: number; ayah: number } | null) => void;
   
   // Progress
   progress: MemorizationProgress[];
@@ -129,8 +124,6 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return saved ? parseFloat(saved) : 0.7;
   });
   
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentAyah, setCurrentAyah] = useState<{ surah: number; ayah: number } | null>(null);
   const [progress, setProgress] = useState<MemorizationProgress[]>(() => {
     const saved = initialSettings['quran-progress'];
     return saved ? JSON.parse(saved) : [];
@@ -464,10 +457,6 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setArabicFontSize,
     tajweedFontSize,
     setTajweedFontSize,
-    isPlaying,
-    setIsPlaying,
-    currentAyah,
-    setCurrentAyah,
     progress,
     updateProgress,
     clearAllProgress,
@@ -482,7 +471,6 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     tajweedTheme, setTajweedTheme,
     arabicFontSize, setArabicFontSize,
     tajweedFontSize, setTajweedFontSize,
-    isPlaying, currentAyah,
     progress, updateProgress, clearAllProgress,
   ]);
 

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { User } from '@supabase/supabase-js';
 import { Json } from '@/integrations/supabase/types';
@@ -196,7 +196,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     }
   };
 
-  const updateProfile = async (updates: Partial<Omit<Profile, 'translation_edition'>> & { translation_edition?: Json | null }) => {
+  const updateProfile = useCallback(async (updates: Partial<Omit<Profile, 'translation_edition'>> & { translation_edition?: Json | null }) => {
     if (!user) return { error: new Error('Not authenticated') };
 
     try {
@@ -212,7 +212,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     } catch (error) {
       return { error: error as Error };
     }
-  };
+  }, [user]);
 
   const updateSettings = useCallback(async (settings: Partial<Omit<UserSettings, 'translation_edition'>> & { translation_edition?: Json | null }) => {
     if (!user) return { error: new Error('Not authenticated') };
@@ -233,45 +233,41 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     }
   }, [user]);
 
-  const uploadAvatar = async (file: File) => {
+  const uploadAvatar = useCallback(async (file: File) => {
     if (!user) return { error: new Error('Not authenticated'), url: null };
 
     const fileExt = file.name.split('.').pop();
     const filePath = `${user.id}/avatar.${fileExt}`;
 
     try {
-      // Upload file
       const { error: uploadError } = await supabase.storage
         .from('avatars')
         .upload(filePath, file, { upsert: true });
 
       if (uploadError) throw uploadError;
 
-      // Get public URL
       const { data: { publicUrl } } = supabase.storage
         .from('avatars')
         .getPublicUrl(filePath);
 
-      // Update profile
       await updateProfile({ avatar_url: publicUrl });
 
       return { error: null, url: publicUrl };
     } catch (error) {
       return { error, url: null };
     }
-  };
+  }, [user, updateProfile]);
 
-  const syncXP = async (xp: number, level: number, streak: number) => {
+  const syncXP = useCallback(async (xp: number, level: number, streak: number) => {
     if (!user) return;
     await updateProfile({ xp, level, streak });
-  };
+  }, [user, updateProfile]);
 
-  const addWeeklyXP = async (xpToAdd: number) => {
+  const addWeeklyXP = useCallback(async (xpToAdd: number) => {
     if (!user) return;
     
     const weekStart = getWeekStart();
     
-    // Try to update existing record, or insert new one
     const { data: existing } = await supabase
       .from('weekly_xp')
       .select('id, xp')
@@ -289,7 +285,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
         .from('weekly_xp')
         .insert({ user_id: user.id, xp: xpToAdd, week_start: weekStart });
     }
-  };
+  }, [user]);
 
   const getWeekStart = () => {
     const now = new Date();
@@ -299,29 +295,29 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     return monday.toISOString().split('T')[0];
   };
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     await supabase.auth.signOut();
     setUser(null);
     setProfile(null);
     setSettingsLoaded(false);
-  };
+  }, []);
+
+  const contextValue = useMemo(() => ({
+    user,
+    profile,
+    loading,
+    settingsLoaded,
+    updateProfile,
+    updateSettings,
+    uploadAvatar,
+    syncXP,
+    addWeeklyXP,
+    signOut,
+    isAuthenticated: !!user,
+  }), [user, profile, loading, settingsLoaded, updateProfile, updateSettings, uploadAvatar, syncXP, addWeeklyXP, signOut]);
 
   return (
-    <ProfileContext.Provider
-      value={{
-        user,
-        profile,
-        loading,
-        settingsLoaded,
-        updateProfile,
-        updateSettings,
-        uploadAvatar,
-        syncXP,
-        addWeeklyXP,
-        signOut,
-        isAuthenticated: !!user,
-      }}
-    >
+    <ProfileContext.Provider value={contextValue}>
       {children}
     </ProfileContext.Provider>
   );

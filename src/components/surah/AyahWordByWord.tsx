@@ -32,9 +32,6 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
   const {
     showTransliteration,
     showTranslation,
-    currentAyah,
-    setCurrentAyah,
-    setIsPlaying: setGlobalIsPlaying,
     progress,
     updateProgress,
   } = useQuran();
@@ -42,11 +39,9 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
   const { isPlaying, isLoading, play, stop } = useQuranAudio({
     onEnded: () => {
       setIsThisPlaying(false);
-      setGlobalIsPlaying(false);
     },
   });
 
-  const isCurrentAyah = currentAyah?.surah === surahNumber && currentAyah?.ayah === ayahNumber;
   const ayahProgress = progress.find(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
   const isMemorized = ayahProgress && ayahProgress.level >= 1;
 
@@ -61,20 +56,10 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
     loadWords();
   }, [surahNumber, ayahNumber, fetchVerseWords]);
 
-  // Sync local state with hook state
+  // Sync local playing state with hook state
   useEffect(() => {
-    if (!isCurrentAyah && isThisPlaying) {
-      stop();
-      setIsThisPlaying(false);
-    }
-  }, [isCurrentAyah, isThisPlaying, stop]);
-
-  // Update local state based on hook state
-  useEffect(() => {
-    if (isCurrentAyah) {
-      setIsThisPlaying(isPlaying);
-    }
-  }, [isPlaying, isCurrentAyah]);
+    setIsThisPlaying(isPlaying);
+  }, [isPlaying]);
 
   const handlePlayPause = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -82,12 +67,9 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
     if (isThisPlaying) {
       stop();
       setIsThisPlaying(false);
-      setGlobalIsPlaying(false);
     } else {
-      setCurrentAyah({ surah: surahNumber, ayah: ayahNumber });
       await play(surahNumber, ayahNumber);
       setIsThisPlaying(true);
-      setGlobalIsPlaying(true);
     }
   };
 
@@ -115,7 +97,7 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
         !skipAnimation && "animate-fade-in-up",
         isCurrentlyPlaying
           ? "border-primary ring-2 ring-primary/30 shadow-lg bg-primary/5"
-          : isCurrentAyah
+          : isThisPlaying
             ? "border-gold shadow-glow"
             : "border-border/50 hover:border-primary/30",
         isMemorized && !isCurrentlyPlaying && "ring-2 ring-gold/30"
