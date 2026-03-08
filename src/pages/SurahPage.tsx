@@ -84,7 +84,7 @@ const SurahPage: React.FC = () => {
     setSolidBeigeCard(document.documentElement.dataset.solidBeigeCard === '1');
   }, [surahNumber]);
 
-  const { loading, error, fetchSurah } = useQuranData();
+  const { loading, error, fetchSurah, fetchBismillahTranslation } = useQuranData();
 
   // Virtualization for long surahs
   const { containerRef: virtualContainerRef, visibleRange, shouldVirtualize, spacerTopHeight, spacerBottomHeight, refresh: refreshVirtualization } = useVirtualizedList({
