@@ -440,6 +440,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     };
   }, [flushProgressToStorage]);
 
+  const contextValue = useMemo(() => ({
     selectedReciter,
     setSelectedReciter,
     selectedEdition,
