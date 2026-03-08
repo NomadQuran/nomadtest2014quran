@@ -290,10 +290,10 @@ const SurahPage: React.FC = () => {
       .catch(() => {});
   }, [selectedEdition?.languageCode, selectedEdition, surahNumber, fetchBismillahTranslation]);
 
-  // Pre-fetch tajweed data whenever surah changes
+  // Pre-fetch tajweed data only when tajweed is enabled
   useEffect(() => {
-    if (surahNumber) prefetchTajweedData(Number(surahNumber));
-  }, [surahNumber]);
+    if (surahNumber && useTajweed) prefetchTajweedData(Number(surahNumber));
+  }, [surahNumber, useTajweed]);
 
   useEffect(() => {
     let cancelled = false;
