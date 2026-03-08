@@ -485,11 +485,54 @@ export const useQuranData = () => {
     }
   }, []);
 
+  /**
+   * Fetch just the Bismillah translation for a given edition.
+   * Uses an in-memory cache to avoid re-fetching Surah 1 each time.
+   */
+  const fetchBismillahTranslation = useCallback(async (
+    languageCode: string,
+    edition?: FawazEdition
+  ): Promise<string | null> => {
+    const cacheKey = edition?.id || languageCode;
+    if (bismillahCache.has(cacheKey)) return bismillahCache.get(cacheKey)!;
+
+    // Try to get from translation cache first (if Surah 1 was already loaded)
+    const translationCacheKey = edition ? `${languageCode}_${edition.id}` : languageCode;
+    const cached = getCachedTranslation(1, translationCacheKey, false);
+    if (cached && cached.translation.length > 0) {
+      const ayah1 = cached.translation.find(a => a.numberInSurah === 1);
+      if (ayah1) {
+        bismillahCache.set(cacheKey, ayah1.text);
+        return ayah1.text;
+      }
+    }
+
+    // Fetch only the translation for Surah 1 from Fawaz API (lightweight)
+    try {
+      const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhlat';
+      const data = await fetchFromFawaz(editionToUse, 1);
+      if (data?.chapter && Array.isArray(data.chapter)) {
+        const ayah1 = data.chapter.find((a: any) => {
+          const v = typeof a.verse === 'string' ? parseInt(a.verse, 10) : a.verse;
+          return v === 1;
+        });
+        if (ayah1) {
+          bismillahCache.set(cacheKey, ayah1.text);
+          return ayah1.text;
+        }
+      }
+    } catch (err) {
+      console.log('Bismillah translation fetch failed:', err);
+    }
+    return null;
+  }, []);
+
   return {
     loading,
     error,
     isOffline,
     fetchSurah,
     fetchSurahInfo,
+    fetchBismillahTranslation,
   };
 };
