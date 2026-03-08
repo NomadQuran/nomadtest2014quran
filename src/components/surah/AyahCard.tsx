@@ -86,7 +86,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   const isSolidWhite = document.documentElement.dataset.solidWhiteCard === '1';
   const isSolidBeige = document.documentElement.dataset.solidBeigeCard === '1';
   const isSolidOverride = isSolidWhite || isSolidBeige;
-  const solidColor = isSolidWhite ? '#ffffff' : isSolidBeige ? '#f5f0e8' : undefined;
+  const solidColor = isSolidWhite ? '#ffffff' : isSolidBeige ? '#e8dcc8' : undefined;
   const hideBorders = isSolidOverride && isTajweed && useTajweed;
 
   return (
