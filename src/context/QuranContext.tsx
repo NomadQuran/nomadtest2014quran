@@ -114,7 +114,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const [arabicFontSize, setArabicFontSizeState] = useState<number>(() => {
     const saved = localStorage.getItem('quran-arabic-font-size');
-    return saved ? parseFloat(saved) : 1;
+    return saved ? parseFloat(saved) : 0.7;
   });
 
   const [tajweedFontSize, setTajweedFontSizeState] = useState<number>(() => {
