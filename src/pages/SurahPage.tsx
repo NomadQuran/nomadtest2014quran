@@ -134,7 +134,7 @@ const SurahPage: React.FC = () => {
     return map;
   }, [progress]);
 
-  const surah = surahList.find(s => s.number === surahNum);
+  const surah = surahMap.get(surahNum);
   const currentAyahNumber = focusedAyahIndex + 1;
   const currentAyahLevel = progressMap.get(`${surahNum}:${currentAyahNumber}`) ?? 0;
   const isMemorized = currentAyahLevel >= 1;
