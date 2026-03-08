@@ -212,7 +212,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       {showTransliteration && transliteration && (
         <p 
           className="text-sm italic mb-3 leading-relaxed"
-          style={{ color: 'hsl(var(--custom-transliteration-text))' }}
+          style={{ color: isSolidWhite ? '#444444' : 'hsl(var(--custom-transliteration-text))' }}
         >
           {transliteration}
         </p>
