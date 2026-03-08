@@ -202,7 +202,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       ) : (
         <p 
           className="arabic-text text-2xl leading-loose mb-4 text-right"
-          style={{ color: isSolidWhite ? '#1a1a1a' : 'hsl(var(--custom-arabic-text))' }}
+          style={{ color: isSolidOverride ? '#1a1a1a' : 'hsl(var(--custom-arabic-text))' }}
         >
           {arabicText}
         </p>
