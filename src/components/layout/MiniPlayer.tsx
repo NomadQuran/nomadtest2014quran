@@ -13,7 +13,6 @@ const MiniPlayer: React.FC = () => {
     pauseAudio, resumePlayback, stopAudio,
     rangePlayback, skipNextAyah, skipPrevAyah,
   } = useAudio();
-  const { selectedReciter } = useQuran();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -23,7 +22,7 @@ const MiniPlayer: React.FC = () => {
   const currentSurahPath = `/surah/${currentTrack.surahNumber}`;
   if (location.pathname === currentSurahPath) return null;
 
-  const surah = surahList.find(s => s.number === currentTrack.surahNumber);
+  const surah = surahMap.get(currentTrack.surahNumber);
   const hasRange = rangePlayback !== null;
 
   let progressPercent = 0;
