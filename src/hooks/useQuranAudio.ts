@@ -4,6 +4,8 @@ import { useQuran } from '@/context/QuranContext';
 import { surahList } from '@/data/surahs';
 import { toast } from 'sonner';
 
+const surahMap = new Map(surahList.map(s => [s.number, s]));
+
 interface UseQuranAudioOptions {
   onEnded?: () => void;
   onError?: (error: string) => void;
@@ -76,7 +78,7 @@ export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
       setIsLoading(false);
       
       if ('mediaSession' in navigator) {
-        const surah = surahList.find(s => s.number === surahNumber);
+        const surah = surahMap.get(surahNumber);
         navigator.mediaSession.metadata = new MediaMetadata({
           title: `Ayah ${ayahNumber}`,
           artist: reciterRef.current.name,

@@ -5,6 +5,9 @@ import { useQuran } from '@/context/QuranContext';
 import { surahList } from '@/data/surahs';
 import { toast } from 'sonner';
 
+// O(1) lookup map for surah metadata — built once at module level
+const surahMap = new Map(surahList.map(s => [s.number, s]));
+
 export interface RangePlaybackState {
   surahNumber: number;
   start: number;
@@ -92,7 +95,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     if (r.continueNextSurah && r.surahNumber < 114) {
       const nextSurah = r.surahNumber + 1;
-      const nextSurahInfo = surahList.find(s => s.number === nextSurah);
+      const nextSurahInfo = surahMap.get(nextSurah);
       const totalAyahs = nextSurahInfo?.numberOfAyahs || 286;
       const newState: RangePlaybackState = {
         surahNumber: nextSurah,
@@ -198,7 +201,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       transitionInFlightRef.current = false;
       transitionRetryUrlRef.current = null;
       if ('mediaSession' in navigator) {
-        const surah = surahList.find(s => s.number === surahNumber);
+        const surah = surahMap.get(surahNumber);
         navigator.mediaSession.metadata = new MediaMetadata({
           title: `Ayah ${ayahNumber}`,
           artist: reciterRef.current.name,
