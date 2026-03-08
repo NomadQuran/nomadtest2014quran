@@ -88,6 +88,16 @@ const SurahPage: React.FC = () => {
   }, [surahNumber]);
 
   const { loading, error, fetchSurah } = useQuranData();
+
+  // Virtualization for long surahs
+  const { containerRef: virtualContainerRef, visibleRange, shouldVirtualize, spacerTopHeight, spacerBottomHeight, refresh: refreshVirtualization } = useVirtualizedList({
+    itemCount: ayahs.length,
+    estimatedItemHeight: 280,
+    overscan: 4,
+    threshold: VIRTUALIZATION_THRESHOLD,
+    enabled: surahReady && !loading,
+  });
+
   const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
 
   const surah = surahList.find(s => s.number === Number(surahNumber));
