@@ -499,8 +499,8 @@ const SurahPage: React.FC = () => {
             {(currentAyah.hasTajweed && useTajweed) ? (
               <div className={cn("mb-6 p-6 rounded-2xl border border-border overflow-x-auto")} style={{ backgroundColor: document.documentElement.dataset.solidBeigeCard === '1' ? '#e8dcc8' : '#ffffff' }}>
                 <p 
-                  className="tajweed-text"
-                  style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: '3', textAlign: 'center', width: 'fit-content', minWidth: '100%', margin: '0 auto' }}
+                  className="tajweed-text text-center"
+                  style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: '3', marginInline: 'auto', paddingInline: '0.9em', maxWidth: '100%', whiteSpace: 'normal', overflow: 'visible' }}
                   dir="rtl"
                   dangerouslySetInnerHTML={{ __html: currentAyah.tajweedHtml }}
                 />
