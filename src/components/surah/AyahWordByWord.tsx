@@ -111,7 +111,7 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
   return (
     <div
       className={cn(
-        "bg-card rounded-2xl p-5 shadow-soft border transition-colors duration-200",
+        "bg-card rounded-2xl p-5 shadow-soft border transition-all duration-300",
         !skipAnimation && "animate-fade-in-up",
         isCurrentlyPlaying
           ? "border-primary ring-2 ring-primary/30 shadow-lg bg-primary/5"
