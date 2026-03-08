@@ -83,19 +83,24 @@ const AyahCard: React.FC<AyahCardProps> = ({
     }
   };
 
+  const isSolidWhite = document.documentElement.dataset.solidWhiteCard === '1';
+  const hideBorders = isSolidWhite && isTajweed && useTajweed;
+
   return (
     <div 
       className={cn(
         "rounded-2xl p-5 shadow-soft border transition-all duration-300 backdrop-blur-md",
         !skipAnimation && "animate-fade-in-up",
-        isPinned
-          ? "border-gold ring-2 ring-gold/40 shadow-[0_4px_20px_-4px_hsl(var(--gold)/0.4)]"
-          : isCurrentlyPlaying 
-            ? "border-primary ring-2 ring-primary/30 shadow-lg" 
-            : isCurrentAyah 
-              ? "border-gold shadow-glow" 
-              : "border-border/50 hover:border-primary/30",
-        isMemorized && !isCurrentlyPlaying && !isPinned && "ring-2 ring-gold/30"
+        hideBorders
+          ? "border-transparent shadow-none"
+          : isPinned
+            ? "border-gold ring-2 ring-gold/40 shadow-[0_4px_20px_-4px_hsl(var(--gold)/0.4)]"
+            : isCurrentlyPlaying 
+              ? "border-primary ring-2 ring-primary/30 shadow-lg" 
+              : isCurrentAyah 
+                ? "border-gold shadow-glow" 
+                : "border-border/50 hover:border-primary/30",
+        !hideBorders && isMemorized && !isCurrentlyPlaying && !isPinned && "ring-2 ring-gold/30"
       )}
       style={{ 
         animationDelay: skipAnimation ? undefined : `${index * 50}ms`,
