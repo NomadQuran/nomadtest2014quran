@@ -151,6 +151,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
           frame_color: (newProfile as any).frame_color || 'gold',
           custom_theme_colors: (newProfile as any).custom_theme_colors || null,
           favorite_editions: (newProfile as any).favorite_editions || null,
+          username_changes: (newProfile as any).username_changes ?? 0,
         };
         
         setProfile(profileData);
