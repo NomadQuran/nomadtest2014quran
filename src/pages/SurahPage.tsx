@@ -301,7 +301,7 @@ const SurahPage: React.FC = () => {
       const lang = selectedEdition?.languageCode || 'en';
 
       // Fetch plain KFGQPC data only — tajweed is an overlay, not a separate text
-      const plainData = await fetchSurah(num, false, lang, selectedEdition);
+      const plainData = await fetchSurah(num, false, lang, selectedEdition, { skipTransliteration: !showTransliteration });
       if (cancelled || !plainData) return;
 
       const translationByAyah = new Map(plainData.translation.map(a => [a.numberInSurah, a.text] as const));
@@ -328,7 +328,7 @@ const SurahPage: React.FC = () => {
 
     loadSurah();
     return () => { cancelled = true; };
-  }, [surahNumber, fetchSurah, selectedEdition?.languageCode, selectedEdition]);
+  }, [surahNumber, fetchSurah, selectedEdition?.languageCode, selectedEdition, showTransliteration]);
 
   // Update range end when ayahs load
   useEffect(() => {
