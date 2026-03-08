@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo, ReactNode, useEffect, useRef } from 'react';
 import { Reciter, MemorizationProgress } from '@/types/quran';
 import { reciters } from '@/data/reciters';
 import { TajweedTheme, tajweedThemes, getThemeById } from '@/data/tajweedThemes';
