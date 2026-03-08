@@ -143,7 +143,7 @@ const SurahPage: React.FC = () => {
   const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback: globalRange, startRangePlayback, stopRangePlayback } = useAudio();
 
   // Derive range state from global audio
-  const rangePlaybackActive = globalRange !== null && globalRange.surahNumber === Number(surahNumber);
+  const rangePlaybackActive = globalRange !== null && globalRange.surahNumber === surahNum;
   const currentRangeAyah = globalRange?.current ?? 1;
 
   // Sync focused ayah with range playback
