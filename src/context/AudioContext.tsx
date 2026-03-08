@@ -2,11 +2,7 @@ import React, { createContext, useContext, useState, useCallback, useRef, useMem
 import { useNavigate } from 'react-router-dom';
 import { getAudioUrl } from '@/data/reciters';
 import { useQuran } from '@/context/QuranContext';
-import { surahList } from '@/data/surahs';
-import { toast } from 'sonner';
-
-// O(1) lookup map for surah metadata — built once at module level
-const surahMap = new Map(surahList.map(s => [s.number, s]));
+import { surahMap } from '@/data/surahs';
 
 export interface RangePlaybackState {
   surahNumber: number;
