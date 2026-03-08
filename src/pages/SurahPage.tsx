@@ -169,8 +169,8 @@ const SurahPage: React.FC = () => {
   }, [stopRangePlayback]);
 
   const handleRangeHeaderBack = useCallback(() => {
-    setShowRangeHeader(false);
-  }, []);
+    navigate('/');
+  }, [navigate]);
 
   // Toggle pinned ayah
   const togglePinnedAyah = useCallback((ayahNum: number) => {
