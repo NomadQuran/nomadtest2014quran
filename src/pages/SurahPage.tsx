@@ -207,7 +207,7 @@ const SurahPage: React.FC = () => {
     setRangeStart(start);
     setRangeEnd(end);
     setRangeLoop(loop);
-    startRangePlayback(Number(surahNumber), start, end, loop, repeatCount, continueNextSurah);
+    startRangePlayback(surahNum, start, end, loop, repeatCount, continueNextSurah);
     setShowRangeHeader(true);
     setShowRangeControls(false);
     const repeatInfo = repeatCount > 1 ? ` • ${repeatCount}x each` : '';
