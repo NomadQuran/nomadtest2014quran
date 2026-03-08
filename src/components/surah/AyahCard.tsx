@@ -36,7 +36,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   onTogglePin,
   skipAnimation = false,
 }) => {
-  const { showTransliteration, showTranslation, useTajweed, progress, updateProgress } = useQuran();
+  const { showTransliteration, showTranslation, useTajweed, progress, updateProgress, arabicFontSize, tajweedFontSize } = useQuran();
   const { isPlaying: globalIsPlaying, isLoading: globalIsLoading, currentTrack, playAyah, stopAudio } = useAudio();
 
   const isThisPlaying = globalIsPlaying && currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === ayahNumber;
