@@ -776,8 +776,8 @@ const LearnPage: React.FC = () => {
                   startSurahSession(pendingSurah, mode);
                 }
               }}
-              title={`Practice ${surahList.find(s => s.number === pendingSurah)?.englishName || 'Surah'}`}
-              subtitle={`${surahList.find(s => s.number === pendingSurah)?.numberOfAyahs || 0} verses`}
+              title={`Practice ${surahMap.get(pendingSurah!)?.englishName || 'Surah'}`}
+              subtitle={`${surahMap.get(pendingSurah!)?.numberOfAyahs || 0} verses`}
             />
 
             {/* Review Mode Selection Dialog */}
