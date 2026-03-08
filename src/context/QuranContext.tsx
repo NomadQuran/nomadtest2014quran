@@ -111,6 +111,16 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const saved = localStorage.getItem('quran-tajweed-theme');
     return saved ? getThemeById(saved) : tajweedThemes[0];
   });
+
+  const [arabicFontSize, setArabicFontSizeState] = useState<number>(() => {
+    const saved = localStorage.getItem('quran-arabic-font-size');
+    return saved ? parseFloat(saved) : 1;
+  });
+
+  const [tajweedFontSize, setTajweedFontSizeState] = useState<number>(() => {
+    const saved = localStorage.getItem('quran-tajweed-font-size');
+    return saved ? parseFloat(saved) : 1;
+  });
   
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentAyah, setCurrentAyah] = useState<{ surah: number; ayah: number } | null>(null);
