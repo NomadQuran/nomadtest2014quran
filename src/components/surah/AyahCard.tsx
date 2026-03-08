@@ -121,7 +121,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   return (
     <div 
       className={cn(
-        "rounded-2xl p-5 shadow-soft border transition-all duration-300 backdrop-blur-md",
+        "rounded-2xl p-5 shadow-soft border transition-[border-color,box-shadow,ring-color] duration-300 backdrop-blur-md",
         shouldAnimate && "animate-fade-in-up",
         hideBorders
           ? "border-transparent shadow-none"
