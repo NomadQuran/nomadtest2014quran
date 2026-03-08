@@ -40,6 +40,10 @@ interface QuranContextType {
   setUseTajweed: (use: boolean) => void;
   tajweedTheme: TajweedTheme;
   setTajweedTheme: (theme: TajweedTheme) => void;
+  arabicFontSize: number;
+  setArabicFontSize: (size: number) => void;
+  tajweedFontSize: number;
+  setTajweedFontSize: (size: number) => void;
   
   // Audio
   isPlaying: boolean;

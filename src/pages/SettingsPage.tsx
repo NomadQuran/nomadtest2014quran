@@ -218,6 +218,10 @@ const SettingsPage: React.FC = () => {
                 <TajweedThemeSelector />
               </div>
 
+              <div className="bg-card rounded-2xl p-5 border border-border">
+                <FontSizeSelector />
+              </div>
+
               {/* Language & Translation Selection */}
               <div className="bg-card rounded-2xl p-5 border border-border">
                 <h3 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
