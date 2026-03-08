@@ -131,7 +131,7 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
             variant={isThisPlaying ? "gold" : "ghost"}
             size="icon"
             onClick={handlePlayPause}
-            disabled={isLoading}
+            disabled={isThisLoading}
             className={cn(
               isThisPlaying && "animate-pulse-gold"
             )}
