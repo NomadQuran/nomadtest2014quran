@@ -25,6 +25,7 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
   index,
   isCurrentlyPlaying = false,
   skipAnimation = false,
+  memorizedLevel,
 }) => {
   const [verseWords, setVerseWords] = useState<VerseWords | null>(null);
 
