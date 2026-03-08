@@ -7,7 +7,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { useQuran } from '@/context/QuranContext';
 import { getCacheStats, clearAllCache, setCachedTranslation, getCachedTranslation, CachedSurahData } from '@/lib/translationCache';
 import { getWBWData, setWBWData, clearAllWBWData } from '@/lib/wbwStorage';
-import { downloadAllTajweedData, getTajweedCachedCount, isTajweedCached } from '@/lib/tajweedOverlay';
+import { downloadAllTajweedData, getTajweedCachedCount, isTajweedCached, clearAllTajweedData } from '@/lib/tajweedOverlay';
 import { toast } from 'sonner';
 
 const TOTAL_SURAHS = 114;
