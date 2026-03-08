@@ -187,9 +187,10 @@ const fawazEditionsByLanguage: Record<string, string> = {
   fr: 'fra-hamidulla',
 };
 
-// Cache for full edition data (to avoid re-fetching)
+// Cache for full edition data (to avoid re-fetching) — capped at 5 entries via LRU
 const editionCache = new Map<string, { quran: any[]; timestamp: number }>();
 const EDITION_CACHE_TTL = 30 * 60 * 1000; // 30 minutes
+const MAX_EDITION_CACHE = 5;
 
 // Helper function to fetch full edition and extract surah
 async function fetchFromFawaz(edition: string, surahNumber: number): Promise<any> {
@@ -232,6 +233,15 @@ async function fetchFromFawaz(edition: string, surahNumber: number): Promise<any
     return null;
   }
   
+  // LRU eviction: remove oldest if at capacity
+  if (editionCache.size >= MAX_EDITION_CACHE) {
+    let oldestKey: string | null = null;
+    let oldestTs = Infinity;
+    for (const [k, v] of editionCache) {
+      if (v.timestamp < oldestTs) { oldestTs = v.timestamp; oldestKey = k; }
+    }
+    if (oldestKey) editionCache.delete(oldestKey);
+  }
   // Cache the full edition data
   editionCache.set(edition, { quran: fullEditionData.quran, timestamp: Date.now() });
   
