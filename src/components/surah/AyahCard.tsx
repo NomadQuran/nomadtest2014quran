@@ -113,7 +113,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
             ? 'hsl(var(--primary) / 0.15)'
             : solidColor
               ?? `hsl(var(--custom-ayah-card) / var(--ayah-card-opacity, 0.85))`,
-        ...(isSolidWhite && { color: '#1a1a1a' }),
+        ...(isSolidOverride && { color: '#1a1a1a' }),
       }}
     >
       {/* Header */}
