@@ -40,9 +40,6 @@ export const useAudio = () => {
 
 export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { selectedReciter } = useQuran();
-  const navigate = useNavigate();
-  const navigateRef = useRef(navigate);
-  navigateRef.current = navigate;
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
