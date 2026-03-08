@@ -1001,42 +1001,51 @@ const SurahPage: React.FC = () => {
             </Button>
           </div>
         ) : (
-          <div className="space-y-4">
-            {ayahs.map((ayah, index) => (
-              <div 
-                key={index} 
-                ref={(el) => {
-                  if (el) ayahRefs.current.set(index + 1, el);
-                }}
-                onClick={() => !wordByWordMode && enterFocusMode(index)}
-                className={cn(!wordByWordMode && "cursor-pointer")}
-              >
-                {wordByWordMode ? (
-                  <AyahWordByWord
-                    surahNumber={Number(surahNumber)}
-                    ayahNumber={index + 1}
-                    index={index}
-                    isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
-                    skipAnimation={skipAnimation}
-                  />
-                ) : (
-                  <AyahCard
-                    surahNumber={Number(surahNumber)}
-                    ayahNumber={index + 1}
-                    arabicText={useTajweed && ayah.hasTajweed ? ayah.tajweedHtml : ayah.plainArabic}
-                    translation={ayah.translation}
-                    transliteration={ayah.transliteration}
-                    isTajweed={useTajweed && ayah.hasTajweed}
-                    index={index}
-                    isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
-                    isRangePlaybackActive={rangePlaybackActive}
-                    isPinned={pinnedAyah === index + 1}
-                    onTogglePin={togglePinnedAyah}
-                    skipAnimation={skipAnimation}
-                  />
-                )}
-              </div>
-            ))}
+          <div ref={virtualContainerRef} className="space-y-4">
+            {shouldVirtualize && <div style={{ height: spacerTopHeight }} />}
+            {ayahs.map((ayah, index) => {
+              // Skip items outside visible range when virtualized
+              if (shouldVirtualize && (index < visibleRange.start || index >= visibleRange.end)) return null;
+              
+              return (
+                <div 
+                  key={index} 
+                  ref={(el) => {
+                    if (el) ayahRefs.current.set(index + 1, el);
+                  }}
+                  onClick={() => !wordByWordMode && enterFocusMode(index)}
+                  className={cn(!wordByWordMode && "cursor-pointer")}
+                >
+                  {wordByWordMode ? (
+                    <AyahWordByWord
+                      surahNumber={Number(surahNumber)}
+                      ayahNumber={index + 1}
+                      index={index}
+                      isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
+                      skipAnimation={skipAnimation}
+                    />
+                  ) : (
+                    <AyahCard
+                      surahNumber={Number(surahNumber)}
+                      ayahNumber={index + 1}
+                      arabicText={useTajweed && ayah.hasTajweed ? ayah.tajweedHtml : ayah.plainArabic}
+                      translation={ayah.translation}
+                      transliteration={ayah.transliteration}
+                      isTajweed={useTajweed && ayah.hasTajweed}
+                      index={index}
+                      isCurrentlyPlaying={rangePlaybackActive && currentRangeAyah === index + 1}
+                      isRangePlaybackActive={rangePlaybackActive}
+                      isPinned={pinnedAyah === index + 1}
+                      onTogglePin={togglePinnedAyah}
+                      skipAnimation={skipAnimation}
+                      solidWhiteCard={solidWhiteCard}
+                      solidBeigeCard={solidBeigeCard}
+                    />
+                  )}
+                </div>
+              );
+            })}
+            {shouldVirtualize && <div style={{ height: spacerBottomHeight }} />}
           </div>
         )}
       </main>
