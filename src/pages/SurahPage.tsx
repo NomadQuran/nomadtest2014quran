@@ -27,6 +27,7 @@ import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay'
 // Long surahs use CSS content-visibility for smooth native virtualization
 
 // Stable wrapper to avoid re-creating ref/onClick callbacks inside .map()
+// Uses content-visibility: auto for native browser virtualization (no scroll jumps)
 const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusMode, children }: {
   index: number;
   ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
@@ -43,7 +44,15 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
   }, [wordByWordMode, onEnterFocusMode, index]);
 
   return (
-    <div ref={refCb} onClick={handleClick} className={cn(!wordByWordMode && "cursor-pointer")}>
+    <div
+      ref={refCb}
+      onClick={handleClick}
+      className={cn(!wordByWordMode && "cursor-pointer")}
+      style={{
+        contentVisibility: 'auto',
+        containIntrinsicSize: 'auto 300px',
+      }}
+    >
       {children}
     </div>
   );
