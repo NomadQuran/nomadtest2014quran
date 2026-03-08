@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import BackgroundLayer from '@/components/layout/BackgroundLayer';
 import { Search } from 'lucide-react';
 
 import BottomNav from '@/components/layout/BottomNav';
@@ -109,27 +110,7 @@ const Index: React.FC = () => {
 
   return (
     <>
-      {/* Fixed background image layer - uses lvh to prevent resize on mobile */}
-      <div 
-        className="fixed top-0 left-0 right-0 -z-10 bg-center"
-        style={{ 
-          backgroundImage: 'var(--app-background-image)',
-          backgroundColor: 'hsl(var(--custom-background))',
-          backgroundSize: 'var(--app-background-size, cover)',
-          backgroundRepeat: 'var(--app-background-repeat, no-repeat)',
-          height: '100lvh',
-          minHeight: '100vh',
-        }}
-      />
-      {/* Overlay for readability */}
-      <div 
-        className="fixed top-0 left-0 right-0 -z-10"
-        style={{ 
-          backgroundColor: `hsl(var(--custom-background) / var(--app-background-overlay, 0))`,
-          height: '100lvh',
-          minHeight: '100vh',
-        }}
-      />
+      <BackgroundLayer />
       
       <div className="min-h-screen pb-20">
         {/* Ornamental Header */}
@@ -162,8 +143,11 @@ const Index: React.FC = () => {
           {/* Surah List */}
           <div ref={virtualContainerRef} className="space-y-3">
             {shouldVirtualize && <div style={{ height: spacerTopHeight }} />}
-            {filteredSurahs.map((surah, index) => {
-              if (shouldVirtualize && (index < visibleRange.start || index >= visibleRange.end)) return null;
+            {(shouldVirtualize
+              ? filteredSurahs.slice(visibleRange.start, visibleRange.end)
+              : filteredSurahs
+            ).map((surah, i) => {
+              const index = shouldVirtualize ? visibleRange.start + i : i;
               return (
                 <SurahCard
                   key={surah.number}

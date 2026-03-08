@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Info, ChevronLeft, ChevronRight, Maximize2, Play } from 'lucide-react';
 import { useVirtualizedList } from '@/hooks/useVirtualizedList';
 import Header from '@/components/layout/Header';
+import BackgroundLayer from '@/components/layout/BackgroundLayer';
 import BottomNav from '@/components/layout/BottomNav';
 import AyahCard from '@/components/surah/AyahCard';
 import AyahWordByWord from '@/components/surah/AyahWordByWord';
@@ -469,27 +470,7 @@ const SurahPage: React.FC = () => {
 
   return (
     <>
-      {/* Fixed background image layer - uses lvh to prevent resize on mobile */}
-      <div 
-        className="fixed top-0 left-0 right-0 -z-10 bg-center"
-        style={{ 
-          backgroundImage: 'var(--app-background-image)',
-          backgroundColor: 'hsl(var(--custom-background))',
-          backgroundSize: 'var(--app-background-size, cover)',
-          backgroundRepeat: 'var(--app-background-repeat, no-repeat)',
-          height: '100lvh',
-          minHeight: '100vh',
-        }}
-      />
-      {/* Overlay for readability */}
-      <div 
-        className="fixed top-0 left-0 right-0 -z-10"
-        style={{ 
-          backgroundColor: `hsl(var(--custom-background) / var(--app-background-overlay, 0))`,
-          height: '100lvh',
-          minHeight: '100vh',
-        }}
-      />
+      <BackgroundLayer />
       
       <div className={cn("min-h-screen", !showRangeHeader && "pb-4")}>
       {showRangeHeader ? (
@@ -639,10 +620,10 @@ const SurahPage: React.FC = () => {
         ) : (
           <div ref={virtualContainerRef} className="space-y-4">
             {shouldVirtualize && <div style={{ height: spacerTopHeight }} />}
-            {ayahs.map((ayah, index) => {
-              // Skip items outside visible range when virtualized
-              if (shouldVirtualize && (index < visibleRange.start || index >= visibleRange.end)) return null;
-              
+            {(shouldVirtualize
+              ? ayahs.slice(visibleRange.start, visibleRange.end).map((ayah, i) => ({ ayah, index: visibleRange.start + i }))
+              : ayahs.map((ayah, index) => ({ ayah, index }))
+            ).map(({ ayah, index }) => {
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
               const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
@@ -665,8 +646,8 @@ const SurahPage: React.FC = () => {
                       memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
                       showTransliteration={showTransliteration}
                       showTranslation={showTranslation}
-                      isThisPlaying={isPlaying && trackMatch}
-                      isThisLoading={isLoading && trackMatch}
+                      isThisPlaying={isPlaying && !!trackMatch}
+                      isThisLoading={isLoading && !!trackMatch}
                       onPlayAyah={playAyah}
                       onStopAudio={stopAudio}
                       onUpdateProgress={updateProgress}
@@ -694,9 +675,9 @@ const SurahPage: React.FC = () => {
                       arabicFontSize={arabicFontSize}
                       tajweedFontSize={tajweedFontSize}
                       onUpdateProgress={updateProgress}
-                      isThisPlaying={isPlaying && trackMatch}
-                      isThisLoading={isLoading && trackMatch}
-                      isCurrentAyah={trackMatch}
+                      isThisPlaying={isPlaying && !!trackMatch}
+                      isThisLoading={isLoading && !!trackMatch}
+                      isCurrentAyah={!!trackMatch}
                       onPlayAyah={playAyah}
                       onStopAudio={stopAudio}
                     />
