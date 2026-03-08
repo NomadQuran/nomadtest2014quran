@@ -70,9 +70,20 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const hasLoadedFromProfile = useRef(false);
   const hasLoadedCloudProgress = useRef(false);
   
-  // Initialize from localStorage first, then override from profile when loaded
+  // Batch all localStorage reads once on mount to minimize synchronous I/O
+  const initialSettings = useRef(() => {
+    const raw: Record<string, string | null> = {};
+    const keys = [
+      'quran-reciter', EDITION_CACHE_KEY, 'quran-transliteration',
+      'quran-translation', 'quran-tajweed', 'quran-tajweed-theme',
+      'quran-arabic-font-size', 'quran-tajweed-font-size', 'quran-progress',
+    ];
+    for (const k of keys) raw[k] = localStorage.getItem(k);
+    return raw;
+  }).current();
+
   const [selectedReciter, setSelectedReciterState] = useState<Reciter>(() => {
-    const savedId = localStorage.getItem('quran-reciter');
+    const savedId = initialSettings['quran-reciter'];
     if (savedId) {
       const found = reciters.find(r => r.id === savedId);
       if (found) return found;
@@ -82,50 +93,46 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   
   const [selectedEdition, setSelectedEditionState] = useState<FawazEdition | undefined>(() => {
     try {
-      const saved = localStorage.getItem(EDITION_CACHE_KEY);
-      if (saved) {
-        return JSON.parse(saved) as FawazEdition;
-      }
-    } catch {
-      // Invalid cache
-    }
+      const saved = initialSettings[EDITION_CACHE_KEY];
+      if (saved) return JSON.parse(saved) as FawazEdition;
+    } catch {}
     return DEFAULT_EDITION;
   });
   
   const [showTransliteration, setShowTransliterationState] = useState(() => {
-    const saved = localStorage.getItem('quran-transliteration');
+    const saved = initialSettings['quran-transliteration'];
     return saved !== null ? JSON.parse(saved) : true;
   });
   
   const [showTranslation, setShowTranslationState] = useState(() => {
-    const saved = localStorage.getItem('quran-translation');
+    const saved = initialSettings['quran-translation'];
     return saved !== null ? JSON.parse(saved) : true;
   });
   
   const [useTajweed, setUseTajweedState] = useState<boolean>(() => {
-    const saved = localStorage.getItem('quran-tajweed');
+    const saved = initialSettings['quran-tajweed'];
     return saved ? JSON.parse(saved) : false;
   });
   
   const [tajweedTheme, setTajweedThemeState] = useState<TajweedTheme>(() => {
-    const saved = localStorage.getItem('quran-tajweed-theme');
+    const saved = initialSettings['quran-tajweed-theme'];
     return saved ? getThemeById(saved) : tajweedThemes[0];
   });
 
   const [arabicFontSize, setArabicFontSizeState] = useState<number>(() => {
-    const saved = localStorage.getItem('quran-arabic-font-size');
+    const saved = initialSettings['quran-arabic-font-size'];
     return saved ? parseFloat(saved) : 0.7;
   });
 
   const [tajweedFontSize, setTajweedFontSizeState] = useState<number>(() => {
-    const saved = localStorage.getItem('quran-tajweed-font-size');
+    const saved = initialSettings['quran-tajweed-font-size'];
     return saved ? parseFloat(saved) : 0.7;
   });
   
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentAyah, setCurrentAyah] = useState<{ surah: number; ayah: number } | null>(null);
   const [progress, setProgress] = useState<MemorizationProgress[]>(() => {
-    const saved = localStorage.getItem('quran-progress');
+    const saved = initialSettings['quran-progress'];
     return saved ? JSON.parse(saved) : [];
   });
 

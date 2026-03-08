@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Search } from 'lucide-react';
 
 import BottomNav from '@/components/layout/BottomNav';
@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import IslamicFrame, { getStoredFrameVariant, FrameVariant, getStoredFrameColor, FrameColor } from '@/components/ui/IslamicFrame';
 import { surahList } from '@/data/surahs';
 import { useQuran } from '@/context/QuranContext';
+import { useVirtualizedList } from '@/hooks/useVirtualizedList';
 
 const BOOKMARKS_KEY = 'surah-bookmarks';
 
@@ -74,6 +75,15 @@ const Index: React.FC = () => {
     
     return map;
   }, [progress]);
+
+  // Virtualize the surah list to reduce DOM nodes
+  const { containerRef: virtualContainerRef, visibleRange, shouldVirtualize, spacerTopHeight, spacerBottomHeight } = useVirtualizedList({
+    itemCount: filteredSurahs.length,
+    estimatedItemHeight: 80,
+    overscan: 6,
+    threshold: 30,
+    enabled: true,
+  });
 
   // Throttled scroll position save
   useEffect(() => {
@@ -147,17 +157,22 @@ const Index: React.FC = () => {
           </div>
 
           {/* Surah List */}
-          <div className="space-y-3">
-          {filteredSurahs.map((surah, index) => (
-              <SurahCard
-                key={surah.number}
-                surah={surah}
-                progress={surahProgressMap.get(surah.number) || 0}
-                index={index}
-                isBookmarked={bookmarkedSurahs.includes(surah.number)}
-                onToggleBookmark={toggleBookmark}
-              />
-            ))}
+          <div ref={virtualContainerRef} className="space-y-3">
+            {shouldVirtualize && <div style={{ height: spacerTopHeight }} />}
+            {filteredSurahs.map((surah, index) => {
+              if (shouldVirtualize && (index < visibleRange.start || index >= visibleRange.end)) return null;
+              return (
+                <SurahCard
+                  key={surah.number}
+                  surah={surah}
+                  progress={surahProgressMap.get(surah.number) || 0}
+                  index={index}
+                  isBookmarked={bookmarkedSurahs.includes(surah.number)}
+                  onToggleBookmark={toggleBookmark}
+                />
+              );
+            })}
+            {shouldVirtualize && <div style={{ height: spacerBottomHeight }} />}
           </div>
 
           {filteredSurahs.length === 0 && (
