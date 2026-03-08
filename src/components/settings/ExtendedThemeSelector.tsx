@@ -496,6 +496,13 @@ const ExtendedThemeSelector: React.FC = () => {
     return 0.85;
   });
 
+  const [solidWhiteCard, setSolidWhiteCard] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('ayah-card-solid-white') === 'true';
+    }
+    return false;
+  });
+
   // Apply all theme CSS variables
   useEffect(() => {
     const root = document.documentElement;
