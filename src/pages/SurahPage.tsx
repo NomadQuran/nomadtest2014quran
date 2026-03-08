@@ -97,10 +97,19 @@ const SurahPage: React.FC = () => {
 
   const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
 
+  // Pre-compute progress lookup map: O(n) once instead of O(n) per card
+  const progressMap = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const p of progress) {
+      map.set(`${p.surahNumber}:${p.ayahNumber}`, p.level);
+    }
+    return map;
+  }, [progress]);
+
   const surah = surahList.find(s => s.number === Number(surahNumber));
   const currentAyahNumber = focusedAyahIndex + 1;
-  const ayahProgress = progress.find(p => p.surahNumber === Number(surahNumber) && p.ayahNumber === currentAyahNumber);
-  const isMemorized = ayahProgress && ayahProgress.level >= 1;
+  const currentAyahLevel = progressMap.get(`${Number(surahNumber)}:${currentAyahNumber}`) ?? 0;
+  const isMemorized = currentAyahLevel >= 1;
 
   // Global audio engine
   const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback: globalRange, startRangePlayback, stopRangePlayback } = useAudio();
@@ -281,10 +290,10 @@ const SurahPage: React.FC = () => {
       .catch(() => {});
   }, [selectedEdition?.languageCode, selectedEdition, surahNumber, fetchBismillahTranslation]);
 
-  // Pre-fetch tajweed data whenever surah changes
+  // Pre-fetch tajweed data only when tajweed is enabled
   useEffect(() => {
-    if (surahNumber) prefetchTajweedData(Number(surahNumber));
-  }, [surahNumber]);
+    if (surahNumber && useTajweed) prefetchTajweedData(Number(surahNumber));
+  }, [surahNumber, useTajweed]);
 
   useEffect(() => {
     let cancelled = false;
@@ -622,6 +631,7 @@ const SurahPage: React.FC = () => {
                       skipAnimation={skipAnimation}
                       solidWhiteCard={solidWhiteCard}
                       solidBeigeCard={solidBeigeCard}
+                      memorizedLevel={progressMap.get(`${Number(surahNumber)}:${index + 1}`) ?? 0}
                     />
                   )}
                 </div>

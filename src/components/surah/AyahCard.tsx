@@ -23,6 +23,8 @@ interface AyahCardProps {
   /** Pre-computed from parent to avoid DOM reads in render */
   solidWhiteCard?: boolean;
   solidBeigeCard?: boolean;
+  /** Pre-computed memorization level from parent to avoid O(n) lookups */
+  memorizedLevel?: number;
 }
 
 const AyahCard: React.FC<AyahCardProps> = ({
@@ -40,17 +42,19 @@ const AyahCard: React.FC<AyahCardProps> = ({
   skipAnimation = false,
   solidWhiteCard = false,
   solidBeigeCard = false,
+  memorizedLevel,
 }) => {
-  const { showTransliteration, showTranslation, useTajweed, progress, updateProgress, arabicFontSize, tajweedFontSize } = useQuran();
+  const { showTransliteration, showTranslation, useTajweed, updateProgress, arabicFontSize, tajweedFontSize } = useQuran();
   const { isPlaying: globalIsPlaying, isLoading: globalIsLoading, currentTrack, playAyah, stopAudio } = useAudio();
 
   const isThisPlaying = globalIsPlaying && currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === ayahNumber;
   const isThisLoading = globalIsLoading && currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === ayahNumber;
   const isCurrentAyah = currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === ayahNumber;
 
-  const ayahProgress = progress.find(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
-  const isMemorized = ayahProgress && ayahProgress.level >= 1;
-  const isMastered = ayahProgress && ayahProgress.level >= 5;
+  // Use pre-computed level from parent (O(1)) instead of progress.find() (O(n))
+  const level = memorizedLevel ?? 0;
+  const isMemorized = level >= 1;
+  const isMastered = level >= 5;
 
   const handlePlayPause = async (e: React.MouseEvent) => {
     e.stopPropagation();
