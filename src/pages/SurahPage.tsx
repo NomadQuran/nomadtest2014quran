@@ -213,7 +213,7 @@ const SurahPage: React.FC = () => {
     const repeatInfo = repeatCount > 1 ? ` • ${repeatCount}x each` : '';
     const nextSurahInfo = continueNextSurah ? ' → next surah' : '';
     toast.info(`Playing ayahs ${start} to ${end}${loop ? ' (looping)' : ''}${repeatInfo}${nextSurahInfo}`);
-  }, [surahNumber, startRangePlayback]);
+  }, [surahNumber, startRangePlayback, surahNum]);
 
   const handleRangePause = useCallback(() => {
     pauseAudio();
