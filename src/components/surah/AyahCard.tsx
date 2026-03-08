@@ -23,6 +23,8 @@ interface AyahCardProps {
   /** Pre-computed from parent to avoid DOM reads in render */
   solidWhiteCard?: boolean;
   solidBeigeCard?: boolean;
+  /** Pre-computed memorization level from parent to avoid O(n) lookups */
+  memorizedLevel?: number;
 }
 
 const AyahCard: React.FC<AyahCardProps> = ({
