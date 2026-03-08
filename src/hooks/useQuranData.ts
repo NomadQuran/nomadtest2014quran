@@ -264,6 +264,9 @@ function extractSurahFromEdition(quran: any[], surahNumber: number): any {
   return null;
 }
 
+// Bismillah translation cache: editionKey → translation text
+const bismillahCache = new Map<string, string>();
+
 export const useQuranData = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
