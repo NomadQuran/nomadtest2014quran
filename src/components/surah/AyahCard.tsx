@@ -113,7 +113,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
             ? 'hsl(var(--primary) / 0.15)'
             : solidColor
               ?? `hsl(var(--custom-ayah-card) / var(--ayah-card-opacity, 0.85))`,
-        ...(isSolidWhite && { color: '#1a1a1a' }),
+        ...(isSolidOverride && { color: '#1a1a1a' }),
       }}
     >
       {/* Header */}
@@ -202,7 +202,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       ) : (
         <p 
           className="arabic-text text-2xl leading-loose mb-4 text-right"
-          style={{ color: isSolidWhite ? '#1a1a1a' : 'hsl(var(--custom-arabic-text))' }}
+          style={{ color: isSolidOverride ? '#1a1a1a' : 'hsl(var(--custom-arabic-text))' }}
         >
           {arabicText}
         </p>
@@ -212,7 +212,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       {showTransliteration && transliteration && (
         <p 
           className="text-sm italic mb-3 leading-relaxed"
-          style={{ color: isSolidWhite ? '#444444' : 'hsl(var(--custom-transliteration-text))' }}
+          style={{ color: isSolidOverride ? '#444444' : 'hsl(var(--custom-transliteration-text))' }}
         >
           {transliteration}
         </p>
@@ -222,7 +222,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       {showTranslation && (
         <p 
           className="leading-relaxed"
-          style={{ color: isSolidWhite ? '#333333' : 'hsl(var(--custom-translation-text))' }}
+          style={{ color: isSolidOverride ? '#333333' : 'hsl(var(--custom-translation-text))' }}
         >
           {translation}
         </p>
