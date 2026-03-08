@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
+import { playAudioUrl, stopCurrentPlayback, ensureAudioContextResumed } from '@/lib/webAudioPlayer';
 
 // Arabic word pronunciation files from Wikimedia Commons (Shtooka Project)
 // Native Arabic speaker recordings that demonstrate each harakat
@@ -154,14 +155,14 @@ export const useHarakatAudio = (options: UseHarakatAudioOptions = {}) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [currentHarakaId, setCurrentHarakaId] = useState<string | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const mountedRef = useRef(true);
 
-  const getOrCreateAudio = useCallback(() => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio();
-      audioRef.current.preload = 'auto';
-    }
-    return audioRef.current;
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      stopCurrentPlayback();
+    };
   }, []);
 
   const play = useCallback(async (harakaId: string) => {
@@ -186,72 +187,46 @@ export const useHarakatAudio = (options: UseHarakatAudioOptions = {}) => {
       return false;
     }
 
-    const audio = getOrCreateAudio();
+    // Ensure AudioContext is resumed (required by iOS after user gesture)
+    await ensureAudioContextResumed();
 
-    // Clean up previous listeners
-    audio.onended = null;
-    audio.onerror = null;
-    audio.oncanplaythrough = null;
-
-    // Stop any current playback
-    audio.pause();
-    audio.currentTime = 0;
-
-    return new Promise<boolean>((resolve) => {
-      audio.oncanplaythrough = () => {
-        setIsLoading(false);
-        setIsPlaying(true);
-        audio.play().catch((error) => {
-          console.error('Failed to play audio:', error);
+    const result = await playAudioUrl(audioUrl, {
+      onPlay: () => {
+        if (mountedRef.current) {
+          setIsLoading(false);
+          setIsPlaying(true);
+        }
+      },
+      onEnded: () => {
+        if (mountedRef.current) {
+          setIsPlaying(false);
+          setCurrentHarakaId(null);
+          options.onEnded?.();
+        }
+      },
+      onError: (error) => {
+        if (mountedRef.current) {
+          setIsLoading(false);
           setIsPlaying(false);
           setCurrentHarakaId(null);
           options.onError?.(error);
-          resolve(false);
-        });
-      };
-
-      audio.onended = () => {
-        setIsPlaying(false);
-        setCurrentHarakaId(null);
-        options.onEnded?.();
-        resolve(true);
-      };
-
-      audio.onerror = (e) => {
-        setIsLoading(false);
-        setIsPlaying(false);
-        setCurrentHarakaId(null);
-        console.error('Audio error:', e);
-        options.onError?.(new Error('Failed to load audio'));
-        resolve(false);
-      };
-
-      audio.src = audioUrl;
-      audio.load();
+        }
+      },
     });
-  }, [getOrCreateAudio, options]);
 
-  const stop = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
+    if (!result && mountedRef.current) {
+      setIsLoading(false);
       setIsPlaying(false);
       setCurrentHarakaId(null);
     }
-  }, []);
 
-  // Auto-cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.onended = null;
-        audioRef.current.onerror = null;
-        audioRef.current.oncanplaythrough = null;
-        audioRef.current.src = '';
-        audioRef.current = null;
-      }
-    };
+    return result;
+  }, [options]);
+
+  const stop = useCallback(() => {
+    stopCurrentPlayback();
+    setIsPlaying(false);
+    setCurrentHarakaId(null);
   }, []);
 
   const hasAudio = useCallback((harakaId: string) => {
