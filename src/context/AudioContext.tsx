@@ -55,6 +55,9 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const currentTrackRef = useRef(currentTrack);
   currentTrackRef.current = currentTrack;
 
+  // Stable ref for event handlers to read current track info without re-binding closures
+  const playingTrackRef = useRef<{ surahNumber: number; ayahNumber: number; audioUrl: string } | null>(null);
+
   const advanceRangePlayback = useCallback(() => {
     const r = rangeRef.current;
     if (!r) return false;
@@ -117,6 +120,87 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return true;
   }, []);
 
+  // Stable event handlers — assigned once, read mutable refs for per-track state
+  const handleCanPlay = useCallback(() => {
+    setIsLoading(false);
+    transitionInFlightRef.current = false;
+  }, []);
+
+  const handlePlay = useCallback(() => {
+    setIsPlaying(true);
+    setIsLoading(false);
+    transitionInFlightRef.current = false;
+    transitionRetryUrlRef.current = null;
+    if ('mediaSession' in navigator) {
+      const track = playingTrackRef.current;
+      if (track) {
+        const surah = surahMap.get(track.surahNumber);
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `Ayah ${track.ayahNumber}`,
+          artist: reciterRef.current.name,
+          album: surah ? `${surah.englishName} (${surah.name})` : `Surah ${track.surahNumber}`,
+        });
+      }
+      navigator.mediaSession.playbackState = 'playing';
+    }
+  }, []);
+
+  const handleEnded = useCallback(() => {
+    if (advanceRangePlayback()) return;
+    // Single ayah ended
+    setIsPlaying(false);
+    transitionInFlightRef.current = false;
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+  }, [advanceRangePlayback]);
+
+  const handleTimeUpdate = useCallback(() => {
+    if (document.visibilityState !== 'hidden') return;
+    if (transitionInFlightRef.current) return;
+
+    const r = rangeRef.current;
+    if (!r) return;
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+
+    const remaining = audio.duration - audio.currentTime;
+    if (remaining <= 0.18 && remaining > 0) {
+      if (!advanceRangePlayback()) {
+        transitionInFlightRef.current = false;
+      }
+    }
+  }, [advanceRangePlayback]);
+
+  const handleError = useCallback((e: Event) => {
+    const el = e.target as HTMLAudioElement;
+    const track = playingTrackRef.current;
+
+    // iOS/lockscreen transitions can emit transient source errors; retry once silently
+    if (transitionInFlightRef.current && track && transitionRetryUrlRef.current !== track.audioUrl) {
+      transitionRetryUrlRef.current = track.audioUrl;
+      setTimeout(() => {
+        corePlayRef.current?.(track.surahNumber, track.ayahNumber, true);
+      }, 0);
+      return;
+    }
+
+    transitionInFlightRef.current = false;
+    setIsPlaying(false);
+    setIsLoading(false);
+    let msg = 'Could not play audio';
+    if (el.error?.code === MediaError.MEDIA_ERR_NETWORK) msg = 'Network error. Check your connection.';
+    else if (el.error?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) msg = 'Audio format not supported. Try a different reciter.';
+    toast.error(msg);
+  }, []);
+
+  const handleAbort = useCallback(() => {
+    // During transitions, ignore abort events from source swap
+    if (rangeRef.current) return;
+    if (audioRef.current?.src) {
+      setIsPlaying(false);
+      setIsLoading(false);
+    }
+  }, []);
+
   const getOrCreateAudio = useCallback(() => {
     if (!audioRef.current) {
       const audio = new Audio();
@@ -124,6 +208,14 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       audio.setAttribute('webkit-playsinline', 'true');
       audio.preload = 'auto';
       audioRef.current = audio;
+
+      // Assign stable handlers once — they read from refs for per-track data
+      audio.oncanplay = handleCanPlay;
+      audio.onplay = handlePlay;
+      audio.onended = handleEnded;
+      audio.ontimeupdate = handleTimeUpdate;
+      audio.onerror = handleError;
+      audio.onabort = handleAbort;
 
       if ('mediaSession' in navigator) {
         navigator.mediaSession.setActionHandler('pause', () => {
@@ -163,7 +255,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       }
     }
     return audioRef.current;
-  }, []);
+  }, [handleCanPlay, handlePlay, handleEnded, handleTimeUpdate, handleError, handleAbort]);
 
   // Core play — does NOT touch range state
   // isTransition flag prevents pausing/state resets that kill lock-screen sessions
@@ -184,79 +276,8 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     const audioUrl = getAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
 
-    audio.oncanplay = () => {
-      setIsLoading(false);
-      transitionInFlightRef.current = false;
-    };
-    audio.onplay = () => {
-      setIsPlaying(true);
-      setIsLoading(false);
-      transitionInFlightRef.current = false;
-      transitionRetryUrlRef.current = null;
-      if ('mediaSession' in navigator) {
-        const surah = surahMap.get(surahNumber);
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: `Ayah ${ayahNumber}`,
-          artist: reciterRef.current.name,
-          album: surah ? `${surah.englishName} (${surah.name})` : `Surah ${surahNumber}`,
-        });
-        navigator.mediaSession.playbackState = 'playing';
-      }
-    };
-    audio.onended = () => {
-      if (advanceRangePlayback()) return;
-
-      // Single ayah ended
-      setIsPlaying(false);
-      transitionInFlightRef.current = false;
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-    };
-
-    // Fallback for lock screen/background where ended events can be delayed/dropped
-    audio.ontimeupdate = () => {
-      if (document.visibilityState !== 'hidden') return;
-      if (transitionInFlightRef.current) return;
-
-      const r = rangeRef.current;
-      if (!r) return;
-      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-
-      const remaining = audio.duration - audio.currentTime;
-      if (remaining <= 0.18 && remaining > 0) {
-        if (!advanceRangePlayback()) {
-          transitionInFlightRef.current = false;
-        }
-      }
-    };
-
-    audio.onerror = (e: Event) => {
-      const el = e.target as HTMLAudioElement;
-
-      // iOS/lockscreen transitions can emit transient source errors; retry once silently
-      if (transitionInFlightRef.current && transitionRetryUrlRef.current !== audioUrl) {
-        transitionRetryUrlRef.current = audioUrl;
-        setTimeout(() => {
-          corePlayRef.current?.(surahNumber, ayahNumber, true);
-        }, 0);
-        return;
-      }
-
-      transitionInFlightRef.current = false;
-      setIsPlaying(false);
-      setIsLoading(false);
-      let msg = 'Could not play audio';
-      if (el.error?.code === MediaError.MEDIA_ERR_NETWORK) msg = 'Network error. Check your connection.';
-      else if (el.error?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) msg = 'Audio format not supported. Try a different reciter.';
-      toast.error(msg);
-    };
-    audio.onabort = () => {
-      // During transitions, ignore abort events from source swap
-      if (rangeRef.current) return;
-      if (audioRef.current?.src) {
-        setIsPlaying(false);
-        setIsLoading(false);
-      }
-    };
+    // Update the ref so stable handlers can read current track info
+    playingTrackRef.current = { surahNumber, ayahNumber, audioUrl };
 
     try {
       transitionInFlightRef.current = isTransition;
@@ -324,6 +345,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
+      // Clear handlers on stop to fully release the audio element
       audioRef.current.oncanplay = null;
       audioRef.current.onplay = null;
       audioRef.current.onended = null;
@@ -334,6 +356,9 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setCurrentTrack(null);
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
     }
+    // Reset the audio instance so getOrCreateAudio re-binds handlers on next play
+    audioRef.current = null;
+    playingTrackRef.current = null;
     rangeRef.current = null;
     setRangePlayback(null);
   }, []);
