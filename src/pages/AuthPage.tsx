@@ -72,8 +72,8 @@ const AuthPage: React.FC = () => {
           pendingProfileUpdate.current = null;
           
           setTimeout(async () => {
-            // Wait briefly for the trigger to create the profile first
-            await new Promise(resolve => setTimeout(resolve, 500));
+            // Wait for the trigger to create the profile first
+            await new Promise(resolve => setTimeout(resolve, 1500));
             
             const { error } = await supabase
               .from('profiles')
@@ -188,6 +188,7 @@ const AuthPage: React.FC = () => {
             emailRedirectTo: `${window.location.origin}/`,
             data: {
               username: username.trim(),
+              avatar_url: avatarSrc,
             },
           },
         });
