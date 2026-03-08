@@ -269,11 +269,8 @@ const SurahPage: React.FC = () => {
     toast.info(modeLabels[nextMode]);
   };
 
-  const swipeHandlers = useSwipeGesture({
-    onSwipeLeft: goToNextAyah,
-    onSwipeRight: goToPrevAyah,
-    threshold: 50,
-  });
+
+
 
   // Fetch Bismillah translation using lightweight cached fetch
   useEffect(() => {
