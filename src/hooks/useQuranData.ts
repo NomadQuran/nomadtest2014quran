@@ -325,109 +325,83 @@ export const useQuranData = () => {
     }
     
     try {
-      // Fetch from quranapi.pages.dev (has Arabic text and transliteration)
-      const quranApiRes = await fetch(`${QURAN_API}/${surahNumber}.json`);
-      const quranApiData = await quranApiRes.json();
-
-      // Fetch Arabic text — KFGQPC v18 dataset for plain, Quran.com for tajweed
-      let arabicAyahs: { number: number; text: string; numberInSurah: number }[];
-      if (useTajweed) {
-        const tajweedData = await fetchTajweedFromQuranCom(surahNumber);
-        if (!tajweedData || !tajweedData.chapter || !Array.isArray(tajweedData.chapter)) {
-          throw new Error('Failed to fetch tajweed text from Quran.com');
-        }
-        arabicAyahs = tajweedData.chapter.map((ayah: any) => {
-          const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
-          const rawText = typeof ayah.text === 'string' ? ayah.text : '';
-          const htmlText = rawText.includes('[') ? parseTajweedToHtml(rawText) : rawText;
-          return { number: verseNum, text: htmlText, numberInSurah: verseNum };
-        });
-      } else {
-        // Use KFGQPC v18 dataset — Unicode specifically designed for KFGQPC font
-        const kfgqpcData = await getKfgqpcSurah(surahNumber);
-        if (kfgqpcData && kfgqpcData.chapter && Array.isArray(kfgqpcData.chapter)) {
-          arabicAyahs = kfgqpcData.chapter.map((ayah: any) => {
-            const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
-            return { number: verseNum, text: ayah.text, numberInSurah: verseNum };
-          });
-        } else {
-          // Fallback to Quran.com plain Uthmani if KFGQPC fails
-          const plainData = await fetchPlainUthmaniFromQuranCom(surahNumber);
-          if (!plainData || !plainData.chapter || !Array.isArray(plainData.chapter)) {
-            throw new Error('Failed to fetch plain Arabic text');
-          }
-          arabicAyahs = plainData.chapter.map((ayah: any) => {
-            const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
-            return { number: verseNum, text: ayah.text, numberInSurah: verseNum };
-          });
-        }
-      }
-
-      // Get translation from Fawaz Ahmed API
-      let translationAyahs: { number: number; text: string; numberInSurah: number }[];
-      
       // Determine which edition to use
       const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhlat';
-      
-      const translationData = await fetchFromFawaz(editionToUse, surahNumber);
-      
+
+      // --- Parallel fetch: Arabic, translation, transliteration, and fallback data ---
+      const arabicPromise = useTajweed
+        ? fetchTajweedFromQuranCom(surahNumber)
+        : getKfgqpcSurah(surahNumber).then(k => k || fetchPlainUthmaniFromQuranCom(surahNumber));
+
+      const translationPromise = fetchFromFawaz(editionToUse, surahNumber);
+
+      const transliterationPromise = options?.skipTransliteration
+        ? Promise.resolve(null)
+        : fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/en.transliteration`)
+            .then(r => r.ok ? r.json() : null)
+            .catch(() => null);
+
+      // Fallback data (quranapi.pages.dev) — fetched in parallel in case primary sources fail
+      const fallbackPromise = fetch(`${QURAN_API}/${surahNumber}.json`)
+        .then(r => r.json())
+        .catch(() => null);
+
+      const [arabicData, translationData, translitJson, quranApiData] = await Promise.all([
+        arabicPromise,
+        translationPromise,
+        transliterationPromise,
+        fallbackPromise,
+      ]);
+
+      // --- Process Arabic ---
+      let arabicAyahs: { number: number; text: string; numberInSurah: number }[];
+      if (!arabicData || !arabicData.chapter || !Array.isArray(arabicData.chapter)) {
+        throw new Error('Failed to fetch Arabic text');
+      }
+      arabicAyahs = arabicData.chapter.map((ayah: any) => {
+        const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
+        const rawText = typeof ayah.text === 'string' ? ayah.text : '';
+        const htmlText = useTajweed && (rawText.includes('[') || rawText.includes('<span'))
+          ? (rawText.includes('[') ? parseTajweedToHtml(rawText) : rawText)
+          : rawText;
+        return { number: verseNum, text: htmlText, numberInSurah: verseNum };
+      });
+
+      // --- Process translation ---
+      let translationAyahs: { number: number; text: string; numberInSurah: number }[];
       if (translationData && translationData.chapter && Array.isArray(translationData.chapter)) {
         translationAyahs = translationData.chapter.map((ayah: any) => {
           const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : Number(ayah.verse);
-          return {
-            number: verseNum,
-            text: ayah.text,
-            numberInSurah: verseNum,
-          };
+          return { number: verseNum, text: ayah.text, numberInSurah: verseNum };
         });
       } else {
         console.error('Fawaz Ahmed API failed, using quranapi.pages.dev English fallback');
-        // Fallback to English from quranapi.pages.dev
-        translationAyahs = quranApiData.english.map((text: string, idx: number) => ({
-          number: idx + 1,
-          text: text,
-          numberInSurah: idx + 1,
-        }));
+        translationAyahs = quranApiData?.english?.map((text: string, idx: number) => ({
+          number: idx + 1, text, numberInSurah: idx + 1,
+        })) || [];
       }
 
-      // Get transliteration — skip if caller says so (e.g. transliteration toggle is off)
+      // --- Process transliteration ---
       let transliterationAyahs: { number: number; text: string; numberInSurah: number }[] = [];
-      
       if (!options?.skipTransliteration) {
-        try {
-          const translitRes = await fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/en.transliteration`);
-          if (translitRes.ok) {
-            const translitJson = await translitRes.json();
-            const ayahs = translitJson?.data?.ayahs;
-            if (Array.isArray(ayahs)) {
-              transliterationAyahs = ayahs.map((a: any) => ({
-                number: a.numberInSurah,
-                text: a.text,
-                numberInSurah: a.numberInSurah,
-              }));
-            }
-          }
-        } catch (err) {
-          console.log('alquran.cloud transliteration fetch failed:', err);
+        const ayahs = translitJson?.data?.ayahs;
+        if (Array.isArray(ayahs)) {
+          transliterationAyahs = ayahs.map((a: any) => ({
+            number: a.numberInSurah, text: a.text, numberInSurah: a.numberInSurah,
+          }));
         }
 
-        // Fallback chain: Fawaz ara-quran-la → quranapi.pages.dev
+        // Fallback chain if primary transliteration failed
         if (transliterationAyahs.length === 0) {
           const translitData = await fetchFromFawaz('ara-quran-la', surahNumber);
           if (translitData && translitData.chapter && Array.isArray(translitData.chapter)) {
             transliterationAyahs = translitData.chapter.map((ayah: any) => {
               const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : Number(ayah.verse);
-              return {
-                number: verseNum,
-                text: ayah.text,
-                numberInSurah: verseNum,
-              };
+              return { number: verseNum, text: ayah.text, numberInSurah: verseNum };
             });
-          } else if (quranApiData.englishTransliteration) {
+          } else if (quranApiData?.englishTransliteration) {
             transliterationAyahs = quranApiData.englishTransliteration.map((text: string, idx: number) => ({
-              number: idx + 1,
-              text: text,
-              numberInSurah: idx + 1,
+              number: idx + 1, text, numberInSurah: idx + 1,
             }));
           }
         }
