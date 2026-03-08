@@ -432,36 +432,47 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   }, [isAuthenticated, user]);
 
+  const contextValue = useMemo(() => ({
+    selectedReciter,
+    setSelectedReciter,
+    selectedEdition,
+    setSelectedEdition,
+    showTransliteration,
+    setShowTransliteration,
+    showTranslation,
+    setShowTranslation,
+    useTajweed,
+    setUseTajweed,
+    tajweedTheme,
+    setTajweedTheme,
+    arabicFontSize,
+    setArabicFontSize,
+    tajweedFontSize,
+    setTajweedFontSize,
+    isPlaying,
+    setIsPlaying,
+    currentAyah,
+    setCurrentAyah,
+    progress,
+    updateProgress,
+    clearAllProgress,
+    reciters,
+    tajweedThemes,
+  }), [
+    selectedReciter, setSelectedReciter,
+    selectedEdition, setSelectedEdition,
+    showTransliteration, setShowTransliteration,
+    showTranslation, setShowTranslation,
+    useTajweed, setUseTajweed,
+    tajweedTheme, setTajweedTheme,
+    arabicFontSize, setArabicFontSize,
+    tajweedFontSize, setTajweedFontSize,
+    isPlaying, currentAyah,
+    progress, updateProgress, clearAllProgress,
+  ]);
+
   return (
-    <QuranContext.Provider
-      value={{
-        selectedReciter,
-        setSelectedReciter,
-        selectedEdition,
-        setSelectedEdition,
-        showTransliteration,
-        setShowTransliteration,
-        showTranslation,
-        setShowTranslation,
-        useTajweed,
-        setUseTajweed,
-        tajweedTheme,
-        setTajweedTheme,
-        arabicFontSize,
-        setArabicFontSize,
-        tajweedFontSize,
-        setTajweedFontSize,
-        isPlaying,
-        setIsPlaying,
-        currentAyah,
-        setCurrentAyah,
-        progress,
-        updateProgress,
-        clearAllProgress,
-        reciters,
-        tajweedThemes,
-      }}
-    >
+    <QuranContext.Provider value={contextValue}>
       {children}
     </QuranContext.Provider>
   );
