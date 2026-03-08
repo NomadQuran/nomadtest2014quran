@@ -38,7 +38,7 @@ import geometricCeiling from '@/assets/backgrounds/geometric-ceiling.jpg';
 
 const backgroundImageOptions = [
   { id: 'none', name: 'None', src: null, isPattern: false },
-  { id: 'pattern-mosaic', name: 'Mosaic', src: null, isPattern: true },
+  { id: 'pattern-mosaic', name: 'Diamonds', src: null, isPattern: true },
   { id: 'alhambra', name: 'Alhambra Palace', src: alhambraInterior, isPattern: false },
   { id: 'riad', name: 'Moroccan Riad', src: moroccanRiad, isPattern: false },
   { id: 'mosque', name: 'Mosque Interior', src: mosqueInterior, isPattern: false },
@@ -140,14 +140,8 @@ const BackgroundOption: React.FC<{
     ) : bg.isPattern ? (
       <div className="w-full h-full" style={{
         backgroundColor: 'hsl(var(--custom-background))',
-        backgroundImage: bg.id === 'pattern-diamonds'
-          ? 'repeating-linear-gradient(45deg, transparent, transparent 8px, hsl(var(--muted) / 0.25) 8px, hsl(var(--muted) / 0.25) 9px), repeating-linear-gradient(-45deg, transparent, transparent 8px, hsl(var(--muted) / 0.25) 8px, hsl(var(--muted) / 0.25) 9px)'
-          : bg.id === 'pattern-chevrons'
-          ? 'linear-gradient(135deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(225deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(315deg, hsl(var(--muted) / 0.18) 25%, transparent 25%), linear-gradient(45deg, hsl(var(--muted) / 0.18) 25%, transparent 25%)'
-          : bg.id === 'pattern-dots'
-          ? 'radial-gradient(circle, hsl(var(--muted) / 0.3) 2px, transparent 2px)'
-          : 'linear-gradient(hsl(var(--muted) / 0.2) 1.5px, transparent 1.5px), linear-gradient(90deg, hsl(var(--muted) / 0.2) 1.5px, transparent 1.5px)',
-        backgroundSize: bg.id === 'pattern-chevrons' ? '20px 20px' : bg.id === 'pattern-dots' ? '12px 12px' : bg.id === 'pattern-crosses' ? '16px 16px' : 'auto',
+        backgroundImage: 'linear-gradient(135deg, hsl(var(--muted) / 0.2) 25%, transparent 25%), linear-gradient(225deg, hsl(var(--muted) / 0.2) 25%, transparent 25%), linear-gradient(315deg, hsl(var(--muted) / 0.2) 25%, transparent 25%), linear-gradient(45deg, hsl(var(--muted) / 0.2) 25%, transparent 25%)',
+        backgroundSize: '16px 16px',
       }} />
     ) : null}
     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-1.5">
