@@ -23,6 +23,11 @@ import nabawiArches from '@/assets/backgrounds/nabawi-arches.jpg';
 import alhambraArchway from '@/assets/backgrounds/alhambra-archway.jpg';
 import alhambraColumns from '@/assets/backgrounds/alhambra-columns.jpg';
 import zelligeRiad from '@/assets/backgrounds/zellige-riad.jpg';
+import domeInterior from '@/assets/backgrounds/dome-interior.jpg';
+import courtyardFountain from '@/assets/backgrounds/courtyard-fountain.jpg';
+import mihrabGolden from '@/assets/backgrounds/mihrab-golden.jpg';
+import archesCorridor from '@/assets/backgrounds/arches-corridor.jpg';
+import geometricCeiling from '@/assets/backgrounds/geometric-ceiling.jpg';
 
 // CSS pattern definitions
 export const cssPatterns: Record<string, { image: string; size: string }> = {
@@ -68,6 +73,11 @@ export const backgroundImages: Record<string, string | null> = {
   'alhambra-archway': alhambraArchway,
   'alhambra-columns': alhambraColumns,
   'zellige-riad': zelligeRiad,
+  'dome-interior': domeInterior,
+  'courtyard-fountain': courtyardFountain,
+  'mihrab-golden': mihrabGolden,
+  'arches-corridor': archesCorridor,
+  'geometric-ceiling': geometricCeiling,
 };
 
 const applyBackground = () => {

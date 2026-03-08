@@ -29,6 +29,11 @@ import nabawiArches from '@/assets/backgrounds/nabawi-arches.jpg';
 import alhambraArchway from '@/assets/backgrounds/alhambra-archway.jpg';
 import alhambraColumns from '@/assets/backgrounds/alhambra-columns.jpg';
 import zelligeRiad from '@/assets/backgrounds/zellige-riad.jpg';
+import domeInterior from '@/assets/backgrounds/dome-interior.jpg';
+import courtyardFountain from '@/assets/backgrounds/courtyard-fountain.jpg';
+import mihrabGolden from '@/assets/backgrounds/mihrab-golden.jpg';
+import archesCorridor from '@/assets/backgrounds/arches-corridor.jpg';
+import geometricCeiling from '@/assets/backgrounds/geometric-ceiling.jpg';
 
 const backgroundImageOptions = [
   { id: 'none', name: 'None', src: null, isPattern: false },
@@ -52,6 +57,11 @@ const backgroundImageOptions = [
   { id: 'alhambra-archway', name: 'Alhambra Archway', src: alhambraArchway, isPattern: false },
   { id: 'alhambra-columns', name: 'Alhambra Columns', src: alhambraColumns, isPattern: false },
   { id: 'zellige-riad', name: 'Zellige Riad', src: zelligeRiad, isPattern: false },
+  { id: 'dome-interior', name: 'Dome Interior', src: domeInterior, isPattern: false },
+  { id: 'courtyard-fountain', name: 'Courtyard Fountain', src: courtyardFountain, isPattern: false },
+  { id: 'mihrab-golden', name: 'Golden Mihrab', src: mihrabGolden, isPattern: false },
+  { id: 'arches-corridor', name: 'Arches Corridor', src: archesCorridor, isPattern: false },
+  { id: 'geometric-ceiling', name: 'Geometric Ceiling', src: geometricCeiling, isPattern: false },
 ];
 
 const patternOptions = backgroundImageOptions.filter(bg => bg.isPattern);
