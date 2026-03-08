@@ -527,7 +527,7 @@ const SurahPage: React.FC = () => {
           </div>
 
           <RangePlayerControls
-            surahNumber={Number(surahNumber)}
+            surahNumber={surahNum}
             totalAyahs={ayahs.length || surah.numberOfAyahs}
             rangeStart={rangeStart}
             rangeEnd={rangeEnd}
