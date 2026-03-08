@@ -509,6 +509,7 @@ const SurahPage: React.FC = () => {
             onResume={handleRangeResume}
             onStop={handleRangeStop}
           />
+        </div>
 
         {/* View Mode Toggle with Surah Navigation */}
         <div className="flex items-center justify-between mb-4">
