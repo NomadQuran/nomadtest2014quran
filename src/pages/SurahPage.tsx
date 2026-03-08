@@ -522,7 +522,7 @@ const SurahPage: React.FC = () => {
           <div className="min-h-full p-6 flex flex-col justify-center">
             {/* Arabic text */}
             {(currentAyah.hasTajweed && useTajweed) ? (
-              <div className={cn("mb-6 rounded-2xl border border-border overflow-hidden text-center")} style={{ backgroundColor: document.documentElement.dataset.solidBeigeCard === '1' ? '#e8dcc8' : '#ffffff' }}>
+              <div className={cn("mb-6 rounded-2xl border border-border overflow-hidden text-center")} style={{ backgroundColor: solidBeigeCard ? '#e8dcc8' : '#ffffff' }}>
                 <p 
                   className="tajweed-text text-center inline-block"
                   style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: isFatihaBismillah ? '2.5' : '3', padding: '1.5rem', maxWidth: '100%', whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal', overflow: 'visible' }}
