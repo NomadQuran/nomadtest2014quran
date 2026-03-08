@@ -88,6 +88,8 @@ const AyahCard: React.FC<AyahCardProps> = ({
   const isSolidOverride = isSolidWhite || isSolidBeige;
   const solidColor = isSolidWhite ? '#ffffff' : isSolidBeige ? '#e8dcc8' : undefined;
   const hideBorders = isSolidOverride && isTajweed && useTajweed;
+  const effectivePlainArabicFontSize = useTajweed && !isTajweed ? tajweedFontSize : arabicFontSize;
+  const effectiveTajweedFontSizeRem = `${2.1 * tajweedFontSize}rem`;
 
   return (
     <div 
@@ -194,7 +196,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
         <div className={cn("mb-4 p-4 rounded-xl overflow-hidden", !hideBorders && "border border-border/30")} style={{ backgroundColor: isSolidBeige ? '#e8dcc8' : '#ffffff' }}>
           <p 
             className="tajweed-text text-center"
-            style={{ fontSize: `clamp(${0.9 * tajweedFontSize}rem, ${4.5 * tajweedFontSize}vw, ${1.85 * tajweedFontSize}rem)`, lineHeight: '2.8' }}
+            style={{ fontSize: effectiveTajweedFontSizeRem, lineHeight: '2.8' }}
             dir="rtl"
             dangerouslySetInnerHTML={{ __html: arabicText }}
           />
@@ -204,7 +206,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
           className="arabic-text leading-loose mb-4 text-right"
           style={{ 
             color: isSolidOverride ? '#1a1a1a' : 'hsl(var(--custom-arabic-text))',
-            fontSize: `${2 * arabicFontSize}rem`,
+            fontSize: `${2 * effectivePlainArabicFontSize}rem`,
           }}
         >
           {arabicText}
