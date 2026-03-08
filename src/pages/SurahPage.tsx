@@ -286,10 +286,10 @@ const SurahPage: React.FC = () => {
     if (!surahNumber) return;
     triggerHaptic('medium');
     if (isMemorized) {
-      updateProgress(Number(surahNumber), currentAyahNumber, 0);
+      updateProgress(surahNum, currentAyahNumber, 0);
       toast.info('Removed from memorized');
     } else {
-      updateProgress(Number(surahNumber), currentAyahNumber, 1);
+      updateProgress(surahNum, currentAyahNumber, 1);
       incrementDailyChallengeProgress('memorize');
       toast.success('Added to memorized!');
     }
