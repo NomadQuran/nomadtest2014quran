@@ -394,7 +394,7 @@ const SurahPage: React.FC = () => {
       autoPlayTriggered.current = surahNumber;
       sessionStorage.removeItem('autoPlayNextSurah');
       const timer = setTimeout(() => {
-        startRangePlayback(Number(surahNumber), 1, expectedAyahCount, false, 1, true);
+        startRangePlayback(surahNum, 1, expectedAyahCount, false, 1, true);
         setShowRangeHeader(true);
       }, 600);
       return () => clearTimeout(timer);
