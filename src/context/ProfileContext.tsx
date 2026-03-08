@@ -196,7 +196,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     }
   };
 
-  const updateProfile = async (updates: Partial<Omit<Profile, 'translation_edition'>> & { translation_edition?: Json | null }) => {
+  const updateProfile = useCallback(async (updates: Partial<Omit<Profile, 'translation_edition'>> & { translation_edition?: Json | null }) => {
     if (!user) return { error: new Error('Not authenticated') };
 
     try {
@@ -212,7 +212,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     } catch (error) {
       return { error: error as Error };
     }
-  };
+  }, [user]);
 
   const updateSettings = useCallback(async (settings: Partial<Omit<UserSettings, 'translation_edition'>> & { translation_edition?: Json | null }) => {
     if (!user) return { error: new Error('Not authenticated') };
