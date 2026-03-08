@@ -16,7 +16,7 @@ import { LeagueCard } from './LeagueCard';
 
 const LeaderboardList: React.FC = () => {
   const { user } = useProfile();
-  const { leaderboard, weeklyLeaderboard, friendsLeaderboard, loading, weeklyLoading, friendsLoading } = useLeaderboard(user?.id);
+  const { leaderboard, weeklyLeaderboard, friendsLeaderboard, loading, weeklyLoading, friendsLoading, fetchWeeklyLeaderboard, fetchLeaderboard, fetchFriendsLeaderboard } = useLeaderboard(user?.id);
   const { isFollowing, follow, unfollow } = useFriends(user?.id);
   const { leagues, loading: leaguesLoading, createLeague, joinLeague, leaveLeague, deleteLeague, getLeagueMembers, getLeagueLeaderboard } = useLeagues(user?.id);
   const [showSearch, setShowSearch] = useState(false);
