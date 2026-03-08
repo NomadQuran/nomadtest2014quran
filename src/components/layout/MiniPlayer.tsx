@@ -20,9 +20,10 @@ const MiniPlayer: React.FC = () => {
 
   if (!currentTrack) return null;
 
-  // Hide when on the surah page that's currently playing
+  // Hide when on the surah page that's currently playing or on learn page
   const currentSurahPath = `/surah/${currentTrack.surahNumber}`;
   if (location.pathname === currentSurahPath) return null;
+  if (location.pathname === '/learn') return null;
 
   const surah = surahList.find(s => s.number === currentTrack.surahNumber);
   const hasRange = rangePlayback !== null;
