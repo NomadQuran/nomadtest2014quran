@@ -375,7 +375,6 @@ const SurahPage: React.FC = () => {
   // Focus mode - full screen swipeable ayah view
   if (focusMode && ayahs.length > 0) {
     const currentAyah = ayahs[focusedAyahIndex];
-    const isFatihaBismillah = Number(surahNumber) === 1 && currentAyahNumber === 1;
     
     return (
       <div 
