@@ -144,51 +144,28 @@ export async function loadLearningDataFromCloud(userId: string): Promise<Learnin
 }
 
 export async function saveLearningDataToCloud(userId: string, field: keyof LearningData, value: unknown): Promise<void> {
-  // Check if record exists first
-  const { data: existing } = await supabase
+  const { error } = await supabase
     .from('user_learning_data')
-    .select('id')
-    .eq('user_id', userId)
-    .maybeSingle();
-
-  if (existing) {
-    const { error } = await supabase
-      .from('user_learning_data')
-      .update({ [field]: value as Json })
-      .eq('user_id', userId);
-    if (error) console.error(`Error updating ${field} in cloud:`, error);
-  } else {
-    const { error } = await supabase
-      .from('user_learning_data')
-      .insert({ user_id: userId, [field]: value as Json });
-    if (error) console.error(`Error inserting ${field} to cloud:`, error);
-  }
+    .upsert(
+      { user_id: userId, [field]: value as Json },
+      { onConflict: 'user_id' }
+    );
+  if (error) console.error(`Error saving ${field} to cloud:`, error);
 }
 
 export async function saveLearningDataToCloudBatch(userId: string, updates: Partial<LearningData>): Promise<void> {
-  const { data: existing } = await supabase
-    .from('user_learning_data')
-    .select('id')
-    .eq('user_id', userId)
-    .maybeSingle();
-
   const jsonUpdates: Record<string, Json> = {};
   for (const [key, value] of Object.entries(updates)) {
     jsonUpdates[key] = value as Json;
   }
 
-  if (existing) {
-    const { error } = await supabase
-      .from('user_learning_data')
-      .update(jsonUpdates)
-      .eq('user_id', userId);
-    if (error) console.error('Error updating learning data batch:', error);
-  } else {
-    const { error } = await supabase
-      .from('user_learning_data')
-      .insert({ user_id: userId, ...jsonUpdates } as any);
-    if (error) console.error('Error inserting learning data batch:', error);
-  }
+  const { error } = await supabase
+    .from('user_learning_data')
+    .upsert(
+      { user_id: userId, ...jsonUpdates } as any,
+      { onConflict: 'user_id' }
+    );
+  if (error) console.error('Error saving learning data batch:', error);
 }
 
 // Sync all localStorage learning data to cloud

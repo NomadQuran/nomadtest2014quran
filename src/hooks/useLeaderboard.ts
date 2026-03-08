@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Profile } from '@/context/ProfileContext';
 
@@ -13,9 +13,12 @@ export const useLeaderboard = (userId?: string) => {
   const [leaderboard, setLeaderboard] = useState<Profile[]>([]);
   const [weeklyLeaderboard, setWeeklyLeaderboard] = useState<WeeklyLeaderboardEntry[]>([]);
   const [friendsLeaderboard, setFriendsLeaderboard] = useState<Profile[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [weeklyLoading, setWeeklyLoading] = useState(true);
-  const [friendsLoading, setFriendsLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [weeklyLoading, setWeeklyLoading] = useState(false);
+  const [friendsLoading, setFriendsLoading] = useState(false);
+
+  // Track which tabs have been fetched to avoid refetching
+  const fetchedTabs = useRef<Set<string>>(new Set());
 
   const getWeekStart = () => {
     const now = new Date();
@@ -26,6 +29,8 @@ export const useLeaderboard = (userId?: string) => {
   };
 
   const fetchLeaderboard = useCallback(async () => {
+    if (fetchedTabs.current.has('alltime')) return;
+    setLoading(true);
     try {
       const { data, error } = await supabase
         .from('profiles')
@@ -35,6 +40,7 @@ export const useLeaderboard = (userId?: string) => {
 
       if (error) throw error;
       setLeaderboard(data || []);
+      fetchedTabs.current.add('alltime');
     } catch (error) {
       console.error('Error fetching leaderboard:', error);
     } finally {
@@ -43,6 +49,8 @@ export const useLeaderboard = (userId?: string) => {
   }, []);
 
   const fetchWeeklyLeaderboard = useCallback(async () => {
+    if (fetchedTabs.current.has('weekly')) return;
+    setWeeklyLoading(true);
     try {
       const weekStart = getWeekStart();
       
@@ -64,15 +72,18 @@ export const useLeaderboard = (userId?: string) => {
 
         if (profilesError) throw profilesError;
 
+        // O(1) profile lookup
+        const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
         const enrichedData = weeklyData.map(w => ({
           ...w,
-          profile: profiles?.find(p => p.id === w.user_id) || null
+          profile: profileMap.get(w.user_id) || null
         }));
 
         setWeeklyLeaderboard(enrichedData);
       } else {
         setWeeklyLeaderboard([]);
       }
+      fetchedTabs.current.add('weekly');
     } catch (error) {
       console.error('Error fetching weekly leaderboard:', error);
     } finally {
@@ -83,12 +94,12 @@ export const useLeaderboard = (userId?: string) => {
   const fetchFriendsLeaderboard = useCallback(async () => {
     if (!userId) {
       setFriendsLeaderboard([]);
-      setFriendsLoading(false);
       return;
     }
+    if (fetchedTabs.current.has('friends')) return;
+    setFriendsLoading(true);
 
     try {
-      // Get who the user follows
       const { data: followData, error: followError } = await supabase
         .from('user_follows')
         .select('following_id')
@@ -97,8 +108,6 @@ export const useLeaderboard = (userId?: string) => {
       if (followError) throw followError;
 
       const friendIds = followData?.map(f => f.following_id) || [];
-      
-      // Include the current user in friends leaderboard
       const allIds = [...friendIds, userId];
 
       if (allIds.length > 0) {
@@ -113,21 +122,13 @@ export const useLeaderboard = (userId?: string) => {
       } else {
         setFriendsLeaderboard([]);
       }
+      fetchedTabs.current.add('friends');
     } catch (error) {
       console.error('Error fetching friends leaderboard:', error);
     } finally {
       setFriendsLoading(false);
     }
   }, [userId]);
-
-  useEffect(() => {
-    fetchLeaderboard();
-    fetchWeeklyLeaderboard();
-  }, [fetchLeaderboard, fetchWeeklyLeaderboard]);
-
-  useEffect(() => {
-    fetchFriendsLeaderboard();
-  }, [fetchFriendsLeaderboard]);
 
   return { 
     leaderboard, 
@@ -138,6 +139,10 @@ export const useLeaderboard = (userId?: string) => {
     friendsLoading,
     refetch: fetchLeaderboard,
     refetchWeekly: fetchWeeklyLeaderboard,
-    refetchFriends: fetchFriendsLeaderboard
+    refetchFriends: fetchFriendsLeaderboard,
+    // Lazy fetch triggers for tab switching
+    fetchLeaderboard,
+    fetchWeeklyLeaderboard,
+    fetchFriendsLeaderboard,
   };
 };

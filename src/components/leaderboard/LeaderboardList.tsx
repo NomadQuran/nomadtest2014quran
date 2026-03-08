@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Trophy, Zap, User, Calendar, Crown, Users, UserPlus } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useLeaderboard, WeeklyLeaderboardEntry } from '@/hooks/useLeaderboard';
@@ -16,10 +16,13 @@ import { LeagueCard } from './LeagueCard';
 
 const LeaderboardList: React.FC = () => {
   const { user } = useProfile();
-  const { leaderboard, weeklyLeaderboard, friendsLeaderboard, loading, weeklyLoading, friendsLoading } = useLeaderboard(user?.id);
+  const { leaderboard, weeklyLeaderboard, friendsLeaderboard, loading, weeklyLoading, friendsLoading, fetchWeeklyLeaderboard, fetchLeaderboard, fetchFriendsLeaderboard } = useLeaderboard(user?.id);
   const { isFollowing, follow, unfollow } = useFriends(user?.id);
   const { leagues, loading: leaguesLoading, createLeague, joinLeague, leaveLeague, deleteLeague, getLeagueMembers, getLeagueLeaderboard } = useLeagues(user?.id);
   const [showSearch, setShowSearch] = useState(false);
+
+  // Fetch default tab (weekly) on mount
+  useEffect(() => { fetchWeeklyLeaderboard(); }, [fetchWeeklyLeaderboard]);
 
   const getRankStyle = (rank: number) => {
     if (rank === 1) return 'bg-yellow-500 text-white';
@@ -270,7 +273,11 @@ const LeaderboardList: React.FC = () => {
 
   return (
     <>
-      <Tabs defaultValue="weekly" className="w-full">
+      <Tabs defaultValue="weekly" className="w-full" onValueChange={(tab) => {
+        if (tab === 'weekly') fetchWeeklyLeaderboard();
+        else if (tab === 'alltime') fetchLeaderboard();
+        else if (tab === 'friends') fetchFriendsLeaderboard();
+      }}>
         <TabsList className="grid w-full grid-cols-4 mb-4">
           <TabsTrigger value="weekly" className="flex items-center gap-1 text-xs">
             <Calendar className="w-3 h-3" />
