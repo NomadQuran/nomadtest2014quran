@@ -2,14 +2,6 @@ import { useLayoutEffect, useEffect, useState } from 'react';
 
 // CSS pattern definitions
 export const cssPatterns: Record<string, { image: string; size: string }> = {
-  'pattern-star-lattice': {
-    image: `repeating-linear-gradient(0deg, transparent, transparent 28px, hsl(var(--muted) / 0.15) 28px, hsl(var(--muted) / 0.15) 29px), repeating-linear-gradient(60deg, transparent, transparent 28px, hsl(var(--muted) / 0.15) 28px, hsl(var(--muted) / 0.15) 29px), repeating-linear-gradient(120deg, transparent, transparent 28px, hsl(var(--muted) / 0.15) 28px, hsl(var(--muted) / 0.15) 29px)`,
-    size: 'auto',
-  },
-  'pattern-diamond-trellis': {
-    image: `repeating-linear-gradient(45deg, transparent, transparent 22px, hsl(var(--muted) / 0.18) 22px, hsl(var(--muted) / 0.18) 23px), repeating-linear-gradient(-45deg, transparent, transparent 22px, hsl(var(--muted) / 0.18) 22px, hsl(var(--muted) / 0.18) 23px)`,
-    size: 'auto',
-  },
   'pattern-mosaic': {
     image: `linear-gradient(135deg, hsl(var(--muted) / 0.12) 25%, transparent 25%), linear-gradient(225deg, hsl(var(--muted) / 0.12) 25%, transparent 25%), linear-gradient(315deg, hsl(var(--muted) / 0.12) 25%, transparent 25%), linear-gradient(45deg, hsl(var(--muted) / 0.12) 25%, transparent 25%)`,
     size: '32px 32px',
