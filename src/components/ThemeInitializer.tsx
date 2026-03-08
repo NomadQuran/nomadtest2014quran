@@ -119,6 +119,7 @@ const ThemeInitializer: React.FC = () => {
   // Also apply in useLayoutEffect to catch any changes
   useLayoutEffect(() => {
     applyBackground();
+    document.documentElement.dataset.solidWhiteCard = localStorage.getItem('ayah-card-solid-white') === 'true' ? '1' : '0';
     setMounted(true);
   }, []);
 

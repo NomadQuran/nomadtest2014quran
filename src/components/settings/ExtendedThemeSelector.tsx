@@ -496,6 +496,13 @@ const ExtendedThemeSelector: React.FC = () => {
     return 0.85;
   });
 
+  const [solidWhiteCard, setSolidWhiteCard] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('ayah-card-solid-white') === 'true';
+    }
+    return false;
+  });
+
   // Apply all theme CSS variables
   useEffect(() => {
     const root = document.documentElement;
@@ -526,6 +533,7 @@ const ExtendedThemeSelector: React.FC = () => {
     root.style.setProperty('--card-foreground', customTheme.foreground);
     root.style.setProperty('--ring', customTheme.primary);
     root.style.setProperty('--ayah-card-opacity', localStorage.getItem('ayah-card-opacity') || '0.85');
+    root.dataset.solidWhiteCard = localStorage.getItem('ayah-card-solid-white') === 'true' ? '1' : '0';
     
     localStorage.setItem(STORAGE_KEY, JSON.stringify(customTheme));
     
@@ -803,12 +811,11 @@ const ExtendedThemeSelector: React.FC = () => {
               <p className="text-xs text-muted-foreground mt-0.5">Use a fully white card background</p>
             </div>
             <Switch
-              checked={localStorage.getItem('ayah-card-solid-white') === 'true'}
+              checked={solidWhiteCard}
               onCheckedChange={(checked) => {
+                setSolidWhiteCard(checked);
                 localStorage.setItem('ayah-card-solid-white', String(checked));
-                document.documentElement.style.setProperty('--ayah-card-solid-white', checked ? '1' : '0');
-                // Force re-render
-                setAyahCardOpacity(prev => prev);
+                document.documentElement.dataset.solidWhiteCard = checked ? '1' : '0';
               }}
             />
           </div>
