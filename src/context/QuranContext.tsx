@@ -370,12 +370,22 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     root.style.setProperty('--tajweed-tafkhim', tajweedTheme.colors.tafkhim);
   }, [tajweedTheme]);
 
+  // Debounced localStorage write for progress
+  const progressWriteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingProgress = useRef<MemorizationProgress[] | null>(null);
+
+  const flushProgressToStorage = useCallback(() => {
+    if (pendingProgress.current) {
+      localStorage.setItem('quran-progress', JSON.stringify(pendingProgress.current));
+      pendingProgress.current = null;
+    }
+  }, []);
+
   const updateProgress = useCallback((surahNumber: number, ayahNumber: number, level: number) => {
     setProgress(prev => {
       const existing = prev.findIndex(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
       const previousLevel = existing >= 0 ? prev[existing].level : 0;
       const now = new Date();
-      // 10-level spaced repetition: 4h, 8h, 1d, 2d, 3d, 5d, 7d, 14d, 21d, 30d
       const intervalHours = [0, 4, 8, 24, 48, 72, 120, 168, 336, 504, 720][Math.min(level, 10)] || 4;
       const nextReview = new Date(now.getTime() + intervalHours * 60 * 60 * 1000);
       
@@ -395,12 +405,14 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         updated = [...prev, newProgress];
       }
 
-      // Track newly learned ayahs for charts (when going from 0 to 1+)
       if (previousLevel === 0 && level >= 1) {
         updateDailyStats(0, 0, 1);
       }
 
-      localStorage.setItem('quran-progress', JSON.stringify(updated));
+      // Debounced localStorage write — batch rapid updates
+      pendingProgress.current = updated;
+      if (progressWriteTimer.current) clearTimeout(progressWriteTimer.current);
+      progressWriteTimer.current = setTimeout(flushProgressToStorage, 300);
 
       // Sync to cloud
       if (isAuthenticated && user) {
@@ -410,7 +422,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
       return updated;
     });
-  }, [isAuthenticated, user]);
+  }, [isAuthenticated, user, flushProgressToStorage]);
 
   const clearAllProgress = useCallback(async () => {
     setProgress([]);

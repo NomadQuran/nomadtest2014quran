@@ -631,6 +631,7 @@ const SurahPage: React.FC = () => {
                       skipAnimation={skipAnimation}
                       solidWhiteCard={solidWhiteCard}
                       solidBeigeCard={solidBeigeCard}
+                      memorizedLevel={progressMap.get(`${Number(surahNumber)}:${index + 1}`) ?? 0}
                     />
                   )}
                 </div>
