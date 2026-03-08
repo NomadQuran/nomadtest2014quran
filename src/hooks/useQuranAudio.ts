@@ -4,6 +4,8 @@ import { useQuran } from '@/context/QuranContext';
 import { surahList } from '@/data/surahs';
 import { toast } from 'sonner';
 
+const surahMap = new Map(surahList.map(s => [s.number, s]));
+
 interface UseQuranAudioOptions {
   onEnded?: () => void;
   onError?: (error: string) => void;
