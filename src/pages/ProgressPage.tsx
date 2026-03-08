@@ -7,7 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useQuran } from '@/context/QuranContext';
-import { surahList } from '@/data/surahs';
+import { surahList, surahMap } from '@/data/surahs';
 import { achievements } from '@/data/achievements';
 import { getDailyChallengeProgress } from '@/data/dailyChallenges';
 import { useAchievements } from '@/hooks/useAchievements';
