@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+/* Outfit font loaded via preload in index.html */
 
 @font-face {
   font-family: 'KFGQPC HAFS Uthmanic Script';
