@@ -62,27 +62,85 @@ interface QcfVerse {
 const qcfCache = new Map<number, QcfVerse[]>();
 const qcfFetchPromises = new Map<number, Promise<QcfVerse[] | null>>();
 
-// Persistent cache key prefix
+// Persistent cache key prefix (legacy localStorage)
 const TAJWEED_CACHE_PREFIX = 'tajweed-qcf-v4-';
 
+// ── IndexedDB Storage ────────────────────────────────────────────────────────
+
+const TAJWEED_DB_NAME = 'quran_tajweed_db';
+const TAJWEED_DB_VERSION = 1;
+const TAJWEED_STORE_NAME = 'tajweed_data';
+
+let tajweedDbPromise: Promise<IDBDatabase> | null = null;
+
+function openTajweedDB(): Promise<IDBDatabase> {
+  if (tajweedDbPromise) return tajweedDbPromise;
+  
+  tajweedDbPromise = new Promise((resolve, reject) => {
+    const request = indexedDB.open(TAJWEED_DB_NAME, TAJWEED_DB_VERSION);
+    
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(TAJWEED_STORE_NAME)) {
+        db.createObjectStore(TAJWEED_STORE_NAME, { keyPath: 'surahNumber' });
+      }
+    };
+    
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => {
+      tajweedDbPromise = null;
+      reject(request.error);
+    };
+  });
+  
+  return tajweedDbPromise;
+}
+
 /**
- * Try to load QCF data from localStorage.
+ * Load QCF data from IndexedDB, falling back to legacy localStorage.
  */
-function loadFromStorage(surahNumber: number): QcfVerse[] | null {
+async function loadFromStorage(surahNumber: number): Promise<QcfVerse[] | null> {
+  try {
+    const db = await openTajweedDB();
+    const result = await new Promise<QcfVerse[] | null>((resolve, reject) => {
+      const tx = db.transaction(TAJWEED_STORE_NAME, 'readonly');
+      const store = tx.objectStore(TAJWEED_STORE_NAME);
+      const req = store.get(surahNumber);
+      req.onsuccess = () => resolve(req.result?.verses ?? null);
+      req.onerror = () => reject(req.error);
+    });
+    if (result) return result;
+  } catch {}
+  
+  // Fallback: try legacy localStorage
   try {
     const raw = localStorage.getItem(`${TAJWEED_CACHE_PREFIX}${surahNumber}`);
     if (!raw) return null;
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    // Migrate to IndexedDB and remove from localStorage
+    saveToStorage(surahNumber, parsed).then(() => {
+      localStorage.removeItem(`${TAJWEED_CACHE_PREFIX}${surahNumber}`);
+    }).catch(() => {});
+    return parsed;
   } catch { return null; }
 }
 
 /**
- * Save QCF data to localStorage for instant future loads.
+ * Save QCF data to IndexedDB for persistent offline storage.
  */
-function saveToStorage(surahNumber: number, verses: QcfVerse[]): void {
+async function saveToStorage(surahNumber: number, verses: QcfVerse[]): Promise<void> {
   try {
-    localStorage.setItem(`${TAJWEED_CACHE_PREFIX}${surahNumber}`, JSON.stringify(verses));
-  } catch { /* storage full — ignore */ }
+    const db = await openTajweedDB();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(TAJWEED_STORE_NAME, 'readwrite');
+      const store = tx.objectStore(TAJWEED_STORE_NAME);
+      store.put({ surahNumber, verses });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (err) {
+    console.error('IndexedDB tajweed write failed:', err);
+  }
 }
 
 /**
@@ -93,7 +151,7 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
   if (qcfCache.has(surahNumber)) return qcfCache.get(surahNumber)!;
   
   // Check persistent storage first
-  const stored = loadFromStorage(surahNumber);
+  const stored = await loadFromStorage(surahNumber);
   if (stored) {
     qcfCache.set(surahNumber, stored);
     return stored;
@@ -203,14 +261,18 @@ export function prefetchTajweedData(surahNumber: number): void {
  * Check if QCF V4 tajweed data is already cached for a surah.
  */
 export function isTajweedCached(surahNumber: number): boolean {
-  return qcfCache.has(surahNumber) || loadFromStorage(surahNumber) !== null;
+  // Sync check: only in-memory cache (fast)
+  return qcfCache.has(surahNumber);
 }
 
 /**
- * Download QCF V4 tajweed data for all 114 surahs.
- * Calls onProgress(surahNumber) after each surah is fetched.
- * Returns the number of successfully downloaded surahs.
+ * Async check if QCF V4 tajweed data is cached (checks IndexedDB too).
  */
+export async function isTajweedCachedAsync(surahNumber: number): Promise<boolean> {
+  if (qcfCache.has(surahNumber)) return true;
+  const stored = await loadFromStorage(surahNumber);
+  return stored !== null;
+}
 export async function downloadAllTajweedData(
   onProgress?: (surah: number) => void
 ): Promise<number> {
@@ -230,12 +292,50 @@ export async function downloadAllTajweedData(
 }
 
 /**
- * Count how many surahs have cached tajweed data.
+ * Count how many surahs have cached tajweed data (async, checks IndexedDB).
  */
-export function getTajweedCachedCount(): number {
-  let count = 0;
-  for (let i = 1; i <= 114; i++) {
-    if (qcfCache.has(i) || loadFromStorage(i) !== null) count++;
+export async function getTajweedCachedCount(): Promise<number> {
+  try {
+    const db = await openTajweedDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(TAJWEED_STORE_NAME, 'readonly');
+      const store = tx.objectStore(TAJWEED_STORE_NAME);
+      const req = store.count();
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    // Fallback: count in-memory cache
+    return qcfCache.size;
   }
-  return count;
+}
+
+/**
+ * Clear all cached tajweed data from IndexedDB and localStorage.
+ */
+export async function clearAllTajweedData(): Promise<void> {
+  // Clear IndexedDB
+  try {
+    const db = await openTajweedDB();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(TAJWEED_STORE_NAME, 'readwrite');
+      const store = tx.objectStore(TAJWEED_STORE_NAME);
+      store.clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {}
+  
+  // Clear in-memory cache
+  qcfCache.clear();
+  
+  // Clear legacy localStorage entries
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(TAJWEED_CACHE_PREFIX)) keysToRemove.push(key);
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+  } catch {}
 }

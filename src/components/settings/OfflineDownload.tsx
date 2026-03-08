@@ -7,7 +7,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { useQuran } from '@/context/QuranContext';
 import { getCacheStats, clearAllCache, setCachedTranslation, getCachedTranslation, CachedSurahData } from '@/lib/translationCache';
 import { getWBWData, setWBWData, clearAllWBWData } from '@/lib/wbwStorage';
-import { downloadAllTajweedData, getTajweedCachedCount, isTajweedCached } from '@/lib/tajweedOverlay';
+import { downloadAllTajweedData, getTajweedCachedCount, isTajweedCached, clearAllTajweedData } from '@/lib/tajweedOverlay';
 import { toast } from 'sonner';
 
 const TOTAL_SURAHS = 114;
@@ -57,6 +57,17 @@ const OfflineDownload: React.FC = () => {
   const [currentType, setCurrentType] = useState<string>('');
   const [isExpanded, setIsExpanded] = useState(false);
   const [manifest, setManifest] = useState<OfflineManifest>(loadManifest);
+  const [tajweedCount, setTajweedCount] = useState(0);
+  
+  // Load tajweed count from IndexedDB on mount and after downloads
+  const refreshTajweedCount = useCallback(async () => {
+    const count = await getTajweedCachedCount();
+    setTajweedCount(count);
+  }, []);
+
+  useEffect(() => {
+    refreshTajweedCount();
+  }, [refreshTajweedCount]);
   
   const [downloadOptions, setDownloadOptions] = useState<DownloadOption[]>([
     { id: 'arabic', label: 'Quran (Arabic)', description: 'Plain Arabic text', icon: <BookOpen className="w-4 h-4" />, selected: true },
@@ -71,7 +82,7 @@ const OfflineDownload: React.FC = () => {
       case 'arabic':
         return manifest.arabic.length;
       case 'tajweed':
-        return getTajweedCachedCount();
+        return tajweedCount;
       case 'translation':
         return (manifest.translation[selectedEdition?.id || 'eng-mustafakhlat'] || []).length;
       case 'transliteration':
@@ -81,7 +92,7 @@ const OfflineDownload: React.FC = () => {
       default:
         return 0;
     }
-  }, [manifest, selectedEdition?.id]);
+  }, [manifest, selectedEdition?.id, tajweedCount]);
 
   useEffect(() => {
     setDownloadOptions(prev => prev.map(opt => 
@@ -398,6 +409,7 @@ const OfflineDownload: React.FC = () => {
 
     setIsDownloading(false);
     setManifest(loadManifest());
+    refreshTajweedCount();
 
     if (failCount === 0) {
       toast.success('Download complete! Content available offline.');
@@ -454,6 +466,7 @@ const OfflineDownload: React.FC = () => {
 
     setIsDownloading(false);
     setManifest(loadManifest());
+    refreshTajweedCount();
 
     if (failCount === 0) {
       toast.success('Everything downloaded! Full offline access ready.');
@@ -468,18 +481,12 @@ const OfflineDownload: React.FC = () => {
       await clearAllWBWData();
       // Clear the translation cache
       clearAllCache();
-      // Clear tajweed QCF V4 cache from localStorage
-      try {
-        const keysToRemove: string[] = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key?.startsWith('tajweed-qcf-v4-')) keysToRemove.push(key);
-        }
-        keysToRemove.forEach(k => localStorage.removeItem(k));
-      } catch {}
+      // Clear tajweed data from IndexedDB + localStorage
+      await clearAllTajweedData();
       // Clear manifest
       localStorage.removeItem(OFFLINE_MANIFEST_KEY);
       setManifest({ arabic: [], tajweed: [], translation: {}, transliteration: [], wordByWord: [] });
+      refreshTajweedCount();
       toast.success('Offline data cleared');
     }
   };
