@@ -643,9 +643,9 @@ const SurahPage: React.FC = () => {
         arabicName={surah.name}
         revelationType={surah.revelationType}
         numberOfAyahs={surah.numberOfAyahs}
-      />
+          />
+        </div>
 
-      
       </div>
     </>
   );
