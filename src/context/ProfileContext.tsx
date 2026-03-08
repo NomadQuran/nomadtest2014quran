@@ -258,10 +258,10 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     }
   }, [user, updateProfile]);
 
-  const syncXP = async (xp: number, level: number, streak: number) => {
+  const syncXP = useCallback(async (xp: number, level: number, streak: number) => {
     if (!user) return;
     await updateProfile({ xp, level, streak });
-  };
+  }, [user, updateProfile]);
 
   const addWeeklyXP = async (xpToAdd: number) => {
     if (!user) return;
