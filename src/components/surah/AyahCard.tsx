@@ -224,14 +224,14 @@ const AyahCard: React.FC<AyahCardProps> = ({
           <p 
             className="tajweed-text text-center inline-block"
             style={{
-              fontSize: effectiveTajweedFontSizeRem,
+              fontSize: isFatihaBismillah
+                ? `min(${effectiveTajweedFontSizeRem}, 8vw)`
+                : effectiveTajweedFontSizeRem,
               lineHeight: isFatihaBismillah ? '2.4' : '2.8',
               padding: '1rem',
               maxWidth: '100%',
-              whiteSpace: 'normal',
+              whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal',
               overflow: 'visible',
-              wordBreak: isFatihaBismillah ? 'keep-all' : undefined,
-              overflowWrap: isFatihaBismillah ? 'anywhere' : undefined,
             }}
             dir="rtl"
             dangerouslySetInnerHTML={{ __html: arabicText }}
