@@ -54,10 +54,7 @@ const SurahPage: React.FC = () => {
     setRangeEnd(total);
   }, [surahNumber]);
   const [rangeLoop, setRangeLoop] = useState(true);
-  const [showRangeHeader, setShowRangeHeader] = useState(() => {
-    // Show range header if range playback is already active for this surah (e.g. navigating back via mini player)
-    return false; // Will be synced in useEffect below
-  });
+  const [showRangeHeader, setShowRangeHeader] = useState(false);
   const [showRangeControls, setShowRangeControls] = useState(false);
   const [rangeRepeatCount, setRangeRepeatCount] = useState(1);
   const [rangeContinueNext, setRangeContinueNext] = useState(false);
