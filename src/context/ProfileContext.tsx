@@ -27,6 +27,7 @@ export interface Profile {
   xp: number;
   level: number;
   streak: number;
+  username_changes: number;
   created_at: string;
   updated_at: string;
   // Settings
@@ -150,6 +151,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
           frame_color: (newProfile as any).frame_color || 'gold',
           custom_theme_colors: (newProfile as any).custom_theme_colors || null,
           favorite_editions: (newProfile as any).favorite_editions || null,
+          username_changes: (newProfile as any).username_changes ?? 0,
         };
         
         setProfile(profileData);
@@ -182,6 +184,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
         color_scheme: data.color_scheme || 'emerald-gold',
         theme_mode: data.theme_mode || 'system',
         favorite_editions: (data as any).favorite_editions || null,
+        username_changes: (data as any).username_changes ?? 0,
       };
       
       setProfile(profileData);

@@ -90,6 +90,12 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
     }
   }, [profile?.avatar_url]);
 
+  const usernameChangesUsed = profile?.username_changes ?? 0;
+  const usernameChangesRemaining = Math.max(0, 2 - usernameChangesUsed);
+  const hasExistingUsername = !!profile?.username;
+  const isUsernameChanged = username.trim() !== (profile?.username || '');
+  const usernameChangeLocked = hasExistingUsername && usernameChangesRemaining <= 0;
+
   const handleSave = async () => {
     if (!username.trim()) {
       toast.error('Username is required');
@@ -101,6 +107,10 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
     }
     if (!isUsernameClean(username)) {
       toast.error('This username contains inappropriate content. Please choose another.');
+      return;
+    }
+    if (isUsernameChanged && usernameChangeLocked) {
+      toast.error('You have used all your username changes (max 2).');
       return;
     }
 
@@ -120,7 +130,11 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
     setLoading(false);
 
     if (error) {
-      toast.error('Failed to update profile');
+      if (error.message?.includes('Username change limit')) {
+        toast.error('You have used all your username changes (max 2).');
+      } else {
+        toast.error('Failed to update profile');
+      }
     } else {
       toast.success('Profile updated!');
       onOpenChange(false);
@@ -206,7 +220,15 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Enter your username"
+              disabled={usernameChangeLocked}
             />
+            {hasExistingUsername && (
+              <p className={`text-xs ${usernameChangeLocked ? 'text-destructive' : 'text-muted-foreground'}`}>
+                {usernameChangeLocked
+                  ? 'You have used all 2 username changes.'
+                  : `${usernameChangesRemaining} username change${usernameChangesRemaining === 1 ? '' : 's'} remaining`}
+              </p>
+            )}
           </div>
 
           {/* Stats (read-only) */}

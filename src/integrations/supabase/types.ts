@@ -283,6 +283,7 @@ export type Database = {
           updated_at: string
           use_tajweed: boolean | null
           username: string | null
+          username_changes: number
           xp: number
         }
         Insert: {
@@ -308,6 +309,7 @@ export type Database = {
           updated_at?: string
           use_tajweed?: boolean | null
           username?: string | null
+          username_changes?: number
           xp?: number
         }
         Update: {
@@ -333,6 +335,7 @@ export type Database = {
           updated_at?: string
           use_tajweed?: boolean | null
           username?: string | null
+          username_changes?: number
           xp?: number
         }
         Relationships: []
