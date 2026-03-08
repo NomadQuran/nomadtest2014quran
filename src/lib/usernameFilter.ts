@@ -18,6 +18,9 @@ const BLOCKED_WORDS = [
   'consummate','consumate','consummated','consumated','consummation',
   'sex','sexx','s3x',
   'momo','m0m0','m0mo','mom0','moe','m0e',
+  'pedo','p3do','ped0','p3d0','pedophile','pedofile','pedofil','pedophil',
+  'phile','phil3','ph1le','ph1l3','f1le','fil3','f1l3','file',
+  'pdffile','pdf file',
 ];
 
 export const isUsernameClean = (username: string): boolean => {
