@@ -95,7 +95,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     if (r.continueNextSurah && r.surahNumber < 114) {
       const nextSurah = r.surahNumber + 1;
-      const nextSurahInfo = surahList.find(s => s.number === nextSurah);
+      const nextSurahInfo = surahMap.get(nextSurah);
       const totalAyahs = nextSurahInfo?.numberOfAyahs || 286;
       const newState: RangePlaybackState = {
         surahNumber: nextSurah,
