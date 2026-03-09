@@ -148,23 +148,35 @@ const AyahCard: React.FC<AyahCardProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <span className={cn(
-            "flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium",
-            isPinned ? "bg-gold text-primary-foreground" : isMemorized ? "bg-gold/20 text-gold" : "bg-primary/10 text-primary"
-          )}>
+          <span 
+            className={cn(
+              "flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium",
+              !isSolidOverride && (isPinned ? "bg-gold text-primary-foreground" : isMemorized ? "bg-gold/20 text-gold" : "bg-primary/10 text-primary")
+            )}
+            style={isSolidOverride ? {
+              backgroundColor: solidWhiteCard ? 'rgba(0,0,0,0.1)' : 'rgba(74,55,40,0.15)',
+              color: solidWhiteCard ? '#1a1a1a' : '#4a3728',
+            } : undefined}
+          >
             {ayahNumber}
           </span>
           {isPinned && (
-            <span className="text-xs text-gold bg-gold/10 px-2 py-0.5 rounded-full flex items-center gap-1">
+            <span 
+              className={cn("text-xs px-2 py-0.5 rounded-full flex items-center gap-1", !isSolidOverride && "text-gold bg-gold/10")}
+              style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728', backgroundColor: solidWhiteCard ? 'rgba(0,0,0,0.08)' : 'rgba(74,55,40,0.12)' } : undefined}
+            >
               <Pin className="w-3 h-3" />
               Left off here
             </span>
           )}
           {isMastered && !isPinned && (
-            <CheckCircle2 className="w-5 h-5 text-gold" />
+            <CheckCircle2 className="w-5 h-5" style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : { color: 'hsl(var(--gold))' }} />
           )}
           {isMemorized && !isMastered && !isPinned && (
-            <span className="text-xs text-gold bg-gold/10 px-2 py-0.5 rounded-full">
+            <span 
+              className={cn("text-xs px-2 py-0.5 rounded-full", !isSolidOverride && "text-gold bg-gold/10")}
+              style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728', backgroundColor: solidWhiteCard ? 'rgba(0,0,0,0.08)' : 'rgba(74,55,40,0.12)' } : undefined}
+            >
               Memorized
             </span>
           )}
@@ -172,24 +184,26 @@ const AyahCard: React.FC<AyahCardProps> = ({
         
         <div className="flex items-center gap-1">
           <Button
-            variant={isPinned ? "gold" : "ghost"}
+            variant={isPinned && !isSolidOverride ? "gold" : "ghost"}
             size="icon"
             onClick={handleTogglePin}
             className={cn(
               "h-8 w-8",
-              isPinned ? "text-secondary-foreground" : "text-muted-foreground hover:text-gold"
+              !isSolidOverride && (isPinned ? "text-secondary-foreground" : "text-muted-foreground hover:text-gold")
             )}
+            style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
           >
             <Pin className={cn("w-4 h-4", isPinned && "fill-current")} />
           </Button>
           <Button
-            variant={isMemorized ? "gold" : "ghost"}
+            variant={isMemorized && !isSolidOverride ? "gold" : "ghost"}
             size="icon"
             onClick={handleToggleMemorized}
             className={cn(
               "h-8 w-8",
-              isMemorized ? "text-secondary-foreground" : "text-muted-foreground hover:text-gold"
+              !isSolidOverride && (isMemorized ? "text-secondary-foreground" : "text-muted-foreground hover:text-gold")
             )}
+            style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
           >
             {isMemorized ? (
               <BookmarkCheck className="w-4 h-4" />
@@ -198,14 +212,15 @@ const AyahCard: React.FC<AyahCardProps> = ({
             )}
           </Button>
           <Button
-            variant={isThisPlaying ? "gold" : "ghost"}
+            variant={isThisPlaying && !isSolidOverride ? "gold" : "ghost"}
             size="icon"
             onClick={handlePlayPause}
             disabled={isThisLoading}
             className={cn(
               "h-8 w-8",
-              isThisPlaying && "animate-pulse-gold"
+              !isSolidOverride && isThisPlaying && "animate-pulse-gold"
             )}
+            style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
           >
             {isThisLoading ? (
               <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
