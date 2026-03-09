@@ -351,45 +351,66 @@ const SurahPage: React.FC = () => {
 
       // Read transliteration setting from ref to avoid re-fetch dependency
       const shouldSkipTranslit = !showTransliterationRef.current;
-      const plainData = await fetchSurah(num, false, lang, selectedEdition, { skipTransliteration: shouldSkipTranslit });
+
+      // Kick off plain text + tajweed fetch IN PARALLEL for faster load
+      const plainDataPromise = fetchSurah(num, false, lang, selectedEdition, { skipTransliteration: shouldSkipTranslit });
+      const tajweedPromise = useTajweed ? buildTajweedForSurah(num, []) : Promise.resolve(new Map<number, string>());
+
+      const plainData = await plainDataPromise;
       if (cancelled || !plainData) return;
 
       const translationByAyah = new Map(plainData.translation.map(a => [a.numberInSurah, a.text] as const));
       const transliterationByAyah = new Map(plainData.transliteration.map(a => [a.numberInSurah, a.text] as const));
 
-      // Show plain text immediately — tajweed overlay will be applied async
       const initialAyahs = plainData.arabic.map((arabic) => ({
         plainArabic: arabic.text,
-        tajweedHtml: arabic.text, // placeholder until tajweed loads
+        tajweedHtml: arabic.text,
         arabic: arabic.text,
         translation: translationByAyah.get(arabic.numberInSurah) || '',
         transliteration: transliterationByAyah.get(arabic.numberInSurah) || '',
         hasTajweed: false,
       }));
 
-      // Build tajweed HTML overlay
-      const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-      const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
-      if (cancelled) return;
+      // Race: wait up to 800ms for tajweed, otherwise show plain text first
+      if (useTajweed) {
+        const tajweedMap = await Promise.race([
+          tajweedPromise,
+          new Promise<null>(resolve => setTimeout(() => resolve(null), 800)),
+        ]);
 
-      if (tajweedMap.size > 0) {
-        // Apply tajweed data before showing content — prevents flash of plain text
-        const ayahsWithTajweed = initialAyahs.map((ayah, i) => {
-          const ayahNum = i + 1;
-          const tajweedHtml = tajweedMap.get(ayahNum);
-          if (!tajweedHtml) return ayah;
-          return { ...ayah, tajweedHtml, hasTajweed: true };
-        });
-        setAyahs(ayahsWithTajweed);
+        if (cancelled) return;
+
+        if (tajweedMap && tajweedMap.size > 0) {
+          // Tajweed ready fast — show with tajweed immediately
+          const ayahsWithTajweed = initialAyahs.map((ayah, i) => {
+            const tajweedHtml = tajweedMap.get(i + 1);
+            return tajweedHtml ? { ...ayah, tajweedHtml, hasTajweed: true } : ayah;
+          });
+          setAyahs(ayahsWithTajweed);
+          setSurahReady(true);
+        } else {
+          // Tajweed still loading — show plain text now, overlay tajweed when ready
+          setAyahs(initialAyahs);
+          setSurahReady(true);
+
+          // Continue waiting for tajweed in background
+          tajweedPromise.then(resolvedMap => {
+            if (cancelled || !resolvedMap || resolvedMap.size === 0) return;
+            setAyahs(prev => prev.map((ayah, i) => {
+              const tajweedHtml = resolvedMap.get(i + 1);
+              return tajweedHtml ? { ...ayah, tajweedHtml, hasTajweed: true } : ayah;
+            }));
+          }).catch(() => {});
+        }
       } else {
         setAyahs(initialAyahs);
+        setSurahReady(true);
       }
-      setSurahReady(true);
     };
 
     loadSurah();
     return () => { cancelled = true; };
-  }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition]);
+  }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition, useTajweed]);
 
   // Update range end when ayahs load
   useEffect(() => {
