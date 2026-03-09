@@ -367,23 +367,24 @@ const SurahPage: React.FC = () => {
         hasTajweed: false,
       }));
 
-      // Atomic update: show content with plain Arabic right away
-      setAyahs(initialAyahs);
-      setSurahReady(true);
-
-      // Build tajweed HTML overlay asynchronously — update in place when ready
+      // Build tajweed HTML overlay
       const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
       const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
       if (cancelled) return;
 
       if (tajweedMap.size > 0) {
-        setAyahs(prev => prev.map((ayah, i) => {
+        // Apply tajweed data before showing content — prevents flash of plain text
+        const ayahsWithTajweed = initialAyahs.map((ayah, i) => {
           const ayahNum = i + 1;
           const tajweedHtml = tajweedMap.get(ayahNum);
           if (!tajweedHtml) return ayah;
           return { ...ayah, tajweedHtml, hasTajweed: true };
-        }));
+        });
+        setAyahs(ayahsWithTajweed);
+      } else {
+        setAyahs(initialAyahs);
       }
+      setSurahReady(true);
     };
 
     loadSurah();
