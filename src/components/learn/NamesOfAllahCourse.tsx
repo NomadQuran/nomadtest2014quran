@@ -60,6 +60,7 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
   const [selectedName, setSelectedName] = useState<NameOfAllah | null>(null);
   const [search, setSearch] = useState('');
   const [quiz, setQuiz] = useState<QuizState | null>(null);
+  const [quizSize, setQuizSize] = useState(10);
 
   useEffect(() => { scrollToTopAll(); }, []);
   useEffect(() => { scrollToTopAll(); }, [view, quiz?.currentIndex]);
@@ -93,7 +94,10 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
   };
 
   const startQuiz = (type: 'meaning' | 'arabic' = 'meaning') => {
-    const shuffled = [...namesOfAllah].sort(() => Math.random() - 0.5).slice(0, 10);
+    const learnedNames = namesOfAllah.filter(n => progress.learned.includes(n.id));
+    if (learnedNames.length < 4) return; // Need at least 4 for choices
+    const count = Math.min(quizSize, learnedNames.length);
+    const shuffled = [...learnedNames].sort(() => Math.random() - 0.5).slice(0, count);
     const first = shuffled[0];
     setQuiz({
       questions: shuffled,
@@ -290,7 +294,7 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
             <p className="font-semibold text-sm">99 Names of Allah</p>
             <p className="text-xs text-muted-foreground">{progress.learned.length}/99 learned</p>
           </div>
-          <Button size="sm" variant="outline" onClick={() => startQuiz('meaning')}>
+          <Button size="sm" variant="outline" onClick={() => startQuiz('meaning')} disabled={progress.learned.length < 4}>
             <GraduationCap className="w-4 h-4 mr-1" /> Quiz
           </Button>
         </div>
@@ -299,15 +303,42 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
       <div className="max-w-lg mx-auto px-4 py-4 space-y-4">
         <Progress value={(progress.learned.length / 99) * 100} className="h-2" />
 
-        {/* Quiz modes */}
-        <div className="flex gap-2">
-          <Button size="sm" variant="outline" className="flex-1" onClick={() => startQuiz('meaning')}>
-            Meaning Quiz
-          </Button>
-          <Button size="sm" variant="outline" className="flex-1" onClick={() => startQuiz('arabic')}>
-            Arabic Quiz
-          </Button>
-        </div>
+        {/* Quiz section */}
+        {progress.learned.length < 4 ? (
+          <p className="text-xs text-muted-foreground text-center">Learn at least 4 names to unlock quizzes</p>
+        ) : (
+          <div className="space-y-2">
+            {/* Quiz size */}
+            <div className="flex items-center gap-2">
+              <p className="text-xs text-muted-foreground">Questions:</p>
+              {[5, 10, 15, 20].map(size => (
+                <button
+                  key={size}
+                  onClick={() => setQuizSize(size)}
+                  disabled={progress.learned.length < size}
+                  className={cn(
+                    'px-3 py-1 rounded-full text-xs font-medium border transition-all',
+                    quizSize === size
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'border-border text-muted-foreground hover:border-primary/50',
+                    progress.learned.length < size && 'opacity-40 cursor-not-allowed'
+                  )}
+                >
+                  {size}
+                </button>
+              ))}
+            </div>
+            {/* Quiz mode buttons */}
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" className="flex-1" onClick={() => startQuiz('meaning')}>
+                Meaning Quiz
+              </Button>
+              <Button size="sm" variant="outline" className="flex-1" onClick={() => startQuiz('arabic')}>
+                Arabic Quiz
+              </Button>
+            </div>
+          </div>
+        )}
 
         {/* Search */}
         <div className="relative">
