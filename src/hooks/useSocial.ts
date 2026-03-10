@@ -189,7 +189,7 @@ export const useChallenges = (userId: string | undefined) => {
       const myScore = score;
       const opponentId = isChallenger ? challenge.challenged_id : challenge.challenger_id;
       const opponentProfile = isChallenger ? challenge.challenged_profile : challenge.challenger_profile;
-      const surahName = (await import('@/data/surahs')).surahMap.get(challenge.surah_number)?.englishName || 'a surah';
+      const surahName = challenge.surah_number === 0 ? '99 Names of Allah' : ((await import('@/data/surahs')).surahMap.get(challenge.surah_number)?.englishName || 'a surah');
 
       if (myScore > otherScore) {
         await supabase.from('activity_feed').insert([{
