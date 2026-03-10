@@ -207,8 +207,12 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
                 )}
               >
                 <div className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full border-2 flex-shrink-0 flex items-center justify-center text-xs font-bold mt-0.5
-                    {showResult && isCorrectChoice ? 'border-primary text-primary' : showResult && isSelected ? 'border-destructive text-destructive' : 'border-muted-foreground/30'}">
+                  <span className={cn(
+                    "w-6 h-6 rounded-full border-2 flex-shrink-0 flex items-center justify-center text-xs font-bold mt-0.5",
+                    showResult && isCorrectChoice && 'border-primary text-primary',
+                    showResult && isSelected && !isCorrectChoice && 'border-destructive text-destructive',
+                    !showResult && 'border-muted-foreground/30'
+                  )}>
                     {showResult && isCorrectChoice ? <CheckCircle className="w-4 h-4" /> :
                      showResult && isSelected && !isCorrectChoice ? <XCircle className="w-4 h-4" /> :
                      String.fromCharCode(65 + i)}
