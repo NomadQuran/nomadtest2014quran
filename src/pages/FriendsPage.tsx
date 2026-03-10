@@ -487,7 +487,9 @@ const FriendsPage: React.FC = () => {
                         </Avatar>
                         <div className="flex-1">
                           <p className="font-medium text-sm">{opponent?.username || 'User'}</p>
-                          <p className="text-xs text-muted-foreground">{surah?.englishName} • {c.session_limit} ayahs</p>
+                          <p className="text-xs text-muted-foreground">
+                            {c.surah_number === 0 ? '99 Names of Allah' : surah?.englishName} • {c.session_limit} {c.surah_number === 0 ? 'questions' : 'ayahs'}
+                          </p>
                         </div>
                         <Badge variant={status === 'incoming' ? 'default' : 'outline'} className="text-[10px]">
                           {status === 'incoming' ? 'New!' : status === 'sent' ? 'Sent' : status === 'active' ? 'Active' : status === 'completed' ? 'Done' : c.status}
