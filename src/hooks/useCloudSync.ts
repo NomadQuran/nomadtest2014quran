@@ -171,6 +171,7 @@ export async function loadLearningDataFromCloud(userId: string): Promise<Learnin
     harakat_progress: (data.harakat_progress as Record<string, unknown>) || {},
     hisn_bookmarks: (data.hisn_bookmarks as string[]) || [],
     daily_challenge: (data.daily_challenge as Record<string, unknown>) || {},
+    names_of_allah: ((data as any).names_of_allah as Record<string, unknown>) || {},
   };
 }
 
