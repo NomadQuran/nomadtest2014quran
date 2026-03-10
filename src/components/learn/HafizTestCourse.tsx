@@ -45,7 +45,8 @@ const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose,
   useEffect(() => {
     const loadAyahs = async () => {
       setIsLoading(true);
-      const data = await fetchSurah(surahNumber, useTajweed, selectedEdition?.languageCode || 'en', selectedEdition);
+      // Always use plain (non-tajweed) text for quizzes to ensure consistent KFGQPC rendering
+      const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en', selectedEdition);
       if (data) {
         const translationMap = new Map(data.translation.map(a => [a.numberInSurah, a.text]));
         const transliterationMap = new Map(data.transliteration.map(a => [a.numberInSurah, a.text]));
