@@ -484,6 +484,21 @@ const FriendsPage: React.FC = () => {
                         </div>
                       )}
 
+                      {status === 'active' && (
+                        <div className="mt-2">
+                          {myScore !== null ? (
+                            <div className="p-2 bg-muted/30 rounded-lg text-center">
+                              <p className="text-sm text-muted-foreground">Your score: <span className="font-bold text-primary">{myScore}</span></p>
+                              <p className="text-xs text-muted-foreground mt-1">Waiting for {opponent?.username || 'opponent'}...</p>
+                            </div>
+                          ) : (
+                            <Button size="sm" className="w-full" onClick={() => setActiveChallenge(c)}>
+                              <Swords className="w-4 h-4 mr-1" /> Play Now
+                            </Button>
+                          )}
+                        </div>
+                      )}
+
                       {status === 'completed' && (
                         <div className="flex items-center justify-between mt-2 p-2 bg-muted/30 rounded-lg">
                           <div className="text-center flex-1">
