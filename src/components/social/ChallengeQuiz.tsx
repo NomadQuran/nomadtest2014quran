@@ -52,7 +52,8 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
 
     const load = async () => {
       setLoading(true);
-      const data = await fetchSurah(surahNumber, useTajweed, selectedEdition?.languageCode || 'en', selectedEdition);
+    // Always use plain (non-tajweed) text for quizzes to ensure consistent KFGQPC rendering
+    const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en', selectedEdition);
       if (data) {
         const combined: AyahData[] = data.arabic.map((a, i) => ({
           ayahNumber: a.numberInSurah,
