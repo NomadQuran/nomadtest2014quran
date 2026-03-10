@@ -28,6 +28,7 @@ const LEARNING_DATA_KEYS = {
   harakat_progress: 'harakat-progress',
   hisn_bookmarks: 'hisn-bookmarks',
   daily_challenge: 'daily-challenge-progress',
+  names_of_allah: 'names-of-allah-progress',
 } as const;
 
 // ============ MEMORIZATION PROGRESS ============
