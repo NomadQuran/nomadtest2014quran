@@ -973,7 +973,7 @@ const LearnPage: React.FC = () => {
       {/* Only show bottom nav when no course or practice session is open */}
       {!showPopularVerses && !showDhikrCourse && !showAlphabetCourse && 
        !showWuduCourse && !showHarakatCourse && !showTajweedCourse && !showAyahReview && 
-       !showHisnCourse && !practiceMode && !showSurahModeSelector && !showReviewModeSelector && !showModeSelector && (
+       !showHisnCourse && !showNamesCourse && !practiceMode && !showSurahModeSelector && !showReviewModeSelector && !showModeSelector && (
         <BottomNav />
       )}
       </div>
