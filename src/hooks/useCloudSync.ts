@@ -16,6 +16,7 @@ export interface LearningData {
   harakat_progress: Record<string, unknown>;
   hisn_bookmarks: string[];
   daily_challenge: Record<string, unknown>;
+  names_of_allah: Record<string, unknown>;
 }
 
 const LEARNING_DATA_KEYS = {
