@@ -375,6 +375,7 @@ export type Database = {
           harakat_progress: Json
           hisn_bookmarks: Json
           id: string
+          names_of_allah: Json
           updated_at: string
           user_id: string
           user_stats: Json
@@ -389,6 +390,7 @@ export type Database = {
           harakat_progress?: Json
           hisn_bookmarks?: Json
           id?: string
+          names_of_allah?: Json
           updated_at?: string
           user_id: string
           user_stats?: Json
@@ -403,6 +405,7 @@ export type Database = {
           harakat_progress?: Json
           hisn_bookmarks?: Json
           id?: string
+          names_of_allah?: Json
           updated_at?: string
           user_id?: string
           user_stats?: Json

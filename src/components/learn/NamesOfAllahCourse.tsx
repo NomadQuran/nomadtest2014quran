@@ -8,6 +8,8 @@ import { Input } from '@/components/ui/input';
 import { namesOfAllah, NameOfAllah } from '@/data/namesOfAllah';
 import { cn } from '@/lib/utils';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
+import { debouncedSaveLearningData } from '@/hooks/useCloudSync';
+import { supabase } from '@/integrations/supabase/client';
 
 const PROGRESS_KEY = 'names-of-allah-progress';
 
@@ -27,6 +29,12 @@ const loadProgress = (): NamesProgress => {
 
 const saveProgress = (p: NamesProgress) => {
   localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
+  // Sync to cloud
+  supabase.auth.getUser().then(({ data }) => {
+    if (data?.user) {
+      debouncedSaveLearningData(data.user.id, 'names_of_allah', p);
+    }
+  });
 };
 
 interface NamesOfAllahCourseProps {

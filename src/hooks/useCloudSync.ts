@@ -16,6 +16,7 @@ export interface LearningData {
   harakat_progress: Record<string, unknown>;
   hisn_bookmarks: string[];
   daily_challenge: Record<string, unknown>;
+  names_of_allah: Record<string, unknown>;
 }
 
 const LEARNING_DATA_KEYS = {
@@ -27,6 +28,7 @@ const LEARNING_DATA_KEYS = {
   harakat_progress: 'harakat-progress',
   hisn_bookmarks: 'hisn-bookmarks',
   daily_challenge: 'daily-challenge-progress',
+  names_of_allah: 'names-of-allah-progress',
 } as const;
 
 // ============ MEMORIZATION PROGRESS ============
@@ -169,6 +171,7 @@ export async function loadLearningDataFromCloud(userId: string): Promise<Learnin
     harakat_progress: (data.harakat_progress as Record<string, unknown>) || {},
     hisn_bookmarks: (data.hisn_bookmarks as string[]) || [],
     daily_challenge: (data.daily_challenge as Record<string, unknown>) || {},
+    names_of_allah: ((data as any).names_of_allah as Record<string, unknown>) || {},
   };
 }
 
