@@ -183,6 +183,21 @@ const FriendsPage: React.FC = () => {
     const opponent = activeChallenge.challenger_id === user?.id
       ? activeChallenge.challenged_profile
       : activeChallenge.challenger_profile;
+
+    // 99 Names challenge (surah_number = 0)
+    if (activeChallenge.surah_number === 0) {
+      return (
+        <NamesOfAllahChallengeQuiz
+          sessionLimit={activeChallenge.session_limit}
+          opponentName={opponent?.username || 'Opponent'}
+          onComplete={async (finalScore) => {
+            await submitScore(activeChallenge.id, finalScore);
+          }}
+          onClose={() => setActiveChallenge(null)}
+        />
+      );
+    }
+
     return (
       <ChallengeQuiz
         surahNumber={activeChallenge.surah_number}
