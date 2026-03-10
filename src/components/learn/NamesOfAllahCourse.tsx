@@ -94,7 +94,10 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
   };
 
   const startQuiz = (type: 'meaning' | 'arabic' = 'meaning') => {
-    const shuffled = [...namesOfAllah].sort(() => Math.random() - 0.5).slice(0, 10);
+    const learnedNames = namesOfAllah.filter(n => progress.learned.includes(n.id));
+    if (learnedNames.length < 4) return; // Need at least 4 for choices
+    const count = Math.min(quizSize, learnedNames.length);
+    const shuffled = [...learnedNames].sort(() => Math.random() - 0.5).slice(0, count);
     const first = shuffled[0];
     setQuiz({
       questions: shuffled,
