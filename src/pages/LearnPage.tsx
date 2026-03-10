@@ -733,6 +733,9 @@ const LearnPage: React.FC = () => {
             {showHisnCourse && (
               <HisnAlMuslimCourse onClose={() => setShowHisnCourse(false)} />
             )}
+            {showNamesCourse && (
+              <NamesOfAllahCourse onClose={() => setShowNamesCourse(false)} />
+            )}
 
             {/* Mode Selection Sheet */}
             {showModeSelector && (
