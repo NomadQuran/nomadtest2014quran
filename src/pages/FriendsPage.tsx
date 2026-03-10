@@ -14,6 +14,7 @@ import { useProfile } from '@/context/ProfileContext';
 import { useFriends } from '@/hooks/useFriends';
 import { useActivityFeed, useChallenges, useMessages, useUnreadCount, getInviteLink, findUserByInviteCode, Challenge } from '@/hooks/useSocial';
 import { supabase } from '@/integrations/supabase/client';
+import ChallengeQuiz from '@/components/social/ChallengeQuiz';
 import { surahList, surahMap } from '@/data/surahs';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -51,6 +52,7 @@ const FriendsPage: React.FC = () => {
   const [chatFriendId, setChatFriendId] = useState<string | null>(null);
   const [inviteCode, setInviteCode] = useState('');
   const [reportTarget, setReportTarget] = useState<{ id: string; username: string | null } | null>(null);
+  const [activeChallenge, setActiveChallenge] = useState<Challenge | null>(null);
 
   // Handle invite code from URL — sends a friend request
   useEffect(() => {
@@ -167,6 +169,24 @@ const FriendsPage: React.FC = () => {
           <BottomNav />
         </div>
       </>
+    );
+  }
+
+  // Challenge quiz view
+  if (activeChallenge) {
+    const opponent = activeChallenge.challenger_id === user?.id
+      ? activeChallenge.challenged_profile
+      : activeChallenge.challenger_profile;
+    return (
+      <ChallengeQuiz
+        surahNumber={activeChallenge.surah_number}
+        sessionLimit={activeChallenge.session_limit}
+        opponentName={opponent?.username || 'Opponent'}
+        onComplete={async (finalScore) => {
+          await submitScore(activeChallenge.id, finalScore);
+        }}
+        onClose={() => setActiveChallenge(null)}
+      />
     );
   }
 
@@ -461,6 +481,21 @@ const FriendsPage: React.FC = () => {
                           <Button size="sm" variant="outline" className="flex-1" onClick={() => respondToChallenge(c.id, false)}>
                             <X className="w-4 h-4 mr-1" /> Decline
                           </Button>
+                        </div>
+                      )}
+
+                      {status === 'active' && (
+                        <div className="mt-2">
+                          {myScore !== null ? (
+                            <div className="p-2 bg-muted/30 rounded-lg text-center">
+                              <p className="text-sm text-muted-foreground">Your score: <span className="font-bold text-primary">{myScore}</span></p>
+                              <p className="text-xs text-muted-foreground mt-1">Waiting for {opponent?.username || 'opponent'}...</p>
+                            </div>
+                          ) : (
+                            <Button size="sm" className="w-full" onClick={() => setActiveChallenge(c)}>
+                              <Swords className="w-4 h-4 mr-1" /> Play Now
+                            </Button>
+                          )}
                         </div>
                       )}
 
