@@ -183,6 +183,42 @@ export const useChallenges = (userId: string | undefined) => {
     }
 
     await supabase.from('friend_challenges').update(update).eq('id', challengeId);
+
+    // Post activity feed event when challenge completes
+    if (otherScore !== null) {
+      const myScore = score;
+      const opponentId = isChallenger ? challenge.challenged_id : challenge.challenger_id;
+      const opponentProfile = isChallenger ? challenge.challenged_profile : challenge.challenger_profile;
+      const surahName = (await import('@/data/surahs')).surahMap.get(challenge.surah_number)?.englishName || 'a surah';
+
+      if (myScore > otherScore) {
+        await supabase.from('activity_feed').insert([{
+          user_id: userId,
+          event_type: 'challenge_won',
+          event_data: {
+            opponent: opponentProfile?.username || 'a friend',
+            opponentId,
+            surahName,
+            myScore,
+            theirScore: otherScore,
+          } as unknown as import('@/integrations/supabase/types').Json,
+        }]);
+      } else if (myScore < otherScore) {
+        // The opponent won — post for them
+        await supabase.from('activity_feed').insert([{
+          user_id: opponentId,
+          event_type: 'challenge_won',
+          event_data: {
+            opponent: (await supabase.from('profiles').select('username').eq('id', userId).single()).data?.username || 'a friend',
+            opponentId: userId,
+            surahName,
+            myScore: otherScore,
+            theirScore: myScore,
+          } as unknown as import('@/integrations/supabase/types').Json,
+        }]);
+      }
+    }
+
     fetchChallenges();
   }, [userId, challenges, fetchChallenges]);
 
