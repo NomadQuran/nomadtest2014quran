@@ -311,7 +311,7 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
             {/* Quiz size */}
             <div className="flex items-center gap-2">
               <p className="text-xs text-muted-foreground">Questions:</p>
-              {[5, 10, 15, 20].map(size => (
+              {[5, 10, 15, 20, 99].map(size => (
                 <button
                   key={size}
                   onClick={() => setQuizSize(size)}
