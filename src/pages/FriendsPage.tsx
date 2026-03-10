@@ -172,6 +172,24 @@ const FriendsPage: React.FC = () => {
     );
   }
 
+  // Challenge quiz view
+  if (activeChallenge) {
+    const opponent = activeChallenge.challenger_id === user?.id
+      ? activeChallenge.challenged_profile
+      : activeChallenge.challenger_profile;
+    return (
+      <ChallengeQuiz
+        surahNumber={activeChallenge.surah_number}
+        sessionLimit={activeChallenge.session_limit}
+        opponentName={opponent?.username || 'Opponent'}
+        onComplete={async (finalScore) => {
+          await submitScore(activeChallenge.id, finalScore);
+        }}
+        onClose={() => setActiveChallenge(null)}
+      />
+    );
+  }
+
   // Chat view
   if (chatFriendId) {
     const friend = friends.find(f => f.id === chatFriendId);
