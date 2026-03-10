@@ -60,6 +60,7 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
   const [selectedName, setSelectedName] = useState<NameOfAllah | null>(null);
   const [search, setSearch] = useState('');
   const [quiz, setQuiz] = useState<QuizState | null>(null);
+  const [quizSize, setQuizSize] = useState(10);
 
   useEffect(() => { scrollToTopAll(); }, []);
   useEffect(() => { scrollToTopAll(); }, [view, quiz?.currentIndex]);
