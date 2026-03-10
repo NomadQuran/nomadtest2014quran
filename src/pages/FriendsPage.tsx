@@ -578,21 +578,63 @@ const FriendsPage: React.FC = () => {
               <DialogTitle>Send Challenge</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">Choose a surah to compete on:</p>
-                <Select value={challengeSurah} onValueChange={setChallengeSurah}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-60">
-                    {surahList.map(s => (
-                      <SelectItem key={s.number} value={String(s.number)}>
-                        {s.number}. {s.englishName} ({s.numberOfAyahs} ayahs)
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              {/* Challenge Type Toggle */}
+              <div className="flex gap-2">
+                <Button
+                  variant={challengeType === 'surah' ? 'default' : 'outline'}
+                  className="flex-1 text-sm"
+                  onClick={() => setChallengeType('surah')}
+                >
+                  <BookOpen className="w-4 h-4 mr-1.5" /> Surah Quiz
+                </Button>
+                <Button
+                  variant={challengeType === 'names' ? 'default' : 'outline'}
+                  className="flex-1 text-sm"
+                  onClick={() => setChallengeType('names')}
+                >
+                  <Star className="w-4 h-4 mr-1.5" /> 99 Names
+                </Button>
               </div>
+
+              {challengeType === 'surah' ? (
+                <div>
+                  <p className="text-sm text-muted-foreground mb-2">Choose a surah to compete on:</p>
+                  <Select value={challengeSurah} onValueChange={setChallengeSurah}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-60">
+                      {surahList.map(s => (
+                        <SelectItem key={s.number} value={String(s.number)}>
+                          {s.number}. {s.englishName} ({s.numberOfAyahs} ayahs)
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              ) : (
+                <div>
+                  <p className="text-sm text-muted-foreground mb-2">
+                    Number of questions: <span className="font-semibold text-foreground">{challengeQuestionCount}</span>
+                  </p>
+                  <Slider
+                    value={[challengeQuestionCount]}
+                    onValueChange={([v]) => setChallengeQuestionCount(v)}
+                    min={5}
+                    max={99}
+                    step={1}
+                    className="py-2"
+                  />
+                  <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+                    <span>5</span>
+                    <span>25</span>
+                    <span>50</span>
+                    <span>75</span>
+                    <span>99</span>
+                  </div>
+                </div>
+              )}
+
               <Button className="w-full" onClick={handleCreateChallenge}>
                 <Swords className="w-4 h-4 mr-2" /> Send Challenge
               </Button>
