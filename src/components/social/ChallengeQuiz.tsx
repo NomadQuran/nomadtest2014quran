@@ -166,7 +166,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
       <div className="max-w-lg mx-auto px-4 py-6 space-y-6">
         <Card className="p-6">
           <p className="text-xs text-muted-foreground mb-2">Ayah {current.ayahNumber}</p>
-          <p className="text-2xl font-arabic text-right leading-loose" dir="rtl">
+          <p className="arabic-text text-right" dir="rtl">
             {current.arabic.replace(/<[^>]*>/g, '')}
           </p>
         </Card>
