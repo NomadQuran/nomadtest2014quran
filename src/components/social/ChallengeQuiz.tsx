@@ -41,6 +41,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
   const hasLoaded = useRef(false);
+  const allAyahsRef = useRef<AyahData[]>([]);
 
   const surah = surahMap.get(surahNumber);
 
@@ -58,6 +59,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
           arabic: a.text,
           translation: data.translation[i]?.text || '',
         }));
+        allAyahsRef.current = combined;
         // Shuffle and limit
         const shuffled = [...combined].sort(() => Math.random() - 0.5);
         const limited = shuffled.slice(0, Math.min(sessionLimit, shuffled.length));
@@ -73,9 +75,9 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
     load();
   }, [surahNumber]);
 
-  const setupQuestion = (queue: AyahData[], index: number, allAyahs: AyahData[]) => {
+  const setupQuestion = (queue: AyahData[], index: number, all: AyahData[]) => {
     const correct = queue[index].translation;
-    const others = allAyahs
+    const others = all
       .map(a => a.translation)
       .filter(t => t !== correct);
     const shuffledOthers = [...new Set(others)].sort(() => Math.random() - 0.5).slice(0, 3);
@@ -103,19 +105,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
         onComplete(finalScore);
       } else {
         setCurrentIndex(nextIndex);
-        // Need all ayahs for choice generation - refetch from state won't work, use closure
-        const load = async () => {
-          const data = await fetchSurah(surahNumber, useTajweed, selectedEdition?.languageCode || 'en', selectedEdition);
-          if (data) {
-            const allCombined = data.arabic.map((a, i) => ({
-              ayahNumber: a.numberInSurah,
-              arabic: a.text,
-              translation: data.translation[i]?.text || '',
-            }));
-            setupQuestion(ayahs, nextIndex, allCombined);
-          }
-        };
-        load();
+        setupQuestion(ayahs, nextIndex, allAyahsRef.current);
       }
     }, 1200);
   };
