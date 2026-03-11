@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Users, UserPlus, Search, Share2, Copy, MessageCircle, Swords, Activity, Trophy, Flame, Zap, BookOpen, Check, X, Clock, ArrowLeft, Send, UserX, UserCheck, Flag, Star } from 'lucide-react';
+import { Users, UserPlus, Search, Share2, Copy, MessageCircle, Swords, Activity, Trophy, Flame, Zap, BookOpen, Check, X, Clock, ArrowLeft, Send, UserX, UserCheck, Flag, Star, Heart } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import { Button } from '@/components/ui/button';
