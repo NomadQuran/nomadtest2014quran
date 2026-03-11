@@ -519,7 +519,7 @@ const FriendsPage: React.FC = () => {
                         <div className="flex-1">
                           <p className="font-medium text-sm">{opponent?.username || 'User'}</p>
                           <p className="text-xs text-muted-foreground">
-                            {c.surah_number === 0 ? '99 Names of Allah' : surah?.englishName} • {c.session_limit} {c.surah_number === 0 ? 'questions' : 'ayahs'}
+                            {c.surah_number === 0 ? '99 Names of Allah' : c.surah_number === -1 ? '5 Pillars of Islam' : c.surah_number === -2 ? '6 Articles of Iman' : surah?.englishName} • {c.session_limit} questions
                           </p>
                         </div>
                         <Badge variant={status === 'incoming' ? 'default' : 'outline'} className="text-[10px]">
