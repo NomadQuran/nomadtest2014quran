@@ -201,6 +201,34 @@ const FriendsPage: React.FC = () => {
       );
     }
 
+    // 5 Pillars challenge (surah_number = -1)
+    if (activeChallenge.surah_number === -1) {
+      return (
+        <PillarsChallengeQuiz
+          sessionLimit={activeChallenge.session_limit}
+          opponentName={opponent?.username || 'Opponent'}
+          onComplete={async (finalScore) => {
+            await submitScore(activeChallenge.id, finalScore);
+          }}
+          onClose={() => setActiveChallenge(null)}
+        />
+      );
+    }
+
+    // 6 Articles of Iman challenge (surah_number = -2)
+    if (activeChallenge.surah_number === -2) {
+      return (
+        <ImanChallengeQuiz
+          sessionLimit={activeChallenge.session_limit}
+          opponentName={opponent?.username || 'Opponent'}
+          onComplete={async (finalScore) => {
+            await submitScore(activeChallenge.id, finalScore);
+          }}
+          onClose={() => setActiveChallenge(null)}
+        />
+      );
+    }
+
     return (
       <ChallengeQuiz
         surahNumber={activeChallenge.surah_number}
