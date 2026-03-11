@@ -53,6 +53,7 @@ const FriendsPage: React.FC = () => {
   const [challengeSurah, setChallengeSurah] = useState('1');
   const [challengeType, setChallengeType] = useState<'surah' | 'names'>('surah');
   const [challengeQuestionCount, setChallengeQuestionCount] = useState(10);
+  const [surahQuestionCount, setSurahQuestionCount] = useState(10);
   const [chatFriendId, setChatFriendId] = useState<string | null>(null);
   const [inviteCode, setInviteCode] = useState('');
   const [reportTarget, setReportTarget] = useState<{ id: string; username: string | null } | null>(null);
