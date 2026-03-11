@@ -6,7 +6,7 @@ const NotificationChecker: React.FC = () => {
   const { progress } = useQuran();
   const { showReviewReminder, settings, permission } = useNotifications();
   const lastCheckRef = useRef<string | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     // Check if we should show a notification
