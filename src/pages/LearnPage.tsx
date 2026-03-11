@@ -686,6 +686,42 @@ const LearnPage: React.FC = () => {
               </Button>
             </div>
 
+            {/* 5 Pillars of Islam Course */}
+            <div className="mb-4">
+              <Button
+                onClick={() => setShowPillarsCourse(true)}
+                variant="ghost"
+                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
+              >
+                <div className="flex items-center gap-4 w-full">
+                  <div className="text-left flex-1">
+                    <p className="text-base font-semibold text-foreground">5 Pillars of Islam</p>
+                    <p className="text-sm text-muted-foreground">The foundations of Muslim life</p>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-muted-foreground" />
+                </div>
+              </Button>
+            </div>
+
+            {/* 6 Articles of Iman Course */}
+            <div className="mb-4">
+              <Button
+                onClick={() => setShowImanCourse(true)}
+                variant="ghost"
+                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
+              >
+                <div className="flex items-center gap-4 w-full">
+                  <div className="text-left flex-1">
+                    <p className="text-base font-semibold text-foreground">6 Articles of Iman</p>
+                    <p className="text-sm text-muted-foreground">The pillars of faith</p>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-muted-foreground" />
+                </div>
+              </Button>
+            </div>
+
             {/* Course Modals */}
             {showPopularVerses && (
               <PopularVersesCourse onClose={() => setShowPopularVerses(false)} />
@@ -739,6 +775,12 @@ const LearnPage: React.FC = () => {
             )}
             {showNamesCourse && (
               <NamesOfAllahCourse onClose={() => setShowNamesCourse(false)} />
+            )}
+            {showPillarsCourse && (
+              <PillarsCourse onClose={() => setShowPillarsCourse(false)} />
+            )}
+            {showImanCourse && (
+              <ArticlesOfImanCourse onClose={() => setShowImanCourse(false)} />
             )}
 
             {/* Mode Selection Sheet */}
