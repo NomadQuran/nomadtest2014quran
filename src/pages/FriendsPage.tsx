@@ -113,8 +113,8 @@ const FriendsPage: React.FC = () => {
   const handleCreateChallenge = async () => {
     if (!challengeTarget) return;
     try {
-      const surahNum = challengeType === 'names' ? 0 : parseInt(challengeSurah);
-      const limit = challengeType === 'names' ? challengeQuestionCount : surahQuestionCount;
+      const surahNum = challengeType === 'names' ? 0 : challengeType === 'pillars' ? -1 : challengeType === 'iman' ? -2 : parseInt(challengeSurah);
+      const limit = challengeType === 'surah' ? surahQuestionCount : challengeQuestionCount;
       await createChallenge(challengeTarget, surahNum, limit);
       toast.success('Challenge sent!');
       setShowChallengeDialog(false);
