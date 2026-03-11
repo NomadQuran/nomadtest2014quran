@@ -598,20 +598,45 @@ const FriendsPage: React.FC = () => {
               </div>
 
               {challengeType === 'surah' ? (
-                <div>
-                  <p className="text-sm text-muted-foreground mb-2">Choose a surah to compete on:</p>
-                  <Select value={challengeSurah} onValueChange={setChallengeSurah}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-60">
-                      {surahList.map(s => (
-                        <SelectItem key={s.number} value={String(s.number)}>
-                          {s.number}. {s.englishName} ({s.numberOfAyahs} ayahs)
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                <div className="space-y-4">
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-2">Choose a surah to compete on:</p>
+                    <Select value={challengeSurah} onValueChange={(v) => {
+                      setChallengeSurah(v);
+                      const s = surahList.find(s => String(s.number) === v);
+                      if (s) setSurahQuestionCount(Math.min(surahQuestionCount, s.numberOfAyahs));
+                    }}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="max-h-60">
+                        {surahList.map(s => (
+                          <SelectItem key={s.number} value={String(s.number)}>
+                            {s.number}. {s.englishName} ({s.numberOfAyahs} ayahs)
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-2">
+                      Number of questions: <span className="font-semibold text-foreground">
+                        {surahQuestionCount >= (surahList.find(s => String(s.number) === challengeSurah)?.numberOfAyahs || 999) ? 'All' : surahQuestionCount}
+                      </span>
+                    </p>
+                    <Slider
+                      value={[surahQuestionCount]}
+                      onValueChange={([v]) => setSurahQuestionCount(v)}
+                      min={5}
+                      max={Math.max(surahList.find(s => String(s.number) === challengeSurah)?.numberOfAyahs || 5, 5)}
+                      step={5}
+                      className="py-2"
+                    />
+                    <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+                      <span>5</span>
+                      <span>{surahList.find(s => String(s.number) === challengeSurah)?.numberOfAyahs || '?'} total</span>
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <div>
