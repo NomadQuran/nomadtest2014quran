@@ -610,20 +610,34 @@ const FriendsPage: React.FC = () => {
             </DialogHeader>
             <div className="space-y-4">
               {/* Challenge Type Toggle */}
-              <div className="flex gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <Button
                   variant={challengeType === 'surah' ? 'default' : 'outline'}
-                  className="flex-1 text-sm"
+                  className="text-sm"
                   onClick={() => setChallengeType('surah')}
                 >
                   <BookOpen className="w-4 h-4 mr-1.5" /> Surah Quiz
                 </Button>
                 <Button
                   variant={challengeType === 'names' ? 'default' : 'outline'}
-                  className="flex-1 text-sm"
+                  className="text-sm"
                   onClick={() => setChallengeType('names')}
                 >
                   <Star className="w-4 h-4 mr-1.5" /> 99 Names
+                </Button>
+                <Button
+                  variant={challengeType === 'pillars' ? 'default' : 'outline'}
+                  className="text-sm"
+                  onClick={() => setChallengeType('pillars')}
+                >
+                  <BookOpen className="w-4 h-4 mr-1.5" /> 5 Pillars
+                </Button>
+                <Button
+                  variant={challengeType === 'iman' ? 'default' : 'outline'}
+                  className="text-sm"
+                  onClick={() => setChallengeType('iman')}
+                >
+                  <Heart className="w-4 h-4 mr-1.5" /> 6 Articles
                 </Button>
               </div>
 
@@ -668,7 +682,7 @@ const FriendsPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-              ) : (
+              ) : challengeType === 'names' ? (
                 <div>
                   <p className="text-sm text-muted-foreground mb-2">
                     Number of questions: <span className="font-semibold text-foreground">{challengeQuestionCount}</span>
@@ -689,6 +703,10 @@ const FriendsPage: React.FC = () => {
                     <span>99</span>
                   </div>
                 </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {challengeType === 'pillars' ? 'Test your knowledge of the 5 Pillars of Islam!' : 'Test your knowledge of the 6 Articles of Iman!'}
+                </p>
               )}
 
               <Button className="w-full" onClick={handleCreateChallenge}>
