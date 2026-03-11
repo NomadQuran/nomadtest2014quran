@@ -82,6 +82,8 @@ const LearnPage: React.FC = () => {
   
   const [showHisnCourse, setShowHisnCourse] = useState(false);
   const [showNamesCourse, setShowNamesCourse] = useState(false);
+  const [showPillarsCourse, setShowPillarsCourse] = useState(false);
+  const [showImanCourse, setShowImanCourse] = useState(false);
   const [pendingSurah, setPendingSurah] = useState<number | null>(null);
   const [showSurahModeSelector, setShowSurahModeSelector] = useState(false);
   const [showReviewModeSelector, setShowReviewModeSelector] = useState(false);
