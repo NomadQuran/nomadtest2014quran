@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Users, UserPlus, Search, Share2, Copy, MessageCircle, Swords, Activity, Trophy, Flame, Zap, BookOpen, Check, X, Clock, ArrowLeft, Send, UserX, UserCheck, Flag, Star } from 'lucide-react';
+import { Users, UserPlus, Search, Share2, Copy, MessageCircle, Swords, Activity, Trophy, Flame, Zap, BookOpen, Check, X, Clock, ArrowLeft, Send, UserX, UserCheck, Flag, Star, Heart } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,8 @@ import { useActivityFeed, useChallenges, useMessages, useUnreadCount, getInviteL
 import { supabase } from '@/integrations/supabase/client';
 import ChallengeQuiz from '@/components/social/ChallengeQuiz';
 import NamesOfAllahChallengeQuiz from '@/components/social/NamesOfAllahChallengeQuiz';
+import PillarsChallengeQuiz from '@/components/social/PillarsChallengeQuiz';
+import ImanChallengeQuiz from '@/components/social/ImanChallengeQuiz';
 import { surahList, surahMap } from '@/data/surahs';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -51,7 +53,7 @@ const FriendsPage: React.FC = () => {
   const [showChallengeDialog, setShowChallengeDialog] = useState(false);
   const [challengeTarget, setChallengeTarget] = useState<string | null>(null);
   const [challengeSurah, setChallengeSurah] = useState('1');
-  const [challengeType, setChallengeType] = useState<'surah' | 'names'>('surah');
+  const [challengeType, setChallengeType] = useState<'surah' | 'names' | 'pillars' | 'iman'>('surah');
   const [challengeQuestionCount, setChallengeQuestionCount] = useState(10);
   const [surahQuestionCount, setSurahQuestionCount] = useState(10);
   const [chatFriendId, setChatFriendId] = useState<string | null>(null);
@@ -111,8 +113,8 @@ const FriendsPage: React.FC = () => {
   const handleCreateChallenge = async () => {
     if (!challengeTarget) return;
     try {
-      const surahNum = challengeType === 'names' ? 0 : parseInt(challengeSurah);
-      const limit = challengeType === 'names' ? challengeQuestionCount : surahQuestionCount;
+      const surahNum = challengeType === 'names' ? 0 : challengeType === 'pillars' ? -1 : challengeType === 'iman' ? -2 : parseInt(challengeSurah);
+      const limit = challengeType === 'surah' ? surahQuestionCount : challengeQuestionCount;
       await createChallenge(challengeTarget, surahNum, limit);
       toast.success('Challenge sent!');
       setShowChallengeDialog(false);
@@ -189,6 +191,34 @@ const FriendsPage: React.FC = () => {
     if (activeChallenge.surah_number === 0) {
       return (
         <NamesOfAllahChallengeQuiz
+          sessionLimit={activeChallenge.session_limit}
+          opponentName={opponent?.username || 'Opponent'}
+          onComplete={async (finalScore) => {
+            await submitScore(activeChallenge.id, finalScore);
+          }}
+          onClose={() => setActiveChallenge(null)}
+        />
+      );
+    }
+
+    // 5 Pillars challenge (surah_number = -1)
+    if (activeChallenge.surah_number === -1) {
+      return (
+        <PillarsChallengeQuiz
+          sessionLimit={activeChallenge.session_limit}
+          opponentName={opponent?.username || 'Opponent'}
+          onComplete={async (finalScore) => {
+            await submitScore(activeChallenge.id, finalScore);
+          }}
+          onClose={() => setActiveChallenge(null)}
+        />
+      );
+    }
+
+    // 6 Articles of Iman challenge (surah_number = -2)
+    if (activeChallenge.surah_number === -2) {
+      return (
+        <ImanChallengeQuiz
           sessionLimit={activeChallenge.session_limit}
           opponentName={opponent?.username || 'Opponent'}
           onComplete={async (finalScore) => {
@@ -489,7 +519,7 @@ const FriendsPage: React.FC = () => {
                         <div className="flex-1">
                           <p className="font-medium text-sm">{opponent?.username || 'User'}</p>
                           <p className="text-xs text-muted-foreground">
-                            {c.surah_number === 0 ? '99 Names of Allah' : surah?.englishName} • {c.session_limit} {c.surah_number === 0 ? 'questions' : 'ayahs'}
+                            {c.surah_number === 0 ? '99 Names of Allah' : c.surah_number === -1 ? '5 Pillars of Islam' : c.surah_number === -2 ? '6 Articles of Iman' : surah?.englishName} • {c.session_limit} questions
                           </p>
                         </div>
                         <Badge variant={status === 'incoming' ? 'default' : 'outline'} className="text-[10px]">
@@ -580,20 +610,34 @@ const FriendsPage: React.FC = () => {
             </DialogHeader>
             <div className="space-y-4">
               {/* Challenge Type Toggle */}
-              <div className="flex gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <Button
                   variant={challengeType === 'surah' ? 'default' : 'outline'}
-                  className="flex-1 text-sm"
+                  className="text-sm"
                   onClick={() => setChallengeType('surah')}
                 >
                   <BookOpen className="w-4 h-4 mr-1.5" /> Surah Quiz
                 </Button>
                 <Button
                   variant={challengeType === 'names' ? 'default' : 'outline'}
-                  className="flex-1 text-sm"
+                  className="text-sm"
                   onClick={() => setChallengeType('names')}
                 >
                   <Star className="w-4 h-4 mr-1.5" /> 99 Names
+                </Button>
+                <Button
+                  variant={challengeType === 'pillars' ? 'default' : 'outline'}
+                  className="text-sm"
+                  onClick={() => setChallengeType('pillars')}
+                >
+                  <BookOpen className="w-4 h-4 mr-1.5" /> 5 Pillars
+                </Button>
+                <Button
+                  variant={challengeType === 'iman' ? 'default' : 'outline'}
+                  className="text-sm"
+                  onClick={() => setChallengeType('iman')}
+                >
+                  <Heart className="w-4 h-4 mr-1.5" /> 6 Articles
                 </Button>
               </div>
 
@@ -638,7 +682,7 @@ const FriendsPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-              ) : (
+              ) : challengeType === 'names' ? (
                 <div>
                   <p className="text-sm text-muted-foreground mb-2">
                     Number of questions: <span className="font-semibold text-foreground">{challengeQuestionCount}</span>
@@ -659,6 +703,10 @@ const FriendsPage: React.FC = () => {
                     <span>99</span>
                   </div>
                 </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {challengeType === 'pillars' ? 'Test your knowledge of the 5 Pillars of Islam!' : 'Test your knowledge of the 6 Articles of Iman!'}
+                </p>
               )}
 
               <Button className="w-full" onClick={handleCreateChallenge}>
