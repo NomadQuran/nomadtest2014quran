@@ -89,8 +89,6 @@ const PillarsChallengeQuiz: React.FC<PillarsChallengeQuizProps> = ({
   const current = questions[currentIndex];
   if (!current) return null;
 
-  const isNameQuestion = choices.length > 0 && pillarsOfIslam.some(p => p.name === choices[0]?.label);
-
   return (
     <div className="min-h-screen pb-20">
       <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/50 px-4 py-3">
@@ -111,14 +109,14 @@ const PillarsChallengeQuiz: React.FC<PillarsChallengeQuizProps> = ({
         <Card className="p-6 text-center">
           <p className="text-xs text-muted-foreground mb-2">Pillar #{current.id}</p>
           <p className="arabic-text text-4xl mb-3" dir="rtl">{current.arabic}</p>
-          {isNameQuestion ? (
+          {questionType === 'name' ? (
             <p className="text-sm text-muted-foreground">{current.description}</p>
           ) : (
             <p className="text-lg font-semibold">{current.name}</p>
           )}
         </Card>
         <p className="text-sm font-medium text-center text-muted-foreground">
-          {isNameQuestion ? 'Choose the correct pillar:' : 'Choose the correct description:'}
+          {questionType === 'name' ? 'Choose the correct pillar:' : 'Choose the correct description:'}
         </p>
         <div className="space-y-3">
           {choices.map((choice, i) => {

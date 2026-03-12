@@ -89,8 +89,6 @@ const ImanChallengeQuiz: React.FC<ImanChallengeQuizProps> = ({
   const current = questions[currentIndex];
   if (!current) return null;
 
-  const isNameQuestion = choices.length > 0 && articlesOfIman.some(a => a.name === choices[0]?.label);
-
   return (
     <div className="min-h-screen pb-20">
       <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/50 px-4 py-3">
@@ -111,14 +109,14 @@ const ImanChallengeQuiz: React.FC<ImanChallengeQuizProps> = ({
         <Card className="p-6 text-center">
           <p className="text-xs text-muted-foreground mb-2">Article #{current.id}</p>
           <p className="arabic-text text-3xl mb-3" dir="rtl">{current.arabic}</p>
-          {isNameQuestion ? (
+          {questionType === 'name' ? (
             <p className="text-sm text-muted-foreground">{current.description}</p>
           ) : (
             <p className="text-lg font-semibold">{current.name}</p>
           )}
         </Card>
         <p className="text-sm font-medium text-center text-muted-foreground">
-          {isNameQuestion ? 'Choose the correct article:' : 'Choose the correct description:'}
+          {questionType === 'name' ? 'Choose the correct article:' : 'Choose the correct description:'}
         </p>
         <div className="space-y-3">
           {choices.map((choice, i) => {
