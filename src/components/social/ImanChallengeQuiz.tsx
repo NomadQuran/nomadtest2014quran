@@ -41,6 +41,7 @@ const ImanChallengeQuiz: React.FC<ImanChallengeQuizProps> = ({
   const setupQuestion = (q: ArticleOfIman[], index: number) => {
     const correct = q[index];
     const type = Math.random() > 0.5 ? 'name' : 'description';
+    setQuestionType(type);
     const others = articlesOfIman.filter(a => a.id !== correct.id).sort(() => Math.random() - 0.5).slice(0, 3);
     const tagged = type === 'name'
       ? [...others.map(a => ({ label: a.name, isCorrect: false })), { label: correct.name, isCorrect: true }]
