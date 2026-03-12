@@ -26,6 +26,7 @@ const PillarsChallengeQuiz: React.FC<PillarsChallengeQuizProps> = ({
   const [choices, setChoices] = useState<{ label: string; isCorrect: boolean }[]>([]);
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
+  const [questionType, setQuestionType] = useState<'name' | 'description'>('name');
   const hasSetup = useRef(false);
 
   React.useEffect(() => {
