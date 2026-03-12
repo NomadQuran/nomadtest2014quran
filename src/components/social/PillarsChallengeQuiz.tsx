@@ -41,6 +41,7 @@ const PillarsChallengeQuiz: React.FC<PillarsChallengeQuizProps> = ({
   const setupQuestion = (q: PillarOfIslam[], index: number) => {
     const correct = q[index];
     const type = Math.random() > 0.5 ? 'name' : 'description';
+    setQuestionType(type);
     const others = pillarsOfIslam.filter(p => p.id !== correct.id).sort(() => Math.random() - 0.5).slice(0, 3);
     const tagged = type === 'name'
       ? [...others.map(p => ({ label: p.name, isCorrect: false })), { label: correct.name, isCorrect: true }]
