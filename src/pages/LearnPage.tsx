@@ -27,6 +27,7 @@ import HisnAlMuslimCourse from '@/components/learn/HisnAlMuslimCourse';
 import NamesOfAllahCourse from '@/components/learn/NamesOfAllahCourse';
 import PillarsCourse from '@/components/learn/PillarsCourse';
 import ArticlesOfImanCourse from '@/components/learn/ArticlesOfImanCourse';
+import SeerahCourse from '@/components/learn/SeerahCourse';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
