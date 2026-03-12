@@ -802,6 +802,9 @@ const LearnPage: React.FC = () => {
             {showImanCourse && (
               <ArticlesOfImanCourse onClose={() => setShowImanCourse(false)} />
             )}
+            {showSeerahCourse && (
+              <SeerahCourse onClose={() => setShowSeerahCourse(false)} />
+            )}
 
             {/* Mode Selection Sheet */}
             {showModeSelector && (
