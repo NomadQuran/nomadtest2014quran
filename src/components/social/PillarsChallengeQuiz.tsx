@@ -26,6 +26,7 @@ const PillarsChallengeQuiz: React.FC<PillarsChallengeQuizProps> = ({
   const [choices, setChoices] = useState<{ label: string; isCorrect: boolean }[]>([]);
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
+  const [questionType, setQuestionType] = useState<'name' | 'description'>('name');
   const hasSetup = useRef(false);
 
   React.useEffect(() => {
@@ -40,6 +41,7 @@ const PillarsChallengeQuiz: React.FC<PillarsChallengeQuizProps> = ({
   const setupQuestion = (q: PillarOfIslam[], index: number) => {
     const correct = q[index];
     const type = Math.random() > 0.5 ? 'name' : 'description';
+    setQuestionType(type);
     const others = pillarsOfIslam.filter(p => p.id !== correct.id).sort(() => Math.random() - 0.5).slice(0, 3);
     const tagged = type === 'name'
       ? [...others.map(p => ({ label: p.name, isCorrect: false })), { label: correct.name, isCorrect: true }]
@@ -87,8 +89,6 @@ const PillarsChallengeQuiz: React.FC<PillarsChallengeQuizProps> = ({
   const current = questions[currentIndex];
   if (!current) return null;
 
-  const isNameQuestion = choices.length > 0 && pillarsOfIslam.some(p => p.name === choices[0]?.label);
-
   return (
     <div className="min-h-screen pb-20">
       <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/50 px-4 py-3">
@@ -109,14 +109,14 @@ const PillarsChallengeQuiz: React.FC<PillarsChallengeQuizProps> = ({
         <Card className="p-6 text-center">
           <p className="text-xs text-muted-foreground mb-2">Pillar #{current.id}</p>
           <p className="arabic-text text-4xl mb-3" dir="rtl">{current.arabic}</p>
-          {isNameQuestion ? (
+          {questionType === 'name' ? (
             <p className="text-sm text-muted-foreground">{current.description}</p>
           ) : (
             <p className="text-lg font-semibold">{current.name}</p>
           )}
         </Card>
         <p className="text-sm font-medium text-center text-muted-foreground">
-          {isNameQuestion ? 'Choose the correct pillar:' : 'Choose the correct description:'}
+          {questionType === 'name' ? 'Choose the correct pillar:' : 'Choose the correct description:'}
         </p>
         <div className="space-y-3">
           {choices.map((choice, i) => {
