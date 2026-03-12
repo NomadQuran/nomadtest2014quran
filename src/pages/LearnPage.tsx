@@ -27,6 +27,7 @@ import HisnAlMuslimCourse from '@/components/learn/HisnAlMuslimCourse';
 import NamesOfAllahCourse from '@/components/learn/NamesOfAllahCourse';
 import PillarsCourse from '@/components/learn/PillarsCourse';
 import ArticlesOfImanCourse from '@/components/learn/ArticlesOfImanCourse';
+import SeerahCourse from '@/components/learn/SeerahCourse';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
@@ -84,6 +85,7 @@ const LearnPage: React.FC = () => {
   const [showNamesCourse, setShowNamesCourse] = useState(false);
   const [showPillarsCourse, setShowPillarsCourse] = useState(false);
   const [showImanCourse, setShowImanCourse] = useState(false);
+  const [showSeerahCourse, setShowSeerahCourse] = useState(false);
   const [pendingSurah, setPendingSurah] = useState<number | null>(null);
   const [showSurahModeSelector, setShowSurahModeSelector] = useState(false);
   const [showReviewModeSelector, setShowReviewModeSelector] = useState(false);
@@ -722,6 +724,24 @@ const LearnPage: React.FC = () => {
               </Button>
             </div>
 
+            {/* Seerah Course */}
+            <div className="mb-4">
+              <Button
+                onClick={() => setShowSeerahCourse(true)}
+                variant="ghost"
+                className="w-full p-5 h-auto rounded-2xl border border-border/50 hover:border-primary/30 shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                style={{ backgroundColor: 'hsl(var(--custom-card) / 0.85)' }}
+              >
+                <div className="flex items-center gap-4 w-full">
+                  <div className="text-left flex-1">
+                    <p className="text-base font-semibold text-foreground">Seerah of the Prophet ﷺ</p>
+                    <p className="text-sm text-muted-foreground">Biography in 2 volumes — Dr. Mahdi Rizqullah Ahmad</p>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-muted-foreground" />
+                </div>
+              </Button>
+            </div>
+
             {/* Course Modals */}
             {showPopularVerses && (
               <PopularVersesCourse onClose={() => setShowPopularVerses(false)} />
@@ -781,6 +801,9 @@ const LearnPage: React.FC = () => {
             )}
             {showImanCourse && (
               <ArticlesOfImanCourse onClose={() => setShowImanCourse(false)} />
+            )}
+            {showSeerahCourse && (
+              <SeerahCourse onClose={() => setShowSeerahCourse(false)} />
             )}
 
             {/* Mode Selection Sheet */}
@@ -1019,7 +1042,7 @@ const LearnPage: React.FC = () => {
       {/* Only show bottom nav when no course or practice session is open */}
       {!showPopularVerses && !showDhikrCourse && !showAlphabetCourse && 
        !showWuduCourse && !showHarakatCourse && !showTajweedCourse && !showAyahReview && 
-       !showHisnCourse && !showNamesCourse && !practiceMode && !showSurahModeSelector && !showReviewModeSelector && !showModeSelector && (
+       !showHisnCourse && !showNamesCourse && !showSeerahCourse && !practiceMode && !showSurahModeSelector && !showReviewModeSelector && !showModeSelector && (
         <BottomNav />
       )}
       </div>
