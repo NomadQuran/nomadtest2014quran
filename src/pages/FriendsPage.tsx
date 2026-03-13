@@ -648,7 +648,10 @@ const FriendsPage: React.FC = () => {
                     <Select value={challengeSurah} onValueChange={(v) => {
                       setChallengeSurah(v);
                       const s = surahList.find(s => String(s.number) === v);
-                      if (s) setSurahQuestionCount(Math.min(surahQuestionCount, s.numberOfAyahs));
+                      if (s) {
+                        const maxQ = s.numberOfAyahs;
+                        setSurahQuestionCount(Math.min(surahQuestionCount, maxQ));
+                      }
                     }}>
                       <SelectTrigger>
                         <SelectValue />
@@ -663,23 +666,32 @@ const FriendsPage: React.FC = () => {
                     </Select>
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground mb-2">
-                      Number of questions: <span className="font-semibold text-foreground">
-                        {surahQuestionCount >= (surahList.find(s => String(s.number) === challengeSurah)?.numberOfAyahs || 999) ? 'All' : surahQuestionCount}
-                      </span>
-                    </p>
-                    <Slider
-                      value={[surahQuestionCount]}
-                      onValueChange={([v]) => setSurahQuestionCount(v)}
-                      min={5}
-                      max={Math.max(surahList.find(s => String(s.number) === challengeSurah)?.numberOfAyahs || 5, 5)}
-                      step={5}
-                      className="py-2"
-                    />
-                    <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
-                      <span>5</span>
-                      <span>{surahList.find(s => String(s.number) === challengeSurah)?.numberOfAyahs || '?'} total</span>
-                    </div>
+                    {(() => {
+                      const ayahCount = surahList.find(s => String(s.number) === challengeSurah)?.numberOfAyahs || 5;
+                      const sliderMin = Math.min(ayahCount, 3);
+                      const sliderMax = ayahCount;
+                      const sliderStep = ayahCount <= 10 ? 1 : 5;
+                      const displayValue = surahQuestionCount >= ayahCount ? 'All' : String(surahQuestionCount);
+                      return (
+                        <>
+                          <p className="text-sm text-muted-foreground mb-2">
+                            Number of questions: <span className="font-semibold text-foreground">{displayValue}</span>
+                          </p>
+                          <Slider
+                            value={[Math.min(surahQuestionCount, sliderMax)]}
+                            onValueChange={([v]) => setSurahQuestionCount(v)}
+                            min={sliderMin}
+                            max={sliderMax}
+                            step={sliderStep}
+                            className="py-2"
+                          />
+                          <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+                            <span>{sliderMin}</span>
+                            <span>{ayahCount} total</span>
+                          </div>
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               ) : challengeType === 'names' ? (
