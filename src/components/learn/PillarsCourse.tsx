@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowLeft, CheckCircle, XCircle, BookOpen, ChevronRight } from 'lucide-react';
+import React, { useState, useCallback } from 'react';
+import { ArrowLeft, CheckCircle, XCircle, ChevronRight } from 'lucide-react';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -30,15 +30,7 @@ const PillarsCourse: React.FC<PillarsCourseProps> = ({ onClose }) => {
   const [selectedPillar, setSelectedPillar] = useState<PillarOfIslam | null>(null);
   const [quiz, setQuiz] = useState<QuizState | null>(null);
 
-  const startQuiz = () => {
-    const shuffled = [...pillarsOfIslam].sort(() => Math.random() - 0.5);
-    setupQuizQuestion(shuffled, 0);
-    setView('quiz');
-  };
-
-  const setupQuizQuestion = (questions: PillarOfIslam[], index: number) => {
-    const correct = questions[index];
-    const type: 'name' | 'description' = Math.random() > 0.5 ? 'name' : 'description';
+  const buildChoices = (correct: PillarOfIslam, type: 'name' | 'description') => {
     const others = pillarsOfIslam
       .filter(p => p.id !== correct.id)
       .sort(() => Math.random() - 0.5)
@@ -48,35 +40,53 @@ const PillarsCourse: React.FC<PillarsCourseProps> = ({ onClose }) => {
       ? [...others.map(p => ({ label: p.name, isCorrect: false })), { label: correct.name, isCorrect: true }]
       : [...others.map(p => ({ label: p.description, isCorrect: false })), { label: correct.description, isCorrect: true }];
 
+    return tagged.sort(() => Math.random() - 0.5);
+  };
+
+  const startQuiz = () => {
+    const shuffled = [...pillarsOfIslam].sort(() => Math.random() - 0.5);
+    const type: 'name' | 'description' = Math.random() > 0.5 ? 'name' : 'description';
     setQuiz({
-      questions,
-      currentIndex: index,
-      score: quiz?.score || 0,
-      choices: tagged.sort(() => Math.random() - 0.5),
+      questions: shuffled,
+      currentIndex: 0,
+      score: 0,
+      choices: buildChoices(shuffled[0], type),
       selected: null,
       showResult: false,
       complete: false,
       questionType: type,
     });
+    setView('quiz');
   };
 
-  const handleQuizChoice = (choiceIndex: number) => {
-    if (!quiz || quiz.showResult) return;
-    triggerHaptic('light');
-    const isCorrect = quiz.choices[choiceIndex].isCorrect;
-    const newScore = isCorrect ? quiz.score + 1 : quiz.score;
-
-    setQuiz({ ...quiz, selected: choiceIndex, showResult: true, score: newScore });
+  const handleQuizChoice = useCallback((choiceIndex: number) => {
+    setQuiz(prev => {
+      if (!prev || prev.showResult) return prev;
+      triggerHaptic('light');
+      const isCorrect = prev.choices[choiceIndex].isCorrect;
+      return { ...prev, selected: choiceIndex, showResult: true, score: isCorrect ? prev.score + 1 : prev.score };
+    });
 
     setTimeout(() => {
-      const next = quiz.currentIndex + 1;
-      if (next >= quiz.questions.length) {
-        setQuiz(prev => prev ? { ...prev, complete: true } : null);
-      } else {
-        setupQuizQuestion(quiz.questions, next);
-      }
+      setQuiz(prev => {
+        if (!prev) return null;
+        const next = prev.currentIndex + 1;
+        if (next >= prev.questions.length) {
+          return { ...prev, complete: true };
+        }
+        const type: 'name' | 'description' = Math.random() > 0.5 ? 'name' : 'description';
+        const correct = prev.questions[next];
+        return {
+          ...prev,
+          currentIndex: next,
+          choices: buildChoices(correct, type),
+          selected: null,
+          showResult: false,
+          questionType: type,
+        };
+      });
     }, 1200);
-  };
+  }, []);
 
   // Detail view
   if (view === 'detail' && selectedPillar) {
@@ -139,7 +149,7 @@ const PillarsCourse: React.FC<PillarsCourseProps> = ({ onClose }) => {
             <div className="flex-1">
               <p className="font-semibold text-sm">5 Pillars Quiz</p>
             </div>
-            <p className="text-sm font-bold text-primary">{quiz.score}/{quiz.currentIndex}</p>
+            <p className="text-sm font-bold text-primary">{quiz.score}/{quiz.currentIndex + (quiz.showResult ? 1 : 0)}</p>
           </div>
           <Progress value={((quiz.currentIndex + 1) / quiz.questions.length) * 100} className="mt-2 max-w-lg mx-auto" />
         </div>
