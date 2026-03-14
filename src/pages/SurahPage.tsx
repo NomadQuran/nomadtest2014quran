@@ -407,9 +407,12 @@ const SurahPage: React.FC = () => {
     if (shouldAutoPlay && surahNumber && autoPlayTriggered.current !== surahNumber) {
       autoPlayTriggered.current = surahNumber;
       sessionStorage.removeItem('autoPlayNextSurah');
-      // Audio is already playing from the global AudioContext — just show the range header UI
-      setShowRangeHeader(true);
+      // Audio is already playing from the global AudioContext
+      // Don't show range header — just let the page load naturally with ayah 1 visible
+      setShowRangeHeader(false);
       setRangeContinueNext(true);
+      // Scroll to top to show first ayah clearly
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
   }, [surahNumber]);
 
