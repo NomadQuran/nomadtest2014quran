@@ -1,7 +1,7 @@
 // Cache translations in localStorage for offline access
 
 const CACHE_PREFIX = 'quran_translation_';
-const CACHE_VERSION = 'v21'; // Keep ayah end markers in KFGQPC data
+const CACHE_VERSION = 'v22'; // Always include transliteration data
 const CACHE_EXPIRY_DAYS = 30;
 
 // Purge ALL old cache entries on load to force fresh data
