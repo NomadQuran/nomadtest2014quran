@@ -17,6 +17,9 @@ const MiniPlayer: React.FC = () => {
 
   if (!currentTrack) return null;
 
+  // Hide when nothing is actively playing or loading (e.g. single ayah finished)
+  if (!isPlaying && !isLoading && !rangePlayback) return null;
+
   // Hide when on the surah page that's currently playing
   const currentSurahPath = `/surah/${currentTrack.surahNumber}`;
   if (location.pathname === currentSurahPath) return null;
