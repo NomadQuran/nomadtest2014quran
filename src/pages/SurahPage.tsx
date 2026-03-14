@@ -404,16 +404,14 @@ const SurahPage: React.FC = () => {
   
   useEffect(() => {
     const shouldAutoPlay = sessionStorage.getItem('autoPlayNextSurah');
-    if (shouldAutoPlay && ayahs.length === expectedAyahCount && expectedAyahCount > 0 && surahNumber && autoPlayTriggered.current !== surahNumber) {
+    if (shouldAutoPlay && surahNumber && autoPlayTriggered.current !== surahNumber) {
       autoPlayTriggered.current = surahNumber;
       sessionStorage.removeItem('autoPlayNextSurah');
-      const timer = setTimeout(() => {
-        startRangePlayback(surahNum, 1, expectedAyahCount, false, 1, true);
-        setShowRangeHeader(true);
-      }, 600);
-      return () => clearTimeout(timer);
+      // Audio is already playing from the global AudioContext — just show the range header UI
+      setShowRangeHeader(true);
+      setRangeContinueNext(true);
     }
-  }, [ayahs.length, surahNumber, expectedAyahCount, startRangePlayback]);
+  }, [surahNumber]);
 
   // Auto-navigate to next surah when range playback advances to a different surah
   useEffect(() => {
