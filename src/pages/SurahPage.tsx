@@ -408,11 +408,22 @@ const SurahPage: React.FC = () => {
       autoPlayTriggered.current = surahNumber;
       sessionStorage.removeItem('autoPlayNextSurah');
       // Audio is already playing from the global AudioContext
-      // Don't show range header — just let the page load naturally with ayah 1 visible
+      // Don't show range header — scroll first ayah to center of screen
       setShowRangeHeader(false);
       setRangeContinueNext(true);
-      // Scroll to top to show first ayah clearly
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      // Wait for DOM to render ayah cards, then scroll first one to center
+      const scrollToFirst = () => {
+        const firstAyah = ayahRefs.current.get(0);
+        if (firstAyah) {
+          firstAyah.scrollIntoView({ behavior: 'instant', block: 'center' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+      };
+      // Retry to handle async rendering
+      requestAnimationFrame(() => {
+        setTimeout(scrollToFirst, 100);
+      });
     }
   }, [surahNumber]);
 
