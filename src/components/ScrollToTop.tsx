@@ -12,10 +12,17 @@ export const ScrollToTop = () => {
       const saved = sessionStorage.getItem(SCROLL_RESTORE_KEY);
       if (saved) {
         const pos = parseInt(saved, 10);
-        // Use requestAnimationFrame to ensure DOM is ready
-        requestAnimationFrame(() => {
-          window.scrollTo({ top: pos, left: 0, behavior: "instant" });
-        });
+        // Retry scroll restore to handle virtualized lists that need time to render
+        const tryRestore = (attempts: number) => {
+          requestAnimationFrame(() => {
+            window.scrollTo({ top: pos, left: 0, behavior: "instant" });
+            // If we haven't scrolled close enough and have retries left, try again
+            if (attempts > 0 && Math.abs(window.scrollY - pos) > 50) {
+              setTimeout(() => tryRestore(attempts - 1), 50);
+            }
+          });
+        };
+        tryRestore(5);
         return;
       }
     }
