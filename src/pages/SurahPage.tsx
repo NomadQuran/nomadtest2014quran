@@ -417,12 +417,12 @@ const SurahPage: React.FC = () => {
 
   // Auto-navigate to next surah when range playback advances to a different surah
   useEffect(() => {
-    if (rangePlayback && rangePlayback.surahNumber !== surahNum) {
+    if (globalRange && globalRange.surahNumber !== surahNum) {
       // Set flag so the new page auto-starts range playback
       sessionStorage.setItem('autoPlayNextSurah', 'true');
-      navigate(`/surah/${rangePlayback.surahNumber}`, { replace: true });
+      navigate(`/surah/${globalRange.surahNumber}`, { replace: true });
     }
-  }, [rangePlayback?.surahNumber, surahNum, navigate]);
+  }, [globalRange?.surahNumber, surahNum, navigate]);
 
   const enterFocusMode = useCallback((index: number) => {
     setFocusedAyahIndex(index);
