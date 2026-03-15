@@ -15,7 +15,7 @@ const BottomNav: React.FC = () => {
   const location = useLocation();
 
   return (
-    <nav className="fixed bottom-4 left-0 right-0 z-50 px-4">
+    <nav className="fixed bottom-4 left-0 right-0 z-[100] px-4" style={{ touchAction: 'manipulation' }}>
       <div 
         className="flex items-center justify-around h-14 max-w-xs mx-auto rounded-2xl border border-border/30 shadow-lg"
         style={{
