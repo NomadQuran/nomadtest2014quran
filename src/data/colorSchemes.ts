@@ -120,6 +120,106 @@ export const colorSchemes: ColorScheme[] = [
       background: '#1A1610',
     },
   },
+  {
+    id: 'nude-green',
+    name: 'Sage Cream',
+    description: 'Soft sage green with creamy tones',
+    preview: {
+      primary: '#8FAE8B',
+      secondary: '#A3C09F',
+      background: '#F5F2ED',
+    },
+  },
+  {
+    id: 'nude-blue',
+    name: 'Dusty Blue',
+    description: 'Muted dusty blue with warm cream',
+    preview: {
+      primary: '#7A9BB5',
+      secondary: '#92ADBE',
+      background: '#F4F1EC',
+    },
+  },
+  {
+    id: 'nude-yellow',
+    name: 'Honey Cream',
+    description: 'Soft honey yellow with ivory tones',
+    preview: {
+      primary: '#C9A96E',
+      secondary: '#D4B87E',
+      background: '#F6F3ED',
+    },
+  },
+  {
+    id: 'nude-orange',
+    name: 'Apricot Blush',
+    description: 'Muted apricot with creamy warmth',
+    preview: {
+      primary: '#C08B6C',
+      secondary: '#CFA085',
+      background: '#F5F1EB',
+    },
+  },
+  {
+    id: 'nude-pink',
+    name: 'Rose Petal',
+    description: 'Soft dusty rose with warm cream',
+    preview: {
+      primary: '#C0919A',
+      secondary: '#CFA3AB',
+      background: '#F5F1EF',
+    },
+  },
+  {
+    id: 'nude-brown',
+    name: 'Mocha Cream',
+    description: 'Warm mocha brown with soft ivory',
+    preview: {
+      primary: '#9E8674',
+      secondary: '#B09A88',
+      background: '#F4F0EA',
+    },
+  },
+  {
+    id: 'nude-beige',
+    name: 'Almond Silk',
+    description: 'Delicate almond beige with cream',
+    preview: {
+      primary: '#BBA78F',
+      secondary: '#CCBAA4',
+      background: '#F6F3EE',
+    },
+  },
+  {
+    id: 'nude-grey',
+    name: 'Dove Grey',
+    description: 'Soft dove grey with warm undertones',
+    preview: {
+      primary: '#9A9A9A',
+      secondary: '#ABABAB',
+      background: '#F4F2F0',
+    },
+  },
+  {
+    id: 'nude-baby-blue',
+    name: 'Cloud Blue',
+    description: 'Gentle baby blue with ivory cream',
+    preview: {
+      primary: '#8CB4CC',
+      secondary: '#A0C4D6',
+      background: '#F3F1ED',
+    },
+  },
+  {
+    id: 'nude-purple',
+    name: 'Lavender Mist',
+    description: 'Soft lavender with creamy warmth',
+    preview: {
+      primary: '#A08DB8',
+      secondary: '#B2A0C7',
+      background: '#F4F1EE',
+    },
+  },
 ];
 
 export const getSchemeById = (id: string): ColorScheme => {
