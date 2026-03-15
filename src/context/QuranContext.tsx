@@ -122,7 +122,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const [tajweedFontSize, setTajweedFontSizeState] = useState<number>(() => {
     const saved = initialSettings['quran-tajweed-font-size'];
-    return saved ? parseFloat(saved) : 0.7;
+    return saved ? parseFloat(saved) : 0.9;
   });
   
   const [progress, setProgress] = useState<MemorizationProgress[]>(() => {
