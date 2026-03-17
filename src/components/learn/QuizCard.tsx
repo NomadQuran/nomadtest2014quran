@@ -181,9 +181,9 @@ const QuizCard: React.FC<QuizCardProps> = ({
             
             <div className="flex-1 flex flex-col items-center justify-center gap-4">
               {showTransliteration && displayedContent.transliteration && (
-                <p className="text-sm text-gold italic text-center">{displayedContent.transliteration}</p>
+                <p className="text-sm italic text-center" style={{ color: 'hsl(var(--learn-transliteration))' }}>{displayedContent.transliteration}</p>
               )}
-              <p className="text-primary-foreground text-lg leading-relaxed text-center">{displayedContent.translation}</p>
+              <p className="text-lg leading-relaxed text-center" style={{ color: 'hsl(var(--learn-translation))' }}>{displayedContent.translation}</p>
             </div>
             
             <div className="flex items-center justify-center gap-4 mt-4">

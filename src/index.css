@@ -14,6 +14,12 @@
 
 
 @layer base {
+  /* Universal learn page text colors - consistent across all themes */
+  :root {
+    --learn-transliteration: 38 60% 70%;
+    --learn-translation: 0 0% 95%;
+  }
+
   /* Default: Emerald Night - Deep immersive emerald theme */
   :root, [data-scheme="emerald-gold"] {
     --background: 150 40% 6%;
