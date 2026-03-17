@@ -16,7 +16,7 @@
 @layer base {
   /* Universal learn page text colors - consistent across all themes */
   :root {
-    --learn-transliteration: 38 60% 70%;
+    --learn-transliteration: 0 0% 95%;
     --learn-translation: 0 0% 95%;
   }
 
