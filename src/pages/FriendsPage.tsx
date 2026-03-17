@@ -668,9 +668,13 @@ const FriendsPage: React.FC = () => {
                   <div>
                     {(() => {
                       const ayahCount = surahList.find(s => String(s.number) === challengeSurah)?.numberOfAyahs || 5;
-                      const sliderMin = Math.min(ayahCount, 3);
-                      const sliderMax = ayahCount;
-                      const sliderStep = ayahCount <= 10 ? 1 : 5;
+                      if (ayahCount < 10) {
+                        return (
+                          <p className="text-sm text-muted-foreground">
+                            Questions: <span className="font-semibold text-foreground">{ayahCount} (all ayahs)</span>
+                          </p>
+                        );
+                      }
                       const displayValue = surahQuestionCount >= ayahCount ? 'All' : String(surahQuestionCount);
                       return (
                         <>
@@ -678,15 +682,15 @@ const FriendsPage: React.FC = () => {
                             Number of questions: <span className="font-semibold text-foreground">{displayValue}</span>
                           </p>
                           <Slider
-                            value={[Math.min(surahQuestionCount, sliderMax)]}
+                            value={[Math.min(surahQuestionCount, ayahCount)]}
                             onValueChange={([v]) => setSurahQuestionCount(v)}
-                            min={sliderMin}
-                            max={sliderMax}
-                            step={sliderStep}
+                            min={10}
+                            max={ayahCount}
+                            step={1}
                             className="py-2"
                           />
                           <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
-                            <span>{sliderMin}</span>
+                            <span>10</span>
                             <span>{ayahCount} total</span>
                           </div>
                         </>
