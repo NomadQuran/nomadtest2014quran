@@ -850,6 +850,9 @@ const ExtendedThemeSelector: React.FC = () => {
 
   const applyPreset = (preset: typeof themePresets[0]) => {
     setCustomTheme(preset.colors);
+    // Update data-scheme so CSS-defined variables (--gold, --destructive, --primary-foreground, gradients, etc.) switch correctly
+    document.documentElement.setAttribute('data-scheme', preset.id);
+    localStorage.setItem('color-scheme', preset.id);
     if (isAuthenticated) {
       updateSettings({ color_scheme: preset.id });
     }
