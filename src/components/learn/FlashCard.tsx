@@ -90,11 +90,11 @@ const FlashCard: React.FC<FlashCardProps> = ({
           
           <div className="flex-1 flex flex-col items-center justify-center gap-4">
             {showTransliteration && transliteration && (
-              <p className="text-sm text-gold italic text-center">
+              <p className="text-sm italic text-center" style={{ color: 'hsl(var(--learn-transliteration))' }}>
                 {transliteration}
               </p>
             )}
-            <p className="text-primary-foreground text-lg leading-relaxed text-center">
+            <p className="text-lg leading-relaxed text-center" style={{ color: 'hsl(var(--learn-translation))' }}>
               {translation}
             </p>
           </div>
