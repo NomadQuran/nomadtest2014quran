@@ -650,7 +650,11 @@ const FriendsPage: React.FC = () => {
                       const s = surahList.find(s => String(s.number) === v);
                       if (s) {
                         const maxQ = s.numberOfAyahs;
-                        setSurahQuestionCount(Math.min(surahQuestionCount, maxQ));
+                        if (maxQ < 10) {
+                          setSurahQuestionCount(maxQ);
+                        } else {
+                          setSurahQuestionCount(Math.max(10, Math.min(surahQuestionCount, maxQ)));
+                        }
                       }
                     }}>
                       <SelectTrigger>
