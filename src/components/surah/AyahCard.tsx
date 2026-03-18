@@ -129,7 +129,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
             ? "border-gold ring-2 ring-gold/40 shadow-[0_4px_20px_-4px_hsl(var(--gold)/0.4)]"
             : isCurrentlyPlaying 
               ? "border-primary ring-2 ring-primary/30 shadow-lg" 
-              : isCurrentAyah 
+              : isCurrentAyah && isMemorized
                 ? "border-gold shadow-glow" 
                 : "border-border/50 hover:border-primary/30",
         !hideBorders && isMemorized && !isCurrentlyPlaying && !isPinned && "ring-2 ring-gold/30"
