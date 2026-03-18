@@ -48,6 +48,7 @@ const FriendsPage: React.FC = () => {
   } = useFriends(user?.id);
   const { activities, loading: activityLoading } = useActivityFeed(user?.id);
   const { challenges, createChallenge, respondToChallenge, submitScore } = useChallenges(user?.id);
+  const { leagues, loading: leaguesLoading, createLeague, joinLeague, leaveLeague, deleteLeague, getLeagueMembers, getLeagueLeaderboard } = useLeagues(user?.id);
   const unreadCount = useUnreadCount(user?.id);
 
   const [searchParams] = useSearchParams();
