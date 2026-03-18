@@ -238,7 +238,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
       {/* Arabic text */}
       {(isTajweed && useTajweed) ? (
-        <div className={cn("mb-4 rounded-xl text-center overflow-hidden", !hideBorders && "border border-border/30")} style={{ backgroundColor: (isRangePlaybackActive && !isCurrentlyPlaying) ? 'transparent' : (solidBeigeCard ? '#e8dcc8' : '#ffffff') }}>
+        <div className={cn("mb-4 rounded-xl text-center overflow-hidden", !hideBorders && "border border-border/30")} style={{ backgroundColor: (isRangePlaybackActive && !isCurrentlyPlaying) ? 'transparent' : (solidBeigeCard ? '#e8dcc8' : '#f5f0e8') }}>
           <p 
             className="tajweed-text text-center inline-block"
             style={{
