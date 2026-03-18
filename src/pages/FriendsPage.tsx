@@ -264,16 +264,17 @@ const FriendsPage: React.FC = () => {
 
         <main className="max-w-lg mx-auto px-4 py-4">
           <Tabs defaultValue="friends" className="w-full">
-            <TabsList className="grid w-full grid-cols-4 mb-4">
-              <TabsTrigger value="friends" className="relative">
+            <TabsList className="grid w-full grid-cols-5 mb-4">
+              <TabsTrigger value="friends" className="relative text-xs">
                 Friends
                 {pendingReceived.length > 0 && (
                   <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-destructive-foreground rounded-full text-[10px] flex items-center justify-center">{pendingReceived.length}</span>
                 )}
               </TabsTrigger>
-              <TabsTrigger value="feed">Feed</TabsTrigger>
-              <TabsTrigger value="challenges">Challenges</TabsTrigger>
-              <TabsTrigger value="chat" className="relative">
+              <TabsTrigger value="leagues" className="text-xs">Leagues</TabsTrigger>
+              <TabsTrigger value="feed" className="text-xs">Feed</TabsTrigger>
+              <TabsTrigger value="challenges" className="text-xs">Battles</TabsTrigger>
+              <TabsTrigger value="chat" className="relative text-xs">
                 Chat
                 {unreadCount > 0 && (
                   <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-destructive-foreground rounded-full text-[10px] flex items-center justify-center">{unreadCount}</span>
