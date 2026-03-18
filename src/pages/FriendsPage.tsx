@@ -467,6 +467,37 @@ const FriendsPage: React.FC = () => {
               </div>
             </TabsContent>
 
+            {/* ── Leagues Tab ── */}
+            <TabsContent value="leagues" className="space-y-4">
+              <div className="flex gap-2 justify-center">
+                <JoinLeagueDialog onJoinLeague={joinLeague} />
+                <CreateLeagueDialog onCreateLeague={createLeague} />
+              </div>
+
+              {leaguesLoading ? (
+                <div className="text-center py-8">
+                  <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+                </div>
+              ) : leagues.length === 0 ? (
+                <Card className="p-6 text-center">
+                  <Trophy className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
+                  <p className="text-sm text-muted-foreground">No leagues yet. Join one with an invite code or create your own!</p>
+                </Card>
+              ) : (
+                leagues.map(league => (
+                  <LeagueCard
+                    key={league.id}
+                    league={league}
+                    currentUserId={user!.id}
+                    onLeave={leaveLeague}
+                    onDelete={deleteLeague}
+                    getMembers={getLeagueMembers}
+                    getLeaderboard={getLeagueLeaderboard}
+                  />
+                ))
+              )}
+            </TabsContent>
+
             {/* ── Feed Tab ── */}
             <TabsContent value="feed" className="space-y-3">
               {activityLoading ? (
