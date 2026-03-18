@@ -36,9 +36,25 @@ export const useLeagues = (userId: string | undefined) => {
     }
 
     try {
+      // Only fetch leagues where the user is a member
+      const { data: memberRows, error: memberError } = await supabase
+        .from('league_members')
+        .select('league_id')
+        .eq('user_id', userId);
+
+      if (memberError) throw memberError;
+
+      const leagueIds = memberRows?.map(m => m.league_id) || [];
+      if (leagueIds.length === 0) {
+        setLeagues([]);
+        setLoading(false);
+        return;
+      }
+
       const { data, error } = await supabase
         .from('friend_leagues')
         .select('*')
+        .in('id', leagueIds)
         .order('created_at', { ascending: false });
 
       if (error) throw error;

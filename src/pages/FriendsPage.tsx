@@ -15,6 +15,10 @@ import { useProfile } from '@/context/ProfileContext';
 import { useFriends } from '@/hooks/useFriends';
 import { useActivityFeed, useChallenges, useMessages, useUnreadCount, getInviteLink, findUserByInviteCode, Challenge } from '@/hooks/useSocial';
 import { supabase } from '@/integrations/supabase/client';
+import { useLeagues } from '@/hooks/useLeagues';
+import { CreateLeagueDialog } from '@/components/leaderboard/CreateLeagueDialog';
+import { JoinLeagueDialog } from '@/components/leaderboard/JoinLeagueDialog';
+import { LeagueCard } from '@/components/leaderboard/LeagueCard';
 import ChallengeQuiz from '@/components/social/ChallengeQuiz';
 import NamesOfAllahChallengeQuiz from '@/components/social/NamesOfAllahChallengeQuiz';
 import PillarsChallengeQuiz from '@/components/social/PillarsChallengeQuiz';
@@ -44,6 +48,7 @@ const FriendsPage: React.FC = () => {
   } = useFriends(user?.id);
   const { activities, loading: activityLoading } = useActivityFeed(user?.id);
   const { challenges, createChallenge, respondToChallenge, submitScore } = useChallenges(user?.id);
+  const { leagues, loading: leaguesLoading, createLeague, joinLeague, leaveLeague, deleteLeague, getLeagueMembers, getLeagueLeaderboard } = useLeagues(user?.id);
   const unreadCount = useUnreadCount(user?.id);
 
   const [searchParams] = useSearchParams();
@@ -259,16 +264,17 @@ const FriendsPage: React.FC = () => {
 
         <main className="max-w-lg mx-auto px-4 py-4">
           <Tabs defaultValue="friends" className="w-full">
-            <TabsList className="grid w-full grid-cols-4 mb-4">
-              <TabsTrigger value="friends" className="relative">
+            <TabsList className="grid w-full grid-cols-5 mb-4">
+              <TabsTrigger value="friends" className="relative text-xs">
                 Friends
                 {pendingReceived.length > 0 && (
                   <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-destructive-foreground rounded-full text-[10px] flex items-center justify-center">{pendingReceived.length}</span>
                 )}
               </TabsTrigger>
-              <TabsTrigger value="feed">Feed</TabsTrigger>
-              <TabsTrigger value="challenges">Challenges</TabsTrigger>
-              <TabsTrigger value="chat" className="relative">
+              <TabsTrigger value="leagues" className="text-xs">Leagues</TabsTrigger>
+              <TabsTrigger value="feed" className="text-xs">Feed</TabsTrigger>
+              <TabsTrigger value="challenges" className="text-xs">Battles</TabsTrigger>
+              <TabsTrigger value="chat" className="relative text-xs">
                 Chat
                 {unreadCount > 0 && (
                   <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-destructive-foreground rounded-full text-[10px] flex items-center justify-center">{unreadCount}</span>
@@ -459,6 +465,37 @@ const FriendsPage: React.FC = () => {
                   </div>
                 )}
               </div>
+            </TabsContent>
+
+            {/* ── Leagues Tab ── */}
+            <TabsContent value="leagues" className="space-y-4">
+              <div className="flex gap-2 justify-center">
+                <JoinLeagueDialog onJoinLeague={joinLeague} />
+                <CreateLeagueDialog onCreateLeague={createLeague} />
+              </div>
+
+              {leaguesLoading ? (
+                <div className="text-center py-8">
+                  <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+                </div>
+              ) : leagues.length === 0 ? (
+                <Card className="p-6 text-center">
+                  <Trophy className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
+                  <p className="text-sm text-muted-foreground">No leagues yet. Join one with an invite code or create your own!</p>
+                </Card>
+              ) : (
+                leagues.map(league => (
+                  <LeagueCard
+                    key={league.id}
+                    league={league}
+                    currentUserId={user!.id}
+                    onLeave={leaveLeague}
+                    onDelete={deleteLeague}
+                    getMembers={getLeagueMembers}
+                    getLeaderboard={getLeagueLeaderboard}
+                  />
+                ))
+              )}
             </TabsContent>
 
             {/* ── Feed Tab ── */}
