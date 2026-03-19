@@ -505,6 +505,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_league_member: {
+        Args: { _league_id: string; _user_id: string }
+        Returns: boolean
+      }
       is_username_clean: { Args: { uname: string }; Returns: boolean }
     }
     Enums: {
