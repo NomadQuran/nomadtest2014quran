@@ -75,13 +75,13 @@ export const PromoteMemberDialog = ({ members, currentUserId, onUpdate }: Promot
                 </div>
                 <Button
                   size="sm"
-                  variant={member.role === 'leader' ? 'secondary' : 'outline'}
+                  variant={(member.role as string) === 'leader' ? 'secondary' : 'outline'}
                   className="gap-1 h-7 text-xs"
                   disabled={loading === member.id}
                   onClick={() => toggleRole(member.id, member.role)}
                 >
                   <ShieldCheck className="w-3 h-3" />
-                  {member.role === 'leader' ? 'Demote' : 'Promote'}
+                  {(member.role as string) === 'leader' ? 'Demote' : 'Promote'}
                 </Button>
               </div>
             ))
