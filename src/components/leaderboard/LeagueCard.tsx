@@ -90,11 +90,12 @@ export const LeagueCard = ({
     }
   };
 
-  const handleDeleteChallenge = async (challengeId: string) => {
-    const { error } = await deleteChallenge(challengeId);
-    if (error) {
+  const handleDeleteChallenge = async (challengeId: string): Promise<{ error: unknown }> => {
+    const result = await deleteChallenge(challengeId);
+    if (result.error) {
       toast({ title: 'Failed to delete challenge', variant: 'destructive' });
     }
+    return result;
   };
 
   const refreshMembers = async () => {
