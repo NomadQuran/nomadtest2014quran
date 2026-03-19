@@ -164,6 +164,44 @@ export type Database = {
         }
         Relationships: []
       }
+      league_challenges: {
+        Row: {
+          created_at: string
+          created_by: string
+          deadline: string
+          id: string
+          league_id: string
+          status: string
+          surah_number: number
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          deadline: string
+          id?: string
+          league_id: string
+          status?: string
+          surah_number: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          deadline?: string
+          id?: string
+          league_id?: string
+          status?: string
+          surah_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_challenges_league_id_fkey"
+            columns: ["league_id"]
+            isOneToOne: false
+            referencedRelation: "friend_leagues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       league_members: {
         Row: {
           id: string
@@ -503,6 +541,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      is_league_admin_or_leader: {
+        Args: { _league_id: string; _user_id: string }
         Returns: boolean
       }
       is_league_member: {

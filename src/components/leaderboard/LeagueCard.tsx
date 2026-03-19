@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -6,8 +6,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Copy, Users, Trophy, LogOut, Trash2 } from 'lucide-react';
 import { FriendLeague, LeagueMemberWithProfile } from '@/hooks/useLeagues';
+import { useLeagueChallenges } from '@/hooks/useLeagueChallenges';
 import { Profile } from '@/context/ProfileContext';
 import { useToast } from '@/hooks/use-toast';
+import { CreateChallengeDialog } from './CreateChallengeDialog';
+import { LeagueChallengeCard } from './LeagueChallengeCard';
+import { PromoteMemberDialog } from './PromoteMemberDialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,11 +44,18 @@ export const LeagueCard = ({
   const [members, setMembers] = useState<LeagueMemberWithProfile[]>([]);
   const [leaderboard, setLeaderboard] = useState<(Profile & { weeklyXp?: number })[]>([]);
   const [period, setPeriod] = useState<'weekly' | 'allTime'>('weekly');
+  const [activeTab, setActiveTab] = useState<'leaderboard' | 'challenge'>('leaderboard');
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  // UI-only check - actual authorization enforced by RLS policies on friend_leagues table
-  const isAdmin = members.find(m => m.user_id === currentUserId)?.role === 'admin';
+  const { challenge, progress, createChallenge, fetchProgress, deleteChallenge } = useLeagueChallenges(league.id, currentUserId);
+
+  const currentMember = members.find(m => m.user_id === currentUserId);
+  // UI-only check - actual authorization enforced by RLS policies
+  const isAdmin = currentMember?.role === 'admin';
+  const isAdminOrLeader = isAdmin || (currentMember?.role as string) === 'leader';
+
+  const memberUserIds = useMemo(() => members.map(m => m.user_id), [members]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -79,6 +90,19 @@ export const LeagueCard = ({
     }
   };
 
+  const handleDeleteChallenge = async (challengeId: string): Promise<{ error: unknown }> => {
+    const result = await deleteChallenge(challengeId);
+    if (result.error) {
+      toast({ title: 'Failed to delete challenge', variant: 'destructive' });
+    }
+    return result;
+  };
+
+  const refreshMembers = async () => {
+    const membersData = await getMembers(league.id);
+    setMembers(membersData);
+  };
+
   return (
     <Card className="overflow-hidden">
       <CardHeader className="pb-3">
@@ -92,11 +116,18 @@ export const LeagueCard = ({
               <p className="text-sm text-muted-foreground mt-1">{league.description}</p>
             )}
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-1">
+            {isAdmin && (
+              <PromoteMemberDialog
+                members={members}
+                currentUserId={currentUserId}
+                onUpdate={refreshMembers}
+              />
+            )}
             {isAdmin ? (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button size="sm" variant="destructive" className="gap-1">
+                  <Button size="sm" variant="destructive" className="gap-1 h-7 w-7 p-0">
                     <Trash2 className="w-3 h-3" />
                   </Button>
                 </AlertDialogTrigger>
@@ -104,7 +135,7 @@ export const LeagueCard = ({
                   <AlertDialogHeader>
                     <AlertDialogTitle>Delete League?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      This will permanently delete the league and remove all members. This action cannot be undone.
+                      This will permanently delete the league and remove all members.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
@@ -116,7 +147,7 @@ export const LeagueCard = ({
             ) : (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button size="sm" variant="outline" className="gap-1">
+                  <Button size="sm" variant="outline" className="gap-1 h-7 w-7 p-0">
                     <LogOut className="w-3 h-3" />
                   </Button>
                 </AlertDialogTrigger>
@@ -124,7 +155,7 @@ export const LeagueCard = ({
                   <AlertDialogHeader>
                     <AlertDialogTitle>Leave League?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      You will need an invite code to rejoin this league.
+                      You will need an invite code to rejoin.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
@@ -150,61 +181,98 @@ export const LeagueCard = ({
             <Copy className="w-3 h-3" />
             {league.invite_code}
           </Button>
+          {isAdminOrLeader && (
+            <CreateChallengeDialog 
+              onCreateChallenge={createChallenge}
+              hasActiveChallenge={!!challenge && challenge.status === 'active'}
+            />
+          )}
         </div>
       </CardHeader>
       <CardContent>
-        <Tabs value={period} onValueChange={(v) => setPeriod(v as 'weekly' | 'allTime')}>
+        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>
           <TabsList className="w-full">
-            <TabsTrigger value="weekly" className="flex-1">This Week</TabsTrigger>
-            <TabsTrigger value="allTime" className="flex-1">All Time</TabsTrigger>
+            <TabsTrigger value="leaderboard" className="flex-1">Leaderboard</TabsTrigger>
+            <TabsTrigger value="challenge" className="flex-1">
+              Challenge {challenge?.status === 'active' && '🔥'}
+            </TabsTrigger>
           </TabsList>
-          <TabsContent value={period} className="mt-3">
-            {loading ? (
-              <div className="space-y-2">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="flex items-center gap-3 p-2 animate-pulse">
-                    <div className="w-6 h-6 bg-muted rounded" />
-                    <div className="w-8 h-8 bg-muted rounded-full" />
-                    <div className="flex-1 h-4 bg-muted rounded" />
-                    <div className="w-12 h-4 bg-muted rounded" />
+
+          <TabsContent value="leaderboard" className="mt-3">
+            <Tabs value={period} onValueChange={(v) => setPeriod(v as 'weekly' | 'allTime')}>
+              <TabsList className="w-full">
+                <TabsTrigger value="weekly" className="flex-1">This Week</TabsTrigger>
+                <TabsTrigger value="allTime" className="flex-1">All Time</TabsTrigger>
+              </TabsList>
+              <TabsContent value={period} className="mt-3">
+                {loading ? (
+                  <div className="space-y-2">
+                    {[1, 2, 3].map(i => (
+                      <div key={i} className="flex items-center gap-3 p-2 animate-pulse">
+                        <div className="w-6 h-6 bg-muted rounded" />
+                        <div className="w-8 h-8 bg-muted rounded-full" />
+                        <div className="flex-1 h-4 bg-muted rounded" />
+                        <div className="w-12 h-4 bg-muted rounded" />
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            ) : leaderboard.length === 0 ? (
-              <p className="text-center text-muted-foreground py-4 text-sm">
-                No activity yet
-              </p>
+                ) : leaderboard.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-4 text-sm">
+                    No activity yet
+                  </p>
+                ) : (
+                  <div className="space-y-1">
+                    {leaderboard.map((profile, index) => (
+                      <div 
+                        key={profile.id}
+                        className={`flex items-center gap-3 p-2 rounded-lg ${
+                          profile.id === currentUserId ? 'bg-primary/10' : ''
+                        }`}
+                      >
+                        <span className={`w-6 text-center font-bold ${
+                          index === 0 ? 'text-yellow-500' :
+                          index === 1 ? 'text-gray-400' :
+                          index === 2 ? 'text-amber-600' : 'text-muted-foreground'
+                        }`}>
+                          {index + 1}
+                        </span>
+                        <Avatar className="w-8 h-8">
+                          <AvatarImage src={profile.avatar_url || undefined} />
+                          <AvatarFallback>
+                            {profile.username?.[0]?.toUpperCase() || '?'}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="flex-1 truncate text-sm">
+                          {profile.username || 'Anonymous'}
+                        </span>
+                        <span className="text-sm font-medium text-primary">
+                          {period === 'weekly' ? profile.weeklyXp || 0 : profile.xp} XP
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </TabsContent>
+            </Tabs>
+          </TabsContent>
+
+          <TabsContent value="challenge" className="mt-3">
+            {challenge ? (
+              <LeagueChallengeCard
+                challenge={challenge}
+                progress={progress}
+                currentUserId={currentUserId}
+                canManage={isAdminOrLeader}
+                onDelete={handleDeleteChallenge}
+                memberUserIds={memberUserIds}
+                fetchProgress={fetchProgress}
+              />
             ) : (
-              <div className="space-y-1">
-                {leaderboard.map((profile, index) => (
-                  <div 
-                    key={profile.id}
-                    className={`flex items-center gap-3 p-2 rounded-lg ${
-                      profile.id === currentUserId ? 'bg-primary/10' : ''
-                    }`}
-                  >
-                    <span className={`w-6 text-center font-bold ${
-                      index === 0 ? 'text-yellow-500' :
-                      index === 1 ? 'text-gray-400' :
-                      index === 2 ? 'text-amber-600' : 'text-muted-foreground'
-                    }`}>
-                      {index + 1}
-                    </span>
-                    <Avatar className="w-8 h-8">
-                      <AvatarImage src={profile.avatar_url || undefined} />
-                      <AvatarFallback>
-                        {profile.username?.[0]?.toUpperCase() || '?'}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="flex-1 truncate text-sm">
-                      {profile.username || 'Anonymous'}
-                    </span>
-                    <span className="text-sm font-medium text-primary">
-                      {period === 'weekly' ? profile.weeklyXp || 0 : profile.xp} XP
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <p className="text-center text-muted-foreground py-6 text-sm">
+                {isAdminOrLeader 
+                  ? 'No active challenge. Create one to get started!'
+                  : 'No active challenge yet.'}
+              </p>
             )}
           </TabsContent>
         </Tabs>
