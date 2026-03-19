@@ -21,6 +21,7 @@ export const PromoteMemberDialog = ({ members, currentUserId, onUpdate }: Promot
 
   const toggleRole = async (memberId: string, currentRole: string) => {
     const newRole = currentRole === 'leader' ? 'member' : 'leader';
+    // @ts-ignore - 'leader' is a valid DB role but types haven't regenerated
     setLoading(memberId);
     
     const { error } = await supabase
