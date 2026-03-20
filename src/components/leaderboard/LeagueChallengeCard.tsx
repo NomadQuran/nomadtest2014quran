@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { BookOpen, Clock, Trash2 } from 'lucide-react';
+import { BookOpen, Clock, Trash2, Target } from 'lucide-react';
 import { LeagueChallenge, ChallengeProgress } from '@/hooks/useLeagueChallenges';
 import { surahList } from '@/data/surahs';
 import {
@@ -26,7 +26,7 @@ interface LeagueChallengeCardProps {
   canManage: boolean;
   onDelete: (challengeId: string) => Promise<{ error: unknown }>;
   memberUserIds: string[];
-  fetchProgress: (surahNumber: number, totalAyahs: number, memberUserIds: string[]) => void;
+  fetchProgress: (challengeId: string, memberUserIds: string[]) => void;
 }
 
 export const LeagueChallengeCard = ({
@@ -46,10 +46,10 @@ export const LeagueChallengeCard = ({
   const daysLeft = Math.max(0, Math.ceil((deadline.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
 
   useEffect(() => {
-    if (surah && memberUserIds.length > 0) {
-      fetchProgress(challenge.surah_number, surah.numberOfAyahs, memberUserIds);
+    if (memberUserIds.length > 0) {
+      fetchProgress(challenge.id, memberUserIds);
     }
-  }, [challenge.surah_number, surah, memberUserIds, fetchProgress]);
+  }, [challenge.id, memberUserIds, fetchProgress]);
 
   return (
     <Card className="overflow-hidden border-primary/20">
@@ -58,10 +58,10 @@ export const LeagueChallengeCard = ({
           <div>
             <CardTitle className="text-base flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-primary" />
-              Memorize {surah?.englishName || `Surah ${challenge.surah_number}`}
+              Practice {surah?.englishName || `Surah ${challenge.surah_number}`}
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
-              {surah?.name} · {surah?.numberOfAyahs} ayahs
+              {surah?.name} · {surah?.numberOfAyahs} ayahs · Sessions × Accuracy
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -99,12 +99,14 @@ export const LeagueChallengeCard = ({
       </CardHeader>
       <CardContent>
         <div className="space-y-2">
-          {progress.length === 0 ? (
+          {progress.every(p => p.sessions === 0) ? (
             <p className="text-center text-muted-foreground py-3 text-sm">
-              No progress yet
+              No practice sessions yet. Go to Learn → {surah?.englishName} to start!
             </p>
           ) : (
-            progress.map((p, index) => (
+            progress
+              .filter(p => p.sessions > 0)
+              .map((p, index) => (
               <div
                 key={p.user_id}
                 className={`flex items-center gap-3 p-2 rounded-lg ${
@@ -130,9 +132,9 @@ export const LeagueChallengeCard = ({
                     <span className="text-xs font-medium text-primary">{p.score}pts</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Progress value={p.score} className="h-1.5 flex-1" />
+                    <Progress value={Math.min(p.accuracy, 100)} className="h-1.5 flex-1" />
                     <span className="text-[10px] text-muted-foreground whitespace-nowrap">
-                      {p.memorizedCount}/{p.totalAyahs} · Lvl {p.avgLevel}
+                      {p.sessions} sess · {p.accuracy}%
                     </span>
                   </div>
                 </div>
