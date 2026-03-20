@@ -39,7 +39,7 @@ import { useProfile } from '@/context/ProfileContext';
 import { useAchievements } from '@/hooks/useAchievements';
 import { startSessionTracking, recordAnswer, reportSession } from '@/lib/antiCheat';
 import { useActiveChallenges } from '@/hooks/useActiveChallenges';
-import { useLeagueChallenges } from '@/hooks/useLeagueChallenges';
+import { supabase } from '@/integrations/supabase/client';
 
 type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
 type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
