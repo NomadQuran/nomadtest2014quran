@@ -66,6 +66,8 @@ const LearnPage: React.FC = () => {
   const { fetchSurah, loading } = useQuranData();
   const { profile, syncXP, addWeeklyXP, isAuthenticated } = useProfile();
   const { updateStats } = useAchievements();
+  const { activeChallenges, getChallengeBySurah } = useActiveChallenges(profile?.id);
+  const challengeSubmitRef = useRef<{ challengeId: string; leagueName: string } | null>(null);
   
   // Session state
   const [practiceMode, setPracticeMode] = useState<'surah' | 'memorized' | null>(null);
