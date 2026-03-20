@@ -262,6 +262,13 @@ const LearnPage: React.FC = () => {
     setShowSurahModeSelector(true);
   };
 
+  // Start a challenge practice session directly
+  const startChallengePractice = (surahNumber: number, challengeId: string, leagueName: string) => {
+    challengeSubmitRef.current = { challengeId, leagueName };
+    setPendingSurah(surahNumber);
+    setShowSurahModeSelector(true);
+  };
+
   // Start session from a specific surah with selected mode
   const startSurahSession = async (surahNumber: number, mode: GameMode) => {
     setGameMode(mode);
