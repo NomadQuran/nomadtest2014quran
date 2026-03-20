@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X } from 'lucide-react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X, Swords } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import QuizCard from '@/components/learn/QuizCard';
@@ -38,6 +38,8 @@ import { cn } from '@/lib/utils';
 import { useProfile } from '@/context/ProfileContext';
 import { useAchievements } from '@/hooks/useAchievements';
 import { startSessionTracking, recordAnswer, reportSession } from '@/lib/antiCheat';
+import { useActiveChallenges } from '@/hooks/useActiveChallenges';
+import { supabase } from '@/integrations/supabase/client';
 
 type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
 type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
@@ -64,6 +66,8 @@ const LearnPage: React.FC = () => {
   const { fetchSurah, loading } = useQuranData();
   const { profile, syncXP, addWeeklyXP, isAuthenticated } = useProfile();
   const { updateStats } = useAchievements();
+  const { activeChallenges, getChallengeBySurah } = useActiveChallenges(profile?.id);
+  const challengeSubmitRef = useRef<{ challengeId: string; leagueName: string } | null>(null);
   
   // Session state
   const [practiceMode, setPracticeMode] = useState<'surah' | 'memorized' | null>(null);
@@ -258,6 +262,13 @@ const LearnPage: React.FC = () => {
     setShowSurahModeSelector(true);
   };
 
+  // Start a challenge practice session directly
+  const startChallengePractice = (surahNumber: number, challengeId: string, leagueName: string) => {
+    challengeSubmitRef.current = { challengeId, leagueName };
+    setPendingSurah(surahNumber);
+    setShowSurahModeSelector(true);
+  };
+
   // Start session from a specific surah with selected mode
   const startSurahSession = async (surahNumber: number, mode: GameMode) => {
     setGameMode(mode);
@@ -421,15 +432,56 @@ const LearnPage: React.FC = () => {
     setSession([]);
     setCurrentIndex(0);
     setShowModeSelector(false);
+    challengeSubmitRef.current = null;
   };
 
   const isSessionComplete = session.length > 0 && currentIndex === session.length - 1 && gameState.total >= session.length;
   const progressPercent = session.length > 0 ? ((currentIndex + 1) / session.length) * 100 : 0;
 
-  // Report session for anti-cheat analysis when complete
+  // Report session for anti-cheat analysis when complete + submit challenge score
+  const challengeSubmitted = useRef(false);
   useEffect(() => {
     if (isSessionComplete && isAuthenticated && gameState.total >= 5) {
       reportSession(gameState.xp, gameState.correct, gameState.total);
+    }
+    // Submit to league challenge if applicable
+    if (isSessionComplete && challengeSubmitRef.current && !challengeSubmitted.current) {
+      challengeSubmitted.current = true;
+      const submitChallengeScore = async () => {
+        try {
+          const { challengeId } = challengeSubmitRef.current!;
+          // Fetch existing score
+          const { data: existing } = await supabase
+            .from('league_challenge_scores')
+            .select('*')
+            .eq('challenge_id', challengeId)
+            .eq('user_id', profile?.id)
+            .maybeSingle();
+
+          const newSessions = (existing?.sessions_completed || 0) + 1;
+          const newCorrect = (existing?.total_correct || 0) + gameState.correct;
+          const newTotal = (existing?.total_questions || 0) + gameState.total;
+          const accuracy = newTotal > 0 ? newCorrect / newTotal : 0;
+          const newScore = Math.round(newSessions * accuracy * 10);
+
+          await supabase
+            .from('league_challenge_scores')
+            .upsert({
+              challenge_id: challengeId,
+              user_id: profile?.id,
+              sessions_completed: newSessions,
+              total_correct: newCorrect,
+              total_questions: newTotal,
+              score: newScore,
+            } as any, { onConflict: 'challenge_id,user_id' });
+        } catch (err) {
+          console.error('Error submitting challenge score:', err);
+        }
+      };
+      submitChallengeScore();
+    }
+    if (!isSessionComplete) {
+      challengeSubmitted.current = false;
     }
   }, [isSessionComplete]);
 
@@ -907,22 +959,33 @@ const LearnPage: React.FC = () => {
                   p => p.surahNumber === surah.number && p.level >= 5
                 ).length;
                 const progressPercent = Math.round((surahProgress / surah.numberOfAyahs) * 100);
+                const activeChallenge = getChallengeBySurah(surah.number);
 
                 return (
-                  <button
-                    key={surah.number}
-                    onClick={() => handleSurahClick(surah.number)}
-                    className="relative bg-card rounded-xl p-4 border border-border hover:border-primary transition-all text-left overflow-hidden group"
-                  >
-                    <div 
-                      className="absolute bottom-0 left-0 h-1 bg-gold-gradient"
-                      style={{ width: `${progressPercent}%` }}
-                    />
-                    <p className="font-arabic text-lg text-primary mb-1">{surah.name}</p>
-                    <p className="text-sm text-foreground font-medium">{surah.englishName}</p>
-                    <p className="text-xs text-muted-foreground">{surah.numberOfAyahs} verses</p>
-                    <ArrowRight className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                  </button>
+                  <div key={surah.number} className="flex flex-col gap-1.5">
+                    <button
+                      onClick={() => handleSurahClick(surah.number)}
+                      className="relative bg-card rounded-xl p-4 border border-border hover:border-primary transition-all text-left overflow-hidden group"
+                    >
+                      <div 
+                        className="absolute bottom-0 left-0 h-1 bg-gold-gradient"
+                        style={{ width: `${progressPercent}%` }}
+                      />
+                      <p className="font-arabic text-lg text-primary mb-1">{surah.name}</p>
+                      <p className="text-sm text-foreground font-medium">{surah.englishName}</p>
+                      <p className="text-xs text-muted-foreground">{surah.numberOfAyahs} verses</p>
+                      <ArrowRight className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </button>
+                    {activeChallenge && (
+                      <button
+                        onClick={() => startChallengePractice(surah.number, activeChallenge.id, activeChallenge.league_name)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/15 border border-primary/30 text-primary text-xs font-medium hover:bg-primary/25 transition-colors"
+                      >
+                        <Swords className="w-3 h-3" />
+                        <span className="truncate">{activeChallenge.league_name} Challenge</span>
+                      </button>
+                    )}
+                  </div>
                 );
               })}
             </div>
@@ -989,6 +1052,9 @@ const LearnPage: React.FC = () => {
                 xpEarned={gameState.correct * 10 + gameState.maxStreak * 5}
                 maxStreak={gameState.maxStreak}
                 level={gameState.level}
+                challengeInfo={challengeSubmitRef.current ? {
+                  leagueName: challengeSubmitRef.current.leagueName,
+                } : undefined}
                 onPlayAgain={() => {
                   if (practiceMode === 'memorized') {
                     startMemorizedSession();

@@ -15,9 +15,10 @@ export interface ChallengeProgress {
   user_id: string;
   username: string | null;
   avatar_url: string | null;
-  totalAyahs: number;
-  memorizedCount: number;
-  avgLevel: number;
+  sessions: number;
+  totalCorrect: number;
+  totalQuestions: number;
+  accuracy: number;
   score: number;
 }
 
@@ -43,7 +44,6 @@ export const useLeagueChallenges = (leagueId: string, userId: string | undefined
 
       // Check if expired
       if (data && new Date(data.deadline) < new Date()) {
-        // Mark as expired
         await supabase
           .from('league_challenges')
           .update({ status: 'completed' } as any)
@@ -87,18 +87,18 @@ export const useLeagueChallenges = (leagueId: string, userId: string | undefined
     }
   };
 
-  const fetchProgress = useCallback(async (surahNumber: number, totalAyahs: number, memberUserIds: string[]) => {
+  const fetchProgress = useCallback(async (challengeId: string, memberUserIds: string[]) => {
     if (memberUserIds.length === 0) return;
 
     try {
-      // Get memorization progress for this surah for all members
-      const { data: memData, error: memError } = await supabase
-        .from('memorization_progress')
-        .select('user_id, ayah_number, level')
-        .eq('surah_number', surahNumber)
+      // Get scores from league_challenge_scores
+      const { data: scoreData, error: scoreError } = await supabase
+        .from('league_challenge_scores')
+        .select('user_id, sessions_completed, total_correct, total_questions, score')
+        .eq('challenge_id', challengeId)
         .in('user_id', memberUserIds);
 
-      if (memError) throw memError;
+      if (scoreError) throw scoreError;
 
       // Get profiles
       const { data: profiles, error: profError } = await supabase
@@ -109,33 +109,24 @@ export const useLeagueChallenges = (leagueId: string, userId: string | undefined
       if (profError) throw profError;
 
       const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
+      const scoreMap = new Map(scoreData?.map(s => [s.user_id, s]) || []);
 
-      // Group by user
-      const userProgress = new Map<string, { levels: number[]; count: number }>();
-      memData?.forEach(row => {
-        const existing = userProgress.get(row.user_id) || { levels: [], count: 0 };
-        existing.levels.push(row.level);
-        existing.count++;
-        userProgress.set(row.user_id, existing);
-      });
-
-      // Calculate scores: avg level across ALL ayahs (unmemorized = 0)
-      // Max score = 100 (all ayahs at level 10)
       const results: ChallengeProgress[] = memberUserIds.map(uid => {
-        const prog = userProgress.get(uid);
+        const score = scoreMap.get(uid);
         const profile = profileMap.get(uid);
-        const totalLevel = prog?.levels.reduce((sum, l) => sum + l, 0) || 0;
-        const avgLevel = totalAyahs > 0 ? totalLevel / totalAyahs : 0;
-        const score = Math.round((avgLevel / 10) * 100);
+        const accuracy = score && score.total_questions > 0
+          ? Math.round((score.total_correct / score.total_questions) * 100)
+          : 0;
 
         return {
           user_id: uid,
           username: profile?.username || null,
           avatar_url: profile?.avatar_url || null,
-          totalAyahs,
-          memorizedCount: prog?.count || 0,
-          avgLevel: Math.round(avgLevel * 10) / 10,
-          score,
+          sessions: score?.sessions_completed || 0,
+          totalCorrect: score?.total_correct || 0,
+          totalQuestions: score?.total_questions || 0,
+          accuracy,
+          score: score?.score || 0,
         };
       });
 
@@ -145,6 +136,43 @@ export const useLeagueChallenges = (leagueId: string, userId: string | undefined
       console.error('Error fetching challenge progress:', err);
     }
   }, []);
+
+  // Submit a practice session result
+  const submitSessionResult = useCallback(async (challengeId: string, correct: number, total: number) => {
+    if (!userId) return;
+
+    try {
+      // Fetch existing score
+      const { data: existing } = await supabase
+        .from('league_challenge_scores')
+        .select('*')
+        .eq('challenge_id', challengeId)
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      const newSessions = (existing?.sessions_completed || 0) + 1;
+      const newCorrect = (existing?.total_correct || 0) + correct;
+      const newTotal = (existing?.total_questions || 0) + total;
+      const accuracy = newTotal > 0 ? newCorrect / newTotal : 0;
+      // Score = sessions × accuracy × 10 (max meaningful score grows with practice)
+      const newScore = Math.round(newSessions * accuracy * 10);
+
+      const { error } = await supabase
+        .from('league_challenge_scores')
+        .upsert({
+          challenge_id: challengeId,
+          user_id: userId,
+          sessions_completed: newSessions,
+          total_correct: newCorrect,
+          total_questions: newTotal,
+          score: newScore,
+        } as any, { onConflict: 'challenge_id,user_id' });
+
+      if (error) throw error;
+    } catch (err) {
+      console.error('Error submitting session result:', err);
+    }
+  }, [userId]);
 
   const deleteChallenge = async (challengeId: string) => {
     try {
@@ -167,6 +195,7 @@ export const useLeagueChallenges = (leagueId: string, userId: string | undefined
     loading,
     createChallenge,
     fetchProgress,
+    submitSessionResult,
     deleteChallenge,
     refetch: fetchActiveChallenge,
   };
