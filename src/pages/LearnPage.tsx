@@ -432,6 +432,7 @@ const LearnPage: React.FC = () => {
     setSession([]);
     setCurrentIndex(0);
     setShowModeSelector(false);
+    challengeSubmitRef.current = null;
   };
 
   const isSessionComplete = session.length > 0 && currentIndex === session.length - 1 && gameState.total >= session.length;
