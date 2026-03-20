@@ -164,6 +164,50 @@ export type Database = {
         }
         Relationships: []
       }
+      league_challenge_scores: {
+        Row: {
+          challenge_id: string
+          created_at: string
+          id: string
+          score: number
+          sessions_completed: number
+          total_correct: number
+          total_questions: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          challenge_id: string
+          created_at?: string
+          id?: string
+          score?: number
+          sessions_completed?: number
+          total_correct?: number
+          total_questions?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          challenge_id?: string
+          created_at?: string
+          id?: string
+          score?: number
+          sessions_completed?: number
+          total_correct?: number
+          total_questions?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_challenge_scores_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "league_challenges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       league_challenges: {
         Row: {
           created_at: string
