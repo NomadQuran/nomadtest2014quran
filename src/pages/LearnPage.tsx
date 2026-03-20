@@ -959,22 +959,33 @@ const LearnPage: React.FC = () => {
                   p => p.surahNumber === surah.number && p.level >= 5
                 ).length;
                 const progressPercent = Math.round((surahProgress / surah.numberOfAyahs) * 100);
+                const activeChallenge = getChallengeBySurah(surah.number);
 
                 return (
-                  <button
-                    key={surah.number}
-                    onClick={() => handleSurahClick(surah.number)}
-                    className="relative bg-card rounded-xl p-4 border border-border hover:border-primary transition-all text-left overflow-hidden group"
-                  >
-                    <div 
-                      className="absolute bottom-0 left-0 h-1 bg-gold-gradient"
-                      style={{ width: `${progressPercent}%` }}
-                    />
-                    <p className="font-arabic text-lg text-primary mb-1">{surah.name}</p>
-                    <p className="text-sm text-foreground font-medium">{surah.englishName}</p>
-                    <p className="text-xs text-muted-foreground">{surah.numberOfAyahs} verses</p>
-                    <ArrowRight className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                  </button>
+                  <div key={surah.number} className="flex flex-col gap-1.5">
+                    <button
+                      onClick={() => handleSurahClick(surah.number)}
+                      className="relative bg-card rounded-xl p-4 border border-border hover:border-primary transition-all text-left overflow-hidden group"
+                    >
+                      <div 
+                        className="absolute bottom-0 left-0 h-1 bg-gold-gradient"
+                        style={{ width: `${progressPercent}%` }}
+                      />
+                      <p className="font-arabic text-lg text-primary mb-1">{surah.name}</p>
+                      <p className="text-sm text-foreground font-medium">{surah.englishName}</p>
+                      <p className="text-xs text-muted-foreground">{surah.numberOfAyahs} verses</p>
+                      <ArrowRight className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </button>
+                    {activeChallenge && (
+                      <button
+                        onClick={() => startChallengePractice(surah.number, activeChallenge.id, activeChallenge.league_name)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/15 border border-primary/30 text-primary text-xs font-medium hover:bg-primary/25 transition-colors"
+                      >
+                        <Swords className="w-3 h-3" />
+                        <span className="truncate">{activeChallenge.league_name} Challenge</span>
+                      </button>
+                    )}
+                  </div>
                 );
               })}
             </div>
