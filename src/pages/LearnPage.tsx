@@ -438,10 +438,50 @@ const LearnPage: React.FC = () => {
   const isSessionComplete = session.length > 0 && currentIndex === session.length - 1 && gameState.total >= session.length;
   const progressPercent = session.length > 0 ? ((currentIndex + 1) / session.length) * 100 : 0;
 
-  // Report session for anti-cheat analysis when complete
+  // Report session for anti-cheat analysis when complete + submit challenge score
+  const challengeSubmitted = useRef(false);
   useEffect(() => {
     if (isSessionComplete && isAuthenticated && gameState.total >= 5) {
       reportSession(gameState.xp, gameState.correct, gameState.total);
+    }
+    // Submit to league challenge if applicable
+    if (isSessionComplete && challengeSubmitRef.current && !challengeSubmitted.current) {
+      challengeSubmitted.current = true;
+      const submitChallengeScore = async () => {
+        try {
+          const { challengeId } = challengeSubmitRef.current!;
+          // Fetch existing score
+          const { data: existing } = await supabase
+            .from('league_challenge_scores')
+            .select('*')
+            .eq('challenge_id', challengeId)
+            .eq('user_id', profile?.id)
+            .maybeSingle();
+
+          const newSessions = (existing?.sessions_completed || 0) + 1;
+          const newCorrect = (existing?.total_correct || 0) + gameState.correct;
+          const newTotal = (existing?.total_questions || 0) + gameState.total;
+          const accuracy = newTotal > 0 ? newCorrect / newTotal : 0;
+          const newScore = Math.round(newSessions * accuracy * 10);
+
+          await supabase
+            .from('league_challenge_scores')
+            .upsert({
+              challenge_id: challengeId,
+              user_id: profile?.id,
+              sessions_completed: newSessions,
+              total_correct: newCorrect,
+              total_questions: newTotal,
+              score: newScore,
+            } as any, { onConflict: 'challenge_id,user_id' });
+        } catch (err) {
+          console.error('Error submitting challenge score:', err);
+        }
+      };
+      submitChallengeScore();
+    }
+    if (!isSessionComplete) {
+      challengeSubmitted.current = false;
     }
   }, [isSessionComplete]);
 
