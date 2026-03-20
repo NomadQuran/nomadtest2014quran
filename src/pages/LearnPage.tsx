@@ -1052,6 +1052,9 @@ const LearnPage: React.FC = () => {
                 xpEarned={gameState.correct * 10 + gameState.maxStreak * 5}
                 maxStreak={gameState.maxStreak}
                 level={gameState.level}
+                challengeInfo={challengeSubmitRef.current ? {
+                  leagueName: challengeSubmitRef.current.leagueName,
+                } : undefined}
                 onPlayAgain={() => {
                   if (practiceMode === 'memorized') {
                     startMemorizedSession();

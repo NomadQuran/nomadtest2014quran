@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trophy, Star, Flame, Target, Zap, ArrowRight, RotateCcw } from 'lucide-react';
+import { Trophy, Star, Flame, Target, Zap, ArrowRight, RotateCcw, Swords } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -9,6 +9,9 @@ interface SessionCompleteProps {
   xpEarned: number;
   maxStreak: number;
   level: number;
+  challengeInfo?: {
+    leagueName: string;
+  };
   onPlayAgain: () => void;
   onChooseNew: () => void;
 }
@@ -19,6 +22,7 @@ const SessionComplete: React.FC<SessionCompleteProps> = ({
   xpEarned,
   maxStreak,
   level,
+  challengeInfo,
   onPlayAgain,
   onChooseNew,
 }) => {
@@ -55,6 +59,18 @@ const SessionComplete: React.FC<SessionCompleteProps> = ({
         <span className="text-4xl mb-2 block">{message.emoji}</span>
         <h2 className="text-2xl font-bold text-foreground">{message.text}</h2>
       </div>
+
+      {/* Challenge Score Submitted Banner */}
+      {challengeInfo && (
+        <div className="bg-primary/10 border border-primary/30 rounded-xl p-4 mb-6 max-w-sm mx-auto">
+          <div className="flex items-center justify-center gap-2 text-primary">
+            <Swords className="w-5 h-5" />
+            <span className="text-sm font-medium">
+              Score submitted to {challengeInfo.leagueName}!
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 gap-4 mb-8 max-w-sm mx-auto">
