@@ -510,14 +510,11 @@ const FriendsPage: React.FC = () => {
                 </Card>
               ) : (
                 leagues.map(league => (
-                  <LeagueCard
+                  <LeagueCardCompact
                     key={league.id}
                     league={league}
-                    currentUserId={user!.id}
-                    onLeave={leaveLeague}
-                    onDelete={deleteLeague}
                     getMembers={getLeagueMembers}
-                    getLeaderboard={getLeagueLeaderboard}
+                    onClick={() => setSelectedLeague(league)}
                   />
                 ))
               )}
