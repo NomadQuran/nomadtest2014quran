@@ -356,7 +356,7 @@ export const LeagueDetailView = ({
                           </Avatar>
                           <span className="flex-1 truncate text-sm">{profile.username || 'Anonymous'}</span>
                           <span className="text-sm font-medium text-primary">
-                            {period === 'weekly' ? profile.weeklyXp || 0 : profile.xp} XP
+                            {period === 'weekly' ? profile.weeklyXp || 0 : profile.xp} pts
                           </span>
                         </div>
                       ))}
