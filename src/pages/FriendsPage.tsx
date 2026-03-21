@@ -249,6 +249,29 @@ const FriendsPage: React.FC = () => {
     );
   }
 
+  // League detail fullscreen view
+  if (selectedLeague) {
+    return (
+      <LeagueDetailView
+        league={selectedLeague}
+        currentUserId={user!.id}
+        onClose={() => setSelectedLeague(null)}
+        onLeave={async (id) => {
+          const result = await leaveLeague(id);
+          setSelectedLeague(null);
+          return result;
+        }}
+        onDelete={async (id) => {
+          const result = await deleteLeague(id);
+          setSelectedLeague(null);
+          return result;
+        }}
+        getMembers={getLeagueMembers}
+        getLeaderboard={getLeagueLeaderboard}
+      />
+    );
+  }
+
   // Chat view
   if (chatFriendId) {
     const friend = friends.find(f => f.id === chatFriendId);
