@@ -278,6 +278,38 @@ export type Database = {
           },
         ]
       }
+      league_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          league_id: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          league_id: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          league_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_messages_league_id_fkey"
+            columns: ["league_id"]
+            isOneToOne: false
+            referencedRelation: "friend_leagues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       memorization_progress: {
         Row: {
           ayah_number: number
