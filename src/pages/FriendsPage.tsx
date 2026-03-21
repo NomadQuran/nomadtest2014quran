@@ -66,6 +66,7 @@ const FriendsPage: React.FC = () => {
   const [inviteCode, setInviteCode] = useState('');
   const [reportTarget, setReportTarget] = useState<{ id: string; username: string | null } | null>(null);
   const [activeChallenge, setActiveChallenge] = useState<Challenge | null>(null);
+  const [selectedLeague, setSelectedLeague] = useState<typeof leagues[0] | null>(null);
 
   // Handle invite code from URL — sends a friend request
   useEffect(() => {
