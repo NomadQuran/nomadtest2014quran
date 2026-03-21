@@ -218,29 +218,65 @@ export const useLeagues = (userId: string | undefined) => {
 
       if (userIds.length === 0) return [];
 
+      // Get all challenges for this league
+      const { data: challenges, error: chalError } = await supabase
+        .from('league_challenges')
+        .select('id, created_at')
+        .eq('league_id', leagueId);
+
+      if (chalError) throw chalError;
+
+      const challengeIds = challenges?.map(c => c.id) || [];
+
+      if (challengeIds.length === 0) {
+        // No challenges yet — return members with 0 points
+        return members
+          .map(m => ({ ...m.profile!, weeklyXp: 0 }))
+          .filter(m => m.id);
+      }
+
+      // Get scores from league_challenge_scores
+      const { data: scores, error: scoreError } = await supabase
+        .from('league_challenge_scores')
+        .select('user_id, score, challenge_id')
+        .in('challenge_id', challengeIds)
+        .in('user_id', userIds);
+
+      if (scoreError) throw scoreError;
+
       if (period === 'weekly') {
+        // Only count scores from challenges created in the current week
         const weekStart = getWeekStart();
-        const { data: weeklyData, error } = await supabase
-          .from('weekly_xp')
-          .select('user_id, xp')
-          .in('user_id', userIds)
-          .eq('week_start', weekStart);
+        const weekChallengeIds = new Set(
+          challenges?.filter(c => c.created_at >= weekStart).map(c => c.id) || []
+        );
+        const scoreMap = new Map<string, number>();
+        scores?.forEach(s => {
+          if (weekChallengeIds.has(s.challenge_id)) {
+            scoreMap.set(s.user_id, (scoreMap.get(s.user_id) || 0) + s.score);
+          }
+        });
 
-        if (error) throw error;
-
-        const xpMap = new Map(weeklyData?.map(w => [w.user_id, w.xp]) || []);
-        
         return members
           .map(m => ({
             ...m.profile!,
-            weeklyXp: xpMap.get(m.user_id) || 0
+            weeklyXp: scoreMap.get(m.user_id) || 0
           }))
           .filter(m => m.id)
           .sort((a, b) => b.weeklyXp - a.weeklyXp);
       } else {
+        // All time: sum all challenge scores
+        const scoreMap = new Map<string, number>();
+        scores?.forEach(s => {
+          scoreMap.set(s.user_id, (scoreMap.get(s.user_id) || 0) + s.score);
+        });
+
         return members
-          .map(m => m.profile!)
-          .filter(p => p)
+          .map(m => ({
+            ...m.profile!,
+            xp: scoreMap.get(m.user_id) || 0
+          }))
+          .filter(p => p.id)
           .sort((a, b) => b.xp - a.xp);
       }
     } catch (error) {
