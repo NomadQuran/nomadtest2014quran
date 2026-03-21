@@ -18,7 +18,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useLeagues } from '@/hooks/useLeagues';
 import { CreateLeagueDialog } from '@/components/leaderboard/CreateLeagueDialog';
 import { JoinLeagueDialog } from '@/components/leaderboard/JoinLeagueDialog';
-import { LeagueCard } from '@/components/leaderboard/LeagueCard';
+import { LeagueCardCompact } from '@/components/leaderboard/LeagueCardCompact';
+import { LeagueDetailView } from '@/components/leaderboard/LeagueDetailView';
 import ChallengeQuiz from '@/components/social/ChallengeQuiz';
 import NamesOfAllahChallengeQuiz from '@/components/social/NamesOfAllahChallengeQuiz';
 import PillarsChallengeQuiz from '@/components/social/PillarsChallengeQuiz';
@@ -65,6 +66,7 @@ const FriendsPage: React.FC = () => {
   const [inviteCode, setInviteCode] = useState('');
   const [reportTarget, setReportTarget] = useState<{ id: string; username: string | null } | null>(null);
   const [activeChallenge, setActiveChallenge] = useState<Challenge | null>(null);
+  const [selectedLeague, setSelectedLeague] = useState<typeof leagues[0] | null>(null);
 
   // Handle invite code from URL — sends a friend request
   useEffect(() => {
@@ -243,6 +245,29 @@ const FriendsPage: React.FC = () => {
           await submitScore(activeChallenge.id, finalScore);
         }}
         onClose={() => setActiveChallenge(null)}
+      />
+    );
+  }
+
+  // League detail fullscreen view
+  if (selectedLeague) {
+    return (
+      <LeagueDetailView
+        league={selectedLeague}
+        currentUserId={user!.id}
+        onClose={() => setSelectedLeague(null)}
+        onLeave={async (id) => {
+          const result = await leaveLeague(id);
+          setSelectedLeague(null);
+          return result;
+        }}
+        onDelete={async (id) => {
+          const result = await deleteLeague(id);
+          setSelectedLeague(null);
+          return result;
+        }}
+        getMembers={getLeagueMembers}
+        getLeaderboard={getLeagueLeaderboard}
       />
     );
   }
@@ -485,14 +510,11 @@ const FriendsPage: React.FC = () => {
                 </Card>
               ) : (
                 leagues.map(league => (
-                  <LeagueCard
+                  <LeagueCardCompact
                     key={league.id}
                     league={league}
-                    currentUserId={user!.id}
-                    onLeave={leaveLeague}
-                    onDelete={deleteLeague}
                     getMembers={getLeagueMembers}
-                    getLeaderboard={getLeagueLeaderboard}
+                    onClick={() => setSelectedLeague(league)}
                   />
                 ))
               )}
