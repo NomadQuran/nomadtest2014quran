@@ -268,8 +268,42 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   const syncXP = useCallback(async (xp: number, level: number, streak: number) => {
     if (!user) return;
+    const prevLevel = profile?.level || 1;
+    const prevStreak = profile?.streak || 0;
+    const prevXP = profile?.xp || 0;
     await updateProfile({ xp, level, streak });
-  }, [user, updateProfile]);
+
+    // Post activity feed events for milestones
+    try {
+      if (level > prevLevel) {
+        await supabase.from('activity_feed').insert([{
+          user_id: user.id,
+          event_type: 'level_up',
+          event_data: { level } as any,
+        }]);
+      }
+      if (streak > prevStreak && streak > 0 && streak % 7 === 0) {
+        await supabase.from('activity_feed').insert([{
+          user_id: user.id,
+          event_type: 'streak',
+          event_data: { days: streak } as any,
+        }]);
+      }
+      const xpMilestones = [100, 500, 1000, 2500, 5000, 10000, 25000, 50000];
+      for (const milestone of xpMilestones) {
+        if (xp >= milestone && prevXP < milestone) {
+          await supabase.from('activity_feed').insert([{
+            user_id: user.id,
+            event_type: 'xp_milestone',
+            event_data: { xp: milestone } as any,
+          }]);
+          break;
+        }
+      }
+    } catch (err) {
+      console.error('Activity feed post error:', err);
+    }
+  }, [user, profile, updateProfile]);
 
   const addWeeklyXP = useCallback(async (xpToAdd: number) => {
     if (!user) return;
