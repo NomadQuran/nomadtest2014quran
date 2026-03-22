@@ -3,10 +3,21 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Shield, ShieldCheck } from 'lucide-react';
+import { Shield, ShieldCheck, UserMinus } from 'lucide-react';
 import { LeagueMemberWithProfile } from '@/hooks/useLeagues';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 interface PromoteMemberDialogProps {
   members: LeagueMemberWithProfile[];
@@ -21,7 +32,6 @@ export const PromoteMemberDialog = ({ members, currentUserId, onUpdate }: Promot
 
   const toggleRole = async (memberId: string, currentRole: string) => {
     const newRole = currentRole === 'leader' ? 'member' : 'leader';
-    // @ts-ignore - 'leader' is a valid DB role but types haven't regenerated
     setLoading(memberId);
     
     const { error } = await supabase
@@ -35,6 +45,24 @@ export const PromoteMemberDialog = ({ members, currentUserId, onUpdate }: Promot
       toast({ title: 'Failed to update role', variant: 'destructive' });
     } else {
       toast({ title: `Member ${newRole === 'leader' ? 'promoted to leader' : 'demoted to member'}` });
+      onUpdate();
+    }
+  };
+
+  const removeMember = async (memberId: string, username: string | null) => {
+    setLoading(memberId);
+    
+    const { error } = await supabase
+      .from('league_members')
+      .delete()
+      .eq('id', memberId);
+
+    setLoading(null);
+
+    if (error) {
+      toast({ title: 'Failed to remove member', variant: 'destructive' });
+    } else {
+      toast({ title: `${username || 'Member'} removed from league` });
       onUpdate();
     }
   };
@@ -73,16 +101,44 @@ export const PromoteMemberDialog = ({ members, currentUserId, onUpdate }: Promot
                     {member.role}
                   </Badge>
                 </div>
-                <Button
-                  size="sm"
-                  variant={(member.role as string) === 'leader' ? 'secondary' : 'outline'}
-                  className="gap-1 h-7 text-xs"
-                  disabled={loading === member.id}
-                  onClick={() => toggleRole(member.id, member.role)}
-                >
-                  <ShieldCheck className="w-3 h-3" />
-                  {(member.role as string) === 'leader' ? 'Demote' : 'Promote'}
-                </Button>
+                <div className="flex gap-1">
+                  <Button
+                    size="sm"
+                    variant={(member.role as string) === 'leader' ? 'secondary' : 'outline'}
+                    className="gap-1 h-7 text-xs"
+                    disabled={loading === member.id}
+                    onClick={() => toggleRole(member.id, member.role)}
+                  >
+                    <ShieldCheck className="w-3 h-3" />
+                    {(member.role as string) === 'leader' ? 'Demote' : 'Promote'}
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        className="gap-1 h-7 text-xs"
+                        disabled={loading === member.id}
+                      >
+                        <UserMinus className="w-3 h-3" />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Remove Member?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Remove {member.profile?.username || 'this member'} from the league? They can rejoin with the invite code.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => removeMember(member.id, member.profile?.username || null)}>
+                          Remove
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
               </div>
             ))
           )}
