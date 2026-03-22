@@ -29,12 +29,9 @@ const FlashCard: React.FC<FlashCardProps> = ({
   const handleFlip = () => setIsFlipped(!isFlipped);
 
   return (
-    <div className="w-full max-w-md mx-auto perspective-1000">
+    <div className="w-full max-w-md mx-auto" style={{ perspective: '1000px' }}>
       <div
-        className={cn(
-          "relative w-full aspect-[3/4] transition-transform duration-500 transform-style-3d cursor-pointer",
-          isFlipped && "rotate-y-180"
-        )}
+        className="relative w-full transition-transform duration-500 cursor-pointer"
         onClick={handleFlip}
         style={{
           transformStyle: 'preserve-3d',
@@ -43,7 +40,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
       >
         {/* Front - Arabic */}
         <div
-          className="absolute inset-0 bg-card rounded-3xl p-6 shadow-card border border-border backface-hidden flex flex-col"
+          className="w-full bg-card rounded-3xl p-6 shadow-card border border-border flex flex-col min-h-[420px]"
           style={{ backfaceVisibility: 'hidden' }}
         >
           <div className="flex items-center justify-between mb-4">
@@ -55,20 +52,20 @@ const FlashCard: React.FC<FlashCardProps> = ({
             </Button>
           </div>
           
-          <div className="flex-1 flex items-center justify-center">
+          <div className="flex-1 flex items-center justify-center overflow-y-auto">
             <p className="arabic-text text-3xl text-foreground leading-loose text-center">
               {arabicText}
             </p>
           </div>
           
-          <div className="text-center">
-            <p className="text-sm text-muted-foreground">Tap to reveal translation</p>
+          <div className="text-center mt-4">
+            <p className="text-sm text-muted-foreground">Tap to reveal</p>
           </div>
         </div>
 
         {/* Back - Translation */}
         <div
-          className="absolute inset-0 bg-islamic rounded-3xl p-6 shadow-card flex flex-col"
+          className="absolute inset-0 bg-islamic rounded-3xl p-6 shadow-card flex flex-col min-h-[420px]"
           style={{ 
             backfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
@@ -88,7 +85,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
             </Button>
           </div>
           
-          <div className="flex-1 flex flex-col items-center justify-center gap-4">
+          <div className="flex-1 flex flex-col items-center justify-center gap-4 overflow-y-auto">
             {showTransliteration && transliteration && (
               <p className="text-sm italic text-center" style={{ color: 'hsl(var(--learn-transliteration))' }}>
                 {transliteration}
@@ -105,7 +102,6 @@ const FlashCard: React.FC<FlashCardProps> = ({
               onClick={(e) => { 
                 e.stopPropagation(); 
                 setIsFlipped(false);
-                // Delay callback until flip animation completes (500ms)
                 setTimeout(() => onIncorrect(), 500);
               }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
@@ -118,7 +114,6 @@ const FlashCard: React.FC<FlashCardProps> = ({
               onClick={(e) => { 
                 e.stopPropagation(); 
                 setIsFlipped(false);
-                // Delay callback until flip animation completes (500ms)
                 setTimeout(() => onCorrect(), 500);
               }}
             >
