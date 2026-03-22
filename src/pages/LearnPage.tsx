@@ -443,6 +443,15 @@ const LearnPage: React.FC = () => {
   useEffect(() => {
     if (isSessionComplete && isAuthenticated && gameState.total >= 5) {
       reportSession(gameState.xp, gameState.correct, gameState.total);
+      // Post activity feed event for session completion
+      if (profile?.id && selectedSurah) {
+        const surahName = surahMap.get(selectedSurah)?.englishName || 'a surah';
+        supabase.from('activity_feed').insert([{
+          user_id: profile.id,
+          event_type: 'memorize',
+          event_data: { surahName, count: gameState.correct, accuracy: Math.round((gameState.correct / gameState.total) * 100) } as any,
+        }]).then(() => {});
+      }
     }
     // Submit to league challenge if applicable
     if (isSessionComplete && challengeSubmitRef.current && !challengeSubmitted.current) {
