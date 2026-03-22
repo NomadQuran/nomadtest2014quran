@@ -29,11 +29,10 @@ const FlashCard: React.FC<FlashCardProps> = ({
   const handleFlip = () => setIsFlipped(!isFlipped);
 
   return (
-    <div className="w-full max-w-md mx-auto perspective-1000">
+    <div className="w-full max-w-md mx-auto" style={{ perspective: '1000px' }}>
       <div
         className={cn(
-          "relative w-full aspect-[3/4] transition-transform duration-500 transform-style-3d cursor-pointer",
-          isFlipped && "rotate-y-180"
+          "relative w-full min-h-[420px] transition-transform duration-500 cursor-pointer"
         )}
         onClick={handleFlip}
         style={{
@@ -43,7 +42,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
       >
         {/* Front - Arabic */}
         <div
-          className="absolute inset-0 bg-card rounded-3xl p-6 shadow-card border border-border backface-hidden flex flex-col"
+          className="absolute inset-0 bg-card rounded-3xl p-6 shadow-card border border-border flex flex-col overflow-y-auto"
           style={{ backfaceVisibility: 'hidden' }}
         >
           <div className="flex items-center justify-between mb-4">
