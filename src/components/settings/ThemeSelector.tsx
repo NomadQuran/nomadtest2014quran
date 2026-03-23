@@ -10,9 +10,9 @@ const ThemeSelector: React.FC = () => {
   const { isAuthenticated, updateSettings } = useProfile();
   const [colorScheme, setColorScheme] = React.useState(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('color-scheme') || 'emerald-gold';
+      return localStorage.getItem('color-scheme') || 'nude-green';
     }
-    return 'emerald-gold';
+    return 'nude-green';
   });
 
   const handleSchemeChange = (schemeId: string) => {
