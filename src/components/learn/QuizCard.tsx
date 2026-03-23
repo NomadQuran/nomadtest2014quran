@@ -119,10 +119,10 @@ const QuizCard: React.FC<QuizCardProps> = ({
   // Flashcard Mode
   if (mode === 'flashcard') {
     return (
-      <div className="w-full max-w-md mx-auto">
+      <div className="w-full max-w-md mx-auto" style={{ perspective: '1000px' }}>
         <div
           className={cn(
-            "relative w-full aspect-[3/4] transition-transform duration-500 cursor-pointer"
+            "relative grid w-full cursor-pointer transition-transform duration-500"
           )}
           onClick={() => !isFlipped && setIsFlipped(true)}
           style={{
@@ -132,10 +132,10 @@ const QuizCard: React.FC<QuizCardProps> = ({
         >
           {/* Front */}
           <div
-            className="absolute inset-0 bg-card rounded-3xl p-6 shadow-card border border-border flex flex-col"
+            className="col-start-1 row-start-1 w-full min-h-[420px] bg-card rounded-3xl p-5 sm:p-6 shadow-card border border-border flex flex-col"
             style={{ backfaceVisibility: 'hidden' }}
           >
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between gap-3 mb-4 shrink-0">
               <span className="text-sm text-muted-foreground">{displayedContent.surahName} : {displayedContent.ayahNumber}</span>
               <Button 
                 variant="ghost" 
@@ -152,41 +152,41 @@ const QuizCard: React.FC<QuizCardProps> = ({
               </Button>
             </div>
             
-            <div className="flex-1 flex items-center justify-center">
+            <div className="flex-1 min-h-0 overflow-y-auto flex items-center justify-center px-1">
               {useTajweed ? (
                 <p 
-                  className="tajweed-text text-foreground text-center"
-                  style={{ fontSize: '1.85rem', lineHeight: '2.8' }}
+                  className="tajweed-text text-foreground text-center break-words"
+                  style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.4' }}
                   dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(displayedContent.arabicText) }}
                 />
               ) : (
-                <p className="arabic-text text-3xl text-foreground leading-loose text-center">
+                <p className="arabic-text text-[clamp(1.7rem,6vw,2rem)] text-foreground leading-[2.35] text-center break-words">
                   {displayedContent.arabicText}
                 </p>
               )}
             </div>
             
-            <p className="text-center text-sm text-muted-foreground">Tap to reveal</p>
+            <p className="text-center text-sm text-muted-foreground mt-4 shrink-0">Tap to reveal</p>
           </div>
 
           {/* Back */}
           <div
-            className="absolute inset-0 bg-islamic rounded-3xl p-6 shadow-card flex flex-col"
+            className="col-start-1 row-start-1 w-full min-h-[420px] bg-islamic rounded-3xl p-5 sm:p-6 shadow-card flex flex-col"
             style={{ 
               backfaceVisibility: 'hidden',
               transform: 'rotateY(180deg)',
             }}
           >
-            <span className="text-sm text-primary-foreground/70 mb-4">{displayedContent.surahName} : {displayedContent.ayahNumber}</span>
+            <span className="text-sm text-primary-foreground/70 mb-4 shrink-0">{displayedContent.surahName} : {displayedContent.ayahNumber}</span>
             
-            <div className="flex-1 flex flex-col items-center justify-center gap-4">
+            <div className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center gap-4 px-1">
               {showTransliteration && displayedContent.transliteration && (
-                <p className="text-sm italic text-center" style={{ color: 'hsl(var(--learn-transliteration))' }}>{displayedContent.transliteration}</p>
+                <p className="text-sm italic text-center break-words" style={{ color: 'hsl(var(--learn-transliteration))' }}>{displayedContent.transliteration}</p>
               )}
-              <p className="text-lg leading-relaxed text-center" style={{ color: 'hsl(var(--learn-translation))' }}>{displayedContent.translation}</p>
+              <p className="text-base sm:text-lg leading-relaxed text-center break-words" style={{ color: 'hsl(var(--learn-translation))' }}>{displayedContent.translation}</p>
             </div>
             
-            <div className="flex items-center justify-center gap-4 mt-4">
+            <div className="flex items-center justify-center gap-4 mt-4 shrink-0">
               <Button
                 variant="destructive"
                 onClick={(e) => { e.stopPropagation(); handleFlashcardAnswer(false); }}
