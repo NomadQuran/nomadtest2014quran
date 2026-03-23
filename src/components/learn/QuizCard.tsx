@@ -171,7 +171,12 @@ const QuizCard: React.FC<QuizCardProps> = ({
 
           {/* Back */}
           <div
-            className="col-start-1 row-start-1 w-full min-h-[420px] bg-islamic rounded-3xl p-5 sm:p-6 shadow-card flex flex-col"
+            className="col-start-1 row-start-1 w-full min-h-[420px] rounded-3xl p-5 sm:p-6 shadow-card flex flex-col"
+            style={{ 
+              backfaceVisibility: 'hidden',
+              transform: 'rotateY(180deg)',
+              backgroundColor: 'hsl(220 15% 16%)',
+            }}
             style={{ 
               backfaceVisibility: 'hidden',
               transform: 'rotateY(180deg)',
