@@ -177,10 +177,6 @@ const QuizCard: React.FC<QuizCardProps> = ({
               transform: 'rotateY(180deg)',
               backgroundColor: 'hsl(220 15% 16%)',
             }}
-            style={{ 
-              backfaceVisibility: 'hidden',
-              transform: 'rotateY(180deg)',
-            }}
           >
             <span className="text-sm text-primary-foreground/70 mb-4 shrink-0">{displayedContent.surahName} : {displayedContent.ayahNumber}</span>
             
