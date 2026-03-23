@@ -81,10 +81,8 @@
         }
         
         // Apply saved color scheme immediately to prevent flash
-        var scheme = localStorage.getItem('color-scheme');
-        if (scheme) {
-          root.setAttribute('data-scheme', scheme);
-        }
+        var scheme = localStorage.getItem('color-scheme') || 'nude-green';
+        root.setAttribute('data-scheme', scheme);
         
         // Apply saved theme colors
         try {

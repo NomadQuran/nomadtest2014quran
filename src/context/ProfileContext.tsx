@@ -189,7 +189,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
         frame_color: (data as any).frame_color || 'gold',
         custom_theme_colors: (data as any).custom_theme_colors || null,
         tajweed_theme_id: data.tajweed_theme_id || 'classic',
-        color_scheme: data.color_scheme || 'emerald-gold',
+        color_scheme: data.color_scheme || 'nude-green',
         theme_mode: data.theme_mode || 'system',
         favorite_editions: (data as any).favorite_editions || null,
         username_changes: (data as any).username_changes ?? 0,
