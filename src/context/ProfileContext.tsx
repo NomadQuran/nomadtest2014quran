@@ -151,7 +151,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
           show_translation: newProfile.show_translation ?? true,
           use_tajweed: newProfile.use_tajweed ?? false,
           tajweed_theme_id: newProfile.tajweed_theme_id || 'classic',
-          color_scheme: newProfile.color_scheme || 'emerald-gold',
+          color_scheme: newProfile.color_scheme || 'nude-green',
           theme_mode: newProfile.theme_mode || 'system',
           background_image: (newProfile as any).background_image || 'mosque',
           background_opacity: (newProfile as any).background_opacity ?? 0.6,
