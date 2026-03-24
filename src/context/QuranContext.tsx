@@ -6,6 +6,7 @@ import { surahMap } from '@/data/surahs';
 import { updateDailyStats } from '@/components/learn/AyahReviewStats';
 import { FawazEdition } from '@/hooks/useEditions';
 import { useProfile } from '@/context/ProfileContext';
+import { supabase } from '@/integrations/supabase/client';
 import {
   loadProgressFromCloud,
   saveProgressToCloud,
