@@ -141,7 +141,7 @@ const SettingsPage: React.FC = () => {
           </div>
 
           {/* Tabbed Settings */}
-          <Tabs defaultValue="appearance" className="w-full">
+          <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
             <TabsList className="w-full grid grid-cols-5 h-auto bg-card border border-border rounded-2xl p-1">
               {[
                 { value: 'appearance', icon: Palette, label: 'Theme' },
