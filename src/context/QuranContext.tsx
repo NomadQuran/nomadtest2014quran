@@ -398,6 +398,16 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
       if (previousLevel === 0 && level >= 1) {
         updateDailyStats(0, 0, 1);
+
+        // Post to activity feed
+        if (isAuthenticated && user) {
+          const surahName = surahMap[surahNumber]?.englishName || `Surah ${surahNumber}`;
+          supabase.from('activity_feed').insert([{
+            user_id: user.id,
+            event_type: 'ayah_memorized',
+            event_data: { surahNumber, ayahNumber, surahName } as any,
+          }]).then(() => {});
+        }
       }
 
       // Debounced localStorage write — batch rapid updates
