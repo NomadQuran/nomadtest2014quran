@@ -402,12 +402,27 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
         // Post to activity feed
         if (isAuthenticated && user) {
-          const surahName = surahMap[surahNumber]?.englishName || `Surah ${surahNumber}`;
+          const surahInfo = surahMap[surahNumber];
+          const surahName = surahInfo?.englishName || `Surah ${surahNumber}`;
           supabase.from('activity_feed').insert([{
             user_id: user.id,
             event_type: 'ayah_memorized',
             event_data: { surahNumber, ayahNumber, surahName } as any,
           }]).then(() => {});
+
+          // Check if entire surah is now memorized
+          if (surahInfo) {
+            const memorizedInSurah = updated.filter(
+              p => p.surahNumber === surahNumber && p.level >= 1
+            ).length;
+            if (memorizedInSurah >= surahInfo.numberOfAyahs) {
+              supabase.from('activity_feed').insert([{
+                user_id: user.id,
+                event_type: 'surah_completed',
+                event_data: { surahNumber, surahName, totalAyahs: surahInfo.numberOfAyahs } as any,
+              }]).then(() => {});
+            }
+          }
         }
       }
 
