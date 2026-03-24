@@ -28,6 +28,24 @@ const SettingsPage: React.FC = () => {
   const { user, profile, signOut, isAuthenticated } = useProfile();
   const [showProfileEditor, setShowProfileEditor] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [activeTab, setActiveTab] = useState(() => sessionStorage.getItem('settings-tab') || 'appearance');
+
+  const handleTabChange = (value: string) => {
+    setActiveTab(value);
+    sessionStorage.setItem('settings-tab', value);
+  };
+
+  // Restore scroll position
+  useEffect(() => {
+    const saved = sessionStorage.getItem('settings-scroll');
+    if (saved) {
+      const y = parseInt(saved, 10);
+      requestAnimationFrame(() => window.scrollTo(0, y));
+    }
+    const onScroll = () => sessionStorage.setItem('settings-scroll', String(window.scrollY));
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!user) { setIsAdmin(false); return; }
