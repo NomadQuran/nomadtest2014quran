@@ -2,9 +2,11 @@ import React, { createContext, useContext, useState, useCallback, useMemo, React
 import { Reciter, MemorizationProgress } from '@/types/quran';
 import { reciters } from '@/data/reciters';
 import { TajweedTheme, tajweedThemes, getThemeById } from '@/data/tajweedThemes';
+import { surahMap } from '@/data/surahs';
 import { updateDailyStats } from '@/components/learn/AyahReviewStats';
 import { FawazEdition } from '@/hooks/useEditions';
 import { useProfile } from '@/context/ProfileContext';
+import { supabase } from '@/integrations/supabase/client';
 import {
   loadProgressFromCloud,
   saveProgressToCloud,
@@ -397,6 +399,16 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
       if (previousLevel === 0 && level >= 1) {
         updateDailyStats(0, 0, 1);
+
+        // Post to activity feed
+        if (isAuthenticated && user) {
+          const surahName = surahMap[surahNumber]?.englishName || `Surah ${surahNumber}`;
+          supabase.from('activity_feed').insert([{
+            user_id: user.id,
+            event_type: 'ayah_memorized',
+            event_data: { surahNumber, ayahNumber, surahName } as any,
+          }]).then(() => {});
+        }
       }
 
       // Debounced localStorage write — batch rapid updates
