@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useCallback, useMemo, React
 import { Reciter, MemorizationProgress } from '@/types/quran';
 import { reciters } from '@/data/reciters';
 import { TajweedTheme, tajweedThemes, getThemeById } from '@/data/tajweedThemes';
+import { surahMap } from '@/data/surahs';
 import { updateDailyStats } from '@/components/learn/AyahReviewStats';
 import { FawazEdition } from '@/hooks/useEditions';
 import { useProfile } from '@/context/ProfileContext';
