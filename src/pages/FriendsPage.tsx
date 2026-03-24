@@ -150,6 +150,7 @@ const FriendsPage: React.FC = () => {
     switch (type) {
       case 'memorize': return `completed a memorization session in ${data.surahName || 'a surah'} (${data.count || 1} ayahs, ${data.accuracy || 0}% accuracy)`;
       case 'ayah_memorized': return `marked Ayah ${data.ayahNumber || '?'} of ${data.surahName || 'a surah'} as memorized ✅`;
+      case 'surah_completed': return `completed memorizing ${data.surahName || 'a surah'} (${data.totalAyahs || '?'} ayahs) 🎉🕌`;
       case 'hafiz_badge': return `earned Hafiz badge for ${data.surahName || 'a surah'} 🎓`;
       case 'streak': return `reached a ${data.days || 0} day streak! 🔥`;
       case 'level_up': return `leveled up to Level ${data.level || 1}!`;
