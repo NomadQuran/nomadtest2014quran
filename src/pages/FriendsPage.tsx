@@ -135,6 +135,7 @@ const FriendsPage: React.FC = () => {
   const getEventIcon = (type: string) => {
     switch (type) {
       case 'memorize': return <BookOpen className="w-4 h-4 text-primary" />;
+      case 'ayah_memorized': return <Check className="w-4 h-4 text-primary" />;
       case 'hafiz_badge': return <Trophy className="w-4 h-4 text-gold" />;
       case 'streak': return <Flame className="w-4 h-4 text-orange-500" />;
       case 'level_up': return <Zap className="w-4 h-4 text-primary" />;
