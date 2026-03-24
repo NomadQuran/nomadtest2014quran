@@ -67,6 +67,7 @@ const FriendsPage: React.FC = () => {
   const [reportTarget, setReportTarget] = useState<{ id: string; username: string | null } | null>(null);
   const [activeChallenge, setActiveChallenge] = useState<Challenge | null>(null);
   const [selectedLeague, setSelectedLeague] = useState<typeof leagues[0] | null>(null);
+  const [activeTab, setActiveTab] = useState('friends');
 
   // Handle invite code from URL — sends a friend request
   useEffect(() => {
@@ -288,7 +289,7 @@ const FriendsPage: React.FC = () => {
         <Header title="Friends" subtitle={`${friends.length} friend${friends.length !== 1 ? 's' : ''}`} />
 
         <main className="max-w-lg mx-auto px-4 py-4">
-          <Tabs defaultValue="friends" className="w-full">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-5 mb-4">
               <TabsTrigger value="friends" className="relative text-xs">
                 Friends
