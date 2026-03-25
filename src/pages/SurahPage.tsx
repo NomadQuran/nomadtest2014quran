@@ -181,9 +181,9 @@ const SurahPage: React.FC = () => {
     }
   }, [currentRangeAyah, rangePlaybackActive, focusMode]);
 
-  // Scroll to top in focus mode when ayah changes
+  // Scroll to top in focus mode when ayah changes (only when screen is visible)
   useEffect(() => {
-    if (focusMode) {
+    if (focusMode && document.visibilityState === 'visible') {
       focusScrollRef.current?.scrollTo({ top: 0 });
     }
   }, [focusedAyahIndex, focusMode]);
