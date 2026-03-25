@@ -380,6 +380,12 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, [corePlay]);
 
   const stopAudio = useCallback(() => {
+    // Clear stall watchdog
+    if (stallWatchdogRef.current) {
+      clearTimeout(stallWatchdogRef.current);
+      stallWatchdogRef.current = null;
+    }
+    transitionRetryCountRef.current = 0;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
