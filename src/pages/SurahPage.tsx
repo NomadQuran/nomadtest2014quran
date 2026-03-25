@@ -166,11 +166,12 @@ const SurahPage: React.FC = () => {
   }, [rangePlaybackActive]);
 
 
-  // Auto-scroll to current ayah during range playback
+  // Auto-scroll to current ayah during range playback (only when screen is visible)
   useEffect(() => {
-    if (rangePlaybackActive && currentRangeAyah && !focusMode) {
+    if (rangePlaybackActive && currentRangeAyah && !focusMode && document.visibilityState === 'visible') {
       // Small delay to ensure DOM is ready, especially on loop restart
       const timer = setTimeout(() => {
+        if (document.visibilityState !== 'visible') return;
         const ayahElement = ayahRefs.current.get(currentRangeAyah);
         if (ayahElement) {
           ayahElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
