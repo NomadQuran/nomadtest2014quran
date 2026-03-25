@@ -273,6 +273,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     if (!isTransition) {
       audio.pause();
       audio.currentTime = 0;
+      transitionRetryCountRef.current = 0;
     }
 
     setIsLoading(true);
@@ -287,20 +288,48 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     // Update the ref so stable handlers can read current track info
     playingTrackRef.current = { surahNumber, ayahNumber, audioUrl };
 
+    // Clear any previous stall watchdog
+    if (stallWatchdogRef.current) {
+      clearTimeout(stallWatchdogRef.current);
+      stallWatchdogRef.current = null;
+    }
+
     try {
       transitionInFlightRef.current = isTransition;
       audio.src = audioUrl;
       if (!isTransition) audio.load();
       await audio.play();
+
+      // Start a stall watchdog for lock-screen transitions.
+      // If after 12s we're still not actually playing (currentTime hasn't advanced),
+      // force a retry.
+      if (isTransition && rangeRef.current) {
+        const startTime = audio.currentTime;
+        stallWatchdogRef.current = setTimeout(() => {
+          stallWatchdogRef.current = null;
+          if (!audioRef.current) return;
+          const track = playingTrackRef.current;
+          if (!track || track.audioUrl !== audioUrl) return;
+          // Check if audio actually advanced
+          if (audioRef.current.currentTime <= startTime + 0.5 && rangeRef.current) {
+            transitionRetryCountRef.current += 1;
+            if (transitionRetryCountRef.current <= 3) {
+              corePlayRef.current?.(surahNumber, ayahNumber, true);
+            }
+          }
+        }, 12000);
+      }
     } catch (error) {
       setIsLoading(false);
 
-      // Retry once silently for transition failures on lock screen/background
-      if (isTransition && transitionRetryUrlRef.current !== audioUrl) {
-        transitionRetryUrlRef.current = audioUrl;
+      // Retry with escalating delays for transition failures on lock screen/background
+      // Up to 3 retries: 350ms, 700ms, 1400ms
+      if (isTransition && rangeRef.current && transitionRetryCountRef.current < 3) {
+        transitionRetryCountRef.current += 1;
+        const delay = 350 * Math.pow(2, transitionRetryCountRef.current - 1);
         setTimeout(() => {
           corePlayRef.current?.(surahNumber, ayahNumber, true);
-        }, 0);
+        }, delay);
         return;
       }
 
