@@ -50,8 +50,6 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const corePlayRef = useRef<(sn: number, an: number, isTransition?: boolean) => Promise<void>>();
   const transitionInFlightRef = useRef(false);
   const transitionRetryUrlRef = useRef<string | null>(null);
-  const transitionRetryCountRef = useRef(0);
-  const stallWatchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reciterRef = useRef(selectedReciter);
   reciterRef.current = selectedReciter;
   const currentTrackRef = useRef(currentTrack);
@@ -133,12 +131,6 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setIsLoading(false);
     transitionInFlightRef.current = false;
     transitionRetryUrlRef.current = null;
-    transitionRetryCountRef.current = 0;
-    // Clear stall watchdog — playback succeeded
-    if (stallWatchdogRef.current) {
-      clearTimeout(stallWatchdogRef.current);
-      stallWatchdogRef.current = null;
-    }
     if ('mediaSession' in navigator) {
       const track = playingTrackRef.current;
       if (track) {
@@ -182,13 +174,12 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const el = e.target as HTMLAudioElement;
     const track = playingTrackRef.current;
 
-    // iOS/lockscreen transitions can emit transient source errors; retry with escalating delays
-    if (transitionInFlightRef.current && track && rangeRef.current && transitionRetryCountRef.current < 3) {
-      transitionRetryCountRef.current += 1;
-      const delay = 350 * Math.pow(2, transitionRetryCountRef.current - 1);
+    // iOS/lockscreen transitions can emit transient source errors; retry once silently
+    if (transitionInFlightRef.current && track && transitionRetryUrlRef.current !== track.audioUrl) {
+      transitionRetryUrlRef.current = track.audioUrl;
       setTimeout(() => {
         corePlayRef.current?.(track.surahNumber, track.ayahNumber, true);
-      }, delay);
+      }, 0);
       return;
     }
 
@@ -274,7 +265,6 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     if (!isTransition) {
       audio.pause();
       audio.currentTime = 0;
-      transitionRetryCountRef.current = 0;
     }
 
     setIsLoading(true);
@@ -289,48 +279,20 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     // Update the ref so stable handlers can read current track info
     playingTrackRef.current = { surahNumber, ayahNumber, audioUrl };
 
-    // Clear any previous stall watchdog
-    if (stallWatchdogRef.current) {
-      clearTimeout(stallWatchdogRef.current);
-      stallWatchdogRef.current = null;
-    }
-
     try {
       transitionInFlightRef.current = isTransition;
       audio.src = audioUrl;
       if (!isTransition) audio.load();
       await audio.play();
-
-      // Start a stall watchdog for lock-screen transitions.
-      // If after 12s we're still not actually playing (currentTime hasn't advanced),
-      // force a retry.
-      if (isTransition && rangeRef.current) {
-        const startTime = audio.currentTime;
-        stallWatchdogRef.current = setTimeout(() => {
-          stallWatchdogRef.current = null;
-          if (!audioRef.current) return;
-          const track = playingTrackRef.current;
-          if (!track || track.audioUrl !== audioUrl) return;
-          // Check if audio actually advanced
-          if (audioRef.current.currentTime <= startTime + 0.5 && rangeRef.current) {
-            transitionRetryCountRef.current += 1;
-            if (transitionRetryCountRef.current <= 3) {
-              corePlayRef.current?.(surahNumber, ayahNumber, true);
-            }
-          }
-        }, 12000);
-      }
     } catch (error) {
       setIsLoading(false);
 
-      // Retry with escalating delays for transition failures on lock screen/background
-      // Up to 3 retries: 350ms, 700ms, 1400ms
-      if (isTransition && rangeRef.current && transitionRetryCountRef.current < 3) {
-        transitionRetryCountRef.current += 1;
-        const delay = 350 * Math.pow(2, transitionRetryCountRef.current - 1);
+      // Retry once silently for transition failures on lock screen/background
+      if (isTransition && transitionRetryUrlRef.current !== audioUrl) {
+        transitionRetryUrlRef.current = audioUrl;
         setTimeout(() => {
           corePlayRef.current?.(surahNumber, ayahNumber, true);
-        }, delay);
+        }, 0);
         return;
       }
 
@@ -380,12 +342,6 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, [corePlay]);
 
   const stopAudio = useCallback(() => {
-    // Clear stall watchdog
-    if (stallWatchdogRef.current) {
-      clearTimeout(stallWatchdogRef.current);
-      stallWatchdogRef.current = null;
-    }
-    transitionRetryCountRef.current = 0;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
@@ -439,28 +395,6 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       corePlay(r.surahNumber, r.current);
     }
   }, [corePlay]);
-
-  // When screen wakes up, if range playback is active but audio stalled, resume it
-  React.useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.visibilityState !== 'visible') return;
-      const r = rangeRef.current;
-      const audio = audioRef.current;
-      if (!r || !audio) return;
-      // If audio is paused but we expect playback, restart the current ayah
-      if (audio.paused && rangeRef.current) {
-        const track = playingTrackRef.current;
-        if (track) {
-          transitionRetryCountRef.current = 0;
-          audio.play().catch(() => {
-            corePlayRef.current?.(r.surahNumber, r.current, false);
-          });
-        }
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, []);
 
   const contextValue = useMemo(() => ({
     isPlaying, isLoading, currentTrack,

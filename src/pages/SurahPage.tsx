@@ -166,12 +166,11 @@ const SurahPage: React.FC = () => {
   }, [rangePlaybackActive]);
 
 
-  // Auto-scroll to current ayah during range playback (only when screen is visible)
+  // Auto-scroll to current ayah during range playback
   useEffect(() => {
-    if (rangePlaybackActive && currentRangeAyah && !focusMode && document.visibilityState === 'visible') {
+    if (rangePlaybackActive && currentRangeAyah && !focusMode) {
       // Small delay to ensure DOM is ready, especially on loop restart
       const timer = setTimeout(() => {
-        if (document.visibilityState !== 'visible') return;
         const ayahElement = ayahRefs.current.get(currentRangeAyah);
         if (ayahElement) {
           ayahElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -181,18 +180,17 @@ const SurahPage: React.FC = () => {
     }
   }, [currentRangeAyah, rangePlaybackActive, focusMode]);
 
-  // Scroll to top in focus mode when ayah changes (only when screen is visible)
+  // Scroll to top in focus mode when ayah changes
   useEffect(() => {
-    if (focusMode && document.visibilityState === 'visible') {
+    if (focusMode) {
       focusScrollRef.current?.scrollTo({ top: 0 });
     }
   }, [focusedAyahIndex, focusMode]);
 
-  // Auto-replay for ayah repeat mode (disabled when screen is off — miniplayer handles audio)
+  // Auto-replay for ayah repeat mode
   useEffect(() => {
-    if (repeatMode === 'ayah' && !isPlaying && focusMode && surahNumber && !rangePlaybackActive && document.visibilityState === 'visible') {
+    if (repeatMode === 'ayah' && !isPlaying && focusMode && surahNumber && !rangePlaybackActive) {
       const timer = setTimeout(() => {
-        if (document.visibilityState !== 'visible') return;
         playAyah(surahNum, currentAyahNumber);
       }, 500);
       return () => clearTimeout(timer);
