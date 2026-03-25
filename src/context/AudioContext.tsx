@@ -133,6 +133,12 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setIsLoading(false);
     transitionInFlightRef.current = false;
     transitionRetryUrlRef.current = null;
+    transitionRetryCountRef.current = 0;
+    // Clear stall watchdog — playback succeeded
+    if (stallWatchdogRef.current) {
+      clearTimeout(stallWatchdogRef.current);
+      stallWatchdogRef.current = null;
+    }
     if ('mediaSession' in navigator) {
       const track = playingTrackRef.current;
       if (track) {
