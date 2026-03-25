@@ -188,10 +188,11 @@ const SurahPage: React.FC = () => {
     }
   }, [focusedAyahIndex, focusMode]);
 
-  // Auto-replay for ayah repeat mode
+  // Auto-replay for ayah repeat mode (disabled when screen is off — miniplayer handles audio)
   useEffect(() => {
-    if (repeatMode === 'ayah' && !isPlaying && focusMode && surahNumber && !rangePlaybackActive) {
+    if (repeatMode === 'ayah' && !isPlaying && focusMode && surahNumber && !rangePlaybackActive && document.visibilityState === 'visible') {
       const timer = setTimeout(() => {
+        if (document.visibilityState !== 'visible') return;
         playAyah(surahNum, currentAyahNumber);
       }, 500);
       return () => clearTimeout(timer);
