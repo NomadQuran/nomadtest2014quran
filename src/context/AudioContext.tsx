@@ -440,6 +440,28 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   }, [corePlay]);
 
+  // When screen wakes up, if range playback is active but audio stalled, resume it
+  React.useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== 'visible') return;
+      const r = rangeRef.current;
+      const audio = audioRef.current;
+      if (!r || !audio) return;
+      // If audio is paused but we expect playback, restart the current ayah
+      if (audio.paused && rangeRef.current) {
+        const track = playingTrackRef.current;
+        if (track) {
+          transitionRetryCountRef.current = 0;
+          audio.play().catch(() => {
+            corePlayRef.current?.(r.surahNumber, r.current, false);
+          });
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, []);
+
   const contextValue = useMemo(() => ({
     isPlaying, isLoading, currentTrack,
     playAyah, pauseAudio, resumePlayback, stopAudio,
