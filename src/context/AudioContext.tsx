@@ -182,12 +182,13 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const el = e.target as HTMLAudioElement;
     const track = playingTrackRef.current;
 
-    // iOS/lockscreen transitions can emit transient source errors; retry once silently
-    if (transitionInFlightRef.current && track && transitionRetryUrlRef.current !== track.audioUrl) {
-      transitionRetryUrlRef.current = track.audioUrl;
+    // iOS/lockscreen transitions can emit transient source errors; retry with escalating delays
+    if (transitionInFlightRef.current && track && rangeRef.current && transitionRetryCountRef.current < 3) {
+      transitionRetryCountRef.current += 1;
+      const delay = 350 * Math.pow(2, transitionRetryCountRef.current - 1);
       setTimeout(() => {
         corePlayRef.current?.(track.surahNumber, track.ayahNumber, true);
-      }, 0);
+      }, delay);
       return;
     }
 
