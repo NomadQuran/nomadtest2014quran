@@ -14,7 +14,6 @@ import { updateDailyStats } from './AyahReviewStats';
 import QuizCard from './QuizCard';
 import RecitationTest from './RecitationTest';
 import FillInBlankCard from './FillInBlankCard';
-import TajweedQuizCard from './TajweedQuizCard';
 
 // Review statistics tracking
 const AYAH_REVIEW_STATS_KEY = 'ayah-review-stats';
@@ -60,8 +59,8 @@ interface AyahData {
   progress: MemorizationProgress;
 }
 
-type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation' | 'tajweed';
-type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation' | 'tajweed';
+type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
+type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
 
 interface AyahReviewCourseProps {
   onClose: () => void;
@@ -77,7 +76,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
   // Compute the effective quiz mode from the gameMode prop
   const getEffectiveMode = useCallback((): QuizMode => {
     if (gameMode === 'mixed') {
-      const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation', 'tajweed'];
+      const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation'];
       return modes[Math.floor(Math.random() * modes.length)];
     }
     if (gameMode === 'recitation') return 'recitation';
@@ -133,8 +132,8 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       const allAyahData: AyahData[] = [];
 
       for (const [surahNum, ayahs] of Object.entries(surahGroups)) {
-        // Always use plain (non-tajweed) text for quizzes to ensure consistent KFGQPC rendering
-        const data = await fetchSurah(Number(surahNum), false, selectedEdition?.languageCode || 'en', selectedEdition);
+        // Use tajweed text when enabled in settings
+        const data = await fetchSurah(Number(surahNum), useTajweed, selectedEdition?.languageCode || 'en', selectedEdition);
         if (data) {
           const translationByAyah = new Map(data.translation.map(a => [a.numberInSurah, a.text] as const));
           const transliterationByAyah = new Map(data.transliteration.map(a => [a.numberInSurah, a.text] as const));
@@ -486,13 +485,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
           </div>
 
           {/* Quiz Card */}
-          {currentQuizMode === 'tajweed' ? (
-            <TajweedQuizCard
-              key={`tajweed-${currentIndex}`}
-              onCorrect={() => handleAnswer(5)}
-              onIncorrect={() => handleAnswer(1)}
-            />
-          ) : currentQuizMode === 'fillblank' ? (
+          {currentQuizMode === 'fillblank' ? (
             <FillInBlankCard
               key={`fillblank-${currentAyah.surahNumber}-${currentAyah.ayahNumber}-${currentIndex}`}
               surahNumber={currentAyah.surahNumber}

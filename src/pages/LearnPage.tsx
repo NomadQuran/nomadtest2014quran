@@ -4,7 +4,6 @@ import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import QuizCard from '@/components/learn/QuizCard';
 import FillInBlankCard from '@/components/learn/FillInBlankCard';
-import TajweedQuizCard from '@/components/learn/TajweedQuizCard';
 import GameStats from '@/components/learn/GameStats';
 import ModeSelector from '@/components/learn/ModeSelector';
 import QuizModeSelectionDialog from '@/components/learn/QuizModeSelectionDialog';
@@ -42,8 +41,8 @@ import { startSessionTracking, recordAnswer, reportSession } from '@/lib/antiChe
 import { useActiveChallenges } from '@/hooks/useActiveChallenges';
 import { supabase } from '@/integrations/supabase/client';
 
-type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation' | 'tajweed';
-type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation' | 'tajweed';
+type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
+type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
 
 interface LearnSession {
   surahNumber: number;
@@ -191,7 +190,7 @@ const LearnPage: React.FC = () => {
 
   // Get random quiz mode
   const getRandomQuizMode = (): QuizMode => {
-    const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation', 'tajweed'];
+    const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation'];
     return modes[Math.floor(Math.random() * modes.length)];
   };
 
@@ -278,7 +277,7 @@ const LearnPage: React.FC = () => {
     setShowSurahModeSelector(false);
     setPendingSurah(null);
     
-    const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en');
+    const data = await fetchSurah(surahNumber, useTajweed, selectedEdition?.languageCode || 'en');
     
     if (data) {
       const sessionData = shuffleArray(data.arabic.map((arabic, index) => ({
@@ -311,7 +310,7 @@ const LearnPage: React.FC = () => {
     
     // Fetch all surahs that have memorized ayahs
     for (const [surahNum, ayahNums] of Object.entries(surahGroups)) {
-      const data = await fetchSurah(Number(surahNum), false, selectedEdition?.languageCode || 'en');
+      const data = await fetchSurah(Number(surahNum), useTajweed, selectedEdition?.languageCode || 'en');
       if (data) {
         for (const ayahNum of ayahNums) {
           const index = ayahNum - 1;
@@ -1017,13 +1016,7 @@ const LearnPage: React.FC = () => {
             )}
             
             {!isSessionComplete ? (
-              currentQuizMode === 'tajweed' ? (
-                <TajweedQuizCard
-                  key={`tajweed-${currentIndex}`}
-                  onCorrect={handleCorrect}
-                  onIncorrect={handleIncorrect}
-                />
-              ) : currentQuizMode === 'recitation' ? (
+              currentQuizMode === 'recitation' ? (
                 <RecitationTest
                   key={`recitation-${session[currentIndex].surahNumber}-${session[currentIndex].ayahNumber}`}
                   arabicText={session[currentIndex].arabic}
