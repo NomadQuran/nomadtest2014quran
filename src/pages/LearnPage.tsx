@@ -41,8 +41,8 @@ import { startSessionTracking, recordAnswer, reportSession } from '@/lib/antiChe
 import { useActiveChallenges } from '@/hooks/useActiveChallenges';
 import { supabase } from '@/integrations/supabase/client';
 
-type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
-type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
+type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation' | 'tajweed';
+type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation' | 'tajweed';
 
 interface LearnSession {
   surahNumber: number;

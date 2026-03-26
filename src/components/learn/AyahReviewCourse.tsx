@@ -59,8 +59,8 @@ interface AyahData {
   progress: MemorizationProgress;
 }
 
-type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
-type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
+type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation' | 'tajweed';
+type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation' | 'tajweed';
 
 interface AyahReviewCourseProps {
   onClose: () => void;
