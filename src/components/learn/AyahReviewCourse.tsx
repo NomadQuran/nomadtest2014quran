@@ -14,7 +14,6 @@ import { updateDailyStats } from './AyahReviewStats';
 import QuizCard from './QuizCard';
 import RecitationTest from './RecitationTest';
 import FillInBlankCard from './FillInBlankCard';
-import TajweedQuizCard from './TajweedQuizCard';
 
 // Review statistics tracking
 const AYAH_REVIEW_STATS_KEY = 'ayah-review-stats';
