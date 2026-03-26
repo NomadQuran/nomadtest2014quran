@@ -190,7 +190,7 @@ const LearnPage: React.FC = () => {
 
   // Get random quiz mode
   const getRandomQuizMode = (): QuizMode => {
-    const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation', 'tajweed'];
+    const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation'];
     return modes[Math.floor(Math.random() * modes.length)];
   };
 

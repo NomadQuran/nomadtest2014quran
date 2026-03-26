@@ -76,7 +76,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
   // Compute the effective quiz mode from the gameMode prop
   const getEffectiveMode = useCallback((): QuizMode => {
     if (gameMode === 'mixed') {
-      const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation', 'tajweed'];
+      const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation'];
       return modes[Math.floor(Math.random() * modes.length)];
     }
     if (gameMode === 'recitation') return 'recitation';
