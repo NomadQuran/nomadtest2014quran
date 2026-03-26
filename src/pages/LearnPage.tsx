@@ -1016,13 +1016,7 @@ const LearnPage: React.FC = () => {
             )}
             
             {!isSessionComplete ? (
-              currentQuizMode === 'tajweed' ? (
-                <TajweedQuizCard
-                  key={`tajweed-${currentIndex}`}
-                  onCorrect={handleCorrect}
-                  onIncorrect={handleIncorrect}
-                />
-              ) : currentQuizMode === 'recitation' ? (
+              currentQuizMode === 'recitation' ? (
                 <RecitationTest
                   key={`recitation-${session[currentIndex].surahNumber}-${session[currentIndex].ayahNumber}`}
                   arabicText={session[currentIndex].arabic}

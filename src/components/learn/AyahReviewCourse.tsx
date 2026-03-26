@@ -485,13 +485,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
           </div>
 
           {/* Quiz Card */}
-          {currentQuizMode === 'tajweed' ? (
-            <TajweedQuizCard
-              key={`tajweed-${currentIndex}`}
-              onCorrect={() => handleAnswer(5)}
-              onIncorrect={() => handleAnswer(1)}
-            />
-          ) : currentQuizMode === 'fillblank' ? (
+          {currentQuizMode === 'fillblank' ? (
             <FillInBlankCard
               key={`fillblank-${currentAyah.surahNumber}-${currentAyah.ayahNumber}-${currentIndex}`}
               surahNumber={currentAyah.surahNumber}
