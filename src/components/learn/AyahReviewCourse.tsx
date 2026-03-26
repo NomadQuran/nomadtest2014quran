@@ -485,8 +485,14 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
             </div>
           </div>
 
-          {/* Quiz Card - Use FillInBlankCard for fillblank mode */}
-          {currentQuizMode === 'fillblank' ? (
+          {/* Quiz Card */}
+          {currentQuizMode === 'tajweed' ? (
+            <TajweedQuizCard
+              key={`tajweed-${currentIndex}`}
+              onCorrect={() => handleAnswer(5)}
+              onIncorrect={() => handleAnswer(1)}
+            />
+          ) : currentQuizMode === 'fillblank' ? (
             <FillInBlankCard
               key={`fillblank-${currentAyah.surahNumber}-${currentAyah.ayahNumber}-${currentIndex}`}
               surahNumber={currentAyah.surahNumber}
@@ -510,7 +516,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
           ) : (
             <QuizCard
               key={`${currentAyah.surahNumber}-${currentAyah.ayahNumber}-${currentIndex}`}
-              mode={currentQuizMode}
+              mode={currentQuizMode as 'flashcard' | 'audio' | 'choice'}
               arabicText={currentAyah.arabic}
               translation={currentAyah.translation}
               transliteration={currentAyah.transliteration}
