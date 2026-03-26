@@ -310,7 +310,7 @@ const LearnPage: React.FC = () => {
     
     // Fetch all surahs that have memorized ayahs
     for (const [surahNum, ayahNums] of Object.entries(surahGroups)) {
-      const data = await fetchSurah(Number(surahNum), false, selectedEdition?.languageCode || 'en');
+      const data = await fetchSurah(Number(surahNum), useTajweed, selectedEdition?.languageCode || 'en');
       if (data) {
         for (const ayahNum of ayahNums) {
           const index = ayahNum - 1;

@@ -132,8 +132,8 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       const allAyahData: AyahData[] = [];
 
       for (const [surahNum, ayahs] of Object.entries(surahGroups)) {
-        // Always use plain (non-tajweed) text for quizzes to ensure consistent KFGQPC rendering
-        const data = await fetchSurah(Number(surahNum), false, selectedEdition?.languageCode || 'en', selectedEdition);
+        // Use tajweed text when enabled in settings
+        const data = await fetchSurah(Number(surahNum), useTajweed, selectedEdition?.languageCode || 'en', selectedEdition);
         if (data) {
           const translationByAyah = new Map(data.translation.map(a => [a.numberInSurah, a.text] as const));
           const transliterationByAyah = new Map(data.transliteration.map(a => [a.numberInSurah, a.text] as const));
