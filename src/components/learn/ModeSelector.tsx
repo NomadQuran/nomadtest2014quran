@@ -1,8 +1,8 @@
 import React from 'react';
-import { Shuffle, Layers, Volume2, ListChecks, PenLine, Mic, Palette } from 'lucide-react';
+import { Shuffle, Layers, Volume2, ListChecks, PenLine, Mic } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation' | 'tajweed';
+type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
 
 interface ModeSelectorProps {
   selected: GameMode;
