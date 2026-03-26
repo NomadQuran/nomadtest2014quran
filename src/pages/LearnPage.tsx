@@ -4,6 +4,7 @@ import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import QuizCard from '@/components/learn/QuizCard';
 import FillInBlankCard from '@/components/learn/FillInBlankCard';
+import TajweedQuizCard from '@/components/learn/TajweedQuizCard';
 import GameStats from '@/components/learn/GameStats';
 import ModeSelector from '@/components/learn/ModeSelector';
 import QuizModeSelectionDialog from '@/components/learn/QuizModeSelectionDialog';
@@ -41,8 +42,8 @@ import { startSessionTracking, recordAnswer, reportSession } from '@/lib/antiChe
 import { useActiveChallenges } from '@/hooks/useActiveChallenges';
 import { supabase } from '@/integrations/supabase/client';
 
-type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
-type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
+type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation' | 'tajweed';
+type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation' | 'tajweed';
 
 interface LearnSession {
   surahNumber: number;
@@ -190,7 +191,7 @@ const LearnPage: React.FC = () => {
 
   // Get random quiz mode
   const getRandomQuizMode = (): QuizMode => {
-    const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation'];
+    const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation', 'tajweed'];
     return modes[Math.floor(Math.random() * modes.length)];
   };
 
@@ -1016,7 +1017,13 @@ const LearnPage: React.FC = () => {
             )}
             
             {!isSessionComplete ? (
-              currentQuizMode === 'recitation' ? (
+              currentQuizMode === 'tajweed' ? (
+                <TajweedQuizCard
+                  key={`tajweed-${currentIndex}`}
+                  onCorrect={handleCorrect}
+                  onIncorrect={handleIncorrect}
+                />
+              ) : currentQuizMode === 'recitation' ? (
                 <RecitationTest
                   key={`recitation-${session[currentIndex].surahNumber}-${session[currentIndex].ayahNumber}`}
                   arabicText={session[currentIndex].arabic}

@@ -14,6 +14,7 @@ import { updateDailyStats } from './AyahReviewStats';
 import QuizCard from './QuizCard';
 import RecitationTest from './RecitationTest';
 import FillInBlankCard from './FillInBlankCard';
+import TajweedQuizCard from './TajweedQuizCard';
 
 // Review statistics tracking
 const AYAH_REVIEW_STATS_KEY = 'ayah-review-stats';
@@ -59,8 +60,8 @@ interface AyahData {
   progress: MemorizationProgress;
 }
 
-type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
-type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
+type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation' | 'tajweed';
+type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation' | 'tajweed';
 
 interface AyahReviewCourseProps {
   onClose: () => void;
@@ -76,7 +77,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
   // Compute the effective quiz mode from the gameMode prop
   const getEffectiveMode = useCallback((): QuizMode => {
     if (gameMode === 'mixed') {
-      const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation'];
+      const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation', 'tajweed'];
       return modes[Math.floor(Math.random() * modes.length)];
     }
     if (gameMode === 'recitation') return 'recitation';
@@ -484,8 +485,14 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
             </div>
           </div>
 
-          {/* Quiz Card - Use FillInBlankCard for fillblank mode */}
-          {currentQuizMode === 'fillblank' ? (
+          {/* Quiz Card */}
+          {currentQuizMode === 'tajweed' ? (
+            <TajweedQuizCard
+              key={`tajweed-${currentIndex}`}
+              onCorrect={() => handleAnswer(5)}
+              onIncorrect={() => handleAnswer(1)}
+            />
+          ) : currentQuizMode === 'fillblank' ? (
             <FillInBlankCard
               key={`fillblank-${currentAyah.surahNumber}-${currentAyah.ayahNumber}-${currentIndex}`}
               surahNumber={currentAyah.surahNumber}
@@ -509,7 +516,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
           ) : (
             <QuizCard
               key={`${currentAyah.surahNumber}-${currentAyah.ayahNumber}-${currentIndex}`}
-              mode={currentQuizMode}
+              mode={currentQuizMode as 'flashcard' | 'audio' | 'choice'}
               arabicText={currentAyah.arabic}
               translation={currentAyah.translation}
               transliteration={currentAyah.transliteration}

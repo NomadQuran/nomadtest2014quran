@@ -1,8 +1,8 @@
 import React from 'react';
-import { Shuffle, Layers, Volume2, ListChecks, PenLine, Mic } from 'lucide-react';
+import { Shuffle, Layers, Volume2, ListChecks, PenLine, Mic, Palette } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
+type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation' | 'tajweed';
 
 interface ModeSelectorProps {
   selected: GameMode;
@@ -16,6 +16,7 @@ const modes: { id: GameMode; label: string; icon: React.ReactNode; description: 
   { id: 'choice', label: 'Multiple Choice', icon: <ListChecks className="w-5 h-5" />, description: 'Pick the translation' },
   { id: 'fillblank', label: 'Fill Blank', icon: <PenLine className="w-5 h-5" />, description: 'Complete the verse' },
   { id: 'recitation', label: 'Recitation', icon: <Mic className="w-5 h-5" />, description: 'Read aloud' },
+  { id: 'tajweed', label: 'Tajweed', icon: <Palette className="w-5 h-5" />, description: 'Identify rules' },
 ];
 
 const ModeSelector: React.FC<ModeSelectorProps> = ({ selected, onChange }) => {
