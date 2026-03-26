@@ -277,7 +277,7 @@ const LearnPage: React.FC = () => {
     setShowSurahModeSelector(false);
     setPendingSurah(null);
     
-    const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en');
+    const data = await fetchSurah(surahNumber, useTajweed, selectedEdition?.languageCode || 'en');
     
     if (data) {
       const sessionData = shuffleArray(data.arabic.map((arabic, index) => ({
