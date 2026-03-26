@@ -4,6 +4,7 @@ import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import QuizCard from '@/components/learn/QuizCard';
 import FillInBlankCard from '@/components/learn/FillInBlankCard';
+import TajweedQuizCard from '@/components/learn/TajweedQuizCard';
 import GameStats from '@/components/learn/GameStats';
 import ModeSelector from '@/components/learn/ModeSelector';
 import QuizModeSelectionDialog from '@/components/learn/QuizModeSelectionDialog';
