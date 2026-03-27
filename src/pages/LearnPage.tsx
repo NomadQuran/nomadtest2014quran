@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X, Swords } from 'lucide-react';
+import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import QuizCard from '@/components/learn/QuizCard';
