@@ -55,12 +55,20 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
 
     const load = async () => {
       setLoading(true);
-    // Use tajweed text when enabled in settings
-    const data = await fetchSurah(surahNumber, useTajweed, selectedEdition?.languageCode || 'en', selectedEdition);
+      // Always fetch plain text (KFGQPC source)
+      const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en', selectedEdition);
       if (data) {
+        // Build QCF V4 tajweed overlay when enabled
+        let tajweedMap: Map<number, string> | null = null;
+        if (useTajweed) {
+          const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
+          tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
+        }
+
         const combined: AyahData[] = data.arabic.map((a, i) => ({
           ayahNumber: a.numberInSurah,
           arabic: a.text,
+          tajweedHtml: tajweedMap?.get(a.numberInSurah) || undefined,
           translation: data.translation[i]?.text || '',
         }));
         allAyahsRef.current = combined;
