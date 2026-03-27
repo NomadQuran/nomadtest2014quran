@@ -221,7 +221,7 @@ const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose,
 
           <FlashCard
             key={`hafiz-flash-${currentAyah.ayahNumber}-${currentIndex}`}
-            arabicText={currentAyah.arabic}
+            arabicText={useTajweed && currentAyah.tajweedHtml ? currentAyah.tajweedHtml : currentAyah.arabic}
             translation={currentAyah.translation}
             transliteration={currentAyah.transliteration}
             surahName={surahInfo?.englishName || ''}
@@ -229,6 +229,7 @@ const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose,
             onCorrect={handleCorrect}
             onIncorrect={handleIncorrect}
             showTransliteration={showTransliteration}
+            useTajweed={useTajweed && !!currentAyah.tajweedHtml}
           />
 
           <div className="text-center mt-6">
