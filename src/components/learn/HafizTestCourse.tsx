@@ -9,6 +9,7 @@ import { surahMap } from '@/data/surahs';
 import FlashCard from './FlashCard';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { toast } from 'sonner';
+import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
 
 interface HafizTestCourseProps {
   surahNumber: number;
