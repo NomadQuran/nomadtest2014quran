@@ -1039,14 +1039,14 @@ const LearnPage: React.FC = () => {
               currentQuizMode === 'recitation' ? (
                 <RecitationTest
                   key={`recitation-${session[currentIndex].surahNumber}-${session[currentIndex].ayahNumber}`}
-                  arabicText={session[currentIndex].arabic}
+                  arabicText={useTajweed && session[currentIndex].tajweedHtml ? session[currentIndex].tajweedHtml! : session[currentIndex].arabic}
                   surahNumber={session[currentIndex].surahNumber}
                   ayahNumber={session[currentIndex].ayahNumber}
                   transliteration={showTransliteration ? session[currentIndex].transliteration : undefined}
                   onCorrect={handleCorrect}
                   onIncorrect={handleIncorrect}
                   onSkip={handleIncorrect}
-                  useTajweed={useTajweed}
+                  useTajweed={useTajweed && !!session[currentIndex].tajweedHtml}
                 />
               ) : currentQuizMode === 'fillblank' ? (
                 <FillInBlankCard
@@ -1060,7 +1060,7 @@ const LearnPage: React.FC = () => {
               ) : (
                 <QuizCard
                   mode={currentQuizMode as 'flashcard' | 'audio' | 'choice' | 'fillblank'}
-                  arabicText={session[currentIndex].arabic}
+                  arabicText={useTajweed && session[currentIndex].tajweedHtml ? session[currentIndex].tajweedHtml! : session[currentIndex].arabic}
                   translation={session[currentIndex].translation}
                   transliteration={session[currentIndex].transliteration}
                   surahName={surahMap.get(session[currentIndex].surahNumber)?.englishName || ''}
@@ -1071,7 +1071,7 @@ const LearnPage: React.FC = () => {
                   onCorrect={handleCorrect}
                   onIncorrect={handleIncorrect}
                   showTransliteration={showTransliteration}
-                  useTajweed={useTajweed}
+                  useTajweed={useTajweed && !!session[currentIndex].tajweedHtml}
                 />
               )
             ) : (
