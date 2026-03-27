@@ -25,6 +25,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
   onCorrect,
   onIncorrect,
   showTransliteration,
+  useTajweed = false,
 }) => {
   const [isFlipped, setIsFlipped] = useState(false);
 
