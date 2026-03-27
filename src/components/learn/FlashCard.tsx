@@ -56,9 +56,18 @@ const FlashCard: React.FC<FlashCardProps> = ({
           </div>
           
           <div className="flex-1 flex items-center justify-center overflow-y-auto">
-            <p className="arabic-text text-3xl text-foreground leading-loose text-center">
-              {arabicText}
-            </p>
+            {useTajweed ? (
+              <p 
+                className="text-foreground text-center break-words"
+                style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.8' }}
+                dir="rtl"
+                dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
+              />
+            ) : (
+              <p className="arabic-text text-3xl text-foreground leading-loose text-center">
+                {arabicText}
+              </p>
+            )}
           </div>
           
           <div className="text-center mt-4">
