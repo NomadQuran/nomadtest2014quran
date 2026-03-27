@@ -279,13 +279,22 @@ const LearnPage: React.FC = () => {
     setShowSurahModeSelector(false);
     setPendingSurah(null);
     
-    const data = await fetchSurah(surahNumber, useTajweed, selectedEdition?.languageCode || 'en');
+    // Always fetch plain text (KFGQPC source)
+    const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en');
     
     if (data) {
+      // Build QCF V4 tajweed overlay when enabled
+      let tajweedMap: Map<number, string> | null = null;
+      if (useTajweed) {
+        const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
+        tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
+      }
+
       const sessionData = shuffleArray(data.arabic.map((arabic, index) => ({
         surahNumber,
         ayahNumber: index + 1,
         arabic: arabic.text,
+        tajweedHtml: tajweedMap?.get(index + 1) || undefined,
         translation: data.translation[index]?.text || '',
         transliteration: data.transliteration[index]?.text || '',
       })));
