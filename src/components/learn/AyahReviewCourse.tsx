@@ -508,20 +508,20 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
           ) : currentQuizMode === 'recitation' ? (
             <RecitationTest
               key={`recitation-${currentAyah.surahNumber}-${currentAyah.ayahNumber}-${currentIndex}`}
-              arabicText={currentAyah.arabic}
+              arabicText={useTajweed && currentAyah.tajweedHtml ? currentAyah.tajweedHtml : currentAyah.arabic}
               surahNumber={currentAyah.surahNumber}
               ayahNumber={currentAyah.ayahNumber}
               transliteration={currentAyah.transliteration}
               onCorrect={() => handleAnswer(5)}
               onIncorrect={() => handleAnswer(1)}
               onSkip={() => handleAnswer(2)}
-              useTajweed={useTajweed}
+              useTajweed={useTajweed && !!currentAyah.tajweedHtml}
             />
           ) : (
             <QuizCard
               key={`${currentAyah.surahNumber}-${currentAyah.ayahNumber}-${currentIndex}`}
               mode={currentQuizMode as 'flashcard' | 'audio' | 'choice'}
-              arabicText={currentAyah.arabic}
+              arabicText={useTajweed && currentAyah.tajweedHtml ? currentAyah.tajweedHtml : currentAyah.arabic}
               translation={currentAyah.translation}
               transliteration={currentAyah.transliteration}
               surahName={surahInfo?.englishName || ''}
@@ -532,7 +532,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
               onCorrect={() => handleAnswer(5)}
               onIncorrect={() => handleAnswer(1)}
               showTransliteration={showTransliteration}
-              useTajweed={useTajweed}
+              useTajweed={useTajweed && !!currentAyah.tajweedHtml}
             />
           )}
 
