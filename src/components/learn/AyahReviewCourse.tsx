@@ -134,9 +134,17 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       const allAyahData: AyahData[] = [];
 
       for (const [surahNum, ayahs] of Object.entries(surahGroups)) {
-        // Use tajweed text when enabled in settings
-        const data = await fetchSurah(Number(surahNum), useTajweed, selectedEdition?.languageCode || 'en', selectedEdition);
+        const num = Number(surahNum);
+        // Always fetch plain text (KFGQPC source)
+        const data = await fetchSurah(num, false, selectedEdition?.languageCode || 'en', selectedEdition);
         if (data) {
+          // Build QCF V4 tajweed overlay when enabled
+          let tajweedMap: Map<number, string> | null = null;
+          if (useTajweed) {
+            const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
+            tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+          }
+
           const translationByAyah = new Map(data.translation.map(a => [a.numberInSurah, a.text] as const));
           const transliterationByAyah = new Map(data.transliteration.map(a => [a.numberInSurah, a.text] as const));
           const arabicByAyah = new Map(data.arabic.map(a => [a.numberInSurah, a.text] as const));
@@ -147,9 +155,10 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
             
             if (arabicText && translationText) {
               allAyahData.push({
-                surahNumber: Number(surahNum),
+                surahNumber: num,
                 ayahNumber: ayahProgress.ayahNumber,
                 arabic: arabicText,
+                tajweedHtml: tajweedMap?.get(ayahProgress.ayahNumber) || undefined,
                 translation: translationText,
                 transliteration: transliterationByAyah.get(ayahProgress.ayahNumber) || '',
                 progress: ayahProgress,
