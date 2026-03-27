@@ -21,6 +21,7 @@ interface HafizTestCourseProps {
 interface AyahData {
   ayahNumber: number;
   arabic: string;
+  tajweedHtml?: string;
   translation: string;
   transliteration: string;
 }
