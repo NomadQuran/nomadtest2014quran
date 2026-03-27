@@ -55,6 +55,7 @@ interface AyahData {
   surahNumber: number;
   ayahNumber: number;
   arabic: string;
+  tajweedHtml?: string;
   translation: string;
   transliteration: string;
   progress: MemorizationProgress;
