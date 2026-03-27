@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { RotateCcw, Volume2, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { sanitizeTajweedHTML } from '@/lib/sanitize';
 
 interface FlashCardProps {
   arabicText: string;
@@ -12,6 +13,7 @@ interface FlashCardProps {
   onCorrect: () => void;
   onIncorrect: () => void;
   showTransliteration: boolean;
+  useTajweed?: boolean;
 }
 
 const FlashCard: React.FC<FlashCardProps> = ({
