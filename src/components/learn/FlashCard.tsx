@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { RotateCcw, Volume2, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { sanitizeTajweedHTML } from '@/lib/sanitize';
 
 interface FlashCardProps {
   arabicText: string;
@@ -12,6 +13,7 @@ interface FlashCardProps {
   onCorrect: () => void;
   onIncorrect: () => void;
   showTransliteration: boolean;
+  useTajweed?: boolean;
 }
 
 const FlashCard: React.FC<FlashCardProps> = ({
@@ -23,6 +25,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
   onCorrect,
   onIncorrect,
   showTransliteration,
+  useTajweed = false,
 }) => {
   const [isFlipped, setIsFlipped] = useState(false);
 
@@ -53,9 +56,18 @@ const FlashCard: React.FC<FlashCardProps> = ({
           </div>
           
           <div className="flex-1 flex items-center justify-center overflow-y-auto">
-            <p className="arabic-text text-3xl text-foreground leading-loose text-center">
-              {arabicText}
-            </p>
+            {useTajweed ? (
+              <p 
+                className="text-foreground text-center break-words"
+                style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.8' }}
+                dir="rtl"
+                dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
+              />
+            ) : (
+              <p className="arabic-text text-3xl text-foreground leading-loose text-center">
+                {arabicText}
+              </p>
+            )}
           </div>
           
           <div className="text-center mt-4">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X, Swords } from 'lucide-react';
+import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import QuizCard from '@/components/learn/QuizCard';
@@ -48,6 +49,7 @@ interface LearnSession {
   surahNumber: number;
   ayahNumber: number;
   arabic: string;
+  tajweedHtml?: string;
   translation: string;
   transliteration: string;
 }
@@ -277,13 +279,22 @@ const LearnPage: React.FC = () => {
     setShowSurahModeSelector(false);
     setPendingSurah(null);
     
-    const data = await fetchSurah(surahNumber, useTajweed, selectedEdition?.languageCode || 'en');
+    // Always fetch plain text (KFGQPC source)
+    const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en');
     
     if (data) {
+      // Build QCF V4 tajweed overlay when enabled
+      let tajweedMap: Map<number, string> | null = null;
+      if (useTajweed) {
+        const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
+        tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
+      }
+
       const sessionData = shuffleArray(data.arabic.map((arabic, index) => ({
         surahNumber,
         ayahNumber: index + 1,
         arabic: arabic.text,
+        tajweedHtml: tajweedMap?.get(index + 1) || undefined,
         translation: data.translation[index]?.text || '',
         transliteration: data.transliteration[index]?.text || '',
       })));
@@ -308,17 +319,26 @@ const LearnPage: React.FC = () => {
 
     const allSessionData: LearnSession[] = [];
     
-    // Fetch all surahs that have memorized ayahs
+    // Fetch all surahs that have memorized ayahs - always use plain text
     for (const [surahNum, ayahNums] of Object.entries(surahGroups)) {
-      const data = await fetchSurah(Number(surahNum), useTajweed, selectedEdition?.languageCode || 'en');
+      const num = Number(surahNum);
+      const data = await fetchSurah(num, false, selectedEdition?.languageCode || 'en');
       if (data) {
+        // Build QCF V4 tajweed overlay when enabled
+        let tajweedMap: Map<number, string> | null = null;
+        if (useTajweed) {
+          const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
+          tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+        }
+
         for (const ayahNum of ayahNums) {
           const index = ayahNum - 1;
           if (data.arabic[index]) {
             allSessionData.push({
-              surahNumber: Number(surahNum),
+              surahNumber: num,
               ayahNumber: ayahNum,
               arabic: data.arabic[index].text,
+              tajweedHtml: tajweedMap?.get(ayahNum) || undefined,
               translation: data.translation[index]?.text || '',
               transliteration: data.transliteration[index]?.text || '',
             });
@@ -1019,14 +1039,14 @@ const LearnPage: React.FC = () => {
               currentQuizMode === 'recitation' ? (
                 <RecitationTest
                   key={`recitation-${session[currentIndex].surahNumber}-${session[currentIndex].ayahNumber}`}
-                  arabicText={session[currentIndex].arabic}
+                  arabicText={useTajweed && session[currentIndex].tajweedHtml ? session[currentIndex].tajweedHtml! : session[currentIndex].arabic}
                   surahNumber={session[currentIndex].surahNumber}
                   ayahNumber={session[currentIndex].ayahNumber}
                   transliteration={showTransliteration ? session[currentIndex].transliteration : undefined}
                   onCorrect={handleCorrect}
                   onIncorrect={handleIncorrect}
                   onSkip={handleIncorrect}
-                  useTajweed={useTajweed}
+                  useTajweed={useTajweed && !!session[currentIndex].tajweedHtml}
                 />
               ) : currentQuizMode === 'fillblank' ? (
                 <FillInBlankCard
@@ -1040,7 +1060,7 @@ const LearnPage: React.FC = () => {
               ) : (
                 <QuizCard
                   mode={currentQuizMode as 'flashcard' | 'audio' | 'choice' | 'fillblank'}
-                  arabicText={session[currentIndex].arabic}
+                  arabicText={useTajweed && session[currentIndex].tajweedHtml ? session[currentIndex].tajweedHtml! : session[currentIndex].arabic}
                   translation={session[currentIndex].translation}
                   transliteration={session[currentIndex].transliteration}
                   surahName={surahMap.get(session[currentIndex].surahNumber)?.englishName || ''}
@@ -1051,7 +1071,7 @@ const LearnPage: React.FC = () => {
                   onCorrect={handleCorrect}
                   onIncorrect={handleIncorrect}
                   showTransliteration={showTransliteration}
-                  useTajweed={useTajweed}
+                  useTajweed={useTajweed && !!session[currentIndex].tajweedHtml}
                 />
               )
             ) : (

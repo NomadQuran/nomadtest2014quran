@@ -7,10 +7,13 @@ import { useQuranData } from '@/hooks/useQuranData';
 import { useQuran } from '@/context/QuranContext';
 import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
+import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
+import { sanitizeTajweedHTML } from '@/lib/sanitize';
 
 interface AyahData {
   ayahNumber: number;
   arabic: string;
+  tajweedHtml?: string;
   translation: string;
 }
 
@@ -52,12 +55,20 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
 
     const load = async () => {
       setLoading(true);
-    // Use tajweed text when enabled in settings
-    const data = await fetchSurah(surahNumber, useTajweed, selectedEdition?.languageCode || 'en', selectedEdition);
+      // Always fetch plain text (KFGQPC source)
+      const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en', selectedEdition);
       if (data) {
+        // Build QCF V4 tajweed overlay when enabled
+        let tajweedMap: Map<number, string> | null = null;
+        if (useTajweed) {
+          const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
+          tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
+        }
+
         const combined: AyahData[] = data.arabic.map((a, i) => ({
           ayahNumber: a.numberInSurah,
           arabic: a.text,
+          tajweedHtml: tajweedMap?.get(a.numberInSurah) || undefined,
           translation: data.translation[i]?.text || '',
         }));
         allAyahsRef.current = combined;
@@ -167,9 +178,18 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
       <div className="max-w-lg mx-auto px-4 py-6 space-y-6">
         <Card className="p-6">
           <p className="text-xs text-muted-foreground mb-2">Ayah {current.ayahNumber}</p>
-          <p className="arabic-text text-right" dir="rtl">
-            {current.arabic.replace(/<[^>]*>/g, '')}
-          </p>
+          {useTajweed && current.tajweedHtml ? (
+            <p 
+              className="text-center"
+              style={{ fontSize: '1.5rem', lineHeight: '2.8' }}
+              dir="rtl"
+              dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(current.tajweedHtml) }}
+            />
+          ) : (
+            <p className="arabic-text text-right" dir="rtl">
+              {current.arabic}
+            </p>
+          )}
         </Card>
 
         <p className="text-sm font-medium text-center text-muted-foreground">

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { ArrowLeft, Clock, Flame, Trophy, Brain, CheckCircle, XCircle } from 'lucide-react';
 import { debouncedSaveLearningData } from '@/hooks/useCloudSync';
 import { supabase } from '@/integrations/supabase/client';
+import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -54,6 +55,7 @@ interface AyahData {
   surahNumber: number;
   ayahNumber: number;
   arabic: string;
+  tajweedHtml?: string;
   translation: string;
   transliteration: string;
   progress: MemorizationProgress;
@@ -132,9 +134,17 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       const allAyahData: AyahData[] = [];
 
       for (const [surahNum, ayahs] of Object.entries(surahGroups)) {
-        // Use tajweed text when enabled in settings
-        const data = await fetchSurah(Number(surahNum), useTajweed, selectedEdition?.languageCode || 'en', selectedEdition);
+        const num = Number(surahNum);
+        // Always fetch plain text (KFGQPC source)
+        const data = await fetchSurah(num, false, selectedEdition?.languageCode || 'en', selectedEdition);
         if (data) {
+          // Build QCF V4 tajweed overlay when enabled
+          let tajweedMap: Map<number, string> | null = null;
+          if (useTajweed) {
+            const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
+            tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+          }
+
           const translationByAyah = new Map(data.translation.map(a => [a.numberInSurah, a.text] as const));
           const transliterationByAyah = new Map(data.transliteration.map(a => [a.numberInSurah, a.text] as const));
           const arabicByAyah = new Map(data.arabic.map(a => [a.numberInSurah, a.text] as const));
@@ -145,9 +155,10 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
             
             if (arabicText && translationText) {
               allAyahData.push({
-                surahNumber: Number(surahNum),
+                surahNumber: num,
                 ayahNumber: ayahProgress.ayahNumber,
                 arabic: arabicText,
+                tajweedHtml: tajweedMap?.get(ayahProgress.ayahNumber) || undefined,
                 translation: translationText,
                 transliteration: transliterationByAyah.get(ayahProgress.ayahNumber) || '',
                 progress: ayahProgress,
@@ -497,20 +508,20 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
           ) : currentQuizMode === 'recitation' ? (
             <RecitationTest
               key={`recitation-${currentAyah.surahNumber}-${currentAyah.ayahNumber}-${currentIndex}`}
-              arabicText={currentAyah.arabic}
+              arabicText={useTajweed && currentAyah.tajweedHtml ? currentAyah.tajweedHtml : currentAyah.arabic}
               surahNumber={currentAyah.surahNumber}
               ayahNumber={currentAyah.ayahNumber}
               transliteration={currentAyah.transliteration}
               onCorrect={() => handleAnswer(5)}
               onIncorrect={() => handleAnswer(1)}
               onSkip={() => handleAnswer(2)}
-              useTajweed={useTajweed}
+              useTajweed={useTajweed && !!currentAyah.tajweedHtml}
             />
           ) : (
             <QuizCard
               key={`${currentAyah.surahNumber}-${currentAyah.ayahNumber}-${currentIndex}`}
               mode={currentQuizMode as 'flashcard' | 'audio' | 'choice'}
-              arabicText={currentAyah.arabic}
+              arabicText={useTajweed && currentAyah.tajweedHtml ? currentAyah.tajweedHtml : currentAyah.arabic}
               translation={currentAyah.translation}
               transliteration={currentAyah.transliteration}
               surahName={surahInfo?.englishName || ''}
@@ -521,7 +532,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
               onCorrect={() => handleAnswer(5)}
               onIncorrect={() => handleAnswer(1)}
               showTransliteration={showTransliteration}
-              useTajweed={useTajweed}
+              useTajweed={useTajweed && !!currentAyah.tajweedHtml}
             />
           )}
 
