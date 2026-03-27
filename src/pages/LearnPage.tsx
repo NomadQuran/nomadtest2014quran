@@ -319,17 +319,26 @@ const LearnPage: React.FC = () => {
 
     const allSessionData: LearnSession[] = [];
     
-    // Fetch all surahs that have memorized ayahs
+    // Fetch all surahs that have memorized ayahs - always use plain text
     for (const [surahNum, ayahNums] of Object.entries(surahGroups)) {
-      const data = await fetchSurah(Number(surahNum), useTajweed, selectedEdition?.languageCode || 'en');
+      const num = Number(surahNum);
+      const data = await fetchSurah(num, false, selectedEdition?.languageCode || 'en');
       if (data) {
+        // Build QCF V4 tajweed overlay when enabled
+        let tajweedMap: Map<number, string> | null = null;
+        if (useTajweed) {
+          const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
+          tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+        }
+
         for (const ayahNum of ayahNums) {
           const index = ayahNum - 1;
           if (data.arabic[index]) {
             allSessionData.push({
-              surahNumber: Number(surahNum),
+              surahNumber: num,
               ayahNumber: ayahNum,
               arabic: data.arabic[index].text,
+              tajweedHtml: tajweedMap?.get(ayahNum) || undefined,
               translation: data.translation[index]?.text || '',
               transliteration: data.transliteration[index]?.text || '',
             });
