@@ -57,65 +57,6 @@ async function fetchSurahFileFromFawazDir(edition: string, surahNumber: number):
 
 type TajweedSurahData = { chapter: { verse: number; text: string }[] };
 
-/**
- * Convert <tajweed class=RULE>text</tajweed> custom elements to <span class="RULE">text</span>
- * Quran.com v4 API uses custom <tajweed> elements; we convert them to standard spans.
- */
-function convertTajweedTagsToSpans(html: string): string {
-  let result = html
-    .replace(/<tajweed\s+class\s*=\s*"?([^"\s>]+)"?\s*>/gi, '<span class="$1">')
-    .replace(/<\/tajweed>/gi, '</span>');
-  // Add tafkhim (heavy/emphatic) spans for letters not already inside a tajweed span.
-  // Always-tafkhim letters: ص ض ط ظ خ غ ق and ر (Ra, heavy in most Quranic contexts).
-  // We wrap bare tafkhim letters (with their diacritics) that are NOT already inside a <span>.
-  result = addTafkhimSpans(result);
-  return result;
-}
-
-/**
- * Post-process tajweed HTML to wrap tafkhim (heavy) letters that aren't already
- * inside a tajweed span. Tafkhim letters: خ ص ض غ ط ق ظ ر
- * Each letter may be followed by diacritical marks (U+064B-U+065F, U+0670, U+06D6-U+06ED).
- */
-function addTafkhimSpans(html: string): string {
-  // Always-heavy letters (NOT including Ra which is context-dependent)
-  const alwaysHeavyLetters = '\u062E\u0635\u0636\u063A\u0637\u0642\u0638'; // خصضغطق ظ
-  // Diacritical marks that may follow a letter
-  const diacritics = '\u064B-\u0655\u0670\u06D6-\u06ED\u0657-\u065F';
-  
-  // Split HTML into segments: spans (tagged) and plain text (untagged)
-  const parts = html.split(/(<span[^>]*>.*?<\/span>)/g);
-  
-  // Always-heavy letters regex
-  const alwaysHeavyRegex = new RegExp(`([${alwaysHeavyLetters}][${diacritics}]*)`, 'g');
-  
-  // Ra with context-dependent tafkhim:
-  // Heavy when followed by fatha(َ U+064E), damma(ُ U+064F), fathatan(ً U+064B), dammatan(ٌ U+064C),
-  // or shadda(ّ U+0651) + fatha/damma/fathatan/dammatan, or superscript alef (ٰ U+0670)
-  // Light when followed by kasra(ِ U+0650), kasratan(ٍ U+064D), or shadda + kasra/kasratan
-  // Ra + shadda then vowel: check the vowel after shadda
-  const raHeavyRegex = new RegExp(
-    `(\u0631` +                                   // Ra
-    `(?:` +
-      `\u0651[\u064E\u064F\u064B\u064C\u0670]` + // shadda + heavy vowel
-      `|[\u064E\u064F\u064B\u064C\u0670]` +       // direct heavy vowel (fatha/damma/tanween)
-    `)` +
-    `[${diacritics}]*)`,                           // any trailing diacritics
-    'g'
-  );
-  
-  for (let i = 0; i < parts.length; i++) {
-    // Skip parts that are already span elements
-    if (parts[i].startsWith('<span')) continue;
-    // First wrap always-heavy letters
-    parts[i] = parts[i].replace(alwaysHeavyRegex, '<span class="tafkhim">$1</span>');
-    // Then wrap heavy Ra (context-dependent)
-    parts[i] = parts[i].replace(raHeavyRegex, '<span class="tafkhim">$1</span>');
-  }
-  
-  return parts.join('');
-}
-
 async function fetchPlainUthmaniFromQuranCom(surahNumber: number): Promise<TajweedSurahData | null> {
   try {
     const res = await fetch(

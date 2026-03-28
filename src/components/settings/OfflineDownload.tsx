@@ -218,7 +218,7 @@ const OfflineDownload: React.FC = () => {
       // Update manifest
       const m = loadManifest();
       if (needsArabic && !m.arabic.includes(surahNumber)) m.arabic.push(surahNumber);
-      if (needsTajweed && tajweedAyahs.length && !m.tajweed.includes(surahNumber)) m.tajweed.push(surahNumber);
+      if (needsTranslation && translationAyahs.length) {
       if (needsTranslation && translationAyahs.length) {
         if (!m.translation[editionId]) m.translation[editionId] = [];
         if (!m.translation[editionId].includes(surahNumber)) m.translation[editionId].push(surahNumber);
