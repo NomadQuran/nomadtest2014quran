@@ -214,17 +214,6 @@ const OfflineDownload: React.FC = () => {
         }
       }
 
-      if (needsTajweed && tajweedAyahs.length) {
-        // Store tajweed variant — merge with existing translation/transliteration
-        const existingTajweed = getCachedTranslation(surahNumber, tajweedCacheKey, true);
-        const existingPlain = getCachedTranslation(surahNumber, cacheKey, false);
-        const mergedTajweed: CachedSurahData = {
-          arabic: tajweedAyahs,
-          translation: translationAyahs.length ? translationAyahs : (existingTajweed?.translation || existingPlain?.translation || []),
-          transliteration: transliterationAyahs.length ? transliterationAyahs : (existingTajweed?.transliteration || existingPlain?.transliteration || []),
-        };
-        setCachedTranslation(surahNumber, tajweedCacheKey, true, mergedTajweed);
-      }
 
       // Update manifest
       const m = loadManifest();

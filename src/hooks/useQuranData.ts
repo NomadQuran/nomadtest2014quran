@@ -353,10 +353,7 @@ export const useQuranData = () => {
       arabicAyahs = arabicData.chapter.map((ayah: any) => {
         const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
         const rawText = typeof ayah.text === 'string' ? ayah.text : '';
-        const htmlText = useTajweed && (rawText.includes('[') || rawText.includes('<span'))
-          ? (rawText.includes('[') ? parseTajweedToHtml(rawText) : rawText)
-          : rawText;
-        return { number: verseNum, text: htmlText, numberInSurah: verseNum };
+        return { number: verseNum, text: rawText, numberInSurah: verseNum };
       });
 
       // --- Process translation ---
