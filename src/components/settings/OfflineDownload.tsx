@@ -184,7 +184,7 @@ const OfflineDownload: React.FC = () => {
           transliterationAyahs = existing.transliteration;
         } else {
           try {
-            const res = await fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/en.transliteration`);
+            const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNumber}/en.transliteration`);
             if (res.ok) {
               const data = await res.json();
               const ayahs = data?.data?.ayahs;
