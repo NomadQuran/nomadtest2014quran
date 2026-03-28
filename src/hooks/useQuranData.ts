@@ -322,10 +322,8 @@ export const useQuranData = () => {
       // Determine which edition to use
       const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhlat';
 
-      // --- Parallel fetch: Arabic, translation, transliteration, and fallback data ---
-      const arabicPromise = useTajweed
-        ? fetchTajweedFromQuranCom(surahNumber)
-        : getKfgqpcSurah(surahNumber).then(k => k || fetchPlainUthmaniFromQuranCom(surahNumber));
+      // --- Parallel fetch: Arabic (always KFGQPC plain), translation, transliteration, and fallback data ---
+      const arabicPromise = getKfgqpcSurah(surahNumber).then(k => k || fetchPlainUthmaniFromQuranCom(surahNumber));
 
       const translationPromise = fetchFromFawaz(editionToUse, surahNumber);
 
