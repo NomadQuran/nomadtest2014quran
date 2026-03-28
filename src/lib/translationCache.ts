@@ -50,16 +50,6 @@ export function getCachedTranslation(
     
     const parsed: CachedTranslation = JSON.parse(cached);
 
-    // If we're requesting tajweed, ensure the cached Arabic actually contains tajweed markup.
-    // Older caches may have stored plain Arabic due to the tajweed edition fetch failing.
-    if (useTajweed) {
-      const hasAnySpan = parsed.data?.arabic?.some((a) => typeof a?.text === 'string' && a.text.includes('<span'));
-      if (!hasAnySpan) {
-        localStorage.removeItem(key);
-        return null;
-      }
-    }
-    
     // Check if cache is expired
     const expiryTime = CACHE_EXPIRY_DAYS * 24 * 60 * 60 * 1000;
     if (Date.now() - parsed.timestamp > expiryTime) {

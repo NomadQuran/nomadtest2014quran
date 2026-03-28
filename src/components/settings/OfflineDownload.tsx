@@ -14,7 +14,7 @@ const TOTAL_SURAHS = 114;
 const QURAN_API = 'https://quranapi.pages.dev/api';
 const FAWAZ_AHMED_API = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1';
 const FAWAZ_AHMED_API_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1';
-const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
+
 
 // Track which surahs have been downloaded for offline use
 const OFFLINE_MANIFEST_KEY = 'offline_download_manifest';
@@ -147,31 +147,7 @@ const OfflineDownload: React.FC = () => {
         }
       }
 
-      // --- Tajweed ---
-      let tajweedAyahs: CachedSurahData['arabic'] = [];
-      if (needsTajweed) {
-        const existingTajweed = getCachedTranslation(surahNumber, tajweedCacheKey, true);
-        if (existingTajweed?.arabic?.length) {
-          tajweedAyahs = existingTajweed.arabic;
-        } else {
-          try {
-            const res = await fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/quran-tajweed`);
-            if (res.ok) {
-              const data = await res.json();
-              const ayahs = data?.data?.ayahs;
-              if (Array.isArray(ayahs)) {
-                tajweedAyahs = ayahs.map((a: any) => ({
-                  number: a.numberInSurah,
-                  text: a.text,
-                  numberInSurah: a.numberInSurah,
-                }));
-              }
-            }
-          } catch (err) {
-            console.error(`Failed tajweed for surah ${surahNumber}:`, err);
-          }
-        }
-      }
+      // Tajweed is handled separately via QCF V4 downloadAllTajweedData, not here
 
       // --- Translation ---
       let translationAyahs: CachedSurahData['translation'] = [];
@@ -208,7 +184,7 @@ const OfflineDownload: React.FC = () => {
           transliterationAyahs = existing.transliteration;
         } else {
           try {
-            const res = await fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/en.transliteration`);
+            const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNumber}/en.transliteration`);
             if (res.ok) {
               const data = await res.json();
               const ayahs = data?.data?.ayahs;
@@ -238,22 +214,10 @@ const OfflineDownload: React.FC = () => {
         }
       }
 
-      if (needsTajweed && tajweedAyahs.length) {
-        // Store tajweed variant — merge with existing translation/transliteration
-        const existingTajweed = getCachedTranslation(surahNumber, tajweedCacheKey, true);
-        const existingPlain = getCachedTranslation(surahNumber, cacheKey, false);
-        const mergedTajweed: CachedSurahData = {
-          arabic: tajweedAyahs,
-          translation: translationAyahs.length ? translationAyahs : (existingTajweed?.translation || existingPlain?.translation || []),
-          transliteration: transliterationAyahs.length ? transliterationAyahs : (existingTajweed?.transliteration || existingPlain?.transliteration || []),
-        };
-        setCachedTranslation(surahNumber, tajweedCacheKey, true, mergedTajweed);
-      }
 
       // Update manifest
       const m = loadManifest();
       if (needsArabic && !m.arabic.includes(surahNumber)) m.arabic.push(surahNumber);
-      if (needsTajweed && tajweedAyahs.length && !m.tajweed.includes(surahNumber)) m.tajweed.push(surahNumber);
       if (needsTranslation && translationAyahs.length) {
         if (!m.translation[editionId]) m.translation[editionId] = [];
         if (!m.translation[editionId].includes(surahNumber)) m.translation[editionId].push(surahNumber);

@@ -343,25 +343,6 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     localStorage.setItem('quran-tajweed-font-size', String(size));
   }, []);
 
-  // Apply Tajweed theme CSS variables
-  useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty('--tajweed-ghunnah', tajweedTheme.colors.ghunnah);
-    root.style.setProperty('--tajweed-ikhfa', tajweedTheme.colors.ikhfa);
-    root.style.setProperty('--tajweed-idgham-ghunnah', tajweedTheme.colors.idghamGhunnah);
-    root.style.setProperty('--tajweed-idgham-no-ghunnah', tajweedTheme.colors.idghamNoGhunnah);
-    root.style.setProperty('--tajweed-iqlab', tajweedTheme.colors.iqlab);
-    root.style.setProperty('--tajweed-qalqalah', tajweedTheme.colors.qalqalah);
-    root.style.setProperty('--tajweed-madd-normal', tajweedTheme.colors.maddNormal);
-    root.style.setProperty('--tajweed-madd-permissible', tajweedTheme.colors.maddPermissible);
-    root.style.setProperty('--tajweed-madd-obligatory', tajweedTheme.colors.maddObligatory);
-    root.style.setProperty('--tajweed-madd-necessary', tajweedTheme.colors.maddNecessary);
-    root.style.setProperty('--tajweed-laam-shamsiyah', tajweedTheme.colors.laamShamsiyah);
-    root.style.setProperty('--tajweed-silent', tajweedTheme.colors.silent);
-    root.style.setProperty('--tajweed-hamza-wasl', tajweedTheme.colors.hamzaWasl);
-    root.style.setProperty('--tajweed-tafkhim', tajweedTheme.colors.tafkhim);
-  }, [tajweedTheme]);
-
   // Debounced localStorage write for progress
   const progressWriteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingProgress = useRef<MemorizationProgress[] | null>(null);
