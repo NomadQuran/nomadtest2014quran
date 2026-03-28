@@ -2,7 +2,6 @@ import { useState, useCallback, useRef } from 'react';
 import { Surah } from '@/types/quran';
 import { FawazEdition } from '@/hooks/useEditions';
 import { getCachedTranslation, setCachedTranslation, CachedSurahData } from '@/lib/translationCache';
-import { parseTajweedToHtml } from '@/lib/tajweedParser';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
 
 const QURAN_API = 'https://quranapi.pages.dev/api';
