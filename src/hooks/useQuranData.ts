@@ -193,11 +193,6 @@ const MAX_EDITION_CACHE = 5;
 
 // Helper function to fetch full edition and extract surah
 async function fetchFromFawaz(edition: string, surahNumber: number): Promise<any> {
-  // Special-case: tajweed edition is too large as a single file and must be fetched per-surah
-  if (edition === 'ara-qurantajwee') {
-    return fetchSurahFileFromFawazDir(edition, surahNumber);
-  }
-
   // Check in-memory cache first
   const cached = editionCache.get(edition);
   if (cached && Date.now() - cached.timestamp < EDITION_CACHE_TTL) {
