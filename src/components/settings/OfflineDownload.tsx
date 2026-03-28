@@ -147,31 +147,7 @@ const OfflineDownload: React.FC = () => {
         }
       }
 
-      // --- Tajweed ---
-      let tajweedAyahs: CachedSurahData['arabic'] = [];
-      if (needsTajweed) {
-        const existingTajweed = getCachedTranslation(surahNumber, tajweedCacheKey, true);
-        if (existingTajweed?.arabic?.length) {
-          tajweedAyahs = existingTajweed.arabic;
-        } else {
-          try {
-            const res = await fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/quran-tajweed`);
-            if (res.ok) {
-              const data = await res.json();
-              const ayahs = data?.data?.ayahs;
-              if (Array.isArray(ayahs)) {
-                tajweedAyahs = ayahs.map((a: any) => ({
-                  number: a.numberInSurah,
-                  text: a.text,
-                  numberInSurah: a.numberInSurah,
-                }));
-              }
-            }
-          } catch (err) {
-            console.error(`Failed tajweed for surah ${surahNumber}:`, err);
-          }
-        }
-      }
+      // Tajweed is handled separately via QCF V4 downloadAllTajweedData, not here
 
       // --- Translation ---
       let translationAyahs: CachedSurahData['translation'] = [];
