@@ -14,7 +14,7 @@ const TOTAL_SURAHS = 114;
 const QURAN_API = 'https://quranapi.pages.dev/api';
 const FAWAZ_AHMED_API = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1';
 const FAWAZ_AHMED_API_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1';
-const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
+
 
 // Track which surahs have been downloaded for offline use
 const OFFLINE_MANIFEST_KEY = 'offline_download_manifest';
