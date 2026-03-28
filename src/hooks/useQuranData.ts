@@ -85,36 +85,6 @@ async function fetchPlainUthmaniFromQuranCom(surahNumber: number): Promise<Tajwe
   }
 }
 
-async function fetchTajweedFromQuranCom(surahNumber: number): Promise<TajweedSurahData | null> {
-  try {
-    const res = await fetch(
-      `https://api.quran.com/api/v4/quran/verses/uthmani_tajweed?chapter_number=${surahNumber}`
-    );
-    if (!res.ok) return null;
-
-    const data = await res.json();
-    const verses = data?.verses;
-    if (!Array.isArray(verses)) return null;
-
-    const chapter = verses
-      .map((v: any) => {
-        const verseKey = typeof v.verse_key === 'string' ? v.verse_key : '';
-        const verseNum = parseInt(verseKey.split(':')[1], 10);
-        const rawText = stripEndOfAyahMarkers(typeof v.text_uthmani_tajweed === 'string' ? v.text_uthmani_tajweed : '');
-        // Convert <tajweed> custom elements to <span> for browser rendering
-        const htmlText = convertTajweedTagsToSpans(rawText);
-        return { verse: verseNum, text: htmlText };
-      })
-      .filter((a: any) => Number.isFinite(a.verse) && a.verse > 0 && a.text.length > 0);
-
-    if (chapter.length === 0) return null;
-    return { chapter };
-  } catch (err) {
-    console.log('Quran.com tajweed fetch failed:', err);
-    return null;
-  }
-}
-
 
 
 // Map language codes to Fawaz Ahmed API edition codes
