@@ -957,6 +957,17 @@
 }
 
 @layer components {
+  /* Tajweed container — used by QCF V4 per-page color fonts */
+  .tajweed-text {
+    direction: rtl;
+    line-height: 2.8;
+    letter-spacing: 0;
+    word-spacing: 0.12em;
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
+    color: hsl(var(--foreground));
+  }
+
   /* QCF V4 per-page color font words */
   .qcf-word {
     display: inline;
