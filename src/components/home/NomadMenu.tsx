@@ -177,7 +177,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
       const raw = localStorage.getItem(BOOKMARKS_KEY);
       if (!raw) return [];
       const nums: number[] = JSON.parse(raw);
-      return nums.map(n => surahMap[n]).filter(Boolean);
+      return nums.map(n => surahMap.get(n)).filter(Boolean);
     } catch {
       return [];
     }
