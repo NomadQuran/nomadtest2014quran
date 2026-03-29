@@ -9,11 +9,13 @@ import IslamicFrame, { getStoredFrameVariant, FrameVariant, getStoredFrameColor,
 import { surahList } from '@/data/surahs';
 import { useQuran } from '@/context/QuranContext';
 import { useVirtualizedList } from '@/hooks/useVirtualizedList';
+import NomadMenu from '@/components/home/NomadMenu';
 
 const BOOKMARKS_KEY = 'surah-bookmarks';
 
 const Index: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
   const [bookmarkedSurahs, setBookmarkedSurahs] = useState<Set<number>>(new Set());
   const [frameVariant, setFrameVariant] = useState<FrameVariant>(getStoredFrameVariant());
   const [frameColor, setFrameColor] = useState<FrameColor>(getStoredFrameColor());
@@ -115,9 +117,11 @@ const Index: React.FC = () => {
       <div className="min-h-screen pb-20">
         {/* Ornamental Header */}
         <div className="pt-8 pb-4 flex justify-center px-6">
-          <IslamicFrame variant={frameVariant} color={frameColor} className="px-12">
-            <h1 className="text-3xl font-bold tracking-[0.3em] text-foreground drop-shadow-lg uppercase" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>NOMAD</h1>
-          </IslamicFrame>
+          <button onClick={() => setNomadMenuOpen(true)} className="focus:outline-none active:scale-95 transition-transform">
+            <IslamicFrame variant={frameVariant} color={frameColor} className="px-12">
+              <h1 className="text-3xl font-bold tracking-[0.3em] text-foreground drop-shadow-lg uppercase" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>NOMAD</h1>
+            </IslamicFrame>
+          </button>
         </div>
         
         <main className="max-w-lg mx-auto px-4 py-4">
@@ -171,6 +175,8 @@ const Index: React.FC = () => {
 
         <BottomNav />
       </div>
+
+      <NomadMenu open={nomadMenuOpen} onClose={() => setNomadMenuOpen(false)} />
     </>
   );
 };

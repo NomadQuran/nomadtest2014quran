@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Info, ChevronLeft, ChevronRight, Maximize2, Play } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BackgroundLayer from '@/components/layout/BackgroundLayer';
@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils';
 
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
+import { recordSurahVisit } from '@/components/home/NomadMenu';
 
 // Long surahs use CSS content-visibility for smooth native virtualization
 
@@ -64,6 +65,7 @@ const SurahPage: React.FC = () => {
   const { surahNumber } = useParams<{ surahNumber: string }>();
   const surahNum = useMemo(() => Number(surahNumber), [surahNumber]);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [ayahs, setAyahs] = useState<{ plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean }[]>([]);
   const [surahReady, setSurahReady] = useState(false);
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
@@ -384,6 +386,7 @@ const SurahPage: React.FC = () => {
         setAyahs(initialAyahs);
       }
       setSurahReady(true);
+      recordSurahVisit(num);
     };
 
     loadSurah();
@@ -396,6 +399,20 @@ const SurahPage: React.FC = () => {
       setRangeEnd(ayahs.length);
     }
   }, [ayahs.length, rangeEnd]);
+
+  // Scroll to specific ayah from query param (?ayah=N)
+  useEffect(() => {
+    if (!surahReady || ayahs.length === 0) return;
+    const ayahParam = searchParams.get('ayah');
+    if (!ayahParam) return;
+    const ayahNum = parseInt(ayahParam, 10);
+    if (!Number.isFinite(ayahNum) || ayahNum < 1 || ayahNum > ayahs.length) return;
+    const timer = setTimeout(() => {
+      const el = ayahRefs.current.get(ayahNum);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [surahReady, ayahs.length, searchParams]);
 
   // Auto-play all ayahs when navigating from "continue to next surah"
   const autoPlayTriggered = useRef<string | null>(null);
