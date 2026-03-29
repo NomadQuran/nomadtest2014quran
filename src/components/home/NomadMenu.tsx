@@ -269,7 +269,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                   <div>
                     <p className="text-xs text-muted-foreground uppercase tracking-wider">Daily Ayah</p>
                     <p className="text-sm font-medium text-foreground mt-0.5">
-                      {surahMap[dailyAyah.surahNumber]?.englishName} • Ayah {dailyAyah.ayahNumber}
+                      {surahMap.get(dailyAyah.surahNumber)?.englishName} • Ayah {dailyAyah.ayahNumber}
                     </p>
                   </div>
                   <button
