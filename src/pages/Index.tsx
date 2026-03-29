@@ -117,9 +117,11 @@ const Index: React.FC = () => {
       <div className="min-h-screen pb-20">
         {/* Ornamental Header */}
         <div className="pt-8 pb-4 flex justify-center px-6">
-          <IslamicFrame variant={frameVariant} color={frameColor} className="px-12">
-            <h1 className="text-3xl font-bold tracking-[0.3em] text-foreground drop-shadow-lg uppercase" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>NOMAD</h1>
-          </IslamicFrame>
+          <button onClick={() => setNomadMenuOpen(true)} className="focus:outline-none active:scale-95 transition-transform">
+            <IslamicFrame variant={frameVariant} color={frameColor} className="px-12">
+              <h1 className="text-3xl font-bold tracking-[0.3em] text-foreground drop-shadow-lg uppercase" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>NOMAD</h1>
+            </IslamicFrame>
+          </button>
         </div>
         
         <main className="max-w-lg mx-auto px-4 py-4">
