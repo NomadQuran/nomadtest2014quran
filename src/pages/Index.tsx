@@ -9,6 +9,7 @@ import IslamicFrame, { getStoredFrameVariant, FrameVariant, getStoredFrameColor,
 import { surahList } from '@/data/surahs';
 import { useQuran } from '@/context/QuranContext';
 import { useVirtualizedList } from '@/hooks/useVirtualizedList';
+import NomadMenu from '@/components/home/NomadMenu';
 
 const BOOKMARKS_KEY = 'surah-bookmarks';
 
