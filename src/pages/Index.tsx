@@ -15,6 +15,7 @@ const BOOKMARKS_KEY = 'surah-bookmarks';
 
 const Index: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
   const [bookmarkedSurahs, setBookmarkedSurahs] = useState<Set<number>>(new Set());
   const [frameVariant, setFrameVariant] = useState<FrameVariant>(getStoredFrameVariant());
   const [frameColor, setFrameColor] = useState<FrameColor>(getStoredFrameColor());
