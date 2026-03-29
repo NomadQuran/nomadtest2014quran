@@ -385,6 +385,7 @@ const SurahPage: React.FC = () => {
         setAyahs(initialAyahs);
       }
       setSurahReady(true);
+      recordSurahVisit(num);
     };
 
     loadSurah();

@@ -175,6 +175,8 @@ const Index: React.FC = () => {
 
         <BottomNav />
       </div>
+
+      <NomadMenu open={nomadMenuOpen} onClose={() => setNomadMenuOpen(false)} />
     </>
   );
 };
