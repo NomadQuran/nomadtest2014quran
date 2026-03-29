@@ -163,7 +163,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
       const parsed: { surahNumber: number; timestamp: number }[] = JSON.parse(raw);
       return parsed.map(h => ({
         ...h,
-        surah: surahMap[h.surahNumber],
+        surah: surahMap.get(h.surahNumber),
       })).filter(h => h.surah);
     } catch {
       return [];
