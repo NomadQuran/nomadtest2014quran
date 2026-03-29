@@ -400,6 +400,20 @@ const SurahPage: React.FC = () => {
     }
   }, [ayahs.length, rangeEnd]);
 
+  // Scroll to specific ayah from query param (?ayah=N)
+  useEffect(() => {
+    if (!surahReady || ayahs.length === 0) return;
+    const ayahParam = searchParams.get('ayah');
+    if (!ayahParam) return;
+    const ayahNum = parseInt(ayahParam, 10);
+    if (!Number.isFinite(ayahNum) || ayahNum < 1 || ayahNum > ayahs.length) return;
+    const timer = setTimeout(() => {
+      const el = ayahRefs.current.get(ayahNum);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [surahReady, ayahs.length, searchParams]);
+
   // Auto-play all ayahs when navigating from "continue to next surah"
   const autoPlayTriggered = useRef<string | null>(null);
   const expectedAyahCount = surah?.numberOfAyahs || 0;
