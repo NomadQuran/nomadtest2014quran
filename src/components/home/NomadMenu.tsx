@@ -114,22 +114,25 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
       const kfgqpc = await getKfgqpcSurah(surah.number);
       const arabicText = kfgqpc?.chapter?.find(a => a.verse === ayahNum)?.text || '';
 
-      // Fetch translation
+      // Fetch translation using full edition file (same pattern as useQuranData)
       let translation = '';
       const editionId = selectedEdition?.id || 'eng-mustafakhlat';
-      try {
-        const res = await fetch(
-          `https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/${editionId}/${surah.number}.json`
-        );
-        if (res.ok) {
+      const translationUrls = [
+        `https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/${editionId}.json`,
+        `https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/${editionId}.json`,
+      ];
+      for (const url of translationUrls) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
           const data = await res.json();
-          const arr = Array.isArray(data) ? data : data?.chapter;
-          if (Array.isArray(arr)) {
-            const found = arr.find((v: any) => v.verse === ayahNum);
+          if (data?.quran && Array.isArray(data.quran)) {
+            const found = data.quran.find((v: any) => Number(v.chapter) === surah.number && Number(v.verse) === ayahNum);
             if (found) translation = found.text;
           }
-        }
-      } catch {}
+          break;
+        } catch {}
+      }
 
       const ayahData: DailyAyahData = {
         surahNumber: surah.number,
@@ -160,7 +163,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
       const parsed: { surahNumber: number; timestamp: number }[] = JSON.parse(raw);
       return parsed.map(h => ({
         ...h,
-        surah: surahMap[h.surahNumber],
+        surah: surahMap.get(h.surahNumber),
       })).filter(h => h.surah);
     } catch {
       return [];
@@ -174,7 +177,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
       const raw = localStorage.getItem(BOOKMARKS_KEY);
       if (!raw) return [];
       const nums: number[] = JSON.parse(raw);
-      return nums.map(n => surahMap[n]).filter(Boolean);
+      return nums.map(n => surahMap.get(n)).filter(Boolean);
     } catch {
       return [];
     }
@@ -188,7 +191,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
       if (!raw) return [];
       return (JSON.parse(raw) as AyahBookmark[]).map(b => ({
         ...b,
-        surah: surahMap[b.surahNumber],
+        surah: surahMap.get(b.surahNumber),
       })).filter(b => b.surah);
     } catch {
       return [];
@@ -266,7 +269,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                   <div>
                     <p className="text-xs text-muted-foreground uppercase tracking-wider">Daily Ayah</p>
                     <p className="text-sm font-medium text-foreground mt-0.5">
-                      {surahMap[dailyAyah.surahNumber]?.englishName} • Ayah {dailyAyah.ayahNumber}
+                      {surahMap.get(dailyAyah.surahNumber)?.englishName} • Ayah {dailyAyah.ayahNumber}
                     </p>
                   </div>
                   <button
