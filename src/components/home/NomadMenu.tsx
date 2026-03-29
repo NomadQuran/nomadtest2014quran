@@ -114,22 +114,25 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
       const kfgqpc = await getKfgqpcSurah(surah.number);
       const arabicText = kfgqpc?.chapter?.find(a => a.verse === ayahNum)?.text || '';
 
-      // Fetch translation
+      // Fetch translation using full edition file (same pattern as useQuranData)
       let translation = '';
       const editionId = selectedEdition?.id || 'eng-mustafakhlat';
-      try {
-        const res = await fetch(
-          `https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/${editionId}/${surah.number}.json`
-        );
-        if (res.ok) {
+      const translationUrls = [
+        `https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/${editionId}.json`,
+        `https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/${editionId}.json`,
+      ];
+      for (const url of translationUrls) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
           const data = await res.json();
-          const arr = Array.isArray(data) ? data : data?.chapter;
-          if (Array.isArray(arr)) {
-            const found = arr.find((v: any) => v.verse === ayahNum);
+          if (data?.quran && Array.isArray(data.quran)) {
+            const found = data.quran.find((v: any) => Number(v.chapter) === surah.number && Number(v.verse) === ayahNum);
             if (found) translation = found.text;
           }
-        }
-      } catch {}
+          break;
+        } catch {}
+      }
 
       const ayahData: DailyAyahData = {
         surahNumber: surah.number,
