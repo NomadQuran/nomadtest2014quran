@@ -191,7 +191,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
       if (!raw) return [];
       return (JSON.parse(raw) as AyahBookmark[]).map(b => ({
         ...b,
-        surah: surahMap[b.surahNumber],
+        surah: surahMap.get(b.surahNumber),
       })).filter(b => b.surah);
     } catch {
       return [];
