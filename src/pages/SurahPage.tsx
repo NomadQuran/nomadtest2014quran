@@ -279,7 +279,7 @@ const SurahPage: React.FC = () => {
           localStorage.setItem(`pinned-ayahs-${surahNumber}`, JSON.stringify([...next]));
         }
         // Sync pins to ayah-bookmarks for NomadMenu
-        syncPinsToBookmarks(surahNumber, next);
+        syncPinsToBookmarks(Number(surahNumber), next);
       }
       return next;
     });
