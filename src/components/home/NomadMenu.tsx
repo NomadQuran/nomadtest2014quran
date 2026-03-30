@@ -4,7 +4,6 @@ import { X, BookOpen, History, Bookmark, ChevronRight, RefreshCw } from 'lucide-
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { surahList, surahMap } from '@/data/surahs';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
-import { useQuran } from '@/context/QuranContext';
 import { cn } from '@/lib/utils';
 
 const HISTORY_KEY = 'surah-view-history';
