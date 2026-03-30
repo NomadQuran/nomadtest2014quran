@@ -711,7 +711,7 @@ const SurahPage: React.FC = () => {
                       index={index}
                       isCurrentlyPlaying={isAyahPlaying}
                       isRangePlaybackActive={rangePlaybackActive}
-                      isPinned={pinnedAyah === ayahNum}
+                      isPinned={pinnedAyahs.has(ayahNum)}
                       onTogglePin={togglePinnedAyah}
                       skipAnimation={skipAnimation}
                       solidWhiteCard={solidWhiteCard}
