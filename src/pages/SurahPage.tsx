@@ -102,12 +102,14 @@ const SurahPage: React.FC = () => {
     return saved ? JSON.parse(saved) : false;
   });
   
-  // Pinned ayah state (stored per surah)
+  // Pinned ayahs state (multiple pins per surah)
   const [skipAnimation, setSkipAnimation] = useState(false);
-  const [pinnedAyah, setPinnedAyah] = useState<number | null>(() => {
-    if (!surahNumber) return null;
-    const stored = localStorage.getItem(`pinned-ayah-${surahNumber}`);
-    return stored ? JSON.parse(stored) : null;
+  const [pinnedAyahs, setPinnedAyahs] = useState<Set<number>>(() => {
+    if (!surahNumber) return new Set();
+    try {
+      const stored = localStorage.getItem(`pinned-ayahs-${surahNumber}`);
+      return stored ? new Set(JSON.parse(stored) as number[]) : new Set();
+    } catch { return new Set(); }
   });
   
   const ayahRefs = useRef<Map<number, HTMLDivElement>>(new Map());
