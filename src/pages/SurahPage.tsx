@@ -270,11 +270,13 @@ const SurahPage: React.FC = () => {
     });
   }, [surahNumber]);
 
-  // Load pinned ayah when surah changes
+  // Load pinned ayahs when surah changes
   useEffect(() => {
     if (surahNumber) {
-      const stored = localStorage.getItem(`pinned-ayah-${surahNumber}`);
-      setPinnedAyah(stored ? JSON.parse(stored) : null);
+      try {
+        const stored = localStorage.getItem(`pinned-ayahs-${surahNumber}`);
+        setPinnedAyahs(stored ? new Set(JSON.parse(stored) as number[]) : new Set());
+      } catch { setPinnedAyahs(new Set()); }
     }
   }, [surahNumber]);
 
