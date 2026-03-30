@@ -139,7 +139,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     } finally {
       setLoadingAyah(false);
     }
-  }, [today, selectedEdition]);
+  }, [today]);
 
   useEffect(() => {
     if (open) loadDailyAyah();
