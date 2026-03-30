@@ -77,7 +77,7 @@ interface NomadMenuProps {
 
 const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
   const navigate = useNavigate();
-  const { selectedEdition } = useQuran();
+  
   const [dailyAyah, setDailyAyah] = useState<DailyAyahData | null>(null);
   const [loadingAyah, setLoadingAyah] = useState(false);
 
