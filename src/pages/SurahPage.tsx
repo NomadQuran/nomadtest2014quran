@@ -433,10 +433,21 @@ const SurahPage: React.FC = () => {
     if (!ayahParam) return;
     const ayahNum = parseInt(ayahParam, 10);
     if (!Number.isFinite(ayahNum) || ayahNum < 1 || ayahNum > ayahs.length) return;
-    const timer = setTimeout(() => {
+    // Scroll with retries to handle content-visibility layout estimation
+    let attempts = 0;
+    const maxAttempts = 5;
+    const scrollToAyah = () => {
       const el = ayahRefs.current.get(ayahNum);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 200);
+      if (el) {
+        el.scrollIntoView({ behavior: attempts === 0 ? 'instant' : 'smooth', block: 'center' });
+        // Re-scroll after layout settles (content-visibility recalculates heights)
+        if (attempts < maxAttempts) {
+          attempts++;
+          setTimeout(scrollToAyah, 300);
+        }
+      }
+    };
+    const timer = setTimeout(scrollToAyah, 300);
     return () => clearTimeout(timer);
   }, [surahReady, ayahs.length, searchParams]);
 
