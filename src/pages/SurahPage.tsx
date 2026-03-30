@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils';
 
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
-import { recordSurahVisit } from '@/components/home/NomadMenu';
+import { recordSurahVisit, toggleAyahBookmark } from '@/components/home/NomadMenu';
 
 // Long surahs use CSS content-visibility for smooth native virtualization
 
@@ -102,12 +102,14 @@ const SurahPage: React.FC = () => {
     return saved ? JSON.parse(saved) : false;
   });
   
-  // Pinned ayah state (stored per surah)
+  // Pinned ayahs state (multiple pins per surah)
   const [skipAnimation, setSkipAnimation] = useState(false);
-  const [pinnedAyah, setPinnedAyah] = useState<number | null>(() => {
-    if (!surahNumber) return null;
-    const stored = localStorage.getItem(`pinned-ayah-${surahNumber}`);
-    return stored ? JSON.parse(stored) : null;
+  const [pinnedAyahs, setPinnedAyahs] = useState<Set<number>>(() => {
+    if (!surahNumber) return new Set();
+    try {
+      const stored = localStorage.getItem(`pinned-ayahs-${surahNumber}`);
+      return stored ? new Set(JSON.parse(stored) as number[]) : new Set();
+    } catch { return new Set(); }
   });
   
   const ayahRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -246,26 +248,50 @@ const SurahPage: React.FC = () => {
     setShowRangeControls(false);
   }, [handleRangePlay, rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext]);
 
-  // Toggle pinned ayah
-  const togglePinnedAyah = useCallback((ayahNum: number) => {
-    setPinnedAyah(prev => {
-      const newValue = prev === ayahNum ? null : ayahNum;
-      if (surahNumber) {
-        if (newValue === null) {
-          localStorage.removeItem(`pinned-ayah-${surahNumber}`);
-        } else {
-          localStorage.setItem(`pinned-ayah-${surahNumber}`, JSON.stringify(newValue));
-        }
+  // Sync pins to ayah-bookmarks for NomadMenu
+  const syncPinsToBookmarks = useCallback((surahNum: number, pins: Set<number>) => {
+    try {
+      const raw = localStorage.getItem('ayah-bookmarks');
+      let bookmarks: { surahNumber: number; ayahNumber: number; timestamp: number }[] = raw ? JSON.parse(raw) : [];
+      // Remove existing bookmarks for this surah
+      bookmarks = bookmarks.filter(b => b.surahNumber !== surahNum);
+      // Add all current pins
+      for (const ayahNum of pins) {
+        bookmarks.unshift({ surahNumber: surahNum, ayahNumber: ayahNum, timestamp: Date.now() });
       }
-      return newValue;
+      localStorage.setItem('ayah-bookmarks', JSON.stringify(bookmarks));
+    } catch {}
+  }, []);
+
+  // Toggle pinned ayah (multiple allowed)
+  const togglePinnedAyah = useCallback((ayahNum: number) => {
+    setPinnedAyahs(prev => {
+      const next = new Set(prev);
+      if (next.has(ayahNum)) {
+        next.delete(ayahNum);
+      } else {
+        next.add(ayahNum);
+      }
+      if (surahNumber) {
+        if (next.size === 0) {
+          localStorage.removeItem(`pinned-ayahs-${surahNumber}`);
+        } else {
+          localStorage.setItem(`pinned-ayahs-${surahNumber}`, JSON.stringify([...next]));
+        }
+        // Sync pins to ayah-bookmarks for NomadMenu
+        syncPinsToBookmarks(Number(surahNumber), next);
+      }
+      return next;
     });
   }, [surahNumber]);
 
-  // Load pinned ayah when surah changes
+  // Load pinned ayahs when surah changes
   useEffect(() => {
     if (surahNumber) {
-      const stored = localStorage.getItem(`pinned-ayah-${surahNumber}`);
-      setPinnedAyah(stored ? JSON.parse(stored) : null);
+      try {
+        const stored = localStorage.getItem(`pinned-ayahs-${surahNumber}`);
+        setPinnedAyahs(stored ? new Set(JSON.parse(stored) as number[]) : new Set());
+      } catch { setPinnedAyahs(new Set()); }
     }
   }, [surahNumber]);
 
@@ -700,7 +726,7 @@ const SurahPage: React.FC = () => {
                       index={index}
                       isCurrentlyPlaying={isAyahPlaying}
                       isRangePlaybackActive={rangePlaybackActive}
-                      isPinned={pinnedAyah === ayahNum}
+                      isPinned={pinnedAyahs.has(ayahNum)}
                       onTogglePin={togglePinnedAyah}
                       skipAnimation={skipAnimation}
                       solidWhiteCard={solidWhiteCard}

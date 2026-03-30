@@ -4,7 +4,6 @@ import { X, BookOpen, History, Bookmark, ChevronRight, RefreshCw } from 'lucide-
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { surahList, surahMap } from '@/data/surahs';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
-import { useQuran } from '@/context/QuranContext';
 import { cn } from '@/lib/utils';
 
 const HISTORY_KEY = 'surah-view-history';
@@ -78,7 +77,7 @@ interface NomadMenuProps {
 
 const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
   const navigate = useNavigate();
-  const { selectedEdition } = useQuran();
+  
   const [dailyAyah, setDailyAyah] = useState<DailyAyahData | null>(null);
   const [loadingAyah, setLoadingAyah] = useState(false);
 
@@ -114,25 +113,17 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
       const kfgqpc = await getKfgqpcSurah(surah.number);
       const arabicText = kfgqpc?.chapter?.find(a => a.verse === ayahNum)?.text || '';
 
-      // Fetch translation using full edition file (same pattern as useQuranData)
+      // Fetch translation using quranapi.pages.dev (reliable fallback)
       let translation = '';
-      const editionId = selectedEdition?.id || 'eng-mustafakhlat';
-      const translationUrls = [
-        `https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/${editionId}.json`,
-        `https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/${editionId}.json`,
-      ];
-      for (const url of translationUrls) {
-        try {
-          const res = await fetch(url);
-          if (!res.ok) continue;
+      try {
+        const res = await fetch(`https://quranapi.pages.dev/api/${surah.number}.json`);
+        if (res.ok) {
           const data = await res.json();
-          if (data?.quran && Array.isArray(data.quran)) {
-            const found = data.quran.find((v: any) => Number(v.chapter) === surah.number && Number(v.verse) === ayahNum);
-            if (found) translation = found.text;
+          if (data?.english && Array.isArray(data.english) && data.english[ayahNum - 1]) {
+            translation = data.english[ayahNum - 1];
           }
-          break;
-        } catch {}
-      }
+        }
+      } catch {}
 
       const ayahData: DailyAyahData = {
         surahNumber: surah.number,
@@ -148,7 +139,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     } finally {
       setLoadingAyah(false);
     }
-  }, [today, selectedEdition]);
+  }, [today]);
 
   useEffect(() => {
     if (open) loadDailyAyah();
