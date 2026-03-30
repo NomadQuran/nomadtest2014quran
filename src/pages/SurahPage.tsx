@@ -248,6 +248,21 @@ const SurahPage: React.FC = () => {
     setShowRangeControls(false);
   }, [handleRangePlay, rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext]);
 
+  // Sync pins to ayah-bookmarks for NomadMenu
+  const syncPinsToBookmarks = useCallback((surahNum: number, pins: Set<number>) => {
+    try {
+      const raw = localStorage.getItem('ayah-bookmarks');
+      let bookmarks: { surahNumber: number; ayahNumber: number; timestamp: number }[] = raw ? JSON.parse(raw) : [];
+      // Remove existing bookmarks for this surah
+      bookmarks = bookmarks.filter(b => b.surahNumber !== surahNum);
+      // Add all current pins
+      for (const ayahNum of pins) {
+        bookmarks.unshift({ surahNumber: surahNum, ayahNumber: ayahNum, timestamp: Date.now() });
+      }
+      localStorage.setItem('ayah-bookmarks', JSON.stringify(bookmarks));
+    } catch {}
+  }, []);
+
   // Toggle pinned ayah (multiple allowed)
   const togglePinnedAyah = useCallback((ayahNum: number) => {
     setPinnedAyahs(prev => {
