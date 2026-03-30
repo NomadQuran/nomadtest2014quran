@@ -248,18 +248,25 @@ const SurahPage: React.FC = () => {
     setShowRangeControls(false);
   }, [handleRangePlay, rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext]);
 
-  // Toggle pinned ayah
+  // Toggle pinned ayah (multiple allowed)
   const togglePinnedAyah = useCallback((ayahNum: number) => {
-    setPinnedAyah(prev => {
-      const newValue = prev === ayahNum ? null : ayahNum;
-      if (surahNumber) {
-        if (newValue === null) {
-          localStorage.removeItem(`pinned-ayah-${surahNumber}`);
-        } else {
-          localStorage.setItem(`pinned-ayah-${surahNumber}`, JSON.stringify(newValue));
-        }
+    setPinnedAyahs(prev => {
+      const next = new Set(prev);
+      if (next.has(ayahNum)) {
+        next.delete(ayahNum);
+      } else {
+        next.add(ayahNum);
       }
-      return newValue;
+      if (surahNumber) {
+        if (next.size === 0) {
+          localStorage.removeItem(`pinned-ayahs-${surahNumber}`);
+        } else {
+          localStorage.setItem(`pinned-ayahs-${surahNumber}`, JSON.stringify([...next]));
+        }
+        // Sync pins to ayah-bookmarks for NomadMenu
+        syncPinsToBookmarks(surahNumber, next);
+      }
+      return next;
     });
   }, [surahNumber]);
 
