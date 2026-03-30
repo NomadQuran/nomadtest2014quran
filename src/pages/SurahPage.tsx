@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils';
 
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
-import { recordSurahVisit } from '@/components/home/NomadMenu';
+import { recordSurahVisit, toggleAyahBookmark } from '@/components/home/NomadMenu';
 
 // Long surahs use CSS content-visibility for smooth native virtualization
 
