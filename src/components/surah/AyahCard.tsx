@@ -108,19 +108,19 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
   const handleShare = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    // Strip HTML tags from tajweed text
     const plainArabic = arabicText.replace(/<[^>]*>/g, '');
-    const shareText = `${plainArabic}\n\n"${translation}"\n\n— Quran ${surahNumber}:${ayahNumber}`;
+    const appUrl = `${window.location.origin}/surah/${surahNumber}?ayah=${ayahNumber}`;
+    const shareText = `${plainArabic}\n\n"${translation}"\n\n— Quran ${surahNumber}:${ayahNumber}\n\n${appUrl}`;
 
     if (navigator.share) {
       try {
-        await navigator.share({ text: shareText });
+        await navigator.share({ text: shareText, url: appUrl });
       } catch {
-        // User cancelled or share failed silently
+        // User cancelled
       }
     } else {
       await navigator.clipboard.writeText(shareText);
-      toast.success('Ayah copied to clipboard');
+      toast.success('Ayah link copied to clipboard');
     }
   };
 
