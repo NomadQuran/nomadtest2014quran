@@ -230,6 +230,18 @@ const AyahCard: React.FC<AyahCardProps> = ({
             )}
           </Button>
           <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleShare}
+            className={cn(
+              "h-8 w-8",
+              !isSolidOverride && "text-muted-foreground hover:text-primary"
+            )}
+            style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
+          >
+            <Share2 className="w-4 h-4" />
+          </Button>
+          <Button
             variant={isThisPlaying && !isSolidOverride ? "gold" : "ghost"}
             size="icon"
             onClick={handlePlayPause}
