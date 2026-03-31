@@ -27,14 +27,9 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
       style={{ WebkitTapHighlightColor: 'transparent' }}
     >
       <div 
-        className={cn(
-          "group relative rounded-xl p-3 shadow-soft hover:shadow-card transition-colors duration-200 border border-border/50 hover:border-primary/30 overflow-hidden",
-          isBookmarked && "border-gold/50 hover:border-gold shadow-[0_4px_20px_-4px_hsl(var(--gold)/0.3)]"
-        )}
+        className="group relative rounded-xl p-3 shadow-soft hover:shadow-card transition-colors duration-200 border border-border/50 hover:border-primary/30 overflow-hidden"
         style={{ 
-          backgroundColor: isBookmarked 
-            ? 'hsl(var(--custom-surah-card, var(--custom-card)))' 
-            : 'hsl(var(--custom-surah-card, var(--custom-card)) / 0.85)' 
+          backgroundColor: 'hsl(var(--custom-surah-card, var(--custom-card)) / 0.85)' 
         }}
       >
         {/* Progress indicator */}

@@ -125,21 +125,17 @@ const AyahCard: React.FC<AyahCardProps> = ({
         shouldAnimate && "animate-fade-in-up",
         hideBorders
           ? "border-transparent shadow-none"
-          : isPinned
-            ? "border-gold shadow-[0_4px_20px_-4px_hsl(var(--gold)/0.4)]"
-            : isCurrentlyPlaying 
-              ? "border-primary shadow-lg" 
-              : isCurrentAyah && isMemorized
-                ? "border-gold shadow-glow" 
-                : isMemorized && !isCurrentlyPlaying
-                  ? "border-gold/40"
-                  : "border-border/50 hover:border-primary/30"
+          : isCurrentlyPlaying 
+            ? "border-primary shadow-lg" 
+            : isCurrentAyah && isMemorized
+              ? "border-gold shadow-glow" 
+              : isMemorized && !isCurrentlyPlaying
+                ? "border-gold/40"
+                : "border-border/50 hover:border-primary/30"
       )}
       style={{ 
         animationDelay,
-        backgroundColor: isPinned
-          ? 'hsl(var(--custom-ayah-card))'
-          : solidColor
+        backgroundColor: solidColor
             ? (isRangePlaybackActive && !isCurrentlyPlaying
               ? (solidWhiteCard ? 'rgba(255,255,255,0.15)' : 'rgba(232,220,200,0.2)')
               : solidColor)
