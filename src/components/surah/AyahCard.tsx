@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, Pause, BookmarkPlus, BookmarkCheck, CheckCircle2, Pin } from 'lucide-react';
+import { Play, Pause, BookmarkPlus, BookmarkCheck, CheckCircle2, Pin, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -106,6 +106,24 @@ const AyahCard: React.FC<AyahCardProps> = ({
     }
   };
 
+  const handleShare = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    // Strip HTML tags from tajweed text
+    const plainArabic = arabicText.replace(/<[^>]*>/g, '');
+    const shareText = `${plainArabic}\n\n"${translation}"\n\n— Quran ${surahNumber}:${ayahNumber}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ text: shareText });
+      } catch {
+        // User cancelled or share failed silently
+      }
+    } else {
+      await navigator.clipboard.writeText(shareText);
+      toast.success('Ayah copied to clipboard');
+    }
+  };
+
   // Use props instead of DOM reads (lifted to parent)
   const isSolidOverride = solidWhiteCard || solidBeigeCard;
   const solidColor = solidWhiteCard ? '#ffffff' : solidBeigeCard ? '#e8dcc8' : undefined;
@@ -182,7 +200,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
           )}
         </div>
         
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           <Button
             variant={isPinned && !isSolidOverride ? "gold" : "ghost"}
             size="icon"
@@ -210,6 +228,18 @@ const AyahCard: React.FC<AyahCardProps> = ({
             ) : (
               <BookmarkPlus className="w-4 h-4" />
             )}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleShare}
+            className={cn(
+              "h-8 w-8",
+              !isSolidOverride && "text-muted-foreground hover:text-primary"
+            )}
+            style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
+          >
+            <Share2 className="w-4 h-4" />
           </Button>
           <Button
             variant={isThisPlaying && !isSolidOverride ? "gold" : "ghost"}
