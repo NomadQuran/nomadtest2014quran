@@ -138,7 +138,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       style={{ 
         animationDelay,
         backgroundColor: isPinned
-          ? 'hsl(var(--gold) / 0.15)'
+          ? 'hsl(var(--custom-ayah-card))'
           : solidColor
             ? (isRangePlaybackActive && !isCurrentlyPlaying
               ? (solidWhiteCard ? 'rgba(255,255,255,0.15)' : 'rgba(232,220,200,0.2)')
