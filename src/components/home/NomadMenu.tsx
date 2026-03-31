@@ -1,15 +1,21 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, BookOpen, History, Bookmark, ChevronRight, RefreshCw } from 'lucide-react';
+import { X, BookOpen, History, Bookmark, ChevronRight, RefreshCw, FolderPlus, Folder, FolderOpen, MoreVertical, Pencil, Trash2, ChevronDown, Plus } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { surahList, surahMap } from '@/data/surahs';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
 import { cn } from '@/lib/utils';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 
 const HISTORY_KEY = 'surah-view-history';
 const BOOKMARKS_KEY = 'surah-bookmarks';
 const AYAH_BOOKMARKS_KEY = 'ayah-bookmarks';
 const DAILY_AYAH_KEY = 'daily-ayah';
+const FOLDERS_KEY = 'bookmark-folders';
+const FOLDER_ITEMS_KEY = 'bookmark-folder-items';
 
 interface DailyAyahData {
   surahNumber: number;
@@ -25,15 +31,49 @@ interface AyahBookmark {
   timestamp: number;
 }
 
+interface BookmarkFolder {
+  id: string;
+  name: string;
+  createdAt: number;
+}
+
+interface FolderItem {
+  folderId: string;
+  type: 'surah' | 'ayah';
+  surahNumber: number;
+  ayahNumber?: number;
+}
+
+// --- Folder storage helpers ---
+function getFolders(): BookmarkFolder[] {
+  try {
+    const raw = localStorage.getItem(FOLDERS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+
+function saveFolders(folders: BookmarkFolder[]) {
+  localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders));
+}
+
+function getFolderItems(): FolderItem[] {
+  try {
+    const raw = localStorage.getItem(FOLDER_ITEMS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+
+function saveFolderItems(items: FolderItem[]) {
+  localStorage.setItem(FOLDER_ITEMS_KEY, JSON.stringify(items));
+}
+
 /** Save surah visit to history */
 export function recordSurahVisit(surahNumber: number) {
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
     let history: { surahNumber: number; timestamp: number }[] = raw ? JSON.parse(raw) : [];
-    // Remove duplicate, add to front
     history = history.filter(h => h.surahNumber !== surahNumber);
     history.unshift({ surahNumber, timestamp: Date.now() });
-    // Keep last 50
     if (history.length > 50) history = history.slice(0, 50);
     localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
   } catch {}
@@ -77,15 +117,32 @@ interface NomadMenuProps {
 
 const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
   const navigate = useNavigate();
-  
+
   const [dailyAyah, setDailyAyah] = useState<DailyAyahData | null>(null);
   const [loadingAyah, setLoadingAyah] = useState(false);
+  const [folders, setFolders] = useState<BookmarkFolder[]>([]);
+  const [folderItems, setFolderItems] = useState<FolderItem[]>([]);
+  const [openFolderIds, setOpenFolderIds] = useState<Set<string>>(new Set());
+  const [showCreateFolder, setShowCreateFolder] = useState(false);
+  const [newFolderName, setNewFolderName] = useState('');
+  const [editingFolder, setEditingFolder] = useState<BookmarkFolder | null>(null);
+  const [editFolderName, setEditFolderName] = useState('');
+  const [folderMenuId, setFolderMenuId] = useState<string | null>(null);
+  // Move-to-folder state
+  const [moveItem, setMoveItem] = useState<{ type: 'surah' | 'ayah'; surahNumber: number; ayahNumber?: number } | null>(null);
 
   const today = new Date().toISOString().slice(0, 10);
 
+  // Load folders
+  useEffect(() => {
+    if (open) {
+      setFolders(getFolders());
+      setFolderItems(getFolderItems());
+    }
+  }, [open]);
+
   // Load daily ayah
   const loadDailyAyah = useCallback(async (forceNew = false) => {
-    // Check cache
     if (!forceNew) {
       try {
         const cached = localStorage.getItem(DAILY_AYAH_KEY);
@@ -101,7 +158,6 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
 
     setLoadingAyah(true);
     try {
-      // Pick a random surah and ayah using date as seed
       const seed = forceNew
         ? Date.now()
         : today.split('-').reduce((a, b) => a + parseInt(b), 0);
@@ -109,11 +165,9 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
       const surah = surahList[surahIdx];
       const ayahNum = (seed % surah.numberOfAyahs) + 1;
 
-      // Fetch Arabic text
       const kfgqpc = await getKfgqpcSurah(surah.number);
       const arabicText = kfgqpc?.chapter?.find(a => a.verse === ayahNum)?.text || '';
 
-      // Fetch translation using quranapi.pages.dev (reliable fallback)
       let translation = '';
       try {
         const res = await fetch(`https://quranapi.pages.dev/api/${surah.number}.json`);
@@ -189,6 +243,32 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     }
   }, [open]);
 
+  // Determine which items are in folders vs unfiled
+  const itemInFolder = useCallback((type: 'surah' | 'ayah', surahNumber: number, ayahNumber?: number) => {
+    return folderItems.find(fi =>
+      fi.type === type && fi.surahNumber === surahNumber && (type === 'surah' || fi.ayahNumber === ayahNumber)
+    );
+  }, [folderItems]);
+
+  const unfiledSurahs = useMemo(() => {
+    return bookmarkedSurahs.filter(s => !itemInFolder('surah', s!.number));
+  }, [bookmarkedSurahs, itemInFolder]);
+
+  const unfiledAyahs = useMemo(() => {
+    return bookmarkedAyahs.filter(b => !itemInFolder('ayah', b.surahNumber, b.ayahNumber));
+  }, [bookmarkedAyahs, itemInFolder]);
+
+  const getFolderContents = useCallback((folderId: string) => {
+    const items = folderItems.filter(fi => fi.folderId === folderId);
+    const surahs = items.filter(fi => fi.type === 'surah').map(fi => surahMap.get(fi.surahNumber)).filter(Boolean);
+    const ayahs = items.filter(fi => fi.type === 'ayah').map(fi => ({
+      surahNumber: fi.surahNumber,
+      ayahNumber: fi.ayahNumber!,
+      surah: surahMap.get(fi.surahNumber),
+    })).filter(a => a.surah);
+    return { surahs, ayahs };
+  }, [folderItems]);
+
   const navigateToSurah = (surahNumber: number, ayahNumber?: number) => {
     onClose();
     const path = ayahNumber
@@ -208,7 +288,132 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     return `${days}d ago`;
   };
 
+  // Folder CRUD
+  const handleCreateFolder = () => {
+    const name = newFolderName.trim();
+    if (!name) return;
+    const newFolder: BookmarkFolder = { id: crypto.randomUUID(), name, createdAt: Date.now() };
+    const updated = [...folders, newFolder];
+    setFolders(updated);
+    saveFolders(updated);
+    setNewFolderName('');
+    setShowCreateFolder(false);
+    toast.success(`Folder "${name}" created`);
+  };
+
+  const handleRenameFolder = () => {
+    if (!editingFolder) return;
+    const name = editFolderName.trim();
+    if (!name) return;
+    const updated = folders.map(f => f.id === editingFolder.id ? { ...f, name } : f);
+    setFolders(updated);
+    saveFolders(updated);
+    setEditingFolder(null);
+    setEditFolderName('');
+    toast.success('Folder renamed');
+  };
+
+  const handleDeleteFolder = (folderId: string) => {
+    const updated = folders.filter(f => f.id !== folderId);
+    setFolders(updated);
+    saveFolders(updated);
+    const updatedItems = folderItems.filter(fi => fi.folderId !== folderId);
+    setFolderItems(updatedItems);
+    saveFolderItems(updatedItems);
+    setFolderMenuId(null);
+    toast.info('Folder deleted');
+  };
+
+  const handleMoveToFolder = (folderId: string) => {
+    if (!moveItem) return;
+    // Remove from any existing folder
+    let updated = folderItems.filter(fi =>
+      !(fi.type === moveItem.type && fi.surahNumber === moveItem.surahNumber &&
+        (moveItem.type === 'surah' || fi.ayahNumber === moveItem.ayahNumber))
+    );
+    // Add to new folder
+    updated.push({
+      folderId,
+      type: moveItem.type,
+      surahNumber: moveItem.surahNumber,
+      ayahNumber: moveItem.ayahNumber,
+    });
+    setFolderItems(updated);
+    saveFolderItems(updated);
+    setMoveItem(null);
+    toast.success('Moved to folder');
+  };
+
+  const handleRemoveFromFolder = (type: 'surah' | 'ayah', surahNumber: number, ayahNumber?: number) => {
+    const updated = folderItems.filter(fi =>
+      !(fi.type === type && fi.surahNumber === surahNumber &&
+        (type === 'surah' || fi.ayahNumber === ayahNumber))
+    );
+    setFolderItems(updated);
+    saveFolderItems(updated);
+    toast.info('Removed from folder');
+  };
+
+  const toggleFolder = (folderId: string) => {
+    setOpenFolderIds(prev => {
+      const next = new Set(prev);
+      if (next.has(folderId)) next.delete(folderId);
+      else next.add(folderId);
+      return next;
+    });
+  };
+
   if (!open) return null;
+
+  const renderBookmarkItem = (
+    type: 'surah' | 'ayah',
+    surahNumber: number,
+    surahData: any,
+    ayahNumber?: number,
+    inFolder = false,
+  ) => (
+    <div
+      key={`${type}-${surahNumber}-${ayahNumber ?? 0}`}
+      className="flex items-center gap-1"
+    >
+      <button
+        onClick={() => navigateToSurah(surahNumber, ayahNumber)}
+        className="flex-1 flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 transition-colors text-left"
+        style={{ backgroundColor: 'hsl(var(--card) / 0.7)' }}
+      >
+        <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
+          <div className="absolute inset-0 rounded-lg rotate-45 bg-gold-gradient" />
+          <span className="relative text-primary-foreground font-semibold text-xs">{surahNumber}</span>
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium text-foreground">
+            {surahData.englishName}
+            {type === 'ayah' && <span className="text-muted-foreground"> :{ayahNumber}</span>}
+          </p>
+          <p className="text-xs text-muted-foreground">{surahData.englishNameTranslation}</p>
+        </div>
+        <Bookmark className="w-4 h-4 fill-gold text-gold shrink-0" />
+      </button>
+      {/* Move / remove from folder button */}
+      {inFolder ? (
+        <button
+          onClick={() => handleRemoveFromFolder(type, surahNumber, ayahNumber)}
+          className="p-2 rounded-lg text-muted-foreground hover:text-destructive transition-colors shrink-0"
+          title="Remove from folder"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+      ) : folders.length > 0 ? (
+        <button
+          onClick={() => setMoveItem({ type, surahNumber, ayahNumber })}
+          className="p-2 rounded-lg text-muted-foreground hover:text-primary transition-colors shrink-0"
+          title="Move to folder"
+        >
+          <FolderPlus className="w-3.5 h-3.5" />
+        </button>
+      ) : null}
+    </div>
+  );
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col animate-in fade-in duration-200">
@@ -327,63 +532,110 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
           {/* Bookmarks */}
           <TabsContent value="bookmarks" className="flex-1 overflow-y-auto pb-8">
             {bookmarkedSurahs.length === 0 && bookmarkedAyahs.length === 0 ? (
-              <p className="text-center text-muted-foreground py-20 text-sm">No bookmarks yet</p>
+              <div className="text-center py-20">
+                <p className="text-muted-foreground text-sm">No bookmarks yet</p>
+                <p className="text-muted-foreground/60 text-xs mt-1">Pin ayahs or bookmark surahs to see them here</p>
+              </div>
             ) : (
               <div className="space-y-4">
-                {bookmarkedSurahs.length > 0 && (
+                {/* Create folder button */}
+                <button
+                  onClick={() => setShowCreateFolder(true)}
+                  className="w-full flex items-center gap-2 p-3 rounded-xl border border-dashed border-border/60 hover:border-primary/40 transition-colors text-muted-foreground hover:text-foreground"
+                >
+                  <FolderPlus className="w-4 h-4" />
+                  <span className="text-sm">New Folder</span>
+                </button>
+
+                {/* Folders */}
+                {folders.map(folder => {
+                  const isOpen = openFolderIds.has(folder.id);
+                  const contents = getFolderContents(folder.id);
+                  const itemCount = contents.surahs.length + contents.ayahs.length;
+
+                  return (
+                    <div key={folder.id} className="rounded-xl border border-border/50 overflow-hidden" style={{ backgroundColor: 'hsl(var(--card) / 0.5)' }}>
+                      <button
+                        onClick={() => toggleFolder(folder.id)}
+                        className="w-full flex items-center gap-3 p-3 text-left hover:bg-muted/30 transition-colors"
+                      >
+                        {isOpen ? (
+                          <FolderOpen className="w-4.5 h-4.5 text-primary shrink-0" />
+                        ) : (
+                          <Folder className="w-4.5 h-4.5 text-primary shrink-0" />
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-foreground truncate">{folder.name}</p>
+                          <p className="text-[10px] text-muted-foreground">{itemCount} item{itemCount !== 1 ? 's' : ''}</p>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setFolderMenuId(folderMenuId === folder.id ? null : folder.id);
+                            }}
+                            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                          >
+                            <MoreVertical className="w-3.5 h-3.5" />
+                          </button>
+                          <ChevronDown className={cn("w-3.5 h-3.5 text-muted-foreground transition-transform", isOpen && "rotate-180")} />
+                        </div>
+                      </button>
+
+                      {/* Folder menu */}
+                      {folderMenuId === folder.id && (
+                        <div className="flex gap-2 px-3 pb-2">
+                          <button
+                            onClick={() => {
+                              setEditingFolder(folder);
+                              setEditFolderName(folder.name);
+                              setFolderMenuId(null);
+                            }}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-muted/50 hover:bg-muted text-foreground transition-colors"
+                          >
+                            <Pencil className="w-3 h-3" /> Rename
+                          </button>
+                          <button
+                            onClick={() => handleDeleteFolder(folder.id)}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-destructive/10 hover:bg-destructive/20 text-destructive transition-colors"
+                          >
+                            <Trash2 className="w-3 h-3" /> Delete
+                          </button>
+                        </div>
+                      )}
+
+                      {/* Folder contents */}
+                      {isOpen && (
+                        <div className="px-2 pb-2 space-y-1.5">
+                          {itemCount === 0 && (
+                            <p className="text-xs text-muted-foreground text-center py-4">
+                              Tap <FolderPlus className="w-3 h-3 inline" /> on a bookmark to add it here
+                            </p>
+                          )}
+                          {contents.surahs.map(s => renderBookmarkItem('surah', s!.number, s, undefined, true))}
+                          {contents.ayahs.map(a => renderBookmarkItem('ayah', a.surahNumber, a.surah, a.ayahNumber, true))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* Unfiled surahs */}
+                {unfiledSurahs.length > 0 && (
                   <div>
                     <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2 px-1">Surahs</p>
-                    <div className="space-y-2">
-                      {bookmarkedSurahs.map(surah => (
-                        <button
-                          key={surah!.number}
-                          onClick={() => navigateToSurah(surah!.number)}
-                          className="w-full flex items-center gap-3 p-3 rounded-xl border border-gold/30 hover:border-gold/50 transition-colors text-left"
-                          style={{ backgroundColor: 'hsl(var(--gold) / 0.1)' }}
-                        >
-                          <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
-                            <div className="absolute inset-0 rounded-lg rotate-45 bg-gold-gradient" />
-                            <span className="relative text-primary-foreground font-semibold text-xs">{surah!.number}</span>
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-foreground">{surah!.englishName}</p>
-                            <p className="text-xs text-muted-foreground">{surah!.englishNameTranslation}</p>
-                          </div>
-                          <div className="shrink-0">
-                            <Bookmark className="w-4 h-4 fill-gold text-gold" />
-                          </div>
-                        </button>
-                      ))}
+                    <div className="space-y-1.5">
+                      {unfiledSurahs.map(surah => renderBookmarkItem('surah', surah!.number, surah))}
                     </div>
                   </div>
                 )}
 
-                {bookmarkedAyahs.length > 0 && (
+                {/* Unfiled ayahs */}
+                {unfiledAyahs.length > 0 && (
                   <div>
                     <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2 px-1">Ayahs</p>
-                    <div className="space-y-2">
-                      {bookmarkedAyahs.map((b, i) => (
-                        <button
-                          key={`${b.surahNumber}-${b.ayahNumber}-${i}`}
-                          onClick={() => navigateToSurah(b.surahNumber, b.ayahNumber)}
-                          className="w-full flex items-center gap-3 p-3 rounded-xl border border-gold/30 hover:border-gold/50 transition-colors text-left"
-                          style={{ backgroundColor: 'hsl(var(--gold) / 0.1)' }}
-                        >
-                          <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
-                            <div className="absolute inset-0 rounded-lg rotate-45 bg-gold-gradient" />
-                            <span className="relative text-primary-foreground font-semibold text-xs">{b.surahNumber}</span>
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-foreground">
-                              {b.surah!.englishName} <span className="text-muted-foreground">:{b.ayahNumber}</span>
-                            </p>
-                            <p className="text-xs text-muted-foreground">{b.surah!.englishNameTranslation}</p>
-                          </div>
-                          <div className="shrink-0">
-                            <Bookmark className="w-4 h-4 fill-gold text-gold" />
-                          </div>
-                        </button>
-                      ))}
+                    <div className="space-y-1.5">
+                      {unfiledAyahs.map((b, i) => renderBookmarkItem('ayah', b.surahNumber, b.surah, b.ayahNumber))}
                     </div>
                   </div>
                 )}
@@ -392,6 +644,76 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Create folder dialog */}
+      <Dialog open={showCreateFolder} onOpenChange={setShowCreateFolder}>
+        <DialogContent className="max-w-[320px] rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-base">New Folder</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 pt-2">
+            <Input
+              placeholder="Folder name"
+              value={newFolderName}
+              onChange={e => setNewFolderName(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && handleCreateFolder()}
+              autoFocus
+              className="rounded-xl"
+            />
+            <div className="flex gap-2 justify-end">
+              <Button variant="ghost" size="sm" onClick={() => setShowCreateFolder(false)}>Cancel</Button>
+              <Button size="sm" onClick={handleCreateFolder} disabled={!newFolderName.trim()}>Create</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Rename folder dialog */}
+      <Dialog open={!!editingFolder} onOpenChange={v => !v && setEditingFolder(null)}>
+        <DialogContent className="max-w-[320px] rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-base">Rename Folder</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 pt-2">
+            <Input
+              placeholder="Folder name"
+              value={editFolderName}
+              onChange={e => setEditFolderName(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && handleRenameFolder()}
+              autoFocus
+              className="rounded-xl"
+            />
+            <div className="flex gap-2 justify-end">
+              <Button variant="ghost" size="sm" onClick={() => setEditingFolder(null)}>Cancel</Button>
+              <Button size="sm" onClick={handleRenameFolder} disabled={!editFolderName.trim()}>Save</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Move to folder dialog */}
+      <Dialog open={!!moveItem} onOpenChange={v => !v && setMoveItem(null)}>
+        <DialogContent className="max-w-[320px] rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-base">Move to Folder</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2 pt-2">
+            {folders.map(folder => (
+              <button
+                key={folder.id}
+                onClick={() => handleMoveToFolder(folder.id)}
+                className="w-full flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 hover:bg-muted/30 transition-colors text-left"
+              >
+                <Folder className="w-4 h-4 text-primary" />
+                <span className="text-sm font-medium text-foreground">{folder.name}</span>
+              </button>
+            ))}
+            {folders.length === 0 && (
+              <p className="text-sm text-muted-foreground text-center py-4">Create a folder first</p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
