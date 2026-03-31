@@ -106,6 +106,24 @@ const AyahCard: React.FC<AyahCardProps> = ({
     }
   };
 
+  const handleShare = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    // Strip HTML tags from tajweed text
+    const plainArabic = arabicText.replace(/<[^>]*>/g, '');
+    const shareText = `${plainArabic}\n\n"${translation}"\n\n— Quran ${surahNumber}:${ayahNumber}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ text: shareText });
+      } catch {
+        // User cancelled or share failed silently
+      }
+    } else {
+      await navigator.clipboard.writeText(shareText);
+      toast.success('Ayah copied to clipboard');
+    }
+  };
+
   // Use props instead of DOM reads (lifted to parent)
   const isSolidOverride = solidWhiteCard || solidBeigeCard;
   const solidColor = solidWhiteCard ? '#ffffff' : solidBeigeCard ? '#e8dcc8' : undefined;
