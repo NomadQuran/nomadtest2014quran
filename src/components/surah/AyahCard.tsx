@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, Pause, BookmarkPlus, BookmarkCheck, CheckCircle2, Pin } from 'lucide-react';
+import { Play, Pause, BookmarkPlus, BookmarkCheck, CheckCircle2, Pin, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
