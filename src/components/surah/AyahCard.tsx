@@ -200,7 +200,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
           )}
         </div>
         
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           <Button
             variant={isPinned && !isSolidOverride ? "gold" : "ghost"}
             size="icon"
