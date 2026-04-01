@@ -99,7 +99,8 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
           className="w-full justify-start gap-3"
           onClick={() => {
             onOpenChange(false);
-            onShareExternal();
+            // Delay so dialog fully unmounts before card screenshot
+            setTimeout(() => onShareExternal(), 350);
           }}
         >
           <ExternalLink className="w-4 h-4 text-primary" />
