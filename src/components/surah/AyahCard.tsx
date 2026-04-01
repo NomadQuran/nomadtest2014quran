@@ -110,8 +110,12 @@ const AyahCard: React.FC<AyahCardProps> = ({
     }
   };
 
-  const handleShare = async (e: React.MouseEvent) => {
+  const handleShare = (e: React.MouseEvent) => {
     e.stopPropagation();
+    setShareOpen(true);
+  };
+
+  const handleShareExternal = async () => {
     const appUrl = `${window.location.origin}/surah/${surahNumber}?ayah=${ayahNumber}`;
 
     // Capture the card as an image
