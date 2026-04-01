@@ -68,6 +68,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   onStopAudio,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
+  const [shareOpen, setShareOpen] = useState(false);
   // Use pre-computed level from parent (O(1)) instead of progress.find() (O(n))
   const level = memorizedLevel ?? 0;
   const isMemorized = level >= 1;
