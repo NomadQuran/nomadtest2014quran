@@ -340,7 +340,15 @@ const AyahCard: React.FC<AyahCardProps> = ({
         >
           {translation}
         </p>
-      )}
+       )}
+
+      <ShareAyahDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        surahNumber={surahNumber}
+        ayahNumber={ayahNumber}
+        onShareExternal={handleShareExternal}
+      />
     </div>
   );
 };
