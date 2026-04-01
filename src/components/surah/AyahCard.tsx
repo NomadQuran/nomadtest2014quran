@@ -110,11 +110,9 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
   const handleShare = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    const plainArabic = arabicText.replace(/<[^>]*>/g, '');
     const appUrl = `${window.location.origin}/surah/${surahNumber}?ayah=${ayahNumber}`;
-    const caption = `${plainArabic}\n\n"${translation}"\n\n— Quran ${surahNumber}:${ayahNumber}\n\n${appUrl}`;
 
-    // Try to capture the card as an image
+    // Capture the card as an image
     let imageFile: File | undefined;
     if (cardRef.current) {
       try {
@@ -127,13 +125,13 @@ const AyahCard: React.FC<AyahCardProps> = ({
         const blob = await res.blob();
         imageFile = new File([blob], `quran-${surahNumber}-${ayahNumber}.png`, { type: 'image/png' });
       } catch {
-        // Fall through to text-only sharing
+        // Fall through to link-only
       }
     }
 
     if (navigator.share) {
       try {
-        const shareData: ShareData = { text: caption, url: appUrl };
+        const shareData: ShareData = { text: appUrl };
         if (imageFile && navigator.canShare?.({ files: [imageFile] })) {
           shareData.files = [imageFile];
         }
@@ -142,7 +140,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
         // User cancelled
       }
     } else {
-      await navigator.clipboard.writeText(caption);
+      await navigator.clipboard.writeText(appUrl);
       toast.success('Ayah link copied to clipboard');
     }
   };
