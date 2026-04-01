@@ -112,16 +112,37 @@ const AyahCard: React.FC<AyahCardProps> = ({
     e.stopPropagation();
     const plainArabic = arabicText.replace(/<[^>]*>/g, '');
     const appUrl = `${window.location.origin}/surah/${surahNumber}?ayah=${ayahNumber}`;
-    const shareText = `${plainArabic}\n\n"${translation}"\n\n— Quran ${surahNumber}:${ayahNumber}\n\n${appUrl}`;
+    const caption = `${plainArabic}\n\n"${translation}"\n\n— Quran ${surahNumber}:${ayahNumber}\n\n${appUrl}`;
+
+    // Try to capture the card as an image
+    let imageFile: File | undefined;
+    if (cardRef.current) {
+      try {
+        const dataUrl = await toPng(cardRef.current, {
+          backgroundColor: '#1a1a2e',
+          pixelRatio: 2,
+          style: { borderColor: 'transparent' },
+        });
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        imageFile = new File([blob], `quran-${surahNumber}-${ayahNumber}.png`, { type: 'image/png' });
+      } catch {
+        // Fall through to text-only sharing
+      }
+    }
 
     if (navigator.share) {
       try {
-        await navigator.share({ text: shareText, url: appUrl });
+        const shareData: ShareData = { text: caption, url: appUrl };
+        if (imageFile && navigator.canShare?.({ files: [imageFile] })) {
+          shareData.files = [imageFile];
+        }
+        await navigator.share(shareData);
       } catch {
         // User cancelled
       }
     } else {
-      await navigator.clipboard.writeText(shareText);
+      await navigator.clipboard.writeText(caption);
       toast.success('Ayah link copied to clipboard');
     }
   };
