@@ -1,10 +1,11 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Play, Pause, BookmarkPlus, BookmarkCheck, CheckCircle2, Pin, Share2 } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
+import ShareAyahDialog from './ShareAyahDialog';
 
 interface AyahCardProps {
   surahNumber: number;
