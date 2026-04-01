@@ -66,6 +66,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   onPlayAyah,
   onStopAudio,
 }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
   // Use pre-computed level from parent (O(1)) instead of progress.find() (O(n))
   const level = memorizedLevel ?? 0;
   const isMemorized = level >= 1;
