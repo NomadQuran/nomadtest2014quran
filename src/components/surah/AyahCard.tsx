@@ -1,10 +1,11 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Play, Pause, BookmarkPlus, BookmarkCheck, CheckCircle2, Pin, Share2 } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
+import ShareAyahDialog from './ShareAyahDialog';
 
 interface AyahCardProps {
   surahNumber: number;
@@ -67,6 +68,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   onStopAudio,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
+  const [shareOpen, setShareOpen] = useState(false);
   // Use pre-computed level from parent (O(1)) instead of progress.find() (O(n))
   const level = memorizedLevel ?? 0;
   const isMemorized = level >= 1;
@@ -108,8 +110,12 @@ const AyahCard: React.FC<AyahCardProps> = ({
     }
   };
 
-  const handleShare = async (e: React.MouseEvent) => {
+  const handleShare = (e: React.MouseEvent) => {
     e.stopPropagation();
+    setShareOpen(true);
+  };
+
+  const handleShareExternal = async () => {
     const appUrl = `${window.location.origin}/surah/${surahNumber}?ayah=${ayahNumber}`;
 
     // Capture the card as an image
@@ -334,7 +340,15 @@ const AyahCard: React.FC<AyahCardProps> = ({
         >
           {translation}
         </p>
-      )}
+       )}
+
+      <ShareAyahDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        surahNumber={surahNumber}
+        ayahNumber={ayahNumber}
+        onShareExternal={handleShareExternal}
+      />
     </div>
   );
 };
