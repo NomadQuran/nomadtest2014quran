@@ -122,8 +122,12 @@ const AyahCard: React.FC<AyahCardProps> = ({
     let imageFile: File | undefined;
     if (cardRef.current) {
       try {
+        // Read the actual themed background from the card and page
+        const cardStyle = window.getComputedStyle(cardRef.current);
+        const pageBg = window.getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
+        const resolvedBg = pageBg ? `hsl(${pageBg})` : (cardStyle.backgroundColor || '#1a1a2e');
         const dataUrl = await toPng(cardRef.current, {
-          backgroundColor: '#1a1a2e',
+          backgroundColor: resolvedBg,
           pixelRatio: 2,
           style: { borderColor: 'transparent' },
         });
