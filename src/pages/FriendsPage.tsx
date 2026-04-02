@@ -823,6 +823,23 @@ interface ChatViewProps {
   friend: { id: string; username: string | null; avatar_url: string | null };
   onClose: () => void;
 }
+const linkifyContent = (text: string) => {
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  const parts = text.split(urlRegex);
+  return parts.map((part, i) => {
+    if (urlRegex.test(part)) {
+      // Internal app link → use router navigation
+      const isInternal = part.includes(window.location.origin);
+      const href = isInternal ? part.replace(window.location.origin, '') : part;
+      return isInternal ? (
+        <a key={i} href={href} className="underline font-medium break-all" onClick={(e) => { e.preventDefault(); window.location.href = href; }}>{part}</a>
+      ) : (
+        <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="underline font-medium break-all">{part}</a>
+      );
+    }
+    return part;
+  });
+};
 
 const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
   const { messages, loading, sendMessage } = useMessages(userId, friend.id);
@@ -876,7 +893,7 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
                     "max-w-[75%] rounded-2xl px-4 py-2 text-sm",
                     isMine ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-card border border-border rounded-bl-sm"
                   )}>
-                    <p>{msg.content}</p>
+                    <p>{linkifyContent(msg.content)}</p>
                     <p className={cn("text-[10px] mt-1", isMine ? "text-primary-foreground/60" : "text-muted-foreground")}>
                       {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>
