@@ -823,8 +823,25 @@ interface ChatViewProps {
   friend: { id: string; username: string | null; avatar_url: string | null };
   onClose: () => void;
 }
+const linkifyContent = (text: string) => {
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  const parts = text.split(urlRegex);
+  return parts.map((part, i) => {
+    if (urlRegex.test(part)) {
+      // Internal app link → use router navigation
+      const isInternal = part.includes(window.location.origin);
+      const href = isInternal ? part.replace(window.location.origin, '') : part;
+      return isInternal ? (
+        <a key={i} href={href} className="underline font-medium break-all" onClick={(e) => { e.preventDefault(); window.location.href = href; }}>{part}</a>
+      ) : (
+        <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="underline font-medium break-all">{part}</a>
+      );
+    }
+    return part;
+  });
+};
 
-const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
+
   const { messages, loading, sendMessage } = useMessages(userId, friend.id);
   const [input, setInput] = useState('');
   const messagesEndRef = React.useRef<HTMLDivElement>(null);
