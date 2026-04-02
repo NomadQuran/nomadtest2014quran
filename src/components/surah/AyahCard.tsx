@@ -125,7 +125,12 @@ const AyahCard: React.FC<AyahCardProps> = ({
         const dataUrl = await toPng(cardRef.current, {
           backgroundColor: '#1a1a2e',
           pixelRatio: 2,
-          style: { borderColor: 'transparent' },
+          style: { 
+            borderColor: 'transparent',
+            backgroundColor: solidColor || '#1e2a4a',
+            backdropFilter: 'none',
+            opacity: '1',
+          } as Partial<CSSStyleDeclaration>,
         });
         const res = await fetch(dataUrl);
         const blob = await res.blob();
