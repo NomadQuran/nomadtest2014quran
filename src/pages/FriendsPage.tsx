@@ -823,18 +823,51 @@ interface ChatViewProps {
   friend: { id: string; username: string | null; avatar_url: string | null };
   onClose: () => void;
 }
-const linkifyContent = (text: string) => {
+const renderMessageContent = (text: string) => {
+  const elements: React.ReactNode[] = [];
+  
+  // Extract [ayah-image]...[/ayah-image] blocks first
+  const imageRegex = /\[ayah-image\](.*?)\[\/ayah-image\]/g;
+  let lastIndex = 0;
+  let match;
+  
+  while ((match = imageRegex.exec(text)) !== null) {
+    // Text before the image tag
+    if (match.index > lastIndex) {
+      elements.push(...linkifyText(text.slice(lastIndex, match.index), elements.length));
+    }
+    // Render image
+    elements.push(
+      <img
+        key={`img-${elements.length}`}
+        src={match[1]}
+        alt="Shared Ayah"
+        className="rounded-lg max-w-full mt-1 mb-1"
+        loading="lazy"
+      />
+    );
+    lastIndex = match.index + match[0].length;
+  }
+  
+  // Remaining text after last image
+  if (lastIndex < text.length) {
+    elements.push(...linkifyText(text.slice(lastIndex), elements.length));
+  }
+  
+  return elements;
+};
+
+const linkifyText = (text: string, keyOffset: number): React.ReactNode[] => {
   const urlRegex = /(https?:\/\/[^\s]+)/g;
   const parts = text.split(urlRegex);
   return parts.map((part, i) => {
     if (urlRegex.test(part)) {
-      // Internal app link → use router navigation
       const isInternal = part.includes(window.location.origin);
       const href = isInternal ? part.replace(window.location.origin, '') : part;
       return isInternal ? (
-        <a key={i} href={href} className="underline font-medium break-all" onClick={(e) => { e.preventDefault(); window.location.href = href; }}>{part}</a>
+        <a key={`${keyOffset}-${i}`} href={href} className="underline font-medium break-all" onClick={(e) => { e.preventDefault(); window.location.href = href; }}>{part}</a>
       ) : (
-        <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="underline font-medium break-all">{part}</a>
+        <a key={`${keyOffset}-${i}`} href={part} target="_blank" rel="noopener noreferrer" className="underline font-medium break-all">{part}</a>
       );
     }
     return part;
