@@ -178,11 +178,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
           ? "border-transparent shadow-none"
           : isCurrentlyPlaying 
             ? "border-primary shadow-lg" 
-            : isCurrentAyah && isMemorized
-              ? "border-gold shadow-glow" 
-              : isMemorized && !isCurrentlyPlaying
-                ? "border-gold/40"
-                : "border-border/50 hover:border-primary/30"
+            : "border-border/50"
       )}
       style={{ 
         animationDelay,
