@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Send, ExternalLink, Check } from 'lucide-react';
+import { Send, ExternalLink, Check, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { toPng } from 'html-to-image';
 
 interface Friend {
   id: string;
@@ -19,7 +20,57 @@ interface ShareAyahDialogProps {
   surahNumber: number;
   ayahNumber: number;
   onShareExternal: () => void;
+  cardRef: React.RefObject<HTMLDivElement>;
+  solidColor?: string;
 }
+
+/** Capture the ayah card as a PNG data URL */
+const captureCardImage = async (
+  cardEl: HTMLDivElement,
+  solidColor?: string
+): Promise<string | null> => {
+  try {
+    return await toPng(cardEl, {
+      backgroundColor: '#1a1a2e',
+      pixelRatio: 2,
+      style: {
+        borderColor: 'transparent',
+        backgroundColor: solidColor || '#1e2a4a',
+        backdropFilter: 'none',
+        opacity: '1',
+      } as Partial<CSSStyleDeclaration>,
+    });
+  } catch {
+    return null;
+  }
+};
+
+/** Upload a data URL image to Supabase storage and return the public URL */
+const uploadCardImage = async (
+  dataUrl: string,
+  surahNumber: number,
+  ayahNumber: number
+): Promise<string | null> => {
+  try {
+    const res = await fetch(dataUrl);
+    const blob = await res.blob();
+    const fileName = `${Date.now()}-${surahNumber}-${ayahNumber}.png`;
+    
+    const { error } = await supabase.storage
+      .from('shared-ayahs')
+      .upload(fileName, blob, { contentType: 'image/png' });
+    
+    if (error) return null;
+    
+    const { data: urlData } = supabase.storage
+      .from('shared-ayahs')
+      .getPublicUrl(fileName);
+    
+    return urlData.publicUrl;
+  } catch {
+    return null;
+  }
+};
 
 const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
   open,
@@ -27,14 +78,18 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
   surahNumber,
   ayahNumber,
   onShareExternal,
+  cardRef,
+  solidColor,
 }) => {
   const [friends, setFriends] = useState<Friend[]>([]);
   const [loading, setLoading] = useState(true);
   const [sentTo, setSentTo] = useState<Set<string>>(new Set());
+  const [sendingTo, setSendingTo] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) {
       setSentTo(new Set());
+      setSendingTo(null);
       return;
     }
     
@@ -43,7 +98,6 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { setLoading(false); return; }
 
-      // Get accepted mutual follows (friends)
       const { data: outgoing } = await supabase
         .from('user_follows')
         .select('following_id')
@@ -69,14 +123,31 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
+    setSendingTo(friendId);
+
     const appUrl = `${window.location.origin}/surah/${surahNumber}?ayah=${ayahNumber}`;
-    const content = `📖 Shared Quran ${surahNumber}:${ayahNumber}\n${appUrl}`;
+
+    // Capture and upload the card image
+    let imageUrl: string | null = null;
+    if (cardRef.current) {
+      const dataUrl = await captureCardImage(cardRef.current, solidColor);
+      if (dataUrl) {
+        imageUrl = await uploadCardImage(dataUrl, surahNumber, ayahNumber);
+      }
+    }
+
+    // Build message: image URL on first line (if available), then deep link
+    const content = imageUrl
+      ? `[ayah-image]${imageUrl}[/ayah-image]\n${appUrl}`
+      : `📖 Shared Quran ${surahNumber}:${ayahNumber}\n${appUrl}`;
 
     const { error } = await supabase.from('messages').insert({
       sender_id: user.id,
       receiver_id: friendId,
       content,
     });
+
+    setSendingTo(null);
 
     if (error) {
       toast.error('Failed to send');
@@ -88,7 +159,7 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-sm" onClick={e => e.stopPropagation()}>
         <DialogHeader>
           <DialogTitle className="text-base">Share Ayah {surahNumber}:{ayahNumber}</DialogTitle>
         </DialogHeader>
@@ -99,7 +170,6 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
           className="w-full justify-start gap-3"
           onClick={() => {
             onOpenChange(false);
-            // Delay so dialog fully unmounts before card screenshot
             setTimeout(() => onShareExternal(), 350);
           }}
         >
@@ -117,14 +187,15 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
           ) : (
             friends.map(friend => {
               const alreadySent = sentTo.has(friend.id);
+              const isSending = sendingTo === friend.id;
               return (
                 <button
                   key={friend.id}
-                  onClick={() => !alreadySent && handleSendToFriend(friend.id)}
-                  disabled={alreadySent}
+                  onClick={() => !alreadySent && !isSending && handleSendToFriend(friend.id)}
+                  disabled={alreadySent || isSending}
                   className={cn(
                     "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors",
-                    alreadySent
+                    alreadySent || isSending
                       ? "opacity-60 cursor-default"
                       : "hover:bg-accent"
                   )}
@@ -140,6 +211,8 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
                   </span>
                   {alreadySent ? (
                     <Check className="w-4 h-4 text-green-500" />
+                  ) : isSending ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
                   ) : (
                     <Send className="w-4 h-4 text-muted-foreground" />
                   )}

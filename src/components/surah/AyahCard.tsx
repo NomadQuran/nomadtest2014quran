@@ -347,13 +347,18 @@ const AyahCard: React.FC<AyahCardProps> = ({
         </p>
        )}
 
-      <ShareAyahDialog
-        open={shareOpen}
-        onOpenChange={setShareOpen}
-        surahNumber={surahNumber}
-        ayahNumber={ayahNumber}
-        onShareExternal={handleShareExternal}
-      />
+      {/* Wrap in stopPropagation div so dialog interactions don't trigger focus mode */}
+      <div onClick={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()}>
+        <ShareAyahDialog
+          open={shareOpen}
+          onOpenChange={setShareOpen}
+          surahNumber={surahNumber}
+          ayahNumber={ayahNumber}
+          onShareExternal={handleShareExternal}
+          cardRef={cardRef}
+          solidColor={solidColor}
+        />
+      </div>
     </div>
   );
 };
