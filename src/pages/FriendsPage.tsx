@@ -841,7 +841,7 @@ const linkifyContent = (text: string) => {
   });
 };
 
-
+const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
   const { messages, loading, sendMessage } = useMessages(userId, friend.id);
   const [input, setInput] = useState('');
   const messagesEndRef = React.useRef<HTMLDivElement>(null);
