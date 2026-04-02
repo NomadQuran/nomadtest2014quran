@@ -926,7 +926,7 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
                     "max-w-[75%] rounded-2xl px-4 py-2 text-sm",
                     isMine ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-card border border-border rounded-bl-sm"
                   )}>
-                    <p>{linkifyContent(msg.content)}</p>
+                    <div>{renderMessageContent(msg.content)}</div>
                     <p className={cn("text-[10px] mt-1", isMine ? "text-primary-foreground/60" : "text-muted-foreground")}>
                       {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>
