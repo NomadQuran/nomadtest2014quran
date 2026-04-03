@@ -32,10 +32,22 @@ async function loadPageFont(pageNumber: number): Promise<string> {
   if (loadedFonts.has(fontName)) return fontName;
 
   try {
-    const fontFace = new FontFace(fontName, `url('${getFontUrl(pageNumber)}')`);
+    const fontUrl = getFontUrl(pageNumber);
+    const fontFace = new FontFace(fontName, `url('${fontUrl}')`);
     fontFace.display = 'block';
     await fontFace.load();
     document.fonts.add(fontFace);
+
+    // Also inject a <style> @font-face rule so html-to-image can discover
+    // and embed the font when capturing ayah cards as PNG.
+    let styleEl = document.getElementById('qcf-font-styles');
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'qcf-font-styles';
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent += `\n@font-face { font-family: '${fontName}'; src: url('${fontUrl}'); font-display: block; }`;
+
     loadedFonts.add(fontName);
   } catch (err) {
     console.error(`Failed to load QCF V4 font for page ${pageNumber}:`, err);
