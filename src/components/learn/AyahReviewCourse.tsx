@@ -243,9 +243,11 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
         setCorrectChoice(correctIndex);
       }
     } else if (mode === 'audio') {
-      const allArabicTexts = queueData.map(s => s.arabic);
+      // Use tajweedHtml for choices when tajweed is enabled so QuizCard can render them correctly
+      const getDisplayText = (s: AyahData) => useTajweed && s.tajweedHtml ? s.tajweedHtml : s.arabic;
+      const allArabicTexts = queueData.map(s => getDisplayText(s));
       const { choices: newChoices, correctIndex } = generateChoices(
-        queueData[index].arabic,
+        getDisplayText(queueData[index]),
         allArabicTexts
       );
       setChoices(newChoices);
