@@ -164,8 +164,10 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         setTajweedThemeState(getThemeById(profile.tajweed_theme_id));
       }
       
-      // Load color scheme
+      // Load color scheme — clear any stale inline overrides first
       if (profile.color_scheme) {
+        const { clearInlineThemeStyles } = await import('@/lib/themeUtils');
+        clearInlineThemeStyles();
         localStorage.setItem('color-scheme', profile.color_scheme);
         document.documentElement.setAttribute('data-scheme', profile.color_scheme);
       }

@@ -223,5 +223,5 @@ export const colorSchemes: ColorScheme[] = [
 ];
 
 export const getSchemeById = (id: string): ColorScheme => {
-  return colorSchemes.find(s => s.id === id) || colorSchemes[0];
+  return colorSchemes.find(s => s.id === id) || colorSchemes.find(s => s.id === 'nude-green') || colorSchemes[0];
 };

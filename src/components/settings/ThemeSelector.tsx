@@ -4,6 +4,7 @@ import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
 import { colorSchemes } from '@/data/colorSchemes';
 import { useProfile } from '@/context/ProfileContext';
+import { clearInlineThemeStyles } from '@/lib/themeUtils';
 
 const ThemeSelector: React.FC = () => {
   const { theme, setTheme, resolvedTheme } = useTheme();
@@ -16,11 +17,13 @@ const ThemeSelector: React.FC = () => {
   });
 
   const handleSchemeChange = (schemeId: string) => {
+    // Clear any inline custom theme overrides so data-scheme CSS takes effect
+    clearInlineThemeStyles();
     setColorScheme(schemeId);
     localStorage.setItem('color-scheme', schemeId);
     document.documentElement.setAttribute('data-scheme', schemeId);
     if (isAuthenticated) {
-      updateSettings({ color_scheme: schemeId });
+      updateSettings({ color_scheme: schemeId, custom_theme_colors: null });
     }
   };
 
