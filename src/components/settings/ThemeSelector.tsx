@@ -4,6 +4,7 @@ import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
 import { colorSchemes } from '@/data/colorSchemes';
 import { useProfile } from '@/context/ProfileContext';
+import { clearInlineThemeStyles } from '@/lib/themeUtils';
 
 const ThemeSelector: React.FC = () => {
   const { theme, setTheme, resolvedTheme } = useTheme();
