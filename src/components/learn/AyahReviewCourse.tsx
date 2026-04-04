@@ -537,7 +537,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
               onCorrect={() => handleAnswer(5)}
               onIncorrect={() => handleAnswer(1)}
               showTransliteration={showTransliteration}
-              useTajweed={useTajweed && !!currentAyah.tajweedHtml}
+              useTajweed={currentQuizMode === 'audio' ? choicesAreTajweed : (useTajweed && !!currentAyah.tajweedHtml)}
             />
           )}
 
