@@ -98,6 +98,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
   });
   const [choices, setChoices] = useState<string[]>([]);
   const [correctChoice, setCorrectChoice] = useState(0);
+  const [choicesAreTajweed, setChoicesAreTajweed] = useState(false);
 
   // Scroll to top on mount
   useEffect(() => {
@@ -243,8 +244,10 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
         setCorrectChoice(correctIndex);
       }
     } else if (mode === 'audio') {
-      // Use tajweedHtml for choices when tajweed is enabled so QuizCard can render them correctly
-      const getDisplayText = (s: AyahData) => useTajweed && s.tajweedHtml ? s.tajweedHtml : s.arabic;
+      // Use tajweedHtml for choices ONLY when ALL ayahs have it; otherwise fall back to plain arabic
+      const allHaveTajweed = useTajweed && queueData.every(s => !!s.tajweedHtml);
+      setChoicesAreTajweed(allHaveTajweed);
+      const getDisplayText = (s: AyahData) => allHaveTajweed ? s.tajweedHtml! : s.arabic;
       const allArabicTexts = queueData.map(s => getDisplayText(s));
       const { choices: newChoices, correctIndex } = generateChoices(
         getDisplayText(queueData[index]),
@@ -534,7 +537,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
               onCorrect={() => handleAnswer(5)}
               onIncorrect={() => handleAnswer(1)}
               showTransliteration={showTransliteration}
-              useTajweed={useTajweed && !!currentAyah.tajweedHtml}
+              useTajweed={currentQuizMode === 'audio' ? choicesAreTajweed : (useTajweed && !!currentAyah.tajweedHtml)}
             />
           )}
 
