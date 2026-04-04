@@ -230,29 +230,33 @@ const QuizCard: React.FC<QuizCardProps> = ({
         </div>
         
         <div className="grid grid-cols-1 gap-3">
-          {choices.map((choice, index) => (
-            <button
-              key={index}
-              onClick={() => handleChoice(index)}
-              disabled={showResult}
-              className={cn(
-                "p-4 rounded-xl border-2 text-right transition-all",
-                showResult && index === correctChoice && "border-primary bg-primary/10",
-                showResult && index === selectedChoice && index !== correctChoice && "border-destructive bg-destructive/10",
-                !showResult && "border-border hover:border-primary/50"
-              )}
-            >
-              {useTajweed ? (
-                <p 
-                  className="tajweed-text text-foreground text-right"
-                  style={{ fontSize: '1.125rem', lineHeight: '2' }}
-                  dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(choice) }}
-                />
-              ) : (
-                <p className="font-arabic text-lg leading-relaxed">{choice}</p>
-              )}
-            </button>
-          ))}
+          {choices.map((choice, index) => {
+            // Auto-detect if this specific choice contains QCF V4 tajweed HTML
+            const isTajweedChoice = useTajweed && choice.includes('qcf-word');
+            return (
+              <button
+                key={index}
+                onClick={() => handleChoice(index)}
+                disabled={showResult}
+                className={cn(
+                  "p-4 rounded-xl border-2 text-right transition-all",
+                  showResult && index === correctChoice && "border-primary bg-primary/10",
+                  showResult && index === selectedChoice && index !== correctChoice && "border-destructive bg-destructive/10",
+                  !showResult && "border-border hover:border-primary/50"
+                )}
+              >
+                {isTajweedChoice ? (
+                  <p 
+                    className="tajweed-text text-foreground text-right"
+                    style={{ fontSize: '1.125rem', lineHeight: '2' }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(choice) }}
+                  />
+                ) : (
+                  <p className="font-arabic text-lg leading-relaxed">{choice}</p>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {showHint && (

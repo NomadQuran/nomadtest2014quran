@@ -244,10 +244,9 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
         setCorrectChoice(correctIndex);
       }
     } else if (mode === 'audio') {
-      // Use tajweedHtml for choices ONLY when ALL ayahs have it; otherwise fall back to plain arabic
-      const allHaveTajweed = useTajweed && queueData.every(s => !!s.tajweedHtml);
-      setChoicesAreTajweed(allHaveTajweed);
-      const getDisplayText = (s: AyahData) => allHaveTajweed ? s.tajweedHtml! : s.arabic;
+      // Use tajweedHtml for each choice when available; per-choice detection in QuizCard handles mixed content
+      const getDisplayText = (s: AyahData) => useTajweed && s.tajweedHtml ? s.tajweedHtml : s.arabic;
+      setChoicesAreTajweed(useTajweed);
       const allArabicTexts = queueData.map(s => getDisplayText(s));
       const { choices: newChoices, correctIndex } = generateChoices(
         getDisplayText(queueData[index]),
