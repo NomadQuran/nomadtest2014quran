@@ -245,8 +245,8 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       }
     } else if (mode === 'audio') {
       // Use tajweedHtml for choices ONLY when ALL ayahs have it; otherwise fall back to plain arabic
-      // to avoid mixing QCF V4 glyph codes with KFGQPC text in the same choice set
       const allHaveTajweed = useTajweed && queueData.every(s => !!s.tajweedHtml);
+      setChoicesAreTajweed(allHaveTajweed);
       const getDisplayText = (s: AyahData) => allHaveTajweed ? s.tajweedHtml! : s.arabic;
       const allArabicTexts = queueData.map(s => getDisplayText(s));
       const { choices: newChoices, correctIndex } = generateChoices(
