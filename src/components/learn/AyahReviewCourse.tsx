@@ -98,6 +98,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
   });
   const [choices, setChoices] = useState<string[]>([]);
   const [correctChoice, setCorrectChoice] = useState(0);
+  const [choicesAreTajweed, setChoicesAreTajweed] = useState(false);
 
   // Scroll to top on mount
   useEffect(() => {
