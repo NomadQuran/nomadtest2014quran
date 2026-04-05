@@ -9,6 +9,7 @@ interface HeaderProps {
   subtitle?: string;
   showBack?: boolean;
   onBack?: () => void;
+  onTitleClick?: () => void;
   rightAction?: React.ReactNode;
   className?: string;
 }
