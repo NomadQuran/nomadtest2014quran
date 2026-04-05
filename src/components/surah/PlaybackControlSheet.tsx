@@ -114,7 +114,7 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
           </SheetTitle>
         </SheetHeader>
 
-        <div className="space-y-6">
+        <div className="space-y-6 overflow-y-auto flex-1 pb-2" style={{ scrollbarWidth: 'none' }}>
           {/* Current status */}
           {isPlaying && (
             <div className="bg-primary/10 rounded-xl p-4 text-center">
