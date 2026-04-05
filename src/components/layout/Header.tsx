@@ -19,6 +19,7 @@ const Header: React.FC<HeaderProps> = ({
   subtitle, 
   showBack = false, 
   onBack,
+  onTitleClick,
   rightAction,
   className 
 }) => {
