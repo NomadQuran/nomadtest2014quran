@@ -208,13 +208,10 @@ const AyahCard: React.FC<AyahCardProps> = ({
             {ayahNumber}
           </span>
           {isPinned && (
-            <span 
-              className={cn("text-xs px-2 py-0.5 rounded-full flex items-center gap-1", !isSolidOverride && "text-gold bg-gold/10")}
-              style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728', backgroundColor: solidWhiteCard ? 'rgba(0,0,0,0.08)' : 'rgba(74,55,40,0.12)' } : undefined}
-            >
-              <Pin className="w-3 h-3" />
-              Left off here
-            </span>
+            <Pin 
+              className="w-4 h-4"
+              style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : { color: 'hsl(var(--gold))' }}
+            />
           )}
           {isMastered && !isPinned && (
             <CheckCircle2 className="w-5 h-5" style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : { color: 'hsl(var(--gold))' }} />
