@@ -53,7 +53,10 @@ const Header: React.FC<HeaderProps> = ({
               <ArrowLeft className="w-5 h-5" />
             </Button>
           )}
-          <div>
+          <div
+            onClick={onTitleClick}
+            className={cn(onTitleClick && "cursor-pointer active:opacity-70 transition-opacity")}
+          >
             {title && (
               <h1 className={cn(
                 "font-semibold text-foreground",
