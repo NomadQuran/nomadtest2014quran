@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { Info, ChevronLeft, ChevronRight, Maximize2, Play } from 'lucide-react';
+import { Info, ChevronLeft, ChevronRight, Maximize2, Play, ArrowUp } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BackgroundLayer from '@/components/layout/BackgroundLayer';
 import BottomNav from '@/components/layout/BottomNav';
@@ -574,6 +574,9 @@ const SurahPage: React.FC = () => {
           onTitleClick={() => setNomadMenuOpen(true)}
           rightAction={
             <div className="flex items-center gap-1">
+              <Button variant="ghost" size="icon" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+                <ArrowUp className="w-5 h-5" />
+              </Button>
               <Button variant="ghost" size="icon" onClick={() => ayahs.length > 0 && enterFocusMode(0)}>
                 <Maximize2 className="w-5 h-5" />
               </Button>
