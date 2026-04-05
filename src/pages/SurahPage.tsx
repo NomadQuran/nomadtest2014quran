@@ -571,6 +571,7 @@ const SurahPage: React.FC = () => {
           title={surah.englishName}
           subtitle={`${surah.numberOfAyahs} verses`}
           showBack
+          onTitleClick={() => setNomadMenuOpen(true)}
           rightAction={
             <div className="flex items-center gap-1">
               <Button variant="ghost" size="icon" onClick={() => ayahs.length > 0 && enterFocusMode(0)}>
