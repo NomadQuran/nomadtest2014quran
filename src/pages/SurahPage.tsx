@@ -776,6 +776,7 @@ const SurahPage: React.FC = () => {
         numberOfAyahs={surah.numberOfAyahs}
       />
 
+      <NomadMenu open={nomadMenuOpen} onClose={() => setNomadMenuOpen(false)} />
       
       </div>
     </>
