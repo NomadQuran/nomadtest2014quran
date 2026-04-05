@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { Info, ChevronLeft, ChevronRight, Maximize2, Play } from 'lucide-react';
+import { Info, ChevronLeft, ChevronRight, Maximize2, Play, ArrowUp } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BackgroundLayer from '@/components/layout/BackgroundLayer';
 import BottomNav from '@/components/layout/BottomNav';
