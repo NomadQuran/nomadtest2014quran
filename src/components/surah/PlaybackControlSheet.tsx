@@ -106,7 +106,7 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
           )}
         </Button>
       </SheetTrigger>
-      <SheetContent side="bottom" className="rounded-t-2xl">
+      <SheetContent side="bottom" className="rounded-t-2xl max-h-[85vh] flex flex-col">
         <SheetHeader className="text-left mb-6">
           <SheetTitle className="flex items-center gap-2">
             <Settings2 className="w-5 h-5 text-primary" />
@@ -114,7 +114,7 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
           </SheetTitle>
         </SheetHeader>
 
-        <div className="space-y-6">
+        <div className="space-y-6 overflow-y-auto flex-1 pb-2" style={{ scrollbarWidth: 'none' }}>
           {/* Current status */}
           {isPlaying && (
             <div className="bg-primary/10 rounded-xl p-4 text-center">
