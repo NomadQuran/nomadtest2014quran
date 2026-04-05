@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils';
 
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
-import { recordSurahVisit, toggleAyahBookmark } from '@/components/home/NomadMenu';
+import NomadMenu, { recordSurahVisit, toggleAyahBookmark } from '@/components/home/NomadMenu';
 
 // Long surahs use CSS content-visibility for smooth native virtualization
 
@@ -70,6 +70,7 @@ const SurahPage: React.FC = () => {
   const [surahReady, setSurahReady] = useState(false);
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
+  const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [focusedAyahIndex, setFocusedAyahIndex] = useState(0);
   const [repeatMode, setRepeatMode] = useState<'none' | 'ayah' | 'surah'>('none');
@@ -570,6 +571,7 @@ const SurahPage: React.FC = () => {
           title={surah.englishName}
           subtitle={`${surah.numberOfAyahs} verses`}
           showBack
+          onTitleClick={() => setNomadMenuOpen(true)}
           rightAction={
             <div className="flex items-center gap-1">
               <Button variant="ghost" size="icon" onClick={() => ayahs.length > 0 && enterFocusMode(0)}>
@@ -774,6 +776,7 @@ const SurahPage: React.FC = () => {
         numberOfAyahs={surah.numberOfAyahs}
       />
 
+      <NomadMenu open={nomadMenuOpen} onClose={() => setNomadMenuOpen(false)} />
       
       </div>
     </>
