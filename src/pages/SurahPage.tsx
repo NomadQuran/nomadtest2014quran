@@ -70,6 +70,7 @@ const SurahPage: React.FC = () => {
   const [surahReady, setSurahReady] = useState(false);
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
+  const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [focusedAyahIndex, setFocusedAyahIndex] = useState(0);
   const [repeatMode, setRepeatMode] = useState<'none' | 'ayah' | 'surah'>('none');
