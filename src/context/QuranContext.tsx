@@ -338,12 +338,18 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const setArabicFontSize = useCallback((size: number) => {
     setArabicFontSizeState(size);
     localStorage.setItem('quran-arabic-font-size', String(size));
-  }, []);
+    if (isAuthenticated) {
+      updateSettings({ arabic_font_size: size });
+    }
+  }, [isAuthenticated, updateSettings]);
 
   const setTajweedFontSize = useCallback((size: number) => {
     setTajweedFontSizeState(size);
     localStorage.setItem('quran-tajweed-font-size', String(size));
-  }, []);
+    if (isAuthenticated) {
+      updateSettings({ tajweed_font_size: size });
+    }
+  }, [isAuthenticated, updateSettings]);
 
   // Debounced localStorage write for progress
   const progressWriteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
