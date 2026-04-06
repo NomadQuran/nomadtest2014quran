@@ -200,6 +200,36 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         localStorage.setItem('quran-favorite-editions', JSON.stringify(profile.favorite_editions));
       }
       
+      // Load font sizes
+      if (profile.arabic_font_size !== undefined) {
+        setArabicFontSizeState(profile.arabic_font_size);
+        localStorage.setItem('quran-arabic-font-size', String(profile.arabic_font_size));
+      }
+      if (profile.tajweed_font_size !== undefined) {
+        setTajweedFontSizeState(profile.tajweed_font_size);
+        localStorage.setItem('quran-tajweed-font-size', String(profile.tajweed_font_size));
+      }
+      
+      // Load word-by-word mode
+      if (profile.word_by_word_mode !== undefined) {
+        localStorage.setItem('quran-wbw-mode', JSON.stringify(profile.word_by_word_mode));
+      }
+      
+      // Load pinned ayahs
+      if (profile.pinned_ayahs && typeof profile.pinned_ayahs === 'object') {
+        const pinnedData = profile.pinned_ayahs as Record<string, number[]>;
+        for (const [surahNum, ayahs] of Object.entries(pinnedData)) {
+          if (Array.isArray(ayahs) && ayahs.length > 0) {
+            localStorage.setItem(`pinned-ayahs-${surahNum}`, JSON.stringify(ayahs));
+          }
+        }
+      }
+      
+      // Load ayah bookmarks
+      if (profile.ayah_bookmarks && Array.isArray(profile.ayah_bookmarks)) {
+        localStorage.setItem('ayah-bookmarks', JSON.stringify(profile.ayah_bookmarks));
+      }
+      
       // Trigger re-application of background and frame
       window.dispatchEvent(new Event('frame-changed'));
       // Re-apply background using the lazy-loading helper
