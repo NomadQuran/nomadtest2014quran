@@ -50,6 +50,11 @@ export interface Profile {
   frame_color: string;
   custom_theme_colors: Json | null;
   favorite_editions: Json | null;
+  arabic_font_size: number;
+  tajweed_font_size: number;
+  word_by_word_mode: boolean;
+  pinned_ayahs: Json | null;
+  ayah_bookmarks: Json | null;
 }
 
 interface ProfileContextType {
