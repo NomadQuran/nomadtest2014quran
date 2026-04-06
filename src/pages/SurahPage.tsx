@@ -18,6 +18,7 @@ import { useQuranData } from '@/hooks/useQuranData';
 import { useQuran } from '@/context/QuranContext';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { useAudio } from '@/context/AudioContext';
+import { useProfile } from '@/context/ProfileContext';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
