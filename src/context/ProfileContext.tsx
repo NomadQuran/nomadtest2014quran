@@ -208,6 +208,11 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
         theme_mode: data.theme_mode || 'system',
         favorite_editions: (data as any).favorite_editions || null,
         username_changes: (data as any).username_changes ?? 0,
+        arabic_font_size: (data as any).arabic_font_size ?? 0.9,
+        tajweed_font_size: (data as any).tajweed_font_size ?? 0.9,
+        word_by_word_mode: (data as any).word_by_word_mode ?? false,
+        pinned_ayahs: (data as any).pinned_ayahs || null,
+        ayah_bookmarks: (data as any).ayah_bookmarks || null,
       };
       
       setProfile(profileData);
