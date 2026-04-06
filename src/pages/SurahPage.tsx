@@ -131,6 +131,7 @@ const SurahPage: React.FC = () => {
   const virtualContainerRef = useRef<HTMLDivElement>(null);
 
   const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
+  const { isAuthenticated, updateSettings } = useProfile();
   const showTransliterationRef = useRef(showTransliteration);
   showTransliterationRef.current = showTransliteration;
 
