@@ -650,6 +650,9 @@ const SurahPage: React.FC = () => {
               const newValue = !wordByWordMode;
               setWordByWordMode(newValue);
               localStorage.setItem('quran-wbw-mode', JSON.stringify(newValue));
+              if (isAuthenticated) {
+                updateSettings({ word_by_word_mode: newValue });
+              }
               triggerHaptic('light');
             }}
           />
