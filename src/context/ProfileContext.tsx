@@ -18,6 +18,11 @@ export interface UserSettings {
   frame_color: string;
   custom_theme_colors: Json | null;
   favorite_editions: Json | null;
+  arabic_font_size: number;
+  tajweed_font_size: number;
+  word_by_word_mode: boolean;
+  pinned_ayahs: Json | null;
+  ayah_bookmarks: Json | null;
 }
 
 export interface Profile {
@@ -45,6 +50,11 @@ export interface Profile {
   frame_color: string;
   custom_theme_colors: Json | null;
   favorite_editions: Json | null;
+  arabic_font_size: number;
+  tajweed_font_size: number;
+  word_by_word_mode: boolean;
+  pinned_ayahs: Json | null;
+  ayah_bookmarks: Json | null;
 }
 
 interface ProfileContextType {
@@ -160,6 +170,11 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
           custom_theme_colors: (newProfile as any).custom_theme_colors || null,
           favorite_editions: (newProfile as any).favorite_editions || null,
           username_changes: (newProfile as any).username_changes ?? 0,
+          arabic_font_size: (newProfile as any).arabic_font_size ?? 0.9,
+          tajweed_font_size: (newProfile as any).tajweed_font_size ?? 0.9,
+          word_by_word_mode: (newProfile as any).word_by_word_mode ?? false,
+          pinned_ayahs: (newProfile as any).pinned_ayahs || null,
+          ayah_bookmarks: (newProfile as any).ayah_bookmarks || null,
         };
         
         setProfile(profileData);
@@ -193,6 +208,11 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
         theme_mode: data.theme_mode || 'system',
         favorite_editions: (data as any).favorite_editions || null,
         username_changes: (data as any).username_changes ?? 0,
+        arabic_font_size: (data as any).arabic_font_size ?? 0.9,
+        tajweed_font_size: (data as any).tajweed_font_size ?? 0.9,
+        word_by_word_mode: (data as any).word_by_word_mode ?? false,
+        pinned_ayahs: (data as any).pinned_ayahs || null,
+        ayah_bookmarks: (data as any).ayah_bookmarks || null,
       };
       
       setProfile(profileData);

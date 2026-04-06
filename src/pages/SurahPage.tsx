@@ -18,6 +18,7 @@ import { useQuranData } from '@/hooks/useQuranData';
 import { useQuran } from '@/context/QuranContext';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { useAudio } from '@/context/AudioContext';
+import { useProfile } from '@/context/ProfileContext';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
@@ -130,6 +131,7 @@ const SurahPage: React.FC = () => {
   const virtualContainerRef = useRef<HTMLDivElement>(null);
 
   const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
+  const { isAuthenticated, updateSettings } = useProfile();
   const showTransliterationRef = useRef(showTransliteration);
   showTransliterationRef.current = showTransliteration;
 
@@ -281,10 +283,41 @@ const SurahPage: React.FC = () => {
         }
         // Sync pins to ayah-bookmarks for NomadMenu
         syncPinsToBookmarks(Number(surahNumber), next);
+        
+        // Sync pinned ayahs and bookmarks to cloud
+        if (isAuthenticated) {
+          // Build full pinned_ayahs map from localStorage
+          const pinnedMap: Record<string, number[]> = {};
+          for (let i = 1; i <= 114; i++) {
+            try {
+              const stored = localStorage.getItem(`pinned-ayahs-${i}`);
+              if (stored) {
+                const parsed = JSON.parse(stored);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                  pinnedMap[String(i)] = parsed;
+                }
+              }
+            } catch {}
+          }
+          // Update current surah in the map
+          if (next.size === 0) {
+            delete pinnedMap[surahNumber];
+          } else {
+            pinnedMap[surahNumber] = [...next];
+          }
+          
+          const bookmarksRaw = localStorage.getItem('ayah-bookmarks');
+          const bookmarks = bookmarksRaw ? JSON.parse(bookmarksRaw) : [];
+          
+          updateSettings({ 
+            pinned_ayahs: pinnedMap as any, 
+            ayah_bookmarks: bookmarks as any 
+          });
+        }
       }
       return next;
     });
-  }, [surahNumber]);
+  }, [surahNumber, isAuthenticated, updateSettings, syncPinsToBookmarks]);
 
   // Load pinned ayahs when surah changes
   useEffect(() => {
@@ -649,6 +682,9 @@ const SurahPage: React.FC = () => {
               const newValue = !wordByWordMode;
               setWordByWordMode(newValue);
               localStorage.setItem('quran-wbw-mode', JSON.stringify(newValue));
+              if (isAuthenticated) {
+                updateSettings({ word_by_word_mode: newValue });
+              }
               triggerHaptic('light');
             }}
           />

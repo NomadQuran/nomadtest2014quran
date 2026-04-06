@@ -375,7 +375,9 @@ export type Database = {
       }
       profiles: {
         Row: {
+          arabic_font_size: number | null
           avatar_url: string | null
+          ayah_bookmarks: Json | null
           background_image: string | null
           background_opacity: number | null
           color_scheme: string | null
@@ -387,10 +389,12 @@ export type Database = {
           id: string
           invite_code: string | null
           level: number
+          pinned_ayahs: Json | null
           reciter_id: string | null
           show_translation: boolean | null
           show_transliteration: boolean | null
           streak: number
+          tajweed_font_size: number | null
           tajweed_theme_id: string | null
           theme_mode: string | null
           translation_edition: Json | null
@@ -398,10 +402,13 @@ export type Database = {
           use_tajweed: boolean | null
           username: string | null
           username_changes: number
+          word_by_word_mode: boolean | null
           xp: number
         }
         Insert: {
+          arabic_font_size?: number | null
           avatar_url?: string | null
+          ayah_bookmarks?: Json | null
           background_image?: string | null
           background_opacity?: number | null
           color_scheme?: string | null
@@ -413,10 +420,12 @@ export type Database = {
           id: string
           invite_code?: string | null
           level?: number
+          pinned_ayahs?: Json | null
           reciter_id?: string | null
           show_translation?: boolean | null
           show_transliteration?: boolean | null
           streak?: number
+          tajweed_font_size?: number | null
           tajweed_theme_id?: string | null
           theme_mode?: string | null
           translation_edition?: Json | null
@@ -424,10 +433,13 @@ export type Database = {
           use_tajweed?: boolean | null
           username?: string | null
           username_changes?: number
+          word_by_word_mode?: boolean | null
           xp?: number
         }
         Update: {
+          arabic_font_size?: number | null
           avatar_url?: string | null
+          ayah_bookmarks?: Json | null
           background_image?: string | null
           background_opacity?: number | null
           color_scheme?: string | null
@@ -439,10 +451,12 @@ export type Database = {
           id?: string
           invite_code?: string | null
           level?: number
+          pinned_ayahs?: Json | null
           reciter_id?: string | null
           show_translation?: boolean | null
           show_transliteration?: boolean | null
           streak?: number
+          tajweed_font_size?: number | null
           tajweed_theme_id?: string | null
           theme_mode?: string | null
           translation_edition?: Json | null
@@ -450,6 +464,7 @@ export type Database = {
           use_tajweed?: boolean | null
           username?: string | null
           username_changes?: number
+          word_by_word_mode?: boolean | null
           xp?: number
         }
         Relationships: []
