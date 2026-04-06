@@ -283,10 +283,41 @@ const SurahPage: React.FC = () => {
         }
         // Sync pins to ayah-bookmarks for NomadMenu
         syncPinsToBookmarks(Number(surahNumber), next);
+        
+        // Sync pinned ayahs and bookmarks to cloud
+        if (isAuthenticated) {
+          // Build full pinned_ayahs map from localStorage
+          const pinnedMap: Record<string, number[]> = {};
+          for (let i = 1; i <= 114; i++) {
+            try {
+              const stored = localStorage.getItem(`pinned-ayahs-${i}`);
+              if (stored) {
+                const parsed = JSON.parse(stored);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                  pinnedMap[String(i)] = parsed;
+                }
+              }
+            } catch {}
+          }
+          // Update current surah in the map
+          if (next.size === 0) {
+            delete pinnedMap[surahNumber];
+          } else {
+            pinnedMap[surahNumber] = [...next];
+          }
+          
+          const bookmarksRaw = localStorage.getItem('ayah-bookmarks');
+          const bookmarks = bookmarksRaw ? JSON.parse(bookmarksRaw) : [];
+          
+          updateSettings({ 
+            pinned_ayahs: pinnedMap as any, 
+            ayah_bookmarks: bookmarks as any 
+          });
+        }
       }
       return next;
     });
-  }, [surahNumber]);
+  }, [surahNumber, isAuthenticated, updateSettings, syncPinsToBookmarks]);
 
   // Load pinned ayahs when surah changes
   useEffect(() => {
