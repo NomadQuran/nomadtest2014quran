@@ -170,6 +170,11 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
           custom_theme_colors: (newProfile as any).custom_theme_colors || null,
           favorite_editions: (newProfile as any).favorite_editions || null,
           username_changes: (newProfile as any).username_changes ?? 0,
+          arabic_font_size: (newProfile as any).arabic_font_size ?? 0.9,
+          tajweed_font_size: (newProfile as any).tajweed_font_size ?? 0.9,
+          word_by_word_mode: (newProfile as any).word_by_word_mode ?? false,
+          pinned_ayahs: (newProfile as any).pinned_ayahs || null,
+          ayah_bookmarks: (newProfile as any).ayah_bookmarks || null,
         };
         
         setProfile(profileData);
