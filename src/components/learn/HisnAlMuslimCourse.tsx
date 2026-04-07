@@ -87,7 +87,7 @@ const DuaCard: React.FC<{
       {/* Content */}
       <div className="p-4">
         {/* Arabic */}
-        <p className="font-arabic text-xl md:text-2xl leading-loose text-foreground mb-3" dir="rtl">
+        <p className="font-dua text-xl md:text-2xl leading-loose text-foreground mb-3" dir="rtl">
           {dua.arabic}
         </p>
 
@@ -124,7 +124,7 @@ const ChapterCard: React.FC<{
   >
     <div className="flex items-center justify-between">
       <div className="flex-1">
-        <p className="font-arabic text-lg text-primary mb-1">{chapter.arabicName}</p>
+        <p className="font-dua text-lg text-primary mb-1">{chapter.arabicName}</p>
         <p className="font-medium text-foreground text-sm">{chapter.name}</p>
         <p className="text-xs text-muted-foreground mt-1">{duaCount} dua{duaCount !== 1 ? 's' : ''}</p>
       </div>
