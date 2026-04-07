@@ -58,7 +58,7 @@ const DhikrCard: React.FC<{
       </div>
     )}
     
-    <p className="font-arabic text-xl text-primary mb-1">{dhikr.arabicName}</p>
+    <p className="font-dua text-xl text-primary mb-1">{dhikr.arabicName}</p>
     <p className="font-semibold text-foreground text-sm">{dhikr.name}</p>
     <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{dhikr.translation}</p>
     <div className="flex items-center gap-2 mt-2">
@@ -269,7 +269,7 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
 
         {/* Arabic Text */}
         <div className="text-center mb-8">
-          <p className="font-arabic text-3xl md:text-4xl leading-relaxed text-foreground mb-4" dir="rtl">
+          <p className="font-dua text-3xl md:text-4xl leading-relaxed text-foreground mb-4" dir="rtl">
             {selectedDhikr.arabic}
           </p>
           <p className="text-sm text-muted-foreground italic mb-2">

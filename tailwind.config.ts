@@ -18,6 +18,7 @@ export default {
       fontFamily: {
         sans: ['Outfit', 'system-ui', 'sans-serif'],
         arabic: ['KFGQPC HAFS Uthmanic Script', 'Traditional Arabic', 'serif'],
+        dua: ['Amiri', 'Traditional Arabic', 'serif'],
       },
       colors: {
         border: "hsl(var(--border))",
