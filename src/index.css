@@ -13,16 +13,18 @@
 }
 
 @font-face {
-  font-family: 'Amiri';
-  src: url('https://fonts.gstatic.com/s/amiri/v27/J7aRnpd8CGxBHqUpvrIw74NL.woff2') format('woff2');
+  font-family: 'KFGQPC Uthman Taha Naskh';
+  src: url('https://sunnah.com/css/fonts/KFGQPCUthmanTahaNaskh.woff2') format('woff2'),
+       url('https://sunnah.com/css/fonts/KFGQPCUthmanTahaNaskh.woff') format('woff');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Amiri';
-  src: url('https://fonts.gstatic.com/s/amiri/v27/J7afnpd8CGxBHpUrtLYS6pNLAjk.woff2') format('woff2');
+  font-family: 'KFGQPC Uthman Taha Naskh';
+  src: url('https://sunnah.com/css/fonts/KFGQPCUthmanTahaNaskh-Bold.woff2') format('woff2'),
+       url('https://sunnah.com/css/fonts/KFGQPCUthmanTahaNaskh-Bold.woff') format('woff');
   font-weight: bold;
   font-style: normal;
   font-display: swap;
