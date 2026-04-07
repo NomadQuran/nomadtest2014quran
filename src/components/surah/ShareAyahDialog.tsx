@@ -30,12 +30,18 @@ const captureCardImage = async (
   solidColor?: string
 ): Promise<string | null> => {
   try {
+    const rootStyles = getComputedStyle(document.documentElement);
+    const bgHsl = rootStyles.getPropertyValue('--background').trim();
+    const cardHsl = rootStyles.getPropertyValue('--card').trim();
+    const themeBg = bgHsl ? `hsl(${bgHsl})` : '#1a1a2e';
+    const themeCard = cardHsl ? `hsl(${cardHsl})` : '#1e2a4a';
+
     return await toPng(cardEl, {
-      backgroundColor: '#1a1a2e',
+      backgroundColor: themeBg,
       pixelRatio: 2,
       style: {
         borderColor: 'transparent',
-        backgroundColor: solidColor || '#1e2a4a',
+        backgroundColor: solidColor || themeCard,
         backdropFilter: 'none',
         opacity: '1',
       } as Partial<CSSStyleDeclaration>,
