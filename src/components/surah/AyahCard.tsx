@@ -149,15 +149,20 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
     if (navigator.share) {
       try {
-        const shareData: ShareData = {
-          title: `Quran ${surahNumber}:${ayahNumber}`,
-          text: `📖 Quran ${surahNumber}:${ayahNumber}\n${appUrl}`,
-          url: appUrl,
-        };
         if (imageFile && navigator.canShare?.({ files: [imageFile] })) {
-          shareData.files = [imageFile];
+          // When sharing a file, most apps (Snapchat, Instagram) ignore text/url.
+          // Burn the link into the image filename as a fallback and only set text (no url to avoid duplicates in iMessage).
+          await navigator.share({
+            files: [imageFile],
+            title: `Quran ${surahNumber}:${ayahNumber}`,
+            text: appUrl,
+          });
+        } else {
+          await navigator.share({
+            title: `Quran ${surahNumber}:${ayahNumber}`,
+            url: appUrl,
+          });
         }
-        await navigator.share(shareData);
       } catch {
         // User cancelled
       }
