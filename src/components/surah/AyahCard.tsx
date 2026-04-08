@@ -118,16 +118,23 @@ const AyahCard: React.FC<AyahCardProps> = ({
   const handleShareExternal = async () => {
     const appUrl = `${window.location.origin}/surah/${surahNumber}?ayah=${ayahNumber}`;
 
+    // Read theme colors from CSS variables
+    const rootStyles = getComputedStyle(document.documentElement);
+    const bgHsl = rootStyles.getPropertyValue('--background').trim();
+    const cardHsl = rootStyles.getPropertyValue('--custom-ayah-card').trim() || rootStyles.getPropertyValue('--card').trim();
+    const themeBg = bgHsl ? `hsl(${bgHsl})` : `hsl(${cardHsl || '0 0% 10%'})`;
+    const themeCard = cardHsl ? `hsl(${cardHsl})` : themeBg;
+
     // Capture the card as an image
     let imageFile: File | undefined;
     if (cardRef.current) {
       try {
         const dataUrl = await toPng(cardRef.current, {
-          backgroundColor: '#1a1a2e',
+          backgroundColor: themeBg,
           pixelRatio: 2,
           style: { 
             borderColor: 'transparent',
-            backgroundColor: solidColor || '#1e2a4a',
+            backgroundColor: solidColor || themeCard,
             backdropFilter: 'none',
             opacity: '1',
           } as Partial<CSSStyleDeclaration>,
