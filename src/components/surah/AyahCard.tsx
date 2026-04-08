@@ -149,7 +149,11 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
     if (navigator.share) {
       try {
-        const shareData: ShareData = { text: appUrl };
+        const shareData: ShareData = {
+          title: `Quran ${surahNumber}:${ayahNumber}`,
+          text: `📖 Quran ${surahNumber}:${ayahNumber}\n${appUrl}`,
+          url: appUrl,
+        };
         if (imageFile && navigator.canShare?.({ files: [imageFile] })) {
           shareData.files = [imageFile];
         }
