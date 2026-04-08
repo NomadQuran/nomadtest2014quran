@@ -24,17 +24,24 @@ interface ShareAyahDialogProps {
   solidColor?: string;
 }
 
+/** Read the current theme's background & card colors from CSS variables */
+const getThemeColors = () => {
+  const rootStyles = getComputedStyle(document.documentElement);
+  const bgHsl = rootStyles.getPropertyValue('--background').trim();
+  const cardHsl = rootStyles.getPropertyValue('--card').trim();
+  const ayahCardHsl = rootStyles.getPropertyValue('--custom-ayah-card').trim();
+  const themeBg = bgHsl ? `hsl(${bgHsl})` : `hsl(${cardHsl || '0 0% 10%'})`;
+  const themeCard = ayahCardHsl ? `hsl(${ayahCardHsl})` : (cardHsl ? `hsl(${cardHsl})` : themeBg);
+  return { themeBg, themeCard };
+};
+
 /** Capture the ayah card as a PNG data URL */
 const captureCardImage = async (
   cardEl: HTMLDivElement,
   solidColor?: string
 ): Promise<string | null> => {
   try {
-    const rootStyles = getComputedStyle(document.documentElement);
-    const bgHsl = rootStyles.getPropertyValue('--background').trim();
-    const cardHsl = rootStyles.getPropertyValue('--card').trim();
-    const themeBg = bgHsl ? `hsl(${bgHsl})` : '#1a1a2e';
-    const themeCard = cardHsl ? `hsl(${cardHsl})` : '#1e2a4a';
+    const { themeBg, themeCard } = getThemeColors();
 
     return await toPng(cardEl, {
       backgroundColor: themeBg,
