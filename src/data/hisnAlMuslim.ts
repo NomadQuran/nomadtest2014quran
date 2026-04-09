@@ -1,3 +1,9 @@
+/**
+ * Hisn al-Muslim (Fortress of the Muslim) data
+ * Source: hisnmuslim.com official API
+ * Arabic text uses standard Unicode with tashkeel, compatible with KFGQPC Uthman Taha Naskh font.
+ */
+
 export interface HisnDua {
   id: number;
   chapter: string;
@@ -7,6 +13,7 @@ export interface HisnDua {
   transliteration: string;
   reference?: string;
   audioUrl?: string;
+  repeat?: number;
 }
 
 export interface HisnChapter {
@@ -14,3013 +21,3507 @@ export interface HisnChapter {
   name: string;
   arabicName: string;
   duas: HisnDua[];
+  audioUrl?: string;
 }
-
-const HISN_BASE = 'https://everyayah.com/data/hisnulmuslim/';
-
-let duaCounter = 1;
-const nextId = () => duaCounter++;
 
 export const hisnAlMuslim: HisnChapter[] = [
   {
     id: 1,
-    name: 'Upon waking up',
-    arabicName: 'أَذْكَارُ الِاسْتِيقَاظِ مِنَ النَّوْمِ',
+    name: "Supplications for when you wake up",
+    arabicName: "أذكار الاستيقاظ من النوم",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_002.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Upon waking up',
-        chapterArabic: 'أَذْكَارُ الِاسْتِيقَاظِ',
-        arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',
-        translation: 'All praise is for Allah who gave us life after having taken it from us and unto Him is the resurrection.',
-        transliteration: 'Alhamdu lillahil-ladhi ahyana ba\'da ma amatana wa ilayhin-nushur',
-        reference: 'Al-Bukhari',
-        audioUrl: `${HISN_BASE}1.mp3`,
+        id: 1,
+        chapter: "Supplications for when you wake up",
+        chapterArabic: "أذكار الاستيقاظ من النوم",
+        arabic: "الْحَمْدُ للَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا، وَإِلَيْهِ النُّشُورُ",
+        translation: "All praise is for Allah who gave us life after having taken it from us and unto Him is the resurrection.",
+        transliteration: "Alhamdu lillahil-lathee ahyana baAAda ma amatana wa-ilayhin-nushoor.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/1.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Upon waking up',
-        chapterArabic: 'أَذْكَارُ الِاسْتِيقَاظِ',
-        arabic: 'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ. سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ',
-        translation: 'There is none worthy of worship but Allah alone, Who has no partner, His is the dominion and to Him belongs all praise, and He is able to do all things. Glory is to Allah, and praise is to Allah, and there is none worthy of worship but Allah, and Allah is the Most Great. There is no might and no power except by Allah, the Most High, the Most Great.',
-        transliteration: 'La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa Huwa \'ala kulli shay\'in Qadir. Subhanallahi, wal-hamdu lillahi, wa la ilaha illallahu, wallahu Akbar, wa la hawla wa la quwwata illa billahil-\'Aliyyil-\'Adhim',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}2.mp3`,
+        id: 2,
+        chapter: "Supplications for when you wake up",
+        chapterArabic: "أذكار الاستيقاظ من النوم",
+        arabic: "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَريكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، سُبْحَانَ اللَّهِ، وَالْحَمْدُ للَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكبَرُ، وَلاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ الْعَلِيِّ الْعَظِيمِ، رَبِّ اغْفرْ لِي",
+        translation: "None has the right to be worshipped except Allah, alone without associate, to Him belongs sovereignty and praise and He is over all things wholly capable.  How perfect Allah is, and all praise is for Allah, and none has the right to be worshipped except Allah, Allah is the greatest and there is no power nor might except with Allah, The Most High, The Supreme.O my Lord forgive me",
+        transliteration: "La ilaha illal-lahu wahdahu la shareeka lah, lahul-mulku walahul-hamd, wahuwa AAala kulli shay-in qadeer, subhanal-lah, walhamdu lillah, wala  ilaha illal-lah wallahu akbar, wala hawla wala quwwata illa billahil-AAaliyyil AAatheem. Rabbigh-fir lee",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/2.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Upon waking up',
-        chapterArabic: 'أَذْكَارُ الِاسْتِيقَاظِ',
-        arabic: 'الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي فِي جَسَدِي، وَرَدَّ عَلَيَّ رُوحِي، وَأَذِنَ لِي بِذِكْرِهِ',
-        translation: 'All praise is for Allah who restored to me my health, returned my soul, and permitted me to remember Him.',
-        transliteration: 'Alhamdu lillahil-ladhi \'afani fi jasadi, wa radda \'alayya ruhi, wa adhina li bidhikrih',
-        reference: 'At-Tirmidhi',
-        audioUrl: `${HISN_BASE}3.mp3`,
+        id: 3,
+        chapter: "Supplications for when you wake up",
+        chapterArabic: "أذكار الاستيقاظ من النوم",
+        arabic: "الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي فِي جَسَدِي، وَرَدَّ عَلَيَّ رُوحِي، وَأَذِنَ لي بِذِكْرِهِ",
+        translation: "All praise is for Allah who restored to me my health and returned my soul and  has allowed me to remember Him.",
+        transliteration: "Alhamdu lillahil-lathee AAafanee fee jasadee waradda AAalayya roohee wa-athina lee bithikrih.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/3.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Upon waking up',
-        chapterArabic: 'أَذْكَارُ الِاسْتِيقَاظِ',
-        arabic: 'إِنَّ فِي خَلْقِ السَّمَاوَاتِ وَالْأَرْضِ وَاخْتِلَافِ اللَّيْلِ وَالنَّهَارِ لَآيَاتٍ لِأُولِي الْأَلْبَابِ',
-        translation: 'Indeed, in the creation of the heavens and the earth and the alternation of the night and the day are signs for those of understanding. (Recite the last 10 verses of Surah Al-Imran)',
-        transliteration: 'Inna fi khalqis-samawati wal-ardi wakhtilaafil-layli wan-nahari la-ayatin li-ulil-albab...',
-        reference: 'Al-Bukhari, Muslim – Last 10 verses of Al-Imran 3:190-200',
-        audioUrl: `${HISN_BASE}4.mp3`,
-      },
-    ],
+        id: 4,
+        chapter: "Supplications for when you wake up",
+        chapterArabic: "أذكار الاستيقاظ من النوم",
+        arabic: "﴿ إِنَّ فِي خَلْقِ السَّمَوَاتِ وَالأَرْضِ وَاخْتِلاَفِ اللَّيْلِ وَالنَّهَارِ لَآيَاتٍ لأُوْلِي الألْبَابِ * الَّذِينَ يَذْكُرُونَ اللَّهَ قِيَاماً وَقُعُوداً وَعَلَىَ جُنُوبِهِمْ وَيَتَفَكَّرُونَ فِي خَلْقِ السَّمَوَاتِ وَالأَرْضِ رَبَّنَا مَا خَلَقْتَ هَذا بَاطِلاً سُبْحَانَكَ فَقِنَا عَذَابَ النَّارِ* رَبَّنَا إِنَّكَ مَن تُدْخِلِ النَّارَ فَقَدْ أَخْزَيْتَهُ وَمَا لِلظَّالِمِينَ مِنْ أَنصَارٍ* رَّبَّنَا إِنَّنَا سَمِعْنَا مُنَادِياً يُنَادِي لِلإِيمَانِ أَنْ آمِنُواْ بِرَبِّكُمْ فَآمَنَّا رَبَّنَا فَاغْفِرْ لَنَا ذُنُوبَنَا وَكَفِّرْ عَنَّا سَيِّئَاتِنَا وَتَوَفَّنَا مَعَ الأبْرَارِ* رَبَّنَا وَآتِنَا مَا وَعَدتَّنَا عَلَى رُسُلِكَ وَلاَ تُخْزِنَا يَوْمَ الْقِيَامَةِ إِنَّكَ لاَ تُخْلِفُ الْمِيعَادَ* فَاسْتَجَابَ لَهُمْ رَبُّهُمْ أَنِّي لاَ أُضِيعُ عَمَلَ عَامِلٍ مِّنكُم مِّن ذَكَرٍ أَوْ أُنثَى بَعْضُكُم مِّن بَعْضٍ فَالَّذِينَ هَاجَرُواْ وَأُخْرِجُواْ مِن دِيَارِهِمْ وَأُوذُواْ فِي سَبِيلِي وَقَاتَلُواْ وَقُتِلُواْ لأُكَفِّرَنَّ عَنْهُمْ سَيِّئَاتِهِمْ وَلأُدْخِلَنَّهُمْ جَنَّاتٍ تَجْرِي مِن تَحْتِهَا الأَنْهَارُ ثَوَاباً مِّن عِندِ اللَّهِ وَاللَّهُ عِندَهُ حُسْنُ الثَّوَابِ * لاَ يَغُرَّنَّكَ تَقَلُّبُ الَّذِينَ كَفَرُواْ فِي الْبِلاَدِ * مَتَاعٌ قَلِيلٌ ثُمَّ مَأْوَاهُمْ جَهَنَّمُ وَبِئْسَ الْمِهَادُ * لَكِنِ الَّذِينَ اتَّقَوْاْ رَبَّهُمْ لَهُمْ جَنَّاتٌ تَجْرِي مِنْ تَحْتِهَا الأَنْهَارُ خَالِدِينَ فِيهَا نُزُلاً مِّنْ عِندِ اللَّهِ وَمَا عِندَ اللَّهِ خَيْرٌ لِّلأَبْرَارِ * وَإِنَّ مِنْ أَهْلِ الْكِتَابِ لَمَن يُؤْمِنُ بِاللَّهِ وَمَا أُنزِلَ إِلَيْكُمْ وَمَآ أُنزِلَ إِلَيْهِمْ خَاشِعِينَ لِلَّهِ لاَ يَشْتَرُونَ بِآيَاتِ اللَّهِ ثَمَناً قَلِيلاً أُوْلَئِكَ لَهُمْ أَجْرُهُمْ عِندَ رَبِّهِمْ إِنَّ اللَّهَ سَرِيعُ الْحِسَابِ*يَا أَيُّهَا الَّذِينَ آمَنُواْ اصْبِرُواْ وَصَابِرُواْ وَرَابِطُواْ وَاتَّقُواْ اللَّهَ لَعَلَّكُمْ تُفْلِحُونَ ﴾",
+        translation: "190 )   Indeed, in the creation of the heavens and the earth and the alternation of the night and the day are signs for those of understanding.( 191 )   Who remember Allah while standing or sitting or [lying] on their sides and give thought to the creation of the heavens and the earth, [saying], Our Lord, You did not create this aimlessly; exalted are You [above such a thing]; then protect us from the punishment of the Fire.( 192 )   Our Lord, indeed whoever You admit to the Fire - You have disgraced him, and for the wrongdoers there are no helpers.( 193 )   Our Lord, indeed we have heard a caller calling to faith, [saying], 'Believe in your Lord,' and we have believed. Our Lord, so forgive us our sins and remove from us our misdeeds and cause us to die with the righteous.( 194 )   Our Lord, and grant us what You promised us through Your messengers and do not disgrace us on the Day of Resurrection. Indeed, You do not fail in [Your] promise.( 195 )   And their Lord responded to them, Never will I allow to be lost the work of [any] worker among you, whether male or female; you are of one another. So those who emigrated or were evicted from their homes or were harmed in My cause or fought or were killed - I will surely remove from them their misdeeds, and I will surely admit them to gardens beneath which rivers flow as reward from Allah, and Allah has with Him the best reward.( 196 )   Be not deceived by the [uninhibited] movement of the disbelievers throughout the land.( 197 )   [It is but] a small enjoyment; then their [final] refuge is Hell, and wretched is the resting place.( 198 )   But those who feared their Lord will have gardens beneath which rivers flow, abiding eternally therein, as accommodation from Allah. And that which is with Allah is best for the righteous.( 199 )   And indeed, among the People of the Scripture are those who believe in Allah and what was revealed to you and what was revealed to them, [being] humbly submissive to Allah. They do not exchange the verses of Allah for a small price.Those will have their reward with their Lord. Indeed, Allah is swift in account.( 200 )   O you who have believed, persevere and endure and remain stationed and fear Allah that you may be successful.",
+        transliteration: "From Verse 3:190 till the end of the chapter Al-Imran",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/4.mp3"
+      }
+    ]
   },
   {
     id: 2,
-    name: 'Supplication when wearing clothes',
-    arabicName: 'دُعَاءُ لُبْسِ الثَّوْبِ',
+    name: "Invocation when getting dressed",
+    arabicName: "دعاء ُلبْس الثوب",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_003.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Wearing clothes',
-        chapterArabic: 'لُبْسِ الثَّوْبِ',
-        arabic: 'الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَٰذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ',
-        translation: 'All praise is for Allah who has clothed me with this and provided it for me, with no power or might from myself.',
-        transliteration: 'Alhamdu lillahil-ladhi kasani hadha wa razaqanihi min ghayri hawlin minni wa la quwwah',
-        reference: 'Abu Dawud, At-Tirmidhi',
-        audioUrl: `${HISN_BASE}3.mp3`,
-      },
-    ],
+        id: 5,
+        chapter: "Invocation when getting dressed",
+        chapterArabic: "دعاء ُلبْس الثوب",
+        arabic: "الْحَمْدُ للَّهِ الَّذِي كَسَانِي هَذَا (الثَّوْبَ) وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلاَ قُوَّة...",
+        translation: "All Praise is for Allah who has clothed me with this garment and provided it for me, with no power nor might from myself.",
+        transliteration: "Alhamdu lillahil-lathee kasanee hatha (aththawb) warazaqaneehi min ghayri hawlin minnee wala quwwah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/5.mp3"
+      }
+    ]
   },
   {
     id: 3,
-    name: 'Supplication when wearing new clothes',
-    arabicName: 'دُعَاءُ لُبْسِ الثَّوْبِ الْجَدِيدِ',
+    name: "Invocation when putting on new clothes",
+    arabicName: "دعاء ُلبْس الثوب الجديد",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_004.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'New clothes',
-        chapterArabic: 'الثَّوْبِ الْجَدِيدِ',
-        arabic: 'اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ كَسَوْتَنِيهِ، أَسْأَلُكَ مِنْ خَيْرِهِ وَخَيْرِ مَا صُنِعَ لَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّهِ وَشَرِّ مَا صُنِعَ لَهُ',
-        translation: 'O Allah, for You is all praise, You have clothed me with it. I ask You for its good and the good for which it was made, and I seek refuge in You from its evil and the evil for which it was made.',
-        transliteration: 'Allahumma lakal-hamd, Anta kasawtanihi. As\'aluka min khayrihi wa khayri ma suni\'a lah, wa a\'udhu bika min sharrihi wa sharri ma suni\'a lah',
-        reference: 'Abu Dawud, At-Tirmidhi',
-        audioUrl: `${HISN_BASE}4.mp3`,
-      },
-    ],
+        id: 6,
+        chapter: "Invocation when putting on new clothes",
+        chapterArabic: "دعاء ُلبْس الثوب الجديد",
+        arabic: "اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ كَسَوْتَنِيهِ، أَسْأَلُكَ مِنْ خَيْرِهِ وَخَيْرِ مَا صُنِعَ لَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّهِ وَشَرِّ مَا صُنِعَ لَهُ",
+        translation: "O Allah, for You is all praise, You have clothed me with it (i.e. the garment), I ask You for the good of it and the good for which it was made, and I seek refuge with You from the evil of it and the evil for which it was made.",
+        transliteration: "Allahumma lakal-hamdu anta kasawtaneeh, as-aluka min khayrihi wakhayri ma suniAAa lah, wa-aAAoothu bika min sharrihi washarri ma suniAAa lah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/6.mp3"
+      }
+    ]
   },
   {
     id: 4,
-    name: 'Supplication for someone wearing new clothes',
-    arabicName: 'الدُّعَاءُ لِمَنْ لَبِسَ ثَوْبًا جَدِيدًا',
+    name: "Invocations for someone who has put on new clothes",
+    arabicName: "الدعاء لمن لبس ثوبا جديدا",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_005.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'For new clothes',
-        chapterArabic: 'لِمَنْ لَبِسَ ثَوْبًا',
-        arabic: 'تُبْلِي وَيُخْلِفُ اللَّهُ تَعَالَىٰ',
-        translation: 'May you wear it out and Allah replace it for you.',
-        transliteration: 'Tubli wa yukhliful-lahu ta\'ala',
-        reference: 'Abu Dawud',
-        audioUrl: `${HISN_BASE}5.mp3`,
+        id: 7,
+        chapter: "Invocations for someone who has put on new clothes",
+        chapterArabic: "الدعاء لمن لبس ثوبا جديدا",
+        arabic: "تُبْلِي وَيُخْلِفُ اللَّهُ تَعَالَى",
+        translation: "May you wear it out and Allah تعالى replace it (with another).’ The intended meaning: A supplication for long life.",
+        transliteration: "Tublee wayukhliful-lahu taAAala.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/7.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'For new clothes',
-        chapterArabic: 'لِمَنْ لَبِسَ ثَوْبًا',
-        arabic: 'الْبَسْ جَدِيدًا، وَعِشْ حَمِيدًا، وَمُتْ شَهِيدًا',
-        translation: 'Wear new clothes, live a praised life, and die as a martyr.',
-        transliteration: 'Ilbas jadidan, wa \'ish hamidan, wa mut shahidan',
-        reference: 'Ibn Majah',
-        audioUrl: `${HISN_BASE}6.mp3`,
-      },
-    ],
+        id: 8,
+        chapter: "Invocations for someone who has put on new clothes",
+        chapterArabic: "الدعاء لمن لبس ثوبا جديدا",
+        arabic: "اِلْبَسْ جَدِيداً وَعِشْ حَمِيداً وَمُتْ شَهِيداً",
+        translation: "Wear anew, live commendably and die a shaheed.)(shaheed:One who dies fighting the kuffar in order to make the word of Allah superior or in defense of Islam.  It also has other meanings found in the Sunnah such as: the one who dies defending his life, wealth or family; the woman who passes away due to childbirth; one who drowns…etc.",
+        transliteration: "Ilbas jadeedan waAAish hameedan wamut shaheedan.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/8.mp3"
+      }
+    ]
   },
   {
     id: 5,
-    name: 'Before undressing',
-    arabicName: 'مَا يَقُولُ إِذَا وَضَعَ ثَوْبَهُ',
+    name: "What to say when undressing",
+    arabicName: "ما يقول إذا وضع ثوبه",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_006.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Before undressing',
-        chapterArabic: 'وَضَعَ ثَوْبَهُ',
-        arabic: 'بِسْمِ اللَّهِ',
-        translation: 'In the name of Allah.',
-        transliteration: 'Bismillah',
-        reference: 'At-Tirmidhi',
-        audioUrl: `${HISN_BASE}7.mp3`,
-      },
-    ],
+        id: 9,
+        chapter: "What to say when undressing",
+        chapterArabic: "ما يقول إذا وضع ثوبه",
+        arabic: "بِسْمِ اللَّهِ",
+        translation: "In the name of Allah.",
+        transliteration: "Bismil-lah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/9.mp3"
+      }
+    ]
   },
   {
     id: 6,
-    name: 'Before entering the toilet',
-    arabicName: 'دُعَاءُ دُخُولِ الْخَلَاءِ',
+    name: "Invocation for entering the restroom",
+    arabicName: "دعاء دخول الخلاء",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_007.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Entering toilet',
-        chapterArabic: 'دُخُولِ الْخَلَاءِ',
-        arabic: 'بِسْمِ اللَّهِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ',
-        translation: 'In the name of Allah. O Allah, I seek refuge in You from the male and female evil spirits.',
-        transliteration: 'Bismillah. Allahumma inni a\'udhu bika minal-khubuthi wal-khaba\'ith',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}8.mp3`,
-      },
-    ],
+        id: 10,
+        chapter: "Invocation for entering the restroom",
+        chapterArabic: "دعاء دخول الخلاء",
+        arabic: "[بِسْمِ اللَّهِ] اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبْثِ وَالْخَبائِث",
+        translation: "(In the name of Allah).  O Allah, I take refuge with you from all evil and evil-doers.",
+        transliteration: "(Bismil-lah) allahumma innee aAAoothu bika minal-khubthi wal-khaba-ith.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/10.mp3"
+      }
+    ]
   },
   {
     id: 7,
-    name: 'After leaving the toilet',
-    arabicName: 'دُعَاءُ الْخُرُوجِ مِنَ الْخَلَاءِ',
+    name: "Invocation for leaving the restroom",
+    arabicName: "دعاء الخروج من الخلاء",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_008.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Leaving toilet',
-        chapterArabic: 'الْخُرُوجِ مِنَ الْخَلَاءِ',
-        arabic: 'غُفْرَانَكَ',
-        translation: 'I seek Your forgiveness.',
-        transliteration: 'Ghufranaka',
-        reference: 'Abu Dawud, At-Tirmidhi',
-        audioUrl: `${HISN_BASE}9.mp3`,
-      },
-    ],
+        id: 11,
+        chapter: "Invocation for leaving the restroom",
+        chapterArabic: "دعاء الخروج من الخلاء",
+        arabic: "غُفْرَانَكَ",
+        translation: "I ask You (Allah) for forgiveness.",
+        transliteration: "Ghufranak.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/11.mp3"
+      }
+    ]
   },
   {
     id: 8,
-    name: 'Before wudu',
-    arabicName: 'الذِّكْرُ قَبْلَ الْوُضُوءِ',
+    name: "What to say before performing ablution",
+    arabicName: "الذكر قبل الوضوء",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_009.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Before wudu',
-        chapterArabic: 'قَبْلَ الْوُضُوءِ',
-        arabic: 'بِسْمِ اللَّهِ',
-        translation: 'In the name of Allah.',
-        transliteration: 'Bismillah',
-        reference: 'Abu Dawud, Ibn Majah',
-        audioUrl: `${HISN_BASE}10.mp3`,
-      },
-    ],
+        id: 12,
+        chapter: "What to say before performing ablution",
+        chapterArabic: "الذكر قبل الوضوء",
+        arabic: "بِسْمِ اللَّهِ",
+        translation: "In the name of Allah.",
+        transliteration: "Bismil-lah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/12.mp3"
+      }
+    ]
   },
   {
     id: 9,
-    name: 'After wudu',
-    arabicName: 'الذِّكْرُ بَعْدَ الْوُضُوءِ',
+    name: "What to say upon completing ablution",
+    arabicName: "الذكر بعد الفراغ من الوضوء",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_010.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'After wudu',
-        chapterArabic: 'بَعْدَ الْوُضُوءِ',
-        arabic: 'أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
-        translation: 'I bear witness that none has the right to be worshipped but Allah alone, Who has no partner; and I bear witness that Muhammad is His slave and His Messenger.',
-        transliteration: 'Ashhadu an la ilaha illallahu wahdahu la sharika lah, wa ashhadu anna Muhammadan \'abduhu wa Rasuluh',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}11.mp3`,
+        id: 13,
+        chapter: "What to say upon completing ablution",
+        chapterArabic: "الذكر بعد الفراغ من الوضوء",
+        arabic: "أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّداً عَبْدُهُ وَرَسُولُهُ..",
+        translation: "I bear witness that none has the right to be worshipped except Allah, alone without partner, and I bear witness that Muhammad is His slave and Messenger.",
+        transliteration: "Ashhadu an la ilaha illal-lahu wahdahu la shareeka lah, wa-ashhadu anna Muhammadan AAabduhu warasooluh.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/13.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'After wudu',
-        chapterArabic: 'بَعْدَ الْوُضُوءِ',
-        arabic: 'اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ',
-        translation: 'O Allah, make me among those who turn to You in repentance, and make me among those who are purified.',
-        transliteration: 'Allahummaj\'alni minat-tawwabin, waj\'alni minal-mutatahhirin',
-        reference: 'At-Tirmidhi',
-        audioUrl: `${HISN_BASE}12.mp3`,
+        id: 14,
+        chapter: "What to say upon completing ablution",
+        chapterArabic: "الذكر بعد الفراغ من الوضوء",
+        arabic: "اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ",
+        translation: "O Allah, make me of those who return to You often in repentance and make me of those who remain clean and pure.",
+        transliteration: "Allahummaj-AAalnee minat-tawwabeena wajAAalnee minal-mutatahhireen.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/14.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'After wudu',
-        chapterArabic: 'بَعْدَ الْوُضُوءِ',
-        arabic: 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ',
-        translation: 'Glory is to You, O Allah, and praise is to You. I bear witness that there is none worthy of worship but You. I seek Your forgiveness and turn to You in repentance.',
-        transliteration: 'Subhanakallahumma wa bihamdik, ashhadu an la ilaha illa Anta, astaghfiruka wa atubu ilayk',
-        reference: 'An-Nasa\'i',
-      },
-    ],
+        id: 15,
+        chapter: "What to say upon completing ablution",
+        chapterArabic: "الذكر بعد الفراغ من الوضوء",
+        arabic: "سُبْحانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَسْتَغْفِرُكَ وَأَتوبُ إِلَيْكَ",
+        translation: "How perfect You are O Allah, and I praise You, I bear witness that none has the right to be worshipped except You, I seek Your forgiveness and turn in repentance to You.",
+        transliteration: "Subhanakal-lahumma wabihamdika ashhadu an la ilaha illa anta astaghfiruka wa-atoobu ilayk.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/15.mp3"
+      }
+    ]
   },
   {
     id: 10,
-    name: 'When leaving home',
-    arabicName: 'الذِّكْرُ عِنْدَ الْخُرُوجِ مِنَ الْمَنْزِلِ',
+    name: "What to say when leaving the home",
+    arabicName: "الذكر عند الخروج من المنزل",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_011.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Leaving home',
-        chapterArabic: 'الْخُرُوجِ مِنَ الْمَنْزِلِ',
-        arabic: 'بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
-        translation: 'In the name of Allah, I place my trust in Allah, and there is no might nor power except with Allah.',
-        transliteration: 'Bismillah, tawakkaltu \'alallah, wa la hawla wa la quwwata illa billah',
-        reference: 'Abu Dawud, At-Tirmidhi',
-        audioUrl: `${HISN_BASE}18.mp3`,
+        id: 16,
+        chapter: "What to say when leaving the home",
+        chapterArabic: "الذكر عند الخروج من المنزل",
+        arabic: "بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَاَ حَوْلَ وَلَا قُوَّةَ إِلاَّ بِاللَّهِ",
+        translation: "In the name of Allah, I place my trust in Allah, and there is no might nor power except with Allah.",
+        transliteration: "Bismil-lah, tawakkaltu AAalal-lah, wala hawla wala quwwata illa billah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/16.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Leaving home',
-        chapterArabic: 'الْخُرُوجِ مِنَ الْمَنْزِلِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أَضِلَّ أَوْ أُضَلَّ، أَوْ أَزِلَّ أَوْ أُزَلَّ، أَوْ أَظْلِمَ أَوْ أُظْلَمَ، أَوْ أَجْهَلَ أَوْ يُجْهَلَ عَلَيَّ',
-        translation: 'O Allah, I seek refuge in You lest I misguide others, or be misguided by others, lest I cause others to err or be caused to err, lest I abuse others or be abused, and lest I behave foolishly or meet with the foolishness of others.',
-        transliteration: 'Allahumma inni a\'udhu bika an adilla aw udall, aw azilla aw uzall, aw adhlima aw udhlam, aw ajhala aw yujhala \'alayy',
-        reference: 'Abu Dawud, At-Tirmidhi',
-        audioUrl: `${HISN_BASE}17.mp3`,
-      },
-    ],
+        id: 17,
+        chapter: "What to say when leaving the home",
+        chapterArabic: "الذكر عند الخروج من المنزل",
+        arabic: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أَضِلَّ، أَوْ أُضَلَّ، أَوْ أَزِلَّ، أَوْ أُزَلَّ، أَوْ أَظْلِمَ، أَوْ أُظْلَمَ، أَوْ أَجْهَلَ، أَوْ يُجْهَلَ عَلَيَّ",
+        translation: "O Allah, I take refuge with You lest I should stray or be led astray, or slip or be tripped, or oppress or be oppressed, or behave foolishly or be treated foolishly.)(slip: i.e. to commit a sin unintentionally",
+        transliteration: "Allahumma innee aAAoothu bika an adilla aw odal, aw azilla aw ozall, aw athlima aw othlam, aw ajhala aw yujhala AAalay.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/17.mp3"
+      }
+    ]
   },
   {
     id: 11,
-    name: 'Upon entering home',
-    arabicName: 'الذِّكْرُ عِنْدَ دُخُولِ الْمَنْزِلِ',
+    name: "What to say when entering the home",
+    arabicName: "الذكر عند دخول المنزل",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_012.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Entering home',
-        chapterArabic: 'دُخُولِ الْمَنْزِلِ',
-        arabic: 'بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَىٰ اللَّهِ رَبِّنَا تَوَكَّلْنَا',
-        translation: 'In the name of Allah we enter, and in the name of Allah we leave, and upon our Lord we place our trust.',
-        transliteration: 'Bismillahi walajna, wa bismillahi kharajna, wa \'ala Allahi Rabbina tawakkalna',
-        reference: 'Abu Dawud',
-        audioUrl: `${HISN_BASE}19.mp3`,
-      },
-    ],
+        id: 18,
+        chapter: "What to say when entering the home",
+        chapterArabic: "الذكر عند دخول المنزل",
+        arabic: "بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا، ثُمَّ لِيُسَلِّمْ عَلَى أَهْلِهِ",
+        translation: "In the name of Allah we enter and in the name of Allah we leave, and upon our Lord we place our trust.",
+        transliteration: "Bismil-lahi walajna, wabismil-lahi kharajna, waAAala rabbina tawakkalna.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/18.mp3"
+      }
+    ]
   },
   {
     id: 12,
-    name: 'Going to the Masjid',
-    arabicName: 'دُعَاءُ الذَّهَابِ إِلَى الْمَسْجِدِ',
+    name: "Invocation for going to the mosque",
+    arabicName: "دعاء الذهاب إلى المسجد",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_013.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Going to Masjid',
-        chapterArabic: 'الذَّهَابِ إِلَى الْمَسْجِدِ',
-        arabic: 'اللَّهُمَّ اجْعَلْ فِي قَلْبِي نُورًا، وَفِي لِسَانِي نُورًا، وَاجْعَلْ فِي سَمْعِي نُورًا، وَاجْعَلْ فِي بَصَرِي نُورًا، وَاجْعَلْ مِنْ خَلْفِي نُورًا، وَمِنْ أَمَامِي نُورًا، وَاجْعَلْ مِنْ فَوْقِي نُورًا، وَمِنْ تَحْتِي نُورًا. اللَّهُمَّ أَعْطِنِي نُورًا',
-        translation: 'O Allah, place light in my heart, and on my tongue light, and in my ears light and in my sight light, and above me light, and below me light, and to my right light, and to my left light, and before me light and behind me light. O Allah, bestow upon me light.',
-        transliteration: 'Allahummaj\'al fi qalbi nuran, wa fi lisani nuran, waj\'al fi sam\'i nuran, waj\'al fi basari nuran, waj\'al min khalfi nuran, wa min amami nuran, waj\'al min fawqi nuran, wa min tahti nuran. Allahumma a\'tini nuran',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}16.mp3`,
-      },
-    ],
+        id: 19,
+        chapter: "Invocation for going to the mosque",
+        chapterArabic: "دعاء الذهاب إلى المسجد",
+        arabic: "اللّهُـمَّ اجْعَـلْ فِي قَلْبـي نُوراً ، وَفي لِسَـانِي نُوراً، وَفِي سَمْعِي نُوراً, وَفِي بَصَرِيِ نُوراً, وَمِنْ فََوْقِي نُوراً , وَ مِنْ تَحْتِي نُوراً, وَ عَنْ يَمِينيِ نُوراَ, وعَنْ شِمَالِي نُوراً, وَمْن أَماَمِي نُوراً, وَمِنْ خَلْفيِ نُوراَ, واجْعَلْ فِي نَفْسِي نُوراً, وأَعْظِمْ لِي نُوراً, وَعظِّمْ لِي نُوراً, وَاجْعَلْ لِي نُوراً, واجْعَلنِي نُوراً, أللَّهُمَّ أَعْطِنِي نُوراً, واجْعَلْ فِي عَصَبِي نُوراً, وَفِي لَحْمِي نُوراً, وَفِي دَمِي نُوراً وَفِي شَعْرِي نُوراً, وفِي بَشَرِي نُوراً (أَللَّهُمَّ اجِعَلْ لِي نُوراً فِي قّبْرِي وَ نُوراَ فِي عِظاَمِي) (وَزِدْنِي نُوراً, وَزِدْنِي نُوراَ , وَزِدْنِي نُوراً) (وَهَبْ لِي نُوراً عَلَى نُوراً",
+        translation: "‘O Allaah, place within my heart light; and upon my tongue light; and within my ears light; and within my eyes light; and place above me light; and beneath me light; and on my right light; and on my left light; and in front of me light; and behind me light; and place light within my soul; and augment light for me; and greaten light for me; and grant me light and make me light. O Allaah, bestow upon me light; and place light in my tendons; and light in my flesh; and light in my blood; and in light in my hair and light in my skin.’ [O Allaah, place light for me in my grave and light in my bones]. [And increase me with light and increase me with light and increase me with light]. [And grant me light upon light.]’",
+        transliteration: "Allaahummaj 'al fee qalbee nooran, wa fee lisaanee nooran, wa fee sam'ee nooran, wa fee basaree nooran, wa min fawqee nooran, wa min tahtee nooran, wa 'an yameenee nooran, wa 'an shimaalee nooran, wa min 'amaamee nooran, wa min khalfee nooran. Wa j'al fee nafsee nooran, wa 'a'dhim lee nooran, wa 'a'dhim lee nooran. Waj'al lee nooran, waj'alnee nooran. Allaahumma a'tineje nooran, waj'al fee 'asabee nooran, wa fee lahmee nooran, wa fee damee nooran, wa fee sha'ree nooran, wa fee basharee nooran.[Allaahummaj'al lee nooran fee qabree, wa nooran fee 'idhaamee.][Wa zidnee nooran, wa zidnee nooran, wa zidnee nooran.][Wa hab lee nooran 'alaa noor.]",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/19.mp3"
+      }
+    ]
   },
   {
     id: 13,
-    name: 'Entering the Masjid',
-    arabicName: 'دُعَاءُ دُخُولِ الْمَسْجِدِ',
+    name: "Invocation for entering the mosque",
+    arabicName: "دعاء دخول المسجد",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_014.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Entering Masjid',
-        chapterArabic: 'دُخُولِ الْمَسْجِدِ',
-        arabic: 'أَعُوذُ بِاللَّهِ الْعَظِيمِ، وَبِوَجْهِهِ الْكَرِيمِ، وَسُلْطَانِهِ الْقَدِيمِ، مِنَ الشَّيْطَانِ الرَّجِيمِ. بِسْمِ اللَّهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَىٰ رَسُولِ اللَّهِ. اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',
-        translation: 'I seek refuge in Allah the Magnificent, in His noble Face, and in His eternal authority from the accursed devil. In the name of Allah, and prayers and peace be upon the Messenger of Allah. O Allah, open the gates of Your mercy for me.',
-        transliteration: 'A\'udhu billahil-\'Adhim, wa biwajhihil-Karim, wa sultanihil-qadim, minash-Shaytanir-rajim. Bismillah, wassalatu wassalamu \'ala Rasulillah. Allahummaftah li abwaba rahmatik',
-        reference: 'Abu Dawud',
-        audioUrl: `${HISN_BASE}20.mp3`,
-      },
-    ],
+        id: 20,
+        chapter: "Invocation for entering the mosque",
+        chapterArabic: "دعاء دخول المسجد",
+        arabic: "يَبْدَأُ بِرِجْلِهِ الْيُمْنَى) ، وَيَقُولُ: ((أَعُوذُ بِاللَّهِ العَظِيمِ، وَبِوَجْهِهِ الْكَرِيمِ، وَسُلْطَانِهِ الْقَدِيمِ، مِنَ الشَّيْطَانِ الرَّجِيمِ))  [بِسْمِ اللَّهِ، وَالصَّلَاةُ] [وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ]  ((اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ)",
+        translation: "I take refuge with Allah, The Supreme and with His Noble Face, and His eternal authority from the accursed devil. In the name of Allah, and prayers and peace be upon the Messenger of Allah.  O Allah, open the gates of Your mercy for me.",
+        transliteration: "aAAoothu billahil-AAatheem wabiwajhihil-kareem wasultanihil-qadeem minash-shaytanir-rajeem, [bismil-lah, wassalatu] [wassalamu AAala rasoolil-lah] , allahumma iftah lee abwaba rahmatik.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/20.mp3"
+      }
+    ]
   },
   {
     id: 14,
-    name: 'Leaving the Masjid',
-    arabicName: 'دُعَاءُ الْخُرُوجِ مِنَ الْمَسْجِدِ',
+    name: "Invocation for leaving the mosque",
+    arabicName: "دعاء الخروج من المسجد",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_015.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Leaving Masjid',
-        chapterArabic: 'الْخُرُوجِ مِنَ الْمَسْجِدِ',
-        arabic: 'بِسْمِ اللَّهِ وَالصَّلَاةُ وَالسَّلَامُ عَلَىٰ رَسُولِ اللَّهِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ. اللَّهُمَّ اعْصِمْنِي مِنَ الشَّيْطَانِ الرَّجِيمِ',
-        translation: 'In the name of Allah, and prayers and peace be upon the Messenger of Allah. O Allah, I ask You from Your favor. O Allah, guard me from the accursed devil.',
-        transliteration: 'Bismillah, wassalatu wassalamu \'ala Rasulillah. Allahumma inni as\'aluka min fadlik. Allahumma\'simni minash-Shaytanir-rajim',
-        reference: 'Ibn Majah',
-        audioUrl: `${HISN_BASE}21.mp3`,
-      },
-    ],
+        id: 21,
+        chapter: "Invocation for leaving the mosque",
+        chapterArabic: "دعاء الخروج من المسجد",
+        arabic: "(يَبْدَأُ بِرِجْلِهِ الْيُسْرَى))  وَيَقُولُ: ((بِسْمِ اللَّهِ وَالصّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِك، اللَّهُمَّ اعْصِمْنِي مِنَ الشَّيْطَانِ الرَّجِيمِ)",
+        translation: "In the name of Allah, and prayers and peace be upon the Messenger of Allah.  O Allah, I ask You from Your favour.  O Allah, guard me from the accursed devil.",
+        transliteration: "Bismil-lah wassalatu wassalamu AAala rasoolil-lah, allahumma innee as-aluka min fadlik, allahumma iAAsimnee minash-shaytanir-rajeem.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/21.mp3"
+      }
+    ]
   },
   {
     id: 15,
-    name: 'Upon hearing the Adhan',
-    arabicName: 'أَذْكَارُ الْأَذَانِ',
+    name: "What to say upon hearing the Athan (call to prayer)",
+    arabicName: "أذكار الآذان",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_016.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Adhan',
-        chapterArabic: 'الْأَذَانِ',
-        arabic: 'يَقُولُ مِثْلَ مَا يَقُولُ الْمُؤَذِّنُ إِلَّا فِي «حَيَّ عَلَى الصَّلَاةِ» وَ«حَيَّ عَلَى الْفَلَاحِ» فَيَقُولُ: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
-        translation: 'Repeat what the mu\'adhin says, except when he says "Come to prayer" and "Come to success", say instead: "There is no might and no power except by Allah."',
-        transliteration: 'La hawla wa la quwwata illa billah',
-        reference: 'Al-Bukhari, Muslim',
+        id: 22,
+        chapter: "What to say upon hearing the Athan (call to prayer)",
+        chapterArabic: "أذكار الآذان",
+        arabic: "يَقُولُ مِثْلَ مَا يَقُولُ المُؤَذِّنُ إِلاَّ فِي ((حَيَّ عَلَى الصَّلَاةِ وَحَيَّ عَلَى الْفَلَاحِ)) فَيقُولُ: ((لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ)",
+        translation: "‘One repeats just as the mu-aththin (one who calls to prayer) says, except when he says: Hayya AAalas-salah (or) hayya AAalal-falah ‘come to prayer, come to success’ instead, one should say: La hawla wala quwwata illa billah. ‘There is no might nor power except with Allah.’",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/22.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Adhan',
-        chapterArabic: 'الْأَذَانِ',
-        arabic: 'وَأَنَا أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، رَضِيتُ بِاللَّهِ رَبًّا، وَبِمُحَمَّدٍ رَسُولًا، وَبِالْإِسْلَامِ دِينًا',
-        translation: 'And I too bear witness that none has the right to be worshipped but Allah alone, without partner, and that Muhammad is His slave and Messenger. I am pleased with Allah as my Lord, Muhammad as my Messenger and Islam as my religion.',
-        transliteration: 'Wa ana ashhadu an la ilaha illallahu wahdahu la sharika lahu wa anna Muhammadan \'abduhu wa Rasuluh. Raditu billahi Rabban, wa bi Muhammadin Rasulan, wa bil-Islami dinan',
-        reference: 'Muslim',
+        id: 23,
+        chapter: "What to say upon hearing the Athan (call to prayer)",
+        chapterArabic: "أذكار الآذان",
+        arabic: "يَقُولُ: ((وَأَنَا أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ وَأَنَّ مُحَمَّداً عَبْدُهُ وَرَسُولُهُ، رَضِيتُ بِاللَّهِ رَبَّاً، وَبِمُحَمَّدٍ رَسُولاً، وَبِالْإِسْلاَمِ دِينَاً)) ((يَقُولُ ذَلِكَ عَقِبَ تَشَهُّدِ الْمُؤَذِّنِ)",
+        translation: "Immediately following the declaration of faith called by the mu-aththin, one says:‘And I too bear witness that none has the right to be worshipped except Allah, alone, without partner, and that Muhammad is His salve and Messenger.  I am pleased with Allah as a Lord, and Muhammad as a Messenger and Islam as a religion.’",
+        transliteration: "Immediately following the declaration of faith called by the mu-aththin, one says:Wa-ana ashhadu an la ilaha illal-lahu wahdahu la shareeka lah, wa-anna Muhammadan AAabduhu warasooluh, radeetu billahi rabban wabimuhammadin rasoolan wabil-islami deena.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/23.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Adhan',
-        chapterArabic: 'الْأَذَانِ',
-        arabic: 'اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ',
-        translation: 'O Allah, Lord of this perfect call and established prayer, grant Muhammad the intercession and favor, and raise him to the honored station You have promised him.',
-        transliteration: 'Allahumma Rabba hadhihid-da\'watit-tammah, was-salatil-qa\'imah, ati Muhammadanil-wasilata wal-fadilah, wab\'athhu maqaman mahmudan alladhi wa\'adtah',
-        reference: 'Al-Bukhari',
-        audioUrl: `${HISN_BASE}25.mp3`,
+        id: 24,
+        chapter: "What to say upon hearing the Athan (call to prayer)",
+        chapterArabic: "أذكار الآذان",
+        arabic: "((يُصَلِّي عَلَى النَّبِيِّ صلى الله عليه وسلم بَعْدَ فَرَاغِهِ مِنْ إِجَابَةِ الْمُؤَذِّنِ)",
+        translation: "‘One should then send prayers on the Prophet (sal-Allaahu 'alayhe wa sallam) after answering the call of the mu.adhdhin’.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/24.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Adhan',
-        chapterArabic: 'الْأَذَانِ',
-        arabic: 'يُصَلِّي عَلَى النَّبِيِّ ﷺ بَعْدَ فَرَاغِهِ مِنْ إِجَابَةِ الْمُؤَذِّنِ',
-        translation: 'Send prayers upon the Prophet ﷺ after responding to the mu\'adhin.',
-        transliteration: 'Allahumma salli \'ala Muhammad...',
-        reference: 'Muslim',
+        id: 25,
+        chapter: "What to say upon hearing the Athan (call to prayer)",
+        chapterArabic: "أذكار الآذان",
+        arabic: "يَقُولُ: ((اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ الْقَائِمَةِ، آتِ مُحَمَّداً الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامَاً مَحمُوداً الَّذِي وَعَدْتَهُ، [إِنَّكَ لَا تُخْلِفُ الْمِيعَادَ])",
+        translation: "‘O Allah, Owner of this perfect call and Owner of this prayer to be performed, bestow upon Muhammad al-waseelah and al-fadeelah and send him upon a praised platform which You have promised him.  Verily, You never fail in Your promise.’al-waseelah: A station in paradise.al-fadeelah: A rank above the rest of creation.praised platform: One in which all of creation will praise him on, in order to bring about the account quickly and be relieved from the lengthy standing or the role of intercession.",
+        transliteration: "Allahumma rabba hathihid-daAAwatit-tammah, wassalatil-qa-imah ati Muhammadan alwaseelata wal-fadeelah, wabAAath-hu maqaman mahmoodan allathee waAAadtah, innaka la tukhliful-meeAAad.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/25.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Adhan',
-        chapterArabic: 'الْأَذَانِ',
-        arabic: 'يَدْعُو لِنَفْسِهِ بَيْنَ الْأَذَانِ وَالْإِقَامَةِ، فَإِنَّ الدُّعَاءَ لَا يُرَدُّ بَيْنَهُمَا',
-        translation: 'Make supplication for yourself between the Adhan and the Iqamah, for supplication at that time is not rejected.',
-        transliteration: '',
-        reference: 'Abu Dawud, At-Tirmidhi',
-      },
-    ],
+        id: 26,
+        chapter: "What to say upon hearing the Athan (call to prayer)",
+        chapterArabic: "أذكار الآذان",
+        arabic: "(يَدْعُو لِنَفسِهِ بَيْنَ الْأَذَانِ وَالْإِقَامَةِ فَإِنَّ الدُّعَاءَ حِينَئِذٍ لاَ يُرَدُّ)",
+        translation: "One should also supplicate for himself during the time between the athan and the iqamah as supplication at such time is not rejected.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/26.mp3"
+      }
+    ]
   },
   {
     id: 16,
-    name: 'Opening supplication (Istiftah)',
-    arabicName: 'دُعَاءُ الِاسْتِفْتَاحِ',
+    name: "Invocations for the beginning of the prayer",
+    arabicName: "دعاء الاستفتاح",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_017.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Istiftah',
-        chapterArabic: 'الِاسْتِفْتَاحِ',
-        arabic: 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَىٰ جَدُّكَ، وَلَا إِلَٰهَ غَيْرُكَ',
-        translation: 'Glory and praise be to You, O Allah. Blessed be Your name, and exalted be Your majesty. There is no god but You.',
-        transliteration: 'Subhanakallahumma wa bihamdik, wa tabarakasmuk, wa ta\'ala jadduk, wa la ilaha ghayruk',
-        reference: 'Abu Dawud, At-Tirmidhi',
-        audioUrl: `${HISN_BASE}29.mp3`,
+        id: 27,
+        chapter: "Invocations for the beginning of the prayer",
+        chapterArabic: "دعاء الاستفتاح",
+        arabic: "((اللَّهُمَّ بَاعِدْ بَيْنِي وَبَيْنَ خَطَايَايَ كَمَا بَاعَدْتَ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ، اللَّهُمَّ نَقِّنِي مِنْ خَطَايَايَ كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ، اللَّهُمَّ اغْسِلْني مِنْ خَطَايَايَ، بِالثَّلْجِ وَالْماءِ وَالْبَرَدِ)",
+        translation: "O Allah, distance me from my sins just as You have distanced The East from The West, O Allah, purify me of my sins as a white robe is purified of filth, O Allah, cleanse me of my sins with snow, water, and ice.",
+        transliteration: "Allahumma baAAid baynee wabayna khatayaya kama baAAadta baynal-mashriqi walmaghrib, allahumma naqqinee min khatayaya kama yunaqqath-thawbul-abyadu minad-danas, allahummagh-silnee min khatayaya biththalji walma/i walbarad.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/27.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Istiftah',
-        chapterArabic: 'الِاسْتِفْتَاحِ',
-        arabic: 'اللَّهُمَّ بَاعِدْ بَيْنِي وَبَيْنَ خَطَايَايَ كَمَا بَاعَدْتَ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ. اللَّهُمَّ نَقِّنِي مِنْ خَطَايَايَ كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ. اللَّهُمَّ اغْسِلْنِي مِنْ خَطَايَايَ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ',
-        translation: 'O Allah, distance me from my sins as You have distanced the East from the West. O Allah, cleanse me of my sins as a white garment is cleansed of dirt. O Allah, wash away my sins with water, snow and hail.',
-        transliteration: 'Allahumma ba\'id bayni wa bayna khatayaya kama ba\'adta baynal-mashriqi wal-maghrib. Allahumma naqqini min khatayaya kama yunaqqa ath-thawbul-abyadu minad-danas. Allahumma ighsilni min khatayaya bil-ma\'i wath-thalji wal-barad',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}30.mp3`,
+        id: 28,
+        chapter: "Invocations for the beginning of the prayer",
+        chapterArabic: "دعاء الاستفتاح",
+        arabic: "(سُبْحانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلاَ إِلَهَ غَيْرُكَ)",
+        translation: "How perfect You are O Allah, and I praise You.  Blessed be Your name, and lofty is Your position and none has the right to be worshipped except You.",
+        transliteration: "Subhanakal-lahumma wabihamdika watabarakas-muka wataAAala jadduka wala ilaha ghayruk.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/28.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Istiftah',
-        chapterArabic: 'الِاسْتِفْتَاحِ',
-        arabic: 'وَجَّهْتُ وَجْهِيَ لِلَّذِي فَطَرَ السَّمَاوَاتِ وَالْأَرْضَ حَنِيفًا وَمَا أَنَا مِنَ الْمُشْرِكِينَ. إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلَّهِ رَبِّ الْعَالَمِينَ، لَا شَرِيكَ لَهُ وَبِذَٰلِكَ أُمِرْتُ وَأَنَا أَوَّلُ الْمُسْلِمِينَ. اللَّهُمَّ أَنْتَ الْمَلِكُ لَا إِلَٰهَ إِلَّا أَنْتَ، أَنْتَ رَبِّي وَأَنَا عَبْدُكَ',
-        translation: 'I have turned my face sincerely towards He Who has brought forth the heavens and the earth and I am not of those who associate others with Allah. Indeed my prayer, my sacrifice, my living, and my dying are for Allah, Lord of the worlds, no partner has He. With this I am commanded and I am the first of the Muslims. O Allah, You are the Sovereign, none has the right to be worshipped except You. You are my Lord and I am Your servant.',
-        transliteration: 'Wajjahtu wajhiya lilladhi fataras-samawati wal-arda hanifan wa ma ana minal-mushrikin. Inna salati wa nusuki wa mahyaya wa mamati lillahi Rabbil-\'alamin, la sharika lahu wa bidhalika umirtu wa ana awwalul-Muslimin. Allahumma Antal-Maliku la ilaha illa Anta, Anta Rabbi wa ana \'abduka',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}31.mp3`,
+        id: 29,
+        chapter: "Invocations for the beginning of the prayer",
+        chapterArabic: "دعاء الاستفتاح",
+        arabic: "(وَجَّهْتُ وَجْهِيَ لِلَّذِي فَطَرَ السَّمَوَاتِ وَالأَرْضَ حَنِيفَاً وَمَا أَنَا مِنَ الْمُشْرِكِينَ، إِنَّ صَلاَتِي، وَنُسُكِي، وَمَحْيَايَ، وَمَمَاتِي لِلَّهِ رَبِّ الْعَالَمِينَ، لاَ شَرِيكَ لَهُ وَبِذَلِكَ أُمِرْتُ وَأَنَا مِنَ الْمُسْلِمِينَ. اللَّهُمَّ أَنْتَ المَلِكُ لاَ إِلَهَ إِلاَّ أَنْتَ، أَنْتَ رَبِّي وَأَنَا عَبْدُكَ، ظَلَمْتُ نَفْسِي وَاعْتَرَفْتُ بِذَنْبِي فَاغْفِرْ لِي ذُنُوبي جَمِيعَاً إِنَّهُ لاَ يَغْفِرُ الذُّنوبَ إِلاَّ أَنْتَ. وَاهْدِنِي لِأَحْسَنِ الأَخْلاقِ لاَ يَهْدِي لِأَحْسَنِها إِلاَّ أَنْتَ، وَاصْرِفْ عَنِّي سَيِّئَهَا، لاَ يَصْرِفُ عَنِّي سَيِّئَهَا إِلاَّ أَنْتَ، لَبَّيْكَ وَسَعْدَيْكَ، وَالخَيْرُ كُلُّهُ بِيَـــــــدَيْكَ، وَالشَّـــــرُّ لَيْسَ إِلَيْــــــكَ، أَنَا بِكَ وَإِلَيْكَ، تَبارَكْتَ وَتَعَالَيْتَ، أَسْتَغْفِرُكَ وَأَتوبُ إِلَيْكَ)",
+        translation: "I have turned my face sincerely towards He who has brought forth the heavens and the Earth and I am not of those who associate (others with Allah).  Indeed my prayer, my sacrifice, my life and my death are for Allah, Lord of the worlds, no partner has He, with this I am commanded and I am of the Muslims. O Allah, You are the Sovereign, none has the right to be worshipped except You.  You are my Lord and I am Your servant, I have wronged my own soul and have acknowledged my sin, so forgive me all my sins for no one forgives sins except You.  Guide me to the best of characters for none can guide to it other than You, and deliver me from the worst of characters for none can deliver me from it other than You.  Here I am, in answer to Your call, happy to serve you.  All good is within Your hands and evil does not stem from You.  I exist by your will and will return to you.  Blessed and High are You, I seek Your forgiveness and repent unto You.)(Allah does not create pure evil which does not have any good or contain any benefit, wisdom or mercy at all, nor does He punish anyone without having commited a sin. Something can be good in terms of its creation when viewed in a particular  perspective and at the same time be evil when viewed in another way. Allah created the devil and by him, He tests His servants, so there are those who hate the devil, fight him and his way and they stand at enmity towards him and his followers and there are others who are at allegiance with the devil and follow his steps. So evil exists in His creatures by His will and wisdom, not in His actions or act of creating.",
+        transliteration: "Wajjahtu wajhiya lillathee fataras-samawati wal-arda haneefan wama ana minal-mushrikeen, inna salatee wanusukee wamahyaya wamamatee lillahi rabbil-AAalameen, la shareeka lahu wabithalika omirtu wa-ana minal-muslimeen. Allahumma antal-maliku la ilaha illa ant. anta rabbee wa-ana AAabduk, thalamtu nafsee waAAtaraftu bithanbee faghfir lee thunoobee jameeAAan innahu la yaghfiruth-thunooba illa ant.wahdinee li-ahsanil-akhlaqi la yahdee li-ahsaniha illa ant, wasrif AAannee sayyi-aha la yasrifu AAannee sayyi-aha illa ant, labbayka wasaAAdayk,walkhayru kulluhu biyadayk, washsharru laysa ilayk, ana bika wa-ilayk, tabarakta wataAAalayt, astaghfiruka wa-atoobu ilayk.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/29.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Istiftah',
-        chapterArabic: 'الِاسْتِفْتَاحِ',
-        arabic: 'اللَّهُمَّ رَبَّ جِبْرَائِيلَ وَمِيكَائِيلَ وَإِسْرَافِيلَ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، أَنْتَ تَحْكُمُ بَيْنَ عِبَادِكَ فِيمَا كَانُوا فِيهِ يَخْتَلِفُونَ. اهْدِنِي لِمَا اخْتُلِفَ فِيهِ مِنَ الْحَقِّ بِإِذْنِكَ، إِنَّكَ تَهْدِي مَنْ تَشَاءُ إِلَىٰ صِرَاطٍ مُسْتَقِيمٍ',
-        translation: 'O Allah, Lord of Jibra\'il, Mika\'il, and Israfil, Creator of the heavens and the earth, Knower of the unseen and the seen. You judge between Your servants concerning that wherein they differ. Guide me to the truth by Your leave, in that which they have differed, for verily You guide whom You will to a straight path.',
-        transliteration: 'Allahumma Rabba Jibra\'ila wa Mika\'ila wa Israfila, fatiris-samawati wal-ard, \'alimal-ghaybi wash-shahadah, Anta tahkumu bayna \'ibadika fima kanu fihi yakhtalifun. Ihdini limakh-tulifa fihi minal-haqqi bi-idhnik, innaka tahdi man tasha\'u ila siratin mustaqim',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}32.mp3`,
+        id: 30,
+        chapter: "Invocations for the beginning of the prayer",
+        chapterArabic: "دعاء الاستفتاح",
+        arabic: "(اللَّهُمَّ رَبَّ جِبْرَائِيلَ، وَمِيْكَائِيلَ، وَإِسْرَافِيلَ، فَاطِرَ السَّمَوَاتِ وَالأَرْضِ، عَالِمَ الغَيْبِ وَالشَّهَادَةِ أَنْتَ تَحْكُمُ بَيْنَ عِبَادِكَ فِيمَا كَانُوا فِيهِ يَخْتَلِفُونَ. اهْدِنِي لِمَا اخْتُلِفَ فِيهِ مِنَ الْحَقِّ بِإِذْنِكَ إِنَّكَ تَهْدِي مَنْ تَشَاءُ إِلَى صِرَاطٍ مُسْتَقيمٍ)",
+        translation: "O Allah, Lord of Jibra-eel, Meeka-eel and Israfeel (great angles), Creator of the heavens and the Earth, Knower of the seen and the unseen.  You are the arbitrator  between Your servants in that which they have disputed.  Guide me to the truth by Your leave, in that which they have differed, for verily You guide whom You will to a straight path.",
+        transliteration: "Allahumma rabba jibra-eel, wameeka-eel, wa-israfeel fatiras-samawati walard, AAalimal-ghaybi washshahadah, anta tahkumu bayna AAibadika feema kanoo feehi yakhtalifoon. ihdinee limakh-tulifa feehi minal-haqqi bi-ithnik, innaka tahdee man tasha-o ila siratin mustaqeem.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/30.mp3"
       },
-    ],
+      {
+        id: 31,
+        chapter: "Invocations for the beginning of the prayer",
+        chapterArabic: "دعاء الاستفتاح",
+        arabic: "(اللَّهُ أَكْبَرُ كَبِيرَاً، اللَّهُ أَكْبَرُ كَبِيراً، اللَّهُ أَكْبَرُ كَبِيراً، وَالْحَمْدُ لِلَّهِ كَثيراً، وَالْحَمْدُ لِلَّهِ كَثيراً، وَالْحَمْدُ لِلَّهِ كَثيراً، وَسُبْحَانَ اللَّهِ بُكْرَةً وَأَصِيلاً)) ثَلاثاً ((أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ: مِنْ نَفْخِهِ، وَنَفْثِهِ، وَهَمْزِهِ)",
+        translation: "Allah is Most Great, Allah is Most Great, Allah is Most Great, much praise is for Allah, much praise is for Allah, much praise is for Allah, and I declare the perfection of Allah in the early morning and in the late afternoon.)(I take refuge with Allah from the devil, from his pride, his poetry and his madness.",
+        transliteration: "Allahu akbaru kabeera, Allahu akbaru kabeera, Allahu akbaru kabeera, walhamdu lillahi katheera, walhamdu lillahi katheera, walhamdu lillahi katheera, wasubhanal-lahi bukratan wa-aseela.)(aAAoothu billahi minash-shaytani min nafkhihi wanafthihi wahamzih.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/31.mp3"
+      },
+      {
+        id: 32,
+        chapter: "Invocations for the beginning of the prayer",
+        chapterArabic: "دعاء الاستفتاح",
+        arabic: "(اللَّهُمَّ لَكَ الْحَمْدُ، أَنْتَ نُورُ السَّمَوَاتِ وَالأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الْحَمْدُ أَنْتَ قَيِّمُ السَّمَوَاتِ وَالأَرْضِ وَمَنْ فِيهِنَّ، [وَلَكَ الْحَمْدُ أَنْتَ رَبُّ السَّمَواتِ وَالأَرْضِ وَمَنْ فِيهِنَّ] [وَلَكَ الْحَمْدُ لَكَ مُلْكُ السَّمَوَاتِ وَالأَرْضِ وَمَنْ فِيهِنَّ] [وَلَكَ الْحَمْدُ أَنْتَ مَلِكُ السَّمَوَاتِ وَالأَرْضِ] [وَلَكَ الْحَمْدُ] [أَنْتَ الْحَقُّ، وَوَعْدُكَ الْحَقُّ، وَقَوْلُكَ الْحَقُّ، وَلِقاؤُكَ الْحَقُّ، وَالْجَنَّةُ حَقٌّ، وَالنَّارُ حَقٌّ، وَالنَّبِيُّونَ حَقٌّ، وَمحَمَّدٌ صلى الله عليه وسلم حَقٌّ، وَالسّاعَةُ حَقٌّ] [اللَّهُمَّ لَكَ أَسْلَمتُ، وَعَلَيْكَ تَوَكَّلْتُ، وَبِكَ آمَنْتُ، وَإِلَيْكَ أَنَبْتُ، وَبِكَ خاصَمْتُ، وَإِلَيْكَ حاكَمْتُ. فَاغْفِرْ لِي مَا قَدَّمْتُ، وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ، وَمَا أَعْلَنْتُ] [وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي] [أَنْتَ المُقَدِّمُ، وَأَنْتَ المُؤَخِّرُ لاَ إِلَهَ إِلاَّ أَنْتَ] [أَنْتَ إِلَهِي لاَ إِلَهَ إِلاَّ أَنْتَ] [وَلاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ])",
+        translation: "O Allah, to You belongs all praise, You are the Light of the heavens and the Earth and all that is within them.  To You belongs all praise, You are the Sustainer of the heavens and the Earth and all that is within them.  To You belongs all praise.  You are Lord of the heavens and the Earth and all that is within them.  To You belongs all praise and the kingdom of the heavens and the Earth and all that is within them.  To You belongs all praise, You are the King of the heavens and the Earth and to You belongs all praise. You are The Truth, Your promise is true, your Word is true, and the Day in which we will encounter You is true, the Garden of Paradise is true and the Fire is true, and the Prophets are true, Muhammad  is true and the Final Hour is true.  O Allah, unto You I have submitted, and upon You I have relied, and in You I have believed, and to You I have turned in repentance, and over You I have disputed, and to You I have turned for judgment.  So forgive me for what has come to pass of my sins and what will come to pass, and what I have hidden and what I have made public.  You are Al-Muqaddim and Al-Mu-akhkhir. None has the right to be worshipped except You, You are my Deity, none has the right to be worshipped except You.)(Meaning of Al-Muqaddim and Al-Mu-akhkhir: Allah puts forward and favours whom He wills from amongst His creation just as He defers and holds back whom He wills in accordance to His wisdom.  E.g. Favouring man over the rest of creation, favouring the Prophets over the rest of mankind, favouring Muhammad  over all the Prophets and Messengers…etc.",
+        transliteration: "Allahumma lakal-hamd anta noorus-samawati wal-ardi waman feehin, walakal-hamd, anta qayyimus-samawati walardi waman feehin, [walakal-hamd, anta rabbus-samawati walardi waman feehin], [walakal-hamd, laka mulkus-samawati walardi waman feehin] [walakal-hamd, anta malikus-samawati walard] [walakal-hamd] [antal-haq, wawaAAdukal-haq, waqawlukal-haq, waliqa-okal-haq, waljannatu haq wannaru haq, wannabiyyoona haq, wa Muhammadun  haq, wassaAAatu haq] [allahumma laka aslamt, waAAalayka tawakkalt, wabika amant, wa-ilayka anabt, wabika khasamt, wa-ilayka hakamt, faghfir lee ma qaddamt, wama akhkhart, wama asrart, wama aAAlant] [antal-muqaddim, wa-antal-mu-akhkhir, la ilaha illa ant] [anta ilahee la ilaha illa ant .",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/32.mp3"
+      }
+    ]
   },
   {
     id: 17,
-    name: 'While in Ruku',
-    arabicName: 'أَذْكَارُ الرُّكُوعِ',
+    name: "Invocations during Ruki' (bowing in prayer)",
+    arabicName: "دعاء الركوع",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_018.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Ruku',
-        chapterArabic: 'الرُّكُوعِ',
-        arabic: 'سُبْحَانَ رَبِّيَ الْعَظِيمِ',
-        translation: 'Glory is to my Lord, the Most Great.',
-        transliteration: 'Subhana Rabbiyal-\'Adhim',
-        reference: 'Abu Dawud, At-Tirmidhi (3 times)',
-        audioUrl: `${HISN_BASE}34.mp3`,
+        id: 33,
+        chapter: "Invocations during Ruki' (bowing in prayer)",
+        chapterArabic: "دعاء الركوع",
+        arabic: "(سُبْحانَ رَبِّيَ الْعَظِيمِ)). ثلاث مرَّاتٍ.",
+        translation: "How perfect my Lord is, The Supreme.’(three times)",
+        transliteration: "Subhana rabbiyal-AAatheem (three times)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/33.mp3",
+        repeat: 3
       },
       {
-        id: nextId(),
-        chapter: 'Ruku',
-        chapterArabic: 'الرُّكُوعِ',
-        arabic: 'سُبْحَانَكَ اللَّهُمَّ رَبَّنَا وَبِحَمْدِكَ، اللَّهُمَّ اغْفِرْ لِي',
-        translation: 'Glory is to You, O Allah, our Lord, and praise is Yours. O Allah, forgive me.',
-        transliteration: 'Subhanakallahumma Rabbana wa bihamdik, Allahummaghfir li',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}35.mp3`,
+        id: 34,
+        chapter: "Invocations during Ruki' (bowing in prayer)",
+        chapterArabic: "دعاء الركوع",
+        arabic: "(سُبْحَانَكَ اللَّهُمَّ رَبَّنَا وَبِحَمْدِكَ، اللَّهُمَّ اغْفِرْ لِي)",
+        translation: "How perfect You are O Allah, our Lord and I praise You.  O Allah, forgive me.",
+        transliteration: "Subhanakal-lahumma rabbana wabihamdik, allahummagh-fir lee",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/34.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Ruku',
-        chapterArabic: 'الرُّكُوعِ',
-        arabic: 'سُبُّوحٌ قُدُّوسٌ، رَبُّ الْمَلَائِكَةِ وَالرُّوحِ',
-        translation: 'Perfect and Holy, Lord of the Angels and the Spirit.',
-        transliteration: 'Subbuhun Quddus, Rabbul-mala\'ikati war-Ruh',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}36.mp3`,
+        id: 35,
+        chapter: "Invocations during Ruki' (bowing in prayer)",
+        chapterArabic: "دعاء الركوع",
+        arabic: "(سُبُّوُحٌ، قُدُّوسٌ، رَبُّ المَلاَئِكَةِ وَالرُّوحِ)",
+        translation: "Perfect and Holy (He is), Lord of the angles and the Rooh (i.e. Jibra-eel).",
+        transliteration: "Subboohun quddoos, rabbul-mala-ikati warrooh.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/35.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Ruku',
-        chapterArabic: 'الرُّكُوعِ',
-        arabic: 'اللَّهُمَّ لَكَ رَكَعْتُ، وَبِكَ آمَنْتُ، وَلَكَ أَسْلَمْتُ، خَشَعَ لَكَ سَمْعِي وَبَصَرِي وَمُخِّي وَعَظْمِي وَعَصَبِي',
-        translation: 'O Allah, to You I have bowed, in You I have believed, and to You I have submitted. My hearing, my sight, my mind, my bones, and my sinews humble themselves before You.',
-        transliteration: 'Allahumma laka raka\'tu, wa bika amantu, wa laka aslamtu, khasha\'a laka sam\'i wa basari wa mukhkhi wa \'adhmi wa \'asabi',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}37.mp3`,
+        id: 36,
+        chapter: "Invocations during Ruki' (bowing in prayer)",
+        chapterArabic: "دعاء الركوع",
+        arabic: "(اللَّهُمَّ لَكَ رَكَعْتُ، وَبِكَ آمَنْتُ، وَلَكَ أَسْلَمْتُ، خَشَعَ لَكَ سَمْعِي، وَبَصَرِي، وَمُخِّي، وَعَــــظْمِي، وَعَصَبِي، [وَمَا استَقَلَّتْ بِهِ قَدَمِي])",
+        translation: "O Allah, unto You I have bowed, and in You I have believed, and to You I have submitted. My hearing, sight, mind, bones, tendons and what my feet carry are humbled before You.",
+        transliteration: "Allahumma laka rakaAAt, wabika amant, walaka aslamt, khashaAAa laka samAAee, wabasaree, wamukhkhee, waAAathmee, waAAasabee, wamas-taqalla bihi qadamee.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/36.mp3"
       },
-    ],
+      {
+        id: 37,
+        chapter: "Invocations during Ruki' (bowing in prayer)",
+        chapterArabic: "دعاء الركوع",
+        arabic: "(سُبْحَانَ ذِي الْجَبَرُوتِ، وَالْمَلَكُوتِ، وَالْكِبْرِيَاءِ، وَالْعَظَمَةِ)",
+        translation: "How perfect He is, The Possessor of total power, sovereignty, magnificence and grandeur.",
+        transliteration: "Subhana thil-jabaroot, walmalakoot, walkibriya/, walAAathamah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/37.mp3"
+      }
+    ]
   },
   {
     id: 18,
-    name: 'Rising from Ruku',
-    arabicName: 'أَذْكَارُ الرَّفْعِ مِنَ الرُّكُوعِ',
+    name: "Invocations for rising from the Ruki'",
+    arabicName: "دعاء الرفع من الركوع",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_019.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Rising from Ruku',
-        chapterArabic: 'الرَّفْعِ مِنَ الرُّكُوعِ',
-        arabic: 'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ',
-        translation: 'Allah hears whoever praises Him.',
-        transliteration: 'Sami\'allahu liman hamidah',
-        reference: 'Al-Bukhari',
-        audioUrl: `${HISN_BASE}38.mp3`,
+        id: 38,
+        chapter: "Invocations for rising from the Ruki'",
+        chapterArabic: "دعاء الرفع من الركوع",
+        arabic: "(سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ)",
+        translation: "May Allah answer he who praises Him.)(This supplication is to be made while rising.",
+        transliteration: "SamiAAal-lahu liman hamidah",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/38.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Rising from Ruku',
-        chapterArabic: 'الرَّفْعِ مِنَ الرُّكُوعِ',
-        arabic: 'رَبَّنَا وَلَكَ الْحَمْدُ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ',
-        translation: 'Our Lord, and to You is praise, abundant, pure and blessed praise.',
-        transliteration: 'Rabbana wa lakal-hamd, hamdan kathiran tayyiban mubarakan fih',
-        reference: 'Al-Bukhari',
-        audioUrl: `${HISN_BASE}39.mp3`,
+        id: 39,
+        chapter: "Invocations for rising from the Ruki'",
+        chapterArabic: "دعاء الرفع من الركوع",
+        arabic: "(رَبَّنَا وَلَكَ الْحَمْدُ، حَمْداً كَثيراً طَيِّباً مُبارَكاً فِيهِ)",
+        translation: "Our Lord, for You is all praise, an abundant beautiful blessed praise.",
+        transliteration: "Rabbana walakal-hamdu hamdan katheeran tayyiban mubarakan feeh.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/39.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Rising from Ruku',
-        chapterArabic: 'الرَّفْعِ مِنَ الرُّكُوعِ',
-        arabic: 'مِلْءَ السَّمَاوَاتِ وَمِلْءَ الْأَرْضِ وَمَا بَيْنَهُمَا، وَمِلْءَ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ. أَهْلَ الثَّنَاءِ وَالْمَجْدِ، أَحَقُّ مَا قَالَ الْعَبْدُ، وَكُلُّنَا لَكَ عَبْدٌ. اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ',
-        translation: 'Filling the heavens and the earth and what lies between, and filling whatever else You wish thereafter. Worthy of praise and glory, this is the truest thing a servant has said, and we are all Your servants. O Allah, none can withhold what You give, and none can give what You withhold, and no wealth or power can benefit anyone against You.',
-        transliteration: 'Mil\'as-samawati wa mil\'al-ardi wa ma baynahuma, wa mil\'a ma shi\'ta min shay\'in ba\'d. Ahlath-thana\'i wal-majd, ahaqqu ma qalal-\'abd, wa kulluna laka \'abd. Allahumma la mani\'a lima a\'tayt, wa la mu\'tiya lima mana\'t, wa la yanfa\'u dhal-jaddi minkal-jadd',
-        reference: 'Muslim',
-      },
-    ],
+        id: 40,
+        chapter: "Invocations for rising from the Ruki'",
+        chapterArabic: "دعاء الرفع من الركوع",
+        arabic: "(مِلْءَ السَّمَوَاتِ وَمِلْءَ الأَرْضِ، وَمَا بَيْنَهُمَا، وَمِلْءَ مَا شِئْتَ مِنْ شَيءٍ بَعْدُ. أَهلَ الثَّناءِ وَالْمَجْدِ، أَحَقُّ مَا قَالَ الْعَبْدُ، وَكُلُّنَا لَكَ عَبْدٌ. اللَّهُمَّ لاَ مَانِعَ لِمَا أَعْطَيْتَ، وَلاَ مُعْطِيَ لِمَا مَنَعْتَ، وَلاَ يَنْفَعُ ذَا الجَدِّ مِنْكَ الجَدُّ)",
+        translation: "The heavens and the Earth and all between them abound with Your praises, and all that You will abounds with Your praises. O Possessor of praise and majesty, the truest thing a slave has said (of You) and we are all Your slaves.  O Allah, none can prevent what You have willed to bestow and none can bestow what You have willed to prevent, and no wealth or majesty can benefit anyone, as from You is all wealth and majesty.)(This supplication is made optionally only in conjunction with the previous one.",
+        transliteration: "Mil-as-samawati wamil-al-ard, wama baynahuma, wamil/a ma shi/ta min shay-in baAAd, ahlath-thana-i walmajd, ahaqqu ma qalal-AAabd, wakulluna laka AAabd. Allahumma la maniAAa lima aAAtayt, wala muAAtiya lima manaAAt, wala yanfaAAu thal-jaddi minkal-jad.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/40.mp3"
+      }
+    ]
   },
   {
     id: 19,
-    name: 'While in Sujud',
-    arabicName: 'أَذْكَارُ السُّجُودِ',
+    name: "Invocations during Sujood",
+    arabicName: "دعاء السجود",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_020.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Sujud',
-        chapterArabic: 'السُّجُودِ',
-        arabic: 'سُبْحَانَ رَبِّيَ الْأَعْلَىٰ',
-        translation: 'Glory is to my Lord, the Most High.',
-        transliteration: 'Subhana Rabbiyal-A\'la',
-        reference: 'Abu Dawud, At-Tirmidhi (3 times)',
-        audioUrl: `${HISN_BASE}40.mp3`,
+        id: 41,
+        chapter: "Invocations during Sujood",
+        chapterArabic: "دعاء السجود",
+        arabic: "(سُبْحَانَ رَبِّيَ الأَعْلَى)) ثلاث مرَّاتٍ.",
+        translation: "How perfect my Lord is, The Most High.’(three times)",
+        transliteration: "Subhana rabbiyal-aAAla. (three times))",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/41.mp3",
+        repeat: 3
       },
       {
-        id: nextId(),
-        chapter: 'Sujud',
-        chapterArabic: 'السُّجُودِ',
-        arabic: 'سُبْحَانَكَ اللَّهُمَّ رَبَّنَا وَبِحَمْدِكَ، اللَّهُمَّ اغْفِرْ لِي',
-        translation: 'Glory is to You, O Allah, our Lord, and praise is Yours. O Allah, forgive me.',
-        transliteration: 'Subhanakallahumma Rabbana wa bihamdik, Allahummaghfir li',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}41.mp3`,
+        id: 42,
+        chapter: "Invocations during Sujood",
+        chapterArabic: "دعاء السجود",
+        arabic: "(سُبْحَانَكَ اللَّهُمَّ رَبَّنَا وَبِحَمْدِكَ، اللَّهُمَّ اغْفِرْ لِي)",
+        translation: "How perfect You are O Allah, our Lord, and I praise You. O Allah, forgive me.",
+        transliteration: "Subhanakal-lahumma rabbana wabihamdik, allahummagh- fir lee.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/42.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Sujud',
-        chapterArabic: 'السُّجُودِ',
-        arabic: 'سُبُّوحٌ قُدُّوسٌ، رَبُّ الْمَلَائِكَةِ وَالرُّوحِ',
-        translation: 'Perfect and Holy, Lord of the Angels and the Spirit.',
-        transliteration: 'Subbuhun Quddus, Rabbul-mala\'ikati war-Ruh',
-        reference: 'Muslim',
+        id: 43,
+        chapter: "Invocations during Sujood",
+        chapterArabic: "دعاء السجود",
+        arabic: "(سُبوحٌ، قُدُّوسٌ، رَبُّ الْمَلَائِكَةِ وَالرُّوحِ)",
+        translation: "Perfect and Holy (He is), Lord of the angles and the Rooh (i.e. Jibra-eel).",
+        transliteration: "Subbohoon quddos, rabbul-mala-ikati warrooh.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/43.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Sujud',
-        chapterArabic: 'السُّجُودِ',
-        arabic: 'اللَّهُمَّ لَكَ سَجَدْتُ، وَبِكَ آمَنْتُ، وَلَكَ أَسْلَمْتُ، سَجَدَ وَجْهِي لِلَّذِي خَلَقَهُ وَصَوَّرَهُ، وَشَقَّ سَمْعَهُ وَبَصَرَهُ، تَبَارَكَ اللَّهُ أَحْسَنُ الْخَالِقِينَ',
-        translation: 'O Allah, unto You I have prostrated, and in You I have believed, and to You I have submitted. My face has prostrated before Him Who created it and fashioned it, and brought forth its hearing and sight. Blessed be Allah, the Best of creators.',
-        transliteration: 'Allahumma laka sajadtu, wa bika amantu, wa laka aslamtu. Sajada wajhi lilladhi khalaqahu wa sawwarahu, wa shaqqa sam\'ahu wa basarah. Tabarakallahu ahsanul-khaliqin',
-        reference: 'Muslim',
+        id: 44,
+        chapter: "Invocations during Sujood",
+        chapterArabic: "دعاء السجود",
+        arabic: "(اللَّهُمَّ لَكَ سَجَدْتُ وَبِكَ آمَنْتُ، وَلَكَ أَسْلَمْتُ، سَجَدَ وَجْهِيَ لِلَّذِي خَلَقَهُ، وَصَوَّرَهُ، وَشَقَّ سَمْعَهُ وَبَصَرَهُ، تَبَارَكَ اللَّهُ أَحْسنُ الْخَالِقينَ)",
+        translation: "O Allah, unto You I have prostrated and in You I have believed, and unto You I have submitted. My face has prostrated before He Who created it and fashioned it, and brought forth its faculties of hearing and seeing. Blessed is Allah, the Best of creators.",
+        transliteration: "Allahumma laka sajadt, wabika amant, walaka aslamt, sajada wajhee lillathee khalaqahu wasawwarahu washaqqa samAAahu wabasarahu, tabarakal-lahu ahsanul-khaliqeen.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/44.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Sujud',
-        chapterArabic: 'السُّجُودِ',
-        arabic: 'اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ، دِقَّهُ وَجِلَّهُ، وَأَوَّلَهُ وَآخِرَهُ، وَعَلَانِيَتَهُ وَسِرَّهُ',
-        translation: 'O Allah, forgive me all my sins, the small and the great, the first and the last, the open and the secret.',
-        transliteration: 'Allahummaghfir li dhanbi kullahu, diqqahu wa jillahu, wa awwalahu wa akhirahu, wa \'alaniyatahu wa sirrahu',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}42.mp3`,
+        id: 45,
+        chapter: "Invocations during Sujood",
+        chapterArabic: "دعاء السجود",
+        arabic: "(سُبْحَانَ ذِي الْجَبَرُوتِ، وَالْمَلَكُوتِ، وَالْكِبْرِيَاءِ، وَالْعَظَمَةِ)",
+        translation: "How perfect He is, The Possessor of total power, sovereignty, magnificence and grandeur.",
+        transliteration: "Subhana thil-jabaroot, walmalakoot, walkibriya/, walAAathamah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/45.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Sujud',
-        chapterArabic: 'السُّجُودِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ، وَبِمُعَافَاتِكَ مِنْ عُقُوبَتِكَ، وَأَعُوذُ بِكَ مِنْكَ، لَا أُحْصِي ثَنَاءً عَلَيْكَ أَنْتَ كَمَا أَثْنَيْتَ عَلَىٰ نَفْسِكَ',
-        translation: 'O Allah, I seek refuge in Your pleasure from Your wrath, and in Your pardon from Your punishment. I seek refuge in You from You. I cannot enumerate Your praises, You are as You have praised Yourself.',
-        transliteration: 'Allahumma inni a\'udhu biridaka min sakhatik, wa bimu\'afatika min \'uqubatik, wa a\'udhu bika mink. La uhsi thana\'an \'alayk, Anta kama athnayta \'ala nafsik',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}43.mp3`,
+        id: 46,
+        chapter: "Invocations during Sujood",
+        chapterArabic: "دعاء السجود",
+        arabic: "(اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ: دِقَّهُ وَجِلَّهُ، وَأَوَّلَهُ وَآخِرَهُ، وَعَلاَنِيَّتَهُ وَسِرَّهُ)",
+        translation: "O Allah, forgive me all of my sins, the small and great of them, the first and last of them, and the seen and hidden of them.",
+        transliteration: "Allahummagh-fir lee thanbee kullah, diqqahu wajillah, wa-awwalahu wa-akhirah, wa- AAalaniyyatahu wa-sirrah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/46.mp3"
       },
-    ],
+      {
+        id: 47,
+        chapter: "Invocations during Sujood",
+        chapterArabic: "دعاء السجود",
+        arabic: "(اللَّهُمَّ إِنِّي أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ، وَبِمُعَافَاتِكَ مِنْ عُقوبَتِكَ، وَأَعُوذُ بِكَ مِنْكَ، لاَ أُحْصِي ثَنَاءً عَلَيْكَ، أَنْتَ كَمَا أَثْنَيْتَ عَلَى نَفْسِكَ)",
+        translation: "O Allah, I take refuge within Your pleasure from Your displeasure and within Your pardon from Your punishment, and I take refuge in You from You. I cannot enumerate Your praise, You are as You have praised Yourself.",
+        transliteration: "Allahumma innee aAAoothu biridaka min sakhatik, wa-bimuAAafatika min AAuqoobatik, wa-aAAoothu bika mink, la ohsee thana-an AAalayk, anta kama athnayta AAala nafsik.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/47.mp3"
+      }
+    ]
   },
   {
     id: 20,
-    name: 'Between two Sujud',
-    arabicName: 'الدُّعَاءُ بَيْنَ السَّجْدَتَيْنِ',
+    name: "Invocations for sitting between two prostrations",
+    arabicName: "دعاء الجلسة بين السجدتين",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_021.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Between Sujud',
-        chapterArabic: 'بَيْنَ السَّجْدَتَيْنِ',
-        arabic: 'رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي',
-        translation: 'My Lord, forgive me. My Lord, forgive me.',
-        transliteration: 'Rabbighfir li, Rabbighfir li',
-        reference: 'Ibn Majah',
-        audioUrl: `${HISN_BASE}45.mp3`,
+        id: 48,
+        chapter: "Invocations for sitting between two prostrations",
+        chapterArabic: "دعاء الجلسة بين السجدتين",
+        arabic: "(رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي)",
+        translation: "My Lord forgive me, My Lord forgive me.",
+        transliteration: "Rabbigh-fir lee, rabbigh-fir lee.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/48.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Between Sujud',
-        chapterArabic: 'بَيْنَ السَّجْدَتَيْنِ',
-        arabic: 'اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَاجْبُرْنِي، وَعَافِنِي، وَارْزُقْنِي، وَارْفَعْنِي',
-        translation: 'O Allah, forgive me, have mercy on me, guide me, support me, heal me, provide for me, and elevate me.',
-        transliteration: 'Allahummaghfir li, warhamni, wahdini, wajburni, wa\'afini, warzuqni, warfa\'ni',
-        reference: 'Abu Dawud, At-Tirmidhi, Ibn Majah',
-        audioUrl: `${HISN_BASE}46.mp3`,
-      },
-    ],
+        id: 49,
+        chapter: "Invocations for sitting between two prostrations",
+        chapterArabic: "دعاء الجلسة بين السجدتين",
+        arabic: "(اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَاجْبُرْنِي، وَعَافِنِي، وَارْزُقْنِي، وَارْفَعْنِي)",
+        translation: "O Allah, forgive me, have mercy upon me, guide me, enrich me, give me health, grant me sustenance and raise my rank.",
+        transliteration: "Allahummagh-fir lee, warhamnee, wahdinee, wajburnee, waAAafinee, warzuqnee warfaAAnee.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/49.mp3"
+      }
+    ]
   },
   {
     id: 21,
-    name: 'Sujud at-Tilawah',
-    arabicName: 'دُعَاءُ سُجُودِ التِّلَاوَةِ',
+    name: "Supplications for prostrating due to recitation of the Qur'an",
+    arabicName: "دعاء سجود التلاوة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_022.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Sujud at-Tilawah',
-        chapterArabic: 'سُجُودِ التِّلَاوَةِ',
-        arabic: 'سَجَدَ وَجْهِيَ لِلَّذِي خَلَقَهُ، وَشَقَّ سَمْعَهُ وَبَصَرَهُ، بِحَوْلِهِ وَقُوَّتِهِ، فَتَبَارَكَ اللَّهُ أَحْسَنُ الْخَالِقِينَ',
-        translation: 'My face prostrates to the One Who created it, and fashioned its hearing and sight by His might and power. Blessed is Allah, the Best of creators.',
-        transliteration: 'Sajada wajhiya lilladhi khalaqahu, wa shaqqa sam\'ahu wa basarahu bihawlihi wa quwwatih. Fatabarakallahu ahsanul-khaliqin',
-        reference: 'At-Tirmidhi, Al-Hakim',
-        audioUrl: `${HISN_BASE}47.mp3`,
+        id: 50,
+        chapter: "Supplications for prostrating due to recitation of the Qur'an",
+        chapterArabic: "دعاء سجود التلاوة",
+        arabic: "(سَجَدَ وَجْهِيَ لِلَّذِي خَلَقَهُ، وَشَقَّ سَمْعَهُ وَبَصَرَهُ بِحَوْلِهِ وَقُوَّتِهِ، ﴿فَتَبارَكَ اللَّهُ أَحْسَنُ الْخَالِقِينَ)",
+        translation: "My face fell prostrate before He who created it and brought forth its faculties of hearing and seeing by His might and power.<< So Blessed is Allah, the best of creators.",
+        transliteration: "Sajada wajhee lillathee khalaqahu washaqqa samAAahu wabasarahu bihawlihi waquwwatih  { tabaraka Allahu ahsanu alkhaliqeen}.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/50.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Sujud at-Tilawah',
-        chapterArabic: 'سُجُودِ التِّلَاوَةِ',
-        arabic: 'اللَّهُمَّ اكْتُبْ لِي بِهَا عِنْدَكَ أَجْرًا، وَضَعْ عَنِّي بِهَا وِزْرًا، وَاجْعَلْهَا لِي عِنْدَكَ ذُخْرًا، وَتَقَبَّلْهَا مِنِّي كَمَا تَقَبَّلْتَهَا مِنْ عَبْدِكَ دَاوُدَ',
-        translation: 'O Allah, record for me a reward for this prostration, and remove from me a sin by it, and make it a treasure for me with You, and accept it from me as You accepted it from Your servant Dawud.',
-        transliteration: 'Allahummaktub li biha \'indaka ajran, wa da\' \'anni biha wizran, waj\'alha li \'indaka dhukhran, wa taqabbalha minni kama taqabbaltaha min \'abdika Dawud',
-        reference: 'At-Tirmidhi',
-        audioUrl: `${HISN_BASE}48.mp3`,
-      },
-    ],
+        id: 51,
+        chapter: "Supplications for prostrating due to recitation of the Qur'an",
+        chapterArabic: "دعاء سجود التلاوة",
+        arabic: "(اللَّهُمَّ اكْتُبْ لِي بِهَا عِنْدَكَ أَجْراً، وَضَعْ عَنِّي بِهَا وِزْراً، وَاجْعَلْهَا لِي عِنْدَكَ ذُخْراً، وَتَقَبَّلْهَا مِنِّي كَمَا تَقَبَّلْتَهَا مِنْ عَبْدِكَ دَاوُدَ)",
+        translation: "O Allah, record for me a reward for this (prostration), and remove from me a sin.  Save it for me and accept it from me just as You had accepted it from Your servant Dawood.",
+        transliteration: "Allahummak-tub lee biha  AAindaka ajra, wadaAA  AAannee biha wizra, wajAAalha lee AAindaka thukhra, wataqabbalha minnee kama taqabbaltaha min AAabdika Dawood.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/51.mp3"
+      }
+    ]
   },
   {
     id: 22,
-    name: 'Tashahhud',
-    arabicName: 'التَّشَهُّدُ',
+    name: "Invocation for At-Tashahhud (sitting in prayer)",
+    arabicName: "التشهد",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_023.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Tashahhud',
-        chapterArabic: 'التَّشَهُّدُ',
-        arabic: 'التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَىٰ عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
-        translation: 'All greetings, prayers and good things are for Allah. Peace be upon you, O Prophet, and the mercy of Allah and His blessings. Peace be upon us and upon the righteous servants of Allah. I bear witness that none has the right to be worshipped but Allah, and I bear witness that Muhammad is His slave and His Messenger.',
-        transliteration: 'At-tahiyyatu lillahi was-salawatu wat-tayyibat. As-salamu \'alayka ayyuhan-Nabiyyu wa rahmatullahi wa barakatuh. As-salamu \'alayna wa \'ala \'ibadillahis-salihin. Ashhadu an la ilaha illallah, wa ashhadu anna Muhammadan \'abduhu wa Rasuluh',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}52.mp3`,
-      },
-    ],
+        id: 52,
+        chapter: "Invocation for At-Tashahhud (sitting in prayer)",
+        chapterArabic: "التشهد",
+        arabic: "(التَّحِيَّاتُ لِلَّهِ، وَالصَّلَواتُ، وَالطَّيِّباتُ، السَّلاَمُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلاَمُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ. أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّداً عَبْدُهُ وَرَسولُهُ)",
+        translation: "At-tahiyyat is for Allah. All acts of worship and good deeds are for Him.  Peace and the mercy and blessings of Allah be upon you O Prophet.  Peace be upon us and all of Allah’s righteous servants. I bear witness that none has the right to be worshipped except Allah and I bear witness that Muhammad is His slave and Messenger.)(At-tahiyyat: all words which indicate the glorification of Allah.  His eternal existence, His perfection and His sovereignty.",
+        transliteration: "Attahiyyatu lillahi wassalawatu wattayyibat, assalamu AAalayka ayyuhan-nabiyyu warahmatul-lahi wabarakatuh, assalamu AAalayna waAAala AAibadil-lahis-saliheen. Ash-hadu an la ilaha illal-lah, wa-ashhadu anna Muhammadan AAabduhu warasooluh.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/52.mp3"
+      }
+    ]
   },
   {
     id: 23,
-    name: 'Prayers upon the Prophet',
-    arabicName: 'الصَّلَاةُ عَلَى النَّبِيِّ ﷺ',
+    name: "How to recite blessings on the Prophet after the Tashahhud",
+    arabicName: "الصلاة على النبي بعد التشهد",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_024.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Salawat',
-        chapterArabic: 'الصَّلَاةُ عَلَى النَّبِيِّ',
-        arabic: 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ. وَبَارِكْ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ',
-        translation: 'O Allah, send prayers upon Muhammad and upon the family of Muhammad, as You sent prayers upon Ibrahim and upon the family of Ibrahim, indeed You are Praiseworthy and Glorious. And send blessings upon Muhammad and upon the family of Muhammad, as You sent blessings upon Ibrahim and upon the family of Ibrahim, indeed You are Praiseworthy and Glorious.',
-        transliteration: 'Allahumma salli \'ala Muhammadin wa \'ala ali Muhammad, kama sallayta \'ala Ibrahima wa \'ala ali Ibrahim, innaka Hamidun Majid. Wa barik \'ala Muhammadin wa \'ala ali Muhammad, kama barakta \'ala Ibrahima wa \'ala ali Ibrahim, innaka Hamidun Majid',
-        reference: 'Al-Bukhari',
-        audioUrl: `${HISN_BASE}53.mp3`,
+        id: 53,
+        chapter: "How to recite blessings on the Prophet after the Tashahhud",
+        chapterArabic: "الصلاة على النبي بعد التشهد",
+        arabic: "(اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيتَ عَلَى إِبْرَاهِيمَ، وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ)",
+        translation: "O Allah, send prayers upon Muhammad and the followers of Muhammad, just as You sent prayers upon Ibraheem and upon the followers of Ibraheem.  Verily, You are full of praise and majesty. O Allah, send blessings upon Mohammad and upon the family of Muhammad, just as You sent blessings upon Ibraheem and upon the family of Ibraheem.  Verily, You are full of praise and majesty.)(send prayers: praise and exalt him in the highest and superior of gatherings: that of the closest angels to Allah)((al) has been translated in it’s broadest sense: some scholars are of the view that the meaning here is more specific and that it means: his  followers from among his family.",
+        transliteration: "Allahumma salli AAala Muhammad, wa-AAala ali Muhammad, kama sallayta AAala Ibraheema wa-AAala ali Ibraheem, innaka Hameedun Majeed, allahumma barik AAala  Muhammad, wa-AAala ali Muhammad, kama barakta AAala Ibraheema wa-AAala ali Ibraheem, innaka Hameedun Majeed.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/53.mp3"
       },
-    ],
+      {
+        id: 54,
+        chapter: "How to recite blessings on the Prophet after the Tashahhud",
+        chapterArabic: "الصلاة على النبي بعد التشهد",
+        arabic: "(اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى أَزْوَاجِهِ وَذُرِّيَّتِهِ، كَمَا صَلَّيْتَ عَلَى آلِ إِبْرَاهِيمَ. وَبَارِكْ عَلَى مُحَمَّدٍ وَعَلَى أَزْواجِهِ وَذُرِّيَّتِهِ، كَمَا بَارَكْتَ عَلَى آلِ إِبْرَاهِيمَ. إِنَّكَ حَمِيدٌ مَجِيدٌ)",
+        translation: "O Allah, send prayers upon Muhammad and upon the wives and descendants of Muhammad, just as You sent prayers upon the family of Ibraheem, and send blessings upon Muhammad and upon the wives and descendants of Muhammad, just as You sent blessings upon the family of Ibraheem. Verily, You are full of praise and majesty.",
+        transliteration: "Allahumma salli AAala Muhammad wa-AAala azwajihi wathurriyyatihi kama sallayta AAala ali Ibraheem, wabarik AAala Muhammad, wa-AAala azwajihi wathurriyyatih, kama barakta AAala ali Ibraheem. innaka Hameedun Majeed.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/54.mp3"
+      }
+    ]
   },
   {
     id: 24,
-    name: 'After the final Tashahhud',
-    arabicName: 'الدُّعَاءُ بَعْدَ التَّشَهُّدِ الْأَخِيرِ',
+    name: "Invocations after the final Tash-ahhud and before ending the prayer",
+    arabicName: "الدعاء بعد التشهد الأخير قبل السلام",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_025.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'After Tashahhud',
-        chapterArabic: 'بَعْدَ التَّشَهُّدِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ، وَمِنْ عَذَابِ الْقَبْرِ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ',
-        translation: 'O Allah, I seek refuge in You from the punishment of Hellfire, from the punishment of the grave, from the trials of life and death, and from the evil of the trial of the False Messiah.',
-        transliteration: 'Allahumma inni a\'udhu bika min \'adhabi Jahannam, wa min \'adhabil-qabr, wa min fitnatil-mahya wal-mamat, wa min fitnatil-Masihid-Dajjal',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}55.mp3`,
+        id: 55,
+        chapter: "Invocations after the final Tash-ahhud and before ending the prayer",
+        chapterArabic: "الدعاء بعد التشهد الأخير قبل السلام",
+        arabic: "(اللَّهُــمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَمِنْ عَذَابِ جَهَنَّمَ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ)",
+        translation: "O Allah, I take refuge in You from the punishment of the grave, from the torment of the Fire, from the trials and tribulations of life and death and from the evil affliction of Al-Maseeh Ad-Dajjal.)(Al-Maseeh Ad-Dajjal: among the great signs of the last hour and the greatest trials to befall mankind, which every Prophet has warned about.  Most of mankind will follow him. He will appear from Asbahan, Iran at the time when the Muslims will conquer Constantinople.  He will be given special powers and will make the truth seem false and vice versa.  He will claim to be righteous and then he will claim prophethood and finally, divinity.  From his features is that he will be blind in his right eye which is a definite proof that contradicts his claim to be Allah as it is a sign of imperfection.  The word Kafir will be written between his eyes which every believer, literate or illiterate will recognise.",
+        transliteration: "Allahumma innee aAAoothu bika min AAathabil-qabr, wamin AAathabi jahannam, wamin fitnatil-mahya walmamat, wamin shari fitnatil-maseehid-dajjal.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/55.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'After Tashahhud',
-        chapterArabic: 'بَعْدَ التَّشَهُّدِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْمَأْثَمِ وَالْمَغْرَمِ',
-        translation: 'O Allah, I seek refuge in You from sin and debt.',
-        transliteration: 'Allahumma inni a\'udhu bika minal-ma\'thami wal-maghram',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}56.mp3`,
+        id: 56,
+        chapter: "Invocations after the final Tash-ahhud and before ending the prayer",
+        chapterArabic: "الدعاء بعد التشهد الأخير قبل السلام",
+        arabic: "(اللَّهُمَّ إِنِّي أَعوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَأَعوذُ بِكَ مِنْ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ، وَأَعوذُ بِكَ مِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ. اللَّهُمَّ إِنِّي أَعوذُ بِكَ مِنَ الْمَأْثَمِ وَالْمَغْرَمِ)",
+        translation: "O Allah, I take refuge in You from the punishment of the grave, and I take refuge in You from the temptation and trial of Al-Maseeh Ad-Dajjal, and I take refuge in You from the trials and tribulations of life and death.  O Allah, I take refuge in You from sin and debt.",
+        transliteration: "Allahumma innee aAAoothu bika min AAathabil-qabr, wa-aAAoothu bika min fitnatil-maseehid-dajjal, wa-aAAoothu bika min fitnatil-mahya walmamat. Allahumma innee aAAoothu bika minal-ma/thami walmaghram.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/56.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'After Tashahhud',
-        chapterArabic: 'بَعْدَ التَّشَهُّدِ',
-        arabic: 'اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ وَارْحَمْنِي، إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ',
-        translation: 'O Allah, I have greatly wronged myself, and none forgives sins but You. So grant me forgiveness from You and have mercy on me. Surely, You are the Forgiving, the Merciful.',
-        transliteration: 'Allahumma inni dhalamtu nafsi dhulman kathiran, wa la yaghfirudh-dhunuba illa Ant, faghfir li maghfiratan min \'indika warhamni, innaka Antal-Ghafurur-Rahim',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}57.mp3`,
+        id: 57,
+        chapter: "Invocations after the final Tash-ahhud and before ending the prayer",
+        chapterArabic: "الدعاء بعد التشهد الأخير قبل السلام",
+        arabic: "(اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْماً كَثِيراً، وَلاَ يَغْفِرُ الذُّنوبَ إِلاَّ أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ وَارْحَمْنِي، إِنَّكَ أَنْتَ الغَفورُ الرَّحيمُ)",
+        translation: "O Allah, I have indeed oppressed my soul excessively and none can forgive sin except You, so forgive me a forgiveness from Yourself and have mercy upon me.  Surely, You are The Most-Forgiving, The Most-Merciful.)(From Yourself: i.e. from Your innermost grace without deserving it and a forgiveness which is befitting to your tremendous generosity.",
+        transliteration: "Allahumma innee thalamtu nafsee thulman katheeran wala yaghfiruth-thunooba illa ant, faghfir lee maghfiratan min AAindik warhamnee, innaka antal-Ghafoorur-Raheem.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/57.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'After Tashahhud',
-        chapterArabic: 'بَعْدَ التَّشَهُّدِ',
-        arabic: 'اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ، وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ، وَمَا أَعْلَنْتُ، وَمَا أَسْرَفْتُ، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي. أَنْتَ الْمُقَدِّمُ وَأَنْتَ الْمُؤَخِّرُ، لَا إِلَٰهَ إِلَّا أَنْتَ',
-        translation: 'O Allah, forgive me for what I have done before and what I have left, what I have concealed and what I have done openly, what I have done in excess, and what You know better than I. You are the One Who brings forward and the One Who puts back. There is none worthy of worship but You.',
-        transliteration: 'Allahummaghfir li ma qaddamtu, wa ma akhkhartu, wa ma asrartu, wa ma a\'lantu, wa ma asraftu, wa ma Anta a\'lamu bihi minni. Antal-Muqaddimu wa Antal-Mu\'akhkhiru, la ilaha illa Anta',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}58.mp3`,
+        id: 58,
+        chapter: "Invocations after the final Tash-ahhud and before ending the prayer",
+        chapterArabic: "الدعاء بعد التشهد الأخير قبل السلام",
+        arabic: "(اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ، وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ، وَمَا أَعْلَنْتُ، وَمَا أَسْرَفْتُ، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي. أَنْتَ الْمُقَدِّمُ، وَأَنْتَ الْمُؤَخِّرُ لاَ إِلَهَ إِلاَّ أَنْتَ)",
+        translation: "O Allah, forgive me for those sins which have come to pass as well as those which shall come to pass, and those I have committed in secret as well as those I have made public, and where I have exceeded all bounds as well as those things about which You are more knowledgeable. You are Al-Muqaddim and Al-Mu-akhkhir.  None has the right to be worshipped except You.)(Meaning of Al-Muqaddim and Al-Mu-akhkhir: Allah puts forward and favours whom He wills from amongst His creation just as He defers and holds back whom He wills in accordance to His wisdom.  E.g.  Favouring man over the rest of creation, favouring the Prophets over the rest of mankind, favouring Muhammad  over all the Prophets and Messengers…etc.",
+        transliteration: "Allahummagh-fir lee ma qaddamtu,  wama akhkhart, wama asrartu wama aAAlant, wama asraftt, wama anta aAAlamu bihi minnee, antal-muqaddimu wa-antal-mu-akhkhiru la ilaha illa ant.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/58.mp3"
       },
-    ],
+      {
+        id: 59,
+        chapter: "Invocations after the final Tash-ahhud and before ending the prayer",
+        chapterArabic: "الدعاء بعد التشهد الأخير قبل السلام",
+        arabic: "(اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ، وَشُكْرِكَ، وَحُسْنِ عِبادَتِكَ)",
+        translation: "O Allah, help me to remember You, to thank You, and to worship You in the best of manners.",
+        transliteration: "Allahumma aAAinnee AAala thikrik, washukrik, wahusni AAibadatik.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/59.mp3"
+      },
+      {
+        id: 60,
+        chapter: "Invocations after the final Tash-ahhud and before ending the prayer",
+        chapterArabic: "الدعاء بعد التشهد الأخير قبل السلام",
+        arabic: "(اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْبُخْلِ، وَأَعوذُ بِكَ مِنَ الْجُبْنِ، وَأَعُوذُ بِكَ مِنْ أَنْ أُرَدَّ إِلَى أَرْذَلِ الْعُمُرِ، وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الدُّنْيَا وَعَذَابِ الْقَبْرِ)",
+        translation: "O Allah, I take refuge in You from miserliness and cowardice, I take refuge in You lest I be returned to the worst of lives “i.e. old age, being weak, incapable and in a state of fear”, and I take refuge in You from the trials and tribulations of this life and the punishment of the grave.",
+        transliteration: "Allahumma innee aAAoothu bika minal-bukhl, wa-aAAoothu bika minal-jubn, wa-aAAoothu bika min an oradda ila arthalil- AAumur, wa-aAAoothu bika min fitnatid-dunya waAAathabil-qabr.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/60.mp3"
+      },
+      {
+        id: 61,
+        chapter: "Invocations after the final Tash-ahhud and before ending the prayer",
+        chapterArabic: "الدعاء بعد التشهد الأخير قبل السلام",
+        arabic: "(اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ)",
+        translation: "O Allah, I ask You to grant me Paradise and I take refuge in You from the Fire.",
+        transliteration: "Allahumma innee as-alukal-jannah, wa-aAAoothu bika minan-nar.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/61.mp3"
+      },
+      {
+        id: 62,
+        chapter: "Invocations after the final Tash-ahhud and before ending the prayer",
+        chapterArabic: "الدعاء بعد التشهد الأخير قبل السلام",
+        arabic: "(اللَّهُمَّ بِعِلْمِكَ الغَيْبَ وَقُدْرَتِكَ عَلَى الْخَلقِ أَحْيِنِي مَا عَلِمْتَ الْحَيَاةَ خَيْراً لِي، وَتَوَفَّنِي إِذَا عَلِمْتَ الْوَفَاةَ خَيْراً لِي، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَشْيَتَكَ فِي الْغَيْبِ وَالشَّهَادَةِ، وَأَسْأَلُكَ كَلِمَةَ الْحَقِّ فِي الرِّضَا وَالْغَضَبِ، وَأَسْأَلُكَ الْقَصْدَ فِي الْغِنَى وَالْفَقْرِ، وَأَسْأَلُكَ نَعِيماً لاَ يَنْفَدُ، وَأَسْأَلُكَ قُرَّةَ عَيْنٍ لاَ تَنْقَطِعُ، وَأَسْأَلُكَ الرِّضَا بَعْدَ الْقَضَاءِ، وَأَسْــــأَلُكَ بَرْدَ الْعَيْشِ بَعْدَ الْمَوْتِ، وَأَسْأَلُكَ لَذَّةَ النَّظَرِ إِلَى وَجْهِكَ، وَالشَّوْقَ إِلَى لِقائِكَ فِي غَيرِ ضَرَّاءَ مُضِرَّةٍ، وَلاَ فِتْنَةٍ مُضِلَّةٍ، اللَّهُمَّ زَيِّنَا بِزِينَةِ الإِيمَانِ، وَاجْعَلْنَا هُدَاةً مُهْتَدِينَ)",
+        translation: "O Allah, by Your knowledge of the unseen and Your power over creation, keep me alive so long as You know such life to be good for me and take me if You know death to be better for me.  O Allah, make me fearful of You whether in secret or in public and I ask You to make me true in speech, in times of pleasure and anger.I ask you to make me moderate in times of wealth and poverty and I ask You for everlasting bliss and joy which will never cease.I ask You to make me pleased with what You have decreed and for an easy life after death.I ask You for the sweetness of looking upon Your Face and a longing to encounter You in a manner which does not entail a calamity which will bring about harm nor a trial which will cause deviation. O Allah, beautify us with the adornment of faith and make us of those who guide and are rightly guided.",
+        transliteration: "Allahumma biAAilmikal-ghayb, waqudratika AAalal-khalq, ahyinee ma AAalimtal-hayata khayran lee watawaffanee itha AAalimtal-wafata khayran lee, allahumma innee as-aluka khashyataka fil-ghaybi washshahadah, wa-as-aluka kalimatal-haqqi fir-rida walghadab, wa-as-alukal-qasda fil-ghina walfaqr, wa-as-aluka naAAeeman la yanfad, wa-as-aluka qurrata AAaynin la tanqatiAA, wa-as-alukar-rida baAAdal-qada/, wa-as-aluka bardal-AAayshi baAAdal-mawt, wa-as-aluka laththatan-nathari ila wajhik, washshawqa ila liqa-ik fee ghayri darraa mudirrah, wala fitnatin mudillah, allahumma zayyinna bizeenatil-eeman wajAAalna hudatan muhtadeen.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/62.mp3"
+      },
+      {
+        id: 63,
+        chapter: "Invocations after the final Tash-ahhud and before ending the prayer",
+        chapterArabic: "الدعاء بعد التشهد الأخير قبل السلام",
+        arabic: "(اللَّهُمَّ إِنِّي أَسْأَلُكَ يَا أَللَّهُ بِأَنَّكَ الْوَاحِدُ الْأَحَدُ الصَّمَدُ الَّذِي لَمْ يَلِدْ وَلَمْ يولَدْ، وَلَمْ يَكنْ لَهُ كُفُواً أَحَدٌ، أَنْ تَغْفِرَ لِي ذُنُوبِي إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِّيمُ)",
+        translation: "O Allah, I ask You O Allah, as You are The One, The Only, AS-Samad, The One who begets not, nor was He begotten and there is none like unto Him that You forgive me my sins for verily You are The Oft-Forgiving, Most-Merciful.)(AS-Samad: The Self-Sufficient Master, Possessor of perfect attributes whom all of creation turn to in all their needs.",
+        transliteration: "Allahumma innee as-aluka ya Allah bi-annakal-wahidul-ahadus-samad, allathee lam yalid walam yoolad, walam yakun lahu kufuwan ahad, an taghfira lee thunoobee innaka antal-Ghafoorur-Raheem.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/63.mp3"
+      },
+      {
+        id: 64,
+        chapter: "Invocations after the final Tash-ahhud and before ending the prayer",
+        chapterArabic: "الدعاء بعد التشهد الأخير قبل السلام",
+        arabic: "(اللَّهُمَّ إِنِّي أَسْأَلُكَ بِأَنَّ لَكَ الْحَمْدَ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، الْمَنَّانُ، يَا بَدِيعَ السَّمَوَاتِ وَالْأَرْضِ يَا ذَا الْجَلاَلِ وَالْإِكْرَامِ، يَا حَيُّ يَا قَيُّومُ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ)",
+        translation: "O Allah, I ask You as unto You is all praise, none has the right to be worshipped except You, alone, without partner. You are the Benefactor. O Originator of the heavens and the Earth, O Possessor of majesty and honour, O Ever Living, O Self-Subsisting and Supporter of all, verily I ask You for Paradise and I take refuge with You from the Fire.",
+        transliteration: "Allahumma innee as-aluka bianna lakal-hamd, la ilaha illa ant wahdaka la shareeka lak, almannan, ya badeeAAas-samawati wal-ard, ya thal-jalali wal-ikram, ya hayyu ya qayyoom, innee as-alukal-jannah, wa-aAAoothu bika minan-nar.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/64.mp3"
+      },
+      {
+        id: 65,
+        chapter: "Invocations after the final Tash-ahhud and before ending the prayer",
+        chapterArabic: "الدعاء بعد التشهد الأخير قبل السلام",
+        arabic: "(اللَّهُمَّ إِنِّي أَسْأَلُكَ بِأَنَّي أَشْهَدُ أَنَّكَ أَنْتَ اللَّهُ لاَ إِلَهَ إِلاَّ أَنْتَ الْأَحَدُ الصَّمَدُ الَّذِي لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ كُفُواً أَحَدٌ)) .",
+        translation: "O Allah, I ask You, as I bear witness that You are Allah, none has the right to be worshipped except You, The One, AS-Samad Who begets not nor was He begotten and there is none like unto Him.)(AS-Samad: The Self-Sufficient Master, Possessor of perfect attributes whom all of creation turn to in all their needs.",
+        transliteration: "Allahumma inne as-aluka biannee ashhadu annaka antal-lah, la ilaha illa ant, al-ahadus-samad, allathee lam yalid walam yoolad walam yakun lahu kufuwan ahad.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/65.mp3"
+      }
+    ]
   },
   {
     id: 25,
-    name: 'After Salam',
-    arabicName: 'أَذْكَارُ بَعْدَ السَّلَامِ',
+    name: "What to say after completing the prayer",
+    arabicName: "الأذكار بعد السلام من الصلاة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'After Salam',
-        chapterArabic: 'بَعْدَ السَّلَامِ',
-        arabic: 'أَسْتَغْفِرُ اللَّهَ، أَسْتَغْفِرُ اللَّهَ، أَسْتَغْفِرُ اللَّهَ',
-        translation: 'I seek forgiveness from Allah. I seek forgiveness from Allah. I seek forgiveness from Allah.',
-        transliteration: 'Astaghfirullah, Astaghfirullah, Astaghfirullah',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}59.mp3`,
+        id: 66,
+        chapter: "What to say after completing the prayer",
+        chapterArabic: "الأذكار بعد السلام من الصلاة",
+        arabic: "(أَسْتَغْفِرُ اللَّهَ (ثَلاَثَاً) اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالْإِكْرَامِ)",
+        translation: "I ask Allah for forgiveness.(three times) (O Allah, You are As-Salam and from You is all peace, blessed are You, O Possessor of majesty and honour.) (AS-Salam: The One Who is free from all defects and deficiencies.)",
+        transliteration: "Astaghfirul-lah (three times) (Allahumma antas-salam waminkas-salam, tabarakta ya thal-jalali wal-ikram.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/66.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'After Salam',
-        chapterArabic: 'بَعْدَ السَّلَامِ',
-        arabic: 'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',
-        translation: 'O Allah, You are Peace and from You is peace. Blessed are You, O Possessor of majesty and honor.',
-        transliteration: 'Allahumma Antas-Salam wa minkas-salam, tabarakta ya Dhal-Jalali wal-Ikram',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}60.mp3`,
+        id: 67,
+        chapter: "What to say after completing the prayer",
+        chapterArabic: "الأذكار بعد السلام من الصلاة",
+        arabic: "(لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ [ثلاثاً]، اللَّهُمَّ لاَ مَانِعَ لِمَا أَعْطَيْتَ، وَلاَ مُعْطِيَ لِمَا مَنَعْتَ، وَلاَ يَنْفَعُ ذَا الْجَدِّ مِنْكَ الجَدُّ)",
+        translation: "None has the right to be worshipped except Allah, alone, without partner, to Him belongs all sovereignty and praise and He is over all things omnipotent.O Allah, none can prevent what You have willed to bestow and none can bestow what You have willed to prevent, and no wealth or majesty can benefit anyone, as from You is all wealth and majesty.",
+        transliteration: "La ilaha illal-lahu wahdahu la shareeka lah, lahul-mulku walahul-hamd, wahuwa AAala kulli shayin qadeer, allahumma la maniAAa lima aAAtayt, wala muAAtiya lima manaAAt, wala yanfaAAu thal-jaddi minkal-jad.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/67.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'After Salam',
-        chapterArabic: 'بَعْدَ السَّلَامِ',
-        arabic: 'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ. لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ. لَا إِلَٰهَ إِلَّا اللَّهُ، وَلَا نَعْبُدُ إِلَّا إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ. لَا إِلَٰهَ إِلَّا اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ',
-        translation: 'None has the right to be worshipped but Allah alone, with no partner. His is the dominion, His is praise and He is over all things able. There is no might nor power except with Allah. None has the right to be worshipped but Allah, and we worship none but Him. For Him is all favor, all grace, and all good praise. None has the right to be worshipped but Allah, and we are sincere in faith to Him even though the disbelievers detest it.',
-        transliteration: 'La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd wa Huwa \'ala kulli shay\'in Qadir. La hawla wa la quwwata illa billah. La ilaha illallah, wa la na\'budu illa iyyah, lahun-ni\'matu wa lahul-fadlu wa lahuth-thana\'ul-hasan. La ilaha illallahu mukhlisina lahud-dina wa law karihal-kafirun',
-        reference: 'Muslim',
+        id: 68,
+        chapter: "What to say after completing the prayer",
+        chapterArabic: "الأذكار بعد السلام من الصلاة",
+        arabic: "(لَا إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ، وَلاَ نَعْبُدُ إِلاَّ إِيَّاهُ, لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلاَّ اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الكَافِرُونَ)",
+        translation: "None has the right to be worshipped except Allah, alone, without partner, to Him belongs all sovereignty and praise and He is over all things omnipotent.  There is no might nor power except with Allah, none has the right to be worshipped except Allah and we worship none except Him.  For Him is all favour, grace, and glorious praise.  None has the right to be worshipped except Allah and we are sincere in faith and devotion to Him although the disbelievers detest it.",
+        transliteration: "La ilaha illal-lah, wahdahu la shareeka lah, lahul-mulku walahul-hamd, wahuwa AAala kulli shayin qadeer. la hawla wala quwwata illa billah, la ilaha illal-lah, wala naAAbudu illa iyyah, lahun-niAAmatu walahul-fadl walahuth-thana-ol- hasan, la ilaha illal-lah mukhliseena lahud-deen walaw karihal-kafiroon.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/68.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'After Salam',
-        chapterArabic: 'بَعْدَ السَّلَامِ',
-        arabic: 'سُبْحَانَ اللَّهِ (٣٣) وَالْحَمْدُ لِلَّهِ (٣٣) وَاللَّهُ أَكْبَرُ (٣٣) لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',
-        translation: 'Glory be to Allah (33 times), Praise be to Allah (33 times), Allah is the Greatest (33 times), then complete 100 with: None has the right to be worshipped but Allah alone, with no partner. His is the dominion and His is the praise and He is over all things able.',
-        transliteration: 'SubhanAllah (33), Alhamdulillah (33), Allahu Akbar (33), La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa Huwa \'ala kulli shay\'in Qadir',
-        reference: 'Muslim',
+        id: 69,
+        chapter: "What to say after completing the prayer",
+        chapterArabic: "الأذكار بعد السلام من الصلاة",
+        arabic: "(سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَاللَّهُ أَكْبَرُ (ثلاثاً وثلاثين) لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ)",
+        translation: "How perfect Allah is, all praise is for Allah, and Allah is the greatest.(thirty-three times) (None has the right to be worshipped except Allah, alone, without partner, to Him belongs all sovereignty and praise and He is over all things omnipotent.)",
+        transliteration: "Subhanal-lah walhamdu lillah, wallahu akbar (thirty-three times). (La ilaha illal-lahu wahdahu la shareeka lah, lahul-mulku walahul-hamd, wahuwa AAala kulli shayin qadeer.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/69.mp3",
+        repeat: 33
       },
       {
-        id: nextId(),
-        chapter: 'After Salam',
-        chapterArabic: 'بَعْدَ السَّلَامِ',
-        arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ﴾ وَ ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ﴾ وَ ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ﴾',
-        translation: 'Recite Surah Al-Ikhlas, Al-Falaq, and An-Nas after every prayer.',
-        transliteration: 'Qul Huwa Allahu Ahad... Qul A\'udhu bi Rabbil-Falaq... Qul A\'udhu bi Rabbin-Nas...',
-        reference: 'Abu Dawud, An-Nasa\'i',
+        id: 70,
+        chapter: "What to say after completing the prayer",
+        chapterArabic: "الأذكار بعد السلام من الصلاة",
+        arabic: "بسم الله الرحمن الرحيم ﴿قُلْ هُوَ اللَّهُ أَحَدٌ* اللَّهُ الصَّمَدُ* لَمْ يَلِدْ وَلَمْ يُولَدْ* وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾، بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ* مِن شَرِّ مَا خَلَقَ* وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ* وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ* وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾،بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ* مَلِكِ النَّاسِ* إِلَهِ النَّاسِ* مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ* الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ* مِنَ الْجِنَّةِ وَ النَّاسِ﴾ بَعْدَ كُلِّ صَلاَةٍ.",
+        translation: "The following three Soorahs should be recited once after Zuhr, 'Asr and 'Ishaa prayers and thrice after the Fajr and Maghrib prayers.[Soorah al-Ikhlaas (112)] [Soorah al-Falaq (113)] [Soorah an-Naas (114)]",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/70.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'After Salam',
-        chapterArabic: 'بَعْدَ السَّلَامِ',
-        arabic: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
-        translation: 'Ayat al-Kursi: Allah - there is no deity except Him, the Ever-Living, the Sustainer of existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth...',
-        transliteration: 'Allahu la ilaha illa Huwal-Hayyul-Qayyum. La ta\'khudhhu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ard...',
-        reference: 'An-Nasa\'i – after every obligatory prayer',
+        id: 71,
+        chapter: "What to say after completing the prayer",
+        chapterArabic: "الأذكار بعد السلام من الصلاة",
+        arabic: "﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾ عَقِبَ كلِّ صَلاَةٍ.",
+        translation: "It is also from the Sunnah to recite Aayat ul-Kursee after each prayer:[Soorah al-Baqarah, Aayah 255]",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/71.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'After Salam',
-        chapterArabic: 'بَعْدَ السَّلَامِ',
-        arabic: 'اللَّهُمَّ أَعِنِّي عَلَىٰ ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ',
-        translation: 'O Allah, help me in remembering You, thanking You, and worshipping You in the best way.',
-        transliteration: 'Allahumma a\'inni \'ala dhikrika wa shukrika wa husni \'ibadatik',
-        reference: 'Abu Dawud, An-Nasa\'i',
+        id: 72,
+        chapter: "What to say after completing the prayer",
+        chapterArabic: "الأذكار بعد السلام من الصلاة",
+        arabic: "(لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ)) عَشْرَ مَرّاتٍ بَعْدَ صَلاةِ الْمَغْرِبِ وَالصُّبْحِ.",
+        translation: "None has the right to be worshipped except Allah, alone, without partner, to Him belongs all sovereignty and praise, He gives life and causes death and He is over all things omnipotent.(ten times after the maghrib and fajr prayers)",
+        transliteration: "La ilaha illal-lahu wahdahu la shareeka lah, lahul-mulku walahul-hamd, yuhyee wayumeet, wahuwa AAala kulli shayin qadeer.(ten times after the maghrib & fajr prayers)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/73.mp3",
+        repeat: 10
       },
-    ],
+      {
+        id: 73,
+        chapter: "What to say after completing the prayer",
+        chapterArabic: "الأذكار بعد السلام من الصلاة",
+        arabic: "(اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً)) بَعْدَ السّلامِ مِنْ صَلاَةِ الفَجْرِ.",
+        translation: "O Allah, I ask You for knowledge which is beneficial and sustenance which is good, and deeds which are acceptable.)(To be said after giving salam for the fajr prayer",
+        transliteration: "Allahumma innee as-aluka AAilman nafiAAan, warizqan tayyiban, waAAamalan mutaqabbalan.(after salam from fajr prayer)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/73.mp3"
+      }
+    ]
   },
   {
     id: 26,
-    name: 'Qunut al-Witr',
-    arabicName: 'دُعَاءُ الْقُنُوتِ',
+    name: "Istikharah (seeking Allah's Counsel)",
+    arabicName: "دعاء صلاة الاستخارة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_027.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Qunut',
-        chapterArabic: 'الْقُنُوتِ',
-        arabic: 'اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِي وَلَا يُقْضَىٰ عَلَيْكَ. إِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، وَلَا يَعِزُّ مَنْ عَادَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ',
-        translation: 'O Allah, guide me among those You have guided, pardon me among those You have pardoned, turn to me in friendship among those on whom You have turned in friendship, and bless me in what You have bestowed, and save me from the evil of what You have decreed. For verily You decree and none can decree against You. He whom You support can never be humiliated, and he whom You oppose can never be honored. Blessed are You, our Lord, and Exalted.',
-        transliteration: 'Allahummahdinii fiiman hadayt, wa \'aafinii fiiman \'aafayt, wa tawallaniii fiiman tawallayt, wa baarik lii fiimaa a\'tayt, wa qinii sharra maa qadayt, fa innaka taqdii wa la yuqdaa \'alayk. Innahu la yadhillu man waalayt, wa la ya\'izzu man \'aadayt, tabaarakta Rabbanaa wa ta\'aalayt',
-        reference: 'Abu Dawud, At-Tirmidhi, An-Nasa\'i',
-        audioUrl: `${HISN_BASE}51.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'Qunut',
-        chapterArabic: 'الْقُنُوتِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ، وَبِمُعَافَاتِكَ مِنْ عُقُوبَتِكَ، وَأَعُوذُ بِكَ مِنْكَ، لَا أُحْصِي ثَنَاءً عَلَيْكَ، أَنْتَ كَمَا أَثْنَيْتَ عَلَىٰ نَفْسِكَ',
-        translation: 'O Allah, I seek refuge in Your pleasure from Your wrath, and in Your pardon from Your punishment. I seek refuge in You from You. I cannot enumerate Your praises; You are as You have praised Yourself.',
-        transliteration: 'Allahumma inni a\'udhu biridaka min sakhatik, wa bimu\'afatika min \'uqubatik, wa a\'udhu bika mink. La uhsi thana\'an \'alayk, Anta kama athnayta \'ala nafsik',
-        reference: 'Abu Dawud, At-Tirmidhi, An-Nasa\'i',
-      },
-    ],
+        id: 74,
+        chapter: "Istikharah (seeking Allah's Counsel)",
+        chapterArabic: "دعاء صلاة الاستخارة",
+        arabic: "قَالَ جَابرُ بْنُ عَبْدِ اللَّهِ رَضِيَ اللَّهُ عَنْهُمَا: كَانَ رسُولُ اللَّهِ صلى الله عليه وسلم يُعَلِّمُنَا الْاسْتِخَارَةَ فِي الْأُمُورِ كُلِّهَا كَمَا يُعَلِّمُنَا السُّورَةَ مِنَ الْقُرْآنِ، يَقُولُ: ((إِذَا هَمَّ أَحَدُكُمْ بِالْأَمْرِ فَلْيَرْكَعْ رَكْعَتَيْنِ مِنْ غَيْرِ الْفَرِيضَةِ، ثُمَّ لْيَقُلْ: اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ العَظِيمِ؛ فَإِنَّكَ تَقْدِرُ وَلاَ أَقْدِرُ، وَتَعْلَمُ وَلاَ أَعْلَمُ، وَأَنْتَ عَلاَّمُ الغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الأمْرَ - وَيُسَمِّي حَاجَتَهُ - خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي – أَوْ قَالَ: عَاجِلِهِ وَآجِلِهِ - فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي – أَوْ قَالَ: عَاجِلِهِ وَآجِلِهِ – فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ، ثُمَّ أَرْضِنِي بِهِ)).وَمَا نَدِمَ مَنِ اسْتَخَارَ الْخَالِقَ، وَشَاوَرَ الْمَخْلُوقِينَ الْمُؤْمِنِينَ وَتَثَبَّتَ فِي أَمْرِهِ، فَقَدْ قَالَ اللَّه تعالى: ﴿وَشاوِرْهُمْ فِي الْأَمْرِ فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى اللَّهِ﴾ .",
+        translation: "On the authority of Jabir Ibn AAabdullah , he said: ’The Prophet  would instruct us to pray for guidance in all of our concerns, just as he would teach us a chapter from the Quran.  He  would say ’ If any of you intends to undertake a matter then let him pray two supererogatory units (two rakAAah nafilah) of prayer and after which he should supplicate:‘O Allah, I seek Your counsel by Your knowledge and by Your power I seek strength and I ask You from Your immense favour, for verily You are able while I am not and verily You know while I do not and You are the Knower of the unseen.  O Allah, if You know this affair -and here he mentions his need- to be good for me in relation to my religion, my life, and end, then decree and facilitate it for me, and bless me with it, and if You know this affair to be ill for me towards my religion, my life, and end, then remove it from me and remove me from it, and decree for me what is good wherever it be and make me satisfied with such.)(One who seeks guidance from his Creator and consults his fellow believers and then remains firm in his resolve does not regret, for Allah has said:…and consult them in the affair. Then when you have taken a decision, put your trust in Allah…",
+        transliteration: "On the authority of Jabir Ibn AAabdullah , he said: ’The Prophet  would instruct us to pray for guidance in all of our concerns, just as he would teach us a chapter from the Quran.  He  would say ’ If any of you intends to undertake a matter then let him pray two supererogatory units (two rakAAah nafilah) of prayer and after which he should supplicate:Allahumma innee astakheeruka biAAilmik, wa-astaqdiruka biqudratik, wa-as-aluka min fadlikal-AAatheem, fa-innaka taqdiru wala aqdir, wataAAlamu wala aAAlam ,wa-anta AAallamul ghuyoob, allahumma in kunta taAAlamu anna hathal-amr (say your need) khayrun lee fee deenee wamaAAashee waAAaqibati amree faqdurhu lee, wayassirhu lee, thumma barik lee feeh, wa-in kunta taAAlamu anna hathal-amr sharrun lee fee deenee wamaAAashee waAAaqibati amree fasrifhu AAannee wasrifnee AAanh, waqdur liyal-khayra haythu kan, thumma ardinee bih.)(One who seeks guidance from his Creator and consults his fellow believers and then remains firm in his resolve does not regret, for Allah has said:washawirhum fee al-amri fa-itha AAazamta fatawakkal AAala Allah)(chapter 3 verse 159",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/74.mp3"
+      }
+    ]
   },
   {
     id: 27,
-    name: 'Morning Adhkar',
-    arabicName: 'أَذْكَارُ الصَّبَاحِ',
+    name: "Words of remembrance for morning and evening",
+    arabicName: "أذكار الصباح والمساء",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_028.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
-        translation: 'Ayat al-Kursi: Allah - there is no deity except Him, the Ever-Living, the Sustainer of existence...',
-        transliteration: 'Allahu la ilaha illa Huwal-Hayyul-Qayyum. La ta\'khudhhu sinatun wa la nawm...',
-        reference: 'Al-Hakim – Once in the morning',
+        id: 75,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ ﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالْأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾.",
+        translation: "Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.",
+        transliteration: "Recite Ayat-Al-Kursiy (Al-Baqarah :255",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/75.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ﴾ ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ﴾ ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ﴾',
-        translation: 'Recite Surah Al-Ikhlas, Al-Falaq, and An-Nas three times each in the morning.',
-        transliteration: 'Qul Huwa Allahu Ahad... Qul A\'udhu bi Rabbil-Falaq... Qul A\'udhu bi Rabbin-Nas...',
-        reference: 'Abu Dawud, At-Tirmidhi (3 times each)',
+        id: 76,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "بسم الله الرحمن الرحيم ﴿قُلْ هُوَ اللَّهُ أَحَدٌ* اللَّهُ الصَّمَدُ* لَمْ يَلِدْ وَلَمْ يُولَدْ* وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾.) (بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ* مِن شَرِّ مَا خَلَقَ* وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ* وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ* وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾.) (بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ* مَلِكِ النَّاسِ* إِلَهِ النَّاسِ* مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ* الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ* مِنَ الْجِنَّةِ وَ النَّاسِ﴾",
+        translation: "[Soorah al-Ikhlaas (112)]( 1 )   Say, He is Allah, [who is] One,( 2 )   Allah, the Eternal Refuge.( 3 )   He neither begets nor is born,( 4 )   Nor is there to Him any equivalent.)([Soorah al-Falaq (113)] ( 1 )   Say, I seek refuge in the Lord of daybreak( 2 )   From the evil of that which He created( 3 )   And from the evil of darkness when it settles( 4 )   And from the evil of the blowers in knots( 5 )   And from the evil of an envier when he envies. )([Soorah an-Naas (114)])( 1 )   Say, I seek refuge in the Lord of mankind,( 2 )   The Sovereign of mankind.( 3 )   The God of mankind,( 4 )   From the evil of the retreating whisperer -( 5 )   Who whispers [evil] into the breasts of mankind -( 6 )   From among the jinn and mankind.",
+        transliteration: "Then recite [Soorah al-Ikhlaas (112)], [Soorah al-Falaq (113)] and [Soorah an-Naas (114)]",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/76.mp3",
+        repeat: 3
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ. رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ. رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ. رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ',
-        translation: 'We have entered the morning and at this very time the whole kingdom belongs to Allah. All praise is for Allah. None has the right to be worshipped except Allah alone... My Lord, I ask You for the good of this day and the good of what follows it, and I seek refuge in You from the evil of this day and the evil of what follows it. My Lord, I seek refuge in You from laziness and the evil of old age. My Lord, I seek refuge in You from torment in the Fire and punishment in the grave.',
-        transliteration: 'Asbahna wa asbahal-mulku lillah, walhamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa Huwa \'ala kulli shay\'in Qadir. Rabbi as\'aluka khayra ma fi hadhal-yawm wa khayra ma ba\'dah, wa a\'udhu bika min sharri ma fi hadhal-yawm wa sharri ma ba\'dah. Rabbi a\'udhu bika minal-kasali wa su\'il-kibar. Rabbi a\'udhu bika min \'adhabin fin-nari wa \'adhabin fil-qabr',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}74.mp3`,
+        id: 77,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيرَ مَا بَعْدَهُ ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي  هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ)). [ وإذا أمسى قال: أمسينا وأمسى الملك للَّه] [وإذا أمسى قال: رب أسألك خير ما في هذه الليلة، وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة، وشر ما بعدها.]",
+        translation: "‘We have reached the morning and at this very time unto Allaah, belongs all sovereignty , and all praise is for Allaah. None has the right to be worshipped except Allaah, alone, without any partner, to Him belong all sovereignty and praise and He is over all things omnipotent. My Lord, I ask You for the good of this day and the good of what follows it and I take refuge in You from the evil of this day and the evil of what follows it . My Lord, I take refuge in You from laziness and senility. My Lord, I take refuge in You from torment in the Fire and punishment in the grave.’",
+        transliteration: "Asbahna wa-asbahal-mulku lillah walhamdu lillah la ilaha illal-lah, wahdahu la shareeka lah, lahul-mulku walahul-hamd, wahuwa AAala kulli shayin qadeer, rabbi as-aluka khayra ma fee hathihil-laylah, wakhayra ma baAAdaha, wa-aAAoothu bika min sharri hathihil-laylah, washarri ma baAAdaha, rabbi aAAoothu bika minal-kasal, wasoo-il kibar, rabbi aAAoothu bika min AAathabin fin-nar, waAAathabin fil-qabr.‘We have reached the morning and at this very time unto Allah belongs all sovereignty, and all praise is for Allah.  None has the right to be worshipped except Allah, alone, without partner, to Him belongs all sovereignty and praise and He is over all things omnipotent. My Lord, I ask You for the good of this night and the good of what follows it and I take refuge in You from the evil of this night and the evil of what follows it.  My Lord, I take refuge in You from laziness and senility.  My Lord, I take refuge in You from torment in the Fire and punishment in the grave.’…likewise, one says in the morning:Amsayna wa-amsal-mulku lillah….‘We have reached the evening and at this very time unto Allah belongs all sovereignty…’",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/77.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',
-        translation: 'O Allah, by You we enter the morning and by You we enter the evening, by You we live and by You we die, and to You is the resurrection.',
-        transliteration: 'Allahumma bika asbahna, wa bika amsayna, wa bika nahya, wa bika namutu, wa ilaykan-nushur',
-        reference: 'At-Tirmidhi',
-        audioUrl: `${HISN_BASE}76.mp3`,
+        id: 78,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا ، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ)). [وإذا أمسى قال: اللَّهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير.]",
+        translation: "O Allah, by your leave we have reached the morning and by Your leave we have reached the evening, by Your leave we live and die and unto You is our resurrection.)[In the evening:](O Allah, by Your leave we have reached the evening and by Your leave we have reached the morning, by Your leave we live and die and unto You is our return.",
+        transliteration: "Allahumma bika asbahna wabika amsayna, wabika nahya ,wabika namootu wa-ilaykan-nushoor.)[In the evening:] (Allahumma bika amsayna, wabika asbahna, wabika nahya wabika namootu wa-ilaykal-maseer.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/78.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
-        translation: 'O Allah, You are my Lord, there is none worthy of worship but You. You created me and I am Your servant. I uphold Your covenant and promise as best I can. I seek refuge in You from the evil I have done. I acknowledge Your blessings upon me, and I confess my sins. Forgive me, for none forgives sins but You.',
-        transliteration: 'Allahumma Anta Rabbi, la ilaha illa Anta, khalaqtani wa ana \'abduka, wa ana \'ala \'ahdika wa wa\'dika mastata\'tu, a\'udhu bika min sharri ma sana\'tu, abu\'u laka bini\'matika \'alayya, wa abu\'u bidhanbi, faghfir li, fa innahu la yaghfirudh-dhunuba illa Anta',
-        reference: 'Al-Bukhari – Sayyid al-Istighfar',
-        audioUrl: `${HISN_BASE}78.mp3`,
+        id: 79,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنوبَ إِلاَّ أَنْتَ)",
+        translation: "O Allah, You are my Lord, none has the right to be worshipped except You, You created me and I am Your servant and I abide to Your covenant and promise as best I can, I take refuge in You from the evil of which I have committed.  I acknowledge Your favour upon me and I acknowledge my sin, so forgive me, for verily none can forgive sin except You.",
+        transliteration: "Allahumma anta rabbee la ilaha illa ant, khalaqtanee wa-ana AAabduk, wa-ana AAala AAahdika wawaAAdika mas-tataAAt, aAAoothu bika min sharri ma sanaAAt, aboo-o laka biniAAmatika AAalay, wa-aboo-o bithanbee, faghfir lee fa-innahu la yaghfiruth-thunooba illa ant.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/79.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَٰهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ',
-        translation: 'O Allah, verily I have reached the morning and call on You, the bearers of Your throne, Your angels, and all of Your creation to witness that You are Allah, none has the right to be worshipped but You, alone, without partner and that Muhammad is Your servant and Messenger.',
-        transliteration: 'Allahumma inni asbahtu ushhiduka wa ushhidu hamalata \'arshik, wa mala\'ikataka wa jami\'a khalqik, annaka Antallahu la ilaha illa Anta wahdaka la sharika lak, wa anna Muhammadan \'abduka wa Rasuluk',
-        reference: 'Abu Dawud (4 times)',
+        id: 80,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتِكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ)) (أربعَ مَرَّاتٍ).[ وإذا أمسى قال: اللَّهم إني أمسيت...]",
+        translation: "O Allah, verily I have reached the morning and call on You, the bearers of Your throne, Your angles, and all of Your creation to witness that You are Allah, none has the right to be worshipped except You, alone, without partner and that Muhammad is Your Servant and Messenger.) (four times in the morning & evening)(Note: for the evening, one reads (amsaytu) instead of (asbahtu).",
+        transliteration: "Allahumma innee asbahtu oshhiduk, wa-oshhidu hamalata AAarshik, wamala-ikatak, wajameeAAa khalqik, annaka antal-lahu la ilaha illa ant, wahdaka la shareeka lak, wa-anna Muhammadan AAabduka warasooluk .) (four times in the morning & evening)(Note: for the evening, one reads (amsaytu) instead of (asbahtu).",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/80.mp3",
+        repeat: 4
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَٰهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَٰهَ إِلَّا أَنْتَ',
-        translation: 'O Allah, grant my body health. O Allah, grant my hearing health. O Allah, grant my sight health. None has the right to be worshipped but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. None has the right to be worshipped but You.',
-        transliteration: 'Allahumma \'afini fi badani, Allahumma \'afini fi sam\'i, Allahumma \'afini fi basari, la ilaha illa Anta. Allahumma inni a\'udhu bika minal-kufri wal-faqr, wa a\'udhu bika min \'adhabil-qabr, la ilaha illa Anta',
-        reference: 'Abu Dawud (3 times)',
+        id: 81,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ)). [وإذا أمسى قال: اللَّهم ما أمسى بي...]",
+        translation: "O Allah, what blessing I or any of Your creation have risen upon, is from You alone, without partner, so for You is all praise and unto You all thanks.)(…whoever says this in the morning has indeed offered his day’s thanks and whoever says this in the evening has indeed offered his night’s thanks.)(Note: for the evening, one reads (amsa) instead of (asbaha).",
+        transliteration: "Allahumma ma asbaha bee min niAAmatin, aw bi-ahadin min khalqik, faminka wahdaka la shareeka lak, falakal-hamdu walakash-shukr.)(Note: for the evening, one reads (amsa) instead of (asbaha).",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/81.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ',
-        translation: 'Allah is sufficient for me. There is none worthy of worship but Him. I have placed my trust in Him, He is Lord of the Majestic Throne.',
-        transliteration: 'Hasbiyallahu la ilaha illa Huwa, \'alayhi tawakkaltu, wa Huwa Rabbul-\'Arshil-\'Adhim',
-        reference: 'Abu Dawud (7 times)',
+        id: 82,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ  إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ)) (ثلاثَ مرَّاتٍ",
+        translation: "O Allah, grant my body health, O Allah, grant my hearing health, O Allah, grant my sight health.  None has the right to be worshipped except You.)(three times) (O Allah, I take refuge with You from disbelief and poverty, and I take refuge with You from the punishment of the grave.  None has the right to be worshipped except You. (three times)",
+        transliteration: "Allahumma AAafinee fee badanee, allahumma AAafinee fee samAAee, allahumma AAafinee fee basaree, la ilaha illa ant.(three times).)(Allahumma innee aAAoothu bika minal-kufr, walfaqr, wa-aAAoothu bika min AAathabil-qabr, la ilaha illa ant (three times).",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/82.mp3",
+        repeat: 3
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ. اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي. اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي. اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي',
-        translation: 'O Allah, I ask You for pardon and well-being in this life and the next. O Allah, I ask You for pardon and well-being in my religious and worldly affairs, and my family and my wealth. O Allah, veil my weaknesses and set at ease my dismay. O Allah, preserve me from the front and from behind, from my right and from my left, and from above me. I take refuge in Your greatness from being swallowed up by the earth.',
-        transliteration: 'Allahumma inni as\'alukal-\'afwa wal-\'afiyata fid-dunya wal-akhirah. Allahumma inni as\'alukal-\'afwa wal-\'afiyata fi dini wa dunyaya wa ahli wa mali. Allahummast-tur \'awrati wa amin raw\'ati. Allahummahfadhni min bayni yadayya, wa min khalfi, wa \'an yamini, wa \'an shimali, wa min fawqi, wa a\'udhu bi\'adhamatika an ughtala min tahti',
-        reference: 'Abu Dawud, Ibn Majah',
+        id: 83,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيهِ تَوَكَّلتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ)) (سَبْعَ مَرّاتٍ",
+        translation: "Allah is Sufficient for me, none has the right to be worshipped except Him, upon Him I rely and He is Lord of the exalted throne.’ (Recite seven times in Arabic.",
+        transliteration: "Hasbiyal-lahu la ilaha illa huwa, AAalayhi tawakkalt, wahuwa rabbul-AAarshil-AAatheem (Recite seven times in Arabic.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/83.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
-        translation: 'In the name of Allah with Whose name nothing is harmed on earth nor in the heavens and He is the All-Hearing, the All-Knowing.',
-        transliteration: 'Bismillahil-ladhi la yadurru ma\'asmihi shay\'un fil-ardi wa la fis-sama\'i wa Huwas-Sami\'ul-\'Alim',
-        reference: 'Abu Dawud, At-Tirmidhi (3 times)',
+        id: 84,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ: فِي دِينِي وَدُنْيَايَ وَأَهْلِي، وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَينِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي)",
+        translation: "O Allah, I ask You for pardon and well-being in this life and the next. O Allah, I ask You for pardon and well-being in my religious and worldly affairs, and my family and my wealth. O Allah, veil my weaknesses and set at ease my dismay. O Allah, preserve me from the front and from behind and on my right and on my left and from above, and I take refuge with You lest I be swallowed up by the earth.",
+        transliteration: "Allahumma innee as-alukal-AAafwa walAAafiyah, fid-dunya wal-akhirah, allahumma innee as-alukal-AAafwa walAAafiyah fee deenee, wadunyaya wa-ahlee, wamalee, allahummas-tur AAawratee, wa-amin rawAAatee, allahummah-fathnee min bayni yaday, wamin khalfee, waAAan yameenee, waAAan shimalee, wamin fawqee, wa-aAAoothu biAAathamatika an oghtala min tahtee.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/84.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا',
-        translation: 'I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad ﷺ as my Prophet.',
-        transliteration: 'Raditu billahi Rabban, wa bil-Islami dinan, wa bi Muhammadin ﷺ nabiyyan',
-        reference: 'Abu Dawud, At-Tirmidhi (3 times)',
+        id: 85,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطانِ وَشَرَكِهِ، وَأَنْ أَقْتَرِفَ عَلَى  نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ)",
+        translation: "O Allah, Knower of the unseen and the seen, Creator of the heavens and the Earth, Lord and Sovereign of all things, I bear witness that none has the right to be worshipped except You. I take refuge in You from the evil of my soul and from the evil and shirk of the devil, and from committing wrong against my soul or bringing such upon another Muslim.)(shirk: to associate others with Allah in those things which are specific to Him.  This can occur in (1) belief, e.g. to believe that other than Allah has the power to benefit or harm, (2) speech, e.g. to swear by other than Allah and (3) action, e.g. to bow or prostrate to other than Allah.",
+        transliteration: "Allahumma AAalimal-ghaybi washshahadah, fatiras-samawati wal-ard, rabba kulli shayin wamaleekah, ashhadu an la ilaha illa ant, aAAoothu bika min sharri nafsee wamin sharrish-shaytani washirkih, waan aqtarifa AAala nafsee soo-an aw ajurrahu ila muslim.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/85.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ',
-        translation: 'O Ever-Living, O Sustainer, in Your mercy I seek relief. Rectify all my affairs and do not leave me to myself even for the blink of an eye.',
-        transliteration: 'Ya Hayyu ya Qayyumu birahmatika astaghith. Aslih li sha\'ni kullahu wa la takilni ila nafsi tarfata \'ayn',
-        reference: 'Al-Hakim',
+        id: 86,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلاَ فِي السّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ)) (ثلاثَ مرَّاتٍ",
+        translation: "In the name of Allah with whose name nothing is harmed on earth nor in the heavens and He is The All-Seeing, The All-Knowing.’(three times)",
+        transliteration: "Bismil-lahil-lathee la yadurru maAAas-mihi shay-on fil-ardi wala fis-sama-i wahuwas-sameeAAul-AAaleem. (three times).",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/86.mp3",
+        repeat: 3
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'أَصْبَحْنَا عَلَىٰ فِطْرَةِ الْإِسْلَامِ، وَعَلَىٰ كَلِمَةِ الْإِخْلَاصِ، وَعَلَىٰ دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَىٰ مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ',
-        translation: 'We rise upon the fitrah of Islam, upon the word of sincerity, upon the religion of our Prophet Muhammad ﷺ, and upon the creed of our father Ibrahim, inclining toward truth, a Muslim, and he was not of those who associate others with Allah.',
-        transliteration: 'Asbahna \'ala fitratil-Islam, wa \'ala kalimatil-ikhlas, wa \'ala dini nabiyyina Muhammadin ﷺ, wa \'ala millati abina Ibrahima hanifan Musliman wa ma kana minal-mushrikin',
-        reference: 'Ahmad',
+        id: 87,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صلى الله عليه وسلم نَبِيّاً)) (ثلاثَ مرَّاتٍ",
+        translation: "I am pleased with Allah as a Lord, and Islam as a religion and Muhammad  as a Prophet.’(three times)",
+        transliteration: "Radeetu billahi rabban wabil-islami deenan wabiMuhammadin  nabiyya. (three times)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/87.mp3",
+        repeat: 3
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
-        translation: 'Glory is to Allah and praise is to Him.',
-        transliteration: 'SubhanAllahi wa bihamdih',
-        reference: 'Muslim (100 times)',
-        audioUrl: `${HISN_BASE}79.mp3`,
+        id: 88,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغيثُ أَصْلِحْ لِي شَأْنِيَ كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ)",
+        translation: "O Ever Living, O Self-Subsisting and Supporter of all, by Your mercy I seek assistance, rectify for me all of my affairs and do not leave me to myself, even for the blink of an eye.",
+        transliteration: "Ya hayyu ya qayyoom, birahmatika astagheeth, aslih lee sha/nee kullah, wala takilnee ila nafsee tarfata AAayn.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/88.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',
-        translation: 'None has the right to be worshipped but Allah alone, Who has no partner. His is the dominion, His is the praise, and He is Able to do all things.',
-        transliteration: 'La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa Huwa \'ala kulli shay\'in Qadir',
-        reference: 'Al-Bukhari, Muslim (10 times or 100 times)',
+        id: 89,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُـمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ:فَتْحَهُ، وَنَصْرَهُ، وَنورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ)). [وإذا أمسى قال: أمسينا وأمسى الملك للَّه ربّ العالمين اللَّهم إني أسألك خير هذه الليلة: فتحها، ونصرها، ونورها، وبركتها، وهداها، وأعوذ بك من شر ما فيها، وشر ما بعدها.]",
+        translation: "We have reached the morning and at this very time all sovereignty belongs to Allah, Lord of the worlds. O Allah, I ask You for the good of this day, its triumphs and its victories, its light and its blessings and its guidance, and I take refuge in You from the evil of this day and the evil that follows it.)[For the evening, the supplication is read as follows:](We have reached the evening and at this very time all sovereignty belongs to Allah, Lord of the worlds. O Allah, I ask You for the good of tonight, its triumphs and its victories, its light and its blessings and its guidance, and I take refuge in You from the evil of tonight and the evil that follows it.",
+        transliteration: "Asbahna wa-asbahal-mulku lillahi rabbil-AAalameen, allahumma innee as-aluka khayra hathal-yawm, fat-hahu, wanasrahu, wanoorahu, wabarakatahu, wahudahu, wa-aAAoothu bika min sharri ma feehi, washarri ma baAAdah.)[For the evening, the supplication is read as follows: ](Amsayna wa-amsal-mulku lillahi rabbil-AAalameen, allahumma innee as-aluka khayra hathihil-laylah, fat-haha, wanasraha, wanooraha, wabarakataha, wahudaha, wa-aAAoothu bika min sharri ma feeha washarri ma baAAdaha.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/89.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ',
-        translation: 'Glory is to Allah and praise is to Him, by the number of His creation, by His pleasure, by the weight of His Throne, and by the extent of His Words.',
-        transliteration: 'SubhanAllahi wa bihamdihi \'adada khalqihi, wa rida nafsihi, wa zinata \'arshihi, wa midada kalimatih',
-        reference: 'Muslim (3 times)',
+        id: 90,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(أَصْبَحْنا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صلى الله عليه وسلم، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشرِكِينَ)). [وإذا أمسى قال: أمسينا على فطرة الإسلام...]",
+        translation: "We rise upon the fitrah of Islam, and the word of pure faith, and upon the religion of our Prophet Muhammad  and the religion of our forefather Ibraheem, who was a Muslim and of true faith and was not of those who associate others with Allah.)(fitrah: the religion of Islam, the way of Ibraheem u.)(Note: for the evening, one reads amsayna instead of asbahna.",
+        transliteration: "Asbahna AAala fitratil-islam, waAAala kalimatil-ikhlas, waAAala deeni nabiyyina Muhammad  waAAala millati abeena Ibraheem, haneefan musliman wama kana minal-mushrikeen.)(Note: for the evening, one reads amsayna instead of asbahna.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/90.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Morning Adhkar',
-        chapterArabic: 'أَذْكَارُ الصَّبَاحِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا',
-        translation: 'O Allah, I ask You for beneficial knowledge, good provision, and accepted deeds.',
-        transliteration: 'Allahumma inni as\'aluka \'ilman nafi\'an, wa rizqan tayyiban, wa \'amalan mutaqabbalan',
-        reference: 'Ibn Majah – after Fajr prayer',
+        id: 91,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(سُبْحَانَ اللَّهِ وَبِحَمْدِهِ)) (مائة مرَّةٍ",
+        translation: "How perfect Allah is and I praise Him.)(one hundred times",
+        transliteration: "Subhanal-lahi wabihamdih.)one hundred times",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/91.mp3",
+        repeat: 100
       },
-    ],
+      {
+        id: 92,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ)) (عشرَ مرَّات) ، أَوْ (مرَّةً واحدةً عندَ الكَسَلِ",
+        translation: "None has the right to be worshipped except Allah, alone, without partner, to Him belongs all sovereignty and praise, and He is over all things omnipotent.)( [ten times or once if lazy]",
+        transliteration: "La ilaha illal-lah, wahdahu la shareeka lah, lahul-mulku walahul-hamd, wahuwa AAala kulli shay-in qadeer.  [ten times or once if lazy]",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/92.mp3",
+        repeat: 10
+      },
+      {
+        id: 93,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(لاَ إِلَهَ إِلاَّ اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ)) (مائةَ مرَّةٍ إذا أصبحَ",
+        translation: "None has the right to be worshipped except Allah, alone, without partner, to Him belongs all sovereignty and praise, and He is over all things omnipotent.)((one hundred times every day)",
+        transliteration: "La ilaha illal-lah, wahdahu la shareeka lah, lahul-mulku walahul-hamd, wahuwa AAala kulli shay-in qadeer. (one hundred times every day)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/93.mp3",
+        repeat: 100
+      },
+      {
+        id: 94,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ)) (ثلاثَ مرَّاتٍ إذا أصبحَ",
+        translation: "How perfect Allah is and I praise Him by the number of His creation and His pleasure, and by the weight of His throne, and the ink of His words.)(three times",
+        transliteration: "Subhanal-lahi wabihamdih, AAadada khalqihi warida nafsih, wazinata AAarshih, wamidada kalimatih.)(three times",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/94.mp3",
+        repeat: 3
+      },
+      {
+        id: 95,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً)) (إذا أصبحَ",
+        translation: "O Allah, I ask You for knowledge which is beneficial and sustenance which is good, and deeds which are acceptable.",
+        transliteration: "Allahumma innee as-aluka AAilman nafiAAan, warizqan tayyiban, waAAamalan mutaqabbalan.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/95.mp3"
+      },
+      {
+        id: 96,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ)) (مِائَةَ مَرَّةٍ فِي الْيَوْمِ",
+        translation: "‘I seek Allaah’s forgiveness and I turn to Him in repentance.’ [one hundred times a day]",
+        transliteration: "Astaghfirullaaha wa 'atoobu 'ilayhi[one hundred times a day]",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/96.mp3",
+        repeat: 100
+      },
+      {
+        id: 97,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ)) (ثلاثَ مرَّاتٍ إذا أمسى",
+        translation: "I take refuge in Allah’s perfect words from the evil He has created.)(three times in the evening",
+        transliteration: "aAAoothu bikalimatil-lahit-tammati min sharri ma khalaq.) (three times in the evening",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/97.mp3",
+        repeat: 3
+      },
+      {
+        id: 98,
+        chapter: "Words of remembrance for morning and evening",
+        chapterArabic: "أذكار الصباح والمساء",
+        arabic: "(اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبَيِّنَا مُحَمَّدٍ)) (عشرَ مرَّاتٍ",
+        translation: "‘O Allaah, send prayers and peace upon our Prophet Muhammad.’ [ten times]",
+        transliteration: "Allaahumma salli wa sallim 'alaa Nabiyyinaa Muhammadin[ten times]",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/98.mp3",
+        repeat: 10
+      }
+    ]
   },
   {
     id: 28,
-    name: 'Evening Adhkar',
-    arabicName: 'أَذْكَارُ الْمَسَاءِ',
+    name: "What to say before sleeping",
+    arabicName: "أذكار النوم",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_029.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Evening Adhkar',
-        chapterArabic: 'أَذْكَارُ الْمَسَاءِ',
-        arabic: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ...',
-        translation: 'Ayat al-Kursi – recite once in the evening.',
-        transliteration: 'Allahu la ilaha illa Huwal-Hayyul-Qayyum...',
-        reference: 'Al-Hakim',
+        id: 99,
+        chapter: "What to say before sleeping",
+        chapterArabic: "أذكار النوم",
+        arabic: "(يَجْمَعُ كَفَّيْهِ ثُمَّ يَنْفُثُ فِيهِمَا فَيَقْرَأُ فِيهِمَا:بسم الله الرحمن الرحيم ﴿قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ* لَمْ يَلِدْ وَلَمْ يُولَدْ* وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾.  بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ* مِن شَرِّ مَا خَلَقَ* وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ* وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ* وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾.  بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ* مَلِكِ النَّاسِ* إِلَهِ النَّاسِ* مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ* الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ* مِنَ الْجِنَّةِ وَ النَّاسِ﴾ ثُمَّ يَمْسَحُ بِهِمَا مَا اسْتَطَاعَ مِنْ جَسَدِهِ يَبْدَأُ بِهِمَا عَلَى رَأْسِهِ وَوَجْهِهِ وَمَا أَقبَلَ مِنْ جَسَدِهِ)) (يفعلُ ذلك ثلاثَ مرَّاتٍ",
+        translation: "When retiring to his bed every night, the Prophet  would hold his palms together, spit (A form of spitting comprising mainly of air with little spittle) in them, recite the last three chapters (Al-Ikhlas, Al-Falaq, An-Nas) of the Quran and then wipe over his entire body as much as possible with his hands, beginning with his head and face and then all parts of the body, he would do this three times.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/99.mp3",
+        repeat: 3
       },
       {
-        id: nextId(),
-        chapter: 'Evening Adhkar',
-        chapterArabic: 'أَذْكَارُ الْمَسَاءِ',
-        arabic: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ﴾ ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ﴾ ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ﴾',
-        translation: 'Recite Surah Al-Ikhlas, Al-Falaq, and An-Nas three times each in the evening.',
-        transliteration: 'Qul Huwa Allahu Ahad... Qul A\'udhu bi Rabbil-Falaq... Qul A\'udhu bi Rabbin-Nas...',
-        reference: 'Abu Dawud, At-Tirmidhi (3 times each)',
+        id: 100,
+        chapter: "What to say before sleeping",
+        chapterArabic: "أذكار النوم",
+        arabic: "﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْـــــــــــدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾.",
+        translation: "Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.",
+        transliteration: "Recite Ayat-Al-Kursiy (Al-Baqarah :255",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/100.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Evening Adhkar',
-        chapterArabic: 'أَذْكَارُ الْمَسَاءِ',
-        arabic: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ. رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا. رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ. رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ',
-        translation: 'We have entered the evening and at this very time the whole kingdom belongs to Allah... My Lord, I ask You for the good of this night and the good of what follows it, and I seek refuge in You from the evil of this night and the evil of what follows it...',
-        transliteration: 'Amsayna wa amsal-mulku lillah, walhamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa Huwa \'ala kulli shay\'in Qadir. Rabbi as\'aluka khayra ma fi hadhihil-laylati wa khayra ma ba\'daha, wa a\'udhu bika min sharri ma fi hadhihil-laylati wa sharri ma ba\'daha...',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}88.mp3`,
+        id: 101,
+        chapter: "What to say before sleeping",
+        chapterArabic: "أذكار النوم",
+        arabic: "﴿آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ كُلٌّ آمَنَ بِاللَّهِ وَمَلآئِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لاَ نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ وَقَالُواْ سَمِعْنَا وَأَطَعْنَا غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ* لاَ يُكَلِّفُ اللَّهُ نَفْساً إِلاَّ وُسْعَهَا لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ رَبَّنَا لاَ تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا رَبَّنَا وَلاَ تَحْمِلْ عَلَيْنَا إِصْراً كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا رَبَّنَا وَلاَ تُحَمِّلْنَا مَا لاَ طَاقَةَ لَنَا بِهِ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَآ أَنتَ مَوْلاَنَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ﴾.",
+        translation: "285 )   The Messenger has believed in what was revealed to him from his Lord, and [so have] the believers. All of them have believed in Allah and His angels and His books and His messengers, [saying], We make no distinction between any of His messengers. And they say, We hear and we obey. [We seek] Your forgiveness, our Lord, and to You is the [final] destination.( 286 )   Allah does not charge a soul except [with that within] its capacity. It will have [the consequence of] what [good] it has gained, and it will bear [the consequence of] what [evil] it has earned. Our Lord, do not impose blame upon us if we have forgotten or erred. Our Lord, and lay not upon us a burden like that which You laid upon those before us. Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector, so give us victory over the disbelieving people.",
+        transliteration: "Recite last two verses of Soorah (Al-Baqarah :285-286",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/101.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Evening Adhkar',
-        chapterArabic: 'أَذْكَارُ الْمَسَاءِ',
-        arabic: 'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ',
-        translation: 'O Allah, by You we enter the evening and by You we enter the morning, by You we live and by You we die, and to You is the final return.',
-        transliteration: 'Allahumma bika amsayna, wa bika asbahna, wa bika nahya, wa bika namutu, wa ilaykal-masir',
-        reference: 'At-Tirmidhi',
-        audioUrl: `${HISN_BASE}89.mp3`,
+        id: 102,
+        chapter: "What to say before sleeping",
+        chapterArabic: "أذكار النوم",
+        arabic: "(بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِن أَمْسَكْتَ نَفْسِي فارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا، بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ)",
+        translation: "In Your name my Lord, I lie down and in Your name I rise, so if You should take my soul then have mercy upon it, and if You should return my soul then protect it in the manner You do so with Your righteous servants.",
+        transliteration: "Bismika rabbee wadaAAtu janbee wabika arfaAAuh, fa-in amsakta nafsee farhamha, wa-in arsaltaha fahfathha bima tahfathu bihi AAibadakas-saliheen.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/102.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Evening Adhkar',
-        chapterArabic: 'أَذْكَارُ الْمَسَاءِ',
-        arabic: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
-        translation: 'O Allah, You are my Lord, there is none worthy of worship but You... (Sayyid al-Istighfar – evening version)',
-        transliteration: 'Allahumma Anta Rabbi, la ilaha illa Anta, khalaqtani wa ana \'abduka...',
-        reference: 'Al-Bukhari',
+        id: 103,
+        chapter: "What to say before sleeping",
+        chapterArabic: "أذكار النوم",
+        arabic: "(اللَّهُمَّ إِنَّكَ خَلَقْتَ نَفْسِي وَأَنْتَ تَوَفَّاهَا، لَكَ مَمَاتُهَا وَمَحْياهَا، إِنْ أَحْيَيْتَهَا فَاحْفَظْهَا، وَإِنْ أَمَتَّهَا فَاغْفِرْ لَهَا. اللَّهُمَّ إِنِّي أَسْأَلُكَ العَافِيَةَ)",
+        translation: "O Allah, verily You have created my soul and You shall take it’s life, to You belongs it’s life and death. If You should keep my soul alive then protect it, and if You should take it’s life then forgive it. O Allah, I ask You to grant me good health.",
+        transliteration: "Allahumma innaka khalaqta nafsee wa-anta tawaffaha, laka mamatuha wamahyaha in ahyaytaha fahfathha, wa-in amattaha faghfir laha. Allahumma innee as-alukal-AAafiyah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/103.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Evening Adhkar',
-        chapterArabic: 'أَذْكَارُ الْمَسَاءِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَٰهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ',
-        translation: 'O Allah, verily I have reached the evening and call on You, the bearers of Your throne, Your angels, and all of Your creation to witness...',
-        transliteration: 'Allahumma inni amsaytu ushhiduka wa ushhidu hamalata \'arshik...',
-        reference: 'Abu Dawud (4 times)',
+        id: 104,
+        chapter: "What to say before sleeping",
+        chapterArabic: "أذكار النوم",
+        arabic: "((اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ)",
+        translation: "O Allah, protect me from Your punishment on the day Your servants are resurrected.",
+        transliteration: "Allahumma qinee AAathabaka yawma tabAAathu AAibadak.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/104.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Evening Adhkar',
-        chapterArabic: 'أَذْكَارُ الْمَسَاءِ',
-        arabic: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
-        translation: 'I seek refuge in the perfect words of Allah from the evil of what He has created.',
-        transliteration: 'A\'udhu bikalimatillahit-tammati min sharri ma khalaq',
-        reference: 'Muslim (3 times)',
-        audioUrl: `${HISN_BASE}94.mp3`,
+        id: 105,
+        chapter: "What to say before sleeping",
+        chapterArabic: "أذكار النوم",
+        arabic: "(بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا)",
+        translation: "In Your name O Allah, I live and die.",
+        transliteration: "Bismikal-lahumma amootu wa-ahya.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/105.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Evening Adhkar',
-        chapterArabic: 'أَذْكَارُ الْمَسَاءِ',
-        arabic: 'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَٰهَ إِلَّا أَنْتَ',
-        translation: 'O Allah, grant my body health. O Allah, grant my hearing health. O Allah, grant my sight health. None has the right to be worshipped but You.',
-        transliteration: 'Allahumma \'afini fi badani, Allahumma \'afini fi sam\'i, Allahumma \'afini fi basari, la ilaha illa Anta',
-        reference: 'Abu Dawud (3 times)',
+        id: 106,
+        chapter: "What to say before sleeping",
+        chapterArabic: "أذكار النوم",
+        arabic: "(سُبْحَانَ اللَّهِ (ثلاثاً وثلاثين) وَالْحَمْدُ لِلَّهِ (ثلاثاً وثلاثين) وَاللَّهُ أَكْبَرُ (أربعاً وثلاثينَ))",
+        translation: "How Perfect Allah is. (thirty-three times) All praise is for Allah.(thirty-three times) Allah is the greatest.(thirty-four times)",
+        transliteration: "Subhanal-lah. (thirty-three times) Alhamdu lillah. (thirty-three times) Allahu akbar. (thirty-four times)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/106.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Evening Adhkar',
-        chapterArabic: 'أَذْكَارُ الْمَسَاءِ',
-        arabic: 'حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ',
-        translation: 'Allah is sufficient for me. There is none worthy of worship but Him. I have placed my trust in Him, He is Lord of the Majestic Throne.',
-        transliteration: 'Hasbiyallahu la ilaha illa Huwa, \'alayhi tawakkaltu, wa Huwa Rabbul-\'Arshil-\'Adhim',
-        reference: 'Abu Dawud (7 times)',
+        id: 107,
+        chapter: "What to say before sleeping",
+        chapterArabic: "أذكار النوم",
+        arabic: "(اللَّهُمَّ رَبَّ السَّمَوَاتِ السَّبْعِ وَرَبَّ الأَرْضِ، وَرَبَّ الْعَرْشِ الْعَظِيمِ، رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ، فَالِقَ الْحَبِّ وَالنَّوَى، وَمُنْزِلَ التَّوْرَاةِ وَالْإِنْجِيلِ، وَالْفُرْقَانِ، أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ. اللَّهُمَّ أَنْتَ الأَوَّلُ فَلَيْسَ قَبْلَكَ شَيْءٌ، وَأَنْتَ الآخِرُ فَلَيسَ بَعْدَكَ شَيْءٌ، وَأَنْتَ الظَّاهِرُ فَلَيْسَ فَوْقَكَ شَيْءٌ، وَأَنْتَ الْبَاطِنُ فَلَيْسَ دُونَكَ شَيْءٌ، اقْضِ عَنَّا الدَّيْنَ وَأَغْنِنَا مِنَ الْفَقْرِ)",
+        translation: "O Allah, Lord of the seven heavens and the exalted throne, our Lord and Lord of all things, Splitter of the seed and the date stone, Revealer of the Tawrah, the Injeel and the Furqan, I take refuge in You from the evil of all things You shall seize by the forelock (i.e. You have total mastery over). O Allah, You are The First so there is nothing before You and You are The Last so there is nothing after You.You are Aththahir so there is nothing above You and You are Al-Batin so there is nothing closer than You.Settle our debt for us and spare us from poverty.)(Tawrah: The book revealed to Moosa u.)(Injeel: The book revealed to Easa u.)(Furqan: One of the many names of the Quran, means: The Criterion which distinguishes between truth and falsehood.)(Aththahir: Indicates the greatness of His attributes and the insignificance of every single creation in respect to His greatness and Highness, for He is above all of His creation as regards His essence and attributes.)(Al-Batin: Indicates His awareness and knowledge of all secrets, of that which is in the hearts and the most intimate of things just as it indicates His closeness and nearness to all in a manner which befits His majesty.",
+        transliteration: "Allahumma rabbas-samawatis-sabAA, warabbal-AAarshil-AAatheem, rabbana warabba kulli shay/, faliqal-habbi wannawa, wamunazzilat-tawra, wal-injeel, walfurqan, aAAoothu bika min sharri kulli shayin anta akhithun binasiyatih. Allahumma antal-awwal, falaysa qablaka shay/, wa-antal-akhir, falaysa baAAdaka shay/, wa-antath-thahir falaysa fawqaka shay/, waantal-batin, falaysa doonaka shay/, iqdi AAannad-dayna wa-aghnina minal-faqr.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/107.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Evening Adhkar',
-        chapterArabic: 'أَذْكَارُ الْمَسَاءِ',
-        arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
-        translation: 'In the name of Allah with Whose name nothing is harmed on earth nor in the heavens and He is the All-Hearing, the All-Knowing.',
-        transliteration: 'Bismillahil-ladhi la yadurru ma\'asmihi shay\'un fil-ardi wa la fis-sama\'i wa Huwas-Sami\'ul-\'Alim',
-        reference: 'Abu Dawud, At-Tirmidhi (3 times)',
+        id: 108,
+        chapter: "What to say before sleeping",
+        chapterArabic: "أذكار النوم",
+        arabic: "(الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا، وَكَفَانَا، وَآوَانَا، فَكَمْ مِمَّنْ لاَ كَافِيَ لَهُ وَلاَ مُؤْوِيَ)",
+        translation: "All praise is for Allah, Who fed us and gave us drink, and Who is sufficient for us and has sheltered us, for how many have none to suffice them or shelter them.",
+        transliteration: "Alhamdu lillahil-lathee atAAamana wasaqana, wakafana, wa-awana, fakam mimman la kafiya lahu wala mu'wee.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/108.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Evening Adhkar',
-        chapterArabic: 'أَذْكَارُ الْمَسَاءِ',
-        arabic: 'أَمْسَيْنَا عَلَىٰ فِطْرَةِ الْإِسْلَامِ، وَعَلَىٰ كَلِمَةِ الْإِخْلَاصِ، وَعَلَىٰ دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَىٰ مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ',
-        translation: 'We reach the evening upon the fitrah of Islam, upon the word of sincerity, upon the religion of our Prophet Muhammad ﷺ, and upon the creed of our father Ibrahim...',
-        transliteration: 'Amsayna \'ala fitratil-Islam, wa \'ala kalimatil-ikhlas, wa \'ala dini nabiyyina Muhammadin ﷺ, wa \'ala millati abina Ibrahima hanifan Musliman wa ma kana minal-mushrikin',
-        reference: 'Ahmad',
+        id: 109,
+        chapter: "What to say before sleeping",
+        chapterArabic: "أذكار النوم",
+        arabic: "(اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ)",
+        translation: "O Allah, Knower of the seen and the unseen, Creator of the heavens and the earth, Lord and Sovereign of all things I bear witness that none has the right to be worshipped except You.  I take refuge in You from the evil of my soul and from the evil and shirk of the devil, and from committing wrong against my soul or bringing such upon another Muslim.)(shirk: to associate others with Allah in those things which are specific to Him.  This can occur in (1) belief, e.g. to believe that other than Allah has the power to benefit or harm, (2) speech, e.g. to swear by other than Allah and (3) action, e.g. to bow or prostrate to other than Allah.",
+        transliteration: "Allahumma AAalimal-ghaybi washshahadah, fatiras-samawati wal-ard, rabba kulli shayin wamaleekah, ashhadu an la ilaha illa ant, aAAoothu bika min sharri nafsee wamin sharrish-shaytani washirkih, wa-an aqtarifa AAala nafsee soo-an aw ajurrahu ila muslim.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/109.mp3"
       },
-    ],
+      {
+        id: 110,
+        chapter: "What to say before sleeping",
+        chapterArabic: "أذكار النوم",
+        arabic: "(يَقْرَأُ ﴿الم﴾ تَنْزِيلَ السَّجْدَة ِ،  وَتَبَارَكَ الَّذي بِيَدِهِ الْمُلْكُ)",
+        translation: "The Prophet  never used to sleep until he had recited Soorat As-Sajdah (chapter 32) and Soorat Al-Mulk (chapter 67).",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/110.mp3"
+      },
+      {
+        id: 111,
+        chapter: "What to say before sleeping",
+        chapterArabic: "أذكار النوم",
+        arabic: "(اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لاَ مَلْجَأَ وَلاَ مَنْجَا مِنْكَ إِلاَّ إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ)",
+        translation: "O Allah, I submit my soul unto You, and I entrust my affair unto You, and I turn my face towards You, and I totally rely on You, in hope and fear of You.Verily there is no refuge nor safe haven from You except with You.  I believe in Your Book which You have revealed and in Your Prophet whom You have sent.)(If you then die, you will die upon the fitrah.)(fitrah: the religion of Islam, the way of Ibraheem u.",
+        transliteration: "Allahumma aslamtu nafsee ilayk, wafawwadtu amree ilayk, wawajjahtu wajhee ilayk, wa-alja/tu thahree ilayk, raghbatan warahbatan ilayk, la maljaa wala manja minka illa ilayk, amantu bikitabikal-lathee anzalt, wabinabiyyikal-lathee arsalt.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/111.mp3"
+      }
+    ]
   },
   {
     id: 29,
-    name: 'Before sleeping',
-    arabicName: 'أَذْكَارُ النَّوْمِ',
+    name: "Invocation to say if you stir in the night",
+    arabicName: "الدعاء إذا تقلب ليلا",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_030.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Before sleeping',
-        chapterArabic: 'أَذْكَارُ النَّوْمِ',
-        arabic: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ...',
-        translation: 'Ayat al-Kursi – whoever recites it before sleeping, Allah appoints a guardian for him and no devil will approach him until he wakes up.',
-        transliteration: 'Allahu la ilaha illa Huwal-Hayyul-Qayyum...',
-        reference: 'Al-Bukhari',
-      },
-      {
-        id: nextId(),
-        chapter: 'Before sleeping',
-        chapterArabic: 'أَذْكَارُ النَّوْمِ',
-        arabic: '﴿آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ...﴾',
-        translation: 'Recite the last two verses of Surah Al-Baqarah (2:285-286) – they are sufficient for whoever recites them at night.',
-        transliteration: 'Amanar-Rasulu bima unzila ilayhi mir-Rabbihi wal-mu\'minun...',
-        reference: 'Al-Bukhari, Muslim',
-      },
-      {
-        id: nextId(),
-        chapter: 'Before sleeping',
-        chapterArabic: 'أَذْكَارُ النَّوْمِ',
-        arabic: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ﴾ ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ﴾ ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ﴾',
-        translation: 'Recite Al-Ikhlas, Al-Falaq, and An-Nas, blow into your palms and wipe over your body (3 times).',
-        transliteration: 'Qul Huwa Allahu Ahad... Qul A\'udhu bi Rabbil-Falaq... Qul A\'udhu bi Rabbin-Nas...',
-        reference: 'Al-Bukhari, Muslim (3 times)',
-      },
-      {
-        id: nextId(),
-        chapter: 'Before sleeping',
-        chapterArabic: 'أَذْكَارُ النَّوْمِ',
-        arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
-        translation: 'In Your name, O Allah, I die and I live.',
-        transliteration: 'Bismika Allahumma amutu wa ahya',
-        reference: 'Al-Bukhari',
-        audioUrl: `${HISN_BASE}104.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'Before sleeping',
-        chapterArabic: 'أَذْكَارُ النَّوْمِ',
-        arabic: 'اللَّهُمَّ إِنَّكَ خَلَقْتَ نَفْسِي وَأَنْتَ تَوَفَّاهَا، لَكَ مَمَاتُهَا وَمَحْيَاهَا، إِنْ أَحْيَيْتَهَا فَاحْفَظْهَا، وَإِنْ أَمَتَّهَا فَاغْفِرْ لَهَا. اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ',
-        translation: 'O Allah, You have created my soul and You will take it. To You belongs its death and life. If You keep it alive, protect it, and if You cause it to die, forgive it. O Allah, I ask You for well-being.',
-        transliteration: 'Allahumma innaka khalaqta nafsi wa Anta tawaffaha, laka mamatuha wa mahyaha. In ahyaytaha fahfadhha, wa in amattaha faghfir laha. Allahumma inni as\'alukal-\'afiyah',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}105.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'Before sleeping',
-        chapterArabic: 'أَذْكَارُ النَّوْمِ',
-        arabic: 'بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ',
-        translation: 'In Your name, my Lord, I lay down my side, and by You I will raise it. If You take my soul, have mercy on it, and if You release it, protect it as You protect Your righteous servants.',
-        transliteration: 'Bismika Rabbi wada\'tu janbi, wa bika arfa\'uh. Fa in amsakta nafsi farhamha, wa in arsaltaha fahfadhha bima tahfadhu bihi \'ibadakas-salihin',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}106.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'Before sleeping',
-        chapterArabic: 'أَذْكَارُ النَّوْمِ',
-        arabic: 'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ',
-        translation: 'O Allah, protect me from Your punishment on the Day You resurrect Your servants.',
-        transliteration: 'Allahumma qini \'adhabaka yawma tab\'athu \'ibadak',
-        reference: 'Abu Dawud, At-Tirmidhi (3 times)',
-      },
-      {
-        id: nextId(),
-        chapter: 'Before sleeping',
-        chapterArabic: 'أَذْكَارُ النَّوْمِ',
-        arabic: 'اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ. لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ. آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ',
-        translation: 'O Allah, I submit my soul to You, and entrust my affair to You, and I turn my face towards You, and I lean my back on You, in hope and fear of You. There is no place of safety from You except with You. I believe in Your Book that You revealed, and in Your Prophet whom You sent.',
-        transliteration: 'Allahumma aslamtu nafsi ilayk, wa fawwadtu amri ilayk, wa wajjahtu wajhi ilayk, wa alja\'tu dhahri ilayk, raghbatan wa rahbatan ilayk. La malja\'a wa la manja minka illa ilayk. Amantu bikitabikal-ladhi anzalt, wa binabiyyikal-ladhi arsalt',
-        reference: 'Al-Bukhari, Muslim',
-      },
-      {
-        id: nextId(),
-        chapter: 'Before sleeping',
-        chapterArabic: 'أَذْكَارُ النَّوْمِ',
-        arabic: 'سُبْحَانَ اللَّهِ (٣٣) وَالْحَمْدُ لِلَّهِ (٣٣) وَاللَّهُ أَكْبَرُ (٣٤)',
-        translation: 'Glory be to Allah (33 times), Praise be to Allah (33 times), Allah is the Greatest (34 times).',
-        transliteration: 'SubhanAllah (33), Alhamdulillah (33), Allahu Akbar (34)',
-        reference: 'Al-Bukhari, Muslim',
-      },
-    ],
+        id: 112,
+        chapter: "Invocation to say if you stir in the night",
+        chapterArabic: "الدعاء إذا تقلب ليلا",
+        arabic: "(لاَ إِلَهَ إِلاَّ اللَّهُ الْوَاحِدُ الْقَهّارُ، رَبُّ السَّمَوَاتِ وَالْأَرْضِ وَمَا بَيْنَهُمَا الْعَزيزُ الْغَفَّارُ)",
+        translation: "None has the right to be worshipped except Allah, The One, AL-Qahhar.Lord of the heavens and the Earth and all between them, The Exalted in Might, The Oft-Forgiving.)(AL-Qahhar:The One Who has subdued all of creation and Whom all of creation are subservient to.  All movements occur by His will.",
+        transliteration: "La ilaha illal-lahul-wahidul-qahhar, rabbus-samawati wama baynahuma, alAAazeezul-ghaffar.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/112.mp3"
+      }
+    ]
   },
   {
     id: 30,
-    name: 'When turning in bed at night',
-    arabicName: 'الدُّعَاءُ إِذَا تَقَلَّبَ فِي الْفِرَاشِ',
+    name: "What to say if you are afraid to go to sleep or feel lonely and depressed",
+    arabicName: "دعاء الفزع في النوم و من بُلِيَ بالوحشة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_031.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Turning in bed',
-        chapterArabic: 'تَقَلَّبَ فِي الْفِرَاشِ',
-        arabic: 'لَا إِلَٰهَ إِلَّا اللَّهُ الْوَاحِدُ الْقَهَّارُ، رَبُّ السَّمَاوَاتِ وَالْأَرْضِ وَمَا بَيْنَهُمَا الْعَزِيزُ الْغَفَّارُ',
-        translation: 'There is none worthy of worship but Allah, the One, the Irresistible, Lord of the heavens and the earth and all between them, the Exalted in Might, the Oft-Forgiving.',
-        transliteration: 'La ilaha illallahul-Wahidul-Qahhar, Rabbus-samawati wal-ardi wa ma baynahumal-\'Azizul-Ghaffar',
-        reference: 'Al-Hakim',
-      },
-    ],
+        id: 113,
+        chapter: "What to say if you are afraid to go to sleep or feel lonely and depressed",
+        chapterArabic: "دعاء الفزع في النوم و من بُلِيَ بالوحشة",
+        arabic: "(أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ غَضَبِهِ وَعِقَابِهِ، وَشَرِّ عِبَادِهِ، وَمِنْ هَمَزَاتِ الشَّياطِينِ وَأَنْ يَحْضُرُونِ)",
+        translation: "I take refuge in the perfect words of Allah from His anger and punishment, and from the evil of His servants, and from the madness and appearance of devils.",
+        transliteration: "aAAoothu bikalimatil-lahit-tammat min ghadabih,waAAiqabih, washarri AAibadih, wamin hamazatish-shayateen, wa-an yahduroon.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/113.mp3"
+      }
+    ]
   },
   {
     id: 31,
-    name: 'Upon having a nightmare',
-    arabicName: 'الدُّعَاءُ إِذَا فَزِعَ فِي النَّوْمِ',
+    name: "What to do if you have a bad dream or nightmare",
+    arabicName: "ما يفعل من رأى الرؤيا أو الحلم",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_032.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Nightmare',
-        chapterArabic: 'فَزِعَ فِي النَّوْمِ',
-        arabic: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ غَضَبِهِ وَعِقَابِهِ، وَشَرِّ عِبَادِهِ، وَمِنْ هَمَزَاتِ الشَّيَاطِينِ وَأَنْ يَحْضُرُونِ',
-        translation: 'I seek refuge in the perfect words of Allah from His anger, from His punishment, from the evil of His servants, and from the promptings of the devils and that they should come near.',
-        transliteration: 'A\'udhu bikalimatillahit-tammati min ghadabihi wa \'iqabih, wa sharri \'ibadih, wa min hamazatish-shayatini wa an yahdurun',
-        reference: 'Abu Dawud',
+        id: 114,
+        chapter: "What to do if you have a bad dream or nightmare",
+        chapterArabic: "ما يفعل من رأى الرؤيا أو الحلم",
+        arabic: "(يَنْفُثُ عَنْ يَسَارِهِ)) (ثلاثاً",
+        translation: "[((Spit on your left three times)(Spit: A form of spitting comprising mainly of air with little spittle)) - (Seek refuge in Allah from shaytan and the evil of what you saw (Three Times)) - (Do not relate it to anyone) - (Turn and sleep on the opposite side to which you were sleeping on previously.) - (Get up and pray if you so desire.) ]",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/114.mp3"
       },
-    ],
+      {
+        id: 115,
+        chapter: "What to do if you have a bad dream or nightmare",
+        chapterArabic: "ما يفعل من رأى الرؤيا أو الحلم",
+        arabic: "(ويَقُومُ يُصَلِّي إِنْ أَرَادَ ذَلِكَ)",
+        translation: "Get up and pray if you so desire.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/115.mp3"
+      }
+    ]
   },
   {
     id: 32,
-    name: 'When looking in the mirror',
-    arabicName: 'الدُّعَاءُ عِنْدَ النَّظَرِ فِي الْمِرْآةِ',
+    name: "Invocations for Qunut in the Witr prayer",
+    arabicName: "دعاء قنوت الوتر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_033.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Looking in mirror',
-        chapterArabic: 'النَّظَرِ فِي الْمِرْآةِ',
-        arabic: 'اللَّهُمَّ أَنْتَ حَسَّنْتَ خَلْقِي فَحَسِّنْ خُلُقِي',
-        translation: 'O Allah, just as You have made my external features beautiful, make my character beautiful as well.',
-        transliteration: 'Allahumma Anta hassanta khalqi fa hassin khuluqi',
-        reference: 'Ahmad, Ibn Hibban',
+        id: 116,
+        chapter: "Invocations for Qunut in the Witr prayer",
+        chapterArabic: "دعاء قنوت الوتر",
+        arabic: "(اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ؛ فَإِنَّكَ تَقْضِي وَلاَ يُقْضَى عَلَيْكَ، إِنَّهُ لاَ يَذِلُّ مَنْ وَالَيْتَ، [وَلاَ يَعِزُّ مَنْ عَادَيْتَ]، تَبارَكْتَ رَبَّنا وَتَعَالَيْتَ)",
+        translation: "O Allah, guide me along with those whom You have guided, pardon me along with those whom You have pardoned, be an ally to me along with those whom You are an ally to and bless for me that which You have bestowed.  Protect me from the evil You have decreed for verily You decree and none can decree over You.For surety, he whom you show allegiance to is never abased and he whom You take as an enemy is never honoured and mighty. O our Lord, Blessed and Exalted are You.)(Evil you have decreed: Allah does not create pure evil which does not have any good or contain any benefit, wisdom or mercy at all, nor does He punish anyone without having commited a sin. Something can be good in terms of its creation when viewed in a particular perspective and at the same time be evil when viewed in another way.Allah created the devil and by him, He tests His servants, so there are those who hate the devil, fight him and his way and they stand at enmity towards him and his followers and there are others who are at allegiance with the devil and follow his steps. So evil exists in His creatures by His will and wisdom, not in His actions or act of creating.",
+        transliteration: "Allahummah-dinee feeman hadayt, waAAafinee feeman AAafayt, watawallanee feeman tawallayt, wabarik lee feema aAAtayt, waqinee sharra ma qadayt, fa-innaka taqdee wala yuqda AAalayk, innahu la yathillu man walayt, [wala yaAAizzu man AAadayt], tabarakta rabbana wataAAalayt.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/116.mp3"
       },
-    ],
+      {
+        id: 117,
+        chapter: "Invocations for Qunut in the Witr prayer",
+        chapterArabic: "دعاء قنوت الوتر",
+        arabic: "(اللَّهُمَّ إِنِّي أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ، وَبِمُعَافَاتِكَ مِنْ عُقُوبَتِكَ، وَأَعُــــوذُ بِكَ مِنْكَ، لاَ أُحْصِي ثَنَاءً عَلَيْكَ، أَنْتَ كَمَا أَثْنَيْتَ عَلَى نَفْسِكَ)",
+        translation: "O Allah, I take refuge within Your pleasure from Your displeasure and within Your pardon from Your punishment, and I take refuge in You from You. I cannot enumerate Your praise. You are as You have praised Yourself.",
+        transliteration: "Allahumma innee aAAoothu biridaka min sakhatik, wabimuAAafatika min AAuqoobatik, wa-aAAoothu bika mink, la ohsee thana-an AAalayk, anta kama athnayta AAala nafsik.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/117.mp3"
+      },
+      {
+        id: 118,
+        chapter: "Invocations for Qunut in the Witr prayer",
+        chapterArabic: "دعاء قنوت الوتر",
+        arabic: "(اللَّهُمَّ إِيَّاكَ نعْبُدُ، وَلَكَ نُصَلِّي وَنَسْجُدُ، وَإِلَيْكَ نَسْعَى وَنَحْفِدُ، نَرْجُو رَحْمَتَكَ، وَنَخْشَى عَذَابَكَ، إِنَّ عَذَابَكَ بِالكَافِرِينَ مُلْحَقٌ. اللَّهُمَّ إِنَّا نَسْتَعينُكَ، وَنَسْتَغْفِرُكَ، وَنُثْنِي عَلَيْكَ الْخَيْرَ، وَلاَ نَكْفُرُكَ، وَنُؤْمِنُ بِكَ، وَنَخْضَعُ لَكَ، وَنَخْلَعُ مَنْ يَكْفرُكَ)",
+        translation: "O Allah, it is You we worship, and unto You we pray and prostrate, and towards You we hasten and You we serve. We hope for Your mercy and fear Your punishment, verily Your punishment will fall upon the disbelievers.O Allah, we seek Your aid and ask Your pardon, we praise You with all good and do not disbelieve in You.We believe in You and submit unto You, and we disown and reject those who disbelieve in You.",
+        transliteration: "Allahumma iyyaka naAAbud, walaka nusallee wanasjud, wa-ilayka nasAAa wanahfid, narjoo rahmatak, wanakhsha AAathabak, inna AAathabaka bilkafireena mulhaq. Allahumma inna nastaAAeenuk, wanastaghfiruk, wanuthnee AAalaykal- khayr, wala nakfuruk, wanu/minu bik, wanakhdaAAu lak wanakhlaAAu man yakfuruk.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/118.mp3"
+      }
+    ]
   },
   {
     id: 33,
-    name: 'Anxiety and sorrow',
-    arabicName: 'دُعَاءُ الْهَمِّ وَالْحَزَنِ',
+    name: "What to say immediately following the Witr prayer",
+    arabicName: "الذكر عقب السلام من الوتر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_034.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Anxiety and sorrow',
-        chapterArabic: 'الْهَمِّ وَالْحَزَنِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ',
-        translation: 'O Allah, I seek refuge in You from anxiety and sorrow, from weakness and laziness, from miserliness and cowardice, from the burden of debts and from being overpowered by men.',
-        transliteration: 'Allahumma inni a\'udhu bika minal-hammi wal-hazan, wal-\'ajzi wal-kasal, wal-bukhli wal-jubn, wa dala\'id-dayni wa ghalabatir-rijal',
-        reference: 'Al-Bukhari',
-        audioUrl: `${HISN_BASE}121.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'Anxiety and sorrow',
-        chapterArabic: 'الْهَمِّ وَالْحَزَنِ',
-        arabic: 'اللَّهُمَّ إِنِّي عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ. أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ، أَوْ عَلَّمْتَهُ أَحَدًا مِنْ خَلْقِكَ، أَوِ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الْغَيْبِ عِنْدَكَ، أَنْ تَجْعَلَ الْقُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلَاءَ حُزْنِي، وَذَهَابَ هَمِّي',
-        translation: 'O Allah, I am Your servant, son of Your servant, son of Your maidservant. My forelock is in Your hand. Your command over me is forever executed and Your decree over me is just. I ask You by every name belonging to You that You have named Yourself with, or revealed in Your Book, or taught to any of Your creation, or You have preserved in the knowledge of the Unseen with You, that You make the Quran the life of my heart, the light of my breast, a departure for my sorrow, and a release for my anxiety.',
-        transliteration: 'Allahumma inni \'abduk, ibnu \'abdik, ibnu amatik, nasiyati biyadik, madin fiyya hukmuk, \'adlun fiyya qada\'uk. As\'aluka bikulli ismin huwa lak, sammayta bihi nafsak, aw anzaltahu fi kitabik, aw \'allamtahu ahadan min khalqik, aw ista\'tharta bihi fi \'ilmil-ghaybi \'indak, an taj\'alal-Qur\'ana rabi\'a qalbi, wa nura sadri, wa jala\'a huzni, wa dhahaba hammi',
-        reference: 'Ahmad',
-      },
-    ],
+        id: 119,
+        chapter: "What to say immediately following the Witr prayer",
+        chapterArabic: "الذكر عقب السلام من الوتر",
+        arabic: "(سُبْحَانَ المَلِكِ القُدُّوسِ)) ثلاثَ مرَّاتٍ والثَّالِثَةُ يَجْهَرُ بها ويَمُدُّ بها صَوتَهُ يقولُ: [رَبِّ الْمَلاَئِكَةِ وَالرُّوحِ])",
+        translation: "How perfect The King, The Holy One is.(three times) on the third time he would raise his voice, elongate it and add: (Lord of the angles and the Rooh (i.e. Jibra-eel).)",
+        transliteration: "Subhanal-malikil-quddoos.(three times).on the third time he would raise his voice, elongate it and add: (Rabbil-mala-ikati warrooh.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/119.mp3"
+      }
+    ]
   },
   {
     id: 34,
-    name: 'In times of distress',
-    arabicName: 'دُعَاءُ الْكَرْبِ',
+    name: "Invocations in times of worry and grief",
+    arabicName: "دعاء الهم والحزن",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_035.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Distress',
-        chapterArabic: 'الْكَرْبِ',
-        arabic: 'لَا إِلَٰهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَٰهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَٰهَ إِلَّا اللَّهُ رَبُّ السَّمَاوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ',
-        translation: 'There is none worthy of worship but Allah, the Mighty, the Forbearing. There is none worthy of worship but Allah, Lord of the Magnificent Throne. There is none worthy of worship but Allah, Lord of the heavens, Lord of the earth, and Lord of the Noble Throne.',
-        transliteration: 'La ilaha illallahul-\'Adhimul-Halim. La ilaha illallahu Rabbul-\'Arshil-\'Adhim. La ilaha illallahu Rabbus-samawati wa Rabbul-ardi wa Rabbul-\'Arshil-Karim',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}122.mp3`,
+        id: 120,
+        chapter: "Invocations in times of worry and grief",
+        chapterArabic: "دعاء الهم والحزن",
+        arabic: "(اللَّهُمَّ إِنِّي عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ، أَسْأَلُكَ بِكُــــلِّ اسْمٍ هُوَ لَكَ، سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ، أَوْ عَلَّمْتَهُ أَحَداً مِنْ خَلْقِكَ، أَوِ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الغَيْبِ عِنْدَكَ، أَنْ تَجْعَلَ القُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلاَءَ حُزْنِي، وَذَهَابَ هَمِّي)",
+        translation: "O Allah, I am Your servant, son of Your servant, son of Your maidservant, my forelock is in Your hand (i.e. You have total mastery over), Your command over me is forever executed and Your decree over me is just. I ask You by every name belonging to You which You named Yourself with, or revealed in Your Book, or You taught to any of Your creation, or You have preserved in the knowledge of the unseen with You, that You make the Quran the life of my heart and the light of my breast, and a departure for my sorrow and a release for my anxiety.",
+        transliteration: "Allahumma innee AAabduk, ibnu AAabdik, ibnu amatik, nasiyatee biyadik, madin fiyya hukmuk, AAadlun fiyya qada-ok, as-aluka bikulli ismin huwa lak, sammayta bihi nafsak, aw anzaltahu fee kitabik, aw AAallamtahu ahadan min khalqik awis-ta/tharta bihi fee AAilmil-ghaybi AAindak, an tajAAalal-Qurana rabeeAAa qalbee, wanoora sadree, wajalaa huznee wathahaba hammee.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/120.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Distress',
-        chapterArabic: 'الْكَرْبِ',
-        arabic: 'اللَّهُ اللَّهُ رَبِّي لَا أُشْرِكُ بِهِ شَيْئًا',
-        translation: 'Allah, Allah is my Lord. I do not associate anything with Him.',
-        transliteration: 'Allahu Allahu Rabbi, la ushriku bihi shay\'an',
-        reference: 'Abu Dawud',
-        audioUrl: `${HISN_BASE}123.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'Distress',
-        chapterArabic: 'الْكَرْبِ',
-        arabic: 'لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',
-        translation: 'There is none worthy of worship but You, Glory be to You. Verily I have been of the wrongdoers.',
-        transliteration: 'La ilaha illa Anta, Subhanaka inni kuntu minaz-zalimin',
-        reference: 'At-Tirmidhi – Dua of Prophet Yunus',
-      },
-    ],
+        id: 121,
+        chapter: "Invocations in times of worry and grief",
+        chapterArabic: "دعاء الهم والحزن",
+        arabic: "(اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ)",
+        translation: "O Allah, I take refuge in You from anxiety and sorrow, weakness and laziness, miserliness and cowardice, the burden of debts and from being over powered by men.",
+        transliteration: "Allahumma innee aAAoothu bika minal-hammi walhuzn, walAAajzi walkasali walbukhli waljubn, wadalAAid-dayni waghalabatir-rijal.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/121.mp3"
+      }
+    ]
   },
   {
     id: 35,
-    name: 'When angry',
-    arabicName: 'مَا يَقُولُ وَيَفْعَلُ عِنْدَ الْغَضَبِ',
+    name: "Invocations for anguish",
+    arabicName: "دعاء الكرب",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_036.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'When angry',
-        chapterArabic: 'عِنْدَ الْغَضَبِ',
-        arabic: 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
-        translation: 'I seek refuge in Allah from the accursed devil.',
-        transliteration: 'A\'udhu billahi minash-Shaytanir-rajim',
-        reference: 'Al-Bukhari, Muslim',
+        id: 122,
+        chapter: "Invocations for anguish",
+        chapterArabic: "دعاء الكرب",
+        arabic: "(لاَ إِلَهَ إِلاَّ اللَّهُ الْعَظِيمُ الْحَلِيمُ، لاَ إِلَهَ إِلاَّ اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لاَ إِلَهَ إِلاَّ اللَّهُ رَبُّ السَّمَوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ)",
+        translation: "None has the right to be worshipped except Allah Forbearing.  None has the right to be worshipped except Allah, Lord of the magnificent throne.  None has the right to be worshipped except Allah, Lord of the heavens, Lord of the Earth and Lord of the noble throne.",
+        transliteration: "La ilaha illal-lahul-AAatheemul-haleem, la ilaha illal-lahu rabbul-AAarshil-AAatheem, la ilaha illal-lahu  rabbus-samawati warabbul-ardi warabbul-AAarshil-kareem.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/122.mp3"
       },
-    ],
+      {
+        id: 123,
+        chapter: "Invocations for anguish",
+        chapterArabic: "دعاء الكرب",
+        arabic: "(اللَّهُمَّ رَحْمَتَكَ أَرْجُو، فَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لاَ إِلَهَ إِلاَّ أَنْتَ)",
+        translation: "O Allah, it is Your mercy that I hope for, so do not leave me in charge of my affairs even for a blink of an eye and rectify for me all of my affairs.None has the right to be worshipped except You.",
+        transliteration: "Allahumma rahmataka arjoo fala takilnee ila nafsee tarfata AAayn, wa-aslih lee sha/nee kullah, la ilaha illa ant.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/123.mp3"
+      },
+      {
+        id: 124,
+        chapter: "Invocations for anguish",
+        chapterArabic: "دعاء الكرب",
+        arabic: "(لاَ إِلَهَ إِلاَّ أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظّالِمِينَ)",
+        translation: "None has the right to be worshipped except You.  How perfect You are, verily I was among the wrong-doers.",
+        transliteration: "La ilaha illa anta subhanaka innee kuntu minath-thalimeen.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/124.mp3"
+      },
+      {
+        id: 125,
+        chapter: "Invocations for anguish",
+        chapterArabic: "دعاء الكرب",
+        arabic: "(اللَّهُ اللَّهُ رَبِّي لاَ أُشْرِكُ بِهِ شَيْئاً)",
+        translation: "Allah, Allah is my Lord, I do not associate anything with Him.",
+        transliteration: "None has the right to be worshipped except You.  How perfect You are, verily I was among the wrong-doers.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/125.mp3"
+      }
+    ]
   },
   {
     id: 36,
-    name: 'When seeing someone in trial',
-    arabicName: 'دُعَاءُ مَنْ رَأَى مُبْتَلًى',
+    name: "Invocations for when you meet an adversary or a powerful ruler.",
+    arabicName: "دعاء لقاء العدو و ذي السلطان",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_037.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Seeing someone in trial',
-        chapterArabic: 'رَأَى مُبْتَلًى',
-        arabic: 'الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي مِمَّا ابْتَلَاكَ بِهِ، وَفَضَّلَنِي عَلَىٰ كَثِيرٍ مِمَّنْ خَلَقَ تَفْضِيلًا',
-        translation: 'All praise is for Allah who saved me from what He tested you with and who honored me over many of those He has created.',
-        transliteration: 'Alhamdu lillahil-ladhi \'afani mimma ibtalaka bih, wa faddalani \'ala kathirin mimman khalaqa tafdila',
-        reference: 'At-Tirmidhi',
+        id: 126,
+        chapter: "Invocations for when you meet an adversary or a powerful ruler.",
+        chapterArabic: "دعاء لقاء العدو و ذي السلطان",
+        arabic: "(اللَّهُمَّ إِنَّا نَجْعَلُكَ فِي نُحُورِهِم، وَنَعُوذُ بِكَ مِنْ شُرُورِهِمْ)",
+        translation: "O Allah, we place You before them and we take refuge in You from their evil.",
+        transliteration: "Allahumma inna najAAaluka fee nuhoorihim wanaAAoothu bika min shuroorihim.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/126.mp3"
       },
-    ],
+      {
+        id: 127,
+        chapter: "Invocations for when you meet an adversary or a powerful ruler.",
+        chapterArabic: "دعاء لقاء العدو و ذي السلطان",
+        arabic: "(اللَّهُمَّ أَنْتَ عَضُدِي، وَأَنْتَ نَصِيرِي، بِكَ أَحُولُ وَبِكَ أَصُولُ، وَبِكَ أُقاتِلُ)",
+        translation: "O Allah, You are my supporter and You are my helper, by You I move and by You I attack and by You I battle.",
+        transliteration: "Allahumma anta AAadudee, wa-anta naseeree, bika ajoolu wabika asoolu wabika oqatil",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/127.mp3"
+      },
+      {
+        id: 128,
+        chapter: "Invocations for when you meet an adversary or a powerful ruler.",
+        chapterArabic: "دعاء لقاء العدو و ذي السلطان",
+        arabic: "(حَسْبُنا اللَّهُ وَنِعْمَ الْوَكِيلُ)",
+        translation: "Allah is sufficient for us, and how fine a trustee (He is).",
+        transliteration: "Hasbunal-lahu waniAAmal-wakeel.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/128.mp3"
+      }
+    ]
   },
   {
     id: 37,
-    name: 'When entering the marketplace',
-    arabicName: 'الدُّعَاءُ عِنْدَ دُخُولِ السُّوقِ',
+    name: "Invocations against the oppression of rulers",
+    arabicName: "دعاء من خاف ظلم السلطان",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_038.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Entering marketplace',
-        chapterArabic: 'دُخُولِ السُّوقِ',
-        arabic: 'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',
-        translation: 'There is none worthy of worship but Allah alone, without partner. His is the dominion and His is the praise. He gives life and causes death, and He is Living and does not die. In His hand is all goodness, and He is Able to do all things.',
-        transliteration: 'La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, yuhyi wa yumit, wa Huwa Hayyun la yamut, biyadihil-khayr, wa Huwa \'ala kulli shay\'in Qadir',
-        reference: 'At-Tirmidhi, Al-Hakim',
+        id: 129,
+        chapter: "Invocations against the oppression of rulers",
+        chapterArabic: "دعاء من خاف ظلم السلطان",
+        arabic: "(اللَّهُمَّ ربَّ السَّمَوَاتِ السَّبْعِ، وَرَبَّ الْعَرْشِ الْعَظِيمِ، كُنْ لِي جَاراً مِنْ فُلاَنِ بْنِ فُلاَنٍ، وَأَحْزَابِهِ مِنْ خَلاَئِقِكَ، أَنْ يَفْرُطَ عَلَيَّ أَحَدٌ مِنْهُمْ أَوْ يَطْغَى، عَزَّ جَارُكَ، وَجَلَّ ثَنَاؤُكَ، وَلاَ إِلَهَ إِلاَّ أَنْتَ)",
+        translation: "O Allah, Lord of the seven heavens, Lord of the Magnificent Throne,  be for me a support against [such and such a person] and his helpers from among your creatures, lest any of them abuse me or do me wrong. Mighty is your patronage and glorious are your praises. There is none worthy of worship but you.",
+        transliteration: "Allaahumma rabbas-samaawaatis-sab'i, wa Rabbal-'Arshil-'Adheem, Kun lee jaaran min (here you mention the person's name) wa 'ahzabihi min khalaa'iqika, 'an yafruta 'alayya 'ahadun minhum 'aw yatghaa,'Azza jaaruka, wa jalla thanaa'uka, wa laa 'ilaaha 'illaa 'Anta.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/129.mp3"
       },
-    ],
+      {
+        id: 130,
+        chapter: "Invocations against the oppression of rulers",
+        chapterArabic: "دعاء من خاف ظلم السلطان",
+        arabic: "(اللَّهُ أَكْبَرُ، اللَّهُ أَعَزُّ مِنْ خَلْقِهِ جَمِيعاً، اللَّهُ أَعَزُّ مِمَّا أَخَافُ وَأَحْذَرُ، أَعُوذُ بِاللَّهِ الَّذِي لاَ إِلَهَ إِلاَّ هُوَ، الْمُمْسِكِ السَّمَوَاتِ السَّبْعِ أَنْ يَقَعْنَ عَلَى الْأَرْضِ إِلاَّ بِإِذْنِهِ، مِنْ شَرِّ عَبْدِكَ فُلاَنٍ، وَجُنُودِهِ وَأَتْبَاعِهِ وَأَشْيَاعِهِ، مِنْ الْجِنِّ وَالإِنْسِ، اللَّهُمَّ كُنْ لِي جَاراً مِنْ شَرِّهِمْ، جَلَّ ثَنَاؤُكَ وَعَزَّ جَارُكَ، وَتَبَارَكَ اسْمُكَ، وَلاَ إِلَهَ غَيْرُكَ)) (ثلاثَ مرَّاتٍ",
+        translation: "Allah is the Most Great, Mightier than all His creation. He is Mightier than what fear and dread. I seek refuge in Allah, Who there is none worthy of worship but Him. He is the One Who holds the seven heavens from falling upon the earth except by His command. [I seek refuge in You Allah] from the evil of Your slave [name of the person], and his helpers, his followers and his supporters from among the jinn and mankind. O Allah, be my support against their evil. Glorious Your praises and mighty is Your patronage. Blessed is Your Name, there is no true God but You. (Recite three times in Arabic",
+        transliteration: "Allaahu Akbar, Allaahu 'a'azzu min khalqihi jamee'an, Allaahu 'a'azzu mimmaa 'akhaafu wa 'ahdharu, 'a'oothu billaahil-lathee laa ilaaha illaa huwa, almumsikis-samaawaatis-sab'i 'an yaqa'na 'alaal-'ardhi 'illaa bi'ithnihi, min sharri 'abdika (name of the person) wa junoodihi wa 'atbaa'ihi wa ashyaa'ihi minal-jinni wal'insi, Allaahumma kun lee jaaran min sharrihim, Jalla thanaa'uka wa 'azza aaruka, wa tabaarakasmuka, wa laa ilaaha ghayruka.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/130.mp3"
+      }
+    ]
   },
   {
     id: 38,
-    name: 'When facing an enemy',
-    arabicName: 'الدُّعَاءُ عِنْدَ لِقَاءِ الْعَدُوِّ',
+    name: "Invocation against an enemy",
+    arabicName: "الدعاء على العدو",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_039.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Facing enemy',
-        chapterArabic: 'لِقَاءِ الْعَدُوِّ',
-        arabic: 'اللَّهُمَّ إِنَّا نَجْعَلُكَ فِي نُحُورِهِمْ وَنَعُوذُ بِكَ مِنْ شُرُورِهِمْ',
-        translation: 'O Allah, we ask You to restrain them by their necks and we seek refuge in You from their evil.',
-        transliteration: 'Allahumma inna naj\'aluka fi nuhurihim, wa na\'udhu bika min shururihim',
-        reference: 'Abu Dawud',
-        audioUrl: `${HISN_BASE}127.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'Facing enemy',
-        chapterArabic: 'لِقَاءِ الْعَدُوِّ',
-        arabic: 'اللَّهُمَّ أَنْتَ عَضُدِي، وَأَنْتَ نَصِيرِي، بِكَ أَحُولُ وَبِكَ أَصُولُ وَبِكَ أُقَاتِلُ',
-        translation: 'O Allah, You are my supporter and You are my helper, by You I move and by You I attack and by You I fight.',
-        transliteration: 'Allahumma Anta \'adudi wa Anta nasiri, bika ahulu wa bika asulu wa bika uqatil',
-        reference: 'Abu Dawud, At-Tirmidhi',
-      },
-    ],
+        id: 131,
+        chapter: "Invocation against an enemy",
+        chapterArabic: "الدعاء على العدو",
+        arabic: "(اللَّهُمَّ مُنْزِلَ الْكِتَابِ، سَرِيعَ الْحِسَابِ، اهْزِمِ الأَحْزَابَ، اللَّهُمَّ اهزِمْهُمْ وَزَلْزِلْهُمْ)",
+        translation: "O Allah, Revealer of the Book, Swift at reckoning, defeat the confederates. O Allah, defeat them and convulse them.",
+        transliteration: "Allahumma munzilal-kitab, sareeAAal-hisab, ihzimil-ahzab, allahummah-zimhum wazalzilhum.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/131.mp3"
+      }
+    ]
   },
   {
     id: 39,
-    name: 'Seeking forgiveness',
-    arabicName: 'الِاسْتِغْفَارُ',
+    name: "What to say if you fear people may harm you",
+    arabicName: "ما يقول من خاف قوما",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_040.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Istighfar',
-        chapterArabic: 'الِاسْتِغْفَارُ',
-        arabic: 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',
-        translation: 'I seek forgiveness from Allah and repent to Him.',
-        transliteration: 'Astaghfirullaha wa atubu ilayh',
-        reference: 'Al-Bukhari, Muslim (100 times daily)',
-        audioUrl: `${HISN_BASE}125.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'Istighfar',
-        chapterArabic: 'الِاسْتِغْفَارُ',
-        arabic: 'رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ، إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ',
-        translation: 'My Lord, forgive me and accept my repentance. Indeed, You are the Accepting of Repentance, the Merciful.',
-        transliteration: 'Rabbighfir li wa tub \'alayy, innaka Antat-Tawwabur-Rahim',
-        reference: 'At-Tirmidhi',
-        audioUrl: `${HISN_BASE}126.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'Istighfar',
-        chapterArabic: 'الِاسْتِغْفَارُ',
-        arabic: 'أَسْتَغْفِرُ اللَّهَ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ',
-        translation: 'I seek forgiveness from Allah, there is none worthy of worship but He, the Ever-Living, the Sustainer, and I repent to Him.',
-        transliteration: 'Astaghfirullaha alladhi la ilaha illa Huwal-Hayyul-Qayyumu wa atubu ilayh',
-        reference: 'Abu Dawud, At-Tirmidhi',
-      },
-    ],
+        id: 132,
+        chapter: "What to say if you fear people may harm you",
+        chapterArabic: "ما يقول من خاف قوما",
+        arabic: "(اللَّهُمَّ اكْفِنِيهِمْ بِمَا شِئْتَ)",
+        translation: "O Allah, protect me from them with what You choose.",
+        transliteration: "Allahummak-fineehim bima shi/.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/132.mp3"
+      }
+    ]
   },
   {
     id: 40,
-    name: 'Before eating',
-    arabicName: 'الدُّعَاءُ قَبْلَ الطَّعَامِ',
+    name: "Invocations for if you are stricken by in your faith",
+    arabicName: "دعاء من أصابه وسوسة في الإيمان",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_041.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Before eating',
-        chapterArabic: 'قَبْلَ الطَّعَامِ',
-        arabic: 'بِسْمِ اللَّهِ',
-        translation: 'In the name of Allah.',
-        transliteration: 'Bismillah',
-        reference: 'Abu Dawud, At-Tirmidhi',
-        audioUrl: `${HISN_BASE}172.mp3`,
+        id: 133,
+        chapter: "Invocations for if you are stricken by in your faith",
+        chapterArabic: "دعاء من أصابه وسوسة في الإيمان",
+        arabic: "(يَسْتَعِيذُ بِاللَّهِ و يَنْتَهِي عَمَّا شك فِيهِ)",
+        translation: "",
+        transliteration: "Say:) I seek refuge in Allah. (Then you should desist from doing what you are in doubt about.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/133.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Before eating',
-        chapterArabic: 'قَبْلَ الطَّعَامِ',
-        arabic: 'بِسْمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ',
-        translation: 'In the name of Allah at its beginning and at its end.',
-        transliteration: 'Bismillahi fi awwalihi wa akhirih',
-        reference: 'Abu Dawud, At-Tirmidhi (if forgotten at start)',
+        id: 134,
+        chapter: "Invocations for if you are stricken by in your faith",
+        chapterArabic: "دعاء من أصابه وسوسة في الإيمان",
+        arabic: "(يَقُولُ: ((آمَنْتُ بِاللَّهِ وَرُسُلِهِ)",
+        translation: "He should say: (I have believed in Allah and His Messenger.)",
+        transliteration: "He should say: ( Amantu billahi warusulih.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/134.mp3"
       },
-    ],
+      {
+        id: 135,
+        chapter: "Invocations for if you are stricken by in your faith",
+        chapterArabic: "دعاء من أصابه وسوسة في الإيمان",
+        arabic: "(يَقْرَأُ قَوْلَهُ تَعَالَى: ﴿هُوَ الْأوَّلُ وَالْآخِرُ وَالظّاهِرُ وَالْباطِنُ وَهُوَ بِكُلِّ شَيْءٍ عَلِيمٌ﴾)",
+        translation: "He should also recite the following verse: (He is The First and The Last, Aththahir and Al-Batin and He knows well all things.)(ththahir: Indicates the greatness of His attributes and the insignificance of every single creation in respect to His greatness and Highness, for He is above all of His creation as regards His essence and attributes.)(Al-Batin: Indicates His awareness and knowledge of all secrets, of that which is in the hearts and the most intimate of things just as it indicates His closeness and nearness to all in a manner which befits His majesty.)",
+        transliteration: "He should also recite the following verse: ( Huwa al-awwalu, waal-akhiru, waalththahiru waalbatinu wahuwa bikulli shayin AAaleem)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/135.mp3"
+      }
+    ]
   },
   {
     id: 41,
-    name: 'After eating',
-    arabicName: 'الدُّعَاءُ بَعْدَ الطَّعَامِ',
+    name: "Invocations for the setting of a debt",
+    arabicName: "دعاء قضاء الدين",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_042.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'After eating',
-        chapterArabic: 'بَعْدَ الطَّعَامِ',
-        arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَٰذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ',
-        translation: 'All praise is for Allah who fed me this and provided it for me without any might nor power from myself.',
-        transliteration: 'Alhamdu lillahil-ladhi at\'amani hadha wa razaqanihi min ghayri hawlin minni wa la quwwah',
-        reference: 'Abu Dawud, At-Tirmidhi',
-        audioUrl: `${HISN_BASE}176.mp3`,
+        id: 136,
+        chapter: "Invocations for the setting of a debt",
+        chapterArabic: "دعاء قضاء الدين",
+        arabic: "(اللَّهُمَّ اكْفِنِي بِحَلاَلِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكِ عَمَّنْ سِوَاكَ)",
+        translation: "O Allah, make what is lawful enough for me, as opposed to what is unlawful, and spare me by Your grace, of need of others.",
+        transliteration: "Allahummak-finee bihalalika AAan haramik, wa-aghninee bifadlika AAamman siwak.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/136.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'After eating',
-        chapterArabic: 'بَعْدَ الطَّعَامِ',
-        arabic: 'الْحَمْدُ لِلَّهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ، غَيْرَ مَكْفِيٍّ وَلَا مُوَدَّعٍ وَلَا مُسْتَغْنًى عَنْهُ رَبَّنَا',
-        translation: 'All praise is for Allah, much, pure, blessed praise, not incomplete nor abandoned, O our Lord.',
-        transliteration: 'Alhamdu lillahi hamdan kathiran tayyiban mubarakan fih, ghayra makfiyyin wa la muwadda\'in, wa la mustaghnan \'anhu Rabbana',
-        reference: 'Al-Bukhari',
-        audioUrl: `${HISN_BASE}177.mp3`,
-      },
-    ],
+        id: 137,
+        chapter: "Invocations for the setting of a debt",
+        chapterArabic: "دعاء قضاء الدين",
+        arabic: "(اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ)",
+        translation: "O Allah, I take refuge in You from anxiety and sorrow, weakness and laziness, miserliness and cowardice, the burden of debts and from being over powered by men.",
+        transliteration: "Allahumma innee aAAoothu bika minal-hammi walhuzn, walAAajzi walkasal, walbukhl, waljubn, wadalAAid-dayni waghalabatir-rijal",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/137.mp3"
+      }
+    ]
   },
   {
     id: 42,
-    name: 'For the host',
-    arabicName: 'الدُّعَاءُ لِصَاحِبِ الطَّعَامِ',
+    name: "Invocation against the distractions of Satan during the prayer and recitation of the Quran",
+    arabicName: "دعاء الوسوسة في الصلاة و القراءة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_043.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'For the host',
-        chapterArabic: 'لِصَاحِبِ الطَّعَامِ',
-        arabic: 'اللَّهُمَّ بَارِكْ لَهُمْ فِيمَا رَزَقْتَهُمْ، وَاغْفِرْ لَهُمْ وَارْحَمْهُمْ',
-        translation: 'O Allah, bless them in what You have provided for them, forgive them and have mercy on them.',
-        transliteration: 'Allahumma barik lahum fima razaqtahum, waghfir lahum warhamhum',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}178.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'For the host',
-        chapterArabic: 'لِصَاحِبِ الطَّعَامِ',
-        arabic: 'اللَّهُمَّ أَطْعِمْ مَنْ أَطْعَمَنِي وَاسْقِ مَنْ سَقَانِي',
-        translation: 'O Allah, feed whoever feeds me and give drink to whoever gives me drink.',
-        transliteration: 'Allahumma at\'im man at\'amani wasqi man saqani',
-        reference: 'Muslim',
-      },
-    ],
+        id: 138,
+        chapter: "Invocation against the distractions of Satan during the prayer and recitation of the Quran",
+        chapterArabic: "دعاء الوسوسة في الصلاة و القراءة",
+        arabic: "(أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ، وَاتْفُلْ عَلَى يَسَارِكَ (ثلاثاً))",
+        translation: "othman Ibn Al-AAas  narrated: I said ‘O Messenger of Allah, verily the devil comes between me and my prayer and recitation making me confused’ The Messenger of Allah  replied ‘That is a devil called Khanzab, so if you sense his presence then seek refuge in Allah from him and spit (A form of spitting comprising mainly of air with little spittle) on your left side three times.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/138.mp3"
+      }
+    ]
   },
   {
     id: 43,
-    name: 'When breaking fast',
-    arabicName: 'دُعَاءُ الصَّائِمِ عِنْدَ الْإِفْطَارِ',
+    name: "Invocation for when you find something becoming difficult for you",
+    arabicName: "دعاء من استصعب عليه أمر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_044.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Breaking fast',
-        chapterArabic: 'عِنْدَ الْإِفْطَارِ',
-        arabic: 'ذَهَبَ الظَّمَأُ، وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ',
-        translation: 'The thirst has gone, the veins have been moistened, and the reward has been earned if Allah wills.',
-        transliteration: 'Dhahaba adh-dhama\'u, wabtallatil-\'uruqu, wa thabatal-ajru in sha\'Allah',
-        reference: 'Abu Dawud',
-        audioUrl: `${HISN_BASE}180.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'Breaking fast',
-        chapterArabic: 'عِنْدَ الْإِفْطَارِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتِي وَسِعَتْ كُلَّ شَيْءٍ أَنْ تَغْفِرَ لِي',
-        translation: 'O Allah, I ask You by Your mercy, which encompasses all things, to forgive me.',
-        transliteration: 'Allahumma inni as\'aluka birahmatika allati wasi\'at kulla shay\'in an taghfira li',
-        reference: 'Ibn Majah',
-      },
-    ],
+        id: 139,
+        chapter: "Invocation for when you find something becoming difficult for you",
+        chapterArabic: "دعاء من استصعب عليه أمر",
+        arabic: "(اللَّهُمَّ لاَ سَهْلَ إِلاَّ مَا جَعَلْتَهُ سَهْلاً، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلاً)",
+        translation: "O Allah, there is no ease except in that which You have made easy, and You make the difficulty, if You wish, easy.",
+        transliteration: "Allahumma la sahla illa ma jaAAaltahu sahla, wa-anta tajAAalul- hazana in shi'ta sahla.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/139.mp3"
+      }
+    ]
   },
   {
     id: 44,
-    name: 'Before intercourse',
-    arabicName: 'مَا يَقُولُ عِنْدَ الْجِمَاعِ',
+    name: "What to say and do if you commit a sin",
+    arabicName: "ما يقول ويفعل من أذنب ذنبا",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_045.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Before intercourse',
-        chapterArabic: 'عِنْدَ الْجِمَاعِ',
-        arabic: 'بِسْمِ اللَّهِ، اللَّهُمَّ جَنِّبْنَا الشَّيْطَانَ وَجَنِّبِ الشَّيْطَانَ مَا رَزَقْتَنَا',
-        translation: 'In the name of Allah. O Allah, keep the devil away from us and keep the devil away from what You bestow upon us.',
-        transliteration: 'Bismillah. Allahumma jannibnash-Shaytan, wa jannibish-Shaytana ma razaqtana',
-        reference: 'Al-Bukhari, Muslim',
-      },
-    ],
+        id: 140,
+        chapter: "What to say and do if you commit a sin",
+        chapterArabic: "ما يقول ويفعل من أذنب ذنبا",
+        arabic: "(مَا مِنْ عَبْدٍ يُذنِبُ ذَنْباً فَيُحْسِنُ الطُّهُورَ، ثُمَّ يَقُومُ فَيُصَلِّي رَكْعَتَيْنِ، ثُمَّ يَسْتَغْفِرُ اللَّهَ إِلاَّ غَفَرَ اللَّهُ لَهُ)",
+        translation: "Any servant who commits a sin and as a result, performs ablution, prays two units of prayer (i.e. two rakAAas) and then seeks Allah’s forgiveness, Allah would forgive him.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/140.mp3"
+      }
+    ]
   },
   {
     id: 45,
-    name: 'When traveling',
-    arabicName: 'دُعَاءُ السَّفَرِ',
+    name: "Invocations against the Devil and his promptings",
+    arabicName: "دعاء طرد الشيطان و وساوسه",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_046.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Travel',
-        chapterArabic: 'السَّفَرِ',
-        arabic: 'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ. سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَىٰ رَبِّنَا لَمُنْقَلِبُونَ',
-        translation: 'Allah is the Greatest. Allah is the Greatest. Allah is the Greatest. Glory is to Him who has subjected this to us, and we could never have it by our efforts, and to our Lord is our final return.',
-        transliteration: 'Allahu Akbar, Allahu Akbar, Allahu Akbar. Subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}212.mp3`,
+        id: 141,
+        chapter: "Invocations against the Devil and his promptings",
+        chapterArabic: "دعاء طرد الشيطان و وساوسه",
+        arabic: "(الْاسْتِعَاذَةُ بِاللَّهِ مِنْهُ)",
+        translation: "Seeking refuge from him.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/141.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Travel',
-        chapterArabic: 'السَّفَرِ',
-        arabic: 'اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَٰذَا الْبِرَّ وَالتَّقْوَىٰ، وَمِنَ الْعَمَلِ مَا تَرْضَىٰ. اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَٰذَا، وَاطْوِ عَنَّا بُعْدَهُ. اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ',
-        translation: 'O Allah, we ask You on this journey for righteousness and piety, and for deeds which please You. O Allah, make this journey easy for us and shorten its distance for us. O Allah, You are the Companion in the journey and the Guardian of the family. O Allah, I seek refuge in You from the hardship of travel, from having a bad return, and from finding harm in my wealth and family.',
-        transliteration: 'Allahumma inna nas\'aluka fi safarina hadha al-birra wat-taqwa, wa minal-\'amali ma tarda. Allahumma hawwin \'alayna safarana hadha, watwianna bu\'dah. Allahumma Antas-sahibu fis-safari, wal-khalifatu fil-ahl. Allahumma inni a\'udhu bika min wa\'tha\'is-safari, wa ka\'abatil-mandhari, wa su\'il-munqalabi fil-mali wal-ahl',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}213.mp3`,
+        id: 142,
+        chapter: "Invocations against the Devil and his promptings",
+        chapterArabic: "دعاء طرد الشيطان و وساوسه",
+        arabic: "الْأَذَانُ",
+        translation: "The Adhaan [call to prayer].",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/142.mp3"
       },
-    ],
+      {
+        id: 143,
+        chapter: "Invocations against the Devil and his promptings",
+        chapterArabic: "دعاء طرد الشيطان و وساوسه",
+        arabic: "(الْأَذْكَارُ وَقِرَاءَةُ الْقُرْآنِ)",
+        translation: "Recitation of the Quran and the authentic texts of remembrance and supplications.)(e.g. ‘Do not make your homes like the graveyards, indeed the devils flee from the house in which soorat Al-Baqarah has been read’ related by Muslim 1/539, also supplication and remembrance for the morning & evening, before sleep, when getting up, entering and leaving the toilet, entering and leaving the mosque, the recitation of ayat Al-kursiyy and the last two verses of soorat Al-Baqarah before sleeping, the athan…etc.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/143.mp3"
+      }
+    ]
   },
   {
     id: 46,
-    name: 'Returning from travel',
-    arabicName: 'دُعَاءُ الرُّجُوعِ مِنَ السَّفَرِ',
+    name: "Invocation for when something you dislike happens, or for when you fail to achieve what you attempt to do",
+    arabicName: "الدعاء حينما يقع ما لا يرضاه أو ُ غلب على أمره",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_047.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Returning',
-        chapterArabic: 'الرُّجُوعِ مِنَ السَّفَرِ',
-        arabic: 'آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنَا حَامِدُونَ',
-        translation: 'Returning, repenting, worshipping, and to our Lord praising.',
-        transliteration: 'Ayibun, ta\'ibun, \'abidun, li Rabbina hamidun',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}218.mp3`,
-      },
-    ],
+        id: 144,
+        chapter: "Invocation for when something you dislike happens, or for when you fail to achieve what you attempt to do",
+        chapterArabic: "الدعاء حينما يقع ما لا يرضاه أو ُ غلب على أمره",
+        arabic: "(قَدَرُ اللَّهُ وَمَا شَاءَ فَعَلَ)",
+        translation: "Allah has decreed and what He wills, He does.)(for verily ‘If’ lets in the work of the devil.",
+        transliteration: "Qaddaral-lah, wama shaa faAAal.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/144.mp3"
+      }
+    ]
   },
   {
     id: 47,
-    name: 'Entering a town or city',
-    arabicName: 'الدُّعَاءُ عِنْدَ دُخُولِ الْقَرْيَةِ',
+    name: "Congratulations for new parents and how they should respond",
+    arabicName: "ﺗﻬنئة المولود له وجوابه",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_048.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Entering a town',
-        chapterArabic: 'دُخُولِ الْقَرْيَةِ',
-        arabic: 'اللَّهُمَّ رَبَّ السَّمَاوَاتِ السَّبْعِ وَمَا أَظْلَلْنَ، وَرَبَّ الْأَرَضِينَ السَّبْعِ وَمَا أَقْلَلْنَ، وَرَبَّ الشَّيَاطِينِ وَمَا أَضْلَلْنَ، وَرَبَّ الرِّيَاحِ وَمَا ذَرَيْنَ، أَسْأَلُكَ خَيْرَ هَٰذِهِ الْقَرْيَةِ وَخَيْرَ أَهْلِهَا، وَأَعُوذُ بِكَ مِنْ شَرِّهَا وَشَرِّ أَهْلِهَا وَشَرِّ مَا فِيهَا',
-        translation: 'O Allah, Lord of the seven heavens and what they shade, Lord of the seven earths and what they carry, Lord of the devils and what they mislead, Lord of the winds and what they scatter. I ask You for the good of this town and the good of its people. I seek refuge in You from its evil, the evil of its people, and the evil of what is in it.',
-        transliteration: 'Allahumma Rabbas-samawatis-sab\'i wa ma adhlalna, wa Rabbal-aradinas-sab\'i wa ma aqlalna, wa Rabbash-shayatini wa ma adlalna, wa Rabbar-riyahi wa ma dharayna. As\'aluka khayra hadhihil-qaryati wa khayra ahliha, wa a\'udhu bika min sharriha wa sharri ahliha wa sharri ma fiha',
-        reference: 'Al-Hakim, Ibn as-Sunni',
-      },
-    ],
+        id: 145,
+        chapter: "Congratulations for new parents and how they should respond",
+        chapterArabic: "ﺗﻬنئة المولود له وجوابه",
+        arabic: "(بَارَكَ اللَّهُ لَكَ فِي الْمَوْهُوبِ لَكَ، وَشَكَرْتَ الْوَاهِبَ، وَبَلَغَ أَشُدَّهُ، وَرُزِقْتَ بِرَّهُ)). وَيَرُدُّ عَلَيْهِ الْمُهَــــــنَّأُ فَيَقُولُ: ((بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ، وَجَزَاكَ اللَّهُ خَيْراً، وَرَزَقَكَ اللَّهُ مِثْلَهُ، وَأَجْزَلَ ثَوَابَكَ)",
+        translation: "May Allah bless you with His gift to you and may you (the new parent) give thanks, may the child reach the maturity of years, and may you be granted its righteousness. The reply of the person being congratulated is to say: May Allah bless you, and shower His blessings upon you, and may Allah reward you well and bestow upon you its like and reward you abundantly",
+        transliteration: "Baarakallaahu laka fil-mawhoobi laka, wa shakartal-waahiba, wa balagha 'ashuddahu, wa ruzigta birrahu.  The reply of the person being congratulated is to say: Baarakallahu laka wa baaraka 'alayka, wa jazaakallaahu khayran, wa razaqakallaahu mithlahu, wa 'ajzala thawaabaka.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/145.mp3"
+      }
+    ]
   },
   {
     id: 48,
-    name: 'When it rains',
-    arabicName: 'الدُّعَاءُ إِذَا نَزَلَ الْمَطَرُ',
+    name: "How to seek Allah's protection for children",
+    arabicName: "ما يعوذ به الأولاد",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_049.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'When it rains',
-        chapterArabic: 'نَزَلَ الْمَطَرُ',
-        arabic: 'اللَّهُمَّ صَيِّبًا نَافِعًا',
-        translation: 'O Allah, make it a beneficial rain.',
-        transliteration: 'Allahumma sayyiban nafi\'an',
-        reference: 'Al-Bukhari',
-        audioUrl: `${HISN_BASE}162.mp3`,
-      },
-    ],
+        id: 146,
+        chapter: "How to seek Allah's protection for children",
+        chapterArabic: "ما يعوذ به الأولاد",
+        arabic: "كَانَ رَسُولُ اللَّهِ صلى الله عليه وسلم يُعَوِّذُ الحَسَنَ وَالحُسَينَ رضي الله عنهما ((أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لاَمَّةٍ)",
+        translation: "Ibn AAabbas related that the Messenger of Allah  used to commend Al-Hasan and Al-Husayn to Allah’s protection, saying:(I commend you two to the protection of Allah’s perfect words from every devil, vermin, and every evil eye.)",
+        transliteration: "Ibn AAabbas related that the Messenger of Allah  used to commend Al-Hasan and Al-Husayn to Allah’s protection, saying:(OAAeethukuma bikalimatil-lahit-tammah, min kulli shaytanin wahammah, wamin kulli AAaynin lammah.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/146.mp3"
+      }
+    ]
   },
   {
     id: 49,
-    name: 'After rain',
-    arabicName: 'الدُّعَاءُ بَعْدَ نُزُولِ الْمَطَرِ',
+    name: "Invocations for visiting the sick",
+    arabicName: "الدعاء للمريض في عيادته",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_050.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'After rain',
-        chapterArabic: 'بَعْدَ الْمَطَرِ',
-        arabic: 'مُطِرْنَا بِفَضْلِ اللَّهِ وَرَحْمَتِهِ',
-        translation: 'We have been given rain by the favor and mercy of Allah.',
-        transliteration: 'Mutirna bifadlillahi wa rahmatih',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}163.mp3`,
+        id: 147,
+        chapter: "Invocations for visiting the sick",
+        chapterArabic: "الدعاء للمريض في عيادته",
+        arabic: "(لاَ بأْسَ طَهُورٌ إِنْ شَاءَ اللَّهُ)",
+        translation: "Never mind, may it (the sickness) be a purification, if Allah wills.",
+        transliteration: "La ba'sa tahoorun in shaal-lah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/147.mp3"
       },
-    ],
+      {
+        id: 148,
+        chapter: "Invocations for visiting the sick",
+        chapterArabic: "الدعاء للمريض في عيادته",
+        arabic: "(أَسْأَلُ اللَّهَ الْعَظيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفيَكَ)) (سبع مرات",
+        translation: "I ask Allah The Supreme, Lord of the magnificent throne to cure you’.(7times) (he (the sick person) will be cured.)",
+        transliteration: "Asalul-lahal-AAatheem rabbal-AAarshil-AAatheem an yashfeek (7times).",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/148.mp3"
+      }
+    ]
   },
   {
     id: 50,
-    name: 'Hearing thunder',
-    arabicName: 'الذِّكْرُ عِنْدَ سَمَاعِ الرَّعْدِ',
+    name: "The reward for visiting the sick",
+    arabicName: "فضل عيادة المريض",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_051.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Thunder',
-        chapterArabic: 'سَمَاعِ الرَّعْدِ',
-        arabic: 'سُبْحَانَ الَّذِي يُسَبِّحُ الرَّعْدُ بِحَمْدِهِ وَالْمَلَائِكَةُ مِنْ خِيفَتِهِ',
-        translation: 'Glory is to Him Whom thunder glorifies with His praise, as do the angels, out of fear of Him.',
-        transliteration: 'Subhanal-ladhi yusabbihur-ra\'du bihamdih, wal-mala\'ikatu min khifatih',
-        reference: 'Al-Muwatta',
-        audioUrl: `${HISN_BASE}161.mp3`,
-      },
-    ],
+        id: 149,
+        chapter: "The reward for visiting the sick",
+        chapterArabic: "فضل عيادة المريض",
+        arabic: "قَالَ النَّبِيُّ صلى الله عليه وسلم: ((إِذَا عَادَ الرَّجُلُ أَخَاهُ الْمُسْلِمَ مَشَى فِي خِرَافَةِ الْجَنَّةِ حَتَّى يَجْلِسَ، فَإِذَا جَلَسَ غَمَرَتْهُ الرَّحْمَةُ، فَإِنْ كَانَ غُدْوَةً صَلَّى عَلَيْهِ سَبْعُونَ أَلْفَ مَلَكٍ حَتَّى يُمْسِيَ، وَإِنْ كَانَ مَسَاءً صَلَّى عَلَيْهِ سَبْعُونَ أَلْفَ مَلَكٍ حَتَّى يُصْبِحَ)",
+        translation: "Ali Ibn Abee Talib  related that he heard the Messenger of Allah  say: ‘If a man calls on his sick Muslim brother, it is as if he walks reaping the fruits of Paradise until he sits, and when he sits he is showered in mercy, and if this was in the morning, seventy thousand angles send prayers upon him until the evening, and if this was in the evening, seventy thousand angles send prayers upon him until the morning.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/49.mp3"
+      }
+    ]
   },
   {
     id: 51,
-    name: 'When wind blows',
-    arabicName: 'الدُّعَاءُ إِذَا هَبَّتِ الرِّيحُ',
+    name: "Invocations of the terminal ill",
+    arabicName: "دعاء المريض الذي يئس من حياته",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_052.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'When wind blows',
-        chapterArabic: 'هَبَّتِ الرِّيحُ',
-        arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا وَخَيْرَ مَا فِيهَا وَخَيْرَ مَا أُرْسِلَتْ بِهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا وَشَرِّ مَا فِيهَا وَشَرِّ مَا أُرْسِلَتْ بِهِ',
-        translation: 'O Allah, I ask You for its good, the good of what is in it, and the good of what it was sent with. I seek refuge in You from its evil, the evil of what is in it, and the evil of what it was sent with.',
-        transliteration: 'Allahumma inni as\'aluka khayraha wa khayra ma fiha wa khayra ma ursilat bih, wa a\'udhu bika min sharriha wa sharri ma fiha wa sharri ma ursilat bih',
-        reference: 'Muslim',
+        id: 150,
+        chapter: "Invocations of the terminal ill",
+        chapterArabic: "دعاء المريض الذي يئس من حياته",
+        arabic: "(اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَأَلْحِقْنِي بِالرَّفِيقِ الْأَعْلَى)",
+        translation: "‘O Allaah, forgive me, have mercy upon me and unite me with the highest companions",
+        transliteration: "Allahummagh-fir lee, warhamnee wa-alhiqnee birrafeeqil-aAAla.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/150.mp3"
       },
-    ],
+      {
+        id: 151,
+        chapter: "Invocations of the terminal ill",
+        chapterArabic: "دعاء المريض الذي يئس من حياته",
+        arabic: "(جَعَلَ النَّبِيُّ صلى الله عليه وسلم عِنْدَ مَوْتِهِ يُدْخِلُ يَدَيْهِ فِي الْمَاءِ فَيَمْسَحُ بِهِمَا وَجْهَهُ، وَيَقُولُ: لاَ إِلَهَ إِلاَّ اللَّهُ إِنَّ لِلْمَوْتِ سَكَرَاتٍ)",
+        translation: "'Aa.ishah (radhi-yAllaahu 'anhaa) related that The Prophet (sal-Allaahu 'alayhe wa sallam) [during his illness in which he passed away] would dip his hands in water and then he would wipe his face and say: ‘None has the right to be worshipped except Allaah, death does indeed contain agony.’",
+        transliteration: "'Aa.ishah (radhi-yAllaahu 'anhaa) related that The Prophet (sal-Allaahu 'alayhe wa sallam) [during his illness in which he passed away] would dip his hands in water and then he would wipe his face and say:[La ilaha illal-lah, inna lilmawti lasakarat.] ‘None has the right to be worshipped except Allaah, death does indeed contain agony.’",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/151.mp3"
+      },
+      {
+        id: 152,
+        chapter: "Invocations of the terminal ill",
+        chapterArabic: "دعاء المريض الذي يئس من حياته",
+        arabic: "(لاَ إِلَهَ إِلاَّ اللَّهُ وَاللَّهُ أَكْبَرُ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لاَ إِلَهَ إِلاَّ اللَّهُ لَهُ المُلْكُ وَلَهُ الْحَمْدُ، لاَ إِلَهَ إِلاَّ اللَّهُ وَلاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ)",
+        translation: "None has the right to be worshipped except Allah and Allah is the greatest.None has the right to be worshipped except Allah, alone.None has the right to be worshipped except Allah, alone, without partner.None has the right to be worshipped except Allah, to Him belongs all sovereignty and praise.  None has the right to be worshipped except Allah and there is no might and no power except with Allah.",
+        transliteration: "La ilaha illal-lah, wallahu akbar, la ilaha illal-lahu wahdah, la shareeka lah, la ilaha illal-lahu lahul-mulku walahul-hamd, la ilaha illal-lah, wala hawla wala quwwata illa billah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/152.mp3"
+      }
+    ]
   },
   {
     id: 52,
-    name: 'Seeking guidance (Istikhara)',
-    arabicName: 'دُعَاءُ الِاسْتِخَارَةِ',
+    name: "What to encourage the dying person to say",
+    arabicName: "تلقين المحتضر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_053.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Istikhara',
-        chapterArabic: 'الِاسْتِخَارَةِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ. اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَٰذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي، فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ. وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَٰذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي، فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي بِهِ',
-        translation: 'O Allah, I seek Your guidance by virtue of Your knowledge, and I seek ability by virtue of Your power, and I ask You of Your great bounty. You have power, I have none. And You know, I know not. You are the Knower of hidden things. O Allah, if in Your knowledge this matter is good for my religion, my livelihood and my affairs, then ordain it for me, make it easy for me, and bless it for me. And if in Your knowledge this matter is bad for my religion, my livelihood and my affairs, then turn it away from me, and turn me away from it, and ordain for me the good wherever it may be, and make me content with it.',
-        transliteration: 'Allahumma inni astakhiruka bi\'ilmik, wa astaqdiruka biqudratik, wa as\'aluka min fadlikal-\'adhim. Fa innaka taqdiru wa la aqdir, wa ta\'lamu wa la a\'lam, wa Anta \'Allamul-Ghuyub. Allahumma in kunta ta\'lamu anna hadhal-amra khayrun li fi dini wa ma\'ashi wa \'aqibati amri, faqdurhu li wa yassirhu li, thumma barik li fih. Wa in kunta ta\'lamu anna hadhal-amra sharrun li fi dini wa ma\'ashi wa \'aqibati amri, fasrifhu \'anni wasrifni \'anhu, waqdur liyal-khayra haythu kan, thumma ardini bih',
-        reference: 'Al-Bukhari',
-        audioUrl: `${HISN_BASE}68.mp3`,
-      },
-    ],
+        id: 153,
+        chapter: "What to encourage the dying person to say",
+        chapterArabic: "تلقين المحتضر",
+        arabic: "(مَنْ كَانَ آخِرُ كَلاَمِهِ لاَ إِلَهَ إِلاَّ اللَّهُ دَخَلَ الْجَنَّةَ)",
+        translation: "i.e. those around the sick should instruct and encourage him to say the shahadah. (He whose last words are: (None has the right to be worshipped except Allah.) will enter Paradise.",
+        transliteration: "i.e. those around the sick should instruct and encourage him to say the shahadah. (He whose last words are: (La ilaha illal-lah.) will enter Paradise.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/153.mp3"
+      }
+    ]
   },
   {
     id: 53,
-    name: 'When visiting the sick',
-    arabicName: 'الدُّعَاءُ لِلْمَرِيضِ',
+    name: "Invocation for when tragedy strikes",
+    arabicName: "دعاء من أصيب بمصيبة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_054.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Visiting sick',
-        chapterArabic: 'لِلْمَرِيضِ',
-        arabic: 'لَا بَأْسَ طَهُورٌ إِنْ شَاءَ اللَّهُ',
-        translation: 'No harm, it will be a purification, if Allah wills.',
-        transliteration: 'La ba\'sa, tahurun in sha\'Allah',
-        reference: 'Al-Bukhari',
-        audioUrl: `${HISN_BASE}142.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'Visiting sick',
-        chapterArabic: 'لِلْمَرِيضِ',
-        arabic: 'أَسْأَلُ اللَّهَ الْعَظِيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفِيَكَ',
-        translation: 'I ask Allah the Magnificent, the Lord of the Magnificent Throne, to heal you.',
-        transliteration: 'As\'alullaha al-\'Adhim, Rabbal-\'Arshil-\'Adhim, an yashfiyak',
-        reference: 'At-Tirmidhi (7 times)',
-        audioUrl: `${HISN_BASE}143.mp3`,
-      },
-    ],
+        id: 154,
+        chapter: "Invocation for when tragedy strikes",
+        chapterArabic: "دعاء من أصيب بمصيبة",
+        arabic: "(إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي، وَأَخْلِفْ لِي خَيْرَاً مِنْهَا)",
+        translation: "To Allah we belong and unto Him is our return.O Allah, recompense me for my affliction and replace it for me with something better.",
+        transliteration: "Inna lillahi wa-inna ilayhi rajiAAoon, allahumma/- jurnee fee museebatee wakhluf lee khayran minha.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/154.mp3"
+      }
+    ]
   },
   {
     id: 54,
-    name: 'For the deceased',
-    arabicName: 'الدُّعَاءُ لِلْمَيِّتِ فِي صَلَاةِ الْجَنَازَةِ',
+    name: "Invocation for closing the eyes of the dead",
+    arabicName: "الدعاء عند إغماض الميت",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_055.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'For deceased',
-        chapterArabic: 'لِلْمَيِّتِ',
-        arabic: 'اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ، وَعَافِهِ وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ، وَوَسِّعْ مُدْخَلَهُ، وَاغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِ مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الْأَبْيَضَ مِنَ الدَّنَسِ، وَأَبْدِلْهُ دَارًا خَيْرًا مِنْ دَارِهِ، وَأَهْلًا خَيْرًا مِنْ أَهْلِهِ، وَزَوْجًا خَيْرًا مِنْ زَوْجِهِ، وَأَدْخِلْهُ الْجَنَّةَ، وَأَعِذْهُ مِنْ عَذَابِ الْقَبْرِ وَعَذَابِ النَّارِ',
-        translation: 'O Allah, forgive him and have mercy on him, keep him safe and sound and pardon him, honor his resting place and make wide his entrance, wash him with water, snow and hail, cleanse him of his sins as a white garment is cleansed of dirt. Replace his home with a better home, his family with a better family, his spouse with a better spouse. Admit him to Paradise, and protect him from the punishment of the grave and the punishment of the Fire.',
-        transliteration: 'Allahummaghfir lahu warhamhu, wa \'afihi wa\'fu \'anhu, wa akrim nuzulahu, wa wassi\' mudkhalahu, waghsilhu bil-ma\'i wath-thalji wal-barad, wa naqqihi minal-khataya kama naqqaytath-thawbal-abyada minad-danas, wa abdilhu daran khayran min darih, wa ahlan khayran min ahlih, wa zawjan khayran min zawjih, wa adkhilhul-Jannah, wa a\'idhhu min \'adhabil-qabri wa \'adhabin-nar',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}152.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'For deceased',
-        chapterArabic: 'لِلْمَيِّتِ',
-        arabic: 'اللَّهُمَّ اغْفِرْ لِحَيِّنَا وَمَيِّتِنَا، وَشَاهِدِنَا وَغَائِبِنَا، وَصَغِيرِنَا وَكَبِيرِنَا، وَذَكَرِنَا وَأُنْثَانَا. اللَّهُمَّ مَنْ أَحْيَيْتَهُ مِنَّا فَأَحْيِهِ عَلَى الْإِسْلَامِ، وَمَنْ تَوَفَّيْتَهُ مِنَّا فَتَوَفَّهُ عَلَى الْإِيمَانِ. اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهُ وَلَا تَفْتِنَّا بَعْدَهُ',
-        translation: 'O Allah, forgive our living and our dead, those who are with us and those who are absent, our young and our old, our men and our women. O Allah, whomever You keep alive among us let him live upon Islam, and whomever You take away from us let him die upon faith. O Allah, do not deprive us of his reward and do not put us to trial after him.',
-        transliteration: 'Allahummaghfir lihayyina wa mayyitina, wa shahidina wa gha\'ibina, wa saghirina wa kabirina, wa dhakarina wa unthana. Allahumma man ahyaytahu minna fa ahyihi \'alal-Islam, wa man tawaffaytahu minna fa tawaffahu \'alal-iman. Allahumma la tahrimna ajrahu wa la taftinna ba\'dah',
-        reference: 'Abu Dawud, At-Tirmidhi, Ibn Majah',
-      },
-    ],
+        id: 155,
+        chapter: "Invocation for closing the eyes of the dead",
+        chapterArabic: "الدعاء عند إغماض الميت",
+        arabic: "(اللَّهُمَّ اغْفِرْ لِفُلاَنٍ (بِاسْمِهِ) وَارْفَعْ دَرَجَتَهُ فِي الْمَهْدِيِّينَ، وَاخْلُفْهُ فِي عَقِبِهِ فِي الْغَابِرِينَ، وَاغْفِرْ لَنَا وَلَهُ  يَا رَبَّ الْعَالَمِينَ، وَافْسَحْ لَهُ فِي قَبْرِهِ، وَنَوِّرْ لَهُ فِيهِ)",
+        translation: "O Allah, forgive -here the name of the deceased is mentioned- and raise his rank among the rightly guided, and be a successor to whom he has left behind, and forgive us and him O Lord of the worlds.  Make spacious his grave and illuminate it for him.)(A successor: one who succeeds another due to the latter’s absence or death. This is the correct meaning of the word khaleefah; thus, it is incorrect to believe that Adam is the khaleefah (vicegerent, as is commonly translated) of Allah on earth because Allah is never absent, and will never die.  This supplication proves the correct understanding of this term and shows that Allah succeeds us and guards whom we leave behind when we die or are absent (also refer to supplication #198).",
+        transliteration: "Allahummagh-fir li-name the dead- warfaAA darajatahu fil-mahdiyyeen, wakhlufhu fee AAaqibihi fil-ghabireen, waghfir lana walahu ya rabbal-AAalameen wafsah lahu fee qabrih, wanawwir lahu feeh.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/155.mp3"
+      }
+    ]
   },
   {
     id: 55,
-    name: 'For a deceased child',
-    arabicName: 'الدُّعَاءُ لِلطِّفْلِ الْمَيِّتِ',
+    name: "Invocations for the dead in the Funeral prayer",
+    arabicName: "الدعاء للميت في الصلاة عليه",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_056.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Deceased child',
-        chapterArabic: 'لِلطِّفْلِ الْمَيِّتِ',
-        arabic: 'اللَّهُمَّ اجْعَلْهُ فَرَطًا وَذُخْرًا لِوَالِدَيْهِ، وَشَفِيعًا مُجَابًا. اللَّهُمَّ ثَقِّلْ بِهِ مَوَازِينَهُمَا، وَأَعْظِمْ بِهِ أُجُورَهُمَا، وَأَلْحِقْهُ بِصَالِحِ الْمُؤْمِنِينَ، وَاجْعَلْهُ فِي كَفَالَةِ إِبْرَاهِيمَ، وَقِهِ بِرَحْمَتِكَ عَذَابَ الْجَحِيمِ',
-        translation: 'O Allah, make him a forerunner and a treasure for his parents, and an accepted intercessor. O Allah, make heavy their scales through him, increase their reward, join him with the righteous believers, place him in the care of Ibrahim, and protect him by Your mercy from the punishment of Hell.',
-        transliteration: 'Allahummaj\'alhu faratan wa dhukhran liwalidayhi, wa shafi\'an mujaban. Allahumma thaqqil bihi mawazinhuma, wa a\'dhim bihi ujurahuma, wa alhiqhu bisalihil-mu\'minin, waj\'alhu fi kafalati Ibrahim, wa qihi birahmatika \'adhabil-jahim',
-        reference: 'Al-Mughni of Ibn Qudamah',
+        id: 156,
+        chapter: "Invocations for the dead in the Funeral prayer",
+        chapterArabic: "الدعاء للميت في الصلاة عليه",
+        arabic: "(اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ، وَعَافِهِ، وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ، وَوَسِّعْ مُدْخَلَهُ، وَاغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِ مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الأَبْيَضَ مِنَ الدَّنَسِ، وَأَبْدِلْهُ دَاراً خَيْراً مِنْ دَارِهِ، وَأَهْلاً خَيْراً مِنْ أَهْلِهِ، وَزَوْجَاً خَيْراً مِنْ زَوْجِهِ، وَأَدْخِلْهُ الْجَنَّةَ، وَأَعِذْهُ مِنْ عَذَابِ القَبْرِ [وَعَذَابِ النَّارِ])",
+        translation: "O Allah, forgive and have mercy upon him, excuse him and pardon him, and make honourable his reception. Expand his entry, and cleanse him with water, snow, and ice, and purify him of sin as a white robe is purified of filth.  Exchange his home for a better home, and his family for a better family, and his spouse for a better spouse. Admit him into the Garden, protect him from the punishment of the grave and the torment of the Fire.",
+        transliteration: "Allahummagh-fir lahu warhamh, waAAafihi, waAAfu AAanh, wa-akrim nuzulah, wawassiAA mudkhalah, waghsilhu bilma-i waththalji walbarad, wanaqqihi minal-khataya kama naqqaytath-thawbal-abyada minad-danas, wa-abdilhu daran khayran min darih, wa-ahlan khayran min ahlih wazawjan khayran min zawjih, wa-adkhilhul-jannah, wa-aAAithhu min AAathabil-qabr, waAAathabin-nar",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/156.mp3"
       },
-    ],
+      {
+        id: 157,
+        chapter: "Invocations for the dead in the Funeral prayer",
+        chapterArabic: "الدعاء للميت في الصلاة عليه",
+        arabic: "(اللَّهُمَّ اغْفِرْ لِحَيِّنَا وَمَيِّتِنَا، وَشَاهِدِنَا وَغَائِبِنَا، وَصَغِيرِنَا وَكَبيرِنَا، وَذَكَرِنَا وَأُنْثَانَا. اللَّهُمَّ مَنْ أَحْيَيْتَهُ مِنَّا فَأَحْيِهِ عَلَى الْإِسْلاَمِ، وَمَنْ تَوَفَّيْتَهُ مِنَّا فَتَوَفَّهُ عَلَى الإِيمَانِ، اللَّهُمَّ لاَ تَحْرِمْنَا أَجْرَهُ، وَلاَ تُضِلَّنَا بَعْدَهُ)",
+        translation: "O Allah, forgive our living and our dead, those present and those absent, our young and our old, our males and our females.  O Allah, whom amongst us You keep alive, then let such a life be upon Islam, and whom amongst us You take unto Yourself, then let such a death be upon faith.  O Allah, do not deprive us of his reward and do not let us stray after him.",
+        transliteration: "Allahummagh-fir lihayyina wamayyitina washahidina, wagha-ibina, wasagheerina wakabeerina, wathakarina wa-onthana. Allahumma man ahyaytahu minna fa-ahyihi AAalal-islam, waman tawaffaytahu minna fatawaffahu AAalal-eeman, allahumma la tahrimna ajrah, wala tudillana baAAdah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/157.mp3"
+      },
+      {
+        id: 158,
+        chapter: "Invocations for the dead in the Funeral prayer",
+        chapterArabic: "الدعاء للميت في الصلاة عليه",
+        arabic: "(اللَّهُمَّ إِنَّ فُلاَنَ بْنَ فُلاَنٍ فِي ذِمَّتِكَ، وَحَبْلِ جِوَارِكَ، فَقِهِ مِنْ فِتْنَةِ الْقَبْرِ، وَعَذَابِ النَّارِ، وَأَنْتَ أَهْلُ الْوَفَاءِ وَالْحَقِّ، فَاغْفِرْ لَهُ وَارْحَمْهُ إِنَّكَ أَنْتَ الغَفُورُ الرَّحيمُ)",
+        translation: "O Allah, so-and-so is under Your care and protection so protect him from the trial of the grave and torment of the Fire.  Indeed You are faithful and truthful. Forgive and have mercy upon him, surely You are The Oft-Forgiving, The Most-Merciful.",
+        transliteration: "Allahumma inna -name the dead- fee thimmatik, wahabli jiwarik, faqihi min fitnatil-qabr waAAathabin-nar, wa-anta ahlul-wafa/, walhaq, faghfir lahu warhamh, innaka antal-ghafoorur-raheem.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/158.mp3"
+      },
+      {
+        id: 159,
+        chapter: "Invocations for the dead in the Funeral prayer",
+        chapterArabic: "الدعاء للميت في الصلاة عليه",
+        arabic: "(اللَّهُمَّ عَبْدُكَ وَابْنُ أَمَتِكَ احْتَاجَ إِلَى رَحْمَتِكَ، وَأَنْتَ غَنِيٌّ عَنْ عَذَابِهِ، إِنْ كَانَ مُحْسِناً فَزِدْ فِي حَسَنَاتِهِ، وَإِنْ كَانَ مُسِيئاً فَتَجَاوَزْ عَنْهُ)",
+        translation: "O Allah, Your servant and the son of Your maidservant is in need of Your mercy and You are without need of his punishment. If he was righteous then increase his reward and if he was wicked then look over his sins.",
+        transliteration: "Allahumma AAabduka wabnu amatik, ihtaja ila rahmatik, wa-anta ghaniyyun AAan AAathabih, in kana muhsinan fazid fee hasanatih, wa-in kana museean fatajawaz AAanh.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/159.mp3"
+      }
+    ]
   },
   {
     id: 56,
-    name: 'After burial',
-    arabicName: 'الدُّعَاءُ بَعْدَ الدَّفْنِ',
+    name: "Invocations for a child in the Funeral prayer",
+    arabicName: "الدعاء للفرط في الصلاة عليه",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_057.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'After burial',
-        chapterArabic: 'بَعْدَ الدَّفْنِ',
-        arabic: 'اللَّهُمَّ اغْفِرْ لَهُ، اللَّهُمَّ ثَبِّتْهُ',
-        translation: 'O Allah, forgive him. O Allah, make him firm.',
-        transliteration: 'Allahummaghfir lah. Allahumma thabbithu',
-        reference: 'Abu Dawud',
-        audioUrl: `${HISN_BASE}157.mp3`,
+        id: 160,
+        chapter: "Invocations for a child in the Funeral prayer",
+        chapterArabic: "الدعاء للفرط في الصلاة عليه",
+        arabic: "(اللَّهُمَّ أَعِذْهُ مِنْ عَذَابِ القَبْرِ)) وإن قال: ((اللَّهُمَّ اجْعَلْهُ فَرَطاً وَذُخْراً لِوَالِدَيْهِ، وَشَفِيعاً مُجَاباً، اللَّهُمَّ ثَقِّلْ بِهِ مَوَازِينَهُمَا، وَأَعْظِمْ بِهِ أُجورَهُمَا، وَأَلْحِقْهُ بِصَالِحِ الْمُؤْمِنِينَ، وَاجْعَلْهُ فِي كَفَالَةِ إِبْرَاهِيمَ، وَقِهِ بِرَحْمَتِكَ عَذَابَ الْجَحِيمِ، وَأَبْدِلْهُ دَاراً خَيْراً مِنْ دَارِهِ، وَأَهْلاً خَيْراً مِنْ أَهْلِهِ، اللَّهُمَّ اغْفِرْ لِأَسْلاَفِنَا، وَأَفْرَاطِنَا، وَمَنْ سَبَقَنَا بِالْإِيمَانِ)) إن قال ذلك فَحَسَنٌ.",
+        translation: "O Allah, protect him from the torment of the grave . [it is also good to say] O Allah, make him a precursor, a forerunner and a treasure for his parents and an answered intercessor. O Allah, make him weigh heavily in their scales (of good)  and magnify their reward. Make him join the righteous of the believers. Place him in the care of Ibrahim. Save him by Your mercy from the torment of Hell. Give him a home better than his home and a family better than his family. O Allah, forgive those who have gone (i.e. passed away) before us, our children lost (by death), and those who have preceded us in Faith.",
+        transliteration: "Allaahumma 'a'ith-hu min 'athaabil-qabri.) [or say:](Allahummaj-AAalhu faratan, wathukhran liwalidayh, washafeeAAan mujaban. Allahumma thaqqil bihi mawazeenahuma wa-aAAthim bihi ojoorahuma, wa-alhiqhu bisalihil-mu'mineen, wajAAalhu fee kafalati Ibraheem, waqihi birahmatika AAathabal-jaheem, wa 'abdilhu daaran khayran min daarihi, wa 'ahlan khayran min 'ahlihi, Allaahum-maghfir li'aslaafinaa, wa afraatinaa wa man sabaqanaa bil'eemaan",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/160.mp3"
       },
-    ],
+      {
+        id: 161,
+        chapter: "Invocations for a child in the Funeral prayer",
+        chapterArabic: "الدعاء للفرط في الصلاة عليه",
+        arabic: "(اللَّهُمَّ اجْعَلْهُ لَنَا فَرَطاً، وَسَلَفاً، وَأَجْراً)",
+        translation: "O Allah, make him for us a precursor,a forerunner and a cause of reward",
+        transliteration: "Allahummaj-AAalhu lana farata, wasalafan wa-ajra.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/161.mp3"
+      }
+    ]
   },
   {
     id: 57,
-    name: 'Condolence',
-    arabicName: 'التَّعْزِيَةُ',
+    name: "Invocation for the bereaved",
+    arabicName: "دعاء التعزية",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_058.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Condolence',
-        chapterArabic: 'التَّعْزِيَةُ',
-        arabic: 'إِنَّ لِلَّهِ مَا أَخَذَ وَلَهُ مَا أَعْطَىٰ وَكُلُّ شَيْءٍ عِنْدَهُ بِأَجَلٍ مُسَمًّى... فَلْتَصْبِرْ وَلْتَحْتَسِبْ',
-        translation: 'To Allah belongs what He took, and to Him belongs what He gave. Everything with Him has an appointed time... so be patient and seek reward.',
-        transliteration: 'Inna lillahi ma akhadh, wa lahu ma a\'ta, wa kullu shay\'in \'indahu bi-ajalin musamma... faltasbir waltahtasib',
-        reference: 'Al-Bukhari, Muslim',
-      },
-    ],
+        id: 162,
+        chapter: "Invocation for the bereaved",
+        chapterArabic: "دعاء التعزية",
+        arabic: "(إِنَّ للَّهِ مَا أَخَذَ، وَلَهُ مَا أَعْطَى، وَكُلُّ شَيْءٍ عِنْدَهُ بِأَجَلٍ مُسَمَّى... فَلْتَصْبِرْ وَلْتَحْتَسِبْ)). وَإِنْ قَالَ: ((أَعْظَمَ اللَّهُ أَجْرَكَ، وَأَحْسَنَ عَزَاءَكَ، وَغَفَرَ لِمَيِّتِكَ)) فَحَسَنٌ.",
+        translation: "Verily to Allah, belongs what He took and to Him belongs what He gave, and everything with Him has an appointed time…and then he  ordered for her to be patient and hope for Allah’s reward.)(The words (faltasbir waltahtasib) are commands in the feminine 3rd person form, so they will need to be changed in respect to whom is being addressed.",
+        transliteration: "Inna lillahi ma akhath, walahu ma aAAta, wakullu shayin AAindahu bi-ajalin musamma…faltasbir waltahtasib.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/162.mp3"
+      }
+    ]
   },
   {
     id: 58,
-    name: 'For a newborn',
-    arabicName: 'تَهْنِئَةُ الْمَوْلُودِ لَهُ',
+    name: "Invocation to be recited when placing the dead in his grave",
+    arabicName: "الدعاء عند إدخال الميت القبر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_059.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Newborn',
-        chapterArabic: 'الْمَوْلُودِ',
-        arabic: 'بَارَكَ اللَّهُ لَكَ فِي الْمَوْهُوبِ لَكَ، وَشَكَرْتَ الْوَاهِبَ، وَبَلَغَ أَشُدَّهُ، وَرُزِقْتَ بِرَّهُ',
-        translation: 'May Allah bless you with what He has given you, may you give thanks to the Giver, may he reach full maturity, and may you be granted his righteousness.',
-        transliteration: 'Barakallahu laka fil-mawhubi lak, wa shakarta al-Wahib, wa balagha ashuddahu, wa ruziqta birrah',
-        reference: 'An-Nawawi',
-        audioUrl: `${HISN_BASE}203.mp3`,
-      },
-    ],
+        id: 163,
+        chapter: "Invocation to be recited when placing the dead in his grave",
+        chapterArabic: "الدعاء عند إدخال الميت القبر",
+        arabic: "(بِسْمِ اللَّهِ وَعَلَى سُنَّةِ رَسُولِ اللَّهِ)",
+        translation: "In the name of Allah and upon the sunnah of the Messenger of Allah.",
+        transliteration: "Bismil-lahi waAAala sunnati rasoolil-lah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/163.mp3"
+      }
+    ]
   },
   {
     id: 59,
-    name: 'When congratulating newlyweds',
-    arabicName: 'الدُّعَاءُ لِلزَّوْجَيْنِ',
+    name: "Invocation to be recited after burying the dead",
+    arabicName: "الدعاء بعد دفن الميت",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_060.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Newlyweds',
-        chapterArabic: 'لِلزَّوْجَيْنِ',
-        arabic: 'بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ',
-        translation: 'May Allah bless you, and may He send blessings upon you, and may He unite you both in goodness.',
-        transliteration: 'Barakallahu lak, wa baraka \'alayk, wa jama\'a baynakuma fi khayr',
-        reference: 'Abu Dawud, At-Tirmidhi',
-        audioUrl: `${HISN_BASE}201.mp3`,
-      },
-    ],
+        id: 164,
+        chapter: "Invocation to be recited after burying the dead",
+        chapterArabic: "الدعاء بعد دفن الميت",
+        arabic: "(اللَّهُمَّ اغْفِرْ لَهُ، اللَّهُمَّ ثَبِّتْهُ)",
+        translation: "O Allah, forgive him. O Allah, strengthen him",
+        transliteration: "Allaahum-maghfir lahu Allaahumma thabbithu",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/164.mp3"
+      }
+    ]
   },
   {
     id: 60,
-    name: 'When saying goodbye',
-    arabicName: 'الدُّعَاءُ لِمَنْ وَدَّعَكَ',
+    name: "Invocation for visiting the graves",
+    arabicName: "دعاء زيارة القبور",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_061.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Saying goodbye',
-        chapterArabic: 'الْوَدَاعِ',
-        arabic: 'أَسْتَوْدِعُكَ اللَّهَ الَّذِي لَا تَضِيعُ وَدَائِعُهُ',
-        translation: 'I entrust you to Allah, whose trust is never lost.',
-        transliteration: 'Astawdi\'ukallaha alladhi la tadi\'u wada\'i\'uh',
-        reference: 'Ibn Majah',
-        audioUrl: `${HISN_BASE}209.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'Saying goodbye',
-        chapterArabic: 'الْوَدَاعِ',
-        arabic: 'أَسْتَوْدِعُ اللَّهَ دِينَكَ وَأَمَانَتَكَ وَخَوَاتِيمَ عَمَلِكَ',
-        translation: 'I entrust to Allah your religion, your trust, and the seal of your deeds.',
-        transliteration: 'Astawdi\'ullaha dinaka wa amanataka wa khawatima \'amalik',
-        reference: 'Abu Dawud, At-Tirmidhi',
-      },
-    ],
+        id: 165,
+        chapter: "Invocation for visiting the graves",
+        chapterArabic: "دعاء زيارة القبور",
+        arabic: "(السَّلاَمُ عَلَيْكُمْ أَهْلَ الدِّيَارِ، مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ، وَإِنَّا إِنْ شَاءَ اللَّهُ بِكُمْ لاَحِقُونَ، [وَيَرْحَمُ اللَّهُ الْمُسْتَقدِمِينَ مِنَّا وَالْمُسْتأْخِرِينَ] أَسْاَلُ اللَّهَ لَنَا وَلَكُمُ الْعَافِيَةَ)",
+        translation: "Peace be upon you all, O inhabitants of the graves, amongst the believers and the Muslims. Verily we will, Allah willing, be united with you, we ask Allah for well-being for us and you.",
+        transliteration: "Assalamu AAalaykum ahlad-diyari minal-mu/mineena walmuslimeen, wa-inna in shaal-lahu bikum lahiqoon, nas-alul-laha lana walakumul-AAafiyah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/165.mp3"
+      }
+    ]
   },
   {
     id: 61,
-    name: 'When sneezing',
-    arabicName: 'مَا يَقُولُ إِذَا عَطَسَ',
+    name: "Invocations for when the wind blows",
+    arabicName: "دعاء الريح",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_062.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Sneezing',
-        chapterArabic: 'عَطَسَ',
-        arabic: 'الْحَمْدُ لِلَّهِ',
-        translation: 'All praise is for Allah.',
-        transliteration: 'Alhamdulillah',
-        reference: 'Al-Bukhari',
-        audioUrl: `${HISN_BASE}182.mp3`,
+        id: 166,
+        chapter: "Invocations for when the wind blows",
+        chapterArabic: "دعاء الريح",
+        arabic: "(اللَّهُمَّ إِنِّي أَسْــــــأَلُكَ خَيْرَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّهَا)",
+        translation: "O Allah, I ask You for it’s goodness and I take refuge with You from it’s evil.",
+        transliteration: "Allahumma innee as-aluka khayraha wa-aAAoothu bika min sharriha.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/166.mp3"
       },
-    ],
+      {
+        id: 167,
+        chapter: "Invocations for when the wind blows",
+        chapterArabic: "دعاء الريح",
+        arabic: "(اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَخَيْرَ مَا فِيهَا، وَخَيْرَ مَا أُرْسِلَتْ بِهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ مَا فِيهَا، وَشَرِّ مَا أُرْسِلَتْ بِهِ)",
+        translation: "O Allah, I ask You for it’s goodness, the good within it, and the good it was sent with, and I take refuge with You from it’s evil, the evil within it, and from the evil it was sent with.",
+        transliteration: "Allahumma innee as-aluka khayraha wakhayra ma feeha, wakhayra ma orsilat bih, wa-aAAoothu bika min sharriha, washarri ma feeha washarri ma orsilat bih.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/167.mp3"
+      }
+    ]
   },
   {
     id: 62,
-    name: 'Reply to one who sneezes',
-    arabicName: 'مَا يُقَالُ لِلْعَاطِسِ',
+    name: "Invocation for when it thunder",
+    arabicName: "دعاء الرعد",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_063.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Reply to sneezer',
-        chapterArabic: 'لِلْعَاطِسِ',
-        arabic: 'يَرْحَمُكَ اللَّهُ',
-        translation: 'May Allah have mercy on you.',
-        transliteration: 'Yarhamukallah',
-        reference: 'Al-Bukhari',
-        audioUrl: `${HISN_BASE}183.mp3`,
-      },
-    ],
+        id: 168,
+        chapter: "Invocation for when it thunder",
+        chapterArabic: "دعاء الرعد",
+        arabic: "(سُبْحَانَ الَّذِي يُسَبِّحُ الرَّعْدُ بِحَمْدِهِ وَالْمَلاَئِكةُ مِنْ خِيفَتِهِ)",
+        translation: "How perfect He is, (The One) Whom the thunder declares His perfection with His praise, as do the angles out of fear of Him.",
+        transliteration: "Subhanal-lathee yusabbihur-raAAdu bihamdih, walmala-ikatu min kheefatih.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/168.mp3"
+      }
+    ]
   },
   {
     id: 63,
-    name: 'Reply to Yarhamukallah',
-    arabicName: 'رَدُّ الْعَاطِسِ',
+    name: "Some invocations for rain",
+    arabicName: "من أدعية الاستسقاء",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_064.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Reply',
-        chapterArabic: 'رَدُّ الْعَاطِسِ',
-        arabic: 'يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ',
-        translation: 'May Allah guide you and improve your condition.',
-        transliteration: 'Yahdikumullahu wa yuslihu balakum',
-        reference: 'Al-Bukhari',
-        audioUrl: `${HISN_BASE}184.mp3`,
+        id: 169,
+        chapter: "Some invocations for rain",
+        chapterArabic: "من أدعية الاستسقاء",
+        arabic: "(اللَّهُمَّ اسْقِنَا غَيْثاً مُغِيثاً مَرِيئاً مَرِيعاً، نَافِعاً غَيْرَ ضَارٍّ، عَاجِلاً غَيْرَ آجِلٍ)",
+        translation: "O Allah, send upon us helpful, wholesome and healthy rain, beneficial not harmful rain, now, not later.",
+        transliteration: "Allahummas-qina ghaythan mugheethan maree-an mureeAAan, nafiAAan, ghayra dar, AAajilan ghayra ajil.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/169.mp3"
       },
-    ],
+      {
+        id: 170,
+        chapter: "Some invocations for rain",
+        chapterArabic: "من أدعية الاستسقاء",
+        arabic: "(اللَّهُمَّ أَغِثْنَا، اللَّهُمَّ أَغِثْنَا، اللَّهُمَّ أَغِثْنَا)",
+        translation: "O Allah, relieve us, O Allah, relieve us, O Allah, relieve us.",
+        transliteration: "Allahumma aghithna, allahumma aghithna, allahumma aghithna.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/170.mp3"
+      },
+      {
+        id: 171,
+        chapter: "Some invocations for rain",
+        chapterArabic: "من أدعية الاستسقاء",
+        arabic: "(اللَّهُمَّ اسْقِ عِبَادَكَ، وَبَهَائِمَكَ، وَانْشُرْ رَحْمَتَكَ، وَأَحْيِي بَلَدَكَ الْمَيِّتَ)",
+        translation: "O Allah, provide water for Your servants and Your cattle, spread out Your mercy and resurrect Your dead land.",
+        transliteration: "Allahummas-qi AAibadak, wabaha-imak, wanshur rahmatak, wa-ahyi baladakal-mayyit.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/171.mp3"
+      }
+    ]
   },
   {
     id: 64,
-    name: 'For parents',
-    arabicName: 'الدُّعَاءُ لِلْوَالِدَيْنِ',
+    name: "Invocation for when it rains",
+    arabicName: "الدعاء إذا نزل المطر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_065.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'For parents',
-        chapterArabic: 'لِلْوَالِدَيْنِ',
-        arabic: 'رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ',
-        translation: 'Our Lord, forgive me and my parents and the believers on the Day the account is established.',
-        transliteration: 'Rabbighfir li wa liwalidayya wa lil-mu\'minina yawma yaqumul-hisab',
-        reference: 'Quran 14:41',
-      },
-      {
-        id: nextId(),
-        chapter: 'For parents',
-        chapterArabic: 'لِلْوَالِدَيْنِ',
-        arabic: 'رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا',
-        translation: 'My Lord, have mercy on them as they brought me up when I was small.',
-        transliteration: 'Rabbirhamhuma kama rabbayani saghira',
-        reference: 'Quran 17:24',
-      },
-    ],
+        id: 172,
+        chapter: "Invocation for when it rains",
+        chapterArabic: "الدعاء إذا نزل المطر",
+        arabic: "(اللَّهُمَّ صَيِّباً نَافِعاً)",
+        translation: "O Allah, may it be a beneficial rain cloud.",
+        transliteration: "Allahumma sayyiban nafiAAa.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/172.mp3"
+      }
+    ]
   },
   {
     id: 65,
-    name: 'When leaving a gathering',
-    arabicName: 'كَفَّارَةُ الْمَجْلِسِ',
+    name: "Supplication after it rains",
+    arabicName: "الذكر بعد نزول المطر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_066.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Leaving gathering',
-        chapterArabic: 'كَفَّارَةُ الْمَجْلِسِ',
-        arabic: 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ',
-        translation: 'Glory is to You, O Allah, and praise is to You. I bear witness that there is none worthy of worship but You. I seek Your forgiveness and turn to You in repentance.',
-        transliteration: 'Subhanakallahumma wa bihamdik, ashhadu an la ilaha illa Anta, astaghfiruka wa atubu ilayk',
-        reference: 'Abu Dawud, At-Tirmidhi',
-      },
-    ],
+        id: 173,
+        chapter: "Supplication after it rains",
+        chapterArabic: "الذكر بعد نزول المطر",
+        arabic: "(مُطِرْنَا بِفَضْلِ اللَّهِ وَرَحْمَتِهِ)",
+        translation: "We have been given rain by the grace and mercy of Allah.",
+        transliteration: "Mutirna bifadlil-lahi warahmatih.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/173.mp3"
+      }
+    ]
   },
   {
     id: 66,
-    name: 'For Laylat al-Qadr',
-    arabicName: 'دُعَاءُ لَيْلَةِ الْقَدْرِ',
+    name: "Invocation for the withholding of the rain",
+    arabicName: "من أدعية الاستصحاء",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_067.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Laylat al-Qadr',
-        chapterArabic: 'لَيْلَةِ الْقَدْرِ',
-        arabic: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
-        translation: 'O Allah, You are Pardoning, You love to pardon, so pardon me.',
-        transliteration: 'Allahumma innaka \'Afuwwun tuhibbul-\'afwa fa\'fu \'anni',
-        reference: 'At-Tirmidhi',
-      },
-    ],
+        id: 174,
+        chapter: "Invocation for the withholding of the rain",
+        chapterArabic: "من أدعية الاستصحاء",
+        arabic: "(اللَّهُمَّ حَوَالَيْنَا وَلاَ عَلَيْنَا، اللَّهُمَّ عَلَى الآكَامِ وَالظِّرَابِ، وَبُطُونِ الْأَوْدِيَةِ، وَمَنَابِتِ الشَّجَرِ)",
+        translation: "O Allah, let the rain fall around us and not upon us, O Allah, (let it fall) on the pastures, hills, valleys and the roots of trees.",
+        transliteration: "Allahumma hawalayna wala AAalayna, allahumma AAalal-akami waththirab, wabutoonil-awdiyah, wamanabitish-shajar.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/174.mp3"
+      }
+    ]
   },
   {
     id: 67,
-    name: 'Protection from Shaytan',
-    arabicName: 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ',
+    name: "Invocation for sighting the new moon",
+    arabicName: "دعاء رؤية الهلال",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_068.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Protection',
-        chapterArabic: 'مِنَ الشَّيْطَانِ',
-        arabic: 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
-        translation: 'I seek refuge in Allah from the accursed devil.',
-        transliteration: 'A\'udhu billahi minash-Shaytanir-rajim',
-        reference: 'Abu Dawud',
-      },
-    ],
+        id: 175,
+        chapter: "Invocation for sighting the new moon",
+        chapterArabic: "دعاء رؤية الهلال",
+        arabic: "(اللَّهُ أَكْبَرُ، اللَّهُمَّ أَهِلَّهُ عَلَيْنَا بِالْأَمْنِ وَالْإِيمَانِ، وَالسَّلاَمَةِ وَالْإِسْلاَمِ، وَالتَّوْفِيقِ لِمَا تُحِبُّ رَبَّنَا وَتَرْضَى، رَبُّنَا وَرَبُّكَ اللَّهُ)",
+        translation: "Allah is the greatest. O Allah, let the crescent loom above us in safety, faith, peace, and Islam, and in agreement with all that You love and pleases You. Our Lord and your Lord is Allah.",
+        transliteration: "Allahu akbar, allahumma ahillahu AAalayna bil-amni wal-eeman, wassalamati wal-islam, wattawfeeiqi lima tuhibbu watarda, rabbuna warabbukal-lah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/175.mp3"
+      }
+    ]
   },
   {
     id: 68,
-    name: 'When thanking someone',
-    arabicName: 'دُعَاءُ الشُّكْرِ',
+    name: "Invocations for breaking the fast",
+    arabicName: "الدعاء عند إفطار الصائم",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_069.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Thanking someone',
-        chapterArabic: 'الشُّكْرِ',
-        arabic: 'جَزَاكَ اللَّهُ خَيْرًا',
-        translation: 'May Allah reward you with goodness.',
-        transliteration: 'Jazakallahu khayran',
-        reference: 'At-Tirmidhi',
+        id: 176,
+        chapter: "Invocations for breaking the fast",
+        chapterArabic: "الدعاء عند إفطار الصائم",
+        arabic: "(ذَهَبَ الظَّمَأُ وَابْتَلَّتِ العُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ)",
+        translation: "The thirst has gone and the veins are quenched, and reward is confirmed, if Allah wills.",
+        transliteration: "Thahabath-thama-o wabtallatil-AAurooq, wathabatal-ajru in shaal-lah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/176.mp3"
       },
-    ],
+      {
+        id: 177,
+        chapter: "Invocations for breaking the fast",
+        chapterArabic: "الدعاء عند إفطار الصائم",
+        arabic: "(اللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتِي وَسِعَتْ كُلَّ شَيْءٍ أَنْ تَغْفِرَ لِي)",
+        translation: "O Allah, I ask You by Your mercy which envelopes all things, that You forgive me.",
+        transliteration: "Allahumma inne as-aluka birahmatikal-latee wasiAAat kulla shay, an taghfira lee.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/177.mp3"
+      }
+    ]
   },
   {
     id: 69,
-    name: 'When hearing good news',
-    arabicName: 'مَا يَقُولُ إِذَا أَتَاهُ أَمْرٌ يَسُرُّهُ',
+    name: "Invocations before eating",
+    arabicName: "الدعاء قبل الطعام",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_070.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Good news',
-        chapterArabic: 'أَمْرٌ يَسُرُّهُ',
-        arabic: 'الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ',
-        translation: 'All praise is for Allah, by Whose favor good deeds are completed.',
-        transliteration: 'Alhamdu lillahil-ladhi bini\'matihi tatimmus-salihat',
-        reference: 'Ibn as-Sunni, Al-Hakim',
+        id: 178,
+        chapter: "Invocations before eating",
+        chapterArabic: "الدعاء قبل الطعام",
+        arabic: "(إِذَا أَكَلَ أَحَدُكُمْ طَعَاماً فَلْيَقُلْ بِسْمِ اللَّهِ، فَإِنْ نَسِيَ فِي أَوَّلِهِ فَلْيَقُلْ بسمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ)",
+        translation: "When you are about to eat, you should say:(Bismil-lah.)and if you forget to say it before starting, then you should say (when you remember):In the name of Allah in it’s beginning and end.",
+        transliteration: "When you are about to eat, you should say:(Bismil-lah.)and if you forget to say it before starting, then you should say (when you remember):Bismil-lahi fee awwalihi wa-akhirih.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/178.mp3"
       },
-    ],
+      {
+        id: 179,
+        chapter: "Invocations before eating",
+        chapterArabic: "الدعاء قبل الطعام",
+        arabic: "(مَنْ أَطْعَمَهُ اللَّهُ الطَّعَامَ فَلْيَقُلْ: اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَأَطْعِمْنَا خَيْراً مِنْهُ، وَمَنْ سَقَاهُ اللَّهُ لَبَناً فَلْيَقُلْ اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَزِدْنَا مِنْهُ)",
+        translation: "Whomever Allah feeds, should say:(O Allah, bless it for us and feed us better than it.) and whomever Allah gives milk to drink should say:(O Allah, bless it for usand give us more of it.)",
+        transliteration: "Whomever Allah feeds, should say:(Allahumma barik lana feehi wa-atAAimna khayran minh.) and whomever Allah gives milk to drink should say:(Allahumma barik lana feehi wazidna minh.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/179.mp3"
+      }
+    ]
   },
   {
     id: 70,
-    name: 'When hearing bad news',
-    arabicName: 'مَا يَقُولُ إِذَا أَتَاهُ أَمْرٌ يَكْرَهُهُ',
+    name: "Invocations after eating",
+    arabicName: "الدعاء عند الفراغ من الطعام",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_071.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Bad news',
-        chapterArabic: 'أَمْرٌ يَكْرَهُهُ',
-        arabic: 'الْحَمْدُ لِلَّهِ عَلَىٰ كُلِّ حَالٍ',
-        translation: 'All praise is for Allah in every circumstance.',
-        transliteration: 'Alhamdu lillahi \'ala kulli hal',
-        reference: 'Ibn as-Sunni, Al-Hakim',
+        id: 180,
+        chapter: "Invocations after eating",
+        chapterArabic: "الدعاء عند الفراغ من الطعام",
+        arabic: "((الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا، وَرَزَقَنِيهِ، مِنْ غَيْرِ حَوْلٍ مِنِّي وَلاَ قُوَّةٍ)",
+        translation: "All praise is for Allah who fed me this and provided it for me without any might nor power from myself.",
+        transliteration: "Alhamdu lillahil-lathee atAAamanee hatha warazaqaneehi min ghayri hawlin minnee wala quwwah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/180.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Bad news',
-        chapterArabic: 'أَمْرٌ يَكْرَهُهُ',
-        arabic: 'إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ. اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي وَأَخْلِفْ لِي خَيْرًا مِنْهَا',
-        translation: 'To Allah we belong and to Him is our return. O Allah, reward me in my calamity and replace it for me with something better.',
-        transliteration: 'Inna lillahi wa inna ilayhi raji\'un. Allahumma\'jurni fi musibati wa akhlif li khayran minha',
-        reference: 'Muslim',
-      },
-    ],
+        id: 181,
+        chapter: "Invocations after eating",
+        chapterArabic: "الدعاء عند الفراغ من الطعام",
+        arabic: "(الْحَمْدُ لِلَّهِ حَمْداً كَثِيراً طَيِّباً مُبَارَكاً فِيهِ، غَيْرَ [مَكْفِيٍّ وَلاَ ] مُوَدَّعٍ، وَلاَ مُسْتَغْنَىً عَنْهُ رَبَّنَا)",
+        translation: "Allah be praised with an abundant beautiful blessed praise, a never-ending praise, a praise which we will never bid farewell to and an indispensable praise, He is our Lord.)(There are other views as regards to the understanding of this supplication, from them: Allah be praised with an abundant beautiful blessed praise. He is The One Who is sufficient, feeds and is not fed. The One Who is longed for, along with that which is with Him and The One Who is needed, He is our Lord.",
+        transliteration: "Alhamdu lillahi hamdan katheeran tayyiban mubarakan feeh, ghayra makfiyyin wala muwaddaAAin, wala mustaghnan AAanhu rabbuna.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/181.mp3"
+      }
+    ]
   },
   {
     id: 71,
-    name: 'When boarding a vehicle',
-    arabicName: 'دُعَاءُ رُكُوبِ الدَّابَّةِ',
+    name: "A dinner guest's invocation for his host",
+    arabicName: "دعاء الضيف لصاحب الطعام",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_072.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Boarding vehicle',
-        chapterArabic: 'رُكُوبِ الدَّابَّةِ',
-        arabic: 'بِسْمِ اللَّهِ. الْحَمْدُ لِلَّهِ. سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَىٰ رَبِّنَا لَمُنْقَلِبُونَ. الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ. سُبْحَانَكَ اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
-        translation: 'In the name of Allah. Praise be to Allah. Glory is to Him who has subjected this to us, and we could never have it by our efforts. And to our Lord surely we are returning. Praise be to Allah (3x). Allah is the Greatest (3x). Glory is to You, O Allah, I have wronged myself, so forgive me, for none forgives sins but You.',
-        transliteration: 'Bismillah. Alhamdulillah. Subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun. Alhamdulillah (3x), Allahu Akbar (3x), Subhanakallahumma inni dhalamtu nafsi faghfir li fa innahu la yaghfirudh-dhunuba illa Anta',
-        reference: 'Abu Dawud, At-Tirmidhi',
-      },
-    ],
+        id: 182,
+        chapter: "A dinner guest's invocation for his host",
+        chapterArabic: "دعاء الضيف لصاحب الطعام",
+        arabic: "((اللَّهُمَّ بَارِكْ لَهُمْ فِيمَا رَزَقْتَهُم، وَاغْفِرْ لَهُمْ وَارْحَمْهُمْ)",
+        translation: "O Allah, bless for them, that which You have provided them, forgive them and have mercy upon them.",
+        transliteration: "Allahumma barik lahum feema razaqtahum, waghfir lahum warhamhum.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/182.mp3"
+      }
+    ]
   },
   {
     id: 72,
-    name: 'When fearing a people or authority',
-    arabicName: 'الدُّعَاءُ عَلَى مَنْ خَافَ ظُلْمَهُ',
+    name: "Invocation for someone who gives you drink or offers it to you",
+    arabicName: "التعريض بالدعاء لطلب الطعام أو الشراب",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_073.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Fearing oppression',
-        chapterArabic: 'خَافَ ظُلْمَهُ',
-        arabic: 'اللَّهُمَّ إِنَّا نَجْعَلُكَ فِي نُحُورِهِمْ وَنَعُوذُ بِكَ مِنْ شُرُورِهِمْ',
-        translation: 'O Allah, we place You before them and seek refuge in You from their evil.',
-        transliteration: 'Allahumma inna naj\'aluka fi nuhurihim wa na\'udhu bika min shururihim',
-        reference: 'Abu Dawud',
-      },
-      {
-        id: nextId(),
-        chapter: 'Fearing oppression',
-        chapterArabic: 'خَافَ ظُلْمَهُ',
-        arabic: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
-        translation: 'Allah is sufficient for us and He is the best disposer of affairs.',
-        transliteration: 'Hasbunallahu wa ni\'mal-Wakil',
-        reference: 'Al-Bukhari',
-      },
-    ],
+        id: 183,
+        chapter: "Invocation for someone who gives you drink or offers it to you",
+        chapterArabic: "التعريض بالدعاء لطلب الطعام أو الشراب",
+        arabic: "(اللَّهُمَّ أَطْعِمْ مَنْ أَطْعَمَنِي، وَاسْقِ مَنْ سَقَانِي)",
+        translation: "O Allah, feed him who fed me, and provide with drink him who provided me with drink.",
+        transliteration: "Allahumma atAAim man atAAamanee wasqi man saqanee.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/183.mp3"
+      }
+    ]
   },
   {
     id: 73,
-    name: 'Settling a debt',
-    arabicName: 'دُعَاءُ قَضَاءِ الدَّيْنِ',
+    name: "Invocation for a family who invites you to break your fast with them",
+    arabicName: "الدعاء إذا أفطر عند أهل بيت",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_074.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Settling debt',
-        chapterArabic: 'قَضَاءِ الدَّيْنِ',
-        arabic: 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ',
-        translation: 'O Allah, suffice me with what You have allowed instead of what You have forbidden, and make me independent of all others besides You.',
-        transliteration: 'Allahummakfini bihalalika \'an haramik, wa aghnini bifadlika \'amman siwak',
-        reference: 'At-Tirmidhi',
-      },
-    ],
+        id: 184,
+        chapter: "Invocation for a family who invites you to break your fast with them",
+        chapterArabic: "الدعاء إذا أفطر عند أهل بيت",
+        arabic: "((أَفْطَرَ عِنْدَكُمُ الصَّائِمُونَ، وَأَكَلَ طَعَامَكُمُ الْأَبْرَارُ، وَصَلَّتْ عَلَيْكُمُ الْمَلاَئِكَةُ)",
+        translation: "May the fasting break their fast in your home, and may the dutiful and pious eat your food, and may the angles send prayers upon you.",
+        transliteration: "Aftara AAindakumus-sa-imoon, wa-akala taAAamakumul-abrar, wasallat AAalaykumul-mala-ikah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/184.mp3"
+      }
+    ]
   },
   {
     id: 74,
-    name: 'When in doubt about faith',
-    arabicName: 'مَا يَقُولُ مَنْ أَحَسَّ وَسْوَسَةً فِي الْإِيمَانِ',
+    name: "Invocation for someone who offers you food when you are fasting, which you decline",
+    arabicName: "دعاء الصائم إذا حضر الطعام ولم يفطر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_075.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Doubt in faith',
-        chapterArabic: 'وَسْوَسَةً فِي الْإِيمَانِ',
-        arabic: 'آمَنْتُ بِاللَّهِ وَرُسُلِهِ',
-        translation: 'I believe in Allah and His Messengers.',
-        transliteration: 'Amantu billahi wa Rusulih',
-        reference: 'Muslim',
-      },
-      {
-        id: nextId(),
-        chapter: 'Doubt in faith',
-        chapterArabic: 'وَسْوَسَةً فِي الْإِيمَانِ',
-        arabic: 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
-        translation: 'I seek refuge in Allah from the accursed devil.',
-        transliteration: 'A\'udhu billahi minash-Shaytanir-rajim',
-        reference: 'Al-Bukhari, Muslim',
-      },
-      {
-        id: nextId(),
-        chapter: 'Doubt in faith',
-        chapterArabic: 'وَسْوَسَةً فِي الْإِيمَانِ',
-        arabic: 'هُوَ الْأَوَّلُ وَالْآخِرُ وَالظَّاهِرُ وَالْبَاطِنُ وَهُوَ بِكُلِّ شَيْءٍ عَلِيمٌ',
-        translation: 'He is the First and the Last, the Manifest and the Hidden, and He has knowledge of all things.',
-        transliteration: 'Huwal-Awwalu wal-Akhiru wadh-Dhahiru wal-Batinu wa Huwa bikulli shay\'in \'Alim',
-        reference: 'Abu Dawud – Quran 57:3',
-      },
-    ],
+        id: 185,
+        chapter: "Invocation for someone who offers you food when you are fasting, which you decline",
+        chapterArabic: "دعاء الصائم إذا حضر الطعام ولم يفطر",
+        arabic: "(إِذَا دُعِيَ أَحَدُكُمْ فَلْيُجِبْ، فَإِنْ كَانَ صَائِماً فَلْيُصَلِّ، وَإِنْ كَانَ مُفْطِراً فَلْيَطْعَمْ)) ، وَمَعْنَى فَلْيُصَلِّ أَيْ فَلْيَدْعُ.",
+        translation: "",
+        transliteration: "If you are not invited (to a meal) then answer.  If  you happen to be fasting, then supplicate (for those present) and if you are not fasting, then eat.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/185.mp3"
+      }
+    ]
   },
   {
     id: 75,
-    name: 'Dua for oppressed',
-    arabicName: 'دُعَاءُ الْمَظْلُومِ',
+    name: "What to say when you are fasting and someone is rude to you",
+    arabicName: "ما يقول الصائم إذا سابه أحد",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_076.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'For oppressed',
-        chapterArabic: 'الْمَظْلُومِ',
-        arabic: 'اللَّهُمَّ مُنْزِلَ الْكِتَابِ، سَرِيعَ الْحِسَابِ، اهْزِمِ الْأَحْزَابَ. اللَّهُمَّ اهْزِمْهُمْ وَزَلْزِلْهُمْ',
-        translation: 'O Allah, Revealer of the Book, Swift in reckoning, defeat the confederates. O Allah, defeat them and shake them.',
-        transliteration: 'Allahumma munzilal-Kitab, sari\'al-hisab, ihzimil-ahzab. Allahummahzimhum wa zalzilhum',
-        reference: 'Muslim',
-      },
-    ],
+        id: 186,
+        chapter: "What to say when you are fasting and someone is rude to you",
+        chapterArabic: "ما يقول الصائم إذا سابه أحد",
+        arabic: "(إِنِّي صَائِمٌ، إِنِّي صَائِمٌ)",
+        translation: "I am fasting, I am fasting.",
+        transliteration: "Innee sa-im, innee sa-im.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/186.mp3"
+      }
+    ]
   },
   {
     id: 76,
-    name: 'Upon seeing a good dream',
-    arabicName: 'مَا يَفْعَلُ مَنْ رَأَى الرُّؤْيَا',
+    name: "Invocation for when you see the first dates of the season",
+    arabicName: "الدعاء عند رؤية باكورة الثمر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_077.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Good dream',
-        chapterArabic: 'الرُّؤْيَا الصَّالِحَةِ',
-        arabic: 'الرُّؤْيَا الصَّالِحَةُ مِنَ اللَّهِ، فَإِذَا رَأَى أَحَدُكُمْ مَا يُحِبُّ فَلْيَحْمَدِ اللَّهَ وَلْيُحَدِّثْ بِهَا مَنْ يُحِبُّ',
-        translation: 'A good dream is from Allah. If one of you sees what he loves, let him praise Allah and tell it to those he loves.',
-        transliteration: 'Ar-ru\'yas-salihatu minallah, fa idha ra\'a ahadukum ma yuhibbu falyahmadillah wa lyuhaddith biha man yuhibb',
-        reference: 'Al-Bukhari, Muslim',
-      },
-    ],
+        id: 187,
+        chapter: "Invocation for when you see the first dates of the season",
+        chapterArabic: "الدعاء عند رؤية باكورة الثمر",
+        arabic: "(اللَّهُمَّ بَارِكْ لَنَا فِي ثَمَرِنَا، وَبَارِكْ لَنَا فِي مَدِينَتِنَا، وَبَارِكْ لَنَا فِي صَاعِنَا، وَبَارِكْ لَنَا فِي مُدِّنَا)",
+        translation: "O Allah, bless our fruit for us, bless our town for us, bless our saAA for us and bless our mudd for us.)(A saAA is equivalent to four mudds and a mudd is equivalent to a dry measure of an average man’s two palms.",
+        transliteration: "Allahumma barik lana fee thamarina, wabarik lana fee madeenatina, wabarik lana fee saAAina wabarik lana fee muddina.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/187.mp3"
+      }
+    ]
   },
   {
     id: 77,
-    name: 'Upon seeing a bad dream',
-    arabicName: 'مَا يَفْعَلُ مَنْ رَأَى رُؤْيَا يَكْرَهُهَا',
+    name: "Invocation for sneezing",
+    arabicName: "دعاء العطاس",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_078.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Bad dream',
-        chapterArabic: 'رُؤْيَا يَكْرَهُهَا',
-        arabic: 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
-        translation: 'Seek refuge in Allah from the accursed devil, spit dryly to your left three times, and turn to the other side. Do not tell anyone about it.',
-        transliteration: 'A\'udhu billahi minash-Shaytanir-rajim (and spit dryly to the left 3 times)',
-        reference: 'Muslim',
-      },
-    ],
+        id: 188,
+        chapter: "Invocation for sneezing",
+        chapterArabic: "دعاء العطاس",
+        arabic: "(إِذَا عَطَسَ أَحَدُكُم فَلْيَقُلِ الْحَمْدُ لِلَّهِ، وَلْيَقُلْ لَهُ أَخُوهُ أَوْ صَاحِبُهُ: يَرْحَمُكَ اللَّهُ، فَإِذَا قَالَ لَهُ: يَرحَمُكَ اللَّهُ، فَلْيَقُلْ: يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ)",
+        translation: "When one of you sneezes he should say:(All praise if for Allah.) and his brother or companion should say to him: (May Allah have mercy upon you.) and he (i.e. the one who sneezed) replies back to him:(May Allah guide you and rectify your condition.)",
+        transliteration: "When one of you sneezes he should say:(Alhamdu lillah.) and his brother or companion should say to him: (Yarhamukal-lah.) and he (i.e. the one who sneezed) replies back to him:(Yahdeekumul-lahu wayuslihu balakum.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/188.mp3"
+      }
+    ]
   },
   {
     id: 78,
-    name: 'Supplication of the fasting person',
-    arabicName: 'دُعَاءُ الصَّائِمِ',
+    name: "What to say to the disbeliever if he sneezes and praises Allah",
+    arabicName: "ما يقال للكافر إذا عطس فحمد الله",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_079.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Fasting person',
-        chapterArabic: 'الصَّائِمِ',
-        arabic: 'إِذَا أَفْطَرَ أَحَدُكُمْ فَلْيُفْطِرْ عَلَى تَمْرٍ، فَإِنْ لَمْ يَجِدْ فَعَلَى مَاءٍ فَإِنَّهُ طَهُورٌ',
-        translation: 'When one of you breaks his fast, let him break it with dates. If he cannot find dates, then with water, for it is purifying.',
-        transliteration: 'Idha aftara ahadukum falyuftir \'ala tamr, fa in lam yajid fa\'ala ma\'in fa innahu tahur',
-        reference: 'Abu Dawud, At-Tirmidhi',
-      },
-      {
-        id: nextId(),
-        chapter: 'Fasting person',
-        chapterArabic: 'الصَّائِمِ',
-        arabic: 'اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ',
-        translation: 'O Allah, for You I have fasted and upon Your provision I have broken my fast.',
-        transliteration: 'Allahumma laka sumtu wa \'ala rizqika aftartu',
-        reference: 'Abu Dawud',
-      },
-    ],
+        id: 189,
+        chapter: "What to say to the disbeliever if he sneezes and praises Allah",
+        chapterArabic: "ما يقال للكافر إذا عطس فحمد الله",
+        arabic: "(يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ)",
+        translation: "May Allah guide you and rectify your condition.",
+        transliteration: "Yahdeekum wayuslihu balakum.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/189.mp3"
+      }
+    ]
   },
   {
     id: 79,
-    name: 'Supplication before intercourse (variation)',
-    arabicName: 'الدُّعَاءُ قَبْلَ إِتْيَانِ الزَّوْجَةِ',
+    name: "Invocation for the groom",
+    arabicName: "الدعاء للمتزوج",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_080.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Before intercourse',
-        chapterArabic: 'قَبْلَ الْجِمَاعِ',
-        arabic: 'لَوْ أَنَّ أَحَدَكُمْ إِذَا أَرَادَ أَنْ يَأْتِيَ أَهْلَهُ قَالَ: بِسْمِ اللَّهِ، اللَّهُمَّ جَنِّبْنَا الشَّيْطَانَ وَجَنِّبِ الشَّيْطَانَ مَا رَزَقْتَنَا، فَإِنَّهُ إِنْ يُقَدَّرْ بَيْنَهُمَا وَلَدٌ فِي ذَلِكَ لَمْ يَضُرَّهُ شَيْطَانٌ أَبَدًا',
-        translation: 'If anyone of you, when intending to have intercourse with his wife, says: In the name of Allah, O Allah, keep Satan away from us and keep Satan away from what You bestow upon us, and if it is destined that they have a child, Satan will never be able to harm him.',
-        transliteration: 'Bismillah. Allahumma jannibnash-Shaytan, wa jannibish-Shaytana ma razaqtana',
-        reference: 'Al-Bukhari, Muslim',
-      },
-    ],
+        id: 190,
+        chapter: "Invocation for the groom",
+        chapterArabic: "الدعاء للمتزوج",
+        arabic: "(بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ)",
+        translation: "May Allah bless for you (your spouse) and bless you, and may He unite both of you in goodness.",
+        transliteration: "Barakal-lahu lak, wabaraka AAalayk, wajamaAAa baynakuma fee khayr.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/190.mp3"
+      }
+    ]
   },
   {
     id: 80,
-    name: 'For protection of children',
-    arabicName: 'مَا يُعَوَّذُ بِهِ الْأَوْلَادُ',
+    name: "The groom’s supplication on the wedding night or when buying an animal",
+    arabicName: "دعاء المتزوج و شراء الدابة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_081.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Protection of children',
-        chapterArabic: 'تَعْوِيذِ الْأَوْلَادِ',
-        arabic: 'أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ',
-        translation: 'I seek protection for you both in the perfect words of Allah from every devil and every poisonous reptile, and from every evil eye.',
-        transliteration: 'U\'idhukuma bikalimatillahit-tammah, min kulli shaytanin wa hammah, wa min kulli \'aynin lammah',
-        reference: 'Al-Bukhari',
-      },
-    ],
+        id: 191,
+        chapter: "The groom’s supplication on the wedding night or when buying an animal",
+        chapterArabic: "دعاء المتزوج و شراء الدابة",
+        arabic: "إِذَا تَزَوَّجَ أَحَدُكُمُ امْرَأَةً، أَوْ إِذَا اشْتَرَى خَادِماً فَلْيَقُلْ: ((اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَخَيْرَ مَا جَبَلْتَهَا عَلَيْهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ مَا جَبَلْتَهَا عَلَيْهِ، وَإِذَا اشْتَرَى بَعِيراً فَلْيَأْخُذْ بِذِرْوَةِ سَنَامِهِ وَلْيَقُلْ مِثْلَ ذَلِكَ)",
+        translation: "when you marry a woman or buy a maidservant, you should say:(O Allah, I ask You for the goodness within her and the goodness that you have made her inclined towards, and I take refuge with You from the evil within her and the evil that you have made her inclined towards.))(and if you buy a camel, then you should take hold of it’s hump and say likewise.",
+        transliteration: "when you marry a woman or buy a maidservant, you should say: (Allahumma innee as-aluka khayraha wakhayra ma jabaltaha AAalayh, wa-aAAoothu bika min sharriha washarri ma jabaltaha AAalayh.))(and if you buy a camel, then you should take hold of it’s hump and say likewise.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/191.mp3"
+      }
+    ]
   },
   {
     id: 81,
-    name: 'Visiting the graveyard',
-    arabicName: 'الدُّعَاءُ عِنْدَ زِيَارَةِ الْقُبُورِ',
+    name: "Invocation to be recited before intercourse",
+    arabicName: "الدعاء قبل إتيان الزوجة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_082.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Visiting graveyard',
-        chapterArabic: 'زِيَارَةِ الْقُبُورِ',
-        arabic: 'السَّلَامُ عَلَيْكُمْ أَهْلَ الدِّيَارِ مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ، وَإِنَّا إِنْ شَاءَ اللَّهُ بِكُمْ لَاحِقُونَ. نَسْأَلُ اللَّهَ لَنَا وَلَكُمُ الْعَافِيَةَ',
-        translation: 'Peace be upon you, people of this abode, from among the believers and Muslims. We will, if Allah wills, join you. We ask Allah for well-being for us and for you.',
-        transliteration: 'As-salamu \'alaykum ahlad-diyari minal-mu\'minina wal-Muslimin, wa inna in sha\'Allahu bikum lahiqun. Nas\'alullaha lana wa lakumul-\'afiyah',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}159.mp3`,
-      },
-    ],
+        id: 192,
+        chapter: "Invocation to be recited before intercourse",
+        chapterArabic: "الدعاء قبل إتيان الزوجة",
+        arabic: "(بِسْمِ اللَّهِ، اللَّهُمَّ جَنِّبْنَا الشَّيْطَانَ، وَجَنِّبِ الشَّيْطَانَ مَا رَزَقْتَنَا)",
+        translation: "In the name of Allah. O Allah, keep the devil away from us and keep the devil away from what you have blessed us with.",
+        transliteration: "Bismil-lah, allahumma jannibnash-shaytan, wajannibish-shaytana ma razaqtana.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/192.mp3"
+      }
+    ]
   },
   {
     id: 82,
-    name: 'Upon seeing the new crescent moon',
-    arabicName: 'الدُّعَاءُ عِنْدَ رُؤْيَةِ الْهِلَالِ',
+    name: "Invocation for anger",
+    arabicName: "دعاء الغضب",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_083.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'New crescent',
-        chapterArabic: 'رُؤْيَةِ الْهِلَالِ',
-        arabic: 'اللَّهُمَّ أَهِلَّهُ عَلَيْنَا بِالْيُمْنِ وَالْإِيمَانِ، وَالسَّلَامَةِ وَالْإِسْلَامِ، رَبِّي وَرَبُّكَ اللَّهُ',
-        translation: 'O Allah, let this moon appear on us with security and faith, with safety and Islam. My Lord and your Lord is Allah.',
-        transliteration: 'Allahumma ahillahu \'alayna bil-yumni wal-iman, was-salamati wal-Islam. Rabbi wa Rabbukallah',
-        reference: 'At-Tirmidhi',
-        audioUrl: `${HISN_BASE}228.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'New crescent',
-        chapterArabic: 'رُؤْيَةِ الْهِلَالِ',
-        arabic: 'اللَّهُ أَكْبَرُ، اللَّهُمَّ أَهِلَّهُ عَلَيْنَا بِالْأَمْنِ وَالْإِيمَانِ، وَالسَّلَامَةِ وَالْإِسْلَامِ، وَالتَّوْفِيقِ لِمَا تُحِبُّ وَتَرْضَى',
-        translation: 'Allah is the Greatest. O Allah, bring it upon us with security and faith, safety and Islam, and the ability to do what You love and are pleased with.',
-        transliteration: 'Allahu Akbar. Allahumma ahillahu \'alayna bil-amni wal-iman, was-salamati wal-Islam, wat-tawfiqi lima tuhibbu wa tarda',
-        reference: 'Ad-Darimi',
-      },
-    ],
+        id: 193,
+        chapter: "Invocation for anger",
+        chapterArabic: "دعاء الغضب",
+        arabic: "(أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ)",
+        translation: "I take refuge with Allah from the accursed devil.",
+        transliteration: "aAAoothu billahi minash-shaytanir-rajeem.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/193.mp3"
+      }
+    ]
   },
   {
     id: 83,
-    name: 'Talbiyah for Hajj and Umrah',
-    arabicName: 'التَّلْبِيَةُ',
+    name: "What to say if you see someone afflicted by misfortune",
+    arabicName: "دعاء من رأى مبتلى",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_084.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Talbiyah',
-        chapterArabic: 'التَّلْبِيَةُ',
-        arabic: 'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ',
-        translation: 'Here I am, O Allah, here I am. Here I am, You have no partner, here I am. Verily all praise, grace, and sovereignty belong to You. You have no partner.',
-        transliteration: 'Labbayk Allahumma labbayk, labbayka la sharika laka labbayk. Innal-hamda wan-ni\'mata laka wal-mulk, la sharika lak',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}230.mp3`,
-      },
-    ],
+        id: 194,
+        chapter: "What to say if you see someone afflicted by misfortune",
+        chapterArabic: "دعاء من رأى مبتلى",
+        arabic: "(الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي مِمَّا ابْتَلاَكَ بِهِ، وَفَضَّلَنِي عَلَى كَثِيرٍ مِمَّنْ خَلَقَ تَفْضِيلاً)",
+        translation: "All praise is for Allah Who saved me from that which He tested you with and Who most certainly favoured me over much of His creation.",
+        transliteration: "Alhamdu lillahil-lathee AAafanee mimmab-talaka bih, wafaddalanee AAala katheerin mimman khalaqa tafdeela.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/194.mp3"
+      }
+    ]
   },
   {
     id: 84,
-    name: 'Takbir when passing the Black Stone',
-    arabicName: 'التَّكْبِيرُ عِنْدَ اسْتِلَامِ الْحَجَرِ الْأَسْوَدِ',
+    name: "What to say while sitting in an assembly",
+    arabicName: "ما يقال في اﻟﻤﺠلس",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_085.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Black Stone',
-        chapterArabic: 'الْحَجَرِ الْأَسْوَدِ',
-        arabic: 'اللَّهُ أَكْبَرُ',
-        translation: 'Allah is the Greatest. (Said each time one passes the Black Stone during Tawaf.)',
-        transliteration: 'Allahu Akbar',
-        reference: 'Al-Bukhari',
-      },
-    ],
+        id: 195,
+        chapter: "What to say while sitting in an assembly",
+        chapterArabic: "ما يقال في اﻟﻤﺠلس",
+        arabic: "(عَنِ ابْنِ عُمَرَ رضي الله عنه قَاَلَ: كَانَ يُعَدُّ لِرَسُولِ اللَّهِ صلى الله عليه وسلم فِي الْمَجْلِسِ الوَاحِدِ مِائَةُ مَرَّةٍ مِنْ قَبْلِ أَنْ يَقُومَ: ((رَبِّ اغْفِرْ لِي، وَتُبْ عَلَيَّ، إِنَّكَ أَنْتَ التَّوَّابُ الغَفُورُ)",
+        translation: "Ibn AAumar  said: It would be counted that the Messenger of Allah  would say one hundred times at any one sitting before getting up: (O my Lord, forgive me and turn towards me (to accept my repentance). Verily You are The Oft-Returning. The Oft-Forgiving.)",
+        transliteration: "Ibn AAumar  said: It would be counted that the Messenger of Allah  would say one hundred times at any one sitting before getting up: (Rabbigh-fir lee watub AAalay, innaka antat-tawwabul-ghafoor.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/195.mp3"
+      }
+    ]
   },
   {
     id: 85,
-    name: 'Between Rukn al-Yamani and the Black Stone',
-    arabicName: 'الدُّعَاءُ بَيْنَ الرُّكْنِ الْيَمَانِيِّ وَالْحَجَرِ الْأَسْوَدِ',
+    name: "The Expiation of Assembly - Kaffaratul-Majlis",
+    arabicName: "كفارة اﻟﻤﺠلس",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_086.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Rukn al-Yamani',
-        chapterArabic: 'الرُّكْنِ الْيَمَانِيِّ',
-        arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
-        translation: 'Our Lord, give us good in this world and good in the Hereafter, and save us from the punishment of the Fire.',
-        transliteration: 'Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina \'adhabannar',
-        reference: 'Abu Dawud – Quran 2:201',
-        audioUrl: `${HISN_BASE}234.mp3`,
-      },
-    ],
+        id: 196,
+        chapter: "The Expiation of Assembly - Kaffaratul-Majlis",
+        chapterArabic: "كفارة اﻟﻤﺠلس",
+        arabic: "(سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ)",
+        translation: "How perfect You are O Allah, and I praise You.  I bear witness that None has the right to be worshipped except You.  I seek Your forgiveness and turn to You in repentance.",
+        transliteration: "Subhanakal-lahumma wabihamdik, ashhadu an la ilaha illa ant, astaghfiruka wa-atoobu ilayk.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/196.mp3"
+      }
+    ]
   },
   {
     id: 86,
-    name: 'At Safa and Marwa',
-    arabicName: 'الذِّكْرُ عَلَى الصَّفَا وَالْمَرْوَةِ',
+    name: "Vocation for someone who says: May Allah forgive you",
+    arabicName: "الدعاء لمن قال غفر الله لك",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_087.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Safa and Marwa',
-        chapterArabic: 'الصَّفَا وَالْمَرْوَةِ',
-        arabic: 'إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ. أَبْدَأُ بِمَا بَدَأَ اللَّهُ بِهِ. لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ. لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ',
-        translation: 'Indeed Safa and Marwah are among the symbols of Allah. I begin with what Allah began with. There is none worthy of worship but Allah alone, without partner. His is the dominion and His is the praise, and He is Able to do all things. There is none worthy of worship but Allah alone. He fulfilled His promise, aided His servant, and defeated the confederates alone.',
-        transliteration: 'Innas-Safa wal-Marwata min sha\'a\'irillah. Abda\'u bima bada\'allahu bih. La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa Huwa \'ala kulli shay\'in Qadir. La ilaha illallahu wahdah, anjaza wa\'dah, wa nasara \'abdah, wa hazamal-ahzaba wahdah',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}236.mp3`,
-      },
-    ],
+        id: 197,
+        chapter: "Vocation for someone who says: May Allah forgive you",
+        chapterArabic: "الدعاء لمن قال غفر الله لك",
+        arabic: "(وَلَكَ)",
+        translation: "AAabdullah Ibn Sarjis  said: ‘I went to see the Prophet  and ate from his food and then said to him: (May Allah forgive you, O Messenger of Allah.) he  replied: (and you.)",
+        transliteration: "AAabdullah Ibn Sarjis  said: ‘I went to see the Prophet  and ate from his food and then said to him:(Ghafaral-lahu laka ya rasoolal-lah.) he  replied: (wa-lak)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/197.mp3"
+      }
+    ]
   },
   {
     id: 87,
-    name: 'On the Day of Arafah',
-    arabicName: 'الدُّعَاءُ بِعَرَفَةَ',
+    name: "Invocation for someone who does good to you",
+    arabicName: "الدعاء لمن صنع إليك معروفا",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_088.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Arafah',
-        chapterArabic: 'عَرَفَةَ',
-        arabic: 'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',
-        translation: 'There is none worthy of worship but Allah alone, without partner. His is the dominion and His is the praise, and He is Able to do all things.',
-        transliteration: 'La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa Huwa \'ala kulli shay\'in Qadir',
-        reference: 'At-Tirmidhi – Best dua is on the Day of Arafah',
-        audioUrl: `${HISN_BASE}238.mp3`,
-      },
-    ],
+        id: 198,
+        chapter: "Invocation for someone who does good to you",
+        chapterArabic: "الدعاء لمن صنع إليك معروفا",
+        arabic: "(جَزَاكَ اللَّهُ خَيْراً)",
+        translation: "If someone does you a favour and you say: (May Allah reward you with goodness.) then you have indeed excelled in praising him.",
+        transliteration: "If someone does you a favour and you say: (Jazakal-lahu khayran.) then you have indeed excelled in praising him.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/198.mp3"
+      }
+    ]
   },
   {
     id: 88,
-    name: 'At Muzdalifah',
-    arabicName: 'الذِّكْرُ عِنْدَ الْمَشْعَرِ الْحَرَامِ',
+    name: "Invocation for Allah's protection from the False Messiah",
+    arabicName: "ما يعصم الله به من الدجال",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_089.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Muzdalifah',
-        chapterArabic: 'الْمَشْعَرِ الْحَرَامِ',
-        arabic: 'يَقِفُ عَلَيْهِ، وَيَسْتَقْبِلُ الْقِبْلَةَ، فَيُكَبِّرُ اللَّهَ وَيُوَحِّدُهُ وَيَدْعُوهُ',
-        translation: 'Stand at Muzdalifah, face the Qiblah, glorify Allah, declare His oneness, and supplicate to Him.',
-        transliteration: 'Allahu Akbar, La ilaha illallah... (and make dua)',
-        reference: 'Muslim',
-      },
-    ],
+        id: 199,
+        chapter: "Invocation for Allah's protection from the False Messiah",
+        chapterArabic: "ما يعصم الله به من الدجال",
+        arabic: "(مَنْ حَفِظَ عَشْرَ آيَاتٍ مِنْ أَوَّلِ سُورَةِ الْكَهْفِ عُصِمَ مِنَ الدَّجَّالِ)) ، وَالْاسْتِعَاذَةُ بِاللَّهِ مِنْ فِتْنَتِهِ عَقِبَ التَّشَهُّدِ الْأَخِيرِ مِنْ كُلِّ صَلاَةٍ.",
+        translation: "Dajjal: among the great signs of the last hour and the greatest trials to befall mankind, which every Prophet has warned about.  Most of mankind will folow him. He will appear from Asbahan, Iran at the time when Muslims will conquer Constantinople.  He will be given special powers and will make the truth seem false and vice versa. He will claim to be righteous and then he will claim prophet-hood and finally, divinity. From his features is that he will be blind in his right eye which is a definite proof that contradicts his claim to be Allah as it is a sign of imperfection.  The word Kafir will be written between his eyes which every believer, literate or illiterate will recognise.)(Whoever memorises the first ten verses of soorat Al-Kahf will be protected from Dajjal.)(One should also seek refuge with Allah from the tribulations of the Dajjal after the last tashahhud in prayer.(Refer to supplications #55 & #56)",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/199.mp3"
+      }
+    ]
   },
   {
     id: 89,
-    name: 'Takbir when stoning the Jamarat',
-    arabicName: 'التَّكْبِيرُ عِنْدَ رَمْيِ الْجِمَارِ',
+    name: "Invocation for someone who tells you I love you for the sake of Allah",
+    arabicName: "الدعاء لمن قال إني أحبك في الله",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_090.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Stoning Jamarat',
-        chapterArabic: 'رَمْيِ الْجِمَارِ',
-        arabic: 'اللَّهُ أَكْبَرُ',
-        translation: 'Allah is the Greatest. (Said with each pebble thrown at the Jamarat.)',
-        transliteration: 'Allahu Akbar (with each pebble)',
-        reference: 'Al-Bukhari',
-      },
-    ],
+        id: 200,
+        chapter: "Invocation for someone who tells you I love you for the sake of Allah",
+        chapterArabic: "الدعاء لمن قال إني أحبك في الله",
+        arabic: "(أَحَبَّكَ الَّذِي أَحْبَبْتَنِي لَهُ)",
+        translation: "May He, for whom you have loved me, love you.",
+        transliteration: "Ahabbakal-lathee ahbabtanee lah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/200.mp3"
+      }
+    ]
   },
   {
     id: 90,
-    name: 'When slaughtering a sacrifice',
-    arabicName: 'الدُّعَاءُ عِنْدَ الذَّبْحِ أَوِ النَّحْرِ',
+    name: "Invocation for someone who offers you a share of his wealth",
+    arabicName: "الدعاء لمن عرض عليك ماله",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_091.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Slaughtering',
-        chapterArabic: 'الذَّبْحِ',
-        arabic: 'بِسْمِ اللَّهِ، وَاللَّهُ أَكْبَرُ، اللَّهُمَّ مِنْكَ وَلَكَ. اللَّهُمَّ تَقَبَّلْ مِنِّي',
-        translation: 'In the name of Allah, Allah is the Greatest. O Allah, this is from You and for You. O Allah, accept it from me.',
-        transliteration: 'Bismillah, wallahu Akbar. Allahumma minka wa lak. Allahumma taqabbal minni',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}244.mp3`,
-      },
-    ],
+        id: 201,
+        chapter: "Invocation for someone who offers you a share of his wealth",
+        chapterArabic: "الدعاء لمن عرض عليك ماله",
+        arabic: "(بَارَكَ اللَّهُ لَكَ فِي أَهْلِكَ وَمَالِكَ)",
+        translation: "May Allah bless for you, your family and wealth.",
+        transliteration: "Barakal-lahu laka fee ahlika wamalik.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/201.mp3"
+      }
+    ]
   },
   {
     id: 91,
-    name: 'When feeling pain in the body',
-    arabicName: 'مَا يَقُولُ إِذَا أَحَسَّ وَجَعًا',
+    name: "Invocation (upon receipt of the loan) for someone who lends you money",
+    arabicName: "الدعاء لمن أقرض عند القضاء",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_091.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Feeling pain',
-        chapterArabic: 'وَجَعًا فِي جَسَدِهِ',
-        arabic: 'ضَعْ يَدَكَ عَلَى الَّذِي تَأَلَّمَ مِنْ جَسَدِكَ وَقُلْ: بِسْمِ اللَّهِ (ثَلَاثًا) وَقُلْ سَبْعَ مَرَّاتٍ: أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ',
-        translation: 'Place your hand on the area of pain and say "Bismillah" three times, then say seven times: "I seek refuge in Allah and His power from the evil of what I feel and worry about."',
-        transliteration: 'Bismillah (3x). A\'udhu billahi wa qudratihi min sharri ma ajidu wa uhadhir (7x)',
-        reference: 'Muslim',
-      },
-    ],
+        id: 202,
+        chapter: "Invocation (upon receipt of the loan) for someone who lends you money",
+        chapterArabic: "الدعاء لمن أقرض عند القضاء",
+        arabic: "(بارَكَ اللَّهُ لَكَ فِي أَهْلِكَ وَمَالِكَ، إِنَّمَا جَزَاءُ السَّلَفِ الْحَمْدُ وَالأَدَاءُ)",
+        translation: "May Allah bless for you, your family and wealth. Surely commendation and payment are the reward for a loan.",
+        transliteration: "Barakal-lahu laka fee ahlika wamalik, innama jaza-os-salafil-hamdu wal-ada'.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/202.mp3"
+      }
+    ]
   },
   {
     id: 92,
-    name: 'Ruqyah (seeking cure with Quran)',
-    arabicName: 'الرُّقْيَةُ الشَّرْعِيَّةُ',
+    name: "Invocation for fear of Shirk",
+    arabicName: "دعاء الخوف من الشرك",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_092.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Ruqyah',
-        chapterArabic: 'الرُّقْيَةُ',
-        arabic: 'بِسْمِ اللَّهِ أَرْقِيكَ، مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ اللَّهُ يَشْفِيكَ، بِسْمِ اللَّهِ أَرْقِيكَ',
-        translation: 'In the name of Allah I perform Ruqyah for you, from everything that is harming you, from the evil of every soul or envious eye, may Allah heal you. In the name of Allah I perform Ruqyah for you.',
-        transliteration: 'Bismillahi arqik, min kulli shay\'in yu\'dhik, min sharri kulli nafsin aw \'ayni hasidin, Allahu yashfik, bismillahi arqik',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}138.mp3`,
-      },
-      {
-        id: nextId(),
-        chapter: 'Ruqyah',
-        chapterArabic: 'الرُّقْيَةُ',
-        arabic: 'اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَأْسَ، اشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا',
-        translation: 'O Allah, Lord of mankind, remove the harm. Heal, for You are the Healer. There is no healing except Your healing, a healing that leaves no sickness behind.',
-        transliteration: 'Allahumma Rabban-nas, adhhibil-ba\'s, ishfi Antash-Shafi, la shifa\'a illa shifa\'uk, shifa\'an la yughadiru saqaman',
-        reference: 'Al-Bukhari, Muslim',
-        audioUrl: `${HISN_BASE}139.mp3`,
-      },
-    ],
+        id: 203,
+        chapter: "Invocation for fear of Shirk",
+        chapterArabic: "دعاء الخوف من الشرك",
+        arabic: "(اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أُشْرِكَ بِكَ وَأَنَا أَعْلَمُ، وَأَسْتَغْفِرُكَ لِمَا لاَ أَعْلَمُ)",
+        translation: "shirk: to associate others with Allah in those things which are specific to Him.  This can occur in (1) belief, e.g. to believe that other than Allah has the power to benefit or harm, (2) speech, e.g. to swear by other than Allah and (3) action, e.g. to bow or prostrate to other than Allah.)(O Allah, I take refuge in You lest I should commit shirk with You knowingly and I seek Your forgiveness for what I do unknowingly.",
+        transliteration: "shirk: to associate others with Allah in those things which are specific to Him.  This can occur in (1) belief, e.g. to believe that other than Allah has the power to benefit or harm, (2) speech, e.g. to swear by other than Allah and (3) action, e.g. to bow or prostrate to other than Allah.)(Allahumma innee aAAoothu bika an oshrika bika wa-ana aAAlam, wa-astaghfiruka lima la aAAlam.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/203.mp3"
+      }
+    ]
   },
   {
     id: 93,
-    name: 'Against the evil eye',
-    arabicName: 'الدُّعَاءُ مِنَ الْعَيْنِ',
+    name: "Invocation for someone who tells you: May Allah bless you",
+    arabicName: "الدعاء لمن قال بارك الله فيك",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_094.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Evil eye',
-        chapterArabic: 'الْعَيْنِ',
-        arabic: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ',
-        translation: 'I seek refuge in the perfect words of Allah from every devil and every poisonous reptile, and from every evil eye.',
-        transliteration: 'A\'udhu bikalimatillahit-tammah, min kulli shaytanin wa hammah, wa min kulli \'aynin lammah',
-        reference: 'Al-Bukhari',
-      },
-      {
-        id: nextId(),
-        chapter: 'Evil eye',
-        chapterArabic: 'الْعَيْنِ',
-        arabic: 'إِذَا رَأَى أَحَدُكُمْ مِنْ أَخِيهِ أَوْ مِنْ نَفْسِهِ أَوْ مِنْ مَالِهِ مَا يُعْجِبُهُ فَلْيَدْعُ لَهُ بِالْبَرَكَةِ: بَارَكَ اللَّهُ لَكَ فِيهِ، أَوْ مَا شَاءَ اللَّهُ لَا قُوَّةَ إِلَّا بِاللَّهِ',
-        translation: 'If one of you sees something he admires in his brother, himself, or his wealth, let him pray for blessings: May Allah bless you in it, or say: What Allah wills, there is no power except with Allah.',
-        transliteration: 'Barakallahu laka fih / Ma sha\'Allahu la quwwata illa billah',
-        reference: 'Ahmad, Ibn Majah',
-      },
-    ],
+        id: 204,
+        chapter: "Invocation for someone who tells you: May Allah bless you",
+        chapterArabic: "الدعاء لمن قال بارك الله فيك",
+        arabic: "(وَفِيكَ بَارَكَ اللَّهُ)",
+        translation: "Aaishah reported that the Messenger of Allah  was given a sheep and he ordered for it’s distribution.  When the servant would come back (from distributing it), AAaishah would ask: ‘What did they say?’, he replied: They would supplicate: (May Allah bless you all.) AAaishah would then say: (and may Allah bless them.))(we return their supplication in a similar way and our reward remains with us.",
+        transliteration: "Aaishah reported that the Messenger of Allah  was given a sheep and he ordered for it’s distribution.  When the servant would come back (from distributing it), AAaishah would ask: ‘What did they say?’, he replied: They would supplicate: (Barakal-lahu feekum.) AAaishah would then say: (Wafeehim barakal-lah.))(we return their supplication in a similar way and our reward remains with us.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/204.mp3"
+      }
+    ]
   },
   {
     id: 94,
-    name: 'When in difficulty or trouble',
-    arabicName: 'مَا يَقُولُ عِنْدَ الضِّيقِ',
+    name: "Invocation against evil portent",
+    arabicName: "دعاء كراهية الطيرة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_095.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Difficulty',
-        chapterArabic: 'الضِّيقِ',
-        arabic: 'لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',
-        translation: 'There is none worthy of worship but You, Glory be to You. Indeed I have been of the wrongdoers. (Dua of Yunus)',
-        transliteration: 'La ilaha illa Anta, Subhanaka inni kuntu minaz-zalimin',
-        reference: 'At-Tirmidhi, Al-Hakim – Quran 21:87',
-      },
-      {
-        id: nextId(),
-        chapter: 'Difficulty',
-        chapterArabic: 'الضِّيقِ',
-        arabic: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ',
-        translation: 'O Ever-Living, O Sustainer, by Your mercy I seek relief.',
-        transliteration: 'Ya Hayyu ya Qayyumu birahmatika astaghith',
-        reference: 'At-Tirmidhi, Al-Hakim',
-      },
-    ],
+        id: 205,
+        chapter: "Invocation against evil portent",
+        chapterArabic: "دعاء كراهية الطيرة",
+        arabic: "(اللَّهُمَّ لاَ طَيْرَ إِلاَّ طَيْرُكَ، وَلاَ خَيْرَ إِلاَّ خَيْرُكَ، وَلاَ إِلَهَ غَيْرُكَ)",
+        translation: "This supplication is used whenever one initially thinks a casual event or occurrence to foretell good or evil, using it as a basis to determine which action he should undertake, but he then denounces such a link, relies on Allah and then says this supplication as an expiation for this act, since it falls under the category of shirk.)(O Allah, there is no omen but there is reliance on You, there is no good except Your good and none has the right to be worshipped except You.",
+        transliteration: "This supplication is used whenever one initially thinks a casual event or occurrence to foretell good or evil, using it as a basis to determine which action he should undertake, but he then denounces such a link, relies on Allah and then says this supplication as an expiation for this act, since it falls under the category of shirk.)(Allahumma la tayra illa tayruk, wala khayra illa khayruk, wala ilaha ghayruk.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/205.mp3"
+      }
+    ]
   },
   {
     id: 95,
-    name: 'Supplication for the Muslim Ummah',
-    arabicName: 'الدُّعَاءُ لِلْأُمَّةِ الْإِسْلَامِيَّةِ',
+    name: "Invocation for riding in a vehicle or on an animal",
+    arabicName: "دعاء الركوب",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'For the Ummah',
-        chapterArabic: 'لِلْأُمَّةِ',
-        arabic: 'اللَّهُمَّ أَصْلِحْ أُمَّةَ مُحَمَّدٍ، اللَّهُمَّ ارْحَمْ أُمَّةَ مُحَمَّدٍ، اللَّهُمَّ فَرِّجْ عَنْ أُمَّةِ مُحَمَّدٍ',
-        translation: 'O Allah, set right the affairs of the Ummah of Muhammad. O Allah, have mercy on the Ummah of Muhammad. O Allah, relieve the Ummah of Muhammad.',
-        transliteration: 'Allahumma aslih ummata Muhammad, Allahummarham ummata Muhammad, Allahumma farrij \'an ummati Muhammad',
-        reference: 'Muslim',
-      },
-    ],
+        id: 206,
+        chapter: "Invocation for riding in a vehicle or on an animal",
+        chapterArabic: "دعاء الركوب",
+        arabic: "(بِسْمِ اللَّهِ، وَالْحَمْدُ للَّهِ ﴿سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنقَلِبُونَ﴾، ((الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَكَ اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي؛ فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ)",
+        translation: "In the name of Allah and all praise is for Allah.  How perfect He is, the One Who has placed this (transport) at our service and we ourselves would not have been capable of that, and to our Lord is our final destiny.  All praise is for Allah, All praise is for Allah, All praise is for Allah,  Allah is the greatest, Allah is the greatest, Allah is the greatest. How perfect You are, O Allah, verily I have wronged my soul, so forgive me, for surely none can forgive sins except You.",
+        transliteration: "Bismil-lah, walhamdu lillah, subhanal-lathee sakhkhara lana hatha wama kunna lahu muqrineen, wainna ila rabbina lamunqaliboon, alhamdu lillah, alhamdu lillah, alhamdu lillah, Allahu akbar, Allahu akbar, Allahu akbar, subhanakal-lahumma innee thalamtu nafsee faghfir lee fainnahu la yaghfiruth-thunooba illa ant.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/206.mp3"
+      }
+    ]
   },
   {
     id: 96,
-    name: 'When a rooster crows or a donkey brays',
-    arabicName: 'مَا يَقُولُ عِنْدَ سَمَاعِ صِيَاحِ الدِّيكِ وَنَهِيقِ الْحِمَارِ',
+    name: "Invocation for traveling",
+    arabicName: "دعاء السفر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_097.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Rooster or donkey',
-        chapterArabic: 'صِيَاحِ الدِّيكِ',
-        arabic: 'إِذَا سَمِعْتُمْ صِيَاحَ الدِّيَكَةِ فَسَلُوا اللَّهَ مِنْ فَضْلِهِ فَإِنَّهَا رَأَتْ مَلَكًا. وَإِذَا سَمِعْتُمْ نَهِيقَ الْحِمَارِ فَتَعَوَّذُوا بِاللَّهِ مِنَ الشَّيْطَانِ فَإِنَّهُ رَأَى شَيْطَانًا',
-        translation: 'If you hear the crowing of a rooster, ask Allah for His bounty, for it has seen an angel. If you hear the braying of a donkey, seek refuge in Allah from the devil, for it has seen a devil.',
-        transliteration: 'Ask Allah min fadlihi / A\'udhu billahi minash-Shaytan',
-        reference: 'Al-Bukhari, Muslim',
-      },
-    ],
+        id: 207,
+        chapter: "Invocation for traveling",
+        chapterArabic: "دعاء السفر",
+        arabic: "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، ﴿سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ * وَإِنَّا إِلَى رَبِّنَا لَمُنقَلِبُونَ﴾ ((اللَّهُمَّ إِنّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا البِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَليفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ))، وإذا رَجَعَ قَالَهُنَّ وَزَادَ فِيهِنَّ: ((آيِبُونَ، تائِبُونَ، عَابِدُونَ، لِرَبِّنَا حَامِدُونَ)",
+        translation: "Allah is the greatest, Allah is the greatest, Allah is the greatest, How perfect He is, The One Who has placed this (transport) at our service, and we ourselves would not have been capable of that, and to our Lord is our final destiny.  O Allah, we ask You for birr and taqwa in this journey of ours, and we ask You for deeds which please You.  O Allah, facilitate our journey and let us cover it’s distance quickly.  O Allah, You are The Companion on the journey and The Successor over the family, O Allah, I take refuge with You from the difficulties of travel, from having a change of hearts and being in a bad predicament, and I take refuge in You from an ill fated outcome with wealth and family.)(birr and taqwa: two comprehensive terms which individually, refer to all good actions and obedience i.e. performing the commanded actions and avoiding the prohibited actions.  When combined together, birr refers to doing those actions which have been commanded and taqwa refers to avoiding those actions which have been prohibited.)(A successor: one who succeeds another due to the latter’s absence or death.  This is the correct meaning of the word khaleefah; thus, it is incorrect to believe that Adam is the khaleefah (vicegerent, as is commonly translated) of Allah on earth because Allah is never absent, and will never die.  This supplication proves the correct understanding of this term and shows that Allah succeeds us and guards whom we leave behind when we die or are absent.)(upon returning the same supplication is recited with the following addition: (We return, repent, worship and praise our Lord.)",
+        transliteration: "Allahu akbar, Allahu akbar, Allahu akbar, subhanal-lathee sakhkhara lana hatha wama kunna lahu muqrineen, wa-inna ila rabbina lamunqaliboon, allahumma inna nas-aluka fee safarina hatha albirra wattaqwa, waminal-AAamali ma tarda, allahumma hawwin AAalayna safarana hatha, watwi AAanna buAAdah, allahumma antas-sahibu fis-safar, walkhaleefatu fil-ahl, allahumma innee aAAoothu bika min waAAtha-is-safar, waka-abatil-manthar, wasoo-il-munqalabi fil-mali wal-ahl.)(upon returning the same supplication is recited with the following addition: (Ayiboona, ta-iboona, AAabidoona, lirabbina hamidoon.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/207.mp3"
+      }
+    ]
   },
   {
     id: 97,
-    name: 'When a dog barks at night',
-    arabicName: 'الدُّعَاءُ عِنْدَ نُبَاحِ الْكِلَابِ',
+    name: "Invocation for entering a town or city",
+    arabicName: "دعاء دخول القرية أو البلدة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_098.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Dogs barking',
-        chapterArabic: 'نُبَاحِ الْكِلَابِ',
-        arabic: 'إِذَا سَمِعْتُمْ نُبَاحَ الْكِلَابِ وَنَهِيقَ الْحِمِيرِ بِاللَّيْلِ فَتَعَوَّذُوا بِاللَّهِ مِنْهُنَّ فَإِنَّهُنَّ يَرَيْنَ مَا لَا تَرَوْنَ',
-        translation: 'If you hear dogs barking or donkeys braying at night, seek refuge in Allah from them, for they see what you do not see.',
-        transliteration: 'A\'udhu billahi minash-Shaytanir-rajim',
-        reference: 'Abu Dawud',
-      },
-    ],
+        id: 208,
+        chapter: "Invocation for entering a town or city",
+        chapterArabic: "دعاء دخول القرية أو البلدة",
+        arabic: "(اللَّهُمَّ رَبَّ السَّمَوَاتِ السَّبْعِ وَمَا أَظْلَلْنَ، وَرَبَّ الأَرَضِينَ السَّبْعِ وَمَا أَقْلَلْنَ، وَرَبَّ الشَّياطِينِ وَمَا أَضْلَلْنَ، وَرَبَّ الرِّيَاحِ وَمَا ذَرَيْنَ، أَسْأَلُكَ خَيْرَ هَذِهِ الْقَرْيَةِ، وَخَيْرَ أَهْلِهَا، وَخَيْرَ مَا فِيهَا، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ أَهْلِهَا، وَشَرِّ مَا فِيهَا)",
+        translation: "O Allah, Lord of the seven heavens and all that they envelop, Lord of the seven earths and all that they carry, Lord of the devils and all whom they misguide, Lord of the winds and all whom they whisk away. I ask You for the goodness of this village, the goodness of its inhabitants and for all the goodness found within it and I take refuge with You from the evil of this village, the evil of its inhabitants and from all the evil found within it.",
+        transliteration: "Allahumma rabbas-samawatis-sabAAi wama athlaln, warabbal-aradeenas-sabAAi wama aqlaln, warabbash-shayateeni wama adlaln, warabbar-riyahi wama tharayn, as-aluka khayra hathihil-qaryah, wakhayra ahlilha wakhayra ma feeha, wa-aAAoothu bika min sharriha washarri ahliha, washarri ma feeha.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/208.mp3"
+      }
+    ]
   },
   {
     id: 98,
-    name: 'For someone who does you a favor',
-    arabicName: 'الدُّعَاءُ لِمَنْ صَنَعَ إِلَيْكَ مَعْرُوفًا',
+    name: "Invocation for entering a market",
+    arabicName: "دعاء دخول السوق",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_099.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'For benefactor',
-        chapterArabic: 'صَنَعَ مَعْرُوفًا',
-        arabic: 'جَزَاكَ اللَّهُ خَيْرًا',
-        translation: 'May Allah reward you with goodness.',
-        transliteration: 'Jazakallahu khayran',
-        reference: 'At-Tirmidhi',
-      },
-      {
-        id: nextId(),
-        chapter: 'For benefactor',
-        chapterArabic: 'صَنَعَ مَعْرُوفًا',
-        arabic: 'بَارَكَ اللَّهُ فِيكَ',
-        translation: 'May Allah bless you.',
-        transliteration: 'Barakallahu fik',
-        reference: 'Ibn as-Sunni',
-      },
-    ],
+        id: 209,
+        chapter: "Invocation for entering a market",
+        chapterArabic: "دعاء دخول السوق",
+        arabic: "(لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لاِ يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ)",
+        translation: "None has the right to be worshipped except Allah, alone, without partner, to Him belongs all sovereignty and praise.  He gives life and causes death, and He is living and does not die.  In His hand is all good and He is over all things, omnipotent.",
+        transliteration: "La ilaha illal-lah,  wahdahu la shareeka lah, lahul-mulku walahul-hamd, yuhyee wayumeetu wahuwa hayyun la yamoot, biyadihil-khayru wahuwa  AAala kulli shayin qadeer.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/209.mp3"
+      }
+    ]
   },
   {
     id: 99,
-    name: 'When told "I love you for Allah\'s sake"',
-    arabicName: 'مَا يَقُولُ لِمَنْ قَالَ إِنِّي أُحِبُّكَ فِي اللَّهِ',
+    name: "Invocation for when your vehicle or mount begins to fail",
+    arabicName: "الدعاء إذا تعس المركوب",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_100.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Love for Allah',
-        chapterArabic: 'أُحِبُّكَ فِي اللَّهِ',
-        arabic: 'أَحَبَّكَ الَّذِي أَحْبَبْتَنِي لَهُ',
-        translation: 'May He for Whose sake you love me, love you.',
-        transliteration: 'Ahabbakal-ladhi ahbabtani lah',
-        reference: 'Abu Dawud',
-      },
-    ],
+        id: 210,
+        chapter: "Invocation for when your vehicle or mount begins to fail",
+        chapterArabic: "الدعاء إذا تعس المركوب",
+        arabic: "(بِسْمِ اللَّهِ)",
+        translation: "In the name of Allah.",
+        transliteration: "Bismil-lah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/210.mp3"
+      }
+    ]
   },
   {
     id: 100,
-    name: 'When offered wealth',
-    arabicName: 'الدُّعَاءُ لِمَنْ عَرَضَ عَلَيْكَ مَالَهُ',
+    name: " The traveler's invocation for the one he leaves behind",
+    arabicName: "دعاء المسافر للمقيم",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_101.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Offered wealth',
-        chapterArabic: 'عَرَضَ مَالَهُ',
-        arabic: 'بَارَكَ اللَّهُ لَكَ فِي أَهْلِكَ وَمَالِكَ',
-        translation: 'May Allah bless you in your family and wealth.',
-        transliteration: 'Barakallahu laka fi ahlika wa malik',
-        reference: 'Al-Bukhari',
-      },
-    ],
+        id: 211,
+        chapter: " The traveler's invocation for the one he leaves behind",
+        chapterArabic: "دعاء المسافر للمقيم",
+        arabic: "(أَسْتَوْدِعُكُمُ اللَّهَ الَّذِي لاَ تَضِيعُ وَدَائِعُهُ)",
+        translation: "I place you in the trust of Allah, whose trust is never misplaced.",
+        transliteration: "AstawdiAAukumul-lah, allathee la tadeeAAu wada-iAAuh.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/211.mp3"
+      }
+    ]
   },
   {
     id: 101,
-    name: 'Protection from Dajjal',
-    arabicName: 'الدُّعَاءُ لِلْحِمَايَةِ مِنَ الدَّجَّالِ',
+    name: "The resident's invocations for the traveler",
+    arabicName: "دعاء المقيم للمسافر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_102.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Against Dajjal',
-        chapterArabic: 'الدَّجَّالِ',
-        arabic: 'مَنْ حَفِظَ عَشْرَ آيَاتٍ مِنْ أَوَّلِ سُورَةِ الْكَهْفِ عُصِمَ مِنَ الدَّجَّالِ',
-        translation: 'Whoever memorizes ten verses from the beginning of Surah Al-Kahf will be protected from the Dajjal.',
-        transliteration: 'Recite the first 10 verses of Surah Al-Kahf',
-        reference: 'Muslim',
+        id: 212,
+        chapter: "The resident's invocations for the traveler",
+        chapterArabic: "دعاء المقيم للمسافر",
+        arabic: "( أَسْتَوْدِعُ اللَّهَ دِينَكَ، وَأَمَانَتَكَ، وَخَوَاتِيمَ عَمَلِكَ)",
+        translation: "I place your religion, your faithfulness and the ends of your deeds in the trust of Allah.",
+        transliteration: "AstawdiAAul-laha deenak, wa-amanatak, wakhawateema AAamalik.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/212.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Against Dajjal',
-        chapterArabic: 'الدَّجَّالِ',
-        arabic: 'يَسْتَعِيذُ بِاللَّهِ مِنْ فِتْنَتِهِ فِي التَّشَهُّدِ الْأَخِيرِ',
-        translation: 'Seek refuge in Allah from his trial in the last Tashahhud of every prayer.',
-        transliteration: 'Allahumma inni a\'udhu bika min fitnatil-Masihid-Dajjal',
-        reference: 'Muslim',
-      },
-    ],
+        id: 213,
+        chapter: "The resident's invocations for the traveler",
+        chapterArabic: "دعاء المقيم للمسافر",
+        arabic: "(زَوَّدَكَ اللَّهُ التَّقْوَى، وَغَفَرَ ذَنْبَكَ، وَيَسَّرَ لَكَ الخَيْرَ حَيْثُ ما كُنْتَ)",
+        translation: "May Allah endow you with taqwa, forgive your sins and facilitate all good for you, wherever you be.)(taqwa: a comprehensive term which refers to all good actions and obedience i.e. performing the commanded actions and avoiding the prohibited actions.",
+        transliteration: "Zawwadakal-lahut-taqwa, waghafara thanbak, wayassara lakal-khayra haythuma kunt.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/213.mp3"
+      }
+    ]
   },
   {
     id: 102,
-    name: 'When someone says "May Allah bless you"',
-    arabicName: 'رَدُّ الدُّعَاءِ بِالْبَرَكَةِ',
+    name: "Glorifying and magnifying Allah on the journey",
+    arabicName: "التكبير و التسبيح في سير السفر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_103.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Reply to blessing',
-        chapterArabic: 'رَدُّ الْبَرَكَةِ',
-        arabic: 'وَفِيكَ بَارَكَ اللَّهُ',
-        translation: 'And may Allah bless you too.',
-        transliteration: 'Wa fika barakallah',
-        reference: 'Ibn as-Sunni',
-      },
-    ],
+        id: 214,
+        chapter: "Glorifying and magnifying Allah on the journey",
+        chapterArabic: "التكبير و التسبيح في سير السفر",
+        arabic: "قَالَ جَابِرٌ رضي الله عنه: ((كُنَّا إِذَا صَعَدْنَا كَبَّرْنَا، وَإِذَا نَزَلْنَا سَبَّحْنَا)",
+        translation: "Jabir said: Whenever we went up a hill we would say Allaahu 'Akber (Allah is the Most Great) and when we descended we would say Subhaanallaah (Glory is to Allah",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/214.mp3"
+      }
+    ]
   },
   {
     id: 103,
-    name: 'Against shirk (polytheism)',
-    arabicName: 'التَّعَوُّذُ مِنَ الشِّرْكِ',
+    name: "The traveler's invocation at dawn",
+    arabicName: "دعاء المسافر إذا أسحر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_104.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Against shirk',
-        chapterArabic: 'الشِّرْكِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أُشْرِكَ بِكَ وَأَنَا أَعْلَمُ، وَأَسْتَغْفِرُكَ لِمَا لَا أَعْلَمُ',
-        translation: 'O Allah, I seek refuge in You from associating anything with You knowingly, and I seek Your forgiveness for what I do unknowingly.',
-        transliteration: 'Allahumma inni a\'udhu bika an ushrika bika wa ana a\'lam, wa astaghfiruka lima la a\'lam',
-        reference: 'Ahmad',
-      },
-    ],
+        id: 215,
+        chapter: "The traveler's invocation at dawn",
+        chapterArabic: "دعاء المسافر إذا أسحر",
+        arabic: "(سَمَّعَ سَامِعٌ بِحَمْدِ اللَّهِ، وَحُسْنِ بَلاَئِهِ عَلَيْنَا، رَبَّنَا صاحِبْنَا، وَأَفْضِلْ عَلَيْنَا، عَائِذاً بِاللَّهِ مِنَ النَّارِ)",
+        translation: "May a witness, be witness to our praise of Allah for His favours and bounties upon us.  Our Lord, protect us, show favour on us and deliver us from every evil.  I take refuge in Allah from the fire.",
+        transliteration: "SamiAAa samiAAun bihamdil-lahi wahusni bala-ihi AAalayna. Rabbana sahibna wa-afdil AAalayna AAa-ithan billahi minan-nar.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/215.mp3"
+      }
+    ]
   },
   {
     id: 104,
-    name: 'When someone praises you',
-    arabicName: 'مَا يَقُولُ مَنْ مُدِحَ',
+    name: "Invocation for a layover (stopping along the way) on the journey",
+    arabicName: "الدعاء إذا نزل مترلا في سفر أو غيره",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_105.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'When praised',
-        chapterArabic: 'مَنْ مُدِحَ',
-        arabic: 'اللَّهُمَّ لَا تُؤَاخِذْنِي بِمَا يَقُولُونَ، وَاغْفِرْ لِي مَا لَا يَعْلَمُونَ، وَاجْعَلْنِي خَيْرًا مِمَّا يَظُنُّونَ',
-        translation: 'O Allah, do not hold me accountable for what they say, and forgive me for what they do not know, and make me better than what they think.',
-        transliteration: 'Allahumma la tu\'akhidhni bima yaqulun, waghfir li ma la ya\'lamun, waj\'alni khayran mimma yadhunnun',
-        reference: 'Al-Bukhari – Al-Adab Al-Mufrad',
-      },
-    ],
+        id: 216,
+        chapter: "Invocation for a layover (stopping along the way) on the journey",
+        chapterArabic: "الدعاء إذا نزل مترلا في سفر أو غيره",
+        arabic: "(أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ)",
+        translation: "I take refuge in Allah’s perfect words from the evil that He has created.",
+        transliteration: "aAAoothu bikalimatil-lahit-tammati min sharri ma khalaq.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/216.mp3"
+      }
+    ]
   },
   {
     id: 105,
-    name: 'Before entering a gathering',
-    arabicName: 'الدُّعَاءُ عِنْدَ دُخُولِ الْمَجْلِسِ',
+    name: "What to say upon returning from a Journey",
+    arabicName: "ذكر الرجوع من السفر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_106.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Entering gathering',
-        chapterArabic: 'دُخُولِ الْمَجْلِسِ',
-        arabic: 'بِسْمِ اللَّهِ، وَالسَّلَامُ عَلَىٰ رَسُولِ اللَّهِ، اللَّهُمَّ اغْفِرْ لِي ذُنُوبِي، وَافْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',
-        translation: 'In the name of Allah, and peace be upon the Messenger of Allah. O Allah, forgive my sins and open for me the gates of Your mercy.',
-        transliteration: 'Bismillah, was-salamu \'ala Rasulillah. Allahummaghfir li dhunubi, waftah li abwaba rahmatik',
-        reference: 'Muslim',
-      },
-    ],
+        id: 217,
+        chapter: "What to say upon returning from a Journey",
+        chapterArabic: "ذكر الرجوع من السفر",
+        arabic: "(يُكَبِّرُ عَلَى كُلِّ شَرَفٍ ثَلاَثَ تَكْبِيرَاتٍ ثُمَّ يَقُولُ: لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنا حَامِدُونَ، صَدَقَ اللَّهُ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزابَ وَحْدَهُ)",
+        translation: "Ibn AAumar  reported that the Messenger of Allah  on return from a battle or from performing the pilgrimage would say at every high point: (Allah is the greatest, Allah is the greatest, Allah is the greatest.) and then he would say: (None has the right to be worshipped except Allah, alone, without partner.  To Him belongs all sovereignty and praise, and He is over all things omnipotent.  We return, repent, worship and praise our Lord.  Allah fulfilled His promise, aided His Servant, and single-handedly defeated the allies.)",
+        transliteration: "Ibn AAumar  reported that the Messenger of Allah  on return from a battle or from performing the pilgrimage would say at every high point: (Allahu akbar, Allahu akbar, Allahu akbar.) and then he would say: (La ilaha illal-lahu wahdahu la shareeka lah, lahul-mulku walahul-hamd, wahuwa AAala kulli shay-in qadeer, ayiboona ta-iboon, AAabidoon, lirabbina hamidoon, sadaqal-lahu waAAdah, wanasara AAabdah, wahazamal-ahzaba wahdah.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/217.mp3"
+      }
+    ]
   },
   {
     id: 106,
-    name: 'Completing the Quran',
-    arabicName: 'الدُّعَاءُ عِنْدَ خَتْمِ الْقُرْآنِ',
+    name: "What to say if something happens to please you or to displease you",
+    arabicName: "ما يقول من أتاه أمر يسره أو يكرهه",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_107.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Completing Quran',
-        chapterArabic: 'خَتْمِ الْقُرْآنِ',
-        arabic: 'اللَّهُمَّ ارْحَمْنِي بِالْقُرْآنِ وَاجْعَلْهُ لِي إِمَامًا وَنُورًا وَهُدًى وَرَحْمَةً. اللَّهُمَّ ذَكِّرْنِي مِنْهُ مَا نَسِيتُ، وَعَلِّمْنِي مِنْهُ مَا جَهِلْتُ، وَارْزُقْنِي تِلَاوَتَهُ آنَاءَ اللَّيْلِ وَأَطْرَافَ النَّهَارِ',
-        translation: 'O Allah, have mercy on me through the Quran and make it for me a leader, a light, a guidance, and a mercy. O Allah, remind me of what I have forgotten from it, teach me what I do not know of it, and grant me its recitation during the hours of night and day.',
-        transliteration: 'Allahummarhamni bil-Qur\'an waj\'alhu li imaman wa nuran wa hudan wa rahmah. Allahumma dhakkirni minhu ma nasitu, wa \'allimni minhu ma jahiltu, warzuqni tilawatahu ana\'al-layli wa atraafan-nahar',
-        reference: 'Based on narrations compiled by scholars',
-      },
-    ],
+        id: 218,
+        chapter: "What to say if something happens to please you or to displease you",
+        chapterArabic: "ما يقول من أتاه أمر يسره أو يكرهه",
+        arabic: "كَانَ النَّبِيُّ صلى الله عليه وسلم إِذَا أَتَاهُ الْأَمْرُ يَسُرُّهُ قَالَ: ((الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ)) وَإِذَا أَتَاهُ الْأَمْرُ يَكْرَهُهُ قَالَ: ((الْحَمْدُ لِلَّهِ عَلَى كُلِّ حَالٍ)",
+        translation: "When something happened that pleased him, the Prophet used to say:((Alhamdu lillaahil-lathee bini'matihi tatimmuus-saalihaat)). Praise is to Allah Who by His blessings all good things are perfected. And if something happened that displeased him, he used to say:((Alhamdulillaahi 'alaa kulli haal)).Praise is to Allah in all circumstances.",
+        transliteration: "When something happened that pleased him, the Prophet used to say:((Alhamdu lillaahil-lathee bini'matihi tatimmuus-saalihaat)).And if something happened that displeased him, he used to say:((Alhamdulillaahi 'alaa kulli haal)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/218.mp3"
+      }
+    ]
   },
   {
     id: 107,
-    name: 'Dua for knowledge',
-    arabicName: 'الدُّعَاءُ لِطَلَبِ الْعِلْمِ',
+    name: "The excellence of asking for Allah's blessings upon the Prophet pbuh",
+    arabicName: "فضل الصلاة على النبي صلى الله عليه و سلم",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_108.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'For knowledge',
-        chapterArabic: 'طَلَبِ الْعِلْمِ',
-        arabic: 'رَبِّ زِدْنِي عِلْمًا',
-        translation: 'My Lord, increase me in knowledge.',
-        transliteration: 'Rabbi zidni \'ilman',
-        reference: 'Quran 20:114',
+        id: 219,
+        chapter: "The excellence of asking for Allah's blessings upon the Prophet pbuh",
+        chapterArabic: "فضل الصلاة على النبي صلى الله عليه و سلم",
+        arabic: "قَالَ النَّبِيُّ صلى الله عليه وسلم: ((مَنْ صَلَّى عَلَيَّ صَلاَةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْراً)",
+        translation: "The Prophet (PBUH) said: ‘Whoever sends a prayer upon me, Allah sends ten upon him.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/219.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'For knowledge',
-        chapterArabic: 'طَلَبِ الْعِلْمِ',
-        arabic: 'اللَّهُمَّ انْفَعْنِي بِمَا عَلَّمْتَنِي، وَعَلِّمْنِي مَا يَنْفَعُنِي، وَزِدْنِي عِلْمًا',
-        translation: 'O Allah, benefit me with what You have taught me, teach me what will benefit me, and increase me in knowledge.',
-        transliteration: 'Allahumma infa\'ni bima \'allamtani, wa \'allimni ma yanfa\'uni, wa zidni \'ilma',
-        reference: 'At-Tirmidhi, Ibn Majah',
+        id: 220,
+        chapter: "The excellence of asking for Allah's blessings upon the Prophet pbuh",
+        chapterArabic: "فضل الصلاة على النبي صلى الله عليه و سلم",
+        arabic: "وَقَالَ صلى الله عليه وسلم: ((لاَ تَجْعَلُوا قَبْرِي عِيداً وَصَلُّوا عَلَيَّ؛ فَإِنَّ صَلاَتَكُم تَبْلُغُنِي حَيْثُ كُنْتُمْ)",
+        translation: "He (PBUH) also said: ‘Do not take my grave as a place of habitual ceremony.  Send prayers upon me, for verily your prayers reach me wherever you are.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/220.mp3"
       },
-    ],
+      {
+        id: 221,
+        chapter: "The excellence of asking for Allah's blessings upon the Prophet pbuh",
+        chapterArabic: "فضل الصلاة على النبي صلى الله عليه و سلم",
+        arabic: "وَقَالَ صلى الله عليه وسلم: ((الْبَخِيلُ مَنْ ذُكِرْتُ عِنْدَهُ فَلَمْ يُصَلِّ عَلَيَّ)",
+        translation: "He (PBUH) also said: ‘A miser is one whom when I am mentioned to him,  fails to send prayers upon me.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/221.mp3"
+      },
+      {
+        id: 222,
+        chapter: "The excellence of asking for Allah's blessings upon the Prophet pbuh",
+        chapterArabic: "فضل الصلاة على النبي صلى الله عليه و سلم",
+        arabic: "وَقَالَ صلى الله عليه وسلم:((إِنَّ لِلَّهِ مَلاَئِكَةً سَيَّاحِينَ فِي الْأَرْضِ يُبَلِّغُونِي مِنْ أُمَّتِي السَّلاَمَ)",
+        translation: "The Prophet [PBUH] said:'Indeed Allah has angels who roam the earth and they convey to me the greetings (or prayers of peace) of my 'Ummah (nation).",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/222.mp3"
+      },
+      {
+        id: 223,
+        chapter: "The excellence of asking for Allah's blessings upon the Prophet pbuh",
+        chapterArabic: "فضل الصلاة على النبي صلى الله عليه و سلم",
+        arabic: "وَقَالَ صلى الله عليه وسلم: ((مَا مِنْ أَحَدٍ يُسَلِّمُ عَلَيَّ إِلاَّ رَدَّ اللَّهُ عَلَيَّ رُوحِيَ حَتَّى أَرُدَّ عَلَيْهِ السَّلاَمَ)",
+        translation: "The Prophet [PBUH] said: 'No one sends greetings (or prayers of peace) upon me but Allah returns my soul to me so that I may return his greetings",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/223.mp3"
+      }
+    ]
   },
   {
     id: 108,
-    name: 'Entering a town or village',
-    arabicName: 'الدُّعَاءُ إِذَا نَزَلَ مَنْزِلًا فِي سَفَرٍ',
+    name: "Spreading the greetings of Salam (Peace)",
+    arabicName: "إفشاء السلام",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_109.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Stopping at a place',
-        chapterArabic: 'نَزَلَ مَنْزِلًا',
-        arabic: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
-        translation: 'I seek refuge in the perfect words of Allah from the evil of what He has created.',
-        transliteration: 'A\'udhu bikalimatillahit-tammati min sharri ma khalaq',
-        reference: 'Muslim',
-        audioUrl: `${HISN_BASE}215.mp3`,
+        id: 224,
+        chapter: "Spreading the greetings of Salam (Peace)",
+        chapterArabic: "إفشاء السلام",
+        arabic: "قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم: ((لاَ تَدْخُلُوا الْجَنَّةَ حَتَّى تُؤْمِنُوا، وَلاَ تُؤْمِنُوا حَتَّى تَحَابُّوا، أَوَلاَ أَدُلُّكُم عَلَى شَيْءٍ إِذَا فَعَلْتُمُوهُ تَحَابَبْتُم، أَفْشُوا السَّلاَمَ بَيْنَكُمْ)",
+        translation: "The Messenger of Allah  said: ‘You shall not enter paradise until you believe, and you shall not believe until you love one another. Shall I not inform you of something, if you were to act upon it, you will indeed achieve mutual love for one another?  Spread the greeting amongst yourselves.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/224.mp3"
       },
-    ],
+      {
+        id: 225,
+        chapter: "Spreading the greetings of Salam (Peace)",
+        chapterArabic: "إفشاء السلام",
+        arabic: "(ثَلاَثٌ مَنْ جَمَعَهُنَّ فَقَدْ جَمَعَ الْإِيمَانَ: الْإِنْصَافُ مِنْ نَفْسِكَ، وَبَذْلُ السَّلاَمِ لِلْعَالَمِ، وَالْإِنْفَاقُ مِنَ الإِقْتَارِ)",
+        translation: "Aammar  said: ‘Three characteristics, whoever combines them, has completed his faith: to be just, to spread greetings to all people and to spend (charitably) out of the little you have.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/225.mp3"
+      },
+      {
+        id: 226,
+        chapter: "Spreading the greetings of Salam (Peace)",
+        chapterArabic: "إفشاء السلام",
+        arabic: "وَعَنْ عَبْدِ اللَّهِ بْنِ عُمَرَ رَضِيَ اللَّهُ عَنْهُمَا: أنَّ رَجُلاً سَأَلَ النَّبِيَّ صلى الله عليه وسلم أيُّ الْإِسْلاَمِ خَيْرٌ قَالَ: ((تُطْعِمُ الطَّعَامَ، وَتَقْرأُ السَّلاَمَ عَلَى مَنْ عَرَفْتَ وَمَنْ لَمْ تَعْرِفْ)",
+        translation: "Aabdullah Ibn Aamr  reported that a man asked the Prophet : ‘Which Islam is the best?’.  He  replied: Feed (the poor), and greet those whom you know as well as those whom you do not.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/226.mp3"
+      }
+    ]
   },
   {
     id: 109,
-    name: 'For the bride and groom',
-    arabicName: 'مَا يُقَالُ لِلْمُتَزَوِّجِ بَعْدَ عَقْدِ النِّكَاحِ',
+    name: "How to reply to a disbeliever if he says Salam to you",
+    arabicName: "كيف يرد السلام على الكافر إذا سلم",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_110.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'After marriage contract',
-        chapterArabic: 'بَعْدَ عَقْدِ النِّكَاحِ',
-        arabic: 'بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ',
-        translation: 'May Allah bless you, send blessings upon you, and unite you both in goodness.',
-        transliteration: 'Barakallahu lak, wa baraka \'alayk, wa jama\'a baynakuma fi khayr',
-        reference: 'Abu Dawud, At-Tirmidhi',
-      },
-    ],
+        id: 227,
+        chapter: "How to reply to a disbeliever if he says Salam to you",
+        chapterArabic: "كيف يرد السلام على الكافر إذا سلم",
+        arabic: "(إذَا سَلَّمَ عَلَيْكُمْ أَهْلُ الْكِتَابِ فَقُولُوا: وَعَلَيْكُمْ)",
+        translation: "When the people of the Book greet you, reply by saying: (And upon you.)",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/227.mp3"
+      }
+    ]
   },
   {
     id: 110,
-    name: 'When feeling lonely or scared',
-    arabicName: 'الدُّعَاءُ إِذَا خَافَ أَوِ اسْتَوْحَشَ',
+    name: "Invocation upon hearing the cock's crow or the bray of a donkey",
+    arabicName: "الدُّعاءُ عِنْدَ سَمَاعِ صِياحِ الدِّيكِ ونَهِيقِ الْحِمَارِ",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_111.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'When scared',
-        chapterArabic: 'خَافَ أَوِ اسْتَوْحَشَ',
-        arabic: 'لَا إِلَٰهَ إِلَّا اللَّهُ',
-        translation: 'There is none worthy of worship but Allah.',
-        transliteration: 'La ilaha illallah',
-        reference: 'Al-Bukhari – from the story of Bilal',
-      },
-      {
-        id: nextId(),
-        chapter: 'When scared',
-        chapterArabic: 'خَافَ أَوِ اسْتَوْحَشَ',
-        arabic: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
-        translation: 'I seek refuge in the perfect words of Allah from the evil of what He has created.',
-        transliteration: 'A\'udhu bikalimatillahit-tammati min sharri ma khalaq',
-        reference: 'Muslim',
-      },
-    ],
+        id: 228,
+        chapter: "Invocation upon hearing the cock's crow or the bray of a donkey",
+        chapterArabic: "الدُّعاءُ عِنْدَ سَمَاعِ صِياحِ الدِّيكِ ونَهِيقِ الْحِمَارِ",
+        arabic: "(إِذَا سَمِعْتُمْ صِيَاحَ الدِّيَكَةِ فَاسْأَلُوا اللَّهَ مِنْ فَضْلِهِ؛ فَإِنَّهَا رَأَتْ مَلَكاً وَإِذَا سَمِعْتُمْ نَهِيقَ الْحِمَارِ فَتَعَوَّذُوا بِاللَّهِ مِنَ الشَّيطَانِ؛ فَإِنَّهُ رَأَى شَيْطَاناً)",
+        translation: "If you hear the crow of a rooster, ask Allah for his bounty for it has seen an angel and if you hear the braying of an ass, seek refuge in Allah for it has seen a devil.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/228.mp3"
+      }
+    ]
   },
   {
     id: 111,
-    name: 'Reply to greeting of salam',
-    arabicName: 'رَدُّ السَّلَامِ عَلَى الْكَافِرِ',
+    name: "Invocation upon hearing a dog barking in the night",
+    arabicName: "دعاء نباح الكلاب بالليل",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_112.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Reply to non-Muslim greeting',
-        chapterArabic: 'رَدُّ السَّلَامِ',
-        arabic: 'وَعَلَيْكُمْ',
-        translation: 'And upon you.',
-        transliteration: 'Wa \'alaykum',
-        reference: 'Al-Bukhari, Muslim',
-      },
-    ],
+        id: 229,
+        chapter: "Invocation upon hearing a dog barking in the night",
+        chapterArabic: "دعاء نباح الكلاب بالليل",
+        arabic: "(إِذَا سَمِعْتُمْ نُبَاحَ الْكِلاَبِ وَنَهِيقَ الْحَمِيرِ بِاللَّيْلِ فَتَعَوَّذُوا بِاللَّهِ مِنْهُنَّ؛ فَإِنَّهُنَّ يَرَيْنَ مَا لاَ تَرَوْنَ)",
+        translation: "If you hear the barking of dogs or the braying of asses at night, seek refuge in Allah for they see what you do not.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/229.mp3"
+      }
+    ]
   },
   {
     id: 112,
-    name: 'Spreading salam',
-    arabicName: 'إِفْشَاءُ السَّلَامِ',
+    name: "Invocation for someone you have spoken ill to",
+    arabicName: "الدعاء لمن سببته",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_113.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Spreading salam',
-        chapterArabic: 'إِفْشَاءُ السَّلَامِ',
-        arabic: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ',
-        translation: 'Peace be upon you, and the mercy of Allah and His blessings.',
-        transliteration: 'As-salamu \'alaykum wa rahmatullahi wa barakatuh',
-        reference: 'Abu Dawud, At-Tirmidhi',
-      },
-    ],
+        id: 230,
+        chapter: "Invocation for someone you have spoken ill to",
+        chapterArabic: "الدعاء لمن سببته",
+        arabic: "قَالَ النَّبِيُّ صلى الله عليه وسلم: ((اللَّهُمَّ فَأَيُّمَا مُؤْمِنٍ سَبَبْتُهُ فَاجْعَلْ ذَلِكَ لَهُ قُرْبَةً إِلَيْكَ يَوْمَ الْقِيَامَةِ)",
+        translation: "O Allah, to any believer whom I have insulted, let that be cause to draw him near to You on the Day of Resurrection.",
+        transliteration: "Allahumma fa-ayyuma mu/minin sababtuhu fajAAal thalika lahu qurbatan ilayka yawmal-qiyamah.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/230.mp3"
+      }
+    ]
   },
   {
     id: 113,
-    name: 'Supplication for steadfastness',
-    arabicName: 'دُعَاءُ الثَّبَاتِ',
+    name: "How a Muslim should praise another Muslim",
+    arabicName: "ما يقول المسلم إذا مدح المسلم",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_114.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Steadfastness',
-        chapterArabic: 'الثَّبَاتِ',
-        arabic: 'يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَىٰ دِينِكَ',
-        translation: 'O Turner of the hearts, keep my heart steadfast on Your religion.',
-        transliteration: 'Ya Muqallibal-qulub, thabbit qalbi \'ala dinik',
-        reference: 'At-Tirmidhi',
-      },
-    ],
+        id: 231,
+        chapter: "How a Muslim should praise another Muslim",
+        chapterArabic: "ما يقول المسلم إذا مدح المسلم",
+        arabic: "قَالَ النَّبِيُّ صلى الله عليه وسلم: ((إِذَا كَانَ أَحَدُكُم مَادِحاً صَاحِبَهُ لاَ مَحَالَةَ فَلْيَقُلْ: أَحْسِبُ فُلاَناً وَاللَّهُ حَسِيبُهُ، وَلاَ أُزَكِّي عَلَى اللَّهِ أَحَداً، أَحْسِبُهُ – إِنْ كَانَ يَعْلَمُ ذَاكَ – كَذَا وَكَذَا)",
+        translation: "He  said: ‘If anyone of you is impelled to praise his brother, then he should say: ‘I deem so-and-so to be…and Allah is his reckoner…and I don’t praise anyone, putting it (i.e. my praising) forward, in front of Allah’s commendation, however I assume him so and so’…if he knows that of him.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/231.mp3"
+      }
+    ]
   },
   {
     id: 114,
-    name: 'Seeking guidance and well-being',
-    arabicName: 'دُعَاءُ الْهِدَايَةِ وَالْعَافِيَةِ',
+    name: "What a Muslim should say when he is praised",
+    arabicName: "ما يقول المسلم إذا زكي",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_115.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Guidance',
-        chapterArabic: 'الْهِدَايَةِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَىٰ وَالتُّقَىٰ وَالْعَفَافَ وَالْغِنَىٰ',
-        translation: 'O Allah, I ask You for guidance, piety, chastity, and contentment.',
-        transliteration: 'Allahumma inni as\'alukal-huda wat-tuqa wal-\'afafa wal-ghina',
-        reference: 'Muslim',
-      },
-    ],
+        id: 232,
+        chapter: "What a Muslim should say when he is praised",
+        chapterArabic: "ما يقول المسلم إذا زكي",
+        arabic: "(اللَّهُمَّ لاَ تُؤَاخِذْنِي بِمَا يَقُولُونَ، وَاغْفِرْ لِي مَا لاَ يَعْلَمُونَ، [وَاجْعَلْنِي خَيْراً مِمَّا يَظُّنُّونَ])",
+        translation: "O Allah, do not call me to account for what they say and forgive me for what they have no knowledge of [and make me better than they imagine].",
+        transliteration: "Allaahumma laa tu'aakhithnee bimaa yaqooloona, waghfir lee maa laa ya'lamoona [waj'alnee khayram-mimmaa yadhunnoon]",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/232.mp3"
+      }
+    ]
   },
   {
     id: 115,
-    name: 'When seeing fire',
-    arabicName: 'الدُّعَاءُ عِنْدَ رُؤْيَةِ الْحَرِيقِ',
+    name: "The pilgrim's announcement of his arrival for Hajj or Umrah",
+    arabicName: "كيف يلبي المحرم في الحج أو العمرة ؟",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_116.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Seeing fire',
-        chapterArabic: 'رُؤْيَةِ الْحَرِيقِ',
-        arabic: 'اللَّهُ أَكْبَرُ',
-        translation: 'Allah is the Greatest. (Saying Allahu Akbar puts out fire.)',
-        transliteration: 'Allahu Akbar',
-        reference: 'Ibn as-Sunni',
-      },
-    ],
+        id: 233,
+        chapter: "The pilgrim's announcement of his arrival for Hajj or Umrah",
+        chapterArabic: "كيف يلبي المحرم في الحج أو العمرة ؟",
+        arabic: "(لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لاَ شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ، وَالنِّعْمَةَ، لَكَ وَالْمُلْكَ، لاَ شَرِيكَ لَكَ)",
+        translation: "Here I am O Allah, (in response to Your call), here I am. Here I am, You have no partner, here I am.  Verily all praise, grace and sovereignty belong to You. You have no partner.",
+        transliteration: "Labbaykal-lahumma labbayk, labbayka la shareeka laka labbayk, innal-hamda wanniAAmata laka walmulk, la shareeka lak.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/233.mp3"
+      }
+    ]
   },
   {
     id: 116,
-    name: 'At the time of death',
-    arabicName: 'مَا يُلَقَّنُ الْمُحْتَضَرُ',
+    name: "Saying Allahu Akbar when passing the Black Stone",
+    arabicName: "التكبير إذا أتى الركن الأسود",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_117.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'At death',
-        chapterArabic: 'الْمُحْتَضَرِ',
-        arabic: 'لَا إِلَٰهَ إِلَّا اللَّهُ',
-        translation: 'There is none worthy of worship but Allah. (Prompted to the dying person.)',
-        transliteration: 'La ilaha illallah',
-        reference: 'Muslim, Abu Dawud',
-      },
-    ],
+        id: 234,
+        chapter: "Saying Allahu Akbar when passing the Black Stone",
+        chapterArabic: "التكبير إذا أتى الركن الأسود",
+        arabic: "(طَافَ النَّبيُّ صلى الله عليه وسلم بِالْبَيْتِ عَلَى بَعِيرٍ كُلَّمَا أَتَى الرُّكْنَ أَشَارَ إِلَيْهِ بِشَيْءٍ عِنْدَهُ وَكَبَّرَ)",
+        translation: "The Prophet  circled the KaAAbah on a camel, every time he reached the black stone he would point to it with his staff and say: (Allah is the greatest)",
+        transliteration: "The Prophet  circled the KaAAbah on a camel, every time he reached the black stone he would point to it with his staff and say: (Allahu akbar)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/234.mp3"
+      }
+    ]
   },
   {
     id: 117,
-    name: 'When closing the eyes of the deceased',
-    arabicName: 'الدُّعَاءُ عِنْدَ إِغْمَاضِ الْمَيِّتِ',
+    name: "Invocation to be recited between the Yemenite Corner and the Black Stone",
+    arabicName: "الدعاء بين الركن اليماني والحجر الأسود",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_118.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Closing eyes of deceased',
-        chapterArabic: 'إِغْمَاضِ الْمَيِّتِ',
-        arabic: 'اللَّهُمَّ اغْفِرْ لِفُلَانٍ وَارْفَعْ دَرَجَتَهُ فِي الْمَهْدِيِّينَ، وَاخْلُفْهُ فِي عَقِبِهِ فِي الْغَابِرِينَ، وَاغْفِرْ لَنَا وَلَهُ يَا رَبَّ الْعَالَمِينَ، وَافْسَحْ لَهُ فِي قَبْرِهِ وَنَوِّرْ لَهُ فِيهِ',
-        translation: 'O Allah, forgive [name] and raise his degree among the guided ones. Be a successor for him among his descendants. Forgive us and him, O Lord of the Worlds. Make his grave spacious and illuminate it for him.',
-        transliteration: 'Allahummaghfir lifulan, warfa\' darajatahu fil-mahdiyyin, wakhlufhu fi \'aqibihi fil-ghabirin, waghfir lana wa lahu ya Rabbal-\'alamin, wafsah lahu fi qabrihi wa nawwir lahu fih',
-        reference: 'Muslim',
-      },
-    ],
+        id: 235,
+        chapter: "Invocation to be recited between the Yemenite Corner and the Black Stone",
+        chapterArabic: "الدعاء بين الركن اليماني والحجر الأسود",
+        arabic: "(﴿رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ﴾)",
+        translation: "The Prophet PBUH used to say between the Yemeni corner and the black stone: (O our Lord, grant us the best in this life and the best in the next life, and protect us from the punishment of the Fire.",
+        transliteration: "The Prophet PBUH used to say between the Yemeni corner and the black stone: (Rabbana atina fee alddunya hasanatan wafee al-akhirati hasanatan waqina  AAathaba alnnar)[Al-Baqarah: 201]",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/235.mp3"
+      }
+    ]
   },
   {
     id: 118,
-    name: 'Washing the deceased',
-    arabicName: 'الدُّعَاءُ عِنْدَ غُسْلِ الْمَيِّتِ',
+    name: "Invocation to be recited while standing at Safa and Marwah",
+    arabicName: "دعاء الوقوف على الصفا والمروة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_119.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Washing deceased',
-        chapterArabic: 'غُسْلِ الْمَيِّتِ',
-        arabic: 'اللَّهُمَّ اغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ. اللَّهُمَّ نَقِّهِ مِنَ الذُّنُوبِ وَالْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ',
-        translation: 'O Allah, wash him with water, snow, and hail. O Allah, cleanse him of sins and wrongdoings as a white garment is cleansed of dirt.',
-        transliteration: 'Allahummaghsilhu bil-ma\'i wath-thalji wal-barad. Allahumma naqqihi minadh-dhunubi wal-khataya kama yunaqqath-thawbul-abyadu minad-danas',
-        reference: 'Muslim',
-      },
-    ],
+        id: 236,
+        chapter: "Invocation to be recited while standing at Safa and Marwah",
+        chapterArabic: "دعاء الوقوف على الصفا والمروة",
+        arabic: "لَمَّا دَنَا النَّبِيُّ صلى الله عليه وسلم مِنَ الصَّفَا قَرَأَ: ﴿إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَآئِرِ اللَّهِ﴾ أَبْدَأُ بِمَا بَدَأَ اللَّهُ بِهِ)) فَبَدَأَ بِالصَّفَا فَرَقِيَ عَلَيْهِ حَتَّى رَأَى الْبَيْتَ، فَاسْتَقْبَلَ الْقِبْلَةَ، فَوَحَّدَ اللَّهَ وَكبَّرَهُ وَقَالَ: ((لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ، ثُمَّ دَعَا بَيْنَ ذلكَ. قَالَ مِثْلَ هَذَا ثَلاَثَ مَرَّاتٍ)) الْحَدِيثُ. وَفِيهِ: ((فَفَعَلَ عَلَى الْمَرْوَةِ كَمَا فَعَلَ عَلَى الصَّفَا)",
+        translation: "Jabir  said when describing the Prophet’s  pilgrimage: ‘…and when he approached mount Safa he recited: (Indeed Safa and Marwah are from the places of worship of Allah…) (I begin with what Allah began with.) so he started with Safa and climed it until he could see the KaAAbah, he then faced it and said: (Allah is the greatest, Allah is the greatest, Allah is the greatest.) and then he would say the following three times making a supplication (one should make a personal supplication) after each time: (None has the right to be worshipped except Allah, alone, without partner.To Him belongs all sovereignty and praise and He is over all things amnipotent. None has the right to be worshipped except Allah alone.  He fulfilled His promise, aided His Servant and single-handedly defeated the allies.)) (he  would repeat this action at Marwah.",
+        transliteration: "Jabir  said when describing the Prophet’s  pilgrimage: ‘…and when he approached mount Safa he recited: ( Innas-safa wa-almarwata min shaAAa-iri Allah ….) (Abda-o bima badaal-lahu bih.) so he started with Safa and climed it until he could see the KaAAbah, he then faced it and said: (Allahu akbar, Allahu akbar, Allahu akbar.) and then he would say the following three times making a supplication (one should make a personal supplication) after each time: (La ilaha illal-lahu wahdahu la shareeka lah, lahul-mulku walahul-hamd, wahuwa AAala kulli shayin qadeer, la ilaha illal-lahu wahdah, anjaza waAAdah, wanasara AAabdah, wahazamal -ahzaba wahdah.)(he  would repeat this action at Marwah.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/236.mp3"
+      }
+    ]
   },
   {
     id: 119,
-    name: 'For entering the graveyard',
-    arabicName: 'الدُّعَاءُ عِنْدَ دُخُولِ الْمَقْبَرَةِ',
+    name: "Invocation to be recited on the Day of Arafat",
+    arabicName: "الدعاء يوم عرفة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_120.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Entering graveyard',
-        chapterArabic: 'دُخُولِ الْمَقْبَرَةِ',
-        arabic: 'السَّلَامُ عَلَيْكُمْ يَا أَهْلَ الْقُبُورِ، يَغْفِرُ اللَّهُ لَنَا وَلَكُمْ، أَنْتُمْ سَلَفُنَا وَنَحْنُ بِالْأَثَرِ',
-        translation: 'Peace be upon you, O inhabitants of the graves. May Allah forgive us and you. You have preceded us and we will follow.',
-        transliteration: 'As-salamu \'alaykum ya ahlal-qubur, yaghfirullahu lana wa lakum, antum salafuna wa nahnu bil-athar',
-        reference: 'At-Tirmidhi',
-      },
-    ],
+        id: 237,
+        chapter: "Invocation to be recited on the Day of Arafat",
+        chapterArabic: "الدعاء يوم عرفة",
+        arabic: "قَالَ النَّبِيُّ صلى الله عليه وسلم: ((خَيْرُ الدُّعَاءِ دُعَاءُ يَوْمِ عَرَفَةَ، وَخَيْرُ مَا قُلْتُ أَنَا وَالنَّبيُّونَ مِنْ قَبْلِي: لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ)",
+        translation: "The best of supplications is the supplication on the day of AAarafah and the best which I and the Prophets before me have said (is): (None has the right to be worshipped except Allah, alone, without partner. To Him belongs all praise and sovereignty and He is over all things omnipotent.)",
+        transliteration: "The best of supplications is the supplication on the day of AAarafah and the best which I and the Prophets before me have said (is): (La ilaha illal-lahu wahdahu la shareeka lah, lahul-mulku walahul-hamd, wahuwa AAala kulli shayin qadeer.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/237.mp3"
+      }
+    ]
   },
   {
     id: 120,
-    name: 'Hearing Iqamah',
-    arabicName: 'الدُّعَاءُ عِنْدَ سَمَاعِ الْإِقَامَةِ',
+    name: "Supplication to be recited at the sacred area of Muzdalifah",
+    arabicName: "الذكر عند المشعر الحرام",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_121.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Hearing Iqamah',
-        chapterArabic: 'سَمَاعِ الْإِقَامَةِ',
-        arabic: 'اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ...',
-        translation: 'Same as the Adhan dua. The Prophet ﷺ said: When the Iqamah is called, the gates of heaven are opened and du\'a is accepted.',
-        transliteration: 'Same as Adhan dua',
-        reference: 'Muslim',
-      },
-    ],
+        id: 238,
+        chapter: "Supplication to be recited at the sacred area of Muzdalifah",
+        chapterArabic: "الذكر عند المشعر الحرام",
+        arabic: "رَكِبَ النَّبِيُّ صلى الله عليه وسلم الْقَصْوَاءَ حَتَّى أَتَى الْمَشْعَرَ الْحَرَامَ فَاسْتَقْبَلَ الْقِبْلَةَ (فَدَعَاهُ، وَكَبَّرَهُ، وَهَللَّهُ، وَوَحَّدَهُ) فَلَمْ يَزَلْ وَاقِفاً حَتَّى أَسْفَرَ جِدَّاً فَدَفَعَ قَبْلَ أَنْ تَطْلُعَ الشَّمسُ.",
+        translation: "The Prophet rode his camel, Al-Qaswa, until he reached the sacred area (Al-Mash aril Haraam). Then he faced the Qiblah and invoked Allah, and repeatedly said the words: Allaahu Akbar (Allah is the Most Great), Allaahu Ahad (Allah is One) and Laa ilaaha illallaah (There is none worthy of worship but Allah). He remained stationary until the sky became yellow with the dawn, and then pressed on before sunrise.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/238.mp3"
+      }
+    ]
   },
   {
     id: 121,
-    name: 'For increase in sustenance',
-    arabicName: 'دُعَاءُ الرِّزْقِ',
+    name: "Saying Allahu Akbar while stoning the three pillars at Mina",
+    arabicName: "التكبير عند رمي الجمار مع كل حصاة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_122.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Sustenance',
-        chapterArabic: 'الرِّزْقِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا',
-        translation: 'O Allah, I ask You for beneficial knowledge, good provision, and accepted deeds.',
-        transliteration: 'Allahumma inni as\'aluka \'ilman nafi\'an, wa rizqan tayyiban, wa \'amalan mutaqabbalan',
-        reference: 'Ibn Majah',
-      },
-      {
-        id: nextId(),
-        chapter: 'Sustenance',
-        chapterArabic: 'الرِّزْقِ',
-        arabic: 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ',
-        translation: 'O Allah, suffice me with what You have allowed instead of what You have forbidden, and make me independent of all others besides You.',
-        transliteration: 'Allahummakfini bihalalika \'an haramik, wa aghnini bifadlika \'amman siwak',
-        reference: 'At-Tirmidhi',
-      },
-    ],
+        id: 239,
+        chapter: "Saying Allahu Akbar while stoning the three pillars at Mina",
+        chapterArabic: "التكبير عند رمي الجمار مع كل حصاة",
+        arabic: "(يُكَبِّرُ كُلَّمَا رَمَى بِحَصَاةٍ عِنْدَ الْجِمَارِ الثَّلاَثِ، ثُمَّ يَتَقَدَّمُ، ويَقِفُ يَدْعُو مُسْتَقْبِلَ الْقِبلَةِ، رَافِعاً يَدَيْهِ بَعْدَ الْجَمْرَةِ الْأُولَى وَالثَّانِيَةِ. أَمَّا جَمْرَةُ الْعَقَبَةِ فَيَرْمِيهَا وَيُكَبِّرُ عِنْدَ كُلِّ حَصَاةٍ وَيَنْصَرِفُ وَلاَ يَقِفُ عِنْدَهَا)",
+        translation: "The Prophet PBUH said Allaahu 'Akbar (Allah is the Most Great) with each pebble he threw at the three pillars. Then he went forward, stood facing the Qiblah and raised his hands and called upon Allah. That was after (stoning) the first and second pillar As for the third, he stoned it and called out Allahu Akbar with every pebble he threw but when he was finished he left without standing at it (for supplications",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/239.mp3"
+      }
+    ]
   },
   {
     id: 122,
-    name: 'Supplication for entering Ihram',
-    arabicName: 'الدُّعَاءُ عِنْدَ الْإِحْرَامِ',
+    name: "What to say when surprised or startled",
+    arabicName: "دعاء التعجب والأمر السار",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_123.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Entering Ihram',
-        chapterArabic: 'الْإِحْرَامِ',
-        arabic: 'لَبَّيْكَ اللَّهُمَّ عُمْرَةً (أَوْ حَجًّا)',
-        translation: 'Here I am, O Allah, for Umrah (or Hajj).',
-        transliteration: 'Labbayk Allahumma \'Umratan (or Hajjan)',
-        reference: 'Al-Bukhari, Muslim',
+        id: 240,
+        chapter: "What to say when surprised or startled",
+        chapterArabic: "دعاء التعجب والأمر السار",
+        arabic: "(سُبْحَانَ اللَّهِ!)",
+        translation: "How perfect Allah is.",
+        transliteration: "Subhanal-lah!.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/240.mp3"
       },
       {
-        id: nextId(),
-        chapter: 'Entering Ihram',
-        chapterArabic: 'الْإِحْرَامِ',
-        arabic: 'اللَّهُمَّ هَٰذِهِ حِجَّةٌ لَا رِيَاءَ فِيهَا وَلَا سُمْعَةَ',
-        translation: 'O Allah, this is a pilgrimage in which there is no showing off or seeking reputation.',
-        transliteration: 'Allahumma hadhihi hijjatun la riya\'a fiha wa la sum\'ah',
-        reference: 'Ibn Majah',
-      },
-    ],
+        id: 241,
+        chapter: "What to say when surprised or startled",
+        chapterArabic: "دعاء التعجب والأمر السار",
+        arabic: "(اللَّهُ أَكْبَرُ!)",
+        translation: "Allah is the greatest.",
+        transliteration: "Allahu akbar.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/241.mp3"
+      }
+    ]
   },
   {
     id: 123,
-    name: 'Comprehensive duas from the Prophet ﷺ',
-    arabicName: 'جَوَامِعُ الدُّعَاءِ',
+    name: "What to say when something that pleases you happens",
+    arabicName: "ما يفعل من أتاه أمر يسره",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_124.mp3",
     duas: [
       {
-        id: nextId(),
-        chapter: 'Comprehensive duas',
-        chapterArabic: 'جَوَامِعُ الدُّعَاءِ',
-        arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
-        translation: 'Our Lord, give us good in this world and good in the Hereafter, and save us from the punishment of the Fire.',
-        transliteration: 'Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina \'adhaban-nar',
-        reference: 'Al-Bukhari, Muslim – Quran 2:201',
-      },
-      {
-        id: nextId(),
-        chapter: 'Comprehensive duas',
-        chapterArabic: 'جَوَامِعُ الدُّعَاءِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنَ الْخَيْرِ كُلِّهِ عَاجِلِهِ وَآجِلِهِ مَا عَلِمْتُ مِنْهُ وَمَا لَمْ أَعْلَمْ. وَأَعُوذُ بِكَ مِنَ الشَّرِّ كُلِّهِ عَاجِلِهِ وَآجِلِهِ مَا عَلِمْتُ مِنْهُ وَمَا لَمْ أَعْلَمْ',
-        translation: 'O Allah, I ask You for all that is good, in this world and the Hereafter, what I know of and what I do not. I seek refuge in You from all evil, in this world and the Hereafter, what I know of and what I do not.',
-        transliteration: 'Allahumma inni as\'aluka minal-khayri kullihi \'ajilihi wa ajilih, ma \'alimtu minhu wa ma lam a\'lam. Wa a\'udhu bika minash-sharri kullihi \'ajilihi wa ajilih, ma \'alimtu minhu wa ma lam a\'lam',
-        reference: 'Ibn Majah – Dua of Aisha (RA)',
-      },
-      {
-        id: nextId(),
-        chapter: 'Comprehensive duas',
-        chapterArabic: 'جَوَامِعُ الدُّعَاءِ',
-        arabic: 'اللَّهُمَّ أَصْلِحْ لِي دِينِي الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي، وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ، وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ',
-        translation: 'O Allah, set right my religion which is the safeguard of my affairs. Set right my worldly life in which is my livelihood. Set right my Hereafter which is my final return. Make life an increase for me in every good, and make death a rest for me from every evil.',
-        transliteration: 'Allahumma aslih li dini alladhi huwa \'ismatu amri, wa aslih li dunyaya allati fiha ma\'ashi, wa aslih li akhirati allati fiha ma\'adi, waj\'alil-hayata ziyadatan li fi kulli khayr, waj\'alil-mawta rahatan li min kulli sharr',
-        reference: 'Muslim',
-      },
-      {
-        id: nextId(),
-        chapter: 'Comprehensive duas',
-        chapterArabic: 'جَوَامِعُ الدُّعَاءِ',
-        arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَمَا قَرَّبَ إِلَيْهَا مِنْ قَوْلٍ أَوْ عَمَلٍ، وَأَعُوذُ بِكَ مِنَ النَّارِ وَمَا قَرَّبَ إِلَيْهَا مِنْ قَوْلٍ أَوْ عَمَلٍ',
-        translation: 'O Allah, I ask You for Paradise and for every word or deed that brings me closer to it. I seek refuge in You from the Fire and from every word or deed that brings me closer to it.',
-        transliteration: 'Allahumma inni as\'alukal-Jannata wa ma qarraba ilayha min qawlin aw \'amal, wa a\'udhu bika minan-nari wa ma qarraba ilayha min qawlin aw \'amal',
-        reference: 'Ibn Majah',
-      },
-    ],
+        id: 242,
+        chapter: "What to say when something that pleases you happens",
+        chapterArabic: "ما يفعل من أتاه أمر يسره",
+        arabic: "(كَانَ النَّبيُّ صلى الله عليه وسلم إِذَا أَتَاهُ أَمْرٌ يَسُرُّهُ أَوْ يُسَرُّ بِهِ خَرَّ سَاجِداً شُكْراً لِلَّهِ تَبَارَكَ وَتَعَالَى)",
+        translation: "The Prophet PBUH would prostrate in gratitude to Allah upon receiving news which pleased him or which caused pleasure.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/242.mp3"
+      }
+    ]
   },
+  {
+    id: 124,
+    name: "What to say when you feel a pain in your body",
+    arabicName: "ما يقول من أحس وجعا في جسده",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_125.mp3",
+    duas: [
+      {
+        id: 243,
+        chapter: "What to say when you feel a pain in your body",
+        chapterArabic: "ما يقول من أحس وجعا في جسده",
+        arabic: "(ضَعْ يَدَكَ عَلَى الَّذِي تَألَّمَ مِنْ جَسَدِكَ وَقُلْ: بِسْمِ اللَّهِ، ثَلاَثاً، وَقُلْ سَبْعَ مَرَّاتٍ: أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ)",
+        translation: "Place your hand at the site of the pain and say: (In the name of Allah(three times)) the supplicate seven times: (I take refuge in Allah and within His omnipotence from the evil that I feel and am wary of.)",
+        transliteration: "Place your hand at the site of the pain and say: (Bismil-lah (three times)) the supplicate seven times: (aAAoothu billahi waqudratih min sharri ma ajidu wa-ohathir.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/243.mp3"
+      }
+    ]
+  },
+  {
+    id: 125,
+    name: "What to say when you fear you may afflict something with the evil eye",
+    arabicName: "دعاء من خشي أن يصيب شيئا بعينه",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_126.mp3",
+    duas: [
+      {
+        id: 244,
+        chapter: "What to say when you fear you may afflict something with the evil eye",
+        chapterArabic: "دعاء من خشي أن يصيب شيئا بعينه",
+        arabic: "(إِذَا رَأَى أَحَدُكُم مِنْ أَخِيهِ، أَوْ مِنْ نَفْسِهِ، أَوْ مِنْ مَالِهِ مَا يُعْجِبُهُ [فَلْيَدْعُ لَهُ بِالْبَرَكَةِ] فَإِنَّ الْعَيْنَ حَقٌّ)",
+        translation: "If you see anything of your brother that pleases you, or of his person or of his property [then ask Allah to bless him in it] for the envious eye is real.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/244.mp3"
+      }
+    ]
+  },
+  {
+    id: 126,
+    name: "What to say when you feel frightened",
+    arabicName: "ما يقال عند الفزع",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_127.mp3",
+    duas: [
+      {
+        id: 245,
+        chapter: "What to say when you feel frightened",
+        chapterArabic: "ما يقال عند الفزع",
+        arabic: "لاَ إِلَهَ إِلاَّ اللَّهُ",
+        translation: "There is none worthy of worship but Allah.",
+        transliteration: "La ilaha illal-lah",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/245.mp3"
+      }
+    ]
+  },
+  {
+    id: 127,
+    name: "What to say when slaughtering or sacrificing an animal",
+    arabicName: "ما يقول عند الذبح أو النحر",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_128.mp3",
+    duas: [
+      {
+        id: 246,
+        chapter: "What to say when slaughtering or sacrificing an animal",
+        chapterArabic: "ما يقول عند الذبح أو النحر",
+        arabic: "(بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ [اللَّهُمَّ مِنْكَ وَلَكَ] اللَّهُمَّ تَقَبَّلْ مِنِّي)",
+        translation: "In the name of Allah, and Allah is the greatest.  O Allah, (it is) from You and belongs to You, O Allah, accept this from me.",
+        transliteration: "Bismil-lah wallahu akbar, allahumma minka walak, allahumma taqabbal  minnee.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/246.mp3"
+      }
+    ]
+  },
+  {
+    id: 128,
+    name: "What to say to foil the devil's plots",
+    arabicName: "ما يقول لرد كيد مردة الشياطين",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_129.mp3",
+    duas: [
+      {
+        id: 247,
+        chapter: "What to say to foil the devil's plots",
+        chapterArabic: "ما يقول لرد كيد مردة الشياطين",
+        arabic: "(أَعُوذُ بكَلِمَاتِ اللَّهِ التَّامَّاتِ الَّتِي لاَ يُجَاوِزُهُنَّ بَرٌّ وَلاَ فَاجِرٌ: مِنْ شَرِّ مَا خَلَقَ، وَبَرَأَ وَذَرَأَ، وَمِنْ شَرِّ مَا يَنْزِلُ مِنَ السَّمَاءِ، وَمِنْ شَرِّ مَا يَعْرُجُ فيهَا، وَمِنْ شَرِّ مَا ذَرَأَ فِي الْأَرْضِ، وَمِنْ شَرِّ مَا يَخْرُجُ مِنْهَا، وَمِنْ شَرِّ فِتَنِ اللَّيْلِ وَالنَّهَارِ، وَمِنْ شَرِّ كُلِّ طَارِقٍ إِلاَّ طَارِقاً يَطْرُقُ بِخَيْرٍ يَا رَحْمَنُ)",
+        translation: "I take refuge within Allah’s perfect words which no righteous or unrighteous person can transgress, from all the evil that He has created, made and originated.  (I take refuge) from the evil that descends from the sky and the evil that rises up to it.  (I take refuge) from the evil that is spread on Earth and the evil that springs from her, and I take refuge from the evil of the tribulations of night and day, and the evil of one who visits at night except the one who brings good, O Merciful One.",
+        transliteration: "aAAoothu bikalimatil-lahit-tammat, allatee la yujawizuhunna barrun wala fajir min sharri ma khalaq, wabaraa watharaa, wamin sharri ma yanzilu minas-sama/, wamin sharri ma yaAAruju feeha, wamin sharri ma tharaa fil-ard, wamin sharri ma yakhruju minha, wamin sharri fitnanil-layli wannahar, wamin sharri kulli tariqin illa tariqan yatruqu bikhayrin ya Rahman.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/247.mp3"
+      }
+    ]
+  },
+  {
+    id: 129,
+    name: "Repentance and seeking forgiveness",
+    arabicName: "الاستغفار و التوبة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_130.mp3",
+    duas: [
+      {
+        id: 248,
+        chapter: "Repentance and seeking forgiveness",
+        chapterArabic: "الاستغفار و التوبة",
+        arabic: "قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم: ((وَاللَّهِ إِنِّي لأَسْتَغفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ فِي الْيَوْمِ أَكْثَرَ مِنْ سَبْعِينَ مَرَّةٍ)",
+        translation: "The Messenger of Allah  said: ‘By Allah, I seek forgiveness and repent to Allah, more than seventy times a day.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/248.mp3"
+      },
+      {
+        id: 249,
+        chapter: "Repentance and seeking forgiveness",
+        chapterArabic: "الاستغفار و التوبة",
+        arabic: "وَقَالَ صلى الله عليه وسلم: ((يَا أَيُّهَا النَّاسُ تُوبُوا إِلَى اللَّهِ فَإِنِّي أَتُوبُ فِي الْيَوْمِ إِلَيْهِ مِائَةَ مَرَّةٍ)",
+        translation: "He  also said: ‘O People, Repent! Verily I repent to Allah, a hundred times a day.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/249.mp3"
+      },
+      {
+        id: 250,
+        chapter: "Repentance and seeking forgiveness",
+        chapterArabic: "الاستغفار و التوبة",
+        arabic: "وَقَالَ صلى الله عليه وسلم: ((مَنْ قَالَ أَسْتَغْفِرُ اللَّهَ الْعَظيمَ الَّذِي لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ القَيّوُمُ وَأَتُوبُ إِلَيهِ، غَفَرَ اللَّهُ لَهُ وَإِنْ كَانَ فَرَّ مِنَ الزَّحْفِ)",
+        translation: "He  also said: ‘Whoever says:(I seek Allah’s forgiveness, besides whom, none has the right to be worshipped except He, The Ever Living, The Self-Subsisting and Supporter of all, and I turn to Him in repentance.) Allah would forgive him even if he was one who fled during the advance of an army.",
+        transliteration: "He  also said: ‘Whoever says:(Astaghfirul-lahal-lathee la ilaha illa huwal-hayyul-qayyoomu wa-atoobu ilayh.) Allah would forgive him even if he was one who fled during the advance of an army.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/250.mp3"
+      },
+      {
+        id: 251,
+        chapter: "Repentance and seeking forgiveness",
+        chapterArabic: "الاستغفار و التوبة",
+        arabic: "وَقَالَ صلى الله عليه وسلم: ((أَقْرَبُ مَا يَكُونُ الرَّبُّ مِنَ الْعَبْدِ فِي جَوْفِ اللَّيْلِ الآخِرِ فَإِنِ اسْتَطَعْتَ أَنْ تَكُونَ مِمَّنْ يَذْكُرُ اللَّهَ فِي تِلْكَ السَّاعَةِ فَكُنْ)",
+        translation: "He  said: ‘The nearest the Lord comes to His servant is in the middle of the night, so if you are able to be of those who remember Allah at that time, then be so.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/251.mp3"
+      },
+      {
+        id: 252,
+        chapter: "Repentance and seeking forgiveness",
+        chapterArabic: "الاستغفار و التوبة",
+        arabic: "وَقَالَ صلى الله عليه وسلم: ((أَقْرَبُ مَا يَكُونُ الْعَبْدُ مِنْ رَبِّهِ وَهُوَ سَاجِدٌ فَأَكثِرُوا الدُّعَاءَ)",
+        translation: "He  also said: ‘The nearest a servant is to his Lord is when he is prostrating, so supplicate much therein.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/252.mp3"
+      },
+      {
+        id: 253,
+        chapter: "Repentance and seeking forgiveness",
+        chapterArabic: "الاستغفار و التوبة",
+        arabic: "وَقَالَ صلى الله عليه وسلم: ((إِنَّهُ لَيُغَانُ عَلَى قَلْبِي وَإِنِّي لأَسْتَغْفِرُ اللَّهَ فِي الْيَوْمِ مِائَةَ مَرَّةٍ)",
+        translation: "He  also said: ‘verily my heart becomes preoccupied, and verily I seek Allah’s forgiveness a hundred times a day.)(preoccupied: i.e. in a state of ‘forgetfulness’. The Prophet  always used to increase in his remembrance of his Lord, in attaining a nearness to Allah and having consciousness of Allah to the extent that if this intensity lessened in anyway, he would regard it as a sin and would then race to seek forgiveness from Allah.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/253.mp3"
+      }
+    ]
+  },
+  {
+    id: 130,
+    name: "The excellence of remembering Allah",
+    arabicName: "فضل التسبيح و التحميد، و التهليل، و التكبير",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_131.mp3",
+    duas: [
+      {
+        id: 254,
+        chapter: "The excellence of remembering Allah",
+        chapterArabic: "فضل التسبيح و التحميد، و التهليل، و التكبير",
+        arabic: "قَالَ صلى الله عليه وسلم مَنْ قَالَ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ فِي يَوْمٍ مِائَةَ مَرَّةٍ حُطَّتْ خَطَايَاهُ وَلَوْ كَانَتْ مِثْلَ زَبَدِ الْبَحْر)",
+        translation: "Whoever says:(How perfect Allah is and I praise Him.) a hundred times during the day, his sins are wiped away, even if they are like the foam of the sea.",
+        transliteration: "Whoever says:(Subhanal-lahi wabihamdih.) a hundred times during the day, his sins are wiped away, even if they are like the foam of the sea.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/254.mp3",
+        repeat: 100
+      },
+      {
+        id: 255,
+        chapter: "The excellence of remembering Allah",
+        chapterArabic: "فضل التسبيح و التحميد، و التهليل، و التكبير",
+        arabic: "وَقَالَ صلى الله عليه وسلم: ((مَنْ قَالَ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ عَشْرَ مِرَارٍ، كَانَ كَمَنْ أَعْتَقَ أَرْبَعَةَ أَنْفُسٍ مِنْ وَلَدِ إِسْمَاعِيلَ)",
+        translation: "Abu Hurayrah  reported that the Messenger of Allah  said: ‘Whoever says: (None has the right to be worshipped except Allah, alone, without partner. To Him belongs all sovereignty and praise and He is over all things omnipotent.) a hundred times during the day, has the reward of freeing ten slaves, a hundred good deeds are recorded for him and a hundred bad deeds are wiped away and he has gained refuge from the devil that day until evening and none shall come with anything better except someone who has done more.",
+        transliteration: "Abu Hurayrah  reported that the Messenger of Allah  said: ‘Whoever says: (La ilaha illal-lahu wahdahu la shareeka lah, lahul-mulku walahul-hamd, wahuwa AAala kulli shayin qadeer.) a hundred times during the day, has the reward of freeing ten slaves, a hundred good deeds are recorded for him and a hundred bad deeds are wiped away and he has gained refuge from the devil that day until evening and none shall come with anything better except someone who has done more.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/255.mp3",
+        repeat: 10
+      },
+      {
+        id: 256,
+        chapter: "The excellence of remembering Allah",
+        chapterArabic: "فضل التسبيح و التحميد، و التهليل، و التكبير",
+        arabic: "وَقَالَ صلى الله عليه وسلم: ((كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحانَ اللَّهِ الْعَظِيمِ)",
+        translation: "Aboo Hurayrah  reported that the Messenger of Allah  said:’(There are) Two words, (which are ) light on the tongue, heavy on the Scale and beloved to The Most Gracious: (How perfect Allah is and I praise Him. How perfect Allah is, The Supreme.)",
+        transliteration: "Aboo Hurayrah  reported that the Messenger of Allah  said:’(There are) Two words, (which are ) light on the tongue, heavy on the Scale and beloved to The Most Gracious: (Subhanal-lahi wabihamdih, wasubhanal-lahil-AAatheem.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/256.mp3"
+      },
+      {
+        id: 257,
+        chapter: "The excellence of remembering Allah",
+        chapterArabic: "فضل التسبيح و التحميد، و التهليل، و التكبير",
+        arabic: "وَقَالَ صلى الله عليه وسلم: ((لَأَنْ أَقُولَ سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكْبَرُ، أَحَبُّ إِلَيَّ مِمَّا طَلَعَتْ عَلَيْهِ الشَّمسُ)",
+        translation: "Aboo Hurayrah  reported that the Messenger of Allah  said: ‘Saying: (How perfect Allah is, and all praise is for Allah. None has the right to be worshipped except Allah, and Allah is the greatest.) is more beloved to me than everything the sun has risen over.",
+        transliteration: "Aboo Hurayrah  reported that the Messenger of Allah  said: ‘Saying: (Subhanal-lah, walhamdu lillah, la ilaha illal-lah wallahu akbar.) is more beloved to me than everything the sun has risen over.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/257.mp3"
+      },
+      {
+        id: 258,
+        chapter: "The excellence of remembering Allah",
+        chapterArabic: "فضل التسبيح و التحميد، و التهليل، و التكبير",
+        arabic: "وَقَالَ صلى الله عليه وسلم: ((أَيَعْجِزُ أَحَدُكُم أَنْ يَكْسِبَ كُلَّ يَوْمٍ أَلْفَ حَسَنَةٍ)) فَسَأَلَهُ سَائِلٌ مِنْ جُلَسَائِهِ كَيْفَ يَكْسِبُ أَحَدُنَا أَلْفَ حَسَنَةٍ؟ قَالَ: ((يُسَبِّحُ مِائَةَ تَسْبِيحَةٍ، فَيُكتَبُ لَهُ أَلْفُ حَسَنَةٍ أَوْ يُحَطُّ عَنْهُ أَلْفُ خَطِيئَةٍ)",
+        translation: "Sa’d  said: ‘We were sitting with the Messenger of Allah , and he said: ‘Are any of you unable to gain a thousand good deeds each day?’ Somebody then asked him  : How does one achieve a thousand good deeds? He replied: ‘He should say: (How perfect Allah is.) one hundred times, for a thousand good deeds are recorded for him or a thousand bad deeds are wiped away.",
+        transliteration: "Sa’d  said: ‘We were sitting with the Messenger of Allah , and he said: ‘Are any of you unable to gain a thousand good deeds each day?’ Somebody then asked him  : How does one achieve a thousand good deeds? He replied: ‘He should say: (Subhanal-lah.) one hundred times, for a thousand good deeds are recorded for him or a thousand bad deeds are wiped away.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/258.mp3",
+        repeat: 100
+      },
+      {
+        id: 259,
+        chapter: "The excellence of remembering Allah",
+        chapterArabic: "فضل التسبيح و التحميد، و التهليل، و التكبير",
+        arabic: "(مَنْ قَالَ: سُبْحَانَ اللَّهِ الْعَظِيمِ وَبِحَمْدِهِ غُرِسَتْ لَهُ نَخْلَةٌ فِي الْجَنَّةِ)",
+        translation: "Jabbir  related that the Prophet  said: ‘Whoever says: (How perfect Allah is . The Supreme, and I praise Him.) a palm tree is planted for him in paradise.",
+        transliteration: "Jabbir  related that the Prophet  said: ‘Whoever says: (Subhanal-lahil-AAatheemi wabihamdih.) a palm tree is planted for him in paradise.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/259.mp3"
+      },
+      {
+        id: 260,
+        chapter: "The excellence of remembering Allah",
+        chapterArabic: "فضل التسبيح و التحميد، و التهليل، و التكبير",
+        arabic: "وَقَالَ صلى الله عليه وسلم: ((يَا عَبْدَ اللَّهِ بْنَ قَيْسٍ أَلاَ أَدُلُّكَ عَلَى كَنْزٍ مِنْ كُنُوزِ الْجَنَّةِ))؟ فَقُلْتُ: بَلَى يَا رَسُولَ اللَّهِ، قَالَ: ((قُلْ لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ)",
+        translation: "AAabdullah Ibn Qays  related that the Prophet  said to him: ‘ O ‘AAabdullah Ibn Qays, shall I not inform you of a treasure from the treasures of paradise?’ He  then said: ‘Say: (There is no might nor power except with Allah.)",
+        transliteration: "AAabdullah Ibn Qays  related that the Prophet  said to him: ‘ O ‘AAabdullah Ibn Qays, shall I not inform you of a treasure from the treasures of paradise?’ He  then said: ‘Say: (La  hawla wala quwwata illa billah.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/260.mp3"
+      },
+      {
+        id: 261,
+        chapter: "The excellence of remembering Allah",
+        chapterArabic: "فضل التسبيح و التحميد، و التهليل، و التكبير",
+        arabic: "وَقَالَ صلى الله عليه وسلم: ((أَحَبُّ الْكَلاَمِ إِلَى اللَّهِ أَرْبَعٌ: سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكْبَرُ، لاَ يَضُرُّكَ بِأَيِّهِنَّ بَدَأتَ)",
+        translation: "the most beloved words to Allah are four: (How perfect Allah is, all praise is for Allah. None has the right to be worshipped except Allah and Allah is the greatest.))(it does not matter which of them you start with.",
+        transliteration: "the most beloved words to Allah are four: (Subhanal-lah, walhamdu lillah, wala ilaha illal-lah, wallahu akbar.))(it does not matter which of them you start with.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/261.mp3"
+      },
+      {
+        id: 262,
+        chapter: "The excellence of remembering Allah",
+        chapterArabic: "فضل التسبيح و التحميد، و التهليل، و التكبير",
+        arabic: "جَاءَ أَعْرَابِيٌّ إِلَى رَسُولِ اللَّهِ صلى الله عليه وسلم فَقَالَ: عَلِّمْنِي كَلاماً أَقُولُهُ: قَالَ: ((قُلْ: لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، اللَّهُ أَكْبَرُ كَبِيراً، وَالْحَمْدُ لِلَّهِ كَثِيراً، سُبْحَانَ اللَّهِ رَبِّ العَالَمِينَ، لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ الْعَزِيزِ الْحَكِيمِ)) قَالَ: فَهَؤُلاَءِ لِرَبِّي، فَمَا لِي؟ قَالَ: ((قُلْ: اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَارْزُقْنِي)",
+        translation: "SaAAd Ibn Abee Waqqas  narrated that a man came to the Messenger of Allah  and said to him: ‘Teach me something which I should say?’ He said: ‘Say: (None has the right to be worshipped except Allah, alone without partener. Allah is most great and much praise is for Allah. How perfect Allah is, Lord of the worlds. There is no might nor power except with Allah, The Exalted in might, The Wise.) the man then said: ‘These are for my Lord, and what is for me?’ He  replied: ‘Say:(O Allah, forgive me, have mercy upon me, guide me and grant me sustenance.)",
+        transliteration: "SaAAd Ibn Abee Waqqas  narrated that a man came to the Messenger of Allah  and said to him: ‘Teach me something which I should say?’ He said: ‘Say: (La ilaha illal-lah, wahdahu la shareeka lah, Allahu akbaru kabeera, walhamdu lillahi katheera, subhanal-lahi rabbil-AAalameen, la hawla wala quwwata illa billahil-AAazeezil-hakeem.) the man then said: ‘These are for my Lord, and what is for me?’ He  replied: ‘Say:(Allahummagh-fir lee, warhamnee, wahdinee, warzuqnee.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/262.mp3"
+      },
+      {
+        id: 263,
+        chapter: "The excellence of remembering Allah",
+        chapterArabic: "فضل التسبيح و التحميد، و التهليل، و التكبير",
+        arabic: "كَانَ الرَّجُلُ إِذَا أَسْلَمَ عَلَّمَهُ النَّبيُّ صلى الله عليه وسلم الصَّلاَةَ ثُمَّ أَمَرَهُ أَنْ يَدْعُوَ بِهَؤُلاَءِ الْكَلِمَاتِ: ((اللَّهُمَّ اغْفِرِ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَعَافِنِي وَارْزُقْنِي)",
+        translation: "Tariq Al-AshjaAAee  said: ‘When someone would embrace Islam, the Prophet  would teach him how to perform prayer and then order him to supplicate with the following words: (O Allah, forgive me, have mercy upon me, guide me, give me health and grant me sustenance.)",
+        transliteration: "Tariq Al-AshjaAAee  said: ‘When someone would embrace Islam, the Prophet  would teach him how to perform prayer and then order him to supplicate with the following words: (Allahummagh-fir lee, warhamnee, wahdinee, waAAafinee warzuqnee.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/263.mp3"
+      },
+      {
+        id: 264,
+        chapter: "The excellence of remembering Allah",
+        chapterArabic: "فضل التسبيح و التحميد، و التهليل، و التكبير",
+        arabic: "(إِنَّ أَفْضَلَ الدُّعَاءِ الْحَمْدُ لِلَّهِ، وَأَفْضَلَ الذِّكْرِ لاَ إِلَهَ إِلاَّ اللَّهُ)",
+        translation: "Jabir  Ibn ‘AAabdullah  related that the Messenger of Allah  said: ‘Verily, the best supplication is: (All praise is for Allah.) and indeed, the best form of remembrance is: (None has the right to be worshipped except Allah.)",
+        transliteration: "Jabir  Ibn ‘AAabdullah  related that the Messenger of Allah  said: ‘Verily, the best supplication is: (Alhamdu lillah) and indeed, the best form of remembrance is: (La ilaha illal-lah.)",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/264.mp3"
+      },
+      {
+        id: 265,
+        chapter: "The excellence of remembering Allah",
+        chapterArabic: "فضل التسبيح و التحميد، و التهليل، و التكبير",
+        arabic: "الباقيات الصالحات : سبحان الله والحمد لله ، ولا إله إلا الله ،والله أكبر ،و لا حول ولا قوة إلا بالله",
+        translation: "The good deeds which endure are 'Glorified is Allah', and 'The praise is for Allah', and 'but There is none worthy of worship Allah', and 'Allah is the Most Great', and 'There is no power and no might except by Allah'",
+        transliteration: "The good deeds which endure are 'Subhaanallaah.', and 'Walhamdulillaah.', and 'Wa laa ilaaha illallaah'., and 'Wallaahu Akbar',and 'Wa laa hawla wa laa guwawala illaa billaah'.",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/265.mp3"
+      }
+    ]
+  },
+  {
+    id: 131,
+    name: "How the Prophet glorified Allah",
+    arabicName: "كيف كان النبي يسبح؟",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_132.mp3",
+    duas: [
+      {
+        id: 266,
+        chapter: "How the Prophet glorified Allah",
+        chapterArabic: "كيف كان النبي يسبح؟",
+        arabic: "عَنْ عَبْدِ اللَّهِ بْنِ عَمْرٍو رضي الله عنه قَالَ: ((رَأَيْتُ النَّبيَّ صلى الله عليه وسلم يَعْقِدُ التَّسْبِيحَ)) وفي زيادةٍ: ((بِيَمِينِهِ)",
+        translation: "Tasbeeh, it means here, to say: (Subhanal-lah, alhamdu lillah, Allahu akbar.)) (AAabdullah Ibn AAamr  said: ’I saw the prophet  make tasbeeh with his right hand.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/266.mp3"
+      }
+    ]
+  },
+  {
+    id: 132,
+    name: "Types of goodness and good etiquette for community life",
+    arabicName: "من أنواع الخير والآداب الجامعة",
+    audioUrl: "http://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_133.mp3",
+    duas: [
+      {
+        id: 267,
+        chapter: "Types of goodness and good etiquette for community life",
+        chapterArabic: "من أنواع الخير والآداب الجامعة",
+        arabic: "",
+        translation: "When evening descends, bring your children indoors for the devils scatter out at this hour. Then after the passing of an hour (i.e. the first hour) of the night, (you may) let them (the children) go. Close your doors while mentioning the Name of Allah, for the devil may not open a closed door. Fasten your waterskins mentioning the Name of Allah. Cover your eating vessels mentioning the Name of Allah even if you just put something over it, and extinguish your lamps. Peace and blessing be upon our Prophet, Muhammad, and upon his family and his Companions, all of them.",
+        transliteration: "",
+        audioUrl: "http://www.hisnmuslim.com/audio/ar/267.mp3"
+      }
+    ]
+  }
 ];
 
-// Helper to get all duas flattened
-export const getAllDuas = (): HisnDua[] => {
-  return hisnAlMuslim.flatMap(chapter => chapter.duas);
-};
 
-// Get total count
-export const getTotalDuaCount = (): number => {
-  return hisnAlMuslim.reduce((count, chapter) => count + chapter.duas.length, 0);
-};
+/** Flat list of all duas across all chapters */
+let allDuasCache: (HisnDua & { chapter: string; chapterArabic: string })[] | null = null;
+
+export function getAllDuas(): (HisnDua & { chapter: string; chapterArabic: string })[] {
+  if (allDuasCache) return allDuasCache;
+  allDuasCache = hisnAlMuslim.flatMap(ch =>
+    ch.duas.map(d => ({
+      ...d,
+      chapter: ch.name,
+      chapterArabic: ch.arabicName,
+    }))
+  );
+  return allDuasCache;
+}
+
+export function getTotalDuaCount(): number {
+  return hisnAlMuslim.reduce((sum, ch) => sum + ch.duas.length, 0);
+}
