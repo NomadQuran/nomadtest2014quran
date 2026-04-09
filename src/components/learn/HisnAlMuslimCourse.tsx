@@ -1,8 +1,8 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { debouncedSaveLearningData } from '@/hooks/useCloudSync';
 import { supabase } from '@/integrations/supabase/client';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
-import { ArrowLeft, Search, Book, ChevronDown, ChevronUp, Bookmark, BookmarkCheck } from 'lucide-react';
+import { ArrowLeft, Search, Book, ChevronDown, ChevronUp, Bookmark, BookmarkCheck, Play, Pause, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { hisnAlMuslim, HisnChapter, HisnDua, getAllDuas, getTotalDuaCount } from '@/data/hisnAlMuslim';
@@ -34,11 +34,74 @@ interface HisnAlMuslimCourseProps {
   onClose: () => void;
 }
 
+/** Shared audio instance for dua playback */
+const useDuaAudio = () => {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playingId, setPlayingId] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const cleanup = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+      audioRef.current.oncanplaythrough = null;
+      audioRef.current.pause();
+      audioRef.current.src = '';
+      audioRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => cleanup, [cleanup]);
+
+  const toggle = useCallback((duaId: number, url?: string) => {
+    if (playingId === duaId) {
+      cleanup();
+      setPlayingId(null);
+      setLoading(false);
+      return;
+    }
+
+    if (!url) return;
+    cleanup();
+    setLoading(true);
+    setPlayingId(duaId);
+
+    const audio = new Audio(url);
+    audioRef.current = audio;
+
+    audio.oncanplaythrough = () => {
+      setLoading(false);
+      audio.play().catch(() => {
+        setPlayingId(null);
+        setLoading(false);
+      });
+    };
+
+    audio.onended = () => {
+      setPlayingId(null);
+      setLoading(false);
+    };
+
+    audio.onerror = () => {
+      setPlayingId(null);
+      setLoading(false);
+    };
+
+    audio.load();
+    triggerHaptic('light');
+  }, [playingId, cleanup]);
+
+  return { playingId, loading, toggle };
+};
+
 const DuaCard: React.FC<{
   dua: HisnDua;
   isBookmarked: boolean;
   onToggleBookmark: () => void;
-}> = ({ dua, isBookmarked, onToggleBookmark }) => {
+  isPlaying: boolean;
+  isLoading: boolean;
+  onToggleAudio: () => void;
+}> = ({ dua, isBookmarked, onToggleBookmark, isPlaying, isLoading, onToggleAudio }) => {
   const [expanded, setExpanded] = useState(true);
 
   return (
@@ -52,8 +115,32 @@ const DuaCard: React.FC<{
           {dua.reference && (
             <span className="text-xs text-muted-foreground">{dua.reference}</span>
           )}
+          {dua.repeat && dua.repeat > 1 && (
+            <span className="text-xs bg-accent/20 text-accent-foreground px-2 py-0.5 rounded-full">
+              ×{dua.repeat}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-1">
+          {dua.audioUrl && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleAudio();
+              }}
+            >
+              {isLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin text-primary" />
+              ) : isPlaying ? (
+                <Pause className="w-4 h-4 text-primary" />
+              ) : (
+                <Play className="w-4 h-4" />
+              )}
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -147,6 +234,7 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
   const [expandedChapter, setExpandedChapter] = useState<number | null>(null);
   const [bookmarks, setBookmarks] = useState<string[]>(loadBookmarks);
   const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
+  const { playingId, loading: audioLoading, toggle: toggleAudio } = useDuaAudio();
 
 
   // Scroll to top on mount and when content changes
@@ -281,11 +369,14 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
                   {expandedChapter === chapter.id && (
                     <div className="mt-3 space-y-3 pl-4 border-l-2 border-primary/20">
                       {chapter.duas.map(dua => (
-                        <DuaCard
+                         <DuaCard
                           key={dua.id}
                           dua={dua}
                           isBookmarked={bookmarks.includes(String(dua.id))}
                           onToggleBookmark={() => toggleBookmark(dua.id)}
+                          isPlaying={playingId === dua.id}
+                          isLoading={audioLoading && playingId === dua.id}
+                          onToggleAudio={() => toggleAudio(dua.id, dua.audioUrl)}
                         />
                       ))}
                     </div>
@@ -320,6 +411,9 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
                         dua={dua}
                         isBookmarked={bookmarks.includes(String(dua.id))}
                         onToggleBookmark={() => toggleBookmark(dua.id)}
+                        isPlaying={playingId === dua.id}
+                        isLoading={audioLoading && playingId === dua.id}
+                        onToggleAudio={() => toggleAudio(dua.id, dua.audioUrl)}
                       />
                     </div>
                   ))}
