@@ -369,11 +369,14 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
                   {expandedChapter === chapter.id && (
                     <div className="mt-3 space-y-3 pl-4 border-l-2 border-primary/20">
                       {chapter.duas.map(dua => (
-                        <DuaCard
+                         <DuaCard
                           key={dua.id}
                           dua={dua}
                           isBookmarked={bookmarks.includes(String(dua.id))}
                           onToggleBookmark={() => toggleBookmark(dua.id)}
+                          isPlaying={playingId === dua.id}
+                          isLoading={audioLoading && playingId === dua.id}
+                          onToggleAudio={() => toggleAudio(dua.id, dua.audioUrl)}
                         />
                       ))}
                     </div>
