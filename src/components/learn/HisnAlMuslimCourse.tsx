@@ -411,6 +411,9 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
                         dua={dua}
                         isBookmarked={bookmarks.includes(String(dua.id))}
                         onToggleBookmark={() => toggleBookmark(dua.id)}
+                        isPlaying={playingId === dua.id}
+                        isLoading={audioLoading && playingId === dua.id}
+                        onToggleAudio={() => toggleAudio(dua.id, dua.audioUrl)}
                       />
                     </div>
                   ))}
