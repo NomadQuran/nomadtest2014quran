@@ -234,6 +234,7 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
   const [expandedChapter, setExpandedChapter] = useState<number | null>(null);
   const [bookmarks, setBookmarks] = useState<string[]>(loadBookmarks);
   const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
+  const { playingId, loading: audioLoading, toggle: toggleAudio } = useDuaAudio();
 
 
   // Scroll to top on mount and when content changes
