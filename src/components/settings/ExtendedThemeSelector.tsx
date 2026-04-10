@@ -760,7 +760,6 @@ const ExtendedThemeSelector: React.FC = () => {
     root.style.setProperty('--popover-foreground', customTheme.foreground);
     root.style.setProperty('--card-foreground', customTheme.foreground);
     root.style.setProperty('--ring', customTheme.primary);
-    root.style.setProperty('--ayah-card-opacity', localStorage.getItem('ayah-card-opacity') || '0.85');
     root.dataset.solidWhiteCard = localStorage.getItem('ayah-card-solid-white') === 'true' ? '1' : '0';
     
     localStorage.setItem(STORAGE_KEY, JSON.stringify(customTheme));
@@ -1011,30 +1010,7 @@ const ExtendedThemeSelector: React.FC = () => {
            </div>
         )}
 
-        {/* Ayah Card Opacity */}
-        <div className="mt-4 p-4 rounded-xl border border-border bg-muted/30">
-          <div className="flex items-center justify-between mb-3">
-            <Label className="text-sm font-medium">Ayah Card Opacity</Label>
-            <span className="text-xs font-mono bg-muted px-2 py-0.5 rounded">
-              {Math.round(ayahCardOpacity * 100)}%
-            </span>
-          </div>
-          <Slider
-            value={[ayahCardOpacity]}
-            onValueChange={(v) => {
-              const val = v[0];
-              setAyahCardOpacity(val);
-              localStorage.setItem('ayah-card-opacity', String(val));
-              document.documentElement.style.setProperty('--ayah-card-opacity', String(val));
-            }}
-            min={0}
-            max={1}
-            step={0.05}
-            className="w-full"
-          />
-          <p className="text-xs text-muted-foreground mt-2">
-            Controls transparency of verse cards
-          </p>
+        {/* Solid card options */}
 
           <div className="flex items-center justify-between mt-4 pt-3 border-t border-border/50">
             <div>

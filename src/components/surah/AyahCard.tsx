@@ -204,7 +204,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
               : solidColor)
             : isRangePlaybackActive && !isCurrentlyPlaying
               ? 'hsl(var(--primary) / 0.15)'
-              : `hsl(var(--custom-ayah-card) / var(--ayah-card-opacity, 0.85))`,
+              : `hsl(var(--custom-ayah-card))`,
         ...(isSolidOverride && { color: '#1a1a1a' }),
       }}
     >
