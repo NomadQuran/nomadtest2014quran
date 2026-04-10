@@ -1011,6 +1011,7 @@ const ExtendedThemeSelector: React.FC = () => {
         )}
 
         {/* Solid card options */}
+        <div className="mt-4 p-4 rounded-xl border border-border bg-muted/30">
 
           <div className="flex items-center justify-between mt-4 pt-3 border-t border-border/50">
             <div>
