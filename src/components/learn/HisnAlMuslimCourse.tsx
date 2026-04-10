@@ -181,9 +181,11 @@ const DuaCard: React.FC<{
         {expanded && (
           <>
             {/* Transliteration */}
-            <p className="text-sm text-muted-foreground italic mb-3">
-              {dua.transliteration}
-            </p>
+            {dua.transliteration && (
+              <p className="text-sm text-muted-foreground italic mb-3">
+                {dua.transliteration}
+              </p>
+            )}
 
             {/* Translation */}
             <p className="text-sm text-foreground/80">
