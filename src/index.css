@@ -30,6 +30,12 @@
   font-display: swap;
 }
 
+/* Smooth scrolling & iOS overscroll jitter fix */
+html, body {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: none;
+}
+
 
 @layer base {
   /* Universal learn page text colors - consistent across all themes */

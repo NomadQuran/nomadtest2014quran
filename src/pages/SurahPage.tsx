@@ -53,6 +53,7 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
       style={{
         contentVisibility: 'auto',
         containIntrinsicSize: 'auto 300px',
+        contain: 'layout style paint',
       }}
     >
       {children}
