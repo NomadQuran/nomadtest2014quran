@@ -324,19 +324,20 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     toast.info('Folder deleted');
   };
 
-  const handleMoveToFolder = (folderId: string) => {
-    if (!moveItem) return;
+  const handleMoveToFolder = (folderId: string, directItem?: { type: 'surah' | 'ayah'; surahNumber: number; ayahNumber?: number }) => {
+    const item = directItem || moveItem;
+    if (!item) return;
     // Remove from any existing folder
     let updated = folderItems.filter(fi =>
-      !(fi.type === moveItem.type && fi.surahNumber === moveItem.surahNumber &&
-        (moveItem.type === 'surah' || fi.ayahNumber === moveItem.ayahNumber))
+      !(fi.type === item.type && fi.surahNumber === item.surahNumber &&
+        (item.type === 'surah' || fi.ayahNumber === item.ayahNumber))
     );
     // Add to new folder
     updated.push({
       folderId,
-      type: moveItem.type,
-      surahNumber: moveItem.surahNumber,
-      ayahNumber: moveItem.ayahNumber,
+      type: item.type,
+      surahNumber: item.surahNumber,
+      ayahNumber: item.ayahNumber,
     });
     setFolderItems(updated);
     saveFolderItems(updated);
@@ -401,7 +402,14 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
           </span>
         ) : folders.length > 0 ? (
           <span
-            onClick={(e) => { e.stopPropagation(); setMoveItem({ type, surahNumber, ayahNumber }); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (folders.length === 1) {
+                handleMoveToFolder(folders[0].id, { type, surahNumber, ayahNumber });
+              } else {
+                setMoveItem({ type, surahNumber, ayahNumber });
+              }
+            }}
             className="p-1 rounded-lg text-muted-foreground hover:text-primary transition-colors"
             title="Move to folder"
           >
