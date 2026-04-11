@@ -1010,6 +1010,32 @@ const ExtendedThemeSelector: React.FC = () => {
            </div>
         )}
 
+        {/* Ayah Card Opacity Slider */}
+        {selectedBackground !== 'none' && !solidWhiteCard && !solidBeigeCard && (
+          <div className="mt-4 p-4 rounded-xl border border-border bg-muted/30">
+            <div className="flex items-center justify-between mb-3">
+              <Label className="text-sm font-medium">Ayah Card Opacity</Label>
+              <span className="text-xs font-mono bg-muted px-2 py-0.5 rounded">
+                {Math.round(ayahCardOpacity * 100)}%
+              </span>
+            </div>
+            <Slider
+              value={[ayahCardOpacity]}
+              onValueChange={([v]) => {
+                setAyahCardOpacity(v);
+                localStorage.setItem('ayah-card-opacity', String(v));
+              }}
+              min={0.3}
+              max={1}
+              step={0.05}
+              className="w-full"
+            />
+            <p className="text-xs text-muted-foreground mt-2">
+              Lower = more transparent with blur, Higher = more solid
+            </p>
+          </div>
+        )}
+
         {/* Solid card options */}
         <div className="mt-4 p-4 rounded-xl border border-border bg-muted/30">
 
