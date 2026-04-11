@@ -121,10 +121,14 @@ const SurahPage: React.FC = () => {
   // Lift DOM reads out of render - compute once per surah load
   const [solidWhiteCard, setSolidWhiteCard] = useState(false);
   const [solidBeigeCard, setSolidBeigeCard] = useState(false);
+  const [ayahCardOpacity, setAyahCardOpacity] = useState(() => {
+    return parseFloat(localStorage.getItem('ayah-card-opacity') || '0.85');
+  });
   
   useEffect(() => {
     setSolidWhiteCard(document.documentElement.dataset.solidWhiteCard === '1');
     setSolidBeigeCard(document.documentElement.dataset.solidBeigeCard === '1');
+    setAyahCardOpacity(parseFloat(localStorage.getItem('ayah-card-opacity') || '0.85'));
   }, [surahNumber]);
 
   const { loading, error, fetchSurah, fetchBismillahTranslation } = useQuranData();
@@ -784,6 +788,7 @@ const SurahPage: React.FC = () => {
                       skipAnimation={skipAnimation}
                       solidWhiteCard={solidWhiteCard}
                       solidBeigeCard={solidBeigeCard}
+                      ayahCardOpacity={ayahCardOpacity}
                       memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
                       showTransliteration={showTransliteration}
                       showTranslation={showTranslation}

@@ -23,6 +23,8 @@ interface AyahCardProps {
   /** Pre-computed from parent to avoid DOM reads in render */
   solidWhiteCard?: boolean;
   solidBeigeCard?: boolean;
+  /** Ayah card background opacity (0-1) */
+  ayahCardOpacity?: number;
   /** Pre-computed memorization level from parent to avoid O(n) lookups */
   memorizedLevel?: number;
   // Props lifted from contexts to avoid context subscriptions bypassing memo
@@ -54,6 +56,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   skipAnimation = false,
   solidWhiteCard = false,
   solidBeigeCard = false,
+  ayahCardOpacity = 0.85,
   memorizedLevel,
   showTransliteration,
   showTranslation,
@@ -188,7 +191,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
     <div 
       ref={cardRef}
       className={cn(
-        "rounded-2xl p-5 shadow-soft border-2 transition-[border-color,box-shadow] duration-300",
+        "rounded-2xl p-5 shadow-soft border-2 transition-[border-color,box-shadow] duration-300 backdrop-blur-md",
         shouldAnimate && "animate-fade-in-up",
         hideBorders
           ? "border-transparent shadow-none"
@@ -204,7 +207,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
               : solidColor)
             : isRangePlaybackActive && !isCurrentlyPlaying
               ? 'hsl(var(--primary) / 0.15)'
-              : `hsl(var(--custom-ayah-card))`,
+              : `hsl(var(--custom-ayah-card) / ${ayahCardOpacity})`,
         ...(isSolidOverride && { color: '#1a1a1a' }),
       }}
     >
