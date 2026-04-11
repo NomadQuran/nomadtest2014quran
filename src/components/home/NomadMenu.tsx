@@ -654,7 +654,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
 
       {/* Create folder dialog */}
       <Dialog open={showCreateFolder} onOpenChange={setShowCreateFolder}>
-        <DialogContent className="max-w-[320px] rounded-2xl">
+        <DialogContent className="max-w-[320px] rounded-2xl z-[300]">
           <DialogHeader>
             <DialogTitle className="text-base">New Folder</DialogTitle>
           </DialogHeader>
@@ -677,7 +677,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
 
       {/* Rename folder dialog */}
       <Dialog open={!!editingFolder} onOpenChange={v => !v && setEditingFolder(null)}>
-        <DialogContent className="max-w-[320px] rounded-2xl">
+        <DialogContent className="max-w-[320px] rounded-2xl z-[300]">
           <DialogHeader>
             <DialogTitle className="text-base">Rename Folder</DialogTitle>
           </DialogHeader>
@@ -700,7 +700,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
 
       {/* Move to folder dialog */}
       <Dialog open={!!moveItem} onOpenChange={v => !v && setMoveItem(null)}>
-        <DialogContent className="max-w-[320px] rounded-2xl">
+        <DialogContent className="max-w-[320px] rounded-2xl z-[300]">
           <DialogHeader>
             <DialogTitle className="text-base">Move to Folder</DialogTitle>
           </DialogHeader>
