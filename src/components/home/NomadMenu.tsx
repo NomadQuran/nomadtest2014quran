@@ -677,7 +677,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
 
       {/* Rename folder dialog */}
       <Dialog open={!!editingFolder} onOpenChange={v => !v && setEditingFolder(null)}>
-        <DialogContent className="max-w-[320px] rounded-2xl">
+        <DialogContent className="max-w-[320px] rounded-2xl z-[300]">
           <DialogHeader>
             <DialogTitle className="text-base">Rename Folder</DialogTitle>
           </DialogHeader>
