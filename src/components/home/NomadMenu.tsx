@@ -401,7 +401,14 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
           </span>
         ) : folders.length > 0 ? (
           <span
-            onClick={(e) => { e.stopPropagation(); setMoveItem({ type, surahNumber, ayahNumber }); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (folders.length === 1) {
+                handleMoveToFolder(folders[0].id, { type, surahNumber, ayahNumber });
+              } else {
+                setMoveItem({ type, surahNumber, ayahNumber });
+              }
+            }}
             className="p-1 rounded-lg text-muted-foreground hover:text-primary transition-colors"
             title="Move to folder"
           >
