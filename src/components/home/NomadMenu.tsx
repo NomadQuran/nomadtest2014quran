@@ -400,11 +400,13 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
           >
             <X className="w-3.5 h-3.5" />
           </span>
-        ) : folders.length > 0 ? (
+        ) : (
           <span
             onClick={(e) => {
               e.stopPropagation();
-              if (folders.length === 1) {
+              if (folders.length === 0) {
+                setShowCreateFolder(true);
+              } else if (folders.length === 1) {
                 handleMoveToFolder(folders[0].id, { type, surahNumber, ayahNumber });
               } else {
                 setMoveItem({ type, surahNumber, ayahNumber });
@@ -415,7 +417,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
           >
             <FolderPlus className="w-3.5 h-3.5" />
           </span>
-        ) : null}
+        )}
       </div>
     </button>
   );
