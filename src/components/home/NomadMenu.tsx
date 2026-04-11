@@ -416,7 +416,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[200] flex flex-col animate-in fade-in duration-200">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-background/95 backdrop-blur-xl" onClick={onClose} />
 
