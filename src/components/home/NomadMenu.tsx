@@ -450,7 +450,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
           </TabsList>
 
           {/* Daily Ayah */}
-          <TabsContent value="daily" className="flex-1 overflow-y-auto pb-8 scrollbar-hide">
+          <TabsContent value="daily" className="flex-1 overflow-y-auto pb-8 scrollbar-none">
             {loadingAyah ? (
               <div className="flex items-center justify-center py-20">
                 <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -499,7 +499,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
           </TabsContent>
 
           {/* History */}
-          <TabsContent value="history" className="flex-1 overflow-y-auto pb-8 scrollbar-hide">
+          <TabsContent value="history" className="flex-1 overflow-y-auto pb-8 scrollbar-none">
             {history.length === 0 ? (
               <p className="text-center text-muted-foreground py-20 text-sm">No history yet</p>
             ) : (
@@ -530,7 +530,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
           </TabsContent>
 
           {/* Bookmarks */}
-          <TabsContent value="bookmarks" className="flex-1 overflow-y-auto pb-8 scrollbar-hide">
+          <TabsContent value="bookmarks" className="flex-1 overflow-y-auto pb-8 scrollbar-none">
             {bookmarkedSurahs.length === 0 && bookmarkedAyahs.length === 0 ? (
               <div className="text-center py-20">
                 <p className="text-muted-foreground text-sm">No bookmarks yet</p>
