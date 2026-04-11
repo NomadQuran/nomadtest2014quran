@@ -372,47 +372,44 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     ayahNumber?: number,
     inFolder = false,
   ) => (
-    <div
+    <button
       key={`${type}-${surahNumber}-${ayahNumber ?? 0}`}
-      className="flex items-center gap-1"
+      onClick={() => navigateToSurah(surahNumber, ayahNumber)}
+      className="w-full flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 transition-colors text-left"
+      style={{ backgroundColor: 'hsl(var(--card) / 0.7)' }}
     >
-      <button
-        onClick={() => navigateToSurah(surahNumber, ayahNumber)}
-        className="flex-1 flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 transition-colors text-left"
-        style={{ backgroundColor: 'hsl(var(--card) / 0.7)' }}
-      >
-        <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
-          <div className="absolute inset-0 rounded-lg rotate-45 bg-gold-gradient" />
-          <span className="relative text-primary-foreground font-semibold text-xs">{surahNumber}</span>
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-foreground">
-            {surahData.englishName}
-            {type === 'ayah' && <span className="text-muted-foreground"> :{ayahNumber}</span>}
-          </p>
-          <p className="text-xs text-muted-foreground">{surahData.englishNameTranslation}</p>
-        </div>
-        <Bookmark className="w-4 h-4 fill-gold text-gold shrink-0" />
-      </button>
-      {/* Move / remove from folder button */}
-      {inFolder ? (
-        <button
-          onClick={() => handleRemoveFromFolder(type, surahNumber, ayahNumber)}
-          className="p-2 rounded-lg text-muted-foreground hover:text-destructive transition-colors shrink-0"
-          title="Remove from folder"
-        >
-          <X className="w-3.5 h-3.5" />
-        </button>
-      ) : folders.length > 0 ? (
-        <button
-          onClick={() => setMoveItem({ type, surahNumber, ayahNumber })}
-          className="p-2 rounded-lg text-muted-foreground hover:text-primary transition-colors shrink-0"
-          title="Move to folder"
-        >
-          <FolderPlus className="w-3.5 h-3.5" />
-        </button>
-      ) : null}
-    </div>
+      <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
+        <div className="absolute inset-0 rounded-lg rotate-45 bg-gold-gradient" />
+        <span className="relative text-primary-foreground font-semibold text-xs">{surahNumber}</span>
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-foreground">
+          {surahData.englishName}
+          {type === 'ayah' && <span className="text-muted-foreground"> :{ayahNumber}</span>}
+        </p>
+        <p className="text-xs text-muted-foreground">{surahData.englishNameTranslation}</p>
+      </div>
+      <div className="flex items-center gap-1.5 shrink-0">
+        <Bookmark className="w-4 h-4 fill-gold text-gold" />
+        {inFolder ? (
+          <span
+            onClick={(e) => { e.stopPropagation(); handleRemoveFromFolder(type, surahNumber, ayahNumber); }}
+            className="p-1 rounded-lg text-muted-foreground hover:text-destructive transition-colors"
+            title="Remove from folder"
+          >
+            <X className="w-3.5 h-3.5" />
+          </span>
+        ) : folders.length > 0 ? (
+          <span
+            onClick={(e) => { e.stopPropagation(); setMoveItem({ type, surahNumber, ayahNumber }); }}
+            className="p-1 rounded-lg text-muted-foreground hover:text-primary transition-colors"
+            title="Move to folder"
+          >
+            <FolderPlus className="w-3.5 h-3.5" />
+          </span>
+        ) : null}
+      </div>
+    </button>
   );
 
   return (
