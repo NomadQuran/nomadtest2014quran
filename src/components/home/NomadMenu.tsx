@@ -450,14 +450,14 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
           </TabsList>
 
           {/* Daily Ayah */}
-          <TabsContent value="daily" className="flex-1 overflow-y-auto pb-8">
+          <TabsContent value="daily" className="flex-1 overflow-y-auto pb-8 scrollbar-hide">
             {loadingAyah ? (
               <div className="flex items-center justify-center py-20">
                 <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
               </div>
             ) : dailyAyah ? (
               <div
-                className="rounded-2xl border border-border/50 p-6 cursor-pointer hover:border-primary/30 transition-colors"
+                className="rounded-2xl border border-border/50 p-6 cursor-pointer hover:border-primary/30 transition-colors max-w-sm mx-auto"
                 style={{ backgroundColor: 'hsl(var(--card) / 0.8)' }}
                 onClick={() => navigateToSurah(dailyAyah.surahNumber, dailyAyah.ayahNumber)}
               >
@@ -499,11 +499,11 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
           </TabsContent>
 
           {/* History */}
-          <TabsContent value="history" className="flex-1 overflow-y-auto pb-8">
+          <TabsContent value="history" className="flex-1 overflow-y-auto pb-8 scrollbar-hide">
             {history.length === 0 ? (
               <p className="text-center text-muted-foreground py-20 text-sm">No history yet</p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2 max-w-sm mx-auto">
                 {history.map((h, i) => (
                   <button
                     key={`${h.surahNumber}-${i}`}
@@ -530,14 +530,14 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
           </TabsContent>
 
           {/* Bookmarks */}
-          <TabsContent value="bookmarks" className="flex-1 overflow-y-auto pb-8">
+          <TabsContent value="bookmarks" className="flex-1 overflow-y-auto pb-8 scrollbar-hide">
             {bookmarkedSurahs.length === 0 && bookmarkedAyahs.length === 0 ? (
               <div className="text-center py-20">
                 <p className="text-muted-foreground text-sm">No bookmarks yet</p>
                 <p className="text-muted-foreground/60 text-xs mt-1">Pin ayahs or bookmark surahs to see them here</p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-4 max-w-sm mx-auto">
                 {/* Create folder button */}
                 <button
                   onClick={() => setShowCreateFolder(true)}
