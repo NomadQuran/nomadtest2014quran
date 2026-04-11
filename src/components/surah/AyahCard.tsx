@@ -23,6 +23,8 @@ interface AyahCardProps {
   /** Pre-computed from parent to avoid DOM reads in render */
   solidWhiteCard?: boolean;
   solidBeigeCard?: boolean;
+  /** Ayah card background opacity (0-1) */
+  ayahCardOpacity?: number;
   /** Pre-computed memorization level from parent to avoid O(n) lookups */
   memorizedLevel?: number;
   // Props lifted from contexts to avoid context subscriptions bypassing memo
@@ -54,6 +56,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   skipAnimation = false,
   solidWhiteCard = false,
   solidBeigeCard = false,
+  ayahCardOpacity = 0.85,
   memorizedLevel,
   showTransliteration,
   showTranslation,
