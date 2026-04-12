@@ -3,6 +3,11 @@
  * Safari's <audio> element doesn't support OGG, but the Web Audio API
  * can decode OGG Vorbis on Safari 15+. Falls back to HTMLAudioElement
  * on browsers with native OGG support for efficiency.
+ *
+ * IMPORTANT (iOS): The AudioContext must be resumed (or the Audio element
+ * created) synchronously inside a user-gesture handler. Any async break
+ * (await, fetch, etc.) before that call causes iOS Safari to silently
+ * block playback.
  */
 
 let audioContext: AudioContext | null = null;
@@ -29,7 +34,8 @@ function getAudioContext(): AudioContext {
 }
 
 /**
- * Resume AudioContext (required after user gesture on iOS)
+ * Resume AudioContext (required after user gesture on iOS).
+ * Returns the context so callers can chain.
  */
 export async function ensureAudioContextResumed(): Promise<void> {
   const ctx = getAudioContext();
@@ -39,8 +45,37 @@ export async function ensureAudioContextResumed(): Promise<void> {
 }
 
 /**
+ * SYNCHRONOUSLY kick-start the AudioContext resume and, for the native
+ * HTMLAudio path, pre-create an Audio element. Call this at the very top
+ * of any click/tap handler BEFORE any `await`.  The returned object
+ * carries the pre-created resources so the async path can reuse them.
+ */
+export function preparePlayback(): { preAudio: HTMLAudioElement | null } {
+  // Touch the AudioContext synchronously so iOS counts it as user-initiated
+  const ctx = getAudioContext();
+  if (ctx.state === 'suspended') {
+    // We intentionally do NOT await here — just kick off the resume
+    ctx.resume();
+  }
+
+  // For browsers with native OGG support, pre-create the Audio element
+  // while we're still inside the synchronous gesture frame.
+  if (canPlayOggNatively) {
+    const audio = new Audio();
+    audio.setAttribute('playsinline', 'true');
+    audio.setAttribute('webkit-playsinline', 'true');
+    return { preAudio: audio };
+  }
+
+  return { preAudio: null };
+}
+
+/**
  * Play an OGG audio URL in a cross-platform way.
  * Returns a promise that resolves true when playback ends.
+ *
+ * Pass a `prepared` object from `preparePlayback()` to reuse
+ * resources created inside the gesture frame.
  */
 export async function playAudioUrl(
   url: string,
@@ -48,14 +83,17 @@ export async function playAudioUrl(
     onPlay?: () => void;
     onEnded?: () => void;
     onError?: (error: Error) => void;
+    prepared?: { preAudio: HTMLAudioElement | null };
   }
 ): Promise<boolean> {
   // Stop any currently playing source
   stopCurrentPlayback();
 
+  const preAudio = options?.prepared?.preAudio ?? null;
+
   // For browsers with native OGG support, use the simpler HTMLAudioElement path
   if (canPlayOggNatively) {
-    return playViaHtmlAudio(url, options);
+    return playViaHtmlAudio(url, options, preAudio);
   }
 
   // Web Audio API path (iOS Safari)
@@ -87,10 +125,12 @@ let activeHtmlAudio: HTMLAudioElement | null = null;
 
 function playViaHtmlAudio(
   url: string,
-  options?: { onPlay?: () => void; onEnded?: () => void; onError?: (error: Error) => void }
+  options?: { onPlay?: () => void; onEnded?: () => void; onError?: (error: Error) => void },
+  preCreatedAudio?: HTMLAudioElement | null,
 ): Promise<boolean> {
   return new Promise((resolve) => {
-    const audio = new Audio();
+    // Re-use the pre-created audio element when available (iOS gesture compat)
+    const audio = preCreatedAudio ?? new Audio();
     activeHtmlAudio = audio;
 
     audio.oncanplaythrough = () => {
@@ -125,7 +165,10 @@ async function playViaWebAudio(
 ): Promise<boolean> {
   try {
     const ctx = getAudioContext();
-    await ensureAudioContextResumed();
+    // Ensure resumed (may already be from preparePlayback, but just in case)
+    if (ctx.state === 'suspended') {
+      await ctx.resume();
+    }
 
     let buffer = bufferCache.get(url);
 
