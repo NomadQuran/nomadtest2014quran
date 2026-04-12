@@ -184,7 +184,7 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
                 "w-40 h-40 rounded-full flex items-center justify-center transition-all",
                 "border-4 shadow-lg active:scale-95",
                 isCompleted
-                  ? "bg-green-500 border-green-400 text-white"
+                  ? "bg-primary border-primary text-primary-foreground"
                   : "bg-card border-primary/30 hover:border-primary text-foreground"
               )}
             >
@@ -205,7 +205,7 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
 
           {isCompleted && (
             <div className="mt-6 text-center">
-              <p className="text-green-500 font-semibold mb-2">MashaAllah! Completed!</p>
+              <p className="text-primary font-semibold mb-2">MashaAllah! Completed!</p>
               <Button variant="outline" onClick={resetCount}>
                 <RotateCcw className="w-4 h-4 mr-2" />
                 Start Again
