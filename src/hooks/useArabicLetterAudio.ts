@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
-import { playAudioUrl, stopCurrentPlayback, ensureAudioContextResumed } from '@/lib/webAudioPlayer';
+import { playAudioUrl, stopCurrentPlayback, preparePlayback } from '@/lib/webAudioPlayer';
 
 // Audio files from Wikimedia Commons - reliable Arabic letter pronunciations
 const LETTER_AUDIO_MAP: Record<string, string> = {
@@ -63,10 +63,13 @@ export const useArabicLetterAudio = (options: UseArabicLetterAudioOptions = {}) 
     setIsLoading(true);
     triggerHaptic('light');
 
-    // Ensure AudioContext is resumed (required by iOS after user gesture)
-    await ensureAudioContextResumed();
+    // CRITICAL: prepare playback SYNCHRONOUSLY inside the gesture handler
+    // before any async work. This ensures iOS Safari counts the AudioContext
+    // resume as user-initiated.
+    const prepared = preparePlayback();
 
     const result = await playAudioUrl(audioUrl, {
+      prepared,
       onPlay: () => {
         if (mountedRef.current) {
           setIsLoading(false);
