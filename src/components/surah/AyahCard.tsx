@@ -252,7 +252,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
             onClick={handleToggleMemorized}
             className={cn(
               "h-8 w-8",
-              !isSolidOverride && (isMemorized ? "text-emerald-500" : "text-muted-foreground hover:text-emerald-400")
+              !isSolidOverride && (isMemorized ? "text-emerald-500 hover:text-emerald-400" : "text-muted-foreground")
             )}
             style={isSolidOverride ? { color: isMemorized ? '#16a34a' : (solidWhiteCard ? '#1a1a1a' : '#4a3728') } : undefined}
           >
