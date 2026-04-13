@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Play, Pause, BookmarkPlus, BookmarkCheck, CheckCircle2, Pin, Share2 } from 'lucide-react';
+import { Play, Pause, Bookmark, CheckCircle2, Share2 } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
