@@ -107,7 +107,15 @@ const AyahCard: React.FC<AyahCardProps> = ({
     e.stopPropagation();
     onTogglePin?.(ayahNumber);
     if (!isPinned) {
-      toast.success('Added to the bookmark list');
+      toast.success('Added to the bookmark list', {
+        action: {
+          label: 'View Bookmarks',
+          onClick: () => {
+            window.location.href = '/';
+            setTimeout(() => window.dispatchEvent(new CustomEvent('open-nomad-menu')), 300);
+          },
+        },
+      });
     } else {
       toast.info('Removed from bookmarks');
     }
