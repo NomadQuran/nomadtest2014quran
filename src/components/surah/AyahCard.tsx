@@ -110,10 +110,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       toast.success('Added to the bookmark list', {
         action: {
           label: 'View Bookmarks',
-          onClick: () => {
-            window.location.href = '/';
-            setTimeout(() => window.dispatchEvent(new CustomEvent('open-nomad-menu')), 300);
-          },
+          onClick: () => window.dispatchEvent(new CustomEvent('open-nomad-menu')),
         },
       });
     } else {
