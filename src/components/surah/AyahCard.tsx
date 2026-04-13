@@ -107,9 +107,9 @@ const AyahCard: React.FC<AyahCardProps> = ({
     e.stopPropagation();
     onTogglePin?.(ayahNumber);
     if (!isPinned) {
-      toast.success('Pinned as reading position');
+      toast.success('Added to the bookmark list');
     } else {
-      toast.info('Unpinned');
+      toast.info('Removed from bookmarks');
     }
   };
 
