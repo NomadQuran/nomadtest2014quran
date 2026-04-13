@@ -256,7 +256,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
             )}
             style={isSolidOverride ? { color: isMemorized ? '#16a34a' : (solidWhiteCard ? '#1a1a1a' : '#4a3728') } : undefined}
           >
-            <CheckCircle2 className={cn("w-4 h-4", isMemorized && "fill-current")} />
+            <CheckCircle2 className={cn("w-5 h-5", isMemorized && "fill-emerald-500/20 stroke-emerald-500")} />
           </Button>
           <Button
             variant={isPinned && !isSolidOverride ? "gold" : "ghost"}
