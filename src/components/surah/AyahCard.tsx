@@ -247,6 +247,18 @@ const AyahCard: React.FC<AyahCardProps> = ({
         
         <div className="flex items-center gap-0.5">
           <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleToggleMemorized}
+            className={cn(
+              "h-8 w-8",
+              !isSolidOverride && (isMemorized ? "text-emerald-500" : "text-muted-foreground hover:text-emerald-400")
+            )}
+            style={isSolidOverride ? { color: isMemorized ? '#16a34a' : (solidWhiteCard ? '#1a1a1a' : '#4a3728') } : undefined}
+          >
+            <CheckCircle2 className={cn("w-4 h-4", isMemorized && "fill-current")} />
+          </Button>
+          <Button
             variant={isPinned && !isSolidOverride ? "gold" : "ghost"}
             size="icon"
             onClick={handleTogglePin}
@@ -256,19 +268,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
             )}
             style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
           >
-            <CheckCircle2 className={cn("w-4 h-4", isPinned && "fill-current")} />
-          </Button>
-          <Button
-            variant={isMemorized && !isSolidOverride ? "gold" : "ghost"}
-            size="icon"
-            onClick={handleToggleMemorized}
-            className={cn(
-              "h-8 w-8",
-              !isSolidOverride && (isMemorized ? "text-secondary-foreground" : "text-muted-foreground hover:text-gold")
-            )}
-            style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
-          >
-            <Bookmark className={cn("w-4 h-4", isMemorized && "fill-current")} />
+            <Bookmark className={cn("w-4 h-4", isPinned && "fill-current")} />
           </Button>
           <Button
             variant="ghost"
