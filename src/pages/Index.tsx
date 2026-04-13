@@ -26,8 +26,13 @@ const Index: React.FC = () => {
       setFrameVariant(getStoredFrameVariant());
       setFrameColor(getStoredFrameColor());
     };
+    const openMenu = () => setNomadMenuOpen(true);
     window.addEventListener('frame-changed', handler);
-    return () => window.removeEventListener('frame-changed', handler);
+    window.addEventListener('open-nomad-menu', openMenu);
+    return () => {
+      window.removeEventListener('frame-changed', handler);
+      window.removeEventListener('open-nomad-menu', openMenu);
+    };
   }, []);
 
   useEffect(() => {
