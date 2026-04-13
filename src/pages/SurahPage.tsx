@@ -86,6 +86,13 @@ const SurahPage: React.FC = () => {
     return s?.numberOfAyahs || 1;
   });
 
+  // Listen for open-nomad-menu event (e.g. from bookmark toast)
+  useEffect(() => {
+    const openMenu = () => setNomadMenuOpen(true);
+    window.addEventListener('open-nomad-menu', openMenu);
+    return () => window.removeEventListener('open-nomad-menu', openMenu);
+  }, []);
+
   // Reset range controls when surah changes
   useEffect(() => {
     const s = surahMap.get(surahNum);
