@@ -227,7 +227,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
             {ayahNumber}
           </span>
           {isPinned && (
-            <Pin 
+            <CheckCircle2 
               className="w-4 h-4"
               style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : { color: 'hsl(var(--gold))' }}
             />
@@ -256,7 +256,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
             )}
             style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
           >
-            <Pin className={cn("w-4 h-4", isPinned && "fill-current")} />
+            <CheckCircle2 className={cn("w-4 h-4", isPinned && "fill-current")} />
           </Button>
           <Button
             variant={isMemorized && !isSolidOverride ? "gold" : "ghost"}
@@ -268,11 +268,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
             )}
             style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
           >
-            {isMemorized ? (
-              <BookmarkCheck className="w-4 h-4" />
-            ) : (
-              <BookmarkPlus className="w-4 h-4" />
-            )}
+            <Bookmark className={cn("w-4 h-4", isMemorized && "fill-current")} />
           </Button>
           <Button
             variant="ghost"
