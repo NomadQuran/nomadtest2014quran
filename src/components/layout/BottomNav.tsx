@@ -4,7 +4,7 @@ import { BookOpen, GraduationCap, Settings, BarChart3, Users } from 'lucide-reac
 import { cn } from '@/lib/utils';
 
 const navItems = [
-  { icon: BookOpen, label: 'Surahs', path: '/' },
+  { icon: BookOpen, label: 'Quran', path: '/' },
   { icon: GraduationCap, label: 'Learn', path: '/learn' },
   { icon: Users, label: 'Friends', path: '/friends' },
   { icon: BarChart3, label: 'Progress', path: '/progress' },
@@ -17,14 +17,14 @@ const BottomNav: React.FC = () => {
   return (
     <nav className="fixed bottom-4 left-0 right-0 z-[100] px-4" style={{ touchAction: 'manipulation' }}>
       <div 
-        className="flex items-center justify-around h-14 max-w-xs mx-auto rounded-2xl border border-border/30 shadow-lg"
+        className="flex items-center justify-around h-16 max-w-xs mx-auto rounded-2xl border border-border/30 shadow-lg"
         style={{
           backgroundColor: 'hsl(var(--background) / 0.7)',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
         }}
       >
-        {navItems.map(({ icon: Icon, path }) => {
+        {navItems.map(({ icon: Icon, label, path }) => {
           const isActive = location.pathname === path || 
             (path === '/' && location.pathname.startsWith('/surah'));
           
@@ -33,13 +33,14 @@ const BottomNav: React.FC = () => {
               key={path}
               to={path}
               className={cn(
-                "flex items-center justify-center p-3 rounded-full transition-all duration-200",
+                "flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200",
                 isActive 
                   ? "text-primary" 
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Icon className="w-6 h-6" />
+              <Icon className="w-5 h-5" />
+              <span className="text-[10px] font-medium leading-none">{label}</span>
             </Link>
           );
         })}
