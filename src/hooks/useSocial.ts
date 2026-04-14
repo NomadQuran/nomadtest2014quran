@@ -329,6 +329,41 @@ export const useUnreadCount = (userId: string | undefined) => {
   return count;
 };
 
+// ── Per-friend unread counts ──
+export const useUnreadPerFriend = (userId: string | undefined) => {
+  const [counts, setCounts] = useState<Record<string, number>>({});
+
+  const fetchCounts = useCallback(async () => {
+    if (!userId) return;
+    const { data, error } = await supabase
+      .from('messages')
+      .select('sender_id')
+      .eq('receiver_id', userId)
+      .eq('read', false);
+    if (error || !data) return;
+    const map: Record<string, number> = {};
+    data.forEach(m => {
+      map[m.sender_id] = (map[m.sender_id] || 0) + 1;
+    });
+    setCounts(map);
+  }, [userId]);
+
+  useEffect(() => { fetchCounts(); }, [fetchCounts]);
+
+  useEffect(() => {
+    if (!userId) return;
+    const channel = supabase
+      .channel('unread-per-friend')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `receiver_id=eq.${userId}` }, () => {
+        fetchCounts();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [userId, fetchCounts]);
+
+  return counts;
+};
+
 // ── Invite link helpers ──
 export const getInviteLink = (inviteCode: string) => {
   return `${window.location.origin}?invite=${inviteCode}`;
