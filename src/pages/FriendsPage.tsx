@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@/components/ui/slider';
 import { useProfile } from '@/context/ProfileContext';
 import { useFriends } from '@/hooks/useFriends';
-import { useActivityFeed, useChallenges, useMessages, useUnreadCount, getInviteLink, findUserByInviteCode, Challenge } from '@/hooks/useSocial';
+import { useActivityFeed, useChallenges, useMessages, useUnreadCount, useUnreadPerFriend, getInviteLink, findUserByInviteCode, Challenge } from '@/hooks/useSocial';
 import { supabase } from '@/integrations/supabase/client';
 import { useLeagues } from '@/hooks/useLeagues';
 import { CreateLeagueDialog } from '@/components/leaderboard/CreateLeagueDialog';
@@ -51,6 +51,7 @@ const FriendsPage: React.FC = () => {
   const { challenges, createChallenge, respondToChallenge, submitScore } = useChallenges(user?.id);
   const { leagues, loading: leaguesLoading, createLeague, joinLeague, leaveLeague, deleteLeague, getLeagueMembers, getLeagueLeaderboard } = useLeagues(user?.id);
   const unreadCount = useUnreadCount(user?.id);
+  const unreadPerFriend = useUnreadPerFriend(user?.id);
 
   const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
@@ -644,7 +645,9 @@ const FriendsPage: React.FC = () => {
                   <p className="text-sm text-muted-foreground">Add friends to start chatting!</p>
                 </Card>
               ) : (
-                friends.map(friend => (
+                friends.map(friend => {
+                  const friendUnread = unreadPerFriend[friend.id] || 0;
+                  return (
                   <Card
                     key={friend.id}
                     className="p-3 flex items-center gap-3 cursor-pointer hover:border-primary/30 transition-colors"
@@ -658,9 +661,16 @@ const FriendsPage: React.FC = () => {
                       <p className="font-medium text-sm">{friend.username || 'Anonymous'}</p>
                       <p className="text-xs text-muted-foreground">Tap to chat</p>
                     </div>
-                    <MessageCircle className="w-4 h-4 text-muted-foreground" />
+                    {friendUnread > 0 ? (
+                      <span className="min-w-5 h-5 px-1 bg-destructive text-destructive-foreground rounded-full text-[11px] font-semibold flex items-center justify-center">
+                        {friendUnread}
+                      </span>
+                    ) : (
+                      <MessageCircle className="w-4 h-4 text-muted-foreground" />
+                    )}
                   </Card>
-                ))
+                  );
+                })
               )}
             </TabsContent>
           </Tabs>
