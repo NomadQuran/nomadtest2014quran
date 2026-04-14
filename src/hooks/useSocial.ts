@@ -340,7 +340,7 @@ export const useUnreadPerFriend = (userId: string | undefined) => {
       .select('sender_id')
       .eq('receiver_id', userId)
       .eq('read', false);
-    if (error || !data) return;
+    if (error || !data) { setCounts({}); return; }
     const map: Record<string, number> = {};
     data.forEach(m => {
       map[m.sender_id] = (map[m.sender_id] || 0) + 1;
@@ -361,7 +361,7 @@ export const useUnreadPerFriend = (userId: string | undefined) => {
     return () => { supabase.removeChannel(channel); };
   }, [userId, fetchCounts]);
 
-  return counts;
+  return { counts, refetch: fetchCounts };
 };
 
 // ── Invite link helpers ──
