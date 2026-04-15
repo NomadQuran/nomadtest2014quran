@@ -593,15 +593,9 @@ const ProgressPage: React.FC = () => {
             </div>
           </TabsContent>
 
-          {/* Leaderboard Tab */}
+          {/* Leaderboard Tab - Friends Only */}
           <TabsContent value="leaderboard" className="space-y-4">
-            <div className="bg-card rounded-2xl p-5 border border-border">
-              <h3 className="font-semibold mb-4 flex items-center gap-2">
-                <Trophy className="w-5 h-5 text-gold" />
-                Global Leaderboard
-              </h3>
-              <LeaderboardList />
-            </div>
+            <FriendsRankings />
           </TabsContent>
 
           {/* Stats Tab - Now has inline charts and insights */}
