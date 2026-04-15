@@ -909,6 +909,14 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
     return messages.findIndex(m => m.sender_id !== userId && !m.read);
   }, [messages, userId]);
 
+  const handleSend = async () => {
+    if (!input.trim()) return;
+    const sanitized = DOMPurify.sanitize(input.trim(), { ALLOWED_TAGS: [] });
+    if (!sanitized) return;
+    await sendMessage(sanitized);
+    setInput('');
+  };
+
   return (
     <>
       <div className="fixed inset-0 bg-center -z-10" style={{ backgroundImage: 'var(--app-background-image)', backgroundColor: 'hsl(var(--custom-background))', backgroundSize: 'var(--app-background-size, cover)', backgroundRepeat: 'var(--app-background-repeat, no-repeat)' }} />
