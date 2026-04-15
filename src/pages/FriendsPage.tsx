@@ -50,7 +50,7 @@ const FriendsPage: React.FC = () => {
   const { activities, loading: activityLoading } = useActivityFeed(user?.id);
   const { challenges, createChallenge, respondToChallenge, submitScore } = useChallenges(user?.id);
   const { leagues, loading: leaguesLoading, createLeague, joinLeague, leaveLeague, deleteLeague, getLeagueMembers, getLeagueLeaderboard } = useLeagues(user?.id);
-  const unreadCount = useUnreadCount(user?.id);
+  const { count: unreadCount, refetch: refetchTotalUnread } = useUnreadCount(user?.id);
   const { counts: unreadPerFriend, refetch: refetchUnread } = useUnreadPerFriend(user?.id);
 
   const [searchParams] = useSearchParams();
@@ -282,7 +282,7 @@ const FriendsPage: React.FC = () => {
   if (chatFriendId) {
     const friend = friends.find(f => f.id === chatFriendId);
     if (!friend) { setChatFriendId(null); return null; }
-    return <ChatView userId={user!.id} friend={friend} onClose={() => { setChatFriendId(null); refetchUnread(); }} />;
+    return <ChatView userId={user!.id} friend={friend} onClose={() => { setChatFriendId(null); refetchUnread(); refetchTotalUnread(); }} />;
   }
 
   return (
