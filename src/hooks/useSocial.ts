@@ -326,7 +326,7 @@ export const useUnreadCount = (userId: string | undefined) => {
     return () => { supabase.removeChannel(channel); };
   }, [userId, fetchCount]);
 
-  return count;
+  return { count, refetch: fetchCount };
 };
 
 // ── Per-friend unread counts ──
