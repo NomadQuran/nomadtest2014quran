@@ -15,7 +15,7 @@ import AchievementBadge from '@/components/achievements/AchievementBadge';
 import AchievementUnlocked from '@/components/achievements/AchievementUnlocked';
 import DailyChallengeCard from '@/components/challenges/DailyChallengeCard';
 import { loadDailyStats } from '@/components/learn/AyahReviewStats';
-import LeaderboardList from '@/components/leaderboard/LeaderboardList';
+import FriendsRankings from '@/components/progress/FriendsRankings';
 import WeeklyActivityHeatmap from '@/components/progress/WeeklyActivityHeatmap';
 import TodaySessionCard from '@/components/progress/TodaySessionCard';
 import MemorizationInsights from '@/components/progress/MemorizationInsights';
@@ -593,15 +593,9 @@ const ProgressPage: React.FC = () => {
             </div>
           </TabsContent>
 
-          {/* Leaderboard Tab */}
+          {/* Leaderboard Tab - Friends Only */}
           <TabsContent value="leaderboard" className="space-y-4">
-            <div className="bg-card rounded-2xl p-5 border border-border">
-              <h3 className="font-semibold mb-4 flex items-center gap-2">
-                <Trophy className="w-5 h-5 text-gold" />
-                Global Leaderboard
-              </h3>
-              <LeaderboardList />
-            </div>
+            <FriendsRankings />
           </TabsContent>
 
           {/* Stats Tab - Now has inline charts and insights */}
