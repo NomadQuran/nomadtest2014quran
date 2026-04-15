@@ -888,18 +888,26 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
   const { messages, loading, sendMessage } = useMessages(userId, friend.id);
   const [input, setInput] = useState('');
   const messagesEndRef = React.useRef<HTMLDivElement>(null);
+  const firstUnreadRef = React.useRef<HTMLDivElement>(null);
+  const hasScrolledToUnread = React.useRef(false);
 
   useEffect(() => {
+    if (loading || messages.length === 0) return;
+    // On first load, scroll to the first unread message; afterwards scroll to bottom for new messages
+    if (!hasScrolledToUnread.current) {
+      hasScrolledToUnread.current = true;
+      if (firstUnreadRef.current) {
+        firstUnreadRef.current.scrollIntoView({ behavior: 'auto', block: 'center' });
+        return;
+      }
+    }
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  }, [messages, loading]);
 
-  const handleSend = async () => {
-    if (!input.trim()) return;
-    const sanitized = DOMPurify.sanitize(input.trim(), { ALLOWED_TAGS: [] });
-    if (!sanitized) return;
-    await sendMessage(sanitized);
-    setInput('');
-  };
+  // Find the index of the first unread message from the friend
+  const firstUnreadIndex = React.useMemo(() => {
+    return messages.findIndex(m => m.sender_id !== userId && !m.read);
+  }, [messages, userId]);
 
   return (
     <>
@@ -928,10 +936,10 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
               No messages yet. Say salam! 👋
             </div>
           ) : (
-            messages.map(msg => {
+            messages.map((msg, idx) => {
               const isMine = msg.sender_id === userId;
               return (
-                <div key={msg.id} className={cn("flex", isMine ? "justify-end" : "justify-start")}>
+                <div key={msg.id} ref={idx === firstUnreadIndex ? firstUnreadRef : undefined} className={cn("flex", isMine ? "justify-end" : "justify-start")}>
                   <div className={cn(
                     "max-w-[75%] rounded-2xl px-4 py-2 text-sm",
                     isMine ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-card border border-border rounded-bl-sm"
