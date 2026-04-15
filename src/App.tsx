@@ -33,6 +33,7 @@ const App = () => (
       <ProfileProvider>
         <QuranProvider>
           <ThemeInitializer />
+          <PWAUpdatePrompt />
           <NotificationChecker />
           <TooltipProvider>
             <Toaster />
