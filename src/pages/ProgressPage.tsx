@@ -15,7 +15,7 @@ import AchievementBadge from '@/components/achievements/AchievementBadge';
 import AchievementUnlocked from '@/components/achievements/AchievementUnlocked';
 import DailyChallengeCard from '@/components/challenges/DailyChallengeCard';
 import { loadDailyStats } from '@/components/learn/AyahReviewStats';
-import LeaderboardList from '@/components/leaderboard/LeaderboardList';
+import FriendsRankings from '@/components/progress/FriendsRankings';
 import WeeklyActivityHeatmap from '@/components/progress/WeeklyActivityHeatmap';
 import TodaySessionCard from '@/components/progress/TodaySessionCard';
 import MemorizationInsights from '@/components/progress/MemorizationInsights';
