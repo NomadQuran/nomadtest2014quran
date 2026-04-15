@@ -12,6 +12,7 @@ import ThemeInitializer from "@/components/ThemeInitializer";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { AudioProvider } from "@/context/AudioContext";
 import MiniPlayer from "@/components/layout/MiniPlayer";
+import PWAUpdatePrompt from "@/components/PWAUpdatePrompt";
 
 // Lazy-loaded pages
 const Index = lazy(() => import("./pages/Index"));
@@ -32,6 +33,7 @@ const App = () => (
       <ProfileProvider>
         <QuranProvider>
           <ThemeInitializer />
+          <PWAUpdatePrompt />
           <NotificationChecker />
           <TooltipProvider>
             <Toaster />
