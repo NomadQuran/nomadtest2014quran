@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Ban, CheckCircle, AlertTriangle, Clock, Undo2, Flag, Eye } from 'lucide-react';
+import { Shield, Ban, CheckCircle, AlertTriangle, Clock, Undo2, Flag, Eye, Users } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { useAdmin } from '@/hooks/useAdmin';
 import { useProfile } from '@/context/ProfileContext';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
+import AdminUserManagement from '@/components/admin/AdminUserManagement';
 
 const REASON_LABELS: Record<string, string> = {
   foul_name: '🚫 Inappropriate Username',
@@ -95,8 +96,12 @@ const AdminPage: React.FC = () => {
             </Card>
           </div>
 
-          <Tabs defaultValue="flags" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-4">
+          <Tabs defaultValue="users" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 mb-4">
+              <TabsTrigger value="users">
+                <Users className="w-3.5 h-3.5 mr-1" />
+                Users
+              </TabsTrigger>
               <TabsTrigger value="flags" className="relative">
                 Auto-Flags
                 {flaggedCount > 0 && (
@@ -104,12 +109,17 @@ const AdminPage: React.FC = () => {
                 )}
               </TabsTrigger>
               <TabsTrigger value="reports" className="relative">
-                User Reports
+                Reports
                 {pendingReports > 0 && (
                   <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-destructive-foreground rounded-full text-[10px] flex items-center justify-center">{pendingReports}</span>
                 )}
               </TabsTrigger>
             </TabsList>
+
+            {/* Users Tab */}
+            <TabsContent value="users">
+              <AdminUserManagement />
+            </TabsContent>
 
             {/* Auto-Flags Tab */}
             <TabsContent value="flags" className="space-y-3">
