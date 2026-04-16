@@ -404,14 +404,14 @@ const AdminUserManagement: React.FC = () => {
 
       {/* Edit avatar dialog */}
       <Dialog open={!!editAvatarUser} onOpenChange={() => setEditAvatarUser(null)}>
-        <DialogContent className="max-h-[80vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-sm max-h-[85vh] flex flex-col">
           <DialogHeader>
-            <DialogTitle>Change Avatar</DialogTitle>
+            <DialogTitle className="text-base">Change Avatar</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="space-y-4 overflow-y-auto flex-1 -mx-1 px-1">
             {/* Current avatar */}
             <div className="flex items-center gap-3">
-              <Avatar className="w-14 h-14 border-2 border-border">
+              <Avatar className="w-12 h-12 border-2 border-border shrink-0">
                 <AvatarImage src={editAvatarUser?.avatar_url || undefined} />
                 <AvatarFallback className="bg-primary/10 text-primary">
                   {editAvatarUser?.username?.charAt(0).toUpperCase() || '?'}
@@ -424,41 +424,39 @@ const AdminUserManagement: React.FC = () => {
             </div>
 
             {/* Upload custom */}
-            <div>
-              <label
-                className={cn(
-                  "flex items-center justify-center gap-2 p-3 border-2 border-dashed border-border rounded-xl cursor-pointer hover:border-primary/50 transition-colors",
-                  uploading && "opacity-50 pointer-events-none"
-                )}
-              >
-                {uploading ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : (
-                  <Upload className="w-5 h-5 text-muted-foreground" />
-                )}
-                <span className="text-sm text-muted-foreground">
-                  {uploading ? 'Uploading...' : 'Upload custom image'}
-                </span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleUploadAvatar}
-                  disabled={uploading}
-                />
-              </label>
-            </div>
+            <label
+              className={cn(
+                "flex items-center justify-center gap-2 p-3 border-2 border-dashed border-border rounded-xl cursor-pointer hover:border-primary/50 transition-colors",
+                uploading && "opacity-50 pointer-events-none"
+              )}
+            >
+              {uploading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Upload className="w-4 h-4 text-muted-foreground" />
+              )}
+              <span className="text-sm text-muted-foreground">
+                {uploading ? 'Uploading...' : 'Upload custom image'}
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleUploadAvatar}
+                disabled={uploading}
+              />
+            </label>
 
             {/* Preset avatars */}
             <div>
               <p className="text-xs text-muted-foreground mb-2">Or choose a preset:</p>
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-5 gap-1.5">
                 {AVATAR_PRESETS.map((preset) => (
                   <button
                     key={preset.label}
                     className={cn(
-                      "w-full aspect-square rounded-xl border-2 overflow-hidden transition-all hover:scale-105",
-                      editAvatarUser?.avatar_url === preset.src ? "border-primary" : "border-border"
+                      "w-full aspect-square rounded-lg border-2 overflow-hidden transition-all active:scale-95",
+                      editAvatarUser?.avatar_url === preset.src ? "border-primary ring-1 ring-primary" : "border-border"
                     )}
                     onClick={() => handleSelectAvatar(preset.src)}
                   >
@@ -479,8 +477,8 @@ const AdminUserManagement: React.FC = () => {
                 }}
                 className="flex gap-2"
               >
-                <Input name="url" placeholder="https://example.com/image.jpg" className="flex-1" />
-                <Button type="submit" size="sm">Set</Button>
+                <Input name="url" placeholder="https://example.com/image.jpg" className="flex-1 text-xs h-9" />
+                <Button type="submit" size="sm" className="h-9">Set</Button>
               </form>
             </div>
           </div>
