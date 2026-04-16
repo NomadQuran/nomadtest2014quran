@@ -453,16 +453,16 @@ const AdminUserManagement: React.FC = () => {
             <div>
               <p className="text-xs text-muted-foreground mb-2">Or choose a preset:</p>
               <div className="grid grid-cols-5 gap-2">
-                {AVATAR_PRESETS.map((url) => (
+                {AVATAR_PRESETS.map((preset) => (
                   <button
-                    key={url}
+                    key={preset.label}
                     className={cn(
                       "w-full aspect-square rounded-xl border-2 overflow-hidden transition-all hover:scale-105",
-                      editAvatarUser?.avatar_url === url ? "border-primary" : "border-border"
+                      editAvatarUser?.avatar_url === preset.src ? "border-primary" : "border-border"
                     )}
-                    onClick={() => handleSelectAvatar(url)}
+                    onClick={() => handleSelectAvatar(preset.src)}
                   >
-                    <img src={url} alt="" className="w-full h-full object-cover" />
+                    <img src={preset.src} alt={preset.label} className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
