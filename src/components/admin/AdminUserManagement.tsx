@@ -377,9 +377,9 @@ const AdminUserManagement: React.FC = () => {
 
       {/* Edit username dialog */}
       <Dialog open={!!editUsernameUser} onOpenChange={() => setEditUsernameUser(null)}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Edit Username</DialogTitle>
+            <DialogTitle className="text-base">Edit Username</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
@@ -393,9 +393,9 @@ const AdminUserManagement: React.FC = () => {
               maxLength={50}
             />
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditUsernameUser(null)}>Cancel</Button>
-            <Button onClick={handleUpdateUsername} disabled={!newUsername.trim() || newUsername.length < 3}>
+          <DialogFooter className="flex-row gap-2 sm:flex-row">
+            <Button variant="outline" size="sm" className="flex-1" onClick={() => setEditUsernameUser(null)}>Cancel</Button>
+            <Button size="sm" className="flex-1" onClick={handleUpdateUsername} disabled={!newUsername.trim() || newUsername.length < 3}>
               Save
             </Button>
           </DialogFooter>
