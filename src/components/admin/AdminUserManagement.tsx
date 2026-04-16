@@ -11,27 +11,48 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
-interface AdminUser {
-  id: string;
-  username: string | null;
-  avatar_url: string | null;
-  xp: number;
-  level: number;
-  streak: number;
-  created_at: string;
-  email: string | null;
-}
+import cherryBlossoms from '@/assets/avatars/cherry-blossoms.jpg';
+import oceanSunset from '@/assets/avatars/ocean-sunset.jpg';
+import lavenderFields from '@/assets/avatars/lavender-fields.jpg';
+import redRose from '@/assets/avatars/red-rose.jpg';
+import mountainLake from '@/assets/avatars/mountain-lake.jpg';
+import jasmine from '@/assets/avatars/jasmine.jpg';
+import desertSunrise from '@/assets/avatars/desert-sunrise.jpg';
+import forestLight from '@/assets/avatars/forest-light.jpg';
+import colorTeal from '@/assets/avatars/color-teal.jpg';
+import colorTerracotta from '@/assets/avatars/color-terracotta.jpg';
+import colorSage from '@/assets/avatars/color-sage.jpg';
+import mountainsGolden from '@/assets/avatars/mountains-golden.jpg';
+import mountainsMisty from '@/assets/avatars/mountains-misty.jpg';
+import desertGolden from '@/assets/avatars/desert-golden.jpg';
+import desertOasis from '@/assets/avatars/desert-oasis.jpg';
+import mosqueTwilight from '@/assets/avatars/mosque-twilight.jpg';
+import mosqueGolden from '@/assets/avatars/mosque-golden.jpg';
+import seaTurquoise from '@/assets/avatars/sea-turquoise.jpg';
+import seaSunset from '@/assets/avatars/sea-sunset.jpg';
+import boatDhow from '@/assets/avatars/boat-dhow.jpg';
 
 const AVATAR_PRESETS = [
-  '/avatars/color-blue.png', '/avatars/color-green.png', '/avatars/color-orange.png',
-  '/avatars/color-purple.png', '/avatars/color-red.png',
-  '/avatars/mosque-1.png', '/avatars/mosque-2.png', '/avatars/mosque-3.png',
-  '/avatars/moon-1.png', '/avatars/moon-2.png',
-  '/avatars/lantern-1.png', '/avatars/lantern-2.png',
-  '/avatars/geometric-1.png', '/avatars/geometric-2.png',
-  '/avatars/calligraphy-1.png', '/avatars/calligraphy-2.png',
-  '/avatars/star-1.png', '/avatars/star-2.png',
-  '/avatars/desert-1.png', '/avatars/desert-2.png',
+  { src: colorTeal, label: 'Teal' },
+  { src: colorTerracotta, label: 'Terracotta' },
+  { src: colorSage, label: 'Sage' },
+  { src: cherryBlossoms, label: 'Cherry Blossoms' },
+  { src: oceanSunset, label: 'Ocean Sunset' },
+  { src: lavenderFields, label: 'Lavender Fields' },
+  { src: redRose, label: 'Red Rose' },
+  { src: mountainLake, label: 'Mountain Lake' },
+  { src: jasmine, label: 'Jasmine' },
+  { src: desertSunrise, label: 'Desert Sunrise' },
+  { src: forestLight, label: 'Forest Light' },
+  { src: mountainsGolden, label: 'Golden Mountains' },
+  { src: mountainsMisty, label: 'Misty Mountains' },
+  { src: desertGolden, label: 'Golden Desert' },
+  { src: desertOasis, label: 'Desert Oasis' },
+  { src: mosqueTwilight, label: 'Mosque Twilight' },
+  { src: mosqueGolden, label: 'Golden Mosque' },
+  { src: seaTurquoise, label: 'Turquoise Sea' },
+  { src: seaSunset, label: 'Sea Sunset' },
+  { src: boatDhow, label: 'Dhow Boat' },
 ];
 
 const AdminUserManagement: React.FC = () => {
