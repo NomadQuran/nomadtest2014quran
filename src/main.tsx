@@ -13,7 +13,10 @@ try {
   }
 } catch {}
 
-// Unregister service workers in iframe/preview contexts to prevent stale caches
+// Force clear stale service workers and caches
+const APP_VERSION = '2026041601';
+const STORED_VERSION_KEY = 'app-version';
+
 const isInIframe = (() => {
   try {
     return window.self !== window.top;
@@ -26,10 +29,24 @@ const isPreviewHost =
   window.location.hostname.includes("id-preview--") ||
   window.location.hostname.includes("lovableproject.com");
 
-if (isPreviewHost || isInIframe) {
+const storedVersion = localStorage.getItem(STORED_VERSION_KEY);
+const needsForceUpdate = storedVersion !== APP_VERSION;
+
+if (isPreviewHost || isInIframe || needsForceUpdate) {
   navigator.serviceWorker?.getRegistrations().then((registrations) => {
     registrations.forEach((r) => r.unregister());
   });
+  if (needsForceUpdate && 'caches' in window) {
+    caches.keys().then((names) => {
+      names.forEach((name) => caches.delete(name));
+    });
+    localStorage.setItem(STORED_VERSION_KEY, APP_VERSION);
+    // Only force reload if we're on the published site (not in editor)
+    if (!isPreviewHost && !isInIframe && storedVersion) {
+      window.location.reload();
+    }
+  }
+  localStorage.setItem(STORED_VERSION_KEY, APP_VERSION);
 }
 
 createRoot(document.getElementById("root")!).render(<App />);
