@@ -55,6 +55,17 @@ const AVATAR_PRESETS = [
   { src: boatDhow, label: 'Dhow Boat' },
 ];
 
+interface AdminUser {
+  id: string;
+  username: string | null;
+  avatar_url: string | null;
+  xp: number;
+  level: number;
+  streak: number;
+  created_at: string;
+  email: string | null;
+}
+
 const AdminUserManagement: React.FC = () => {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [total, setTotal] = useState(0);
