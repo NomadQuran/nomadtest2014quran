@@ -260,8 +260,8 @@ const AdminUserManagement: React.FC = () => {
       ) : (
         users.map((u) => (
           <Card key={u.id} className="p-3">
-            <div className="flex items-center gap-3">
-              <Avatar className="w-10 h-10 border-2 border-background">
+            <div className="flex items-center gap-2.5">
+              <Avatar className="w-10 h-10 shrink-0 border-2 border-background">
                 <AvatarImage src={u.avatar_url || undefined} />
                 <AvatarFallback className="bg-primary/10 text-primary text-xs">
                   {u.username?.charAt(0).toUpperCase() || '?'}
@@ -285,46 +285,46 @@ const AdminUserManagement: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex gap-1">
+              <div className="grid grid-cols-2 gap-0.5 shrink-0">
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-8 w-8"
+                  className="h-7 w-7"
                   title="Edit username"
                   disabled={actionLoading === u.id}
                   onClick={() => { setEditUsernameUser(u); setNewUsername(u.username || ''); }}
                 >
-                  <Pencil className="w-3.5 h-3.5" />
+                  <Pencil className="w-3 h-3" />
                 </Button>
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-8 w-8"
+                  className="h-7 w-7"
                   title="Change avatar"
                   disabled={actionLoading === u.id}
                   onClick={() => setEditAvatarUser(u)}
                 >
-                  <Upload className="w-3.5 h-3.5" />
+                  <Upload className="w-3 h-3" />
                 </Button>
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-8 w-8"
+                  className="h-7 w-7"
                   title="Reset password"
                   disabled={actionLoading === u.id}
                   onClick={() => handleResetPassword(u)}
                 >
-                  <KeyRound className="w-3.5 h-3.5" />
+                  <KeyRound className="w-3 h-3" />
                 </Button>
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-8 w-8 text-destructive hover:text-destructive"
+                  className="h-7 w-7 text-destructive hover:text-destructive"
                   title="Delete user"
                   disabled={actionLoading === u.id}
                   onClick={() => setDeleteUser(u)}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3 h-3" />
                 </Button>
               </div>
             </div>
