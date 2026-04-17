@@ -31,18 +31,76 @@ interface KfgqpcAyah {
 let kfgqpcCache: Map<number, { verse: number; text: string }[]> | null = null;
 let fetchPromise: Promise<Map<number, { verse: number; text: string }[]>> | null = null;
 
-/**
- * Strip the trailing ayah number marker from aya_text.
- * KFGQPC data appends an Arabic-Indic digit sequence at the end, e.g. "… ١" or "… ١٢٣".
- * We strip it so it doesn't render as a visible number inside the ayah text
- * (the app displays ayah numbers separately).
- */
-function stripAyahNumberSuffix(text: string): string {
-  // Keep the text as-is — preserve ayah end markers for display
-  return text.trim();
+// IndexedDB persistence so the dataset survives offline reloads
+const DB_NAME = 'quran_kfgqpc_db';
+const DB_VERSION = 1;
+const STORE = 'dataset';
+const DATASET_KEY = 'hafs_v18';
+
+let dbPromise: Promise<IDBDatabase> | null = null;
+function openDB(): Promise<IDBDatabase> {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => { dbPromise = null; reject(req.error); };
+  });
+  return dbPromise;
+}
+
+async function readDatasetFromDB(): Promise<Map<number, { verse: number; text: string }[]> | null> {
+  try {
+    const db = await openDB();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const req = tx.objectStore(STORE).get(DATASET_KEY);
+      req.onsuccess = () => {
+        const raw = req.result as { verse: number; text: string }[][] | null;
+        if (!raw) return resolve(null);
+        // raw is stored as an array indexed by surah-1
+        const map = new Map<number, { verse: number; text: string }[]>();
+        for (let i = 0; i < raw.length; i++) {
+          if (raw[i]?.length) map.set(i + 1, raw[i]);
+        }
+        resolve(map.size > 0 ? map : null);
+      };
+      req.onerror = () => resolve(null);
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function writeDatasetToDB(map: Map<number, { verse: number; text: string }[]>): Promise<void> {
+  try {
+    const db = await openDB();
+    // Convert map to compact array (index = surah - 1)
+    const arr: { verse: number; text: string }[][] = new Array(114);
+    for (let i = 1; i <= 114; i++) arr[i - 1] = map.get(i) || [];
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(arr, DATASET_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (err) {
+    console.warn('KFGQPC IndexedDB write failed:', err);
+  }
 }
 
 async function loadFullDataset(): Promise<Map<number, { verse: number; text: string }[]>> {
+  // 1) Try IndexedDB first (works offline)
+  const fromDb = await readDatasetFromDB();
+  if (fromDb) {
+    console.log(`KFGQPC dataset loaded from IndexedDB: ${fromDb.size} surahs`);
+    return fromDb;
+  }
+
+  // 2) Fetch from network and persist
   const urls = [KFGQPC_JSON_URL, KFGQPC_JSON_FALLBACK];
 
   for (const url of urls) {
@@ -64,7 +122,9 @@ async function loadFullDataset(): Promise<Map<number, { verse: number; text: str
         });
       }
 
-      console.log(`KFGQPC dataset loaded: ${data.length} ayahs across ${map.size} surahs`);
+      console.log(`KFGQPC dataset loaded from network: ${data.length} ayahs across ${map.size} surahs`);
+      // Persist asynchronously — don't block the caller
+      writeDatasetToDB(map);
       return map;
     } catch (err) {
       console.warn('KFGQPC fetch failed from', url, err);
