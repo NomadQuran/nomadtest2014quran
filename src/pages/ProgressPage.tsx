@@ -381,11 +381,11 @@ const ProgressPage: React.FC = () => {
                 <div className="h-full flex">
                   <div 
                     className="bg-gold h-full transition-all duration-500"
-                    style={{ width: `${localStats.percentComplete}%` }}
+                    style={{ width: `${localStats.percentMastered}%` }}
                   />
                   <div 
                     className="bg-primary-foreground/50 h-full transition-all duration-500"
-                    style={{ width: `${localStats.percentLearning - localStats.percentComplete}%` }}
+                    style={{ width: `${Math.max(0, localStats.percentLearning - localStats.percentMastered)}%` }}
                   />
                 </div>
               </div>
@@ -393,7 +393,7 @@ const ProgressPage: React.FC = () => {
               <div className="flex items-center justify-between text-sm text-primary-foreground/80">
                 <div className="flex items-center gap-4">
                   <span className="flex items-center gap-1">
-                    <span className="w-2 h-2 bg-gold rounded-full inline-block" /> {localStats.memorized} mastered
+                    <span className="w-2 h-2 bg-gold rounded-full inline-block" /> {localStats.mastered} mastered
                   </span>
                   <span className="flex items-center gap-1">
                     <span className="w-2 h-2 bg-primary-foreground/50 rounded-full inline-block" /> {localStats.learning} learning
