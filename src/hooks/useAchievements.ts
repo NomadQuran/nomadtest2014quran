@@ -215,6 +215,8 @@ export const useAchievements = () => {
         return Math.min(stats.dailyChallengesCompleted / achievement.requirement, 1);
       case 'level':
         return Math.min(stats.level / achievement.requirement, 1);
+      case 'daystreak':
+        return Math.min(stats.currentStreak / achievement.requirement, 1);
     }
   }, [stats]);
 
