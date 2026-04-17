@@ -198,9 +198,15 @@ const ProgressPage: React.FC = () => {
   // Chart data for Stats tab
   const reviewStats = useMemo(() => {
     const saved = localStorage.getItem('ayah-review-stats');
-    if (saved) return JSON.parse(saved);
-    return { totalReviews: 0, correctReviews: 0, currentStreak: 0, bestStreak: 0, lastReviewDate: null };
-  }, []);
+    const base = saved
+      ? JSON.parse(saved)
+      : { totalReviews: 0, correctReviews: 0, currentStreak: 0, bestStreak: 0, lastReviewDate: null };
+    // Always derive streak from daily activity so the Overview and Stats tabs agree
+    // and skipped days correctly break the streak.
+    const currentStreak = computeCurrentStreak();
+    const bestStreak = Math.max(base.bestStreak || 0, computeBestStreak(), currentStreak);
+    return { ...base, currentStreak, bestStreak };
+  }, [progress]);
 
   const retentionRate = reviewStats.totalReviews > 0
     ? Math.round((reviewStats.correctReviews / reviewStats.totalReviews) * 100)
