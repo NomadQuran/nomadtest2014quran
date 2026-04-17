@@ -13,6 +13,7 @@ import {
   isServiceWorkerActive,
   MISHARY_RECITER_ID,
   TOTAL_AYAHS,
+  startAutoCacheReconciliation,
   type DownloadProgress,
 } from '@/lib/audioOfflineCache';
 import PerSurahAudioDownload from './PerSurahAudioDownload';
