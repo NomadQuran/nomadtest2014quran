@@ -105,3 +105,23 @@ export async function hasWBWData(surahNumber: number): Promise<boolean> {
   const data = await getWBWData(surahNumber);
   return data !== null && data.length > 0;
 }
+
+/** Count how many surahs have cached Word-by-Word data. */
+export async function getWBWCachedCount(): Promise<number> {
+  try {
+    const db = await openDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.count();
+      req.onsuccess = () => resolve(req.result || 0);
+      req.onerror = () => resolve(0);
+    });
+  } catch {
+    let count = 0;
+    for (let i = 1; i <= 114; i++) {
+      if (localStorage.getItem(`offline_wbw_${i}`)) count++;
+    }
+    return count;
+  }
+}

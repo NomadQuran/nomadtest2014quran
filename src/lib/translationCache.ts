@@ -157,6 +157,42 @@ export function getCacheStats(): { count: number; languages: string[] } {
   return { count, languages: Array.from(languages) };
 }
 
+/**
+ * Inspect the translation cache and return the set of surah numbers that have
+ * cached data of the given type. Optionally filter by languageCode (for translation/transliteration).
+ * `type` controls which sub-array of CachedSurahData is checked.
+ */
+export function getCachedSurahNumbers(
+  type: 'arabic' | 'translation' | 'transliteration',
+  languageCode?: string
+): Set<number> {
+  const surahNumbers = new Set<number>();
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(CACHE_PREFIX)) continue;
+      // Key: quran_translation_v22_{surah}_{lang}_{plain|tajweed}
+      const rest = key.slice(CACHE_PREFIX.length);
+      const parts = rest.split('_');
+      if (parts.length < 4) continue;
+      // parts[0] = version, parts[1] = surah, parts[2..-2] = lang (may contain underscores), parts[-1] = plain|tajweed
+      const surahNum = parseInt(parts[1], 10);
+      if (!Number.isFinite(surahNum) || surahNum < 1 || surahNum > 114) continue;
+      try {
+        const cached = localStorage.getItem(key);
+        if (!cached) continue;
+        const parsed: CachedTranslation = JSON.parse(cached);
+        if (languageCode && parsed.languageCode !== languageCode) continue;
+        const arr = parsed.data?.[type];
+        if (Array.isArray(arr) && arr.length > 0) {
+          surahNumbers.add(surahNum);
+        }
+      } catch {}
+    }
+  } catch {}
+  return surahNumbers;
+}
+
 export function clearAllCache(): void {
   try {
     const keysToRemove: string[] = [];

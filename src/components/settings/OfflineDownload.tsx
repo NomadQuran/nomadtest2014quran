@@ -5,8 +5,8 @@ import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useQuran } from '@/context/QuranContext';
-import { getCacheStats, clearAllCache, setCachedTranslation, getCachedTranslation, CachedSurahData } from '@/lib/translationCache';
-import { getWBWData, setWBWData, clearAllWBWData } from '@/lib/wbwStorage';
+import { getCacheStats, clearAllCache, setCachedTranslation, getCachedTranslation, getCachedSurahNumbers, CachedSurahData } from '@/lib/translationCache';
+import { getWBWData, setWBWData, clearAllWBWData, getWBWCachedCount } from '@/lib/wbwStorage';
 import { downloadAllTajweedData, getTajweedCachedCount, isTajweedCached, clearAllTajweedData } from '@/lib/tajweedOverlay';
 import { toast } from 'sonner';
 
@@ -58,17 +58,74 @@ const OfflineDownload: React.FC = () => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [manifest, setManifest] = useState<OfflineManifest>(loadManifest);
   const [tajweedCount, setTajweedCount] = useState(0);
-  
-  // Load tajweed count from IndexedDB on mount and after downloads
-  const refreshTajweedCount = useCallback(async () => {
-    const count = await getTajweedCachedCount();
-    setTajweedCount(count);
-  }, []);
+  const [wbwCount, setWbwCount] = useState(0);
+  // Live counts derived from the actual caches (not just the manifest).
+  // This makes auto-cached surahs (from browsing) show up in the per-type counts.
+  const [liveCounts, setLiveCounts] = useState<{ arabic: number; translation: number; transliteration: number; autoTotal: number }>({
+    arabic: 0,
+    translation: 0,
+    transliteration: 0,
+    autoTotal: 0,
+  });
+
+  const refreshAllCounts = useCallback(async () => {
+    const [tCount, wCount] = await Promise.all([
+      getTajweedCachedCount(),
+      getWBWCachedCount(),
+    ]);
+    setTajweedCount(tCount);
+    setWbwCount(wCount);
+
+    const editionId = selectedEdition?.id;
+    const langCode = selectedEdition?.languageCode || 'en';
+    // Translation cache key format used by useQuranData / OfflineDownload: `${langCode}_${editionId}`
+    const transKey = editionId ? `${langCode}_${editionId}` : langCode;
+
+    const arabicSet = getCachedSurahNumbers('arabic');
+    const translationSet = getCachedSurahNumbers('translation', transKey);
+    const transliterationSet = getCachedSurahNumbers('transliteration');
+
+    // "Auto-cached" total = unique surahs that have ANY cached content (arabic/translation/transliteration/tajweed/wbw)
+    const allSurahs = new Set<number>([...arabicSet, ...translationSet, ...transliterationSet]);
+    setLiveCounts({
+      arabic: arabicSet.size,
+      translation: translationSet.size,
+      transliteration: transliterationSet.size,
+      autoTotal: allSurahs.size,
+    });
+  }, [selectedEdition?.id, selectedEdition?.languageCode]);
 
   useEffect(() => {
-    refreshTajweedCount();
-  }, [refreshTajweedCount]);
-  
+    refreshAllCounts();
+    // Refresh when the page regains focus (user returns from reading a surah)
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshAllCounts();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', refreshAllCounts);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', refreshAllCounts);
+    };
+  }, [refreshAllCounts]);
+
+  const getCachedCount = useCallback((type: DownloadType): number => {
+    switch (type) {
+      case 'arabic':
+        return liveCounts.arabic;
+      case 'tajweed':
+        return tajweedCount;
+      case 'translation':
+        return liveCounts.translation;
+      case 'transliteration':
+        return liveCounts.transliteration;
+      case 'wordByWord':
+        return wbwCount;
+      default:
+        return 0;
+    }
+  }, [liveCounts, tajweedCount, wbwCount]);
+
   const [downloadOptions, setDownloadOptions] = useState<DownloadOption[]>([
     { id: 'arabic', label: 'Quran (Arabic)', description: 'Plain Arabic text', icon: <BookOpen className="w-4 h-4" />, selected: true },
     { id: 'tajweed', label: 'Tajweed Script', description: 'Color-coded Arabic', icon: <Palette className="w-4 h-4" />, selected: false },
@@ -76,23 +133,6 @@ const OfflineDownload: React.FC = () => {
     { id: 'translation', label: 'Translation', description: selectedEdition?.language || 'English', icon: <Globe className="w-4 h-4" />, selected: true },
     { id: 'transliteration', label: 'Roman Script', description: 'Transliteration', icon: <Type className="w-4 h-4" />, selected: false },
   ]);
-
-  const getCachedCount = useCallback((type: DownloadType): number => {
-    switch (type) {
-      case 'arabic':
-        return manifest.arabic.length;
-      case 'tajweed':
-        return tajweedCount;
-      case 'translation':
-        return (manifest.translation[selectedEdition?.id || 'eng-mustafakhlat'] || []).length;
-      case 'transliteration':
-        return manifest.transliteration.length;
-      case 'wordByWord':
-        return manifest.wordByWord.length;
-      default:
-        return 0;
-    }
-  }, [manifest, selectedEdition?.id, tajweedCount]);
 
   useEffect(() => {
     setDownloadOptions(prev => prev.map(opt => 
@@ -373,7 +413,7 @@ const OfflineDownload: React.FC = () => {
 
     setIsDownloading(false);
     setManifest(loadManifest());
-    refreshTajweedCount();
+    refreshAllCounts();
 
     if (failCount === 0) {
       toast.success('Download complete! Content available offline.');
@@ -430,7 +470,7 @@ const OfflineDownload: React.FC = () => {
 
     setIsDownloading(false);
     setManifest(loadManifest());
-    refreshTajweedCount();
+    refreshAllCounts();
 
     if (failCount === 0) {
       toast.success('Everything downloaded! Full offline access ready.');
@@ -450,7 +490,7 @@ const OfflineDownload: React.FC = () => {
       // Clear manifest
       localStorage.removeItem(OFFLINE_MANIFEST_KEY);
       setManifest({ arabic: [], tajweed: [], translation: {}, transliteration: [], wordByWord: [] });
-      refreshTajweedCount();
+      refreshAllCounts();
       toast.success('Offline data cleared');
     }
   };
@@ -466,28 +506,8 @@ const OfflineDownload: React.FC = () => {
   const totalCached = Object.values(cachedCounts).reduce((a, b) => a + b, 0);
   const selectedCount = downloadOptions.filter(opt => opt.selected).length;
 
-  // Count auto-cached surahs (from browsing) by scanning localStorage for translation cache keys
-  const autoCachedCount = useMemo(() => {
-    const CACHE_PREFIX = 'quran_translation_';
-    const surahNumbers = new Set<number>();
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key?.startsWith(CACHE_PREFIX)) {
-          // Key format: quran_translation_v7_{surahNumber}_{langKey}_{tajweed|plain}
-          const parts = key.replace(CACHE_PREFIX, '').split('_');
-          // parts[0] is version like "v7", parts[1] is surah number
-          const surahNum = parseInt(parts[1], 10);
-          if (Number.isFinite(surahNum) && surahNum >= 1 && surahNum <= 114) {
-            surahNumbers.add(surahNum);
-          }
-        }
-      }
-    } catch {}
-    return surahNumbers.size;
-    // Re-compute when manifest changes (downloads complete) or on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [manifest, isDownloading]);
+  // Auto-cached surahs (from both manual downloads AND browsing) — derived from live cache scan.
+  const autoCachedCount = liveCounts.autoTotal;
 
   return (
     <div className="space-y-4">
