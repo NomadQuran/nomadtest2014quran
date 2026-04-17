@@ -8,6 +8,7 @@ import { useQuran } from '@/context/QuranContext';
 import { getCacheStats, clearAllCache, setCachedTranslation, getCachedTranslation, getCachedSurahNumbers, CachedSurahData } from '@/lib/translationCache';
 import { getWBWData, setWBWData, clearAllWBWData, getWBWCachedCount } from '@/lib/wbwStorage';
 import { downloadAllTajweedData, getTajweedCachedCount, isTajweedCached, clearAllTajweedData } from '@/lib/tajweedOverlay';
+import { getKfgqpcSurah, preloadKfgqpcData } from '@/lib/kfgqpcData';
 import { toast } from 'sonner';
 
 const TOTAL_SURAHS = 114;
