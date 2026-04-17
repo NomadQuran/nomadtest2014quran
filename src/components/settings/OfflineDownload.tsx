@@ -671,6 +671,9 @@ const OfflineDownload: React.FC = () => {
           {totalCached} items cached for offline use
         </p>
       )}
+
+      {/* Offline Audio (Mishary) */}
+      <OfflineAudioSection />
     </div>
   );
 };
