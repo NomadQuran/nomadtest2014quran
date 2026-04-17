@@ -413,7 +413,7 @@ const OfflineDownload: React.FC = () => {
 
     setIsDownloading(false);
     setManifest(loadManifest());
-    refreshTajweedCount();
+    refreshAllCounts();
 
     if (failCount === 0) {
       toast.success('Download complete! Content available offline.');
@@ -470,7 +470,7 @@ const OfflineDownload: React.FC = () => {
 
     setIsDownloading(false);
     setManifest(loadManifest());
-    refreshTajweedCount();
+    refreshAllCounts();
 
     if (failCount === 0) {
       toast.success('Everything downloaded! Full offline access ready.');
@@ -490,7 +490,7 @@ const OfflineDownload: React.FC = () => {
       // Clear manifest
       localStorage.removeItem(OFFLINE_MANIFEST_KEY);
       setManifest({ arabic: [], tajweed: [], translation: {}, transliteration: [], wordByWord: [] });
-      refreshTajweedCount();
+      refreshAllCounts();
       toast.success('Offline data cleared');
     }
   };
