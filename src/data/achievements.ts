@@ -152,12 +152,6 @@ export const achievements: Achievement[] = [
     (req) => `Reach level ${req}`),
 ];
 
-  { id: 'level_50', name: 'Grand Master', description: 'Reach level 50', icon: '👑', requirement: 50, type: 'level', tier: 'gold' },
-  { id: 'level_75', name: 'Sage', description: 'Reach level 75', icon: '🧙', requirement: 75, type: 'level', tier: 'platinum' },
-  { id: 'level_100', name: 'Centennial', description: 'Reach level 100', icon: '🌠', requirement: 100, type: 'level', tier: 'platinum' },
-  { id: 'level_150', name: 'Enlightened', description: 'Reach level 150', icon: '💎', requirement: 150, type: 'level', tier: 'diamond' },
-  { id: 'level_250', name: 'Legendary', description: 'Reach level 250', icon: '🏆', requirement: 250, type: 'level', tier: 'diamond' },
-];
 
 export const getTierColor = (tier: Achievement['tier']): string => {
   switch (tier) {
