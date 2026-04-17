@@ -291,6 +291,20 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
               </Button>
             ))}
           </div>
+
+          {/* Complete partial downloads */}
+          {partialSurahs.length > 0 && (
+            <Button
+              size="sm"
+              className="w-full"
+              disabled={activeSurah !== null}
+              onClick={() => downloadList(partialSurahs)}
+            >
+              <CheckCheck className="w-4 h-4 mr-2" />
+              Complete {partialSurahs.length} partial {partialSurahs.length === 1 ? 'surah' : 'surahs'}
+              {partialRemainingBytes > 0 && ` · ~${formatBytes(partialRemainingBytes)}`}
+            </Button>
+          )}
         </div>
 
         {/* Active progress banner */}
