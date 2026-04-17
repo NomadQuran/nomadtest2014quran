@@ -660,7 +660,7 @@ const themePresets: { id: string; name: string; description: string; colors: Cus
   },
 ];
 
-const defaultTheme: CustomTheme = themePresets[0].colors;
+const defaultTheme: CustomTheme = (themePresets.find(p => p.id === 'nude-green') ?? themePresets[0]).colors;
 
 const STORAGE_KEY = 'unified-theme-colors';
 
