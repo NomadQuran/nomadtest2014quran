@@ -264,7 +264,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
             size="icon"
             onClick={handleTogglePin}
             className={cn(
-              "h-8 w-8",
+              "h-8 w-8 hover:bg-transparent",
               !isSolidOverride && (isPinned ? "text-gold hover:text-gold" : "text-muted-foreground hover:text-gold")
             )}
             style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
