@@ -76,6 +76,7 @@ const checkAndUnlockAchievements = (currentStats: UserStats): Achievement[] => {
       case 'ayah': progress = currentStats.totalAyahsLearning; break;
       case 'daily': progress = currentStats.dailyChallengesCompleted; break;
       case 'level': progress = currentStats.level; break;
+      case 'daystreak': progress = currentStats.currentStreak; break;
     }
 
     if (progress >= achievement.requirement) {
