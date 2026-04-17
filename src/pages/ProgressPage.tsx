@@ -116,31 +116,6 @@ const ProgressPage: React.FC = () => {
       dueForReview,
     };
   }, [progress]);
-    // Streak: consecutive active days (reviews OR new ayahs learned), based on daily-stats.
-    // Single source of truth shared with the Stats tab so both numbers always match.
-    const streak = computeCurrentStreak();
-
-    // Count surahs with any progress
-    const surahsInProgress = new Set(
-      progress.filter(p => p.level >= 1).map(p => p.surahNumber)
-    ).size;
-
-    // Count due reviews
-    const now = new Date();
-    const dueForReview = progress.filter(p => p.level >= 1 && new Date(p.nextReview) <= now).length;
-
-    return {
-      totalAyahs,
-      memorized,
-      learning,
-      totalLearning,
-      percentComplete,
-      percentLearning,
-      streak,
-      surahsInProgress,
-      dueForReview,
-    };
-  }, [progress]);
 
   const topSurahs = useMemo(() => {
     const surahProgress: Record<number, { memorized: number; learning: number; total: number }> = {};
