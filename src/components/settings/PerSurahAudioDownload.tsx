@@ -1,0 +1,330 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Progress } from '@/components/ui/progress';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import {
+  Download,
+  Loader2,
+  Trash2,
+  CheckCircle2,
+  X,
+  Search,
+  ListMusic,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { surahList } from '@/data/surahs';
+import { cn } from '@/lib/utils';
+import {
+  downloadSurahAudio,
+  unmarkSurahDownloaded,
+  getDownloadedSurahs,
+  estimateSurahBytes,
+  formatBytes,
+  isServiceWorkerActive,
+  MISHARY_RECITER_ID,
+  AYAH_COUNT_BY_SURAH,
+  type SurahDownloadProgress,
+} from '@/lib/audioOfflineCache';
+
+interface Props {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Called when downloads complete so the parent count refreshes */
+  onChange?: () => void;
+}
+
+const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }) => {
+  const [downloaded, setDownloaded] = useState<Set<number>>(() =>
+    getDownloadedSurahs(MISHARY_RECITER_ID)
+  );
+  const [activeSurah, setActiveSurah] = useState<number | null>(null);
+  const [progress, setProgress] = useState<SurahDownloadProgress | null>(null);
+  const [search, setSearch] = useState('');
+  const abortRef = useRef<AbortController | null>(null);
+
+  const refresh = useCallback(() => {
+    setDownloaded(getDownloadedSurahs(MISHARY_RECITER_ID));
+    onChange?.();
+  }, [onChange]);
+
+  useEffect(() => {
+    if (open) refresh();
+  }, [open, refresh]);
+
+  // Cancel any in-flight download when the dialog closes
+  useEffect(() => {
+    if (!open && abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+      setActiveSurah(null);
+      setProgress(null);
+    }
+  }, [open]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return surahList;
+    return surahList.filter(
+      (s) =>
+        s.englishName.toLowerCase().includes(q) ||
+        s.englishNameTranslation.toLowerCase().includes(q) ||
+        s.name.includes(q) ||
+        String(s.number) === q
+    );
+  }, [search]);
+
+  const handleDownload = async (surahNumber: number) => {
+    if (!navigator.onLine) {
+      toast.error('You need an internet connection to download');
+      return;
+    }
+    if (!isServiceWorkerActive()) {
+      toast.error('Offline audio needs the service worker. Reload the live site once and try again.');
+      return;
+    }
+    if (activeSurah !== null) return;
+
+    setActiveSurah(surahNumber);
+    setProgress({
+      surahNumber,
+      ayahsCompleted: 0,
+      totalAyahs: AYAH_COUNT_BY_SURAH[surahNumber - 1] || 0,
+      failedAyahs: 0,
+    });
+    abortRef.current = new AbortController();
+
+    try {
+      const result = await downloadSurahAudio(
+        MISHARY_RECITER_ID,
+        surahNumber,
+        (p) => setProgress(p),
+        abortRef.current.signal
+      );
+      refresh();
+      if (result.success) {
+        toast.success(`Surah ${surahNumber} downloaded`);
+      } else if (abortRef.current?.signal.aborted) {
+        toast.info('Download cancelled');
+      } else {
+        toast.warning(`${result.failed} ayahs failed — try again`);
+      }
+    } catch (err) {
+      console.error('Per-surah download error:', err);
+      toast.error('Download failed');
+    } finally {
+      setActiveSurah(null);
+      setProgress(null);
+      abortRef.current = null;
+    }
+  };
+
+  const handleCancel = () => {
+    abortRef.current?.abort();
+  };
+
+  const handleRemove = (surahNumber: number) => {
+    unmarkSurahDownloaded(MISHARY_RECITER_ID, surahNumber);
+    refresh();
+    toast.success(`Surah ${surahNumber} removed from offline list`);
+  };
+
+  // Common Juz-style quick selections
+  const quickPicks = [
+    { label: 'Juz Amma (78–114)', range: [78, 114] as [number, number] },
+    { label: 'Juz Tabarak (67–77)', range: [67, 77] as [number, number] },
+    { label: 'Mufassal (50–114)', range: [50, 114] as [number, number] },
+  ];
+
+  const downloadRange = async (from: number, to: number) => {
+    if (!navigator.onLine) {
+      toast.error('You need an internet connection to download');
+      return;
+    }
+    if (!isServiceWorkerActive()) {
+      toast.error('Offline audio needs the service worker. Reload once and try again.');
+      return;
+    }
+    if (activeSurah !== null) return;
+
+    abortRef.current = new AbortController();
+    let totalFailed = 0;
+
+    for (let s = from; s <= to; s++) {
+      if (abortRef.current?.signal.aborted) break;
+      if (downloaded.has(s)) continue;
+
+      setActiveSurah(s);
+      setProgress({
+        surahNumber: s,
+        ayahsCompleted: 0,
+        totalAyahs: AYAH_COUNT_BY_SURAH[s - 1] || 0,
+        failedAyahs: 0,
+      });
+
+      const r = await downloadSurahAudio(
+        MISHARY_RECITER_ID,
+        s,
+        (p) => setProgress(p),
+        abortRef.current?.signal
+      );
+      totalFailed += r.failed;
+      refresh();
+    }
+
+    setActiveSurah(null);
+    setProgress(null);
+    abortRef.current = null;
+
+    if (totalFailed === 0) toast.success('Range downloaded');
+    else toast.warning(`Finished with ${totalFailed} failed ayahs`);
+  };
+
+  const totalRangeBytes = (from: number, to: number) => {
+    let bytes = 0;
+    for (let s = from; s <= to; s++) bytes += estimateSurahBytes(s);
+    return bytes;
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg max-h-[85vh] flex flex-col p-0 overflow-hidden">
+        <DialogHeader className="p-6 pb-2">
+          <DialogTitle className="flex items-center gap-2">
+            <ListMusic className="w-5 h-5 text-primary" />
+            Download surahs (Mishary)
+          </DialogTitle>
+          <DialogDescription>
+            Tap any surah to save it for offline listening.
+          </DialogDescription>
+        </DialogHeader>
+
+        {/* Search + quick picks */}
+        <div className="px-6 pb-3 space-y-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search surah by name or number"
+              className="pl-9"
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {quickPicks.map((p) => (
+              <Button
+                key={p.label}
+                variant="outline"
+                size="sm"
+                className="text-xs"
+                disabled={activeSurah !== null}
+                onClick={() => downloadRange(p.range[0], p.range[1])}
+              >
+                {p.label} · ~{formatBytes(totalRangeBytes(p.range[0], p.range[1]))}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        {/* Active progress banner */}
+        {activeSurah !== null && progress && (
+          <div className="mx-6 mb-3 bg-primary/5 border border-primary/20 rounded-xl p-3 flex items-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium truncate">
+                Surah {progress.surahNumber} · {progress.ayahsCompleted}/{progress.totalAyahs} ayahs
+              </p>
+              <Progress
+                value={Math.round((progress.ayahsCompleted / Math.max(progress.totalAyahs, 1)) * 100)}
+                className="h-1.5 mt-1"
+              />
+            </div>
+            <button
+              onClick={handleCancel}
+              className="text-muted-foreground hover:text-foreground shrink-0"
+              aria-label="Cancel"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Surah list */}
+        <div className="flex-1 overflow-y-auto px-6 pb-6 scrollbar-hide">
+          <div className="space-y-1.5">
+            {filtered.map((s) => {
+              const isDone = downloaded.has(s.number);
+              const isActive = activeSurah === s.number;
+              const sizeLabel = formatBytes(estimateSurahBytes(s.number));
+
+              return (
+                <div
+                  key={s.number}
+                  className={cn(
+                    'flex items-center gap-3 p-3 rounded-xl border transition-colors',
+                    isDone
+                      ? 'bg-primary/5 border-primary/30'
+                      : 'bg-card border-border'
+                  )}
+                >
+                  <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center text-xs font-semibold shrink-0">
+                    {s.number}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-sm truncate">{s.englishName}</p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {s.numberOfAyahs} ayahs · ~{sizeLabel}
+                    </p>
+                  </div>
+
+                  {isDone ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8 text-destructive hover:text-destructive"
+                        onClick={() => handleRemove(s.number)}
+                        disabled={activeSurah !== null}
+                        aria-label={`Remove surah ${s.number}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </>
+                  ) : isActive ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                  ) : (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8"
+                      onClick={() => handleDownload(s.number)}
+                      disabled={activeSurah !== null}
+                    >
+                      <Download className="w-3.5 h-3.5 mr-1" />
+                      Get
+                    </Button>
+                  )}
+                </div>
+              );
+            })}
+            {filtered.length === 0 && (
+              <p className="text-center text-sm text-muted-foreground py-8">
+                No surahs match "{search}"
+              </p>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default PerSurahAudioDownload;
