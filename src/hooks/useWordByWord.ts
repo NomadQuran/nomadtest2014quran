@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
-import { getWBWData } from '@/lib/wbwStorage';
+import { getWBWData, setWBWData } from '@/lib/wbwStorage';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
+import { surahMap } from '@/data/surahs';
 
 export interface WordData {
   id: number;
@@ -21,8 +22,55 @@ export interface VerseWords {
 const wbwCache = new Map<string, VerseWords>();
 // Cache for KFGQPC words per surah: surahNumber → Map<verseNumber, string[]>
 const kfgqpcWordsCache = new Map<number, Map<number, string[]>>();
+// Track surahs already fully persisted to IndexedDB this session
+const persistedSurahs = new Set<number>();
+// Debounce timers per surah for incremental persistence
+const persistTimers = new Map<number, ReturnType<typeof setTimeout>>();
 
 const QURAN_COM_API = 'https://api.quran.com/api/v4';
+
+/**
+ * Persist all in-memory verses for a surah to IndexedDB if (and only if)
+ * every ayah of that surah has been fetched. Debounced per-surah so we
+ * don't write on every single verse load.
+ */
+function schedulePersistSurah(surahNumber: number) {
+  if (persistedSurahs.has(surahNumber)) return;
+  const meta = surahMap.get(surahNumber);
+  if (!meta) return;
+  const total = meta.numberOfAyahs;
+
+  const existing = persistTimers.get(surahNumber);
+  if (existing) clearTimeout(existing);
+
+  const timer = setTimeout(async () => {
+    persistTimers.delete(surahNumber);
+    if (persistedSurahs.has(surahNumber)) return;
+
+    // Collect all verses currently in memory for this surah
+    const verses: { verseNumber: number; words: WordData[] }[] = [];
+    for (let v = 1; v <= total; v++) {
+      const entry = wbwCache.get(`${surahNumber}:${v}`);
+      if (!entry) return; // Not complete yet — skip persistence
+      verses.push({ verseNumber: v, words: entry.words });
+    }
+
+    try {
+      // Already cached in IndexedDB? skip duplicate write
+      const existing = await getWBWData(surahNumber);
+      if (existing && existing.length >= total) {
+        persistedSurahs.add(surahNumber);
+        return;
+      }
+      await setWBWData(surahNumber, verses);
+      persistedSurahs.add(surahNumber);
+    } catch (err) {
+      console.error('Failed to persist WBW data for surah', surahNumber, err);
+    }
+  }, 1500);
+
+  persistTimers.set(surahNumber, timer);
+}
 
 /**
  * Get KFGQPC-encoded words for a specific verse.
@@ -83,6 +131,8 @@ export const useWordByWord = () => {
             })),
           };
           wbwCache.set(cacheKey, result);
+          // Offline data already exists for this surah — mark as persisted
+          persistedSurahs.add(surahNumber);
           return result;
         }
       }
@@ -132,6 +182,8 @@ export const useWordByWord = () => {
 
       // Cache the result
       wbwCache.set(cacheKey, result);
+      // Schedule persistence to IndexedDB once all verses for this surah are loaded
+      schedulePersistSurah(surahNumber);
 
       return result;
     } catch (err) {
