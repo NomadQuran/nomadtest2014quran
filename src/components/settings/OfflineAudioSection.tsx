@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Headphones, Download, Loader2, Trash2, AlertTriangle, CheckCircle2, X } from 'lucide-react';
+import { Headphones, Download, Loader2, Trash2, AlertTriangle, CheckCircle2, X, ListMusic } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   downloadReciterAudio,
@@ -15,6 +15,7 @@ import {
   TOTAL_AYAHS,
   type DownloadProgress,
 } from '@/lib/audioOfflineCache';
+import PerSurahAudioDownload from './PerSurahAudioDownload';
 
 const TOTAL_SURAHS = 114;
 
@@ -25,6 +26,7 @@ const OfflineAudioSection: React.FC = () => {
   const [isDownloading, setIsDownloading] = useState(false);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   const [showWarning, setShowWarning] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   const refresh = useCallback(() => {
@@ -187,29 +189,45 @@ const OfflineAudioSection: React.FC = () => {
 
       {/* Actions */}
       {!isDownloading && !showWarning && (
-        <div className="flex gap-2">
-          <Button
-            className="flex-1"
-            onClick={handleStart}
-            disabled={!navigator.onLine || isComplete}
-            variant={isComplete ? 'outline' : 'default'}
-          >
-            <Download className="w-4 h-4 mr-2" />
-            {isComplete ? 'Downloaded' : downloadedSurahs > 0 ? 'Resume download' : `Download (~${sizeLabel})`}
-          </Button>
-          {downloadedSurahs > 0 && (
+        <div className="space-y-2">
+          <div className="flex gap-2">
             <Button
-              variant="outline"
-              size="icon"
-              onClick={handleClear}
-              className="text-destructive hover:text-destructive"
-              aria-label="Clear offline audio"
+              className="flex-1"
+              onClick={handleStart}
+              disabled={!navigator.onLine || isComplete}
+              variant={isComplete ? 'outline' : 'default'}
             >
-              <Trash2 className="w-4 h-4" />
+              <Download className="w-4 h-4 mr-2" />
+              {isComplete ? 'Downloaded' : downloadedSurahs > 0 ? 'Resume download' : `Download all (~${sizeLabel})`}
             </Button>
-          )}
+            {downloadedSurahs > 0 && (
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={handleClear}
+                className="text-destructive hover:text-destructive"
+                aria-label="Clear offline audio"
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            )}
+          </div>
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={() => setPickerOpen(true)}
+          >
+            <ListMusic className="w-4 h-4 mr-2" />
+            Choose individual surahs
+          </Button>
         </div>
       )}
+
+      <PerSurahAudioDownload
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        onChange={refresh}
+      />
     </div>
   );
 };
