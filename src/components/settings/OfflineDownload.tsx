@@ -8,6 +8,7 @@ import { useQuran } from '@/context/QuranContext';
 import { getCacheStats, clearAllCache, setCachedTranslation, getCachedTranslation, getCachedSurahNumbers, CachedSurahData } from '@/lib/translationCache';
 import { getWBWData, setWBWData, clearAllWBWData, getWBWCachedCount } from '@/lib/wbwStorage';
 import { downloadAllTajweedData, getTajweedCachedCount, isTajweedCached, clearAllTajweedData } from '@/lib/tajweedOverlay';
+import { getKfgqpcSurah, preloadKfgqpcData } from '@/lib/kfgqpcData';
 import { toast } from 'sonner';
 
 const TOTAL_SURAHS = 114;
@@ -169,7 +170,7 @@ const OfflineDownload: React.FC = () => {
     const needsTransliteration = types.includes('transliteration');
 
     try {
-      // --- Arabic (plain) ---
+      // --- Arabic (plain) — use KFGQPC v18 to match what the reader uses online ---
       let arabicAyahs: CachedSurahData['arabic'] = [];
       if (needsArabic || needsTranslation || needsTransliteration) {
         // Check if already in translationCache
@@ -177,13 +178,23 @@ const OfflineDownload: React.FC = () => {
         if (existingPlain?.arabic?.length) {
           arabicAyahs = existingPlain.arabic;
         } else {
-          const res = await fetch(`${QURAN_API}/${surahNumber}.json`);
-          const data = await res.json();
-          arabicAyahs = data.arabic1.map((text: string, idx: number) => ({
-            number: idx + 1,
-            text,
-            numberInSurah: idx + 1,
-          }));
+          const kfgqpc = await getKfgqpcSurah(surahNumber);
+          if (kfgqpc?.chapter?.length) {
+            arabicAyahs = kfgqpc.chapter.map((a) => ({
+              number: a.verse,
+              text: a.text,
+              numberInSurah: a.verse,
+            }));
+          } else {
+            // Fallback: quranapi.pages.dev
+            const res = await fetch(`${QURAN_API}/${surahNumber}.json`);
+            const data = await res.json();
+            arabicAyahs = (data.arabic1 || []).map((text: string, idx: number) => ({
+              number: idx + 1,
+              text,
+              numberInSurah: idx + 1,
+            }));
+          }
         }
       }
 
@@ -366,6 +377,9 @@ const OfflineDownload: React.FC = () => {
     setIsDownloading(true);
     setDownloadProgress(0);
 
+    // Pre-warm KFGQPC dataset → persists to IndexedDB so Arabic loads offline
+    try { await getKfgqpcSurah(1); } catch {}
+
     const nonWbwNonTajweedTypes = selectedTypes.filter(t => t !== 'wordByWord' && t !== 'tajweed');
     const hasWbw = selectedTypes.includes('wordByWord');
     const hasTajweed = selectedTypes.includes('tajweed');
@@ -433,6 +447,9 @@ const OfflineDownload: React.FC = () => {
     
     setIsDownloading(true);
     setDownloadProgress(0);
+
+    // Pre-warm KFGQPC dataset → persists to IndexedDB so Arabic loads offline
+    try { await getKfgqpcSurah(1); } catch {}
 
     const totalOperations = TOTAL_SURAHS * 4; // arabic+translation+transliteration, tajweed, wbw = 4 phases but some combined
     let completedOperations = 0;
