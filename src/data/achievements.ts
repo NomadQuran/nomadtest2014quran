@@ -67,15 +67,25 @@ export const achievements: Achievement[] = [
   { id: 'streak_200', name: 'Untouchable', description: '200 correct in a row', icon: '💎', requirement: 200, type: 'streak', tier: 'diamond' },
 
   // ===== Day-Streak (consecutive days active) - up to 1 year =====
-  { id: 'daystreak_3', name: 'Three Day Habit', description: '3 day streak', icon: '📆', requirement: 3, type: 'daily', tier: 'bronze' },
-  { id: 'daystreak_7', name: 'Week Warrior', description: '7 day streak', icon: '🗓️', requirement: 7, type: 'daily', tier: 'bronze' },
-  { id: 'daystreak_14', name: 'Two Weeks Strong', description: '14 day streak', icon: '📅', requirement: 14, type: 'daily', tier: 'silver' },
-  { id: 'daystreak_30', name: 'Monthly Devotee', description: '30 day streak', icon: '🌙', requirement: 30, type: 'daily', tier: 'silver' },
-  { id: 'daystreak_60', name: 'Two Month Mastery', description: '60 day streak', icon: '🌗', requirement: 60, type: 'daily', tier: 'gold' },
-  { id: 'daystreak_100', name: 'Century Days', description: '100 day streak', icon: '💯', requirement: 100, type: 'daily', tier: 'gold' },
-  { id: 'daystreak_180', name: 'Half Year Hero', description: '180 day streak', icon: '🏅', requirement: 180, type: 'daily', tier: 'platinum' },
-  { id: 'daystreak_270', name: 'Nine Months Strong', description: '270 day streak', icon: '🥇', requirement: 270, type: 'daily', tier: 'platinum' },
-  { id: 'daystreak_365', name: 'One Year Devoted', description: '365 day streak — full year!', icon: '👑', requirement: 365, type: 'daily', tier: 'diamond' },
+  { id: 'daystreak_3', name: 'Three Day Habit', description: '3 day streak', icon: '📆', requirement: 3, type: 'daystreak', tier: 'bronze' },
+  { id: 'daystreak_7', name: 'Week Warrior', description: '7 day streak', icon: '🗓️', requirement: 7, type: 'daystreak', tier: 'bronze' },
+  { id: 'daystreak_14', name: 'Two Weeks Strong', description: '14 day streak', icon: '📅', requirement: 14, type: 'daystreak', tier: 'silver' },
+  { id: 'daystreak_30', name: 'Monthly Devotee', description: '30 day streak', icon: '🌙', requirement: 30, type: 'daystreak', tier: 'silver' },
+  { id: 'daystreak_60', name: 'Two Month Mastery', description: '60 day streak', icon: '🌗', requirement: 60, type: 'daystreak', tier: 'gold' },
+  { id: 'daystreak_100', name: 'Century Days', description: '100 day streak', icon: '💯', requirement: 100, type: 'daystreak', tier: 'gold' },
+  { id: 'daystreak_180', name: 'Half Year Hero', description: '180 day streak', icon: '🏅', requirement: 180, type: 'daystreak', tier: 'platinum' },
+  { id: 'daystreak_270', name: 'Nine Months Strong', description: '270 day streak', icon: '🥇', requirement: 270, type: 'daystreak', tier: 'platinum' },
+  { id: 'daystreak_365', name: 'One Year Devoted', description: '365 day streak — full year!', icon: '👑', requirement: 365, type: 'daystreak', tier: 'diamond' },
+
+  // ===== Daily Challenges Completed - more tiers throughout the journey =====
+  { id: 'daily_1', name: 'First Challenge', description: 'Complete 1 daily challenge', icon: '✅', requirement: 1, type: 'daily', tier: 'bronze' },
+  { id: 'daily_5', name: 'Five Done', description: 'Complete 5 daily challenges', icon: '🎯', requirement: 5, type: 'daily', tier: 'bronze' },
+  { id: 'daily_15', name: 'Challenge Regular', description: 'Complete 15 daily challenges', icon: '🏁', requirement: 15, type: 'daily', tier: 'silver' },
+  { id: 'daily_30', name: 'Monthly Challenger', description: 'Complete 30 daily challenges', icon: '🏵️', requirement: 30, type: 'daily', tier: 'silver' },
+  { id: 'daily_60', name: 'Challenge Veteran', description: 'Complete 60 daily challenges', icon: '🏅', requirement: 60, type: 'daily', tier: 'gold' },
+  { id: 'daily_100', name: 'Challenge Champion', description: 'Complete 100 daily challenges', icon: '🥇', requirement: 100, type: 'daily', tier: 'gold' },
+  { id: 'daily_180', name: 'Half Year Challenger', description: 'Complete 180 daily challenges', icon: '🏆', requirement: 180, type: 'daily', tier: 'platinum' },
+  { id: 'daily_365', name: 'Year of Challenges', description: 'Complete 365 daily challenges', icon: '👑', requirement: 365, type: 'daily', tier: 'diamond' },
 
   // ===== Surah Achievements - aligned to 114 total surahs =====
   { id: 'surah_1', name: 'First Surah', description: 'Start learning a surah', icon: '📖', requirement: 1, type: 'surah', tier: 'bronze' },
