@@ -28,6 +28,7 @@ import {
   estimateSurahBytes,
   formatBytes,
   isServiceWorkerActive,
+  getPartialCacheCounts,
   MISHARY_RECITER_ID,
   AYAH_COUNT_BY_SURAH,
   type SurahDownloadProgress,
@@ -44,19 +45,48 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
   const [downloaded, setDownloaded] = useState<Set<number>>(() =>
     getDownloadedSurahs(MISHARY_RECITER_ID)
   );
+  const [partialCounts, setPartialCounts] = useState<Map<number, number>>(new Map());
   const [activeSurah, setActiveSurah] = useState<number | null>(null);
   const [progress, setProgress] = useState<SurahDownloadProgress | null>(null);
   const [search, setSearch] = useState('');
   const abortRef = useRef<AbortController | null>(null);
+  const debounceRef = useRef<number | null>(null);
 
   const refresh = useCallback(() => {
     setDownloaded(getDownloadedSurahs(MISHARY_RECITER_ID));
     onChange?.();
   }, [onChange]);
 
+  const refreshPartial = useCallback(async () => {
+    try {
+      const counts = await getPartialCacheCounts(MISHARY_RECITER_ID);
+      setPartialCounts(counts);
+    } catch {}
+  }, []);
+
   useEffect(() => {
-    if (open) refresh();
-  }, [open, refresh]);
+    if (open) {
+      refresh();
+      refreshPartial();
+    }
+  }, [open, refresh, refreshPartial]);
+
+  // While the dialog is open, refresh partial counts as the SW caches new
+  // ayahs (e.g. user is streaming in another tab/page).
+  useEffect(() => {
+    if (!open) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'AUDIO_CACHED') {
+        if (debounceRef.current) clearTimeout(debounceRef.current);
+        debounceRef.current = window.setTimeout(refreshPartial, 800);
+      }
+    };
+    navigator.serviceWorker?.addEventListener('message', onMessage);
+    return () => {
+      navigator.serviceWorker?.removeEventListener('message', onMessage);
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [open, refreshPartial]);
 
   // Cancel any in-flight download when the dialog closes
   useEffect(() => {
@@ -108,6 +138,7 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
         abortRef.current.signal
       );
       refresh();
+      refreshPartial();
       if (result.success) {
         toast.success(`Surah ${surahNumber} downloaded`);
       } else if (abortRef.current?.signal.aborted) {
@@ -176,6 +207,7 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
       );
       totalFailed += r.failed;
       refresh();
+      refreshPartial();
     }
 
     setActiveSurah(null);
@@ -263,6 +295,11 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
               const isDone = downloaded.has(s.number);
               const isActive = activeSurah === s.number;
               const sizeLabel = formatBytes(estimateSurahBytes(s.number));
+              const cachedAyahs = isDone ? s.numberOfAyahs : (partialCounts.get(s.number) || 0);
+              const isPartial = !isDone && cachedAyahs > 0;
+              const partialPct = isPartial
+                ? Math.round((cachedAyahs / s.numberOfAyahs) * 100)
+                : 0;
 
               return (
                 <div
@@ -271,7 +308,9 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
                     'flex items-center gap-3 p-3 rounded-xl border transition-colors',
                     isDone
                       ? 'bg-primary/5 border-primary/30'
-                      : 'bg-card border-border'
+                      : isPartial
+                        ? 'bg-card border-primary/20'
+                        : 'bg-card border-border'
                   )}
                 >
                   <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center text-xs font-semibold shrink-0">
@@ -279,9 +318,23 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm truncate">{s.englishName}</p>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {s.numberOfAyahs} ayahs · ~{sizeLabel}
-                    </p>
+                    {isPartial ? (
+                      <>
+                        <p className="text-xs text-primary truncate">
+                          {cachedAyahs}/{s.numberOfAyahs} ayahs cached · ~{sizeLabel}
+                        </p>
+                        <div className="mt-1 h-1 rounded-full bg-muted overflow-hidden">
+                          <div
+                            className="h-full bg-primary transition-all"
+                            style={{ width: `${partialPct}%` }}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <p className="text-xs text-muted-foreground truncate">
+                        {s.numberOfAyahs} ayahs · ~{sizeLabel}
+                      </p>
+                    )}
                   </div>
 
                   {isDone ? (
