@@ -164,11 +164,7 @@ export async function downloadReciterAudio(
       const batch: Promise<boolean>[] = [];
       for (let a = start; a < Math.min(start + CONCURRENCY, ayahCount + 1); a++) {
         const url = getAudioUrl(reciterId, surah, a);
-        batch.push(
-          fetch(url, { signal })
-            .then((r) => r.ok)
-            .catch(() => false)
-        );
+        batch.push(fetchAudio(url, signal));
       }
       const results = await Promise.all(batch);
       for (const ok of results) {
