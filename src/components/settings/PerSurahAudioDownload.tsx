@@ -28,6 +28,7 @@ import {
   estimateSurahBytes,
   formatBytes,
   isServiceWorkerActive,
+  getPartialCacheCounts,
   MISHARY_RECITER_ID,
   AYAH_COUNT_BY_SURAH,
   type SurahDownloadProgress,
