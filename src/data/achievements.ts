@@ -4,7 +4,7 @@ export interface Achievement {
   description: string;
   icon: string;
   requirement: number;
-  type: 'xp' | 'streak' | 'surah' | 'ayah' | 'daily' | 'level';
+  type: 'xp' | 'streak' | 'surah' | 'ayah' | 'daily' | 'level' | 'daystreak';
   tier: 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond';
 }
 
