@@ -17,6 +17,7 @@ import {
   X,
   Search,
   ListMusic,
+  CheckCheck,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { surahList } from '@/data/surahs';
