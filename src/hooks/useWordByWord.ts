@@ -131,6 +131,8 @@ export const useWordByWord = () => {
             })),
           };
           wbwCache.set(cacheKey, result);
+          // Offline data already exists for this surah — mark as persisted
+          persistedSurahs.add(surahNumber);
           return result;
         }
       }
