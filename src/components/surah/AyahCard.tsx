@@ -210,8 +210,8 @@ const AyahCard: React.FC<AyahCardProps> = ({
         animationDelay,
         backgroundColor: solidColor
             ? (isRangePlaybackActive && !isCurrentlyPlaying
-              ? (solidWhiteCard ? 'rgba(255,255,255,0.15)' : 'rgba(232,220,200,0.2)')
-              : solidColor)
+              ? (solidWhiteCard ? `rgba(255,255,255,${Math.min(ayahCardOpacity, 0.25)})` : `rgba(232,220,200,${Math.min(ayahCardOpacity, 0.3)})`)
+              : (solidWhiteCard ? `rgba(255,255,255,${ayahCardOpacity})` : `rgba(232,220,200,${ayahCardOpacity})`))
             : isRangePlaybackActive && !isCurrentlyPlaying
               ? 'hsl(var(--primary) / 0.15)'
               : `hsl(var(--custom-ayah-card) / ${ayahCardOpacity})`,
