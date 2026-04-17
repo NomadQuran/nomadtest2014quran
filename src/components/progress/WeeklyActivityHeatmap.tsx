@@ -34,8 +34,8 @@ const WeeklyActivityHeatmap: React.FC = () => {
     return { days, activeDays, totalReviewsThisWeek };
   }, []);
 
-  const getIntensity = (reviews: number) => {
-    if (reviews === 0) return 'bg-muted';
+  const getIntensity = (reviews: number, active: boolean) => {
+    if (reviews === 0) return active ? 'bg-primary/15' : 'bg-muted';
     if (reviews < 5) return 'bg-primary/30';
     if (reviews < 15) return 'bg-primary/60';
     return 'bg-primary';
@@ -57,17 +57,20 @@ const WeeklyActivityHeatmap: React.FC = () => {
             <div
               className={cn(
                 'w-full aspect-square rounded-lg flex items-center justify-center transition-colors',
-                getIntensity(day.reviews)
+                getIntensity(day.reviews, day.active)
               )}
+              title={day.active ? `${day.reviews} reviews` : 'No activity'}
             >
-              {day.reviews > 0 && (
+              {day.reviews > 0 ? (
                 <span className={cn(
                   'text-[10px] font-bold',
                   day.reviews >= 5 ? 'text-primary-foreground' : 'text-primary'
                 )}>
                   {day.reviews}
                 </span>
-              )}
+              ) : day.active ? (
+                <span className="w-1.5 h-1.5 rounded-full bg-primary/70" />
+              ) : null}
             </div>
           </div>
         ))}
