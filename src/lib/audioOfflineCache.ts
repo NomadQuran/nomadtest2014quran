@@ -119,6 +119,24 @@ export interface DownloadProgress {
 }
 
 /**
+ * Fetch a single audio URL through the service worker.
+ *
+ * `cdn.islamic.network` does not send CORS headers, so a normal `fetch()`
+ * yields an opaque response with `status: 0` and `ok: false` — even though
+ * the SW *does* successfully cache it. We use `mode: 'no-cors'` and treat
+ * any non-throwing response as success.
+ */
+async function fetchAudio(url: string, signal?: AbortSignal): Promise<boolean> {
+  try {
+    const r = await fetch(url, { signal, mode: 'no-cors' });
+    if (r.type === 'opaque') return true;
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Download every ayah audio file for a reciter. The service worker
  * caches each response transparently. We just need to `fetch()` them.
  *
@@ -164,11 +182,7 @@ export async function downloadReciterAudio(
       const batch: Promise<boolean>[] = [];
       for (let a = start; a < Math.min(start + CONCURRENCY, ayahCount + 1); a++) {
         const url = getAudioUrl(reciterId, surah, a);
-        batch.push(
-          fetch(url, { signal })
-            .then((r) => r.ok)
-            .catch(() => false)
-        );
+        batch.push(fetchAudio(url, signal));
       }
       const results = await Promise.all(batch);
       for (const ok of results) {
@@ -298,11 +312,7 @@ export async function downloadSurahAudio(
     const batch: Promise<boolean>[] = [];
     for (let a = start; a < Math.min(start + CONCURRENCY, ayahCount + 1); a++) {
       const url = getAudioUrl(reciterId, surahNumber, a);
-      batch.push(
-        fetch(url, { signal })
-          .then((r) => r.ok)
-          .catch(() => false)
-      );
+      batch.push(fetchAudio(url, signal));
     }
     const results = await Promise.all(batch);
     for (const ok of results) {
