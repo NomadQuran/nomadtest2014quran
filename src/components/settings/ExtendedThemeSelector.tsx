@@ -1011,7 +1011,7 @@ const ExtendedThemeSelector: React.FC = () => {
         )}
 
         {/* Ayah Card Opacity Slider */}
-        {selectedBackground !== 'none' && (
+        {selectedBackground !== 'none' && !solidWhiteCard && !solidBeigeCard && (
           <div className="mt-4 p-4 rounded-xl border border-border bg-muted/30">
             <div className="flex items-center justify-between mb-3">
               <Label className="text-sm font-medium">Ayah Card Opacity</Label>
