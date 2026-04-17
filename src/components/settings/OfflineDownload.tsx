@@ -5,8 +5,8 @@ import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useQuran } from '@/context/QuranContext';
-import { getCacheStats, clearAllCache, setCachedTranslation, getCachedTranslation, CachedSurahData } from '@/lib/translationCache';
-import { getWBWData, setWBWData, clearAllWBWData } from '@/lib/wbwStorage';
+import { getCacheStats, clearAllCache, setCachedTranslation, getCachedTranslation, getCachedSurahNumbers, CachedSurahData } from '@/lib/translationCache';
+import { getWBWData, setWBWData, clearAllWBWData, getWBWCachedCount } from '@/lib/wbwStorage';
 import { downloadAllTajweedData, getTajweedCachedCount, isTajweedCached, clearAllTajweedData } from '@/lib/tajweedOverlay';
 import { toast } from 'sonner';
 
