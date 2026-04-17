@@ -119,6 +119,24 @@ export interface DownloadProgress {
 }
 
 /**
+ * Fetch a single audio URL through the service worker.
+ *
+ * `cdn.islamic.network` does not send CORS headers, so a normal `fetch()`
+ * yields an opaque response with `status: 0` and `ok: false` — even though
+ * the SW *does* successfully cache it. We use `mode: 'no-cors'` and treat
+ * any non-throwing response as success.
+ */
+async function fetchAudio(url: string, signal?: AbortSignal): Promise<boolean> {
+  try {
+    const r = await fetch(url, { signal, mode: 'no-cors' });
+    if (r.type === 'opaque') return true;
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Download every ayah audio file for a reciter. The service worker
  * caches each response transparently. We just need to `fetch()` them.
  *
