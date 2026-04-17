@@ -13,6 +13,7 @@ import {
   isServiceWorkerActive,
   MISHARY_RECITER_ID,
   TOTAL_AYAHS,
+  startAutoCacheReconciliation,
   type DownloadProgress,
 } from '@/lib/audioOfflineCache';
 import PerSurahAudioDownload from './PerSurahAudioDownload';
@@ -36,7 +37,12 @@ const OfflineAudioSection: React.FC = () => {
   useEffect(() => {
     const onFocus = () => refresh();
     window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
+    // Live update when streamed audio gets reconciled into a downloaded surah
+    const unsubscribe = startAutoCacheReconciliation(refresh);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      unsubscribe();
+    };
   }, [refresh]);
 
   const totalBytes = estimateReciterTotalBytes();

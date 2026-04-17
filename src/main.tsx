@@ -54,6 +54,14 @@ if (isPreviewHost || isInIframe || needsForceUpdate) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('/tajweed-sw.js')
+      .then(() => {
+        // Once the SW controls the page, start auto-reconciling played
+        // audio with the offline manifest so any surah the user listens
+        // to all the way through shows up as "downloaded".
+        import('./lib/audioOfflineCache').then(({ startAutoCacheReconciliation }) => {
+          startAutoCacheReconciliation();
+        });
+      })
       .catch((err) => console.warn('SW registration failed:', err));
   });
 }

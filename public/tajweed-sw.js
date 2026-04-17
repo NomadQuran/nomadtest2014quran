@@ -78,11 +78,23 @@ async function cacheFirst(req, cacheName) {
     // Cache successful CORS or opaque responses
     if (res && (res.status === 200 || res.type === 'opaque')) {
       cache.put(req, res.clone()).catch(() => {});
+      // Notify all open clients that a new audio file was just cached.
+      // The page can then update its "downloaded surahs" manifest.
+      if (cacheName === AUDIO_CACHE) {
+        notifyClients({ type: 'AUDIO_CACHED', url: req.url });
+      }
     }
     return res;
   } catch {
     return new Response('', { status: 504, statusText: 'Offline' });
   }
+}
+
+async function notifyClients(message) {
+  try {
+    const clients = await self.clients.matchAll({ type: 'window' });
+    for (const c of clients) c.postMessage(message);
+  } catch {}
 }
 
 // Allow the page to query whether a specific URL is cached
@@ -109,6 +121,21 @@ self.addEventListener('message', (event) => {
       (async () => {
         try { await caches.delete(AUDIO_CACHE); } catch {}
         event.source && event.source.postMessage({ type: 'AUDIO_CACHE_CLEAR_DONE' });
+      })()
+    );
+  }
+
+  // Page asks: which audio URLs are currently cached? Returns the full list.
+  if (type === 'AUDIO_CACHE_LIST') {
+    event.waitUntil(
+      (async () => {
+        let urls = [];
+        try {
+          const cache = await caches.open(AUDIO_CACHE);
+          const keys = await cache.keys();
+          urls = keys.map((k) => k.url);
+        } catch {}
+        event.source && event.source.postMessage({ type: 'AUDIO_CACHE_LIST_RESULT', urls });
       })()
     );
   }
