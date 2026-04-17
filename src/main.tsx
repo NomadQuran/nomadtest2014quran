@@ -47,6 +47,15 @@ if (isPreviewHost || isInIframe || needsForceUpdate) {
     }
   }
   localStorage.setItem(STORED_VERSION_KEY, APP_VERSION);
+} else if ('serviceWorker' in navigator) {
+  // Register the offline-cache service worker (production / non-iframe only).
+  // It caches tajweed fonts and reciter audio long-term so they survive
+  // HTTP cache eviction and work fully offline.
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('/tajweed-sw.js')
+      .catch((err) => console.warn('SW registration failed:', err));
+  });
 }
 
 createRoot(document.getElementById("root")!).render(<App />);

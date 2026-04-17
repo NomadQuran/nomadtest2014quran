@@ -1,0 +1,217 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { Headphones, Download, Loader2, Trash2, AlertTriangle, CheckCircle2, X } from 'lucide-react';
+import { toast } from 'sonner';
+import {
+  downloadReciterAudio,
+  getDownloadedSurahCount,
+  clearAllAudioCache,
+  estimateReciterTotalBytes,
+  formatBytes,
+  isIOSSafari,
+  isServiceWorkerActive,
+  MISHARY_RECITER_ID,
+  TOTAL_AYAHS,
+  type DownloadProgress,
+} from '@/lib/audioOfflineCache';
+
+const TOTAL_SURAHS = 114;
+
+const OfflineAudioSection: React.FC = () => {
+  const [downloadedSurahs, setDownloadedSurahs] = useState<number>(() =>
+    getDownloadedSurahCount(MISHARY_RECITER_ID)
+  );
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [progress, setProgress] = useState<DownloadProgress | null>(null);
+  const [showWarning, setShowWarning] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const refresh = useCallback(() => {
+    setDownloadedSurahs(getDownloadedSurahCount(MISHARY_RECITER_ID));
+  }, []);
+
+  useEffect(() => {
+    const onFocus = () => refresh();
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [refresh]);
+
+  const totalBytes = estimateReciterTotalBytes();
+  const sizeLabel = formatBytes(totalBytes); // "~1 GB"
+  const swActive = isServiceWorkerActive();
+
+  const handleStart = () => {
+    if (!navigator.onLine) {
+      toast.error('You need an internet connection to download');
+      return;
+    }
+    if (!swActive) {
+      toast.error(
+        'Offline audio needs the service worker to be active. Try reloading the page once on the live site.'
+      );
+      return;
+    }
+    setShowWarning(true);
+  };
+
+  const handleConfirmDownload = async () => {
+    setShowWarning(false);
+    setIsDownloading(true);
+    setProgress({
+      currentSurah: 0,
+      surahsCompleted: downloadedSurahs,
+      totalSurahs: TOTAL_SURAHS,
+      ayahsCompleted: 0,
+      totalAyahs: TOTAL_AYAHS,
+      failedAyahs: 0,
+    });
+
+    abortRef.current = new AbortController();
+
+    try {
+      const result = await downloadReciterAudio(
+        MISHARY_RECITER_ID,
+        (p) => setProgress(p),
+        abortRef.current.signal
+      );
+      refresh();
+      if (result.success) {
+        toast.success('Mishary audio downloaded — full Quran available offline.');
+      } else if (abortRef.current?.signal.aborted) {
+        toast.info('Download cancelled. Progress saved — resume anytime.');
+      } else {
+        toast.warning(`Download finished with ${result.failed} failed ayahs.`);
+      }
+    } catch (err) {
+      console.error('Audio download error:', err);
+      toast.error('Download failed. Check your connection and try again.');
+    } finally {
+      setIsDownloading(false);
+      abortRef.current = null;
+    }
+  };
+
+  const handleCancel = () => {
+    abortRef.current?.abort();
+  };
+
+  const handleClear = async () => {
+    if (!confirm('Delete all downloaded Mishary audio? This cannot be undone.')) return;
+    await clearAllAudioCache();
+    refresh();
+    setProgress(null);
+    toast.success('Offline audio cleared');
+  };
+
+  const isComplete = downloadedSurahs >= TOTAL_SURAHS;
+  const ayahPct = progress
+    ? Math.round((progress.ayahsCompleted / progress.totalAyahs) * 100)
+    : 0;
+
+  return (
+    <div className="space-y-4 mt-6 pt-6 border-t border-border">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
+          <Headphones className="w-5 h-5 text-primary" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="font-medium">Offline Audio (Mishary)</p>
+          <p className="text-sm text-muted-foreground">
+            {isComplete
+              ? 'Full Quran downloaded'
+              : `${downloadedSurahs}/${TOTAL_SURAHS} surahs · ~${sizeLabel} total`}
+          </p>
+        </div>
+        {isComplete && <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />}
+      </div>
+
+      {/* iOS Safari warning */}
+      {isIOSSafari() && (
+        <div className="flex gap-2 p-3 bg-muted/50 border border-border rounded-xl">
+          <AlertTriangle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+          <p className="text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">iOS Safari</span> caps offline storage
+            at ~1 GB per site. For best results, add Nomad Quran to your Home Screen first
+            (Share → Add to Home Screen).
+          </p>
+        </div>
+      )}
+
+      {/* Confirm dialog (inline) */}
+      {showWarning && !isDownloading && (
+        <div className="p-4 bg-card border border-border rounded-xl space-y-3">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <div className="text-sm">
+              <p className="font-medium">This will download ~{sizeLabel} of audio.</p>
+              <p className="text-muted-foreground text-xs mt-1">
+                {TOTAL_AYAHS.toLocaleString()} ayah files at 128 kbps. Stay on this page;
+                you can cancel and resume later.
+              </p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Button size="sm" className="flex-1" onClick={handleConfirmDownload}>
+              Start download
+            </Button>
+            <Button size="sm" variant="outline" className="flex-1" onClick={() => setShowWarning(false)}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Progress */}
+      {isDownloading && progress && (
+        <div className="bg-primary/5 rounded-xl p-4 border border-primary/20 space-y-2">
+          <div className="flex items-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+            <span className="text-sm font-medium flex-1">
+              Surah {progress.currentSurah}/{TOTAL_SURAHS} · {progress.ayahsCompleted.toLocaleString()}/{progress.totalAyahs.toLocaleString()} ayahs
+            </span>
+            <button
+              onClick={handleCancel}
+              className="text-muted-foreground hover:text-foreground"
+              aria-label="Cancel download"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <Progress value={ayahPct} className="h-2" />
+          <p className="text-xs text-muted-foreground">
+            Keep this page open. {progress.failedAyahs > 0 && `${progress.failedAyahs} failed (will retry on next run)`}
+          </p>
+        </div>
+      )}
+
+      {/* Actions */}
+      {!isDownloading && !showWarning && (
+        <div className="flex gap-2">
+          <Button
+            className="flex-1"
+            onClick={handleStart}
+            disabled={!navigator.onLine || isComplete}
+            variant={isComplete ? 'outline' : 'default'}
+          >
+            <Download className="w-4 h-4 mr-2" />
+            {isComplete ? 'Downloaded' : downloadedSurahs > 0 ? 'Resume download' : `Download (~${sizeLabel})`}
+          </Button>
+          {downloadedSurahs > 0 && (
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={handleClear}
+              className="text-destructive hover:text-destructive"
+              aria-label="Clear offline audio"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default OfflineAudioSection;

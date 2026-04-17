@@ -9,6 +9,7 @@ import { getCacheStats, clearAllCache, setCachedTranslation, getCachedTranslatio
 import { getWBWData, setWBWData, clearAllWBWData, getWBWCachedCount } from '@/lib/wbwStorage';
 import { downloadAllTajweedData, getTajweedCachedCount, isTajweedCached, clearAllTajweedData } from '@/lib/tajweedOverlay';
 import { getKfgqpcSurah, preloadKfgqpcData } from '@/lib/kfgqpcData';
+import OfflineAudioSection from './OfflineAudioSection';
 import { toast } from 'sonner';
 
 const TOTAL_SURAHS = 114;
@@ -671,6 +672,9 @@ const OfflineDownload: React.FC = () => {
           {totalCached} items cached for offline use
         </p>
       )}
+
+      {/* Offline Audio (Mishary) */}
+      <OfflineAudioSection />
     </div>
   );
 };
