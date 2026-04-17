@@ -45,19 +45,48 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
   const [downloaded, setDownloaded] = useState<Set<number>>(() =>
     getDownloadedSurahs(MISHARY_RECITER_ID)
   );
+  const [partialCounts, setPartialCounts] = useState<Map<number, number>>(new Map());
   const [activeSurah, setActiveSurah] = useState<number | null>(null);
   const [progress, setProgress] = useState<SurahDownloadProgress | null>(null);
   const [search, setSearch] = useState('');
   const abortRef = useRef<AbortController | null>(null);
+  const debounceRef = useRef<number | null>(null);
 
   const refresh = useCallback(() => {
     setDownloaded(getDownloadedSurahs(MISHARY_RECITER_ID));
     onChange?.();
   }, [onChange]);
 
+  const refreshPartial = useCallback(async () => {
+    try {
+      const counts = await getPartialCacheCounts(MISHARY_RECITER_ID);
+      setPartialCounts(counts);
+    } catch {}
+  }, []);
+
   useEffect(() => {
-    if (open) refresh();
-  }, [open, refresh]);
+    if (open) {
+      refresh();
+      refreshPartial();
+    }
+  }, [open, refresh, refreshPartial]);
+
+  // While the dialog is open, refresh partial counts as the SW caches new
+  // ayahs (e.g. user is streaming in another tab/page).
+  useEffect(() => {
+    if (!open) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'AUDIO_CACHED') {
+        if (debounceRef.current) clearTimeout(debounceRef.current);
+        debounceRef.current = window.setTimeout(refreshPartial, 800);
+      }
+    };
+    navigator.serviceWorker?.addEventListener('message', onMessage);
+    return () => {
+      navigator.serviceWorker?.removeEventListener('message', onMessage);
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [open, refreshPartial]);
 
   // Cancel any in-flight download when the dialog closes
   useEffect(() => {
