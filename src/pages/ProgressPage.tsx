@@ -314,33 +314,33 @@ const ProgressPage: React.FC = () => {
 
             {/* Quick Stats - 4 cards */}
             <div className="grid grid-cols-4 gap-2">
-              <div className="bg-card rounded-xl p-3 border border-border text-center">
+              <div className="bg-card rounded-xl p-3 border border-border text-center" title="Ayahs at full mastery (level 10)">
                 <div className="w-8 h-8 bg-gold/20 rounded-full flex items-center justify-center mx-auto mb-1">
                   <Trophy className="w-4 h-4 text-gold" />
                 </div>
-                <p className="text-xl font-bold text-foreground">{localStats.memorized}</p>
+                <p className="text-xl font-bold text-foreground">{localStats.mastered}</p>
                 <p className="text-[10px] text-muted-foreground">Mastered</p>
               </div>
-              <div className="bg-card rounded-xl p-3 border border-border text-center">
+              <div className="bg-card rounded-xl p-3 border border-border text-center" title="Ayahs in progress (levels 1–9)">
                 <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-1">
                   <BookOpen className="w-4 h-4 text-primary" />
                 </div>
                 <p className="text-xl font-bold text-foreground">{localStats.learning}</p>
                 <p className="text-[10px] text-muted-foreground">Learning</p>
               </div>
-              <div className="bg-card rounded-xl p-3 border border-border text-center">
+              <div className="bg-card rounded-xl p-3 border border-border text-center" title="Total experience points earned">
                 <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-1">
                   <Zap className="w-4 h-4 text-primary" />
                 </div>
                 <p className="text-xl font-bold text-foreground">{stats.totalXp}</p>
                 <p className="text-[10px] text-muted-foreground">XP</p>
               </div>
-              <div className="bg-card rounded-xl p-3 border border-border text-center">
+              <div className="bg-card rounded-xl p-3 border border-border text-center" title="Consecutive days with reviews or new ayahs learned">
                 <div className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center mx-auto mb-1">
                   <Flame className="w-4 h-4 text-orange-500" />
                 </div>
                 <p className="text-xl font-bold text-foreground">{localStats.streak}</p>
-                <p className="text-[10px] text-muted-foreground">Streak</p>
+                <p className="text-[10px] text-muted-foreground">Day Streak</p>
               </div>
             </div>
 
