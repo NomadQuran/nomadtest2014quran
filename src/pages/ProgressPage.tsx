@@ -15,6 +15,7 @@ import AchievementBadge from '@/components/achievements/AchievementBadge';
 import AchievementUnlocked from '@/components/achievements/AchievementUnlocked';
 import DailyChallengeCard from '@/components/challenges/DailyChallengeCard';
 import { loadDailyStats } from '@/components/learn/AyahReviewStats';
+import { computeCurrentStreak, computeBestStreak } from '@/lib/streakCalc';
 import FriendsRankings from '@/components/progress/FriendsRankings';
 import WeeklyActivityHeatmap from '@/components/progress/WeeklyActivityHeatmap';
 import TodaySessionCard from '@/components/progress/TodaySessionCard';
@@ -88,22 +89,9 @@ const ProgressPage: React.FC = () => {
     const percentComplete = Math.round((memorized / totalAyahs) * 100);
     const percentLearning = Math.round((totalLearning / totalAyahs) * 100);
 
-    // Calculate streak
-    const today = new Date();
-    let streak = 0;
-    const daysSorted = [...new Set(
-      progress.map(p => new Date(p.lastReviewed).toDateString())
-    )].sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
-
-    for (let i = 0; i < daysSorted.length; i++) {
-      const expectedDate = new Date(today);
-      expectedDate.setDate(today.getDate() - i);
-      if (daysSorted[i] === expectedDate.toDateString()) {
-        streak++;
-      } else {
-        break;
-      }
-    }
+    // Streak: consecutive active days (reviews OR new ayahs learned), based on daily-stats.
+    // Single source of truth shared with the Stats tab so both numbers always match.
+    const streak = computeCurrentStreak();
 
     // Count surahs with any progress
     const surahsInProgress = new Set(
