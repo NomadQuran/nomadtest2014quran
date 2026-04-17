@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Headphones, Download, Loader2, Trash2, AlertTriangle, CheckCircle2, X } from 'lucide-react';
+import { Headphones, Download, Loader2, Trash2, AlertTriangle, CheckCircle2, X, ListMusic } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   downloadReciterAudio,
@@ -15,6 +15,7 @@ import {
   TOTAL_AYAHS,
   type DownloadProgress,
 } from '@/lib/audioOfflineCache';
+import PerSurahAudioDownload from './PerSurahAudioDownload';
 
 const TOTAL_SURAHS = 114;
 
