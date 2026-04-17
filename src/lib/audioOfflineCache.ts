@@ -341,3 +341,151 @@ export function unmarkSurahDownloaded(reciterId: string, surahNumber: number): v
   m.reciters[reciterId] = m.reciters[reciterId].filter((n) => n !== surahNumber);
   saveManifest(m);
 }
+
+// ─────────────────────────────────────────────────────────────────────────
+// Auto-cache reconciliation
+//
+// The service worker caches every ayah audio request automatically (cache-
+// first). To make manually-played surahs appear as "downloaded" in the UI,
+// we reconcile the SW's cache with our localStorage manifest:
+//
+//   1. On startup, ask the SW for the full list of cached audio URLs and
+//      mark any surah whose ayahs are all present.
+//   2. While the page is open, listen for AUDIO_CACHED messages and run
+//      a debounced reconcile so newly-streamed surahs flip to downloaded
+//      as soon as the last ayah is cached.
+// ─────────────────────────────────────────────────────────────────────────
+
+/** Cumulative ayah offsets for fast (surah → globalRange) lookup. */
+const SURAH_OFFSETS = (() => {
+  const offs: number[] = [0];
+  for (let i = 0; i < AYAH_COUNT_BY_SURAH.length; i++) {
+    offs.push(offs[i] + AYAH_COUNT_BY_SURAH[i]);
+  }
+  return offs;
+})();
+
+/** Reciter id → subfolder lookup (kept local to avoid circular imports). */
+const RECITER_SUBFOLDERS: Record<string, string> = {
+  mishary: 'ar.alafasy',
+};
+
+/** Build subfolder → Set<globalAyahNumber> from cached URL list. */
+function indexCachedUrls(urls: string[]): Map<string, Set<number>> {
+  const bySubfolder = new Map<string, Set<number>>();
+  for (const url of urls) {
+    const m = url.match(/\/quran\/audio\/\d+\/([^/]+)\/(\d+)\.mp3/);
+    if (!m) continue;
+    const globalAyah = parseInt(m[2], 10);
+    if (!Number.isFinite(globalAyah)) continue;
+    let s = bySubfolder.get(m[1]);
+    if (!s) { s = new Set(); bySubfolder.set(m[1], s); }
+    s.add(globalAyah);
+  }
+  return bySubfolder;
+}
+
+/** Surahs whose every ayah appears in `cached`. */
+function fullySplitSurahs(cached: Set<number>): number[] {
+  const result: number[] = [];
+  for (let surah = 1; surah <= 114; surah++) {
+    const start = SURAH_OFFSETS[surah - 1] + 1;
+    const end = SURAH_OFFSETS[surah];
+    let complete = true;
+    for (let g = start; g <= end; g++) {
+      if (!cached.has(g)) { complete = false; break; }
+    }
+    if (complete) result.push(surah);
+  }
+  return result;
+}
+
+/** Reconcile SW cache with manifest. Returns surah numbers newly marked. */
+export async function reconcileAudioManifest(): Promise<number[]> {
+  const sw = navigator.serviceWorker?.controller;
+  if (!sw) return [];
+
+  const urls = await new Promise<string[]>((resolve) => {
+    let resolved = false;
+    const timer = setTimeout(() => {
+      if (!resolved) { resolved = true; resolve([]); }
+    }, 2000);
+    const handler = (event: MessageEvent) => {
+      if (event.data?.type === 'AUDIO_CACHE_LIST_RESULT') {
+        if (!resolved) {
+          resolved = true;
+          clearTimeout(timer);
+          navigator.serviceWorker.removeEventListener('message', handler);
+          resolve(event.data.urls || []);
+        }
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', handler);
+    sw.postMessage({ type: 'AUDIO_CACHE_LIST' });
+  });
+
+  if (urls.length === 0) return [];
+
+  const bySubfolder = indexCachedUrls(urls);
+  const newlyAdded: number[] = [];
+
+  for (const [reciterId, subfolder] of Object.entries(RECITER_SUBFOLDERS)) {
+    const cached = bySubfolder.get(subfolder);
+    if (!cached) continue;
+    const complete = fullySplitSurahs(cached);
+    const existing = getDownloadedSurahs(reciterId);
+    for (const surah of complete) {
+      if (!existing.has(surah)) {
+        markSurahDownloaded(reciterId, surah);
+        newlyAdded.push(surah);
+      }
+    }
+  }
+
+  return newlyAdded;
+}
+
+let reconcileTimer: number | null = null;
+let listenerInstalled = false;
+const updateCallbacks = new Set<() => void>();
+
+/**
+ * Install the global listener that reconciles after every AUDIO_CACHED
+ * message (debounced) and runs an initial reconcile.
+ *
+ * Pass an `onUpdate` callback to be notified when new surahs become
+ * marked as downloaded. Multiple subscribers are supported.
+ */
+export function startAutoCacheReconciliation(onUpdate?: () => void): () => void {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    return () => {};
+  }
+  if (onUpdate) updateCallbacks.add(onUpdate);
+
+  if (!listenerInstalled) {
+    listenerInstalled = true;
+
+    const fireUpdate = () => updateCallbacks.forEach((cb) => cb());
+
+    const schedule = () => {
+      if (reconcileTimer) clearTimeout(reconcileTimer);
+      reconcileTimer = window.setTimeout(async () => {
+        const added = await reconcileAudioManifest();
+        if (added.length > 0) fireUpdate();
+      }, 1500);
+    };
+
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data?.type === 'AUDIO_CACHED') schedule();
+    });
+
+    // Initial reconcile: catches any surahs streamed before this load
+    reconcileAudioManifest().then((added) => {
+      if (added.length > 0) fireUpdate();
+    });
+  }
+
+  return () => {
+    if (onUpdate) updateCallbacks.delete(onUpdate);
+  };
+}
