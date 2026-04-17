@@ -124,4 +124,19 @@ self.addEventListener('message', (event) => {
       })()
     );
   }
+
+  // Page asks: which audio URLs are currently cached? Returns the full list.
+  if (type === 'AUDIO_CACHE_LIST') {
+    event.waitUntil(
+      (async () => {
+        let urls = [];
+        try {
+          const cache = await caches.open(AUDIO_CACHE);
+          const keys = await cache.keys();
+          urls = keys.map((k) => k.url);
+        } catch {}
+        event.source && event.source.postMessage({ type: 'AUDIO_CACHE_LIST_RESULT', urls });
+      })()
+    );
+  }
 });
