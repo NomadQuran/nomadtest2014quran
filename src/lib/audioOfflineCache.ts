@@ -81,6 +81,11 @@ export function estimateReciterTotalBytes(): number {
   return TOTAL_AYAHS * AVG_AYAH_BYTES_128KBPS;
 }
 
+export function estimateSurahBytes(surahNumber: number): number {
+  const ayahs = AYAH_COUNT_BY_SURAH[surahNumber - 1] || 0;
+  return ayahs * AVG_AYAH_BYTES_128KBPS;
+}
+
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   const kb = bytes / 1024;
