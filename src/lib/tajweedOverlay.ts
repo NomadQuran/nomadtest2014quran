@@ -300,6 +300,21 @@ export async function downloadAllTajweedData(
       await new Promise(r => setTimeout(r, 200));
     }
   }
+
+  // Pre-warm all 604 per-page QCF V4 fonts so they render offline.
+  // Browser HTTP cache will store them; we also register the FontFace.
+  try {
+    const pageNumbers: number[] = [];
+    for (let p = 1; p <= 604; p++) pageNumbers.push(p);
+    // Load in batches to avoid hammering the CDN
+    const BATCH = 20;
+    for (let i = 0; i < pageNumbers.length; i += BATCH) {
+      await Promise.all(pageNumbers.slice(i, i + BATCH).map(loadPageFont));
+    }
+  } catch (err) {
+    console.warn('Tajweed font pre-warm failed:', err);
+  }
+
   return successCount;
 }
 
