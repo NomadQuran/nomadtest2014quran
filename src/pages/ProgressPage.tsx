@@ -15,6 +15,7 @@ import AchievementBadge from '@/components/achievements/AchievementBadge';
 import AchievementUnlocked from '@/components/achievements/AchievementUnlocked';
 import DailyChallengeCard from '@/components/challenges/DailyChallengeCard';
 import { loadDailyStats } from '@/components/learn/AyahReviewStats';
+import { computeCurrentStreak, computeBestStreak } from '@/lib/streakCalc';
 import FriendsRankings from '@/components/progress/FriendsRankings';
 import WeeklyActivityHeatmap from '@/components/progress/WeeklyActivityHeatmap';
 import TodaySessionCard from '@/components/progress/TodaySessionCard';
@@ -82,28 +83,17 @@ const ProgressPage: React.FC = () => {
 
   const localStats = useMemo(() => {
     const totalAyahs = 6236;
-    const memorized = progress.filter(p => p.level >= 5).length;
-    const learning = progress.filter(p => p.level >= 1 && p.level < 5).length;
+    // True mastery = level 10 (consistent with the 10-tier system in Stats tab and Hafiz badges).
+    const mastered = progress.filter(p => p.level >= 10).length;
+    // Anything started but not yet fully mastered.
+    const learning = progress.filter(p => p.level >= 1 && p.level < 10).length;
     const totalLearning = progress.filter(p => p.level >= 1).length;
-    const percentComplete = Math.round((memorized / totalAyahs) * 100);
+    const percentMastered = Math.round((mastered / totalAyahs) * 100);
     const percentLearning = Math.round((totalLearning / totalAyahs) * 100);
 
-    // Calculate streak
-    const today = new Date();
-    let streak = 0;
-    const daysSorted = [...new Set(
-      progress.map(p => new Date(p.lastReviewed).toDateString())
-    )].sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
-
-    for (let i = 0; i < daysSorted.length; i++) {
-      const expectedDate = new Date(today);
-      expectedDate.setDate(today.getDate() - i);
-      if (daysSorted[i] === expectedDate.toDateString()) {
-        streak++;
-      } else {
-        break;
-      }
-    }
+    // Streak: consecutive active days (reviews OR new ayahs learned), based on daily-stats.
+    // Single source of truth shared with the Stats tab so both numbers always match.
+    const streak = computeCurrentStreak();
 
     // Count surahs with any progress
     const surahsInProgress = new Set(
@@ -116,10 +106,10 @@ const ProgressPage: React.FC = () => {
 
     return {
       totalAyahs,
-      memorized,
+      mastered,
       learning,
       totalLearning,
-      percentComplete,
+      percentMastered,
       percentLearning,
       streak,
       surahsInProgress,
@@ -210,9 +200,15 @@ const ProgressPage: React.FC = () => {
   // Chart data for Stats tab
   const reviewStats = useMemo(() => {
     const saved = localStorage.getItem('ayah-review-stats');
-    if (saved) return JSON.parse(saved);
-    return { totalReviews: 0, correctReviews: 0, currentStreak: 0, bestStreak: 0, lastReviewDate: null };
-  }, []);
+    const base = saved
+      ? JSON.parse(saved)
+      : { totalReviews: 0, correctReviews: 0, currentStreak: 0, bestStreak: 0, lastReviewDate: null };
+    // Always derive streak from daily activity so the Overview and Stats tabs agree
+    // and skipped days correctly break the streak.
+    const currentStreak = computeCurrentStreak();
+    const bestStreak = Math.max(base.bestStreak || 0, computeBestStreak(), currentStreak);
+    return { ...base, currentStreak, bestStreak };
+  }, [progress]);
 
   const retentionRate = reviewStats.totalReviews > 0
     ? Math.round((reviewStats.correctReviews / reviewStats.totalReviews) * 100)
@@ -318,33 +314,33 @@ const ProgressPage: React.FC = () => {
 
             {/* Quick Stats - 4 cards */}
             <div className="grid grid-cols-4 gap-2">
-              <div className="bg-card rounded-xl p-3 border border-border text-center">
+              <div className="bg-card rounded-xl p-3 border border-border text-center" title="Ayahs at full mastery (level 10)">
                 <div className="w-8 h-8 bg-gold/20 rounded-full flex items-center justify-center mx-auto mb-1">
                   <Trophy className="w-4 h-4 text-gold" />
                 </div>
-                <p className="text-xl font-bold text-foreground">{localStats.memorized}</p>
+                <p className="text-xl font-bold text-foreground">{localStats.mastered}</p>
                 <p className="text-[10px] text-muted-foreground">Mastered</p>
               </div>
-              <div className="bg-card rounded-xl p-3 border border-border text-center">
+              <div className="bg-card rounded-xl p-3 border border-border text-center" title="Ayahs in progress (levels 1–9)">
                 <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-1">
                   <BookOpen className="w-4 h-4 text-primary" />
                 </div>
                 <p className="text-xl font-bold text-foreground">{localStats.learning}</p>
                 <p className="text-[10px] text-muted-foreground">Learning</p>
               </div>
-              <div className="bg-card rounded-xl p-3 border border-border text-center">
+              <div className="bg-card rounded-xl p-3 border border-border text-center" title="Total experience points earned">
                 <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-1">
                   <Zap className="w-4 h-4 text-primary" />
                 </div>
                 <p className="text-xl font-bold text-foreground">{stats.totalXp}</p>
                 <p className="text-[10px] text-muted-foreground">XP</p>
               </div>
-              <div className="bg-card rounded-xl p-3 border border-border text-center">
+              <div className="bg-card rounded-xl p-3 border border-border text-center" title="Consecutive days with reviews or new ayahs learned">
                 <div className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center mx-auto mb-1">
                   <Flame className="w-4 h-4 text-orange-500" />
                 </div>
                 <p className="text-xl font-bold text-foreground">{localStats.streak}</p>
-                <p className="text-[10px] text-muted-foreground">Streak</p>
+                <p className="text-[10px] text-muted-foreground">Day Streak</p>
               </div>
             </div>
 
@@ -385,11 +381,11 @@ const ProgressPage: React.FC = () => {
                 <div className="h-full flex">
                   <div 
                     className="bg-gold h-full transition-all duration-500"
-                    style={{ width: `${localStats.percentComplete}%` }}
+                    style={{ width: `${localStats.percentMastered}%` }}
                   />
                   <div 
                     className="bg-primary-foreground/50 h-full transition-all duration-500"
-                    style={{ width: `${localStats.percentLearning - localStats.percentComplete}%` }}
+                    style={{ width: `${Math.max(0, localStats.percentLearning - localStats.percentMastered)}%` }}
                   />
                 </div>
               </div>
@@ -397,7 +393,7 @@ const ProgressPage: React.FC = () => {
               <div className="flex items-center justify-between text-sm text-primary-foreground/80">
                 <div className="flex items-center gap-4">
                   <span className="flex items-center gap-1">
-                    <span className="w-2 h-2 bg-gold rounded-full inline-block" /> {localStats.memorized} mastered
+                    <span className="w-2 h-2 bg-gold rounded-full inline-block" /> {localStats.mastered} mastered
                   </span>
                   <span className="flex items-center gap-1">
                     <span className="w-2 h-2 bg-primary-foreground/50 rounded-full inline-block" /> {localStats.learning} learning
