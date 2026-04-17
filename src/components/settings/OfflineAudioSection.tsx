@@ -142,7 +142,7 @@ const OfflineAudioSection: React.FC = () => {
       {showWarning && !isDownloading && (
         <div className="p-4 bg-card border border-border rounded-xl space-y-3">
           <div className="flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 text-yellow-600 dark:text-yellow-400 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
             <div className="text-sm">
               <p className="font-medium">This will download ~{sizeLabel} of audio.</p>
               <p className="text-muted-foreground text-xs mt-1">
