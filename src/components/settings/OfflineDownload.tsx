@@ -448,6 +448,9 @@ const OfflineDownload: React.FC = () => {
     setIsDownloading(true);
     setDownloadProgress(0);
 
+    // Pre-warm KFGQPC dataset → persists to IndexedDB so Arabic loads offline
+    try { await getKfgqpcSurah(1); } catch {}
+
     const totalOperations = TOTAL_SURAHS * 4; // arabic+translation+transliteration, tajweed, wbw = 4 phases but some combined
     let completedOperations = 0;
     let failCount = 0;
