@@ -400,12 +400,11 @@ function fullySplitSurahs(cached: Set<number>): number[] {
   return result;
 }
 
-/** Reconcile SW cache with manifest. Returns surah numbers newly marked. */
-export async function reconcileAudioManifest(): Promise<number[]> {
+/** Fetch the raw cached audio URL list from the service worker. */
+async function fetchCachedAudioUrls(): Promise<string[]> {
   const sw = navigator.serviceWorker?.controller;
   if (!sw) return [];
-
-  const urls = await new Promise<string[]>((resolve) => {
+  return new Promise<string[]>((resolve) => {
     let resolved = false;
     const timer = setTimeout(() => {
       if (!resolved) { resolved = true; resolve([]); }
@@ -423,6 +422,42 @@ export async function reconcileAudioManifest(): Promise<number[]> {
     navigator.serviceWorker.addEventListener('message', handler);
     sw.postMessage({ type: 'AUDIO_CACHE_LIST' });
   });
+}
+
+/**
+ * Returns a Map of surahNumber → cached ayah count for the given reciter.
+ * Surahs not present in the map have zero cached ayahs.
+ */
+export async function getPartialCacheCounts(
+  reciterId: string
+): Promise<Map<number, number>> {
+  const subfolder = RECITER_SUBFOLDERS[reciterId];
+  const counts = new Map<number, number>();
+  if (!subfolder) return counts;
+
+  const urls = await fetchCachedAudioUrls();
+  if (urls.length === 0) return counts;
+
+  const bySubfolder = indexCachedUrls(urls);
+  const cached = bySubfolder.get(subfolder);
+  if (!cached) return counts;
+
+  for (let surah = 1; surah <= 114; surah++) {
+    const start = SURAH_OFFSETS[surah - 1] + 1;
+    const end = SURAH_OFFSETS[surah];
+    let n = 0;
+    for (let g = start; g <= end; g++) if (cached.has(g)) n++;
+    if (n > 0) counts.set(surah, n);
+  }
+  return counts;
+}
+
+/** Reconcile SW cache with manifest. Returns surah numbers newly marked. */
+export async function reconcileAudioManifest(): Promise<number[]> {
+  const sw = navigator.serviceWorker?.controller;
+  if (!sw) return [];
+
+  const urls = await fetchCachedAudioUrls();
 
   if (urls.length === 0) return [];
 
