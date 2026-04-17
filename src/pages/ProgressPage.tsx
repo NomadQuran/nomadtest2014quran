@@ -83,12 +83,39 @@ const ProgressPage: React.FC = () => {
 
   const localStats = useMemo(() => {
     const totalAyahs = 6236;
-    const memorized = progress.filter(p => p.level >= 5).length;
-    const learning = progress.filter(p => p.level >= 1 && p.level < 5).length;
+    // True mastery = level 10 (consistent with the 10-tier system in Stats tab and Hafiz badges).
+    const mastered = progress.filter(p => p.level >= 10).length;
+    // Anything started but not yet fully mastered.
+    const learning = progress.filter(p => p.level >= 1 && p.level < 10).length;
     const totalLearning = progress.filter(p => p.level >= 1).length;
-    const percentComplete = Math.round((memorized / totalAyahs) * 100);
+    const percentMastered = Math.round((mastered / totalAyahs) * 100);
     const percentLearning = Math.round((totalLearning / totalAyahs) * 100);
 
+    // Streak: consecutive active days (reviews OR new ayahs learned), based on daily-stats.
+    // Single source of truth shared with the Stats tab so both numbers always match.
+    const streak = computeCurrentStreak();
+
+    // Count surahs with any progress
+    const surahsInProgress = new Set(
+      progress.filter(p => p.level >= 1).map(p => p.surahNumber)
+    ).size;
+
+    // Count due reviews
+    const now = new Date();
+    const dueForReview = progress.filter(p => p.level >= 1 && new Date(p.nextReview) <= now).length;
+
+    return {
+      totalAyahs,
+      mastered,
+      learning,
+      totalLearning,
+      percentMastered,
+      percentLearning,
+      streak,
+      surahsInProgress,
+      dueForReview,
+    };
+  }, [progress]);
     // Streak: consecutive active days (reviews OR new ayahs learned), based on daily-stats.
     // Single source of truth shared with the Stats tab so both numbers always match.
     const streak = computeCurrentStreak();
