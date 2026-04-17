@@ -58,41 +58,73 @@ const OfflineDownload: React.FC = () => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [manifest, setManifest] = useState<OfflineManifest>(loadManifest);
   const [tajweedCount, setTajweedCount] = useState(0);
-  
-  // Load tajweed count from IndexedDB on mount and after downloads
-  const refreshTajweedCount = useCallback(async () => {
-    const count = await getTajweedCachedCount();
-    setTajweedCount(count);
-  }, []);
+  const [wbwCount, setWbwCount] = useState(0);
+  // Live counts derived from the actual caches (not just the manifest).
+  // This makes auto-cached surahs (from browsing) show up in the per-type counts.
+  const [liveCounts, setLiveCounts] = useState<{ arabic: number; translation: number; transliteration: number; autoTotal: number }>({
+    arabic: 0,
+    translation: 0,
+    transliteration: 0,
+    autoTotal: 0,
+  });
+
+  const refreshAllCounts = useCallback(async () => {
+    const [tCount, wCount] = await Promise.all([
+      getTajweedCachedCount(),
+      getWBWCachedCount(),
+    ]);
+    setTajweedCount(tCount);
+    setWbwCount(wCount);
+
+    const editionId = selectedEdition?.id;
+    const langCode = selectedEdition?.languageCode || 'en';
+    // Translation cache key format used by useQuranData / OfflineDownload: `${langCode}_${editionId}`
+    const transKey = editionId ? `${langCode}_${editionId}` : langCode;
+
+    const arabicSet = getCachedSurahNumbers('arabic');
+    const translationSet = getCachedSurahNumbers('translation', transKey);
+    const transliterationSet = getCachedSurahNumbers('transliteration');
+
+    // "Auto-cached" total = unique surahs that have ANY cached content (arabic/translation/transliteration/tajweed/wbw)
+    const allSurahs = new Set<number>([...arabicSet, ...translationSet, ...transliterationSet]);
+    setLiveCounts({
+      arabic: arabicSet.size,
+      translation: translationSet.size,
+      transliteration: transliterationSet.size,
+      autoTotal: allSurahs.size,
+    });
+  }, [selectedEdition?.id, selectedEdition?.languageCode]);
 
   useEffect(() => {
-    refreshTajweedCount();
-  }, [refreshTajweedCount]);
-  
-  const [downloadOptions, setDownloadOptions] = useState<DownloadOption[]>([
-    { id: 'arabic', label: 'Quran (Arabic)', description: 'Plain Arabic text', icon: <BookOpen className="w-4 h-4" />, selected: true },
-    { id: 'tajweed', label: 'Tajweed Script', description: 'Color-coded Arabic', icon: <Palette className="w-4 h-4" />, selected: false },
-    { id: 'wordByWord', label: 'Word by Word', description: 'Individual word data', icon: <Type className="w-4 h-4" />, selected: false },
-    { id: 'translation', label: 'Translation', description: selectedEdition?.language || 'English', icon: <Globe className="w-4 h-4" />, selected: true },
-    { id: 'transliteration', label: 'Roman Script', description: 'Transliteration', icon: <Type className="w-4 h-4" />, selected: false },
-  ]);
+    refreshAllCounts();
+    // Refresh when the page regains focus (user returns from reading a surah)
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshAllCounts();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', refreshAllCounts);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', refreshAllCounts);
+    };
+  }, [refreshAllCounts]);
 
   const getCachedCount = useCallback((type: DownloadType): number => {
     switch (type) {
       case 'arabic':
-        return manifest.arabic.length;
+        return liveCounts.arabic;
       case 'tajweed':
         return tajweedCount;
       case 'translation':
-        return (manifest.translation[selectedEdition?.id || 'eng-mustafakhlat'] || []).length;
+        return liveCounts.translation;
       case 'transliteration':
-        return manifest.transliteration.length;
+        return liveCounts.transliteration;
       case 'wordByWord':
-        return manifest.wordByWord.length;
+        return wbwCount;
       default:
         return 0;
     }
-  }, [manifest, selectedEdition?.id, tajweedCount]);
+  }, [liveCounts, tajweedCount, wbwCount]);
 
   useEffect(() => {
     setDownloadOptions(prev => prev.map(opt => 
