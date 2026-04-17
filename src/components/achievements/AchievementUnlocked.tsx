@@ -68,6 +68,7 @@ const AchievementUnlocked: React.FC<AchievementUnlockedProps> = ({
             achievement.tier === 'silver' && "bg-slate-100 text-slate-700",
             achievement.tier === 'gold' && "bg-yellow-100 text-yellow-800",
             achievement.tier === 'platinum' && "bg-cyan-100 text-cyan-800",
+            achievement.tier === 'diamond' && "bg-fuchsia-100 text-fuchsia-800",
           )}>
             {achievement.tier}
           </span>
