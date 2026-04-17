@@ -12,6 +12,7 @@ import { useQuranData } from '@/hooks/useQuranData';
 import { surahMap } from '@/data/surahs';
 import { MemorizationProgress } from '@/types/quran';
 import { updateDailyStats } from './AyahReviewStats';
+import { computeCurrentStreak, computeBestStreak } from '@/lib/streakCalc';
 import QuizCard from './QuizCard';
 import RecitationTest from './RecitationTest';
 import FillInBlankCard from './FillInBlankCard';
@@ -287,23 +288,25 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       streak: newStreak,
     }));
 
-    // Update global review stats
+    // Track daily stats for charts FIRST (so streak calc sees today as active).
+    updateDailyStats(1, isCorrect ? 1 : 0, 0);
+
+    // Update global review stats. Streak is now derived from daily activity
+    // (consecutive days with reviews or new ayahs learned), so multiple reviews
+    // in one day no longer reset it and missed days correctly break it.
     const today = new Date().toDateString();
-    const isConsecutiveDay = reviewStats.lastReviewDate === new Date(Date.now() - 86400000).toDateString();
-    const globalStreak = isConsecutiveDay ? reviewStats.currentStreak + 1 : 1;
+    const currentStreak = computeCurrentStreak();
+    const bestStreak = Math.max(reviewStats.bestStreak, computeBestStreak(), currentStreak);
 
     const newStats: AyahReviewStats = {
       totalReviews: reviewStats.totalReviews + 1,
       correctReviews: reviewStats.correctReviews + (isCorrect ? 1 : 0),
-      currentStreak: globalStreak,
-      bestStreak: Math.max(reviewStats.bestStreak, globalStreak),
+      currentStreak,
+      bestStreak,
       lastReviewDate: today,
     };
     setReviewStats(newStats);
     saveReviewStats(newStats);
-
-    // Track daily stats for charts
-    updateDailyStats(1, isCorrect ? 1 : 0, 0);
 
     // Award XP
     if (isCorrect && onXPGain) {

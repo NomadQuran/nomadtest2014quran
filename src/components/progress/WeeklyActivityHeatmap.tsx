@@ -15,12 +15,16 @@ const WeeklyActivityHeatmap: React.FC = () => {
       const dateStr = date.toISOString().split('T')[0];
       const dayOfWeek = (date.getDay() + 6) % 7; // Monday = 0
       const stat = dailyStats.find(s => s.date === dateStr);
+      const reviews = stat?.reviews || 0;
+      const ayahsLearned = stat?.ayahsLearned || 0;
+      // A day is "active" if you reviewed something OR learned a new ayah.
+      const active = reviews > 0 || ayahsLearned > 0;
       
       days.push({
         label: dayLabels[dayOfWeek],
         date: dateStr,
-        reviews: stat?.reviews || 0,
-        active: (stat?.reviews || 0) > 0,
+        reviews,
+        active,
       });
     }
 
