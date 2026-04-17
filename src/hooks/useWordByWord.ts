@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
-import { getWBWData } from '@/lib/wbwStorage';
+import { getWBWData, setWBWData } from '@/lib/wbwStorage';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
+import { surahMap } from '@/data/surahs';
 
 export interface WordData {
   id: number;
