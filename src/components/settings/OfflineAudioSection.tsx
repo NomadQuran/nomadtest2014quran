@@ -128,8 +128,8 @@ const OfflineAudioSection: React.FC = () => {
 
       {/* iOS Safari warning */}
       {isIOSSafari() && (
-        <div className="flex gap-2 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-xl">
-          <AlertTriangle className="w-4 h-4 text-yellow-600 dark:text-yellow-400 shrink-0 mt-0.5" />
+        <div className="flex gap-2 p-3 bg-muted/50 border border-border rounded-xl">
+          <AlertTriangle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
           <p className="text-xs text-muted-foreground">
             <span className="font-medium text-foreground">iOS Safari</span> caps offline storage
             at ~1 GB per site. For best results, add Nomad Quran to your Home Screen first
