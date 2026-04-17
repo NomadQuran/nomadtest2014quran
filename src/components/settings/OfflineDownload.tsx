@@ -377,6 +377,9 @@ const OfflineDownload: React.FC = () => {
     setIsDownloading(true);
     setDownloadProgress(0);
 
+    // Pre-warm KFGQPC dataset → persists to IndexedDB so Arabic loads offline
+    try { await getKfgqpcSurah(1); } catch {}
+
     const nonWbwNonTajweedTypes = selectedTypes.filter(t => t !== 'wordByWord' && t !== 'tajweed');
     const hasWbw = selectedTypes.includes('wordByWord');
     const hasTajweed = selectedTypes.includes('tajweed');
