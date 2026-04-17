@@ -293,6 +293,11 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
               const isDone = downloaded.has(s.number);
               const isActive = activeSurah === s.number;
               const sizeLabel = formatBytes(estimateSurahBytes(s.number));
+              const cachedAyahs = isDone ? s.numberOfAyahs : (partialCounts.get(s.number) || 0);
+              const isPartial = !isDone && cachedAyahs > 0;
+              const partialPct = isPartial
+                ? Math.round((cachedAyahs / s.numberOfAyahs) * 100)
+                : 0;
 
               return (
                 <div
@@ -301,7 +306,9 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
                     'flex items-center gap-3 p-3 rounded-xl border transition-colors',
                     isDone
                       ? 'bg-primary/5 border-primary/30'
-                      : 'bg-card border-border'
+                      : isPartial
+                        ? 'bg-card border-primary/20'
+                        : 'bg-card border-border'
                   )}
                 >
                   <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center text-xs font-semibold shrink-0">
@@ -309,9 +316,23 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm truncate">{s.englishName}</p>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {s.numberOfAyahs} ayahs · ~{sizeLabel}
-                    </p>
+                    {isPartial ? (
+                      <>
+                        <p className="text-xs text-primary truncate">
+                          {cachedAyahs}/{s.numberOfAyahs} ayahs cached · ~{sizeLabel}
+                        </p>
+                        <div className="mt-1 h-1 rounded-full bg-muted overflow-hidden">
+                          <div
+                            className="h-full bg-primary transition-all"
+                            style={{ width: `${partialPct}%` }}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <p className="text-xs text-muted-foreground truncate">
+                        {s.numberOfAyahs} ayahs · ~{sizeLabel}
+                      </p>
+                    )}
                   </div>
 
                   {isDone ? (
