@@ -267,3 +267,77 @@ export const MISHARY_RECITER_ID = 'mishary';
 export function isServiceWorkerActive(): boolean {
   return Boolean(navigator.serviceWorker?.controller);
 }
+
+export interface SurahDownloadProgress {
+  surahNumber: number;
+  ayahsCompleted: number;
+  totalAyahs: number;
+  failedAyahs: number;
+}
+
+/**
+ * Download audio for a single surah. The service worker caches each
+ * response transparently. Returns success when every ayah was fetched.
+ */
+export async function downloadSurahAudio(
+  reciterId: string,
+  surahNumber: number,
+  onProgress: (p: SurahDownloadProgress) => void,
+  signal?: AbortSignal
+): Promise<{ success: boolean; failed: number }> {
+  const ayahCount = AYAH_COUNT_BY_SURAH[surahNumber - 1] || 0;
+  if (ayahCount === 0) return { success: false, failed: 0 };
+
+  const CONCURRENCY = 6;
+  let ayahsCompleted = 0;
+  let failedAyahs = 0;
+
+  for (let start = 1; start <= ayahCount; start += CONCURRENCY) {
+    if (signal?.aborted) return { success: false, failed: failedAyahs };
+
+    const batch: Promise<boolean>[] = [];
+    for (let a = start; a < Math.min(start + CONCURRENCY, ayahCount + 1); a++) {
+      const url = getAudioUrl(reciterId, surahNumber, a);
+      batch.push(
+        fetch(url, { signal })
+          .then((r) => r.ok)
+          .catch(() => false)
+      );
+    }
+    const results = await Promise.all(batch);
+    for (const ok of results) {
+      if (ok) ayahsCompleted++;
+      else failedAyahs++;
+    }
+
+    onProgress({
+      surahNumber,
+      ayahsCompleted,
+      totalAyahs: ayahCount,
+      failedAyahs,
+    });
+  }
+
+  if (failedAyahs === 0) {
+    const m = loadManifest();
+    if (!m.reciters[reciterId]) m.reciters[reciterId] = [];
+    if (!m.reciters[reciterId].includes(surahNumber)) {
+      m.reciters[reciterId].push(surahNumber);
+      saveManifest(m);
+    }
+  }
+
+  return { success: failedAyahs === 0, failed: failedAyahs };
+}
+
+/**
+ * Remove a single surah from the manifest. Note: the underlying Cache
+ * Storage entries persist (browser evicts on quota pressure), but the
+ * UI will show this surah as not downloaded so it can be re-fetched.
+ */
+export function unmarkSurahDownloaded(reciterId: string, surahNumber: number): void {
+  const m = loadManifest();
+  if (!m.reciters[reciterId]) return;
+  m.reciters[reciterId] = m.reciters[reciterId].filter((n) => n !== surahNumber);
+  saveManifest(m);
+}
