@@ -182,6 +182,8 @@ export const useWordByWord = () => {
 
       // Cache the result
       wbwCache.set(cacheKey, result);
+      // Schedule persistence to IndexedDB once all verses for this surah are loaded
+      schedulePersistSurah(surahNumber);
 
       return result;
     } catch (err) {
