@@ -252,7 +252,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
             size="icon"
             onClick={handleToggleMemorized}
             className={cn(
-              "h-8 w-8",
+              "h-8 w-8 hover:bg-transparent",
               !isSolidOverride && (isMemorized ? "text-emerald-500 hover:text-emerald-400" : "text-muted-foreground")
             )}
             style={isSolidOverride ? { color: isMemorized ? '#16a34a' : (solidWhiteCard ? '#1a1a1a' : '#4a3728') } : undefined}
@@ -276,7 +276,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
             size="icon"
             onClick={handleShare}
             className={cn(
-              "h-8 w-8",
+              "h-8 w-8 hover:bg-transparent",
               !isSolidOverride && "text-muted-foreground hover:text-primary"
             )}
             style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
@@ -284,13 +284,13 @@ const AyahCard: React.FC<AyahCardProps> = ({
             <Share2 className="w-4 h-4" />
           </Button>
           <Button
-            variant={isThisPlaying && !isSolidOverride ? "gold" : "ghost"}
+            variant="ghost"
             size="icon"
             onClick={handlePlayPause}
             disabled={isThisLoading}
             className={cn(
-              "h-8 w-8",
-              !isSolidOverride && isThisPlaying && "animate-pulse-gold"
+              "h-8 w-8 hover:bg-transparent",
+              !isSolidOverride && (isThisPlaying ? "text-gold animate-pulse-gold" : "text-muted-foreground hover:text-primary")
             )}
             style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
           >
