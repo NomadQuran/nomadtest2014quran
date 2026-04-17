@@ -40,90 +40,118 @@ export interface UserStats {
   todayXp: number;
 }
 
-export const achievements: Achievement[] = [
-  // ===== XP Achievements - 12 tiers, scaling toward full Quran mastery =====
-  { id: 'xp_10', name: 'First Light', description: 'Earn 10 XP', icon: '✨', requirement: 10, type: 'xp', tier: 'bronze' },
-  { id: 'xp_50', name: 'First Steps', description: 'Earn 50 XP', icon: '⭐', requirement: 50, type: 'xp', tier: 'bronze' },
-  { id: 'xp_150', name: 'Rising Star', description: 'Earn 150 XP', icon: '🌟', requirement: 150, type: 'xp', tier: 'bronze' },
-  { id: 'xp_500', name: 'Dedicated Learner', description: 'Earn 500 XP', icon: '💫', requirement: 500, type: 'xp', tier: 'silver' },
-  { id: 'xp_1500', name: 'Knowledge Seeker', description: 'Earn 1,500 XP', icon: '📘', requirement: 1500, type: 'xp', tier: 'silver' },
-  { id: 'xp_3000', name: 'Steadfast Student', description: 'Earn 3,000 XP', icon: '📗', requirement: 3000, type: 'xp', tier: 'gold' },
-  { id: 'xp_7500', name: 'Devoted Scholar', description: 'Earn 7,500 XP', icon: '📙', requirement: 7500, type: 'xp', tier: 'gold' },
-  { id: 'xp_15000', name: 'Master Scholar', description: 'Earn 15,000 XP', icon: '🏆', requirement: 15000, type: 'xp', tier: 'platinum' },
-  { id: 'xp_30000', name: 'Quran Companion', description: 'Earn 30,000 XP', icon: '📜', requirement: 30000, type: 'xp', tier: 'platinum' },
-  { id: 'xp_60000', name: 'Illuminated', description: 'Earn 60,000 XP', icon: '🕌', requirement: 60000, type: 'xp', tier: 'platinum' },
-  { id: 'xp_100000', name: 'Hafiz Path', description: 'Earn 100,000 XP', icon: '👑', requirement: 100000, type: 'xp', tier: 'diamond' },
-  { id: 'xp_250000', name: 'Quran Luminary', description: 'Earn 250,000 XP', icon: '💎', requirement: 250000, type: 'xp', tier: 'diamond' },
+// Tier helper: maps a value's position in a list to a tier (denser at the start).
+const tierFor = (index: number, total: number): Achievement['tier'] => {
+  const pct = index / Math.max(total - 1, 1);
+  if (pct < 0.25) return 'bronze';
+  if (pct < 0.5) return 'silver';
+  if (pct < 0.75) return 'gold';
+  if (pct < 0.95) return 'platinum';
+  return 'diamond';
+};
 
-  // ===== Streak Achievements (longest correct-answer streak) - more tiers =====
-  { id: 'streak_2', name: 'Double Up', description: '2 correct in a row', icon: '🔥', requirement: 2, type: 'streak', tier: 'bronze' },
-  { id: 'streak_5', name: 'On Fire', description: '5 correct in a row', icon: '🔥', requirement: 5, type: 'streak', tier: 'bronze' },
-  { id: 'streak_10', name: 'Unstoppable', description: '10 correct in a row', icon: '💥', requirement: 10, type: 'streak', tier: 'silver' },
-  { id: 'streak_20', name: 'Sharp Mind', description: '20 correct in a row', icon: '⚡', requirement: 20, type: 'streak', tier: 'silver' },
-  { id: 'streak_35', name: 'Laser Focus', description: '35 correct in a row', icon: '🎯', requirement: 35, type: 'streak', tier: 'gold' },
-  { id: 'streak_50', name: 'Flawless Run', description: '50 correct in a row', icon: '🌠', requirement: 50, type: 'streak', tier: 'gold' },
-  { id: 'streak_75', name: 'Legendary Streak', description: '75 correct in a row', icon: '⚔️', requirement: 75, type: 'streak', tier: 'platinum' },
-  { id: 'streak_100', name: 'Centurion', description: '100 correct in a row', icon: '🏛️', requirement: 100, type: 'streak', tier: 'platinum' },
-  { id: 'streak_200', name: 'Untouchable', description: '200 correct in a row', icon: '💎', requirement: 200, type: 'streak', tier: 'diamond' },
+const fmt = (n: number) => n.toLocaleString();
 
-  // ===== Day-Streak (consecutive days active) - up to 1 year =====
-  { id: 'daystreak_3', name: 'Three Day Habit', description: '3 day streak', icon: '📆', requirement: 3, type: 'daystreak', tier: 'bronze' },
-  { id: 'daystreak_7', name: 'Week Warrior', description: '7 day streak', icon: '🗓️', requirement: 7, type: 'daystreak', tier: 'bronze' },
-  { id: 'daystreak_14', name: 'Two Weeks Strong', description: '14 day streak', icon: '📅', requirement: 14, type: 'daystreak', tier: 'silver' },
-  { id: 'daystreak_30', name: 'Monthly Devotee', description: '30 day streak', icon: '🌙', requirement: 30, type: 'daystreak', tier: 'silver' },
-  { id: 'daystreak_60', name: 'Two Month Mastery', description: '60 day streak', icon: '🌗', requirement: 60, type: 'daystreak', tier: 'gold' },
-  { id: 'daystreak_100', name: 'Century Days', description: '100 day streak', icon: '💯', requirement: 100, type: 'daystreak', tier: 'gold' },
-  { id: 'daystreak_180', name: 'Half Year Hero', description: '180 day streak', icon: '🏅', requirement: 180, type: 'daystreak', tier: 'platinum' },
-  { id: 'daystreak_270', name: 'Nine Months Strong', description: '270 day streak', icon: '🥇', requirement: 270, type: 'daystreak', tier: 'platinum' },
-  { id: 'daystreak_365', name: 'One Year Devoted', description: '365 day streak — full year!', icon: '👑', requirement: 365, type: 'daystreak', tier: 'diamond' },
-
-  // ===== Daily Challenges Completed - more tiers throughout the journey =====
-  { id: 'daily_1', name: 'First Challenge', description: 'Complete 1 daily challenge', icon: '✅', requirement: 1, type: 'daily', tier: 'bronze' },
-  { id: 'daily_5', name: 'Five Done', description: 'Complete 5 daily challenges', icon: '🎯', requirement: 5, type: 'daily', tier: 'bronze' },
-  { id: 'daily_15', name: 'Challenge Regular', description: 'Complete 15 daily challenges', icon: '🏁', requirement: 15, type: 'daily', tier: 'silver' },
-  { id: 'daily_30', name: 'Monthly Challenger', description: 'Complete 30 daily challenges', icon: '🏵️', requirement: 30, type: 'daily', tier: 'silver' },
-  { id: 'daily_60', name: 'Challenge Veteran', description: 'Complete 60 daily challenges', icon: '🏅', requirement: 60, type: 'daily', tier: 'gold' },
-  { id: 'daily_100', name: 'Challenge Champion', description: 'Complete 100 daily challenges', icon: '🥇', requirement: 100, type: 'daily', tier: 'gold' },
-  { id: 'daily_180', name: 'Half Year Challenger', description: 'Complete 180 daily challenges', icon: '🏆', requirement: 180, type: 'daily', tier: 'platinum' },
-  { id: 'daily_365', name: 'Year of Challenges', description: 'Complete 365 daily challenges', icon: '👑', requirement: 365, type: 'daily', tier: 'diamond' },
-
-  // ===== Surah Achievements - aligned to 114 total surahs =====
-  { id: 'surah_1', name: 'First Surah', description: 'Start learning a surah', icon: '📖', requirement: 1, type: 'surah', tier: 'bronze' },
-  { id: 'surah_3', name: 'Surah Explorer', description: 'Progress in 3 surahs', icon: '📚', requirement: 3, type: 'surah', tier: 'bronze' },
-  { id: 'surah_7', name: 'Seven Lights', description: 'Progress in 7 surahs', icon: '🕯️', requirement: 7, type: 'surah', tier: 'bronze' },
-  { id: 'surah_15', name: 'Surah Student', description: 'Progress in 15 surahs', icon: '📓', requirement: 15, type: 'surah', tier: 'silver' },
-  { id: 'surah_30', name: 'One Juz Worth', description: 'Progress in 30 surahs', icon: '📔', requirement: 30, type: 'surah', tier: 'silver' },
-  { id: 'surah_50', name: 'Hafiz in Training', description: 'Progress in 50 surahs', icon: '🎓', requirement: 50, type: 'surah', tier: 'gold' },
-  { id: 'surah_75', name: 'Surah Veteran', description: 'Progress in 75 surahs', icon: '🏵️', requirement: 75, type: 'surah', tier: 'gold' },
-  { id: 'surah_100', name: 'Century of Surahs', description: 'Progress in 100 surahs', icon: '🏆', requirement: 100, type: 'surah', tier: 'platinum' },
-  { id: 'surah_114', name: 'Complete Quran', description: 'Touch all 114 surahs', icon: '👑', requirement: 114, type: 'surah', tier: 'diamond' },
-
-  // ===== Ayah Achievements - aligned to 6,236 total ayahs =====
-  { id: 'ayah_1', name: 'First Ayah', description: 'Start learning 1 ayah', icon: '🌱', requirement: 1, type: 'ayah', tier: 'bronze' },
-  { id: 'ayah_10', name: 'Sapling', description: 'Learn 10 ayahs', icon: '🌿', requirement: 10, type: 'ayah', tier: 'bronze' },
-  { id: 'ayah_25', name: 'Growing Knowledge', description: 'Learn 25 ayahs', icon: '🌳', requirement: 25, type: 'ayah', tier: 'bronze' },
-  { id: 'ayah_50', name: 'Half Hundred', description: 'Learn 50 ayahs', icon: '🍃', requirement: 50, type: 'ayah', tier: 'silver' },
-  { id: 'ayah_100', name: 'Centurion of Ayahs', description: 'Learn 100 ayahs', icon: '🏛️', requirement: 100, type: 'ayah', tier: 'silver' },
-  { id: 'ayah_250', name: 'Quarter Path', description: 'Learn 250 ayahs', icon: '📜', requirement: 250, type: 'ayah', tier: 'gold' },
-  { id: 'ayah_500', name: 'Devoted Memorizer', description: 'Learn 500 ayahs', icon: '✍️', requirement: 500, type: 'ayah', tier: 'gold' },
-  { id: 'ayah_1000', name: 'One Thousand', description: 'Learn 1,000 ayahs', icon: '🌟', requirement: 1000, type: 'ayah', tier: 'platinum' },
-  { id: 'ayah_2000', name: 'Quran Devotee', description: 'Learn 2,000 ayahs', icon: '📿', requirement: 2000, type: 'ayah', tier: 'platinum' },
-  { id: 'ayah_3500', name: 'More Than Half', description: 'Learn 3,500 ayahs', icon: '🕋', requirement: 3500, type: 'ayah', tier: 'platinum' },
-  { id: 'ayah_5000', name: 'Near Hafiz', description: 'Learn 5,000 ayahs', icon: '🌌', requirement: 5000, type: 'ayah', tier: 'diamond' },
-  { id: 'ayah_6236', name: 'Hafiz of the Quran', description: 'Learn all 6,236 ayahs', icon: '👑', requirement: 6236, type: 'ayah', tier: 'diamond' },
-
-  // ===== Level Achievements - many milestones throughout learning =====
-  { id: 'level_2', name: 'Level Up!', description: 'Reach level 2', icon: '🔰', requirement: 2, type: 'level', tier: 'bronze' },
-  { id: 'level_5', name: 'Apprentice', description: 'Reach level 5', icon: '⚔️', requirement: 5, type: 'level', tier: 'bronze' },
-  { id: 'level_10', name: 'Skilled', description: 'Reach level 10', icon: '🛡️', requirement: 10, type: 'level', tier: 'silver' },
-  { id: 'level_20', name: 'Expert', description: 'Reach level 20', icon: '🗡️', requirement: 20, type: 'level', tier: 'silver' },
-  { id: 'level_35', name: 'Master', description: 'Reach level 35', icon: '🏹', requirement: 35, type: 'level', tier: 'gold' },
-  { id: 'level_50', name: 'Grand Master', description: 'Reach level 50', icon: '👑', requirement: 50, type: 'level', tier: 'gold' },
-  { id: 'level_75', name: 'Sage', description: 'Reach level 75', icon: '🧙', requirement: 75, type: 'level', tier: 'platinum' },
-  { id: 'level_100', name: 'Centennial', description: 'Reach level 100', icon: '🌠', requirement: 100, type: 'level', tier: 'platinum' },
-  { id: 'level_150', name: 'Enlightened', description: 'Reach level 150', icon: '💎', requirement: 150, type: 'level', tier: 'diamond' },
-  { id: 'level_250', name: 'Legendary', description: 'Reach level 250', icon: '🏆', requirement: 250, type: 'level', tier: 'diamond' },
+// ----- XP: 40 badges, 10 → 250,000 -----
+const XP_TIERS = [
+  10, 25, 50, 100, 200, 350, 500, 750, 1000, 1500,
+  2000, 2750, 3500, 4500, 6000, 7500, 9000, 11000, 13500, 16000,
+  19000, 22500, 26500, 31000, 36000, 42000, 49000, 57000, 66000, 76000,
+  88000, 100000, 120000, 140000, 165000, 190000, 215000, 240000, 275000, 320000,
 ];
+const XP_ICONS = ['✨','⭐','🌟','💫','📘','📗','📙','📕','📚','🏅','🎖️','🏆','📜','🕌','💎','👑','🌠','🔆','🌅','🌄'];
+
+// ----- Per-question correct streak: 30 badges, 2 → 500 -----
+const STREAK_TIERS = [
+  2, 3, 5, 7, 10, 13, 16, 20, 25, 30,
+  35, 40, 50, 60, 75, 90, 100, 120, 140, 160,
+  180, 200, 225, 250, 280, 315, 350, 400, 450, 500,
+];
+const STREAK_ICONS = ['🔥','💥','⚡','🎯','🌠','⚔️','🏛️','💎','👑','✨'];
+
+// ----- Day streak (consecutive days active): 30 badges, 2 → 730 (2 years) -----
+const DAYSTREAK_TIERS = [
+  2, 3, 5, 7, 10, 14, 21, 30, 45, 60,
+  75, 90, 100, 120, 150, 180, 210, 240, 270, 300,
+  330, 365, 400, 450, 500, 550, 600, 650, 700, 730,
+];
+const DAYSTREAK_ICONS = ['📆','🗓️','📅','🌙','🌗','🌖','💯','🏅','🥇','🏆','👑','💎'];
+
+// ----- Daily challenges completed: 25 badges, 1 → 730 -----
+const DAILY_TIERS = [
+  1, 3, 5, 10, 15, 20, 30, 45, 60, 80,
+  100, 125, 150, 180, 210, 250, 300, 365, 425, 500,
+  575, 650, 730, 800, 1000,
+];
+const DAILY_ICONS = ['✅','🎯','🏁','🏵️','🏅','🥇','🏆','👑','💎'];
+
+// ----- Surahs touched: 30 badges, 1 → 114 -----
+const SURAH_TIERS = [
+  1, 2, 3, 5, 7, 10, 13, 17, 21, 25,
+  30, 36, 42, 48, 54, 60, 66, 72, 78, 84,
+  90, 95, 100, 104, 107, 110, 112, 113, 114, 114,
+].filter((v, i, arr) => i === 0 || v !== arr[i - 1]); // dedupe trailing 114
+const SURAH_ICONS = ['📖','📚','🕯️','📓','📔','🎓','🏵️','🏆','👑','💎'];
+
+// ----- Ayahs learned: 40 badges, 1 → 6,236 -----
+const AYAH_TIERS = [
+  1, 5, 10, 15, 25, 40, 60, 85, 115, 150,
+  200, 260, 330, 410, 500, 600, 720, 850, 1000, 1200,
+  1400, 1650, 1900, 2200, 2500, 2850, 3200, 3550, 3900, 4250,
+  4600, 4950, 5300, 5600, 5800, 5950, 6050, 6150, 6200, 6236,
+];
+const AYAH_ICONS = ['🌱','🌿','🌳','🍃','🏛️','📜','✍️','🌟','📿','🕋','🌌','👑','💎','🌅','🕌'];
+
+// ----- Levels: 30 badges, 2 → 300 -----
+const LEVEL_TIERS = [
+  2, 3, 5, 7, 10, 13, 17, 22, 28, 35,
+  42, 50, 60, 70, 80, 90, 100, 115, 130, 150,
+  170, 190, 210, 230, 250, 270, 290, 300, 320, 350,
+];
+const LEVEL_ICONS = ['🔰','⚔️','🛡️','🗡️','🏹','👑','🧙','🌠','💎','🏆'];
+
+const buildSet = (
+  prefix: string,
+  type: Achievement['type'],
+  tiers: number[],
+  icons: string[],
+  nameFn: (req: number, idx: number) => string,
+  descFn: (req: number) => string,
+): Achievement[] =>
+  tiers.map((req, i) => ({
+    id: `${prefix}_${req}_${i}`,
+    name: nameFn(req, i),
+    description: descFn(req),
+    icon: icons[Math.min(Math.floor((i / Math.max(tiers.length - 1, 1)) * icons.length), icons.length - 1)],
+    requirement: req,
+    type,
+    tier: tierFor(i, tiers.length),
+  }));
+
+export const achievements: Achievement[] = [
+  ...buildSet('xp', 'xp', XP_TIERS, XP_ICONS,
+    (req) => `${fmt(req)} XP`,
+    (req) => `Earn ${fmt(req)} XP`),
+  ...buildSet('streak', 'streak', STREAK_TIERS, STREAK_ICONS,
+    (req) => `${req} in a Row`,
+    (req) => `Get ${req} correct answers in a row`),
+  ...buildSet('daystreak', 'daystreak', DAYSTREAK_TIERS, DAYSTREAK_ICONS,
+    (req) => `${req}-Day Streak`,
+    (req) => `Practice ${req} days in a row`),
+  ...buildSet('daily', 'daily', DAILY_TIERS, DAILY_ICONS,
+    (req) => `${req} Daily Challenge${req === 1 ? '' : 's'}`,
+    (req) => `Complete ${fmt(req)} daily challenge${req === 1 ? '' : 's'}`),
+  ...buildSet('surah', 'surah', SURAH_TIERS, SURAH_ICONS,
+    (req) => req >= 114 ? 'All 114 Surahs' : `${req} Surah${req === 1 ? '' : 's'}`,
+    (req) => req >= 114 ? 'Touch all 114 surahs of the Quran' : `Make progress in ${req} surah${req === 1 ? '' : 's'}`),
+  ...buildSet('ayah', 'ayah', AYAH_TIERS, AYAH_ICONS,
+    (req) => req >= 6236 ? 'Hafiz of the Quran' : `${fmt(req)} Ayah${req === 1 ? '' : 's'}`,
+    (req) => req >= 6236 ? 'Learn all 6,236 ayahs of the Quran' : `Learn ${fmt(req)} ayah${req === 1 ? '' : 's'}`),
+  ...buildSet('level', 'level', LEVEL_TIERS, LEVEL_ICONS,
+    (req) => `Level ${req}`,
+    (req) => `Reach level ${req}`),
+];
+
 
 export const getTierColor = (tier: Achievement['tier']): string => {
   switch (tier) {
