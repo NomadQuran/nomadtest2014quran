@@ -173,7 +173,7 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
     { label: 'Mufassal (50–114)', range: [50, 114] as [number, number] },
   ];
 
-  const downloadRange = async (from: number, to: number) => {
+  const downloadList = async (surahs: number[]) => {
     if (!navigator.onLine) {
       toast.error('You need an internet connection to download');
       return;
@@ -183,11 +183,12 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
       return;
     }
     if (activeSurah !== null) return;
+    if (surahs.length === 0) return;
 
     abortRef.current = new AbortController();
     let totalFailed = 0;
 
-    for (let s = from; s <= to; s++) {
+    for (const s of surahs) {
       if (abortRef.current?.signal.aborted) break;
       if (downloaded.has(s)) continue;
 
@@ -214,9 +215,35 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
     setProgress(null);
     abortRef.current = null;
 
-    if (totalFailed === 0) toast.success('Range downloaded');
+    if (totalFailed === 0) toast.success('Download complete');
     else toast.warning(`Finished with ${totalFailed} failed ayahs`);
   };
+
+  const downloadRange = (from: number, to: number) => {
+    const list: number[] = [];
+    for (let s = from; s <= to; s++) list.push(s);
+    return downloadList(list);
+  };
+
+  // Surahs with at least one but not all ayahs cached
+  const partialSurahs = useMemo(() => {
+    const result: number[] = [];
+    partialCounts.forEach((count, surah) => {
+      if (!downloaded.has(surah) && count > 0) result.push(surah);
+    });
+    return result.sort((a, b) => a - b);
+  }, [partialCounts, downloaded]);
+
+  // Approx remaining bytes to finish all partials
+  const partialRemainingBytes = useMemo(() => {
+    let bytes = 0;
+    for (const s of partialSurahs) {
+      const total = AYAH_COUNT_BY_SURAH[s - 1] || 0;
+      const cached = partialCounts.get(s) || 0;
+      bytes += (total - cached) * (estimateSurahBytes(s) / Math.max(total, 1));
+    }
+    return bytes;
+  }, [partialSurahs, partialCounts]);
 
   const totalRangeBytes = (from: number, to: number) => {
     let bytes = 0;
