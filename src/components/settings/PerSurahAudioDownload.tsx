@@ -138,6 +138,7 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
         abortRef.current.signal
       );
       refresh();
+      refreshPartial();
       if (result.success) {
         toast.success(`Surah ${surahNumber} downloaded`);
       } else if (abortRef.current?.signal.aborted) {
