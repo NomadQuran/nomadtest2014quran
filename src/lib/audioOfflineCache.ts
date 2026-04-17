@@ -1,0 +1,264 @@
+/**
+ * Offline audio caching for full-Quran reciter downloads.
+ *
+ * Strategy:
+ *  - The service worker (`public/tajweed-sw.js`) intercepts all requests
+ *    to `cdn.islamic.network/quran/audio/...` with a cache-first policy.
+ *  - To "download" a reciter, we just `fetch()` every ayah URL in sequence;
+ *    the SW transparently stores each response in the `quran-audio-v1` Cache.
+ *  - We track per-surah completion in localStorage so the UI can show
+ *    progress and a "downloaded" state without inspecting the Cache API
+ *    (which is async and slower for 6,236 entries).
+ */
+
+import { getAudioUrl, getGlobalAyahNumber } from '@/data/reciters';
+
+const TOTAL_SURAHS = 114;
+
+// Source of truth: ayahs per surah (matches reciters.ts)
+export const AYAH_COUNT_BY_SURAH = [
+  7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135,
+  112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53,
+  89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12,
+  12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26,
+  30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6,
+];
+
+export const TOTAL_AYAHS = AYAH_COUNT_BY_SURAH.reduce((a, b) => a + b, 0); // 6236
+
+const MANIFEST_KEY = 'audio_offline_manifest';
+
+interface AudioManifest {
+  /** reciterId → array of surah numbers fully downloaded */
+  reciters: Record<string, number[]>;
+}
+
+function loadManifest(): AudioManifest {
+  try {
+    const raw = localStorage.getItem(MANIFEST_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return { reciters: {} };
+}
+
+function saveManifest(m: AudioManifest): void {
+  try {
+    localStorage.setItem(MANIFEST_KEY, JSON.stringify(m));
+  } catch {}
+}
+
+export function getDownloadedSurahs(reciterId: string): Set<number> {
+  const m = loadManifest();
+  return new Set(m.reciters[reciterId] || []);
+}
+
+export function getDownloadedSurahCount(reciterId: string): number {
+  return getDownloadedSurahs(reciterId).size;
+}
+
+function markSurahDownloaded(reciterId: string, surahNumber: number): void {
+  const m = loadManifest();
+  if (!m.reciters[reciterId]) m.reciters[reciterId] = [];
+  if (!m.reciters[reciterId].includes(surahNumber)) {
+    m.reciters[reciterId].push(surahNumber);
+    saveManifest(m);
+  }
+}
+
+export function clearReciterManifest(reciterId: string): void {
+  const m = loadManifest();
+  delete m.reciters[reciterId];
+  saveManifest(m);
+}
+
+/**
+ * Estimate of average MP3 size at 128 kbps (~150 KB/ayah).
+ * Used purely for UI size estimates.
+ */
+export const AVG_AYAH_BYTES_128KBPS = 150 * 1024;
+
+export function estimateReciterTotalBytes(): number {
+  return TOTAL_AYAHS * AVG_AYAH_BYTES_128KBPS;
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(0)} KB`;
+  const mb = kb / 1024;
+  if (mb < 1024) return `${mb.toFixed(0)} MB`;
+  return `${(mb / 1024).toFixed(2)} GB`;
+}
+
+/**
+ * Detect iOS Safari — has a ~1 GB Cache Storage cap per origin
+ * unless the site is added to Home Screen. Worth warning users.
+ */
+export function isIOSSafari(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent;
+  const isIOS = /iPad|iPhone|iPod/.test(ua) ||
+    // iPadOS reports as Mac
+    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+  return isIOS && isSafari;
+}
+
+export interface DownloadProgress {
+  currentSurah: number;
+  surahsCompleted: number;
+  totalSurahs: number;
+  ayahsCompleted: number;
+  totalAyahs: number;
+  failedAyahs: number;
+}
+
+/**
+ * Download every ayah audio file for a reciter. The service worker
+ * caches each response transparently. We just need to `fetch()` them.
+ *
+ * Pass an `AbortSignal` to cancel mid-flight (e.g. user navigates away).
+ */
+export async function downloadReciterAudio(
+  reciterId: string,
+  onProgress: (p: DownloadProgress) => void,
+  signal?: AbortSignal
+): Promise<{ success: boolean; failed: number }> {
+  const downloaded = getDownloadedSurahs(reciterId);
+  let totalAyahsCompleted = 0;
+  let failedAyahs = 0;
+
+  // Pre-count how many ayahs are already done (for accurate progress)
+  for (const surah of downloaded) {
+    totalAyahsCompleted += AYAH_COUNT_BY_SURAH[surah - 1] || 0;
+  }
+
+  const CONCURRENCY = 6; // gentle on the CDN, fast enough
+
+  for (let surah = 1; surah <= TOTAL_SURAHS; surah++) {
+    if (signal?.aborted) return { success: false, failed: failedAyahs };
+    if (downloaded.has(surah)) {
+      onProgress({
+        currentSurah: surah,
+        surahsCompleted: downloaded.size,
+        totalSurahs: TOTAL_SURAHS,
+        ayahsCompleted: totalAyahsCompleted,
+        totalAyahs: TOTAL_AYAHS,
+        failedAyahs,
+      });
+      continue;
+    }
+
+    const ayahCount = AYAH_COUNT_BY_SURAH[surah - 1] || 0;
+    let surahFailed = 0;
+
+    // Download this surah's ayahs in small concurrent batches
+    for (let start = 1; start <= ayahCount; start += CONCURRENCY) {
+      if (signal?.aborted) return { success: false, failed: failedAyahs };
+
+      const batch: Promise<boolean>[] = [];
+      for (let a = start; a < Math.min(start + CONCURRENCY, ayahCount + 1); a++) {
+        const url = getAudioUrl(reciterId, surah, a);
+        batch.push(
+          fetch(url, { signal })
+            .then((r) => r.ok)
+            .catch(() => false)
+        );
+      }
+      const results = await Promise.all(batch);
+      for (const ok of results) {
+        if (ok) totalAyahsCompleted++;
+        else { surahFailed++; failedAyahs++; }
+      }
+
+      onProgress({
+        currentSurah: surah,
+        surahsCompleted: downloaded.size,
+        totalSurahs: TOTAL_SURAHS,
+        ayahsCompleted: totalAyahsCompleted,
+        totalAyahs: TOTAL_AYAHS,
+        failedAyahs,
+      });
+    }
+
+    // Mark surah complete only if every ayah succeeded
+    if (surahFailed === 0) {
+      markSurahDownloaded(reciterId, surah);
+      downloaded.add(surah);
+    }
+
+    // Small breather every 10 surahs
+    if (surah % 10 === 0) {
+      await new Promise((r) => setTimeout(r, 200));
+    }
+  }
+
+  return { success: failedAyahs === 0, failed: failedAyahs };
+}
+
+/**
+ * Ask the service worker how many audio entries are in the Cache Storage.
+ * Returns 0 if no SW or it doesn't respond within 1s.
+ */
+export async function getCachedAudioFileCount(): Promise<number> {
+  const sw = navigator.serviceWorker?.controller;
+  if (!sw) return 0;
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    let resolved = false;
+    const timer = setTimeout(() => {
+      if (!resolved) { resolved = true; resolve(0); }
+    }, 1500);
+
+    const handler = (event: MessageEvent) => {
+      if (event.data?.type === 'AUDIO_CACHE_COUNT_RESULT') {
+        if (!resolved) {
+          resolved = true;
+          clearTimeout(timer);
+          navigator.serviceWorker.removeEventListener('message', handler);
+          resolve(event.data.count || 0);
+        }
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', handler);
+    sw.postMessage({ type: 'AUDIO_CACHE_COUNT' }, [channel.port2]);
+  });
+}
+
+/**
+ * Tell the service worker to clear its audio cache, then drop the manifest.
+ */
+export async function clearAllAudioCache(): Promise<void> {
+  // Wipe manifest first so UI updates immediately
+  try {
+    const m = loadManifest();
+    m.reciters = {};
+    saveManifest(m);
+  } catch {}
+
+  // Ask SW to drop its Cache Storage
+  const sw = navigator.serviceWorker?.controller;
+  if (!sw) return;
+  await new Promise<void>((resolve) => {
+    const timer = setTimeout(() => resolve(), 2000);
+    const handler = (event: MessageEvent) => {
+      if (event.data?.type === 'AUDIO_CACHE_CLEAR_DONE') {
+        clearTimeout(timer);
+        navigator.serviceWorker.removeEventListener('message', handler);
+        resolve();
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', handler);
+    sw.postMessage({ type: 'AUDIO_CACHE_CLEAR' });
+  });
+}
+
+export const MISHARY_RECITER_ID = 'mishary';
+
+/**
+ * Helper used by the audio player path: returns true if the SW is
+ * controlling the page (so cached responses can be served).
+ */
+export function isServiceWorkerActive(): boolean {
+  return Boolean(navigator.serviceWorker?.controller);
+}

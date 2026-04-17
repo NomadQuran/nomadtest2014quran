@@ -1,31 +1,42 @@
 /**
- * Tajweed Font Service Worker
+ * Nomad Quran Service Worker
  *
- * Aggressively caches QCF V4 per-page color font files from
- * verses.quran.foundation so they survive HTTP cache eviction and
- * remain available offline indefinitely.
+ * Aggressively caches:
+ *   1. QCF V4 per-page color font files from verses.quran.foundation
+ *   2. Reciter audio MP3 files from cdn.islamic.network
  *
- * Scope: only fetches matching the tajweed font CDN are intercepted.
+ * Both use a cache-first strategy with no expiry, so they survive
+ * HTTP cache eviction and remain available offline indefinitely.
+ *
+ * Scope: only requests matching the two CDNs above are intercepted.
  * All other requests pass through untouched.
  */
 
-const CACHE_NAME = 'tajweed-fonts-v1';
+const FONT_CACHE = 'tajweed-fonts-v1';
+const AUDIO_CACHE = 'quran-audio-v1';
+
 const FONT_HOST = 'verses.quran.foundation';
 const FONT_PATH_HINT = '/fonts/quran/hafs/v4/';
 
-self.addEventListener('install', (event) => {
-  // Activate immediately on install
+const AUDIO_HOST = 'cdn.islamic.network';
+const AUDIO_PATH_HINT = '/quran/audio/';
+
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      // Clean up old cache versions if we ever bump CACHE_NAME
       const keys = await caches.keys();
+      const VALID = new Set([FONT_CACHE, AUDIO_CACHE]);
       await Promise.all(
         keys
-          .filter((k) => k.startsWith('tajweed-fonts-') && k !== CACHE_NAME)
+          .filter(
+            (k) =>
+              !VALID.has(k) &&
+              (k.startsWith('tajweed-fonts-') || k.startsWith('quran-audio-'))
+          )
           .map((k) => caches.delete(k))
       );
       await self.clients.claim();
@@ -44,29 +55,61 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Only intercept tajweed font requests
-  if (url.host !== FONT_HOST || !url.pathname.includes(FONT_PATH_HINT)) {
+  // Tajweed fonts
+  if (url.host === FONT_HOST && url.pathname.includes(FONT_PATH_HINT)) {
+    event.respondWith(cacheFirst(req, FONT_CACHE));
     return;
   }
 
-  event.respondWith(
-    (async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(req);
-      if (cached) return cached;
+  // Reciter audio
+  if (url.host === AUDIO_HOST && url.pathname.includes(AUDIO_PATH_HINT)) {
+    event.respondWith(cacheFirst(req, AUDIO_CACHE));
+    return;
+  }
+});
 
-      try {
-        const res = await fetch(req);
-        // Cache only successful, opaque-or-cors responses
-        if (res && (res.status === 200 || res.type === 'opaque')) {
-          // Clone before caching — body can only be consumed once
-          cache.put(req, res.clone()).catch(() => {});
-        }
-        return res;
-      } catch (err) {
-        // Offline and not cached → return a 504 so the FontFace API can fail gracefully
-        return new Response('', { status: 504, statusText: 'Offline' });
-      }
-    })()
-  );
+async function cacheFirst(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(req);
+  if (cached) return cached;
+
+  try {
+    const res = await fetch(req);
+    // Cache successful CORS or opaque responses
+    if (res && (res.status === 200 || res.type === 'opaque')) {
+      cache.put(req, res.clone()).catch(() => {});
+    }
+    return res;
+  } catch {
+    return new Response('', { status: 504, statusText: 'Offline' });
+  }
+}
+
+// Allow the page to query whether a specific URL is cached
+self.addEventListener('message', (event) => {
+  if (!event.data || typeof event.data !== 'object') return;
+  const { type } = event.data;
+
+  if (type === 'AUDIO_CACHE_COUNT') {
+    event.waitUntil(
+      (async () => {
+        let count = 0;
+        try {
+          const cache = await caches.open(AUDIO_CACHE);
+          const keys = await cache.keys();
+          count = keys.length;
+        } catch {}
+        event.source && event.source.postMessage({ type: 'AUDIO_CACHE_COUNT_RESULT', count });
+      })()
+    );
+  }
+
+  if (type === 'AUDIO_CACHE_CLEAR') {
+    event.waitUntil(
+      (async () => {
+        try { await caches.delete(AUDIO_CACHE); } catch {}
+        event.source && event.source.postMessage({ type: 'AUDIO_CACHE_CLEAR_DONE' });
+      })()
+    );
+  }
 });
