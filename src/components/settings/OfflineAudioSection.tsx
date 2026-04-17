@@ -189,29 +189,45 @@ const OfflineAudioSection: React.FC = () => {
 
       {/* Actions */}
       {!isDownloading && !showWarning && (
-        <div className="flex gap-2">
-          <Button
-            className="flex-1"
-            onClick={handleStart}
-            disabled={!navigator.onLine || isComplete}
-            variant={isComplete ? 'outline' : 'default'}
-          >
-            <Download className="w-4 h-4 mr-2" />
-            {isComplete ? 'Downloaded' : downloadedSurahs > 0 ? 'Resume download' : `Download (~${sizeLabel})`}
-          </Button>
-          {downloadedSurahs > 0 && (
+        <div className="space-y-2">
+          <div className="flex gap-2">
             <Button
-              variant="outline"
-              size="icon"
-              onClick={handleClear}
-              className="text-destructive hover:text-destructive"
-              aria-label="Clear offline audio"
+              className="flex-1"
+              onClick={handleStart}
+              disabled={!navigator.onLine || isComplete}
+              variant={isComplete ? 'outline' : 'default'}
             >
-              <Trash2 className="w-4 h-4" />
+              <Download className="w-4 h-4 mr-2" />
+              {isComplete ? 'Downloaded' : downloadedSurahs > 0 ? 'Resume download' : `Download all (~${sizeLabel})`}
             </Button>
-          )}
+            {downloadedSurahs > 0 && (
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={handleClear}
+                className="text-destructive hover:text-destructive"
+                aria-label="Clear offline audio"
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            )}
+          </div>
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={() => setPickerOpen(true)}
+          >
+            <ListMusic className="w-4 h-4 mr-2" />
+            Choose individual surahs
+          </Button>
         </div>
       )}
+
+      <PerSurahAudioDownload
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        onChange={refresh}
+      />
     </div>
   );
 };
