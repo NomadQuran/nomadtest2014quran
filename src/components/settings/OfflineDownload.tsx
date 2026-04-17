@@ -126,6 +126,14 @@ const OfflineDownload: React.FC = () => {
     }
   }, [liveCounts, tajweedCount, wbwCount]);
 
+  const [downloadOptions, setDownloadOptions] = useState<DownloadOption[]>([
+    { id: 'arabic', label: 'Quran (Arabic)', description: 'Plain Arabic text', icon: <BookOpen className="w-4 h-4" />, selected: true },
+    { id: 'tajweed', label: 'Tajweed Script', description: 'Color-coded Arabic', icon: <Palette className="w-4 h-4" />, selected: false },
+    { id: 'wordByWord', label: 'Word by Word', description: 'Individual word data', icon: <Type className="w-4 h-4" />, selected: false },
+    { id: 'translation', label: 'Translation', description: selectedEdition?.language || 'English', icon: <Globe className="w-4 h-4" />, selected: true },
+    { id: 'transliteration', label: 'Roman Script', description: 'Transliteration', icon: <Type className="w-4 h-4" />, selected: false },
+  ]);
+
   useEffect(() => {
     setDownloadOptions(prev => prev.map(opt => 
       opt.id === 'translation' 
