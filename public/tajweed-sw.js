@@ -78,11 +78,23 @@ async function cacheFirst(req, cacheName) {
     // Cache successful CORS or opaque responses
     if (res && (res.status === 200 || res.type === 'opaque')) {
       cache.put(req, res.clone()).catch(() => {});
+      // Notify all open clients that a new audio file was just cached.
+      // The page can then update its "downloaded surahs" manifest.
+      if (cacheName === AUDIO_CACHE) {
+        notifyClients({ type: 'AUDIO_CACHED', url: req.url });
+      }
     }
     return res;
   } catch {
     return new Response('', { status: 504, statusText: 'Offline' });
   }
+}
+
+async function notifyClients(message) {
+  try {
+    const clients = await self.clients.matchAll({ type: 'window' });
+    for (const c of clients) c.postMessage(message);
+  } catch {}
 }
 
 // Allow the page to query whether a specific URL is cached
