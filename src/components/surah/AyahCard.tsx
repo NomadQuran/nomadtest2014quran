@@ -260,12 +260,12 @@ const AyahCard: React.FC<AyahCardProps> = ({
             <CheckCircle2 className={cn("w-5 h-5", isMemorized && "fill-emerald-500/20 stroke-emerald-500")} />
           </Button>
           <Button
-            variant={isPinned && !isSolidOverride ? "gold" : "ghost"}
+            variant="ghost"
             size="icon"
             onClick={handleTogglePin}
             className={cn(
               "h-8 w-8",
-              !isSolidOverride && (isPinned ? "text-secondary-foreground" : "text-muted-foreground hover:text-gold")
+              !isSolidOverride && (isPinned ? "text-gold hover:text-gold" : "text-muted-foreground hover:text-gold")
             )}
             style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
           >
