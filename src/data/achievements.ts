@@ -5,7 +5,7 @@ export interface Achievement {
   icon: string;
   requirement: number;
   type: 'xp' | 'streak' | 'surah' | 'ayah' | 'daily' | 'level';
-  tier: 'bronze' | 'silver' | 'gold' | 'platinum';
+  tier: 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond';
 }
 
 export interface UserAchievement {
