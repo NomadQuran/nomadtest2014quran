@@ -506,28 +506,8 @@ const OfflineDownload: React.FC = () => {
   const totalCached = Object.values(cachedCounts).reduce((a, b) => a + b, 0);
   const selectedCount = downloadOptions.filter(opt => opt.selected).length;
 
-  // Count auto-cached surahs (from browsing) by scanning localStorage for translation cache keys
-  const autoCachedCount = useMemo(() => {
-    const CACHE_PREFIX = 'quran_translation_';
-    const surahNumbers = new Set<number>();
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key?.startsWith(CACHE_PREFIX)) {
-          // Key format: quran_translation_v7_{surahNumber}_{langKey}_{tajweed|plain}
-          const parts = key.replace(CACHE_PREFIX, '').split('_');
-          // parts[0] is version like "v7", parts[1] is surah number
-          const surahNum = parseInt(parts[1], 10);
-          if (Number.isFinite(surahNum) && surahNum >= 1 && surahNum <= 114) {
-            surahNumbers.add(surahNum);
-          }
-        }
-      }
-    } catch {}
-    return surahNumbers.size;
-    // Re-compute when manifest changes (downloads complete) or on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [manifest, isDownloading]);
+  // Auto-cached surahs (from both manual downloads AND browsing) — derived from live cache scan.
+  const autoCachedCount = liveCounts.autoTotal;
 
   return (
     <div className="space-y-4">
