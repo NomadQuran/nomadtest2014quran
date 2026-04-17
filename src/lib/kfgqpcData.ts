@@ -27,6 +27,15 @@ interface KfgqpcAyah {
   aya_text_emlaey: string;
 }
 
+/**
+ * Strip the trailing ayah number marker from aya_text.
+ * Keep the text as-is — preserve ayah end markers for display
+ * (the app displays ayah numbers separately).
+ */
+function stripAyahNumberSuffix(text: string): string {
+  return text.trim();
+}
+
 /** In-memory cache: surah number → array of { verse, text } */
 let kfgqpcCache: Map<number, { verse: number; text: string }[]> | null = null;
 let fetchPromise: Promise<Map<number, { verse: number; text: string }[]>> | null = null;
