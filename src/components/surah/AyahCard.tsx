@@ -158,12 +158,14 @@ const AyahCard: React.FC<AyahCardProps> = ({
     if (navigator.share) {
       try {
         if (imageFile && navigator.canShare?.({ files: [imageFile] })) {
-          // When sharing a file, most apps (Snapchat, Instagram) ignore text/url.
-          // Burn the link into the image filename as a fallback and only set text (no url to avoid duplicates in iMessage).
+          // When sharing a file via iMessage, a URL-only `text` gets converted into
+          // a rich link preview bubble that hides the URL itself. Prefix with
+          // descriptive text so the link stays visible as plain text on iOS,
+          // while still appearing correctly on Android.
           await navigator.share({
             files: [imageFile],
             title: `Quran ${surahNumber}:${ayahNumber}`,
-            text: appUrl,
+            text: `📖 Quran ${surahNumber}:${ayahNumber}\nOpen in Nomad Quran: ${appUrl}`,
           });
         } else {
           await navigator.share({
