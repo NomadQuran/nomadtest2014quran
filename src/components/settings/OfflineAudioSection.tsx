@@ -26,6 +26,7 @@ const OfflineAudioSection: React.FC = () => {
   const [isDownloading, setIsDownloading] = useState(false);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   const [showWarning, setShowWarning] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   const refresh = useCallback(() => {
