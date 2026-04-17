@@ -208,6 +208,8 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
       totalFailed += r.failed;
       refresh();
       refreshPartial();
+    }
+
     setActiveSurah(null);
     setProgress(null);
     abortRef.current = null;
