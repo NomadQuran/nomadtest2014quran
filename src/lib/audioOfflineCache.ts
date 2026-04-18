@@ -19,7 +19,36 @@ import { getAudioUrl, getGlobalAyahNumber } from '@/data/reciters';
 import {
   reciterIdFromQuranComUrl,
   parseQuranComAyahUrl,
+  fetchChapterAudio,
+  isQuranComSupported,
 } from '@/lib/quranComTimings';
+
+/**
+ * Pre-cache the resources the range player needs for a given surah:
+ *   1. Chapter timings JSON (api.quran.com → cached by SW + localStorage)
+ *   2. Full-surah MP3 (download.quranicaudio.com → cached by SW)
+ *
+ * Without this, a surah whose per-ayah MP3s are all cached will still
+ * fail offline range playback because the timings + full-surah file
+ * have never been requested.
+ *
+ * Best-effort: failures here don't block per-ayah caching.
+ */
+async function prefetchRangeResources(
+  reciterId: string,
+  surahNumber: number,
+  signal?: AbortSignal,
+): Promise<void> {
+  if (!isQuranComSupported(reciterId)) return;
+  try {
+    const chapter = await fetchChapterAudio(reciterId, surahNumber);
+    if (signal?.aborted || !chapter?.audioUrl) return;
+    // Trigger SW to cache the full-surah MP3.
+    await fetch(chapter.audioUrl, { signal }).catch(() => {});
+  } catch {
+    /* best-effort */
+  }
+}
 
 const TOTAL_SURAHS = 114;
 
