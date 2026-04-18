@@ -385,37 +385,31 @@ const SURAH_OFFSETS = (() => {
   return offs;
 })();
 
-/** Reciter id → subfolder lookup (kept local to avoid circular imports). */
-const RECITER_SUBFOLDERS: Record<string, string> = {
-  mishary: 'ar.alafasy',
-};
-
-/** Build subfolder → Set<globalAyahNumber> from cached URL list. */
-function indexCachedUrls(urls: string[]): Map<string, Set<number>> {
-  const bySubfolder = new Map<string, Set<number>>();
+/** Build reciterId → Map<surah, Set<ayah>> from cached URL list. */
+function indexCachedUrls(urls: string[]): Map<string, Map<number, Set<number>>> {
+  const byReciter = new Map<string, Map<number, Set<number>>>();
   for (const url of urls) {
-    const m = url.match(/\/quran\/audio\/\d+\/([^/]+)\/(\d+)\.mp3/);
-    if (!m) continue;
-    const globalAyah = parseInt(m[2], 10);
-    if (!Number.isFinite(globalAyah)) continue;
-    let s = bySubfolder.get(m[1]);
-    if (!s) { s = new Set(); bySubfolder.set(m[1], s); }
-    s.add(globalAyah);
+    const reciterId = reciterIdFromQuranComUrl(url);
+    if (!reciterId) continue;
+    const parsed = parseQuranComAyahUrl(url);
+    if (!parsed) continue;
+    let bySurah = byReciter.get(reciterId);
+    if (!bySurah) { bySurah = new Map(); byReciter.set(reciterId, bySurah); }
+    let ayahs = bySurah.get(parsed.surah);
+    if (!ayahs) { ayahs = new Set(); bySurah.set(parsed.surah, ayahs); }
+    ayahs.add(parsed.ayah);
   }
-  return bySubfolder;
+  return byReciter;
 }
 
-/** Surahs whose every ayah appears in `cached`. */
-function fullySplitSurahs(cached: Set<number>): number[] {
+/** Surahs whose every ayah appears in `cachedBySurah`. */
+function fullyCachedSurahs(cachedBySurah: Map<number, Set<number>>): number[] {
   const result: number[] = [];
   for (let surah = 1; surah <= 114; surah++) {
-    const start = SURAH_OFFSETS[surah - 1] + 1;
-    const end = SURAH_OFFSETS[surah];
-    let complete = true;
-    for (let g = start; g <= end; g++) {
-      if (!cached.has(g)) { complete = false; break; }
-    }
-    if (complete) result.push(surah);
+    const ayahs = cachedBySurah.get(surah);
+    if (!ayahs) continue;
+    const expected = AYAH_COUNT_BY_SURAH[surah - 1] || 0;
+    if (ayahs.size >= expected) result.push(surah);
   }
   return result;
 }
@@ -439,24 +433,17 @@ async function fetchCachedAudioUrls(): Promise<string[]> {
 export async function getPartialCacheCounts(
   reciterId: string
 ): Promise<Map<number, number>> {
-  const subfolder = RECITER_SUBFOLDERS[reciterId];
   const counts = new Map<number, number>();
-  if (!subfolder) return counts;
-
   const urls = await fetchCachedAudioUrls();
   if (urls.length === 0) return counts;
 
-  const bySubfolder = indexCachedUrls(urls);
-  const cached = bySubfolder.get(subfolder);
-  if (!cached) return counts;
+  const byReciter = indexCachedUrls(urls);
+  const bySurah = byReciter.get(reciterId);
+  if (!bySurah) return counts;
 
-  for (let surah = 1; surah <= 114; surah++) {
-    const start = SURAH_OFFSETS[surah - 1] + 1;
-    const end = SURAH_OFFSETS[surah];
-    let n = 0;
-    for (let g = start; g <= end; g++) if (cached.has(g)) n++;
-    if (n > 0) counts.set(surah, n);
-  }
+  bySurah.forEach((ayahs, surah) => {
+    if (ayahs.size > 0) counts.set(surah, ayahs.size);
+  });
   return counts;
 }
 
@@ -466,16 +453,13 @@ export async function reconcileAudioManifest(): Promise<number[]> {
   if (!sw) return [];
 
   const urls = await fetchCachedAudioUrls();
-
   if (urls.length === 0) return [];
 
-  const bySubfolder = indexCachedUrls(urls);
+  const byReciter = indexCachedUrls(urls);
   const newlyAdded: number[] = [];
 
-  for (const [reciterId, subfolder] of Object.entries(RECITER_SUBFOLDERS)) {
-    const cached = bySubfolder.get(subfolder);
-    if (!cached) continue;
-    const complete = fullySplitSurahs(cached);
+  byReciter.forEach((bySurah, reciterId) => {
+    const complete = fullyCachedSurahs(bySurah);
     const existing = getDownloadedSurahs(reciterId);
     for (const surah of complete) {
       if (!existing.has(surah)) {
@@ -483,7 +467,7 @@ export async function reconcileAudioManifest(): Promise<number[]> {
         newlyAdded.push(surah);
       }
     }
-  }
+  });
 
   return newlyAdded;
 }
