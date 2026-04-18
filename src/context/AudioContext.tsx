@@ -26,6 +26,7 @@ export interface AudioDiagnosticsSnapshot {
     lastSurahLoadAt: number;
     currentSurahDuration: number;
     timelineComplete: boolean;
+    audioSource: 'quran.com' | 'islamic.network';
     lastError: string | null;
   };
 }
@@ -446,6 +447,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         lastSurahLoadAt: stream.diagnostics.lastSurahLoadAt,
         currentSurahDuration: stream.diagnostics.currentSurahDuration,
         timelineComplete: stream.diagnostics.timelineComplete,
+        audioSource: stream.diagnostics.audioSource,
         lastError: stream.diagnostics.lastError,
       };
     }

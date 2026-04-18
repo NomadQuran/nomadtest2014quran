@@ -43,9 +43,10 @@ const AudioDiagnostics: React.FC = () => {
         <>
           <div className="border-t border-border my-3" />
           <div className="space-y-0.5">
+            {row('Audio source', d.stream.audioSource === 'quran.com' ? '🎯 quran.com (exact)' : 'islamic.network')}
             {row('Buffer ahead', `${d.stream.bufferedAhead.toFixed(1)}s`)}
             {row('Surah duration', `${Math.round(d.stream.currentSurahDuration)}s`)}
-            {row('Timeline', d.stream.timelineComplete ? '✅ accurate' : '… estimating')}
+            {row('Timeline', d.stream.audioSource === 'quran.com' ? '✅ exact (quran.com)' : (d.stream.timelineComplete ? '✅ accurate (probed)' : '… estimating'))}
             {row('Surahs loaded', `${d.stream.surahLoadsTotal} (${d.stream.surahLoadsFailed} failed)`)}
             {row(
               'Last surah loaded',
