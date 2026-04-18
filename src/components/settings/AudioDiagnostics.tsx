@@ -45,6 +45,7 @@ const AudioDiagnostics: React.FC = () => {
           <div className="space-y-0.5">
             {row('Buffer ahead', `${d.stream.bufferedAhead.toFixed(1)}s`)}
             {row('Surah duration', `${Math.round(d.stream.currentSurahDuration)}s`)}
+            {row('Timeline', d.stream.timelineComplete ? '✅ accurate' : '… estimating')}
             {row('Surahs loaded', `${d.stream.surahLoadsTotal} (${d.stream.surahLoadsFailed} failed)`)}
             {row(
               'Last surah loaded',
