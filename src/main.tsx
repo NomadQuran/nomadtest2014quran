@@ -13,10 +13,10 @@ try {
   }
 } catch {}
 
-// Force clear stale service workers and caches
-const APP_VERSION = '2026041601';
-const STORED_VERSION_KEY = 'app-version';
-
+// In the Lovable preview/editor (iframe), always unregister service workers
+// so cached builds never mask live code changes. In production, let
+// vite-plugin-pwa manage updates normally — it only prompts when the
+// built service worker file actually changes (a real publish).
 const isInIframe = (() => {
   try {
     return window.self !== window.top;
@@ -29,32 +29,10 @@ const isPreviewHost =
   window.location.hostname.includes("id-preview--") ||
   window.location.hostname.includes("lovableproject.com");
 
-const storedVersion = localStorage.getItem(STORED_VERSION_KEY);
-const needsForceUpdate = storedVersion !== APP_VERSION;
-
-if (isPreviewHost || isInIframe || needsForceUpdate) {
+if (isPreviewHost || isInIframe) {
   navigator.serviceWorker?.getRegistrations().then((registrations) => {
     registrations.forEach((r) => r.unregister());
   });
-  if (needsForceUpdate && 'caches' in window) {
-    // IMPORTANT: never wipe long-term offline caches on version bumps.
-    // The audio cache (quran-audio-v1) and tajweed font cache
-    // (tajweed-fonts-v1) hold user-downloaded content that must survive
-    // every app update. Only clear app shell / build asset caches.
-    const PRESERVE = (name: string) =>
-      name.startsWith('quran-audio-') || name.startsWith('tajweed-fonts-');
-    caches.keys().then((names) => {
-      names.forEach((name) => {
-        if (!PRESERVE(name)) caches.delete(name);
-      });
-    });
-    localStorage.setItem(STORED_VERSION_KEY, APP_VERSION);
-    // Only force reload if we're on the published site (not in editor)
-    if (!isPreviewHost && !isInIframe && storedVersion) {
-      window.location.reload();
-    }
-  }
-  localStorage.setItem(STORED_VERSION_KEY, APP_VERSION);
 } else if ('serviceWorker' in navigator) {
   // Register the offline-cache service worker (production / non-iframe only).
   // It caches tajweed fonts and reciter audio long-term so they survive
