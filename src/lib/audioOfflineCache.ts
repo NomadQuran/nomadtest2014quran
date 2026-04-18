@@ -237,6 +237,8 @@ export async function downloadReciterAudio(
 
     // Mark surah complete only if every ayah succeeded
     if (surahFailed === 0) {
+      // Pre-cache range-player resources (timings JSON + full-surah MP3).
+      await prefetchRangeResources(reciterId, surah, signal);
       markSurahDownloaded(reciterId, surah);
       downloaded.add(surah);
     }
