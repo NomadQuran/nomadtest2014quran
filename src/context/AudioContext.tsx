@@ -58,6 +58,31 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   // Stable ref for event handlers to read current track info without re-binding closures
   const playingTrackRef = useRef<{ surahNumber: number; ayahNumber: number; audioUrl: string } | null>(null);
 
+  const transitionWatchdogRef = useRef<number | null>(null);
+
+  const clearTransitionWatchdog = () => {
+    if (transitionWatchdogRef.current !== null) {
+      clearTimeout(transitionWatchdogRef.current);
+      transitionWatchdogRef.current = null;
+    }
+  };
+
+  const armTransitionWatchdog = () => {
+    clearTransitionWatchdog();
+    // If a transition doesn't complete within 8s (e.g. background throttling
+    // killed the play promise on iOS), force-clear the flag and retry the
+    // current ayah so playback recovers instead of stalling silently.
+    transitionWatchdogRef.current = window.setTimeout(() => {
+      if (transitionInFlightRef.current) {
+        transitionInFlightRef.current = false;
+        const r = rangeRef.current;
+        if (r) {
+          corePlayRef.current?.(r.surahNumber, r.current, true);
+        }
+      }
+    }, 8000);
+  };
+
   const advanceRangePlayback = useCallback(() => {
     const r = rangeRef.current;
     if (!r) return false;
@@ -124,6 +149,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const handleCanPlay = useCallback(() => {
     setIsLoading(false);
     transitionInFlightRef.current = false;
+    clearTransitionWatchdog();
   }, []);
 
   const handlePlay = useCallback(() => {
@@ -131,6 +157,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setIsLoading(false);
     transitionInFlightRef.current = false;
     transitionRetryUrlRef.current = null;
+    clearTransitionWatchdog();
     if ('mediaSession' in navigator) {
       const track = playingTrackRef.current;
       if (track) {
@@ -281,8 +308,12 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     try {
       transitionInFlightRef.current = isTransition;
+      if (isTransition) armTransitionWatchdog();
       audio.src = audioUrl;
-      if (!isTransition) audio.load();
+      // Always call load() — required on iOS Safari after src change, even
+      // during background/lock-screen transitions. Without it, playback
+      // silently stops after a few ayahs when the screen is off.
+      audio.load();
       await audio.play();
     } catch (error) {
       setIsLoading(false);
