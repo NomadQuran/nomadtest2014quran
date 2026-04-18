@@ -19,7 +19,36 @@ import { getAudioUrl, getGlobalAyahNumber } from '@/data/reciters';
 import {
   reciterIdFromQuranComUrl,
   parseQuranComAyahUrl,
+  fetchChapterAudio,
+  isQuranComSupported,
 } from '@/lib/quranComTimings';
+
+/**
+ * Pre-cache the resources the range player needs for a given surah:
+ *   1. Chapter timings JSON (api.quran.com → cached by SW + localStorage)
+ *   2. Full-surah MP3 (download.quranicaudio.com → cached by SW)
+ *
+ * Without this, a surah whose per-ayah MP3s are all cached will still
+ * fail offline range playback because the timings + full-surah file
+ * have never been requested.
+ *
+ * Best-effort: failures here don't block per-ayah caching.
+ */
+async function prefetchRangeResources(
+  reciterId: string,
+  surahNumber: number,
+  signal?: AbortSignal,
+): Promise<void> {
+  if (!isQuranComSupported(reciterId)) return;
+  try {
+    const chapter = await fetchChapterAudio(reciterId, surahNumber);
+    if (signal?.aborted || !chapter?.audioUrl) return;
+    // Trigger SW to cache the full-surah MP3.
+    await fetch(chapter.audioUrl, { signal }).catch(() => {});
+  } catch {
+    /* best-effort */
+  }
+}
 
 const TOTAL_SURAHS = 114;
 
@@ -208,6 +237,8 @@ export async function downloadReciterAudio(
 
     // Mark surah complete only if every ayah succeeded
     if (surahFailed === 0) {
+      // Pre-cache range-player resources (timings JSON + full-surah MP3).
+      await prefetchRangeResources(reciterId, surah, signal);
       markSurahDownloaded(reciterId, surah);
       downloaded.add(surah);
     }
@@ -339,6 +370,10 @@ export async function downloadSurahAudio(
     });
   }
 
+  // Pre-cache range-player resources (timings + full-surah MP3) so this
+  // surah is fully usable offline in BOTH tap and range modes.
+  await prefetchRangeResources(reciterId, surahNumber, signal);
+
   if (failedAyahs === 0) {
     const m = loadManifest();
     if (!m.reciters[reciterId]) m.reciters[reciterId] = [];
@@ -466,6 +501,10 @@ export async function reconcileAudioManifest(): Promise<number[]> {
       if (!existing.has(surah)) {
         markSurahDownloaded(reciterId, surah);
         newlyAdded.push(surah);
+        // Also pre-cache range resources so this surah is fully usable
+        // offline in BOTH tap and range modes (we know the user has all
+        // per-ayah MP3s — most likely from tap-playing the whole surah).
+        prefetchRangeResources(reciterId, surah).catch(() => {});
       }
     }
   });
