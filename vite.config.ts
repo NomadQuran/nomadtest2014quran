@@ -51,7 +51,35 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         navigateFallbackDenylist: [/^\/~oauth/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,jpg}"],
+        // Bring our own audio + font caching INTO the PWA service worker
+        // so there is only one SW controlling the page. Two registrations
+        // (vite-plugin-pwa's sw.js + a manual tajweed-sw.js) would race and
+        // whichever lost would not be able to serve its cached responses.
         runtimeCaching: [
+          {
+            // Reciter audio (Islamic Network CDN). Long-term, no expiry.
+            urlPattern: ({ url }) =>
+              url.host === "cdn.islamic.network" &&
+              url.pathname.includes("/quran/audio/"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "quran-audio-v1",
+              cacheableResponse: { statuses: [0, 200] },
+              // No expiration — these files never change, and we want them
+              // to survive as long as the browser quota allows.
+            },
+          },
+          {
+            // QCF V4 tajweed page fonts. Long-term, no expiry.
+            urlPattern: ({ url }) =>
+              url.host === "verses.quran.foundation" &&
+              url.pathname.includes("/fonts/quran/hafs/v4/"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "tajweed-fonts-v1",
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
           {
             urlPattern: /^https:\/\/api\.alquran\.cloud\/v1\/.*/i,
             handler: "CacheFirst",
