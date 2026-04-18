@@ -129,15 +129,13 @@ export interface DownloadProgress {
 /**
  * Fetch a single audio URL through the service worker.
  *
- * `cdn.islamic.network` does not send CORS headers, so a normal `fetch()`
- * yields an opaque response with `status: 0` and `ok: false` — even though
- * the SW *does* successfully cache it. We use `mode: 'no-cors'` and treat
- * any non-throwing response as success.
+ * Quran.com's CDNs (verses.quran.com, mirrors.quranicaudio.com) send
+ * `access-control-allow-origin: *`, so we get a real response with
+ * `ok: true` and the SW caches it under our cache-first rule.
  */
 async function fetchAudio(url: string, signal?: AbortSignal): Promise<boolean> {
   try {
-    const r = await fetch(url, { signal, mode: 'no-cors' });
-    if (r.type === 'opaque') return true;
+    const r = await fetch(url, { signal });
     return r.ok;
   } catch {
     return false;
