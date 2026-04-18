@@ -343,10 +343,10 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       transitionInFlightRef.current = isTransition;
       if (isTransition) armTransitionWatchdog();
       audio.src = audioUrl;
-      // Always call load() — required on iOS Safari after src change, even
-      // during background/lock-screen transitions. Without it, playback
-      // silently stops after a few ayahs when the screen is off.
-      audio.load();
+      // Only iOS Safari requires explicit load() after src change. On Android
+      // Chrome, load() resets the active media session and breaks lockscreen
+      // playback after a few ayahs.
+      if (!isTransition || isIOS) audio.load();
       await audio.play();
     } catch (error) {
       setIsLoading(false);
