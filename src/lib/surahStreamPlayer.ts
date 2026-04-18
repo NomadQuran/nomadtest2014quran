@@ -78,6 +78,9 @@ export class SurahStreamPlayer {
   private lastReportedAyah = -1;
   private timeline: SurahTimeline | null = null;
   private timelineSurah: number = -1;
+  /** Quran.com chapter audio + exact verse timings, when available. */
+  private qcomAudio: ChapterAudio | null = null;
+  private qcomSurah: number = -1;
 
   diagnostics = {
     surahLoadsTotal: 0,
@@ -86,6 +89,8 @@ export class SurahStreamPlayer {
     lastSurahLoadAt: 0,
     currentSurahDuration: 0,
     timelineComplete: false,
+    /** Source of currently loaded audio + timings. */
+    audioSource: 'islamic.network' as 'quran.com' | 'islamic.network',
   };
 
   constructor(audio: HTMLAudioElement, opts: SurahStreamOptions) {
@@ -93,6 +98,15 @@ export class SurahStreamPlayer {
     this.opts = opts;
     this.currentSurah = opts.surahStart;
     this.attachListeners();
+    // Warm the Quran.com cache for the first surah so the synchronous
+    // load path can use it. Fire-and-forget — falls back gracefully.
+    this.prefetchQuranCom(opts.surahStart);
+  }
+
+  /** Pre-fetch Quran.com chapter audio + timings (no-op if unsupported). */
+  private prefetchQuranCom(surahNumber: number): void {
+    if (!isQuranComSupported(this.opts.reciterId)) return;
+    fetchChapterAudio(this.opts.reciterId, surahNumber).catch(() => {});
   }
 
   /** MUST run synchronously inside the user gesture. */
