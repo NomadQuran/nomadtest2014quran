@@ -482,43 +482,58 @@ export async function reconcileAudioManifest(): Promise<number[]> {
   return newlyAdded;
 }
 
-let reconcileTimer: number | null = null;
+let pollTimer: number | null = null;
 let listenerInstalled = false;
 const updateCallbacks = new Set<() => void>();
 
 /**
- * Install the global listener that reconciles after every AUDIO_CACHED
- * message (debounced) and runs an initial reconcile.
+ * Periodically reconcile Cache Storage with the manifest so any surah
+ * the user listens to fully flips to "downloaded" within a few seconds.
+ *
+ * We previously listened for AUDIO_CACHED postMessages from a custom
+ * service worker; now that the workbox-generated SW handles caching we
+ * poll the cache directly. The poll is cheap (one cache.keys() call).
  *
  * Pass an `onUpdate` callback to be notified when new surahs become
  * marked as downloaded. Multiple subscribers are supported.
  */
 export function startAutoCacheReconciliation(onUpdate?: () => void): () => void {
-  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+  if (typeof window === 'undefined' || typeof caches === 'undefined') {
     return () => {};
   }
   if (onUpdate) updateCallbacks.add(onUpdate);
 
   if (!listenerInstalled) {
     listenerInstalled = true;
-
     const fireUpdate = () => updateCallbacks.forEach((cb) => cb());
 
-    const schedule = () => {
-      if (reconcileTimer) clearTimeout(reconcileTimer);
-      reconcileTimer = window.setTimeout(async () => {
+    const tick = async () => {
+      try {
         const added = await reconcileAudioManifest();
         if (added.length > 0) fireUpdate();
-      }, 1500);
+      } catch {}
     };
 
-    navigator.serviceWorker.addEventListener('message', (event) => {
-      if (event.data?.type === 'AUDIO_CACHED') schedule();
-    });
-
-    // Initial reconcile: catches any surahs streamed before this load
-    reconcileAudioManifest().then((added) => {
-      if (added.length > 0) fireUpdate();
+    // Initial reconcile, then poll every 5s while the page is visible.
+    tick();
+    const startPolling = () => {
+      if (pollTimer) return;
+      pollTimer = window.setInterval(tick, 5000);
+    };
+    const stopPolling = () => {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    };
+    if (document.visibilityState === 'visible') startPolling();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        tick();
+        startPolling();
+      } else {
+        stopPolling();
+      }
     });
   }
 
