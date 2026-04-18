@@ -198,12 +198,12 @@ const AyahCard: React.FC<AyahCardProps> = ({
     <div 
       ref={cardRef}
       className={cn(
-        "relative rounded-2xl p-5 shadow-soft border-2 transition-[border-color,box-shadow,transform] duration-300 backdrop-blur-md",
+        "rounded-2xl p-5 shadow-soft border-2 transition-[border-color,box-shadow] duration-300 backdrop-blur-md",
         shouldAnimate && "animate-fade-in-up",
         hideBorders
           ? "border-transparent shadow-none"
           : isCurrentlyPlaying 
-            ? "border-primary scale-[1.015] ayah-playing-highlight" 
+            ? "border-primary shadow-lg" 
             : "border-border/50"
       )}
       style={{ 
@@ -214,10 +214,8 @@ const AyahCard: React.FC<AyahCardProps> = ({
               : solidColor)
             : isRangePlaybackActive && !isCurrentlyPlaying
               ? 'hsl(var(--primary) / 0.15)'
-              : isCurrentlyPlaying
-                ? `hsl(var(--primary) / 0.18)`
-                : `hsl(var(--custom-ayah-card) / ${ayahCardOpacity})`,
-        ...(isSolidOverride && !isCurrentlyPlaying && { color: '#1a1a1a' }),
+              : `hsl(var(--custom-ayah-card) / ${ayahCardOpacity})`,
+        ...(isSolidOverride && { color: '#1a1a1a' }),
       }}
     >
       {/* Header */}
