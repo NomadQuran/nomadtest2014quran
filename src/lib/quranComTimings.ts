@@ -1,5 +1,6 @@
 /**
- * Quran.com Audio + Verse Timings integration.
+ * Quran.com Audio + Verse Timings integration — the SOLE audio source
+ * for range/full-surah playback.
  *
  * Quran.com's chapter_recitations endpoint returns:
  *   - The full surah MP3 URL (hosted on download.quranicaudio.com)
@@ -11,9 +12,9 @@
  * offset hack, no metadata-probing fallback — the timings already
  * account for the Bismillah being part of the recording.
  *
- * Coverage: only the reciters in `RECITER_TO_QURAN_COM_ID` below are
- * supported by Quran.com. For others, the SurahStreamPlayer falls back
- * to islamic.network audio + locally-probed durations.
+ * Coverage: only the reciters in `RECITER_TO_QURAN_COM_ID` below
+ * support range playback. Per-ayah tap, learning courses, and offline
+ * downloads continue to use islamic.network independently.
  */
 
 const API_BASE = 'https://api.quran.com/api/v4';
