@@ -150,18 +150,34 @@ export class SurahStreamPlayer {
   // Internals
   // ─────────────────────────────────────────────────────────────────
 
+  /**
+   * Recitations on islamic.network include a spoken Bismillah at the
+   * start of every surah except At-Tawbah (9). Surah Al-Fatiha (1)
+   * counts the Bismillah as ayah 1, so its offset is slightly shorter.
+   * These offsets shift the timeline so highlighting matches the
+   * recited ayah text instead of being one ayah ahead.
+   */
+  private bismillahOffset(surahNumber: number): number {
+    if (surahNumber === 9) return 0;
+    if (surahNumber === 1) return 6.34;
+    return 6.72;
+  }
+
   /** Map current playback time to ayah number, using timeline if available. */
   private estimateAyah(): number {
     const surah = surahMap.get(this.currentSurah);
     if (!surah || !this.audio.duration || !Number.isFinite(this.audio.duration)) {
       return 1;
     }
+    const offset = this.bismillahOffset(this.currentSurah);
+    const adjustedTime = Math.max(0, this.audio.currentTime - offset);
     // Prefer accurate per-ayah timeline if we have one for this surah.
     if (this.timeline && this.timelineSurah === this.currentSurah) {
-      return ayahFromTimeline(this.timeline, this.audio.currentTime, surah.numberOfAyahs);
+      return ayahFromTimeline(this.timeline, adjustedTime, surah.numberOfAyahs);
     }
-    // Fallback: proportional estimate.
-    const fraction = this.audio.currentTime / this.audio.duration;
+    // Fallback: proportional estimate against remaining playable duration.
+    const playable = Math.max(1, this.audio.duration - offset);
+    const fraction = adjustedTime / playable;
     const approx = Math.floor(fraction * surah.numberOfAyahs) + 1;
     return Math.min(Math.max(1, approx), surah.numberOfAyahs);
   }
@@ -169,11 +185,13 @@ export class SurahStreamPlayer {
   private seekToAyah(ayahNumber: number): void {
     const surah = surahMap.get(this.currentSurah);
     if (!surah || !this.audio.duration) return;
+    const offset = this.bismillahOffset(this.currentSurah);
     let target: number;
     if (this.timeline && this.timelineSurah === this.currentSurah && this.timeline.complete) {
-      target = timeFromAyah(this.timeline, ayahNumber);
+      target = timeFromAyah(this.timeline, ayahNumber) + offset;
     } else {
-      target = ((ayahNumber - 1) / surah.numberOfAyahs) * this.audio.duration;
+      const playable = Math.max(1, this.audio.duration - offset);
+      target = offset + ((ayahNumber - 1) / surah.numberOfAyahs) * playable;
     }
     this.audio.currentTime = Math.max(0, Math.min(target, this.audio.duration - 0.1));
   }
