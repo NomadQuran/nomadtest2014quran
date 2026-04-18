@@ -226,6 +226,12 @@ export class SurahStreamPlayer {
     // Notify UI BEFORE the play() so React state is in sync.
     this.opts.onTrackChange?.({ surahNumber, ayahNumber: seekToAyah ?? 1 });
 
+    // Build a precise per-ayah timeline in the background. First playback
+    // uses proportional estimation; once the timeline is ready (often
+    // within a few seconds, instant on subsequent plays from cache) the
+    // highlighted ayah snaps to the accurate position.
+    this.kickOffTimeline(surahNumber);
+
     // Set up a one-shot loadedmetadata handler that seeks if needed.
     const onMeta = () => {
       this.audio.removeEventListener('loadedmetadata', onMeta);
