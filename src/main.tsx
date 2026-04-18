@@ -41,8 +41,20 @@ if (isPreviewHost || isInIframe) {
   // the same scope race for control and whichever loses can't serve its
   // cached responses, breaking offline audio.
   //
-  // Just kick off the audio manifest reconciliation once a SW takes
-  // control so any surah the user listens to fully flips to "downloaded".
+  // Migration: older builds registered a second SW at /tajweed-sw.js.
+  // Unregister it on devices that still have it so the workbox SW can
+  // claim control cleanly.
+  navigator.serviceWorker.getRegistrations().then((regs) => {
+    regs.forEach((r) => {
+      const scriptUrl =
+        r.active?.scriptURL || r.installing?.scriptURL || r.waiting?.scriptURL || '';
+      if (scriptUrl.includes('tajweed-sw.js')) r.unregister();
+    });
+  }).catch(() => {});
+
+  // Kick off the audio manifest reconciliation once the workbox SW is
+  // controlling the page so any surah the user listens to fully flips
+  // to "downloaded".
   navigator.serviceWorker.ready.then(() => {
     import('./lib/audioOfflineCache').then(({ startAutoCacheReconciliation }) => {
       startAutoCacheReconciliation();
