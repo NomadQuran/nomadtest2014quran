@@ -25,6 +25,7 @@ export interface AudioDiagnosticsSnapshot {
     surahLoadsFailed: number;
     lastSurahLoadAt: number;
     currentSurahDuration: number;
+    timelineComplete: boolean;
     lastError: string | null;
   };
 }
@@ -444,6 +445,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         surahLoadsFailed: stream.diagnostics.surahLoadsFailed,
         lastSurahLoadAt: stream.diagnostics.lastSurahLoadAt,
         currentSurahDuration: stream.diagnostics.currentSurahDuration,
+        timelineComplete: stream.diagnostics.timelineComplete,
         lastError: stream.diagnostics.lastError,
       };
     }
