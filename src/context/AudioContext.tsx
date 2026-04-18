@@ -149,6 +149,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const handleCanPlay = useCallback(() => {
     setIsLoading(false);
     transitionInFlightRef.current = false;
+    clearTransitionWatchdog();
   }, []);
 
   const handlePlay = useCallback(() => {
