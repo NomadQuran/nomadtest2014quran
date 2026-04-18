@@ -33,6 +33,13 @@ import {
   timeFromAyah,
   type SurahTimeline,
 } from '@/lib/surahTimeline';
+import {
+  fetchChapterAudio,
+  isQuranComSupported,
+  ayahFromTimestamps,
+  timeFromAyahTimestamps,
+  type ChapterAudio,
+} from '@/lib/quranComTimings';
 
 export interface SurahStreamTrack {
   surahNumber: number;
