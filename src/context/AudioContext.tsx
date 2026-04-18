@@ -58,6 +58,31 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   // Stable ref for event handlers to read current track info without re-binding closures
   const playingTrackRef = useRef<{ surahNumber: number; ayahNumber: number; audioUrl: string } | null>(null);
 
+  const transitionWatchdogRef = useRef<number | null>(null);
+
+  const clearTransitionWatchdog = () => {
+    if (transitionWatchdogRef.current !== null) {
+      clearTimeout(transitionWatchdogRef.current);
+      transitionWatchdogRef.current = null;
+    }
+  };
+
+  const armTransitionWatchdog = () => {
+    clearTransitionWatchdog();
+    // If a transition doesn't complete within 8s (e.g. background throttling
+    // killed the play promise on iOS), force-clear the flag and retry the
+    // current ayah so playback recovers instead of stalling silently.
+    transitionWatchdogRef.current = window.setTimeout(() => {
+      if (transitionInFlightRef.current) {
+        transitionInFlightRef.current = false;
+        const r = rangeRef.current;
+        if (r) {
+          corePlayRef.current?.(r.surahNumber, r.current, true);
+        }
+      }
+    }, 8000);
+  };
+
   const advanceRangePlayback = useCallback(() => {
     const r = rangeRef.current;
     if (!r) return false;
