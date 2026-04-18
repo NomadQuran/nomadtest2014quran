@@ -3,6 +3,12 @@ import { getAudioUrl } from '@/data/reciters';
 import { useQuran } from '@/context/QuranContext';
 import { surahMap } from '@/data/surahs';
 import { toast } from 'sonner';
+import {
+  ContinuousAudioStream,
+  isMSEAudioSupported,
+  type StreamTrack,
+} from '@/lib/continuousAudioStream';
+import { requestWakeLock, releaseWakeLock } from '@/lib/wakeLock';
 
 export interface RangePlaybackState {
   surahNumber: number;
@@ -13,6 +19,20 @@ export interface RangePlaybackState {
   repeatCount: number;
   currentRepeat: number;
   continueNextSurah: boolean;
+}
+
+export interface AudioDiagnosticsSnapshot {
+  engine: 'mse' | 'html5' | 'idle';
+  stream?: {
+    bufferedAhead: number;
+    tracksTotal: number;
+    currentIndex: number;
+    appendsTotal: number;
+    fetchesTotal: number;
+    fetchesFailed: number;
+    lastAppendAt: number;
+    lastError: string | null;
+  };
 }
 
 interface AudioContextType {
@@ -28,6 +48,7 @@ interface AudioContextType {
   stopRangePlayback: () => void;
   skipNextAyah: () => void;
   skipPrevAyah: () => void;
+  getDiagnostics: () => AudioDiagnosticsSnapshot;
 }
 
 const AudioCtx = createContext<AudioContextType | undefined>(undefined);
@@ -38,231 +59,79 @@ export const useAudio = () => {
   return ctx;
 };
 
+/** Detect iOS Safari — needs explicit audio.load() after src change. */
+const detectIOS = (): boolean => {
+  if (typeof navigator === 'undefined') return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && (navigator as any).maxTouchPoints > 1);
+};
+
 export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { selectedReciter } = useQuran();
 
+  // ─────────────────────────────────────────────────────────────────────
+  // Single shared <audio> element used by both the MSE stream engine
+  // (range playback) and the HTML5 engine (single-ayah taps).
+  // ─────────────────────────────────────────────────────────────────────
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const streamRef = useRef<ContinuousAudioStream | null>(null);
+  const engineRef = useRef<'mse' | 'html5' | 'idle'>('idle');
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [currentTrack, setCurrentTrack] = useState<{ surahNumber: number; ayahNumber: number } | null>(null);
   const [rangePlayback, setRangePlayback] = useState<RangePlaybackState | null>(null);
-  const rangeRef = useRef<RangePlaybackState | null>(null);
-  const corePlayRef = useRef<(sn: number, an: number, isTransition?: boolean) => Promise<void>>();
-  const transitionInFlightRef = useRef(false);
-  const transitionRetryUrlRef = useRef<string | null>(null);
+
   const reciterRef = useRef(selectedReciter);
   reciterRef.current = selectedReciter;
   const currentTrackRef = useRef(currentTrack);
   currentTrackRef.current = currentTrack;
+  const isIOS = useMemo(() => detectIOS(), []);
 
-  // Stable ref for event handlers to read current track info without re-binding closures
-  const playingTrackRef = useRef<{ surahNumber: number; ayahNumber: number; audioUrl: string } | null>(null);
-
-  const transitionWatchdogRef = useRef<number | null>(null);
-
-  const clearTransitionWatchdog = () => {
-    if (transitionWatchdogRef.current !== null) {
-      clearTimeout(transitionWatchdogRef.current);
-      transitionWatchdogRef.current = null;
-    }
-  };
-
-  const armTransitionWatchdog = () => {
-    clearTransitionWatchdog();
-    // If a transition doesn't complete within 8s (e.g. background throttling
-    // killed the play promise on iOS), force-clear the flag and retry the
-    // current ayah so playback recovers instead of stalling silently.
-    transitionWatchdogRef.current = window.setTimeout(() => {
-      if (transitionInFlightRef.current) {
-        transitionInFlightRef.current = false;
-        const r = rangeRef.current;
-        if (r) {
-          // Use sync transition path — same constraints as onended handler
-          playSyncTransition(r.surahNumber, r.current);
-        }
-      }
-    }, 8000);
-  };
-
-  // Detect iOS — only iOS Safari needs audio.load() after src change
-  const isIOS = useMemo(() => {
-    if (typeof navigator === 'undefined') return false;
-    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && (navigator as any).maxTouchPoints > 1);
-  }, []);
-
-  // SYNCHRONOUS transition: swap src + play immediately, no awaits, no React
-  // state updates before play(). Required on Chrome Android with screen off —
-  // any microtask between the `ended` event and play() forfeits Chrome's
-  // implicit gesture grant and silently rejects the play promise.
-  const playSyncTransition = (surahNumber: number, ayahNumber: number) => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const audioUrl = getAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
-    playingTrackRef.current = { surahNumber, ayahNumber, audioUrl };
-    transitionInFlightRef.current = true;
-    armTransitionWatchdog();
+  // ─────────────────────────────────────────────────────────────────────
+  // Media Session helpers
+  // ─────────────────────────────────────────────────────────────────────
+  const updateMediaMetadata = useCallback((surahNumber: number, ayahNumber: number) => {
+    if (!('mediaSession' in navigator)) return;
+    const surah = surahMap.get(surahNumber);
     try {
-      audio.src = audioUrl;
-      // Only iOS Safari requires explicit load(); on Android Chrome,
-      // calling load() resets the media session and breaks lockscreen playback.
-      if (isIOS) audio.load();
-      const p = audio.play();
-      if (p && typeof p.catch === 'function') {
-        p.catch(() => {
-          // Schedule a deferred recovery via the watchdog — don't toast
-          // because background errors here are usually transient.
-        });
-      }
-    } catch {
-      // Watchdog will retry
-    }
-    // Defer non-essential React state updates — do NOT block the play() call
-    setCurrentTrack({ surahNumber, ayahNumber });
-  };
-
-  const advanceRangePlayback = useCallback(() => {
-    const r = rangeRef.current;
-    if (!r) return false;
-
-    // Repeat current ayah
-    if (r.currentRepeat < r.repeatCount) {
-      r.currentRepeat += 1;
-      playSyncTransition(r.surahNumber, r.current);
-      setRangePlayback({ ...r });
-      return true;
-    }
-
-    r.currentRepeat = 1;
-    const next = r.current + 1;
-    if (next <= r.end) {
-      r.current = next;
-      playSyncTransition(r.surahNumber, next);
-      setRangePlayback({ ...r });
-      return true;
-    }
-
-    if (r.loop) {
-      r.current = r.start;
-      playSyncTransition(r.surahNumber, r.start);
-      setRangePlayback({ ...r });
-      return true;
-    }
-
-    if (r.continueNextSurah && r.surahNumber < 114) {
-      const nextSurah = r.surahNumber + 1;
-      const nextSurahInfo = surahMap.get(nextSurah);
-      const totalAyahs = nextSurahInfo?.numberOfAyahs || 286;
-      const newState: RangePlaybackState = {
-        surahNumber: nextSurah,
-        start: 1,
-        end: totalAyahs,
-        current: 1,
-        loop: r.loop,
-        repeatCount: r.repeatCount,
-        currentRepeat: 1,
-        continueNextSurah: true,
-      };
-      rangeRef.current = newState;
-      playSyncTransition(nextSurah, 1);
-      setRangePlayback(newState);
-      return true;
-    }
-
-    // Range finished
-    rangeRef.current = null;
-    setRangePlayback(null);
-    setIsPlaying(false);
-    transitionInFlightRef.current = false;
-    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-    toast.success('Finished playing selected range');
-    return true;
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: `Ayah ${ayahNumber}`,
+        artist: reciterRef.current.name,
+        album: surah ? `${surah.englishName} (${surah.name})` : `Surah ${surahNumber}`,
+      });
+    } catch {}
   }, []);
 
-  // Stable event handlers — assigned once, read mutable refs for per-track state
-  const handleCanPlay = useCallback(() => {
-    setIsLoading(false);
-    transitionInFlightRef.current = false;
-    clearTransitionWatchdog();
-  }, []);
-
-  const handlePlay = useCallback(() => {
-    setIsPlaying(true);
-    setIsLoading(false);
-    transitionInFlightRef.current = false;
-    transitionRetryUrlRef.current = null;
-    clearTransitionWatchdog();
-    if ('mediaSession' in navigator) {
-      const track = playingTrackRef.current;
-      if (track) {
-        const surah = surahMap.get(track.surahNumber);
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: `Ayah ${track.ayahNumber}`,
-          artist: reciterRef.current.name,
-          album: surah ? `${surah.englishName} (${surah.name})` : `Surah ${track.surahNumber}`,
-        });
-      }
-      navigator.mediaSession.playbackState = 'playing';
-    }
-  }, []);
-
-  const handleEnded = useCallback(() => {
-    if (advanceRangePlayback()) return;
-    // Single ayah ended
-    setIsPlaying(false);
-    transitionInFlightRef.current = false;
-    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-  }, [advanceRangePlayback]);
-
-  const handleTimeUpdate = useCallback(() => {
-    if (document.visibilityState !== 'hidden') return;
-    if (transitionInFlightRef.current) return;
-
-    const r = rangeRef.current;
-    if (!r) return;
+  const updateMediaPosition = useCallback(() => {
+    if (!('mediaSession' in navigator) || !('setPositionState' in navigator.mediaSession)) return;
     const audio = audioRef.current;
     if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
-
-    const remaining = audio.duration - audio.currentTime;
-    if (remaining <= 0.18 && remaining > 0) {
-      if (!advanceRangePlayback()) {
-        transitionInFlightRef.current = false;
-      }
-    }
-  }, [advanceRangePlayback]);
-
-  const handleError = useCallback((e: Event) => {
-    const el = e.target as HTMLAudioElement;
-    const track = playingTrackRef.current;
-
-    // iOS/lockscreen transitions can emit transient source errors; retry once silently
-    if (transitionInFlightRef.current && track && transitionRetryUrlRef.current !== track.audioUrl) {
-      transitionRetryUrlRef.current = track.audioUrl;
-      setTimeout(() => {
-        corePlayRef.current?.(track.surahNumber, track.ayahNumber, true);
-      }, 0);
-      return;
-    }
-
-    transitionInFlightRef.current = false;
-    setIsPlaying(false);
-    setIsLoading(false);
-    let msg = 'Could not play audio';
-    if (el.error?.code === MediaError.MEDIA_ERR_NETWORK) msg = 'Network error. Check your connection.';
-    else if (el.error?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) msg = 'Audio format not supported. Try a different reciter.';
-    toast.error(msg);
+    try {
+      navigator.mediaSession.setPositionState({
+        duration: audio.duration,
+        position: Math.min(audio.currentTime, audio.duration),
+        playbackRate: audio.playbackRate || 1,
+      });
+    } catch {}
   }, []);
 
-  const handleAbort = useCallback(() => {
-    // During transitions, ignore abort events from source swap
-    if (rangeRef.current) return;
-    if (audioRef.current?.src) {
-      setIsPlaying(false);
-      setIsLoading(false);
+  const positionTimerRef = useRef<number | null>(null);
+  const startPositionTicker = useCallback(() => {
+    if (positionTimerRef.current !== null) return;
+    positionTimerRef.current = window.setInterval(updateMediaPosition, 1000);
+  }, [updateMediaPosition]);
+  const stopPositionTicker = useCallback(() => {
+    if (positionTimerRef.current !== null) {
+      clearInterval(positionTimerRef.current);
+      positionTimerRef.current = null;
     }
   }, []);
 
-  const getOrCreateAudio = useCallback(() => {
+  // ─────────────────────────────────────────────────────────────────────
+  // Audio element lifecycle (HTML5 path — used for single-ayah taps)
+  // ─────────────────────────────────────────────────────────────────────
+  const ensureAudio = useCallback((): HTMLAudioElement => {
     if (!audioRef.current) {
       const audio = new Audio();
       audio.setAttribute('playsinline', 'true');
@@ -270,203 +139,352 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       audio.preload = 'auto';
       audioRef.current = audio;
 
-      // Assign stable handlers once — they read from refs for per-track data
-      audio.oncanplay = handleCanPlay;
-      audio.onplay = handlePlay;
-      audio.onended = handleEnded;
-      audio.ontimeupdate = handleTimeUpdate;
-      audio.onerror = handleError;
-      audio.onabort = handleAbort;
-
+      // Media Session action handlers — wired once for the lifetime of the element
       if ('mediaSession' in navigator) {
-        navigator.mediaSession.setActionHandler('pause', () => {
-          audio.pause();
-          setIsPlaying(false);
-          navigator.mediaSession.playbackState = 'paused';
-        });
-        navigator.mediaSession.setActionHandler('play', () => {
-          audio.play().catch(() => {});
-          setIsPlaying(true);
-          navigator.mediaSession.playbackState = 'playing';
-        });
-        navigator.mediaSession.setActionHandler('stop', () => {
-          audio.pause();
-          audio.currentTime = 0;
-          setIsPlaying(false);
-          navigator.mediaSession.playbackState = 'none';
-        });
-        navigator.mediaSession.setActionHandler('previoustrack', () => {
-          const r = rangeRef.current;
-          if (r && r.current > r.start) {
-            r.current -= 1;
-            r.currentRepeat = 1;
-            setRangePlayback({ ...r });
-            corePlayRef.current?.(r.surahNumber, r.current);
-          }
-        });
-        navigator.mediaSession.setActionHandler('nexttrack', () => {
-          const r = rangeRef.current;
-          if (r && r.current < r.end) {
-            r.current += 1;
-            r.currentRepeat = 1;
-            setRangePlayback({ ...r });
-            corePlayRef.current?.(r.surahNumber, r.current);
-          }
-        });
+        navigator.mediaSession.setActionHandler('pause', () => pauseAudioInternal());
+        navigator.mediaSession.setActionHandler('play', () => resumePlaybackInternal());
+        navigator.mediaSession.setActionHandler('stop', () => stopAudioInternal());
+        navigator.mediaSession.setActionHandler('previoustrack', () => skipPrevInternal());
+        navigator.mediaSession.setActionHandler('nexttrack', () => skipNextInternal());
       }
     }
     return audioRef.current;
-  }, [handleCanPlay, handlePlay, handleEnded, handleTimeUpdate, handleError, handleAbort]);
+  }, []);
 
-  // Core play — does NOT touch range state
-  // isTransition flag prevents pausing/state resets that kill lock-screen sessions
-  const corePlay = useCallback(async (surahNumber: number, ayahNumber: number, isTransition = false) => {
-    const audio = getOrCreateAudio();
+  // Forward refs so action handlers can call the latest implementations.
+  // We declare the actual functions below, then assign the refs in an effect.
+  const pauseAudioInternalRef = useRef<() => void>(() => {});
+  const resumePlaybackInternalRef = useRef<() => void>(() => {});
+  const stopAudioInternalRef = useRef<() => void>(() => {});
+  const skipNextInternalRef = useRef<() => void>(() => {});
+  const skipPrevInternalRef = useRef<() => void>(() => {});
 
-    if (!isTransition) {
-      audio.pause();
-      audio.currentTime = 0;
+  const pauseAudioInternal = () => pauseAudioInternalRef.current();
+  const resumePlaybackInternal = () => resumePlaybackInternalRef.current();
+  const stopAudioInternal = () => stopAudioInternalRef.current();
+  const skipNextInternal = () => skipNextInternalRef.current();
+  const skipPrevInternal = () => skipPrevInternalRef.current();
+
+  // ─────────────────────────────────────────────────────────────────────
+  // HTML5 single-ayah playback (used for taps on individual ayah cards)
+  // ─────────────────────────────────────────────────────────────────────
+  const playSingleAyah = useCallback(async (surahNumber: number, ayahNumber: number) => {
+    // Tear down any active MSE stream
+    if (streamRef.current) {
+      streamRef.current.stop();
+      streamRef.current = null;
     }
+    releaseWakeLock();
 
+    const audio = ensureAudio();
+    audio.pause();
+    audio.currentTime = 0;
     setIsLoading(true);
-    setCurrentTrack(prev =>
-      prev && prev.surahNumber === surahNumber && prev.ayahNumber === ayahNumber
-        ? prev
-        : { surahNumber, ayahNumber }
-    );
+    setCurrentTrack({ surahNumber, ayahNumber });
+    engineRef.current = 'html5';
 
-    const audioUrl = getAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
+    const url = getAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
 
-    // Update the ref so stable handlers can read current track info
-    playingTrackRef.current = { surahNumber, ayahNumber, audioUrl };
+    // Replace handlers for HTML5 mode
+    audio.onended = () => {
+      setIsPlaying(false);
+      stopPositionTicker();
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+    };
+    audio.onplay = () => {
+      setIsPlaying(true);
+      setIsLoading(false);
+      updateMediaMetadata(surahNumber, ayahNumber);
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+      updateMediaPosition();
+      startPositionTicker();
+    };
+    audio.onpause = () => {
+      setIsPlaying(false);
+      stopPositionTicker();
+    };
+    audio.oncanplay = () => setIsLoading(false);
+    audio.onerror = () => {
+      setIsLoading(false);
+      setIsPlaying(false);
+      toast.error('Could not play audio');
+    };
 
     try {
-      transitionInFlightRef.current = isTransition;
-      if (isTransition) armTransitionWatchdog();
-      audio.src = audioUrl;
-      // Only iOS Safari requires explicit load() after src change. On Android
-      // Chrome, load() resets the active media session and breaks lockscreen
-      // playback after a few ayahs.
-      if (!isTransition || isIOS) audio.load();
+      audio.src = url;
+      if (isIOS) audio.load();
       await audio.play();
-    } catch (error) {
+    } catch (e) {
       setIsLoading(false);
-
-      // Retry once silently for transition failures on lock screen/background
-      if (isTransition && transitionRetryUrlRef.current !== audioUrl) {
-        transitionRetryUrlRef.current = audioUrl;
-        setTimeout(() => {
-          corePlayRef.current?.(surahNumber, ayahNumber, true);
-        }, 0);
-        return;
-      }
-
-      transitionInFlightRef.current = false;
       setIsPlaying(false);
-      if (error instanceof Error) {
-        if (error.name === 'NotAllowedError') toast.error('Tap the play button to enable audio');
-        else if (error.name === 'NotSupportedError') toast.error('Audio format not supported');
-        else toast.error('Could not play audio');
+      if (e instanceof Error && e.name === 'NotAllowedError') {
+        toast.error('Tap the play button to enable audio');
+      } else {
+        toast.error('Could not play audio');
       }
     }
-  }, [getOrCreateAudio]);
+  }, [ensureAudio, isIOS, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
 
-  corePlayRef.current = corePlay;
+  // ─────────────────────────────────────────────────────────────────────
+  // MSE-based range playback (PRIMARY path for screen-off reliability)
+  // ─────────────────────────────────────────────────────────────────────
+  const startRangePlaybackMSE = useCallback((
+    surahNumber: number,
+    start: number,
+    end: number,
+    loop: boolean,
+    repeatCount: number,
+    continueNext: boolean
+  ) => {
+    const audio = ensureAudio();
+    // Detach HTML5 listeners — the stream class adds its own
+    audio.onended = null;
+    audio.onplay = null;
+    audio.onpause = null;
+    audio.oncanplay = null;
+    audio.onerror = null;
 
-  // Public play — clears range, plays single ayah
+    // Tear down any prior stream
+    if (streamRef.current) {
+      streamRef.current.stop();
+      streamRef.current = null;
+    }
+
+    // Determine ending surah/ayah for "continueNextSurah"
+    const surahEnd = continueNext ? 114 : surahNumber;
+    const ayahEnd = continueNext
+      ? (surahMap.get(114)?.numberOfAyahs || 6)
+      : end;
+
+    setCurrentTrack({ surahNumber, ayahNumber: start });
+    setIsLoading(true);
+    engineRef.current = 'mse';
+
+    const initialState: RangePlaybackState = {
+      surahNumber,
+      start,
+      end,
+      current: start,
+      loop,
+      repeatCount,
+      currentRepeat: 1,
+      continueNextSurah: continueNext,
+    };
+    setRangePlayback(initialState);
+
+    const stream = new ContinuousAudioStream(audio, {
+      reciterId: reciterRef.current.id,
+      surahStart: surahNumber,
+      ayahStart: start,
+      surahEnd,
+      ayahEnd,
+      loop,
+      repeatCount,
+      continueNextSurah: continueNext,
+      onTrackChange: (track: StreamTrack | null) => {
+        if (!track) return;
+        setCurrentTrack({ surahNumber: track.surahNumber, ayahNumber: track.ayahNumber });
+        setRangePlayback((prev) => prev ? {
+          ...prev,
+          surahNumber: track.surahNumber,
+          // When crossing into a new surah while continueNext is on, expand range
+          end: track.surahNumber !== prev.surahNumber
+            ? (surahMap.get(track.surahNumber)?.numberOfAyahs || prev.end)
+            : prev.end,
+          start: track.surahNumber !== prev.surahNumber ? 1 : prev.start,
+          current: track.ayahNumber,
+        } : prev);
+        updateMediaMetadata(track.surahNumber, track.ayahNumber);
+        updateMediaPosition();
+      },
+      onPlay: () => {
+        setIsPlaying(true);
+        setIsLoading(false);
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+        startPositionTicker();
+      },
+      onPause: () => {
+        setIsPlaying(false);
+        stopPositionTicker();
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+      },
+      onEnded: () => {
+        setIsPlaying(false);
+        setRangePlayback(null);
+        stopPositionTicker();
+        releaseWakeLock();
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+        toast.success('Finished playing selected range');
+      },
+      onError: (msg) => {
+        // Swallow most errors — stream auto-recovers on next ayah
+        console.warn('[stream]', msg);
+      },
+    });
+
+    streamRef.current = stream;
+    requestWakeLock();
+    stream.play().catch(() => {
+      setIsLoading(false);
+      setIsPlaying(false);
+      toast.error('Tap play to enable audio');
+    });
+  }, [ensureAudio, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Public API
+  // ─────────────────────────────────────────────────────────────────────
   const playAyah = useCallback(async (surahNumber: number, ayahNumber: number) => {
-    rangeRef.current = null;
     setRangePlayback(null);
-    await corePlay(surahNumber, ayahNumber);
-  }, [corePlay]);
+    await playSingleAyah(surahNumber, ayahNumber);
+  }, [playSingleAyah]);
 
   const pauseAudio = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      setIsPlaying(false);
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-    }
-  }, []);
+    const audio = audioRef.current;
+    if (audio) audio.pause();
+    setIsPlaying(false);
+    stopPositionTicker();
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+  }, [stopPositionTicker]);
 
   const resumePlayback = useCallback(() => {
     const audio = audioRef.current;
-    if (audio && audio.src && audio.paused) {
-      audio.play().then(() => {
-        setIsPlaying(true);
-        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
-      }).catch(() => {
-        const r = rangeRef.current;
-        const track = r ? { surahNumber: r.surahNumber, ayahNumber: r.current } : currentTrackRef.current;
-        if (track) corePlay(track.surahNumber, track.ayahNumber);
-      });
+    if (!audio) {
+      // Nothing to resume; if there was a track, restart it
+      const track = currentTrackRef.current;
+      if (track) playSingleAyah(track.surahNumber, track.ayahNumber);
       return;
     }
-    const r = rangeRef.current;
-    const track = r ? { surahNumber: r.surahNumber, ayahNumber: r.current } : currentTrackRef.current;
-    if (track) corePlay(track.surahNumber, track.ayahNumber);
-  }, [corePlay]);
+    if (audio.paused) {
+      audio.play()
+        .then(() => {
+          setIsPlaying(true);
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+          startPositionTicker();
+        })
+        .catch(() => {
+          const track = currentTrackRef.current;
+          if (track) playSingleAyah(track.surahNumber, track.ayahNumber);
+        });
+    }
+  }, [playSingleAyah, startPositionTicker]);
 
   const stopAudio = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.stop();
+      streamRef.current = null;
+    }
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
-      // Clear handlers on stop to fully release the audio element
-      audioRef.current.oncanplay = null;
-      audioRef.current.onplay = null;
       audioRef.current.onended = null;
-      audioRef.current.ontimeupdate = null;
+      audioRef.current.onplay = null;
+      audioRef.current.onpause = null;
+      audioRef.current.oncanplay = null;
       audioRef.current.onerror = null;
-      audioRef.current.onabort = null;
-      setIsPlaying(false);
-      setCurrentTrack(null);
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
     }
-    // Reset the audio instance so getOrCreateAudio re-binds handlers on next play
     audioRef.current = null;
-    playingTrackRef.current = null;
-    rangeRef.current = null;
+    engineRef.current = 'idle';
+    setIsPlaying(false);
+    setIsLoading(false);
+    setCurrentTrack(null);
     setRangePlayback(null);
-  }, []);
+    stopPositionTicker();
+    releaseWakeLock();
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.playbackState = 'none';
+      try { navigator.mediaSession.metadata = null; } catch {}
+    }
+  }, [stopPositionTicker]);
 
-  const startRangePlayback = useCallback((surahNumber: number, start: number, end: number, loop: boolean, repeatCount = 1, continueNext = false) => {
-    const state: RangePlaybackState = {
-      surahNumber, start, end, current: start, loop, repeatCount, currentRepeat: 1, continueNextSurah: continueNext,
-    };
-    rangeRef.current = state;
-    setRangePlayback(state);
-    corePlay(surahNumber, start);
-  }, [corePlay]);
+  const startRangePlayback = useCallback((
+    surahNumber: number,
+    start: number,
+    end: number,
+    loop: boolean,
+    repeatCount = 1,
+    continueNext = false
+  ) => {
+    if (isMSEAudioSupported()) {
+      startRangePlaybackMSE(surahNumber, start, end, loop, repeatCount, continueNext);
+    } else {
+      // Fallback for older iOS without MSE for audio: use HTML5 path
+      // (still gets dual-element advantage from preload)
+      toast('Using legacy audio engine (your browser lacks MSE for audio)');
+      playSingleAyah(surahNumber, start);
+      // For non-MSE we let the user manually advance; full chained playback
+      // requires MSE. Most modern devices including Samsung S25 support it.
+      setRangePlayback({
+        surahNumber, start, end, current: start, loop, repeatCount,
+        currentRepeat: 1, continueNextSurah: continueNext,
+      });
+    }
+  }, [startRangePlaybackMSE, playSingleAyah]);
 
-  const stopRangePlayback = useCallback(() => {
-    stopAudio();
-  }, [stopAudio]);
+  const stopRangePlayback = useCallback(() => stopAudio(), [stopAudio]);
 
   const skipNextAyah = useCallback(() => {
-    const r = rangeRef.current;
-    if (r && r.current < r.end) {
-      r.current += 1;
-      r.currentRepeat = 1;
-      setRangePlayback({ ...r });
-      corePlay(r.surahNumber, r.current);
+    if (streamRef.current) {
+      streamRef.current.skipNext();
+      return;
     }
-  }, [corePlay]);
+    // HTML5 fallback
+    const r = rangePlayback;
+    if (r && r.current < r.end) {
+      const next = r.current + 1;
+      setRangePlayback({ ...r, current: next, currentRepeat: 1 });
+      playSingleAyah(r.surahNumber, next);
+    }
+  }, [rangePlayback, playSingleAyah]);
 
   const skipPrevAyah = useCallback(() => {
-    const r = rangeRef.current;
-    if (r && r.current > r.start) {
-      r.current -= 1;
-      r.currentRepeat = 1;
-      setRangePlayback({ ...r });
-      corePlay(r.surahNumber, r.current);
+    if (streamRef.current) {
+      streamRef.current.skipPrev();
+      return;
     }
-  }, [corePlay]);
+    const r = rangePlayback;
+    if (r && r.current > r.start) {
+      const prev = r.current - 1;
+      setRangePlayback({ ...r, current: prev, currentRepeat: 1 });
+      playSingleAyah(r.surahNumber, prev);
+    }
+  }, [rangePlayback, playSingleAyah]);
+
+  // Wire the action-handler refs to the latest implementations
+  pauseAudioInternalRef.current = pauseAudio;
+  resumePlaybackInternalRef.current = resumePlayback;
+  stopAudioInternalRef.current = stopAudio;
+  skipNextInternalRef.current = skipNextAyah;
+  skipPrevInternalRef.current = skipPrevAyah;
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Diagnostics
+  // ─────────────────────────────────────────────────────────────────────
+  const getDiagnostics = useCallback((): AudioDiagnosticsSnapshot => {
+    const stream = streamRef.current;
+    const snap: AudioDiagnosticsSnapshot = { engine: engineRef.current };
+    if (stream && engineRef.current === 'mse') {
+      snap.stream = {
+        bufferedAhead: stream.getBufferedAheadSeconds(),
+        tracksTotal: (stream as any).tracks?.length ?? 0,
+        currentIndex: (stream as any).currentTrackIndex ?? -1,
+        appendsTotal: stream.diagnostics.appendsTotal,
+        fetchesTotal: stream.diagnostics.fetchesTotal,
+        fetchesFailed: stream.diagnostics.fetchesFailed,
+        lastAppendAt: stream.diagnostics.lastAppendAt,
+        lastError: stream.diagnostics.lastError,
+      };
+    }
+    return snap;
+  }, []);
 
   const contextValue = useMemo(() => ({
     isPlaying, isLoading, currentTrack,
     playAyah, pauseAudio, resumePlayback, stopAudio,
     rangePlayback, startRangePlayback, stopRangePlayback,
     skipNextAyah, skipPrevAyah,
-  }), [isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback, startRangePlayback, stopRangePlayback, skipNextAyah, skipPrevAyah]);
+    getDiagnostics,
+  }), [isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback, startRangePlayback, stopRangePlayback, skipNextAyah, skipPrevAyah, getDiagnostics]);
 
   return (
     <AudioCtx.Provider value={contextValue}>
