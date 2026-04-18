@@ -58,7 +58,7 @@ interface PrefetchedAyah {
 const SWAP_LEAD_SECONDS = 0.35;
 
 /** How many ayahs to keep prefetched ahead of the current one. */
-const PREFETCH_AHEAD = 2;
+const PREFETCH_AHEAD = 4;
 
 export class DualAudioStream {
   readonly audio: HTMLAudioElement;
@@ -209,8 +209,11 @@ export class DualAudioStream {
     this.audio.addEventListener('ended', () => this.handleEnded());
     this.audio.addEventListener('error', () => {
       if (this.destroyed) return;
-      const msg = this.audio.error?.message || 'audio error';
+      // Ignore spurious errors fired during teardown / src clearing.
+      if (!this.audio.currentSrc) return;
+      const msg = this.audio.error?.message || `audio error code ${this.audio.error?.code ?? '?'}`;
       this.diagnostics.lastError = msg;
+      console.warn('[DualAudioStream] error:', msg, 'src:', this.audio.currentSrc);
       // Try to advance to the next ayah rather than getting stuck.
       this.handleEnded();
     });
@@ -302,8 +305,10 @@ export class DualAudioStream {
 
     const pre = this.prefetched.get(index);
     let src: string;
+    let blobToRevoke: string | null = null;
     if (pre) {
       src = pre.blobUrl;
+      blobToRevoke = pre.blobUrl;
       this.prefetched.delete(index);
       this.diagnostics.swapsTotal++;
       this.diagnostics.lastSwapAt = Date.now();
@@ -311,28 +316,38 @@ export class DualAudioStream {
       src = getAudioUrl(this.opts.reciterId, track.surahNumber, track.ayahNumber);
     }
 
+    // Notify the UI BEFORE swapping src so React state updates and the
+    // synchronous play() happen in the same tick.
+    this.opts.onTrackChange?.(track);
+
     // Synchronous src + play() — critical for screen-off Android.
     this.audio.src = src;
     // Do NOT call audio.load() — it tears down the active media session
     // on Android and causes the OS to drop the playback grant.
-    this.audio.play().catch((e) => {
-      const msg = e instanceof Error ? e.message : 'play failed';
-      this.diagnostics.lastError = msg;
-      // Last-resort: try once more after a microtask
-      queueMicrotask(() => {
-        this.audio.play().catch(() => {
-          this.opts.onError?.('Playback stopped — tap play to resume');
-        });
+    const playPromise = this.audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch((e) => {
+        const msg = e instanceof Error ? e.message : 'play failed';
+        this.diagnostics.lastError = msg;
+        console.warn('[DualAudioStream] play() rejected for index', index, msg);
+        // Retry after a tick — sometimes the browser needs the src to
+        // be fully bound before play() succeeds.
+        setTimeout(() => {
+          if (this.destroyed) return;
+          this.audio.play().catch((e2) => {
+            const m2 = e2 instanceof Error ? e2.message : 'retry failed';
+            this.diagnostics.lastError = m2;
+            this.opts.onError?.('Playback stopped — tap play to resume');
+          });
+        }, 100);
       });
-    });
-
-    // Revoke the consumed blob URL after play has started
-    if (pre) {
-      // Slight delay so the audio element has fully bound the source
-      setTimeout(() => URL.revokeObjectURL(pre.blobUrl), 5_000);
     }
 
-    this.opts.onTrackChange?.(track);
+    if (blobToRevoke) {
+      // Generous delay so the audio element fully binds the source.
+      setTimeout(() => URL.revokeObjectURL(blobToRevoke!), 10_000);
+    }
+
     this.refillPrefetch();
   }
 
