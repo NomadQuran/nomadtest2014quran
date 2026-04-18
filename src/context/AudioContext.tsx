@@ -68,8 +68,8 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   // (range playback) and the HTML5 engine (single-ayah taps).
   // ─────────────────────────────────────────────────────────────────────
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const streamRef = useRef<DualAudioStream | null>(null);
-  const engineRef = useRef<'dual' | 'html5' | 'idle'>('idle');
+  const streamRef = useRef<SurahStreamPlayer | null>(null);
+  const engineRef = useRef<'surah-stream' | 'html5' | 'idle'>('idle');
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -255,23 +255,21 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     setCurrentTrack({ surahNumber, ayahNumber: start });
     setIsLoading(true);
-    engineRef.current = 'dual';
+    engineRef.current = 'surah-stream';
 
     setRangePlayback({
       surahNumber, start, end, current: start, loop, repeatCount,
       currentRepeat: 1, continueNextSurah: continueNext,
     });
 
-    const stream = new DualAudioStream(audio, {
+    const stream = new SurahStreamPlayer(audio, {
       reciterId: reciterRef.current.id,
       surahStart: surahNumber,
       ayahStart: start,
       surahEnd,
       ayahEnd,
       loop,
-      repeatCount,
-      onTrackChange: (track: StreamTrack | null) => {
-        if (!track) return;
+      onTrackChange: (track: SurahStreamTrack) => {
         setCurrentTrack({ surahNumber: track.surahNumber, ayahNumber: track.ayahNumber });
         setRangePlayback((prev) => prev ? {
           ...prev,
@@ -439,14 +437,13 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const getDiagnostics = useCallback((): AudioDiagnosticsSnapshot => {
     const stream = streamRef.current;
     const snap: AudioDiagnosticsSnapshot = { engine: engineRef.current };
-    if (stream && engineRef.current === 'dual') {
+    if (stream && engineRef.current === 'surah-stream') {
       snap.stream = {
         bufferedAhead: stream.getBufferedAheadSeconds(),
-        prefetched: stream.getPrefetchedCount(),
-        fetchesTotal: stream.diagnostics.fetchesTotal,
-        fetchesFailed: stream.diagnostics.fetchesFailed,
-        swapsTotal: stream.diagnostics.swapsTotal,
-        lastSwapAt: stream.diagnostics.lastSwapAt,
+        surahLoadsTotal: stream.diagnostics.surahLoadsTotal,
+        surahLoadsFailed: stream.diagnostics.surahLoadsFailed,
+        lastSurahLoadAt: stream.diagnostics.lastSurahLoadAt,
+        currentSurahDuration: stream.diagnostics.currentSurahDuration,
         lastError: stream.diagnostics.lastError,
       };
     }
