@@ -2,13 +2,16 @@
  * Offline audio caching for full-Quran reciter downloads.
  *
  * Strategy:
- *  - The service worker (`public/tajweed-sw.js`) intercepts all requests
- *    to `cdn.islamic.network/quran/audio/...` with a cache-first policy.
+ *  - The vite-plugin-pwa service worker (auto-generated `sw.js`) intercepts
+ *    all requests to `cdn.islamic.network/quran/audio/...` with a cache-first
+ *    runtime caching rule (see `vite.config.ts`). Cache name: `quran-audio-v1`.
  *  - To "download" a reciter, we just `fetch()` every ayah URL in sequence;
- *    the SW transparently stores each response in the `quran-audio-v1` Cache.
+ *    the SW transparently stores each response in the Cache.
  *  - We track per-surah completion in localStorage so the UI can show
  *    progress and a "downloaded" state without inspecting the Cache API
  *    (which is async and slower for 6,236 entries).
+ *  - Background reconciliation polls Cache Storage every 5s while visible
+ *    so any surah the user listens to fully flips to "downloaded".
  */
 
 import { getAudioUrl, getGlobalAyahNumber } from '@/data/reciters';
@@ -216,36 +219,46 @@ export async function downloadReciterAudio(
 }
 
 /**
- * Ask the service worker how many audio entries are in the Cache Storage.
- * Returns 0 if no SW or it doesn't respond within 1s.
+ * Cache name used by the runtime caching rule in vite.config.ts for
+ * cdn.islamic.network audio. Workbox prefixes runtime caches by default,
+ * but our config uses the explicit name without prefix-stripping; we
+ * search both forms to be safe across plugin versions.
  */
-export async function getCachedAudioFileCount(): Promise<number> {
-  const sw = navigator.serviceWorker?.controller;
-  if (!sw) return 0;
-  return new Promise((resolve) => {
-    const channel = new MessageChannel();
-    let resolved = false;
-    const timer = setTimeout(() => {
-      if (!resolved) { resolved = true; resolve(0); }
-    }, 1500);
+const AUDIO_CACHE_NAMES = ['quran-audio-v1', 'workbox-runtime-quran-audio-v1'];
 
-    const handler = (event: MessageEvent) => {
-      if (event.data?.type === 'AUDIO_CACHE_COUNT_RESULT') {
-        if (!resolved) {
-          resolved = true;
-          clearTimeout(timer);
-          navigator.serviceWorker.removeEventListener('message', handler);
-          resolve(event.data.count || 0);
-        }
-      }
-    };
-    navigator.serviceWorker.addEventListener('message', handler);
-    sw.postMessage({ type: 'AUDIO_CACHE_COUNT' }, [channel.port2]);
-  });
+async function openAudioCache(): Promise<Cache | null> {
+  if (typeof caches === 'undefined') return null;
+  try {
+    const keys = await caches.keys();
+    const match = keys.find(
+      (k) => AUDIO_CACHE_NAMES.includes(k) || k.includes('quran-audio')
+    );
+    if (match) return caches.open(match);
+  } catch {}
+  // Fall back to creating/opening the canonical name
+  try {
+    return await caches.open('quran-audio-v1');
+  } catch {
+    return null;
+  }
 }
 
 /**
- * Tell the service worker to clear its audio cache, then drop the manifest.
+ * Count cached audio entries by reading Cache Storage directly from the page.
+ */
+export async function getCachedAudioFileCount(): Promise<number> {
+  const cache = await openAudioCache();
+  if (!cache) return 0;
+  try {
+    const keys = await cache.keys();
+    return keys.length;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Drop cached audio (Cache Storage) and the manifest.
  */
 export async function clearAllAudioCache(): Promise<void> {
   // Wipe manifest first so UI updates immediately
@@ -255,21 +268,15 @@ export async function clearAllAudioCache(): Promise<void> {
     saveManifest(m);
   } catch {}
 
-  // Ask SW to drop its Cache Storage
-  const sw = navigator.serviceWorker?.controller;
-  if (!sw) return;
-  await new Promise<void>((resolve) => {
-    const timer = setTimeout(() => resolve(), 2000);
-    const handler = (event: MessageEvent) => {
-      if (event.data?.type === 'AUDIO_CACHE_CLEAR_DONE') {
-        clearTimeout(timer);
-        navigator.serviceWorker.removeEventListener('message', handler);
-        resolve();
-      }
-    };
-    navigator.serviceWorker.addEventListener('message', handler);
-    sw.postMessage({ type: 'AUDIO_CACHE_CLEAR' });
-  });
+  if (typeof caches === 'undefined') return;
+  try {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter((k) => AUDIO_CACHE_NAMES.includes(k) || k.includes('quran-audio'))
+        .map((k) => caches.delete(k))
+    );
+  } catch {}
 }
 
 export const MISHARY_RECITER_ID = 'mishary';
@@ -410,28 +417,16 @@ function fullySplitSurahs(cached: Set<number>): number[] {
   return result;
 }
 
-/** Fetch the raw cached audio URL list from the service worker. */
+/** Fetch the raw cached audio URL list directly from Cache Storage. */
 async function fetchCachedAudioUrls(): Promise<string[]> {
-  const sw = navigator.serviceWorker?.controller;
-  if (!sw) return [];
-  return new Promise<string[]>((resolve) => {
-    let resolved = false;
-    const timer = setTimeout(() => {
-      if (!resolved) { resolved = true; resolve([]); }
-    }, 2000);
-    const handler = (event: MessageEvent) => {
-      if (event.data?.type === 'AUDIO_CACHE_LIST_RESULT') {
-        if (!resolved) {
-          resolved = true;
-          clearTimeout(timer);
-          navigator.serviceWorker.removeEventListener('message', handler);
-          resolve(event.data.urls || []);
-        }
-      }
-    };
-    navigator.serviceWorker.addEventListener('message', handler);
-    sw.postMessage({ type: 'AUDIO_CACHE_LIST' });
-  });
+  const cache = await openAudioCache();
+  if (!cache) return [];
+  try {
+    const keys = await cache.keys();
+    return keys.map((k) => k.url);
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -490,43 +485,58 @@ export async function reconcileAudioManifest(): Promise<number[]> {
   return newlyAdded;
 }
 
-let reconcileTimer: number | null = null;
+let pollTimer: number | null = null;
 let listenerInstalled = false;
 const updateCallbacks = new Set<() => void>();
 
 /**
- * Install the global listener that reconciles after every AUDIO_CACHED
- * message (debounced) and runs an initial reconcile.
+ * Periodically reconcile Cache Storage with the manifest so any surah
+ * the user listens to fully flips to "downloaded" within a few seconds.
+ *
+ * We previously listened for AUDIO_CACHED postMessages from a custom
+ * service worker; now that the workbox-generated SW handles caching we
+ * poll the cache directly. The poll is cheap (one cache.keys() call).
  *
  * Pass an `onUpdate` callback to be notified when new surahs become
  * marked as downloaded. Multiple subscribers are supported.
  */
 export function startAutoCacheReconciliation(onUpdate?: () => void): () => void {
-  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+  if (typeof window === 'undefined' || typeof caches === 'undefined') {
     return () => {};
   }
   if (onUpdate) updateCallbacks.add(onUpdate);
 
   if (!listenerInstalled) {
     listenerInstalled = true;
-
     const fireUpdate = () => updateCallbacks.forEach((cb) => cb());
 
-    const schedule = () => {
-      if (reconcileTimer) clearTimeout(reconcileTimer);
-      reconcileTimer = window.setTimeout(async () => {
+    const tick = async () => {
+      try {
         const added = await reconcileAudioManifest();
         if (added.length > 0) fireUpdate();
-      }, 1500);
+      } catch {}
     };
 
-    navigator.serviceWorker.addEventListener('message', (event) => {
-      if (event.data?.type === 'AUDIO_CACHED') schedule();
-    });
-
-    // Initial reconcile: catches any surahs streamed before this load
-    reconcileAudioManifest().then((added) => {
-      if (added.length > 0) fireUpdate();
+    // Initial reconcile, then poll every 5s while the page is visible.
+    tick();
+    const startPolling = () => {
+      if (pollTimer) return;
+      pollTimer = window.setInterval(tick, 5000);
+    };
+    const stopPolling = () => {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    };
+    if (document.visibilityState === 'visible') startPolling();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        tick();
+        startPolling();
+      } else {
+        stopPolling();
+      }
     });
   }
 
