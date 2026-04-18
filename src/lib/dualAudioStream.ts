@@ -58,7 +58,7 @@ interface PrefetchedAyah {
 const SWAP_LEAD_SECONDS = 0.35;
 
 /** How many ayahs to keep prefetched ahead of the current one. */
-const PREFETCH_AHEAD = 2;
+const PREFETCH_AHEAD = 4;
 
 export class DualAudioStream {
   readonly audio: HTMLAudioElement;
@@ -209,44 +209,44 @@ export class DualAudioStream {
     this.audio.addEventListener('ended', () => this.handleEnded());
     this.audio.addEventListener('error', () => {
       if (this.destroyed) return;
-      const msg = this.audio.error?.message || 'audio error';
+      // Ignore spurious errors fired during teardown / src clearing.
+      if (!this.audio.currentSrc) return;
+      const msg = this.audio.error?.message || `audio error code ${this.audio.error?.code ?? '?'}`;
       this.diagnostics.lastError = msg;
+      console.warn('[DualAudioStream] error:', msg, 'src:', this.audio.currentSrc);
       // Try to advance to the next ayah rather than getting stuck.
       this.handleEnded();
     });
   }
 
-  /** Lead-time swap so audio stays gapless. */
+  /**
+   * `timeupdate` watchdog. We don't actually swap mid-play (it causes
+   * audible glitches on Android). Instead we use this tick to:
+   *  1. Make sure the prefetcher keeps up.
+   *  2. Detect stalls — if the audio hasn't advanced for >5s while
+   *     supposedly playing, force-advance to recover.
+   */
+  private lastTimeCheck = 0;
+  private lastCurrentTime = 0;
   private handleTimeUpdate(): void {
     if (this.destroyed) return;
-    if (this.swapped) return;
-    const dur = this.audio.duration;
-    if (!Number.isFinite(dur) || dur <= 0) return;
-    const remaining = dur - this.audio.currentTime;
-    if (remaining > SWAP_LEAD_SECONDS) return;
-
-    // Decide what plays next
-    if (this.repeatRemaining > 1) {
-      // We'll just rewind on `ended` instead of swapping here.
+    if (this.prefetched.size + this.inFlight.size < PREFETCH_AHEAD) {
+      this.refillPrefetch();
+    }
+    const now = Date.now();
+    if (this.audio.paused) {
+      this.lastTimeCheck = now;
+      this.lastCurrentTime = this.audio.currentTime;
       return;
     }
-    const nextIndex = this.currentIndex + 1;
-    if (nextIndex >= this.playlist.length) {
-      if (this.opts.loop) {
-        // Loop will be handled on `ended` to avoid swap glitches.
+    if (now - this.lastTimeCheck > 5000) {
+      if (Math.abs(this.audio.currentTime - this.lastCurrentTime) < 0.05) {
+        console.warn('[DualAudioStream] stall detected, advancing');
+        this.handleEnded();
       }
-      return;
+      this.lastTimeCheck = now;
+      this.lastCurrentTime = this.audio.currentTime;
     }
-    const next = this.playlist[nextIndex];
-    const pre = this.prefetched.get(nextIndex);
-    if (!pre) {
-      // Not ready yet; let `ended` handle it.
-      return;
-    }
-    // We swap here for a gapless transition. Mark swapped so we don't
-    // repeat this work and let the natural `ended` path handle index
-    // bookkeeping when the audio fully ends.
-    void pre; // intentionally unused — see comment above
   }
 
   private handleEnded(): void {
@@ -302,8 +302,10 @@ export class DualAudioStream {
 
     const pre = this.prefetched.get(index);
     let src: string;
+    let blobToRevoke: string | null = null;
     if (pre) {
       src = pre.blobUrl;
+      blobToRevoke = pre.blobUrl;
       this.prefetched.delete(index);
       this.diagnostics.swapsTotal++;
       this.diagnostics.lastSwapAt = Date.now();
@@ -311,28 +313,38 @@ export class DualAudioStream {
       src = getAudioUrl(this.opts.reciterId, track.surahNumber, track.ayahNumber);
     }
 
+    // Notify the UI BEFORE swapping src so React state updates and the
+    // synchronous play() happen in the same tick.
+    this.opts.onTrackChange?.(track);
+
     // Synchronous src + play() — critical for screen-off Android.
     this.audio.src = src;
     // Do NOT call audio.load() — it tears down the active media session
     // on Android and causes the OS to drop the playback grant.
-    this.audio.play().catch((e) => {
-      const msg = e instanceof Error ? e.message : 'play failed';
-      this.diagnostics.lastError = msg;
-      // Last-resort: try once more after a microtask
-      queueMicrotask(() => {
-        this.audio.play().catch(() => {
-          this.opts.onError?.('Playback stopped — tap play to resume');
-        });
+    const playPromise = this.audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch((e) => {
+        const msg = e instanceof Error ? e.message : 'play failed';
+        this.diagnostics.lastError = msg;
+        console.warn('[DualAudioStream] play() rejected for index', index, msg);
+        // Retry after a tick — sometimes the browser needs the src to
+        // be fully bound before play() succeeds.
+        setTimeout(() => {
+          if (this.destroyed) return;
+          this.audio.play().catch((e2) => {
+            const m2 = e2 instanceof Error ? e2.message : 'retry failed';
+            this.diagnostics.lastError = m2;
+            this.opts.onError?.('Playback stopped — tap play to resume');
+          });
+        }, 100);
       });
-    });
-
-    // Revoke the consumed blob URL after play has started
-    if (pre) {
-      // Slight delay so the audio element has fully bound the source
-      setTimeout(() => URL.revokeObjectURL(pre.blobUrl), 5_000);
     }
 
-    this.opts.onTrackChange?.(track);
+    if (blobToRevoke) {
+      // Generous delay so the audio element fully binds the source.
+      setTimeout(() => URL.revokeObjectURL(blobToRevoke!), 10_000);
+    }
+
     this.refillPrefetch();
   }
 
