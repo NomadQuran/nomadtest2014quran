@@ -282,7 +282,8 @@ export async function clearAllAudioCache(): Promise<void> {
   } catch {}
 }
 
-export const MISHARY_RECITER_ID = 'mishary';
+// MISHARY_RECITER_ID removed: the offline UI now derives the active
+// reciter from QuranContext, and downloads work for all 9 catalog reciters.
 
 /**
  * Helper used by the audio player path: returns true if the SW is
