@@ -216,36 +216,46 @@ export async function downloadReciterAudio(
 }
 
 /**
- * Ask the service worker how many audio entries are in the Cache Storage.
- * Returns 0 if no SW or it doesn't respond within 1s.
+ * Cache name used by the runtime caching rule in vite.config.ts for
+ * cdn.islamic.network audio. Workbox prefixes runtime caches by default,
+ * but our config uses the explicit name without prefix-stripping; we
+ * search both forms to be safe across plugin versions.
  */
-export async function getCachedAudioFileCount(): Promise<number> {
-  const sw = navigator.serviceWorker?.controller;
-  if (!sw) return 0;
-  return new Promise((resolve) => {
-    const channel = new MessageChannel();
-    let resolved = false;
-    const timer = setTimeout(() => {
-      if (!resolved) { resolved = true; resolve(0); }
-    }, 1500);
+const AUDIO_CACHE_NAMES = ['quran-audio-v1', 'workbox-runtime-quran-audio-v1'];
 
-    const handler = (event: MessageEvent) => {
-      if (event.data?.type === 'AUDIO_CACHE_COUNT_RESULT') {
-        if (!resolved) {
-          resolved = true;
-          clearTimeout(timer);
-          navigator.serviceWorker.removeEventListener('message', handler);
-          resolve(event.data.count || 0);
-        }
-      }
-    };
-    navigator.serviceWorker.addEventListener('message', handler);
-    sw.postMessage({ type: 'AUDIO_CACHE_COUNT' }, [channel.port2]);
-  });
+async function openAudioCache(): Promise<Cache | null> {
+  if (typeof caches === 'undefined') return null;
+  try {
+    const keys = await caches.keys();
+    const match = keys.find(
+      (k) => AUDIO_CACHE_NAMES.includes(k) || k.includes('quran-audio')
+    );
+    if (match) return caches.open(match);
+  } catch {}
+  // Fall back to creating/opening the canonical name
+  try {
+    return await caches.open('quran-audio-v1');
+  } catch {
+    return null;
+  }
 }
 
 /**
- * Tell the service worker to clear its audio cache, then drop the manifest.
+ * Count cached audio entries by reading Cache Storage directly from the page.
+ */
+export async function getCachedAudioFileCount(): Promise<number> {
+  const cache = await openAudioCache();
+  if (!cache) return 0;
+  try {
+    const keys = await cache.keys();
+    return keys.length;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Drop cached audio (Cache Storage) and the manifest.
  */
 export async function clearAllAudioCache(): Promise<void> {
   // Wipe manifest first so UI updates immediately
@@ -255,21 +265,15 @@ export async function clearAllAudioCache(): Promise<void> {
     saveManifest(m);
   } catch {}
 
-  // Ask SW to drop its Cache Storage
-  const sw = navigator.serviceWorker?.controller;
-  if (!sw) return;
-  await new Promise<void>((resolve) => {
-    const timer = setTimeout(() => resolve(), 2000);
-    const handler = (event: MessageEvent) => {
-      if (event.data?.type === 'AUDIO_CACHE_CLEAR_DONE') {
-        clearTimeout(timer);
-        navigator.serviceWorker.removeEventListener('message', handler);
-        resolve();
-      }
-    };
-    navigator.serviceWorker.addEventListener('message', handler);
-    sw.postMessage({ type: 'AUDIO_CACHE_CLEAR' });
-  });
+  if (typeof caches === 'undefined') return;
+  try {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter((k) => AUDIO_CACHE_NAMES.includes(k) || k.includes('quran-audio'))
+        .map((k) => caches.delete(k))
+    );
+  } catch {}
 }
 
 export const MISHARY_RECITER_ID = 'mishary';
