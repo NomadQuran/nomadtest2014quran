@@ -414,28 +414,16 @@ function fullySplitSurahs(cached: Set<number>): number[] {
   return result;
 }
 
-/** Fetch the raw cached audio URL list from the service worker. */
+/** Fetch the raw cached audio URL list directly from Cache Storage. */
 async function fetchCachedAudioUrls(): Promise<string[]> {
-  const sw = navigator.serviceWorker?.controller;
-  if (!sw) return [];
-  return new Promise<string[]>((resolve) => {
-    let resolved = false;
-    const timer = setTimeout(() => {
-      if (!resolved) { resolved = true; resolve([]); }
-    }, 2000);
-    const handler = (event: MessageEvent) => {
-      if (event.data?.type === 'AUDIO_CACHE_LIST_RESULT') {
-        if (!resolved) {
-          resolved = true;
-          clearTimeout(timer);
-          navigator.serviceWorker.removeEventListener('message', handler);
-          resolve(event.data.urls || []);
-        }
-      }
-    };
-    navigator.serviceWorker.addEventListener('message', handler);
-    sw.postMessage({ type: 'AUDIO_CACHE_LIST' });
-  });
+  const cache = await openAudioCache();
+  if (!cache) return [];
+  try {
+    const keys = await cache.keys();
+    return keys.map((k) => k.url);
+  } catch {
+    return [];
+  }
 }
 
 /**
