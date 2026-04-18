@@ -501,6 +501,10 @@ export async function reconcileAudioManifest(): Promise<number[]> {
       if (!existing.has(surah)) {
         markSurahDownloaded(reciterId, surah);
         newlyAdded.push(surah);
+        // Also pre-cache range resources so this surah is fully usable
+        // offline in BOTH tap and range modes (we know the user has all
+        // per-ayah MP3s — most likely from tap-playing the whole surah).
+        prefetchRangeResources(reciterId, surah).catch(() => {});
       }
     }
   });
