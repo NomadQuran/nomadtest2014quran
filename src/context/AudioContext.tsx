@@ -400,21 +400,8 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     repeatCount = 1,
     continueNext = false
   ) => {
-    if (isMSEAudioSupported()) {
-      startRangePlaybackMSE(surahNumber, start, end, loop, repeatCount, continueNext);
-    } else {
-      // Fallback for older iOS without MSE for audio: use HTML5 path
-      // (still gets dual-element advantage from preload)
-      toast('Using legacy audio engine (your browser lacks MSE for audio)');
-      playSingleAyah(surahNumber, start);
-      // For non-MSE we let the user manually advance; full chained playback
-      // requires MSE. Most modern devices including Samsung S25 support it.
-      setRangePlayback({
-        surahNumber, start, end, current: start, loop, repeatCount,
-        currentRepeat: 1, continueNextSurah: continueNext,
-      });
-    }
-  }, [startRangePlaybackMSE, playSingleAyah]);
+    startRangePlaybackDual(surahNumber, start, end, loop, repeatCount, continueNext);
+  }, [startRangePlaybackDual]);
 
   const stopRangePlayback = useCallback(() => stopAudio(), [stopAudio]);
 
@@ -458,15 +445,14 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const getDiagnostics = useCallback((): AudioDiagnosticsSnapshot => {
     const stream = streamRef.current;
     const snap: AudioDiagnosticsSnapshot = { engine: engineRef.current };
-    if (stream && engineRef.current === 'mse') {
+    if (stream && engineRef.current === 'dual') {
       snap.stream = {
         bufferedAhead: stream.getBufferedAheadSeconds(),
-        tracksTotal: (stream as any).tracks?.length ?? 0,
-        currentIndex: (stream as any).currentTrackIndex ?? -1,
-        appendsTotal: stream.diagnostics.appendsTotal,
+        prefetched: stream.getPrefetchedCount(),
         fetchesTotal: stream.diagnostics.fetchesTotal,
         fetchesFailed: stream.diagnostics.fetchesFailed,
-        lastAppendAt: stream.diagnostics.lastAppendAt,
+        swapsTotal: stream.diagnostics.swapsTotal,
+        lastSwapAt: stream.diagnostics.lastSwapAt,
         lastError: stream.diagnostics.lastError,
       };
     }
