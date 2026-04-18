@@ -38,6 +38,7 @@ import {
   isQuranComSupported,
   ayahFromTimestamps,
   timeFromAyahTimestamps,
+  peekQuranComCache,
   type ChapterAudio,
 } from '@/lib/quranComTimings';
 
