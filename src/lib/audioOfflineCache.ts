@@ -1,20 +1,25 @@
 /**
- * Offline audio caching for full-Quran reciter downloads.
+ * Offline audio caching for Quran.com per-ayah recitations.
  *
  * Strategy:
  *  - The vite-plugin-pwa service worker (auto-generated `sw.js`) intercepts
- *    all requests to `cdn.islamic.network/quran/audio/...` with a cache-first
- *    runtime caching rule (see `vite.config.ts`). Cache name: `quran-audio-v1`.
- *  - To "download" a reciter, we just `fetch()` every ayah URL in sequence;
+ *    every request to `verses.quran.com/*.mp3`, `mirrors.quranicaudio.com/*.mp3`
+ *    and `download.quranicaudio.com/*.mp3` with a cache-first runtime caching
+ *    rule (see `vite.config.ts`). Cache name: `quran-audio-v1`.
+ *  - To "download" a reciter's surah, we just `fetch()` every ayah URL;
  *    the SW transparently stores each response in the Cache.
- *  - We track per-surah completion in localStorage so the UI can show
- *    progress and a "downloaded" state without inspecting the Cache API
- *    (which is async and slower for 6,236 entries).
+ *  - We track per-reciter / per-surah completion in localStorage so the UI
+ *    can show progress without inspecting the Cache API (which is async and
+ *    slower for thousands of entries).
  *  - Background reconciliation polls Cache Storage every 5s while visible
  *    so any surah the user listens to fully flips to "downloaded".
  */
 
 import { getAudioUrl, getGlobalAyahNumber } from '@/data/reciters';
+import {
+  reciterIdFromQuranComUrl,
+  parseQuranComAyahUrl,
+} from '@/lib/quranComTimings';
 
 const TOTAL_SURAHS = 114;
 
@@ -124,15 +129,13 @@ export interface DownloadProgress {
 /**
  * Fetch a single audio URL through the service worker.
  *
- * `cdn.islamic.network` does not send CORS headers, so a normal `fetch()`
- * yields an opaque response with `status: 0` and `ok: false` — even though
- * the SW *does* successfully cache it. We use `mode: 'no-cors'` and treat
- * any non-throwing response as success.
+ * Quran.com's CDNs (verses.quran.com, mirrors.quranicaudio.com) send
+ * `access-control-allow-origin: *`, so we get a real response with
+ * `ok: true` and the SW caches it under our cache-first rule.
  */
 async function fetchAudio(url: string, signal?: AbortSignal): Promise<boolean> {
   try {
-    const r = await fetch(url, { signal, mode: 'no-cors' });
-    if (r.type === 'opaque') return true;
+    const r = await fetch(url, { signal });
     return r.ok;
   } catch {
     return false;
@@ -279,7 +282,8 @@ export async function clearAllAudioCache(): Promise<void> {
   } catch {}
 }
 
-export const MISHARY_RECITER_ID = 'mishary';
+// MISHARY_RECITER_ID removed: the offline UI now derives the active
+// reciter from QuranContext, and downloads work for all 9 catalog reciters.
 
 /**
  * Helper used by the audio player path: returns true if the SW is
@@ -382,37 +386,31 @@ const SURAH_OFFSETS = (() => {
   return offs;
 })();
 
-/** Reciter id → subfolder lookup (kept local to avoid circular imports). */
-const RECITER_SUBFOLDERS: Record<string, string> = {
-  mishary: 'ar.alafasy',
-};
-
-/** Build subfolder → Set<globalAyahNumber> from cached URL list. */
-function indexCachedUrls(urls: string[]): Map<string, Set<number>> {
-  const bySubfolder = new Map<string, Set<number>>();
+/** Build reciterId → Map<surah, Set<ayah>> from cached URL list. */
+function indexCachedUrls(urls: string[]): Map<string, Map<number, Set<number>>> {
+  const byReciter = new Map<string, Map<number, Set<number>>>();
   for (const url of urls) {
-    const m = url.match(/\/quran\/audio\/\d+\/([^/]+)\/(\d+)\.mp3/);
-    if (!m) continue;
-    const globalAyah = parseInt(m[2], 10);
-    if (!Number.isFinite(globalAyah)) continue;
-    let s = bySubfolder.get(m[1]);
-    if (!s) { s = new Set(); bySubfolder.set(m[1], s); }
-    s.add(globalAyah);
+    const reciterId = reciterIdFromQuranComUrl(url);
+    if (!reciterId) continue;
+    const parsed = parseQuranComAyahUrl(url);
+    if (!parsed) continue;
+    let bySurah = byReciter.get(reciterId);
+    if (!bySurah) { bySurah = new Map(); byReciter.set(reciterId, bySurah); }
+    let ayahs = bySurah.get(parsed.surah);
+    if (!ayahs) { ayahs = new Set(); bySurah.set(parsed.surah, ayahs); }
+    ayahs.add(parsed.ayah);
   }
-  return bySubfolder;
+  return byReciter;
 }
 
-/** Surahs whose every ayah appears in `cached`. */
-function fullySplitSurahs(cached: Set<number>): number[] {
+/** Surahs whose every ayah appears in `cachedBySurah`. */
+function fullyCachedSurahs(cachedBySurah: Map<number, Set<number>>): number[] {
   const result: number[] = [];
   for (let surah = 1; surah <= 114; surah++) {
-    const start = SURAH_OFFSETS[surah - 1] + 1;
-    const end = SURAH_OFFSETS[surah];
-    let complete = true;
-    for (let g = start; g <= end; g++) {
-      if (!cached.has(g)) { complete = false; break; }
-    }
-    if (complete) result.push(surah);
+    const ayahs = cachedBySurah.get(surah);
+    if (!ayahs) continue;
+    const expected = AYAH_COUNT_BY_SURAH[surah - 1] || 0;
+    if (ayahs.size >= expected) result.push(surah);
   }
   return result;
 }
@@ -436,24 +434,17 @@ async function fetchCachedAudioUrls(): Promise<string[]> {
 export async function getPartialCacheCounts(
   reciterId: string
 ): Promise<Map<number, number>> {
-  const subfolder = RECITER_SUBFOLDERS[reciterId];
   const counts = new Map<number, number>();
-  if (!subfolder) return counts;
-
   const urls = await fetchCachedAudioUrls();
   if (urls.length === 0) return counts;
 
-  const bySubfolder = indexCachedUrls(urls);
-  const cached = bySubfolder.get(subfolder);
-  if (!cached) return counts;
+  const byReciter = indexCachedUrls(urls);
+  const bySurah = byReciter.get(reciterId);
+  if (!bySurah) return counts;
 
-  for (let surah = 1; surah <= 114; surah++) {
-    const start = SURAH_OFFSETS[surah - 1] + 1;
-    const end = SURAH_OFFSETS[surah];
-    let n = 0;
-    for (let g = start; g <= end; g++) if (cached.has(g)) n++;
-    if (n > 0) counts.set(surah, n);
-  }
+  bySurah.forEach((ayahs, surah) => {
+    if (ayahs.size > 0) counts.set(surah, ayahs.size);
+  });
   return counts;
 }
 
@@ -463,16 +454,13 @@ export async function reconcileAudioManifest(): Promise<number[]> {
   if (!sw) return [];
 
   const urls = await fetchCachedAudioUrls();
-
   if (urls.length === 0) return [];
 
-  const bySubfolder = indexCachedUrls(urls);
+  const byReciter = indexCachedUrls(urls);
   const newlyAdded: number[] = [];
 
-  for (const [reciterId, subfolder] of Object.entries(RECITER_SUBFOLDERS)) {
-    const cached = bySubfolder.get(subfolder);
-    if (!cached) continue;
-    const complete = fullySplitSurahs(cached);
+  byReciter.forEach((bySurah, reciterId) => {
+    const complete = fullyCachedSurahs(bySurah);
     const existing = getDownloadedSurahs(reciterId);
     for (const surah of complete) {
       if (!existing.has(surah)) {
@@ -480,7 +468,7 @@ export async function reconcileAudioManifest(): Promise<number[]> {
         newlyAdded.push(surah);
       }
     }
-  }
+  });
 
   return newlyAdded;
 }

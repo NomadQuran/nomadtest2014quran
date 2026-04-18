@@ -57,16 +57,18 @@ export default defineConfig(({ mode }) => ({
         // whichever lost would not be able to serve its cached responses.
         runtimeCaching: [
           {
-            // Reciter audio (Islamic Network CDN). Long-term, no expiry.
+            // Quran.com per-ayah & full-surah audio (verses.quran.com,
+            // mirrors.quranicaudio.com, download.quranicaudio.com).
+            // Long-term, no expiry — these files never change.
             urlPattern: ({ url }) =>
-              url.host === "cdn.islamic.network" &&
-              url.pathname.includes("/quran/audio/"),
+              (url.host === "verses.quran.com" ||
+                url.host === "mirrors.quranicaudio.com" ||
+                url.host === "download.quranicaudio.com") &&
+              url.pathname.endsWith(".mp3"),
             handler: "CacheFirst",
             options: {
               cacheName: "quran-audio-v1",
               cacheableResponse: { statuses: [0, 200] },
-              // No expiration — these files never change, and we want them
-              // to survive as long as the browser quota allows.
             },
           },
           {

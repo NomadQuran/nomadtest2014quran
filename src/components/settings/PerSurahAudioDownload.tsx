@@ -30,10 +30,10 @@ import {
   formatBytes,
   isServiceWorkerActive,
   getPartialCacheCounts,
-  MISHARY_RECITER_ID,
   AYAH_COUNT_BY_SURAH,
   type SurahDownloadProgress,
 } from '@/lib/audioOfflineCache';
+import { useQuran } from '@/context/QuranContext';
 
 interface Props {
   open: boolean;
@@ -43,8 +43,11 @@ interface Props {
 }
 
 const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }) => {
+  const { selectedReciter } = useQuran();
+  const reciterId = selectedReciter.id;
+
   const [downloaded, setDownloaded] = useState<Set<number>>(() =>
-    getDownloadedSurahs(MISHARY_RECITER_ID)
+    getDownloadedSurahs(reciterId)
   );
   const [partialCounts, setPartialCounts] = useState<Map<number, number>>(new Map());
   const [activeSurah, setActiveSurah] = useState<number | null>(null);
@@ -54,16 +57,16 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
   const debounceRef = useRef<number | null>(null);
 
   const refresh = useCallback(() => {
-    setDownloaded(getDownloadedSurahs(MISHARY_RECITER_ID));
+    setDownloaded(getDownloadedSurahs(reciterId));
     onChange?.();
-  }, [onChange]);
+  }, [onChange, reciterId]);
 
   const refreshPartial = useCallback(async () => {
     try {
-      const counts = await getPartialCacheCounts(MISHARY_RECITER_ID);
+      const counts = await getPartialCacheCounts(reciterId);
       setPartialCounts(counts);
     } catch {}
-  }, []);
+  }, [reciterId]);
 
   useEffect(() => {
     if (open) {
@@ -133,7 +136,7 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
 
     try {
       const result = await downloadSurahAudio(
-        MISHARY_RECITER_ID,
+        reciterId,
         surahNumber,
         (p) => setProgress(p),
         abortRef.current.signal
@@ -162,7 +165,7 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
   };
 
   const handleRemove = (surahNumber: number) => {
-    unmarkSurahDownloaded(MISHARY_RECITER_ID, surahNumber);
+    unmarkSurahDownloaded(reciterId, surahNumber);
     refresh();
     toast.success(`Surah ${surahNumber} removed from offline list`);
   };
@@ -202,7 +205,7 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
       });
 
       const r = await downloadSurahAudio(
-        MISHARY_RECITER_ID,
+        reciterId,
         s,
         (p) => setProgress(p),
         abortRef.current?.signal
@@ -258,7 +261,7 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
         <DialogHeader className="p-6 pb-2">
           <DialogTitle className="flex items-center gap-2">
             <ListMusic className="w-5 h-5 text-primary" />
-            Download surahs (Mishary)
+            Download surahs · {selectedReciter.name}
           </DialogTitle>
           <DialogDescription>
             Tap any surah to save it for offline listening.

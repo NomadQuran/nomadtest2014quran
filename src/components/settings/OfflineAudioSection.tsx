@@ -11,18 +11,22 @@ import {
   formatBytes,
   isIOSSafari,
   isServiceWorkerActive,
-  MISHARY_RECITER_ID,
   TOTAL_AYAHS,
   startAutoCacheReconciliation,
   type DownloadProgress,
 } from '@/lib/audioOfflineCache';
 import PerSurahAudioDownload from './PerSurahAudioDownload';
+import { useQuran } from '@/context/QuranContext';
 
 const TOTAL_SURAHS = 114;
 
 const OfflineAudioSection: React.FC = () => {
+  const { selectedReciter } = useQuran();
+  const reciterId = selectedReciter.id;
+  const reciterName = selectedReciter.name;
+
   const [downloadedSurahs, setDownloadedSurahs] = useState<number>(() =>
-    getDownloadedSurahCount(MISHARY_RECITER_ID)
+    getDownloadedSurahCount(reciterId)
   );
   const [isDownloading, setIsDownloading] = useState(false);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
@@ -31,8 +35,13 @@ const OfflineAudioSection: React.FC = () => {
   const abortRef = useRef<AbortController | null>(null);
 
   const refresh = useCallback(() => {
-    setDownloadedSurahs(getDownloadedSurahCount(MISHARY_RECITER_ID));
-  }, []);
+    setDownloadedSurahs(getDownloadedSurahCount(reciterId));
+  }, [reciterId]);
+
+  // Refresh count whenever the active reciter changes
+  useEffect(() => {
+    refresh();
+  }, [reciterId, refresh]);
 
   useEffect(() => {
     const onFocus = () => refresh();
@@ -46,7 +55,7 @@ const OfflineAudioSection: React.FC = () => {
   }, [refresh]);
 
   const totalBytes = estimateReciterTotalBytes();
-  const sizeLabel = formatBytes(totalBytes); // "~1 GB"
+  const sizeLabel = formatBytes(totalBytes);
   const swActive = isServiceWorkerActive();
 
   const handleStart = () => {
@@ -79,13 +88,13 @@ const OfflineAudioSection: React.FC = () => {
 
     try {
       const result = await downloadReciterAudio(
-        MISHARY_RECITER_ID,
+        reciterId,
         (p) => setProgress(p),
         abortRef.current.signal
       );
       refresh();
       if (result.success) {
-        toast.success('Mishary audio downloaded — full Quran available offline.');
+        toast.success(`${reciterName} audio downloaded — full Quran available offline.`);
       } else if (abortRef.current?.signal.aborted) {
         toast.info('Download cancelled. Progress saved — resume anytime.');
       } else {
@@ -105,7 +114,7 @@ const OfflineAudioSection: React.FC = () => {
   };
 
   const handleClear = async () => {
-    if (!confirm('Delete all downloaded Mishary audio? This cannot be undone.')) return;
+    if (!confirm('Delete all downloaded audio (all reciters)? This cannot be undone.')) return;
     await clearAllAudioCache();
     refresh();
     setProgress(null);
@@ -124,7 +133,7 @@ const OfflineAudioSection: React.FC = () => {
           <Headphones className="w-5 h-5 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-medium">Offline Audio (Mishary)</p>
+          <p className="font-medium truncate">Offline Audio · {reciterName}</p>
           <p className="text-sm text-muted-foreground">
             {isComplete
               ? 'Full Quran downloaded'
@@ -133,6 +142,11 @@ const OfflineAudioSection: React.FC = () => {
         </div>
         {isComplete && <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />}
       </div>
+
+      <p className="text-xs text-muted-foreground">
+        Downloads apply to the currently selected reciter. Switch reciters in the
+        section above to download a different one.
+      </p>
 
       {/* iOS Safari warning */}
       {isIOSSafari() && (
@@ -154,7 +168,7 @@ const OfflineAudioSection: React.FC = () => {
             <div className="text-sm">
               <p className="font-medium">This will download ~{sizeLabel} of audio.</p>
               <p className="text-muted-foreground text-xs mt-1">
-                {TOTAL_AYAHS.toLocaleString()} ayah files at 128 kbps. Stay on this page;
+                {TOTAL_AYAHS.toLocaleString()} ayah files. Stay on this page;
                 you can cancel and resume later.
               </p>
             </div>
