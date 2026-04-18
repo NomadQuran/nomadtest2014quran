@@ -3,7 +3,7 @@ import { getAudioUrl } from '@/data/reciters';
 import { useQuran } from '@/context/QuranContext';
 import { surahMap } from '@/data/surahs';
 import { toast } from 'sonner';
-import { DualAudioStream, type StreamTrack } from '@/lib/dualAudioStream';
+import { SurahStreamPlayer, type SurahStreamTrack } from '@/lib/surahStreamPlayer';
 import { requestWakeLock, releaseWakeLock } from '@/lib/wakeLock';
 
 export interface RangePlaybackState {
@@ -18,14 +18,13 @@ export interface RangePlaybackState {
 }
 
 export interface AudioDiagnosticsSnapshot {
-  engine: 'dual' | 'html5' | 'idle';
+  engine: 'surah-stream' | 'html5' | 'idle';
   stream?: {
     bufferedAhead: number;
-    prefetched: number;
-    fetchesTotal: number;
-    fetchesFailed: number;
-    swapsTotal: number;
-    lastSwapAt: number;
+    surahLoadsTotal: number;
+    surahLoadsFailed: number;
+    lastSurahLoadAt: number;
+    currentSurahDuration: number;
     lastError: string | null;
   };
 }
