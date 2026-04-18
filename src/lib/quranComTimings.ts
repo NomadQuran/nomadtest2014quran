@@ -1,0 +1,162 @@
+/**
+ * Quran.com Audio + Verse Timings integration.
+ *
+ * Quran.com's chapter_recitations endpoint returns:
+ *   - The full surah MP3 URL (hosted on download.quranicaudio.com)
+ *   - An exact, hand-aligned per-ayah timestamp array (in milliseconds)
+ *
+ * This is the same data their official app uses for ayah highlighting,
+ * so when we use BOTH the audio and the timings together, we get
+ * pixel-perfect synchronisation with zero estimation. No Bismillah
+ * offset hack, no metadata-probing fallback — the timings already
+ * account for the Bismillah being part of the recording.
+ *
+ * Coverage: only the reciters in `RECITER_TO_QURAN_COM_ID` below are
+ * supported by Quran.com. For others, the SurahStreamPlayer falls back
+ * to islamic.network audio + locally-probed durations.
+ */
+
+const API_BASE = 'https://api.quran.com/api/v4';
+const CACHE_PREFIX = 'qcom-chapter-v1:';
+
+/**
+ * Map our internal reciter ids to Quran.com's recitation ids.
+ * Pulled from /resources/recitations on 2026-04-18.
+ *
+ * Reciters NOT covered (use islamic.network fallback):
+ *   - ayub (Muhammad Ayub)
+ *   - maher (Maher Al Muaiqly)
+ *   - ahmedajamy
+ *   - hudhaify
+ *   - muhammadjibreel
+ *   - husarymujawwad (Quran.com only has Husary Murattal & Muallim)
+ *   - abdullahbasfar
+ *   - aymanswoaid
+ */
+export const RECITER_TO_QURAN_COM_ID: Record<string, number> = {
+  mishary: 7,             // Mishari Rashid al-`Afasy
+  sudais: 3,              // Abdur-Rahman as-Sudais
+  minshawi: 9,            // Mohamed Siddiq al-Minshawi (Murattal)
+  husary: 6,              // Mahmoud Khalil Al-Husary
+  abdulbasit: 1,          // AbdulBaset AbdulSamad (Mujawwad)
+  abdulbasitmurattal: 2,  // AbdulBaset AbdulSamad (Murattal)
+  shatri: 4,              // Abu Bakr al-Shatri
+  hanirifai: 5,           // Hani ar-Rifai
+  shuraym: 10,            // Sa`ud ash-Shuraym
+};
+
+export interface AyahTimestamp {
+  /** 1-based ayah number within the surah. */
+  ayahNumber: number;
+  /** Start time in seconds. */
+  from: number;
+  /** End time in seconds. */
+  to: number;
+}
+
+export interface ChapterAudio {
+  audioUrl: string;
+  timestamps: AyahTimestamp[];
+}
+
+const memCache = new Map<string, ChapterAudio>();
+
+const cacheKey = (recitationId: number, chapter: number) =>
+  `${CACHE_PREFIX}${recitationId}:${chapter}`;
+
+const loadFromStorage = (recitationId: number, chapter: number): ChapterAudio | null => {
+  try {
+    const raw = localStorage.getItem(cacheKey(recitationId, chapter));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed?.audioUrl && Array.isArray(parsed.timestamps)) return parsed;
+  } catch {}
+  return null;
+};
+
+const saveToStorage = (recitationId: number, chapter: number, data: ChapterAudio): void => {
+  try {
+    localStorage.setItem(cacheKey(recitationId, chapter), JSON.stringify(data));
+  } catch {}
+};
+
+/** True if a given reciter is supported by Quran.com's timings API. */
+export const isQuranComSupported = (reciterId: string): boolean =>
+  reciterId in RECITER_TO_QURAN_COM_ID;
+
+/**
+ * Fetch (or load from cache) the chapter audio + per-ayah timestamps.
+ * Returns null if the reciter is not supported or the request fails.
+ */
+export async function fetchChapterAudio(
+  reciterId: string,
+  chapter: number
+): Promise<ChapterAudio | null> {
+  const recitationId = RECITER_TO_QURAN_COM_ID[reciterId];
+  if (!recitationId) return null;
+
+  const key = cacheKey(recitationId, chapter);
+  if (memCache.has(key)) return memCache.get(key)!;
+
+  const stored = loadFromStorage(recitationId, chapter);
+  if (stored) {
+    memCache.set(key, stored);
+    return stored;
+  }
+
+  try {
+    const res = await fetch(
+      `${API_BASE}/chapter_recitations/${recitationId}/${chapter}?segments=true`
+    );
+    if (!res.ok) return null;
+    const json = await res.json();
+    const file = json?.audio_file;
+    if (!file?.audio_url || !Array.isArray(file.timestamps)) return null;
+
+    const data: ChapterAudio = {
+      audioUrl: file.audio_url,
+      timestamps: file.timestamps.map((t: { verse_key: string; timestamp_from: number; timestamp_to: number }) => {
+        const [, ayah] = t.verse_key.split(':');
+        return {
+          ayahNumber: parseInt(ayah, 10),
+          from: t.timestamp_from / 1000,
+          to: t.timestamp_to / 1000,
+        };
+      }),
+    };
+
+    memCache.set(key, data);
+    saveToStorage(recitationId, chapter, data);
+    return data;
+  } catch (e) {
+    console.warn('[quranComTimings] fetch failed:', e);
+    return null;
+  }
+}
+
+/** Map a playback time (seconds) to the active ayah using exact timestamps. */
+export function ayahFromTimestamps(
+  timestamps: AyahTimestamp[],
+  currentTime: number
+): number {
+  if (timestamps.length === 0) return 1;
+  if (currentTime <= timestamps[0].from) return timestamps[0].ayahNumber;
+  // Binary search for last segment whose `from` <= currentTime
+  let lo = 0;
+  let hi = timestamps.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (timestamps[mid].from <= currentTime) lo = mid;
+    else hi = mid - 1;
+  }
+  return timestamps[lo].ayahNumber;
+}
+
+/** Map an ayah number to its start time in seconds. */
+export function timeFromAyahTimestamps(
+  timestamps: AyahTimestamp[],
+  ayahNumber: number
+): number {
+  const seg = timestamps.find((t) => t.ayahNumber === ayahNumber);
+  return seg ? seg.from : 0;
+}
