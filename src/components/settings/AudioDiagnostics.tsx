@@ -39,18 +39,17 @@ const AudioDiagnostics: React.FC = () => {
         {row('Tab visible', document.visibilityState === 'visible' ? '✅ yes' : '— hidden')}
       </div>
 
-      {d.engine === 'dual' && d.stream && (
+      {d.engine === 'surah-stream' && d.stream && (
         <>
           <div className="border-t border-border my-3" />
           <div className="space-y-0.5">
             {row('Buffer ahead', `${d.stream.bufferedAhead.toFixed(1)}s`)}
-            {row('Prefetched ayahs', d.stream.prefetched)}
-            {row('Swaps total', d.stream.swapsTotal)}
-            {row('Fetches total / failed', `${d.stream.fetchesTotal} / ${d.stream.fetchesFailed}`)}
+            {row('Surah duration', `${Math.round(d.stream.currentSurahDuration)}s`)}
+            {row('Surahs loaded', `${d.stream.surahLoadsTotal} (${d.stream.surahLoadsFailed} failed)`)}
             {row(
-              'Last swap',
-              d.stream.lastSwapAt
-                ? `${Math.round((Date.now() - d.stream.lastSwapAt) / 1000)}s ago`
+              'Last surah loaded',
+              d.stream.lastSurahLoadAt
+                ? `${Math.round((Date.now() - d.stream.lastSurahLoadAt) / 1000)}s ago`
                 : '—'
             )}
             {row('Last error', d.stream.lastError ?? '—')}
@@ -59,8 +58,9 @@ const AudioDiagnostics: React.FC = () => {
       )}
 
       <p className="text-[10px] text-muted-foreground mt-3 leading-relaxed">
-        Updates every second. The dual-audio engine prefetches the next ayahs as blob URLs
-        so playback continues even when Android throttles the JS thread.
+        Updates every second. Surah-Stream engine plays one full surah MP3 at a time —
+        the OS audio decoder runs independently of JS, which keeps playback alive when
+        the screen is off.
       </p>
     </div>
   );
