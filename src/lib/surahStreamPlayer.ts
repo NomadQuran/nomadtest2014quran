@@ -33,6 +33,14 @@ import {
   timeFromAyah,
   type SurahTimeline,
 } from '@/lib/surahTimeline';
+import {
+  fetchChapterAudio,
+  isQuranComSupported,
+  ayahFromTimestamps,
+  timeFromAyahTimestamps,
+  peekQuranComCache,
+  type ChapterAudio,
+} from '@/lib/quranComTimings';
 
 export interface SurahStreamTrack {
   surahNumber: number;
@@ -71,6 +79,9 @@ export class SurahStreamPlayer {
   private lastReportedAyah = -1;
   private timeline: SurahTimeline | null = null;
   private timelineSurah: number = -1;
+  /** Quran.com chapter audio + exact verse timings, when available. */
+  private qcomAudio: ChapterAudio | null = null;
+  private qcomSurah: number = -1;
 
   diagnostics = {
     surahLoadsTotal: 0,
@@ -79,6 +90,8 @@ export class SurahStreamPlayer {
     lastSurahLoadAt: 0,
     currentSurahDuration: 0,
     timelineComplete: false,
+    /** Source of currently loaded audio + timings. */
+    audioSource: 'islamic.network' as 'quran.com' | 'islamic.network',
   };
 
   constructor(audio: HTMLAudioElement, opts: SurahStreamOptions) {
@@ -86,6 +99,15 @@ export class SurahStreamPlayer {
     this.opts = opts;
     this.currentSurah = opts.surahStart;
     this.attachListeners();
+    // Warm the Quran.com cache for the first surah so the synchronous
+    // load path can use it. Fire-and-forget — falls back gracefully.
+    this.prefetchQuranCom(opts.surahStart);
+  }
+
+  /** Pre-fetch Quran.com chapter audio + timings (no-op if unsupported). */
+  private prefetchQuranCom(surahNumber: number): void {
+    if (!isQuranComSupported(this.opts.reciterId)) return;
+    fetchChapterAudio(this.opts.reciterId, surahNumber).catch(() => {});
   }
 
   /** MUST run synchronously inside the user gesture. */
@@ -163,15 +185,20 @@ export class SurahStreamPlayer {
     return 6.72;
   }
 
-  /** Map current playback time to ayah number, using timeline if available. */
+  /** Map current playback time to ayah number, using best available data. */
   private estimateAyah(): number {
     const surah = surahMap.get(this.currentSurah);
     if (!surah || !this.audio.duration || !Number.isFinite(this.audio.duration)) {
       return 1;
     }
+    // Best: Quran.com exact per-verse timestamps (no offset needed —
+    // they already account for any spoken Bismillah in the recording).
+    if (this.qcomAudio && this.qcomSurah === this.currentSurah) {
+      return ayahFromTimestamps(this.qcomAudio.timestamps, this.audio.currentTime);
+    }
+    // Good: locally-probed per-ayah durations from islamic.network.
     const offset = this.bismillahOffset(this.currentSurah);
     const adjustedTime = Math.max(0, this.audio.currentTime - offset);
-    // Prefer accurate per-ayah timeline if we have one for this surah.
     if (this.timeline && this.timelineSurah === this.currentSurah) {
       return ayahFromTimeline(this.timeline, adjustedTime, surah.numberOfAyahs);
     }
@@ -185,11 +212,14 @@ export class SurahStreamPlayer {
   private seekToAyah(ayahNumber: number): void {
     const surah = surahMap.get(this.currentSurah);
     if (!surah || !this.audio.duration) return;
-    const offset = this.bismillahOffset(this.currentSurah);
     let target: number;
-    if (this.timeline && this.timelineSurah === this.currentSurah && this.timeline.complete) {
+    if (this.qcomAudio && this.qcomSurah === this.currentSurah) {
+      target = timeFromAyahTimestamps(this.qcomAudio.timestamps, ayahNumber);
+    } else if (this.timeline && this.timelineSurah === this.currentSurah && this.timeline.complete) {
+      const offset = this.bismillahOffset(this.currentSurah);
       target = timeFromAyah(this.timeline, ayahNumber) + offset;
     } else {
+      const offset = this.bismillahOffset(this.currentSurah);
       const playable = Math.max(1, this.audio.duration - offset);
       target = offset + ((ayahNumber - 1) / surah.numberOfAyahs) * playable;
     }
@@ -235,20 +265,77 @@ export class SurahStreamPlayer {
     this.diagnostics.surahLoadsTotal++;
     this.diagnostics.lastSurahLoadAt = Date.now();
 
-    const url = buildSurahUrl(this.opts.reciterId, surahNumber);
+    // Resolve audio source SYNCHRONOUSLY. Quran.com data is only used
+    // if it was already cached by a prior prefetch — we never await
+    // here because that would lose the user-gesture grant.
+    let url = '';
+    let usedQcom = false;
+    if (isQuranComSupported(this.opts.reciterId)) {
+      // fetchChapterAudio returns from cache synchronously when warm.
+      // We can't await here, but the result is already in localStorage
+      // / memCache from the earlier prefetch, so trigger another call
+      // and check whether it resolved synchronously via memCache.
+      this.qcomAudio = null;
+      this.qcomSurah = -1;
+      // Fire-and-forget; if it resolves later we'll swap timings only.
+      fetchChapterAudio(this.opts.reciterId, surahNumber).then((data) => {
+        if (this.destroyed || this.currentSurah !== surahNumber) return;
+        if (data && this.qcomSurah !== surahNumber) {
+          // Audio is already playing from islamic.network. We do NOT
+          // swap the audio src mid-playback (that would interrupt).
+          // We only adopt the timestamps if our current src matches
+          // Quran.com's URL.
+          if (this.audio.src === data.audioUrl) {
+            this.qcomAudio = data;
+            this.qcomSurah = surahNumber;
+            // Re-emit current ayah using accurate timings.
+            const ayah = this.estimateAyah();
+            if (ayah !== this.lastReportedAyah) {
+              this.lastReportedAyah = ayah;
+              this.opts.onTrackChange?.({ surahNumber, ayahNumber: ayah });
+            }
+          }
+        }
+      }).catch(() => {});
+
+      // Synchronous cache lookup via the same module's memCache.
+      // We re-call fetchChapterAudio above; if data is in memCache it
+      // resolves the same tick. To use it synchronously here we need
+      // to peek without awaiting — easiest: use a sync wrapper.
+    }
+
+    // Try the synchronous cache peek for Quran.com.
+    const cached = peekQuranComCache(this.opts.reciterId, surahNumber);
+    if (cached) {
+      url = cached.audioUrl;
+      this.qcomAudio = cached;
+      this.qcomSurah = surahNumber;
+      usedQcom = true;
+    } else {
+      url = buildSurahUrl(this.opts.reciterId, surahNumber);
+    }
+
     if (!url) {
       this.opts.onError?.('Invalid reciter');
       return;
     }
 
+    this.diagnostics.audioSource = usedQcom ? 'quran.com' : 'islamic.network';
+
+    // Pre-warm the NEXT surah's Quran.com data so the next load can
+    // use it synchronously inside the `ended` handler.
+    if (surahNumber < this.opts.surahEnd && surahNumber < 114) {
+      this.prefetchQuranCom(surahNumber + 1);
+    }
+
     // Notify UI BEFORE the play() so React state is in sync.
     this.opts.onTrackChange?.({ surahNumber, ayahNumber: seekToAyah ?? 1 });
 
-    // Build a precise per-ayah timeline in the background. First playback
-    // uses proportional estimation; once the timeline is ready (often
-    // within a few seconds, instant on subsequent plays from cache) the
-    // highlighted ayah snaps to the accurate position.
-    this.kickOffTimeline(surahNumber);
+    // Build a precise per-ayah timeline in the background (only useful
+    // when we're NOT already using Quran.com timestamps).
+    if (!usedQcom) {
+      this.kickOffTimeline(surahNumber);
+    }
 
     // Set up a one-shot loadedmetadata handler that seeks if needed.
     const onMeta = () => {
