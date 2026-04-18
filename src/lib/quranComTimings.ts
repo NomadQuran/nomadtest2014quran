@@ -46,6 +46,61 @@ export const RECITER_TO_QURAN_COM_ID: Record<string, number> = {
   shuraym: 10,            // Sa`ud ash-Shuraym
 };
 
+/**
+ * Per-ayah audio path on Quran.com's CDN. Mirrors the relative URLs
+ * returned by `/recitations/{id}/by_chapter/{surah}` so we can build
+ * URLs deterministically without an extra API call per ayah.
+ *
+ * URL pattern: `https://verses.quran.com/{folder}/mp3/{SSSAAA}.mp3`
+ *   except Husary, hosted on `mirrors.quranicaudio.com/everyayah/...`
+ *   with the same `{SSSAAA}.mp3` filename pattern.
+ */
+const QURAN_COM_AYAH_FOLDER: Record<string, { host: string; folder: string }> = {
+  mishary:            { host: 'verses.quran.com',          folder: 'Alafasy/mp3' },
+  sudais:             { host: 'verses.quran.com',          folder: 'Sudais/mp3' },
+  minshawi:           { host: 'verses.quran.com',          folder: 'Minshawi/Murattal/mp3' },
+  husary:             { host: 'mirrors.quranicaudio.com',  folder: 'everyayah/Husary_64kbps' },
+  abdulbasit:         { host: 'verses.quran.com',          folder: 'AbdulBaset/Mujawwad/mp3' },
+  abdulbasitmurattal: { host: 'verses.quran.com',          folder: 'AbdulBaset/Murattal/mp3' },
+  shatri:             { host: 'verses.quran.com',          folder: 'Shatri/mp3' },
+  hanirifai:          { host: 'verses.quran.com',          folder: 'Rifai/mp3' },
+  shuraym:            { host: 'verses.quran.com',          folder: 'Shuraym/mp3' },
+};
+
+const pad3 = (n: number) => n.toString().padStart(3, '0');
+
+/**
+ * Build the Quran.com per-ayah MP3 URL for the given reciter.
+ * Returns null if the reciter is not supported by Quran.com.
+ */
+export function getQuranComAyahUrl(
+  reciterId: string,
+  surahNumber: number,
+  ayahNumber: number
+): string | null {
+  const r = QURAN_COM_AYAH_FOLDER[reciterId];
+  if (!r) return null;
+  return `https://${r.host}/${r.folder}/${pad3(surahNumber)}${pad3(ayahNumber)}.mp3`;
+}
+
+/** Reverse lookup: which reciter does this cached URL belong to? */
+export function reciterIdFromQuranComUrl(url: string): string | null {
+  for (const [id, { host, folder }] of Object.entries(QURAN_COM_AYAH_FOLDER)) {
+    if (url.includes(`${host}/${folder}/`)) return id;
+  }
+  return null;
+}
+
+/**
+ * Parse `{SSSAAA}.mp3` from a Quran.com per-ayah URL.
+ * Returns `{ surah, ayah }` or null if the URL doesn't match.
+ */
+export function parseQuranComAyahUrl(url: string): { surah: number; ayah: number } | null {
+  const m = url.match(/(\d{3})(\d{3})\.mp3$/);
+  if (!m) return null;
+  return { surah: parseInt(m[1], 10), ayah: parseInt(m[2], 10) };
+}
+
 export interface AyahTimestamp {
   /** 1-based ayah number within the surah. */
   ayahNumber: number;
