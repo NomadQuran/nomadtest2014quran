@@ -157,6 +157,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setIsLoading(false);
     transitionInFlightRef.current = false;
     transitionRetryUrlRef.current = null;
+    clearTransitionWatchdog();
     if ('mediaSession' in navigator) {
       const track = playingTrackRef.current;
       if (track) {
