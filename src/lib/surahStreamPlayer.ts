@@ -27,6 +27,12 @@
  */
 import { reciters } from '@/data/reciters';
 import { surahMap } from '@/data/surahs';
+import {
+  buildSurahTimeline,
+  ayahFromTimeline,
+  timeFromAyah,
+  type SurahTimeline,
+} from '@/lib/surahTimeline';
 
 export interface SurahStreamTrack {
   surahNumber: number;
