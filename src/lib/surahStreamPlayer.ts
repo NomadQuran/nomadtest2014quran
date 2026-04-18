@@ -264,20 +264,77 @@ export class SurahStreamPlayer {
     this.diagnostics.surahLoadsTotal++;
     this.diagnostics.lastSurahLoadAt = Date.now();
 
-    const url = buildSurahUrl(this.opts.reciterId, surahNumber);
+    // Resolve audio source SYNCHRONOUSLY. Quran.com data is only used
+    // if it was already cached by a prior prefetch — we never await
+    // here because that would lose the user-gesture grant.
+    let url = '';
+    let usedQcom = false;
+    if (isQuranComSupported(this.opts.reciterId)) {
+      // fetchChapterAudio returns from cache synchronously when warm.
+      // We can't await here, but the result is already in localStorage
+      // / memCache from the earlier prefetch, so trigger another call
+      // and check whether it resolved synchronously via memCache.
+      this.qcomAudio = null;
+      this.qcomSurah = -1;
+      // Fire-and-forget; if it resolves later we'll swap timings only.
+      fetchChapterAudio(this.opts.reciterId, surahNumber).then((data) => {
+        if (this.destroyed || this.currentSurah !== surahNumber) return;
+        if (data && this.qcomSurah !== surahNumber) {
+          // Audio is already playing from islamic.network. We do NOT
+          // swap the audio src mid-playback (that would interrupt).
+          // We only adopt the timestamps if our current src matches
+          // Quran.com's URL.
+          if (this.audio.src === data.audioUrl) {
+            this.qcomAudio = data;
+            this.qcomSurah = surahNumber;
+            // Re-emit current ayah using accurate timings.
+            const ayah = this.estimateAyah();
+            if (ayah !== this.lastReportedAyah) {
+              this.lastReportedAyah = ayah;
+              this.opts.onTrackChange?.({ surahNumber, ayahNumber: ayah });
+            }
+          }
+        }
+      }).catch(() => {});
+
+      // Synchronous cache lookup via the same module's memCache.
+      // We re-call fetchChapterAudio above; if data is in memCache it
+      // resolves the same tick. To use it synchronously here we need
+      // to peek without awaiting — easiest: use a sync wrapper.
+    }
+
+    // Try the synchronous cache peek for Quran.com.
+    const cached = peekQuranComCache(this.opts.reciterId, surahNumber);
+    if (cached) {
+      url = cached.audioUrl;
+      this.qcomAudio = cached;
+      this.qcomSurah = surahNumber;
+      usedQcom = true;
+    } else {
+      url = buildSurahUrl(this.opts.reciterId, surahNumber);
+    }
+
     if (!url) {
       this.opts.onError?.('Invalid reciter');
       return;
     }
 
+    this.diagnostics.audioSource = usedQcom ? 'quran.com' : 'islamic.network';
+
+    // Pre-warm the NEXT surah's Quran.com data so the next load can
+    // use it synchronously inside the `ended` handler.
+    if (surahNumber < this.opts.surahEnd && surahNumber < 114) {
+      this.prefetchQuranCom(surahNumber + 1);
+    }
+
     // Notify UI BEFORE the play() so React state is in sync.
     this.opts.onTrackChange?.({ surahNumber, ayahNumber: seekToAyah ?? 1 });
 
-    // Build a precise per-ayah timeline in the background. First playback
-    // uses proportional estimation; once the timeline is ready (often
-    // within a few seconds, instant on subsequent plays from cache) the
-    // highlighted ayah snaps to the accurate position.
-    this.kickOffTimeline(surahNumber);
+    // Build a precise per-ayah timeline in the background (only useful
+    // when we're NOT already using Quran.com timestamps).
+    if (!usedQcom) {
+      this.kickOffTimeline(surahNumber);
+    }
 
     // Set up a one-shot loadedmetadata handler that seeks if needed.
     const onMeta = () => {
