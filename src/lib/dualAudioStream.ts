@@ -219,37 +219,34 @@ export class DualAudioStream {
     });
   }
 
-  /** Lead-time swap so audio stays gapless. */
+  /**
+   * `timeupdate` watchdog. We don't actually swap mid-play (it causes
+   * audible glitches on Android). Instead we use this tick to:
+   *  1. Make sure the prefetcher keeps up.
+   *  2. Detect stalls — if the audio hasn't advanced for >5s while
+   *     supposedly playing, force-advance to recover.
+   */
+  private lastTimeCheck = 0;
+  private lastCurrentTime = 0;
   private handleTimeUpdate(): void {
     if (this.destroyed) return;
-    if (this.swapped) return;
-    const dur = this.audio.duration;
-    if (!Number.isFinite(dur) || dur <= 0) return;
-    const remaining = dur - this.audio.currentTime;
-    if (remaining > SWAP_LEAD_SECONDS) return;
-
-    // Decide what plays next
-    if (this.repeatRemaining > 1) {
-      // We'll just rewind on `ended` instead of swapping here.
+    if (this.prefetched.size + this.inFlight.size < PREFETCH_AHEAD) {
+      this.refillPrefetch();
+    }
+    const now = Date.now();
+    if (this.audio.paused) {
+      this.lastTimeCheck = now;
+      this.lastCurrentTime = this.audio.currentTime;
       return;
     }
-    const nextIndex = this.currentIndex + 1;
-    if (nextIndex >= this.playlist.length) {
-      if (this.opts.loop) {
-        // Loop will be handled on `ended` to avoid swap glitches.
+    if (now - this.lastTimeCheck > 5000) {
+      if (Math.abs(this.audio.currentTime - this.lastCurrentTime) < 0.05) {
+        console.warn('[DualAudioStream] stall detected, advancing');
+        this.handleEnded();
       }
-      return;
+      this.lastTimeCheck = now;
+      this.lastCurrentTime = this.audio.currentTime;
     }
-    const next = this.playlist[nextIndex];
-    const pre = this.prefetched.get(nextIndex);
-    if (!pre) {
-      // Not ready yet; let `ended` handle it.
-      return;
-    }
-    // We swap here for a gapless transition. Mark swapped so we don't
-    // repeat this work and let the natural `ended` path handle index
-    // bookkeeping when the audio fully ends.
-    void pre; // intentionally unused — see comment above
   }
 
   private handleEnded(): void {
