@@ -308,6 +308,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     try {
       transitionInFlightRef.current = isTransition;
+      if (isTransition) armTransitionWatchdog();
       audio.src = audioUrl;
       // Always call load() — required on iOS Safari after src change, even
       // during background/lock-screen transitions. Without it, playback
