@@ -2,13 +2,16 @@
  * Offline audio caching for full-Quran reciter downloads.
  *
  * Strategy:
- *  - The service worker (`public/tajweed-sw.js`) intercepts all requests
- *    to `cdn.islamic.network/quran/audio/...` with a cache-first policy.
+ *  - The vite-plugin-pwa service worker (auto-generated `sw.js`) intercepts
+ *    all requests to `cdn.islamic.network/quran/audio/...` with a cache-first
+ *    runtime caching rule (see `vite.config.ts`). Cache name: `quran-audio-v1`.
  *  - To "download" a reciter, we just `fetch()` every ayah URL in sequence;
- *    the SW transparently stores each response in the `quran-audio-v1` Cache.
+ *    the SW transparently stores each response in the Cache.
  *  - We track per-surah completion in localStorage so the UI can show
  *    progress and a "downloaded" state without inspecting the Cache API
  *    (which is async and slower for 6,236 entries).
+ *  - Background reconciliation polls Cache Storage every 5s while visible
+ *    so any surah the user listens to fully flips to "downloaded".
  */
 
 import { getAudioUrl, getGlobalAyahNumber } from '@/data/reciters';
