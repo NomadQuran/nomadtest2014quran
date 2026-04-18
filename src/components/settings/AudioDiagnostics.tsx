@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Activity } from 'lucide-react';
 import { useAudio } from '@/context/AudioContext';
-import { isMSEAudioSupported } from '@/lib/continuousAudioStream';
 import { isWakeLockSupported, isWakeLockHeld } from '@/lib/wakeLock';
 
 const AudioDiagnostics: React.FC = () => {
   const { getDiagnostics } = useAudio();
-  const [tick, setTick] = useState(0);
+  const [, setTick] = useState(0);
 
   useEffect(() => {
     const id = setInterval(() => setTick((t) => t + 1), 1000);
@@ -33,7 +32,6 @@ const AudioDiagnostics: React.FC = () => {
       </p>
 
       <div className="space-y-0.5">
-        {row('MSE (audio/mpeg) supported', isMSEAudioSupported() ? '✅ yes' : '❌ no')}
         {row('Engine in use', d.engine)}
         {row('Wake Lock supported', isWakeLockSupported() ? '✅ yes' : '❌ no')}
         {row('Wake Lock held', isWakeLockHeld() ? '✅ active' : '— inactive')}
@@ -41,19 +39,18 @@ const AudioDiagnostics: React.FC = () => {
         {row('Tab visible', document.visibilityState === 'visible' ? '✅ yes' : '— hidden')}
       </div>
 
-      {d.engine === 'mse' && d.stream && (
+      {d.engine === 'dual' && d.stream && (
         <>
           <div className="border-t border-border my-3" />
           <div className="space-y-0.5">
             {row('Buffer ahead', `${d.stream.bufferedAhead.toFixed(1)}s`)}
-            {row('Tracks decoded', d.stream.tracksTotal)}
-            {row('Current track index', d.stream.currentIndex)}
-            {row('Appends total', d.stream.appendsTotal)}
+            {row('Prefetched ayahs', d.stream.prefetched)}
+            {row('Swaps total', d.stream.swapsTotal)}
             {row('Fetches total / failed', `${d.stream.fetchesTotal} / ${d.stream.fetchesFailed}`)}
             {row(
-              'Last append',
-              d.stream.lastAppendAt
-                ? `${Math.round((Date.now() - d.stream.lastAppendAt) / 1000)}s ago`
+              'Last swap',
+              d.stream.lastSwapAt
+                ? `${Math.round((Date.now() - d.stream.lastSwapAt) / 1000)}s ago`
                 : '—'
             )}
             {row('Last error', d.stream.lastError ?? '—')}
@@ -62,8 +59,8 @@ const AudioDiagnostics: React.FC = () => {
       )}
 
       <p className="text-[10px] text-muted-foreground mt-3 leading-relaxed">
-        Updates every second. MSE keeps audio buffered ahead so playback continues even when the
-        OS throttles the JS thread (typical screen-off behaviour on Android).
+        Updates every second. The dual-audio engine prefetches the next ayahs as blob URLs
+        so playback continues even when Android throttles the JS thread.
       </p>
     </div>
   );
