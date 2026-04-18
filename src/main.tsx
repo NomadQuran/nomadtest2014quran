@@ -34,22 +34,20 @@ if (isPreviewHost || isInIframe) {
     registrations.forEach((r) => r.unregister());
   });
 } else if ('serviceWorker' in navigator) {
-  // Register the offline-cache service worker (production / non-iframe only).
-  // It caches tajweed fonts and reciter audio long-term so they survive
-  // HTTP cache eviction and work fully offline.
-  window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register('/tajweed-sw.js')
-      .then(() => {
-        // Once the SW controls the page, start auto-reconciling played
-        // audio with the offline manifest so any surah the user listens
-        // to all the way through shows up as "downloaded".
-        import('./lib/audioOfflineCache').then(({ startAutoCacheReconciliation }) => {
-          startAutoCacheReconciliation();
-        });
-      })
-      .catch((err) => console.warn('SW registration failed:', err));
-  });
+  // Production: vite-plugin-pwa registers its own service worker (sw.js)
+  // via PWAUpdatePrompt's useRegisterSW hook. That single SW handles app
+  // shell, tajweed fonts, and reciter audio caching (see vite.config.ts
+  // runtimeCaching). We must NOT register a second SW here — two SWs at
+  // the same scope race for control and whichever loses can't serve its
+  // cached responses, breaking offline audio.
+  //
+  // Just kick off the audio manifest reconciliation once a SW takes
+  // control so any surah the user listens to fully flips to "downloaded".
+  navigator.serviceWorker.ready.then(() => {
+    import('./lib/audioOfflineCache').then(({ startAutoCacheReconciliation }) => {
+      startAutoCacheReconciliation();
+    });
+  }).catch(() => {});
 }
 
 createRoot(document.getElementById("root")!).render(<App />);
