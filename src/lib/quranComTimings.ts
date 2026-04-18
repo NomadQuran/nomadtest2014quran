@@ -85,6 +85,24 @@ export const isQuranComSupported = (reciterId: string): boolean =>
   reciterId in RECITER_TO_QURAN_COM_ID;
 
 /**
+ * Synchronously check if chapter audio + timings are already cached.
+ * Used by the player to decide audio source without awaiting (which
+ * would lose the user-gesture grant for play()).
+ */
+export function peekQuranComCache(reciterId: string, chapter: number): ChapterAudio | null {
+  const recitationId = RECITER_TO_QURAN_COM_ID[reciterId];
+  if (!recitationId) return null;
+  const key = cacheKey(recitationId, chapter);
+  if (memCache.has(key)) return memCache.get(key)!;
+  const stored = loadFromStorage(recitationId, chapter);
+  if (stored) {
+    memCache.set(key, stored);
+    return stored;
+  }
+  return null;
+}
+
+/**
  * Fetch (or load from cache) the chapter audio + per-ayah timestamps.
  * Returns null if the reciter is not supported or the request fails.
  */
