@@ -37,8 +37,16 @@ if (isPreviewHost || isInIframe || needsForceUpdate) {
     registrations.forEach((r) => r.unregister());
   });
   if (needsForceUpdate && 'caches' in window) {
+    // IMPORTANT: never wipe long-term offline caches on version bumps.
+    // The audio cache (quran-audio-v1) and tajweed font cache
+    // (tajweed-fonts-v1) hold user-downloaded content that must survive
+    // every app update. Only clear app shell / build asset caches.
+    const PRESERVE = (name: string) =>
+      name.startsWith('quran-audio-') || name.startsWith('tajweed-fonts-');
     caches.keys().then((names) => {
-      names.forEach((name) => caches.delete(name));
+      names.forEach((name) => {
+        if (!PRESERVE(name)) caches.delete(name);
+      });
     });
     localStorage.setItem(STORED_VERSION_KEY, APP_VERSION);
     // Only force reload if we're on the published site (not in editor)
