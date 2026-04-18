@@ -83,6 +83,43 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }, 8000);
   };
 
+  // Detect iOS — only iOS Safari needs audio.load() after src change
+  const isIOS = useMemo(() => {
+    if (typeof navigator === 'undefined') return false;
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && (navigator as any).maxTouchPoints > 1);
+  }, []);
+
+  // SYNCHRONOUS transition: swap src + play immediately, no awaits, no React
+  // state updates before play(). Required on Chrome Android with screen off —
+  // any microtask between the `ended` event and play() forfeits Chrome's
+  // implicit gesture grant and silently rejects the play promise.
+  const playSyncTransition = (surahNumber: number, ayahNumber: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const audioUrl = getAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
+    playingTrackRef.current = { surahNumber, ayahNumber, audioUrl };
+    transitionInFlightRef.current = true;
+    armTransitionWatchdog();
+    try {
+      audio.src = audioUrl;
+      // Only iOS Safari requires explicit load(); on Android Chrome,
+      // calling load() resets the media session and breaks lockscreen playback.
+      if (isIOS) audio.load();
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          // Schedule a deferred recovery via the watchdog — don't toast
+          // because background errors here are usually transient.
+        });
+      }
+    } catch {
+      // Watchdog will retry
+    }
+    // Defer non-essential React state updates — do NOT block the play() call
+    setCurrentTrack({ surahNumber, ayahNumber });
+  };
+
   const advanceRangePlayback = useCallback(() => {
     const r = rangeRef.current;
     if (!r) return false;
@@ -90,9 +127,8 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     // Repeat current ayah
     if (r.currentRepeat < r.repeatCount) {
       r.currentRepeat += 1;
+      playSyncTransition(r.surahNumber, r.current);
       setRangePlayback({ ...r });
-      transitionInFlightRef.current = true;
-      corePlayRef.current?.(r.surahNumber, r.current, true);
       return true;
     }
 
@@ -100,17 +136,15 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const next = r.current + 1;
     if (next <= r.end) {
       r.current = next;
+      playSyncTransition(r.surahNumber, next);
       setRangePlayback({ ...r });
-      transitionInFlightRef.current = true;
-      corePlayRef.current?.(r.surahNumber, next, true);
       return true;
     }
 
     if (r.loop) {
       r.current = r.start;
+      playSyncTransition(r.surahNumber, r.start);
       setRangePlayback({ ...r });
-      transitionInFlightRef.current = true;
-      corePlayRef.current?.(r.surahNumber, r.start, true);
       return true;
     }
 
@@ -129,9 +163,8 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         continueNextSurah: true,
       };
       rangeRef.current = newState;
+      playSyncTransition(nextSurah, 1);
       setRangePlayback(newState);
-      transitionInFlightRef.current = true;
-      corePlayRef.current?.(nextSurah, 1, true);
       return true;
     }
 
