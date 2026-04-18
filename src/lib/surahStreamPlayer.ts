@@ -69,6 +69,8 @@ export class SurahStreamPlayer {
   private currentSurah: number;
   private destroyed = false;
   private lastReportedAyah = -1;
+  private timeline: SurahTimeline | null = null;
+  private timelineSurah: number = -1;
 
   diagnostics = {
     surahLoadsTotal: 0,
@@ -76,6 +78,7 @@ export class SurahStreamPlayer {
     lastError: null as string | null,
     lastSurahLoadAt: 0,
     currentSurahDuration: 0,
+    timelineComplete: false,
   };
 
   constructor(audio: HTMLAudioElement, opts: SurahStreamOptions) {
