@@ -368,6 +368,10 @@ export async function downloadSurahAudio(
     });
   }
 
+  // Pre-cache range-player resources (timings + full-surah MP3) so this
+  // surah is fully usable offline in BOTH tap and range modes.
+  await prefetchRangeResources(reciterId, surahNumber, signal);
+
   if (failedAyahs === 0) {
     const m = loadManifest();
     if (!m.reciters[reciterId]) m.reciters[reciterId] = [];
