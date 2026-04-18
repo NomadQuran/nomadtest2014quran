@@ -184,15 +184,20 @@ export class SurahStreamPlayer {
     return 6.72;
   }
 
-  /** Map current playback time to ayah number, using timeline if available. */
+  /** Map current playback time to ayah number, using best available data. */
   private estimateAyah(): number {
     const surah = surahMap.get(this.currentSurah);
     if (!surah || !this.audio.duration || !Number.isFinite(this.audio.duration)) {
       return 1;
     }
+    // Best: Quran.com exact per-verse timestamps (no offset needed —
+    // they already account for any spoken Bismillah in the recording).
+    if (this.qcomAudio && this.qcomSurah === this.currentSurah) {
+      return ayahFromTimestamps(this.qcomAudio.timestamps, this.audio.currentTime);
+    }
+    // Good: locally-probed per-ayah durations from islamic.network.
     const offset = this.bismillahOffset(this.currentSurah);
     const adjustedTime = Math.max(0, this.audio.currentTime - offset);
-    // Prefer accurate per-ayah timeline if we have one for this surah.
     if (this.timeline && this.timelineSurah === this.currentSurah) {
       return ayahFromTimeline(this.timeline, adjustedTime, surah.numberOfAyahs);
     }
@@ -206,11 +211,14 @@ export class SurahStreamPlayer {
   private seekToAyah(ayahNumber: number): void {
     const surah = surahMap.get(this.currentSurah);
     if (!surah || !this.audio.duration) return;
-    const offset = this.bismillahOffset(this.currentSurah);
     let target: number;
-    if (this.timeline && this.timelineSurah === this.currentSurah && this.timeline.complete) {
+    if (this.qcomAudio && this.qcomSurah === this.currentSurah) {
+      target = timeFromAyahTimestamps(this.qcomAudio.timestamps, ayahNumber);
+    } else if (this.timeline && this.timelineSurah === this.currentSurah && this.timeline.complete) {
+      const offset = this.bismillahOffset(this.currentSurah);
       target = timeFromAyah(this.timeline, ayahNumber) + offset;
     } else {
+      const offset = this.bismillahOffset(this.currentSurah);
       const playable = Math.max(1, this.audio.duration - offset);
       target = offset + ((ayahNumber - 1) / surah.numberOfAyahs) * playable;
     }
