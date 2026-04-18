@@ -3,11 +3,7 @@ import { getAudioUrl } from '@/data/reciters';
 import { useQuran } from '@/context/QuranContext';
 import { surahMap } from '@/data/surahs';
 import { toast } from 'sonner';
-import {
-  ContinuousAudioStream,
-  isMSEAudioSupported,
-  type StreamTrack,
-} from '@/lib/continuousAudioStream';
+import { DualAudioStream, type StreamTrack } from '@/lib/dualAudioStream';
 import { requestWakeLock, releaseWakeLock } from '@/lib/wakeLock';
 
 export interface RangePlaybackState {
@@ -22,15 +18,14 @@ export interface RangePlaybackState {
 }
 
 export interface AudioDiagnosticsSnapshot {
-  engine: 'mse' | 'html5' | 'idle';
+  engine: 'dual' | 'html5' | 'idle';
   stream?: {
     bufferedAhead: number;
-    tracksTotal: number;
-    currentIndex: number;
-    appendsTotal: number;
+    prefetched: number;
     fetchesTotal: number;
     fetchesFailed: number;
-    lastAppendAt: number;
+    swapsTotal: number;
+    lastSwapAt: number;
     lastError: string | null;
   };
 }
@@ -74,8 +69,8 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   // (range playback) and the HTML5 engine (single-ayah taps).
   // ─────────────────────────────────────────────────────────────────────
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const streamRef = useRef<ContinuousAudioStream | null>(null);
-  const engineRef = useRef<'mse' | 'html5' | 'idle'>('idle');
+  const streamRef = useRef<DualAudioStream | null>(null);
+  const engineRef = useRef<'dual' | 'html5' | 'idle'>('idle');
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
