@@ -27,6 +27,12 @@
  */
 import { reciters } from '@/data/reciters';
 import { surahMap } from '@/data/surahs';
+import {
+  buildSurahTimeline,
+  ayahFromTimeline,
+  timeFromAyah,
+  type SurahTimeline,
+} from '@/lib/surahTimeline';
 
 export interface SurahStreamTrack {
   surahNumber: number;
@@ -63,6 +69,8 @@ export class SurahStreamPlayer {
   private currentSurah: number;
   private destroyed = false;
   private lastReportedAyah = -1;
+  private timeline: SurahTimeline | null = null;
+  private timelineSurah: number = -1;
 
   diagnostics = {
     surahLoadsTotal: 0,
@@ -70,6 +78,7 @@ export class SurahStreamPlayer {
     lastError: null as string | null,
     lastSurahLoadAt: 0,
     currentSurahDuration: 0,
+    timelineComplete: false,
   };
 
   constructor(audio: HTMLAudioElement, opts: SurahStreamOptions) {
@@ -141,12 +150,17 @@ export class SurahStreamPlayer {
   // Internals
   // ─────────────────────────────────────────────────────────────────
 
-  /** Approximate current ayah from playback time. */
+  /** Map current playback time to ayah number, using timeline if available. */
   private estimateAyah(): number {
     const surah = surahMap.get(this.currentSurah);
     if (!surah || !this.audio.duration || !Number.isFinite(this.audio.duration)) {
       return 1;
     }
+    // Prefer accurate per-ayah timeline if we have one for this surah.
+    if (this.timeline && this.timelineSurah === this.currentSurah) {
+      return ayahFromTimeline(this.timeline, this.audio.currentTime, surah.numberOfAyahs);
+    }
+    // Fallback: proportional estimate.
     const fraction = this.audio.currentTime / this.audio.duration;
     const approx = Math.floor(fraction * surah.numberOfAyahs) + 1;
     return Math.min(Math.max(1, approx), surah.numberOfAyahs);
@@ -155,8 +169,38 @@ export class SurahStreamPlayer {
   private seekToAyah(ayahNumber: number): void {
     const surah = surahMap.get(this.currentSurah);
     if (!surah || !this.audio.duration) return;
-    const target = ((ayahNumber - 1) / surah.numberOfAyahs) * this.audio.duration;
+    let target: number;
+    if (this.timeline && this.timelineSurah === this.currentSurah && this.timeline.complete) {
+      target = timeFromAyah(this.timeline, ayahNumber);
+    } else {
+      target = ((ayahNumber - 1) / surah.numberOfAyahs) * this.audio.duration;
+    }
     this.audio.currentTime = Math.max(0, Math.min(target, this.audio.duration - 0.1));
+  }
+
+  /** Kick off background timeline build for the given surah. */
+  private kickOffTimeline(surahNumber: number): void {
+    const surah = surahMap.get(surahNumber);
+    if (!surah) return;
+    this.timeline = null;
+    this.timelineSurah = surahNumber;
+    this.diagnostics.timelineComplete = false;
+    buildSurahTimeline(
+      this.opts.reciterId,
+      surahNumber,
+      surah.numberOfAyahs,
+      (partial) => {
+        if (this.destroyed || this.timelineSurah !== surahNumber) return;
+        this.timeline = partial;
+        this.diagnostics.timelineComplete = partial.complete;
+        // Re-emit current ayah in case the new timeline shifts it.
+        const ayah = this.estimateAyah();
+        if (ayah !== this.lastReportedAyah) {
+          this.lastReportedAyah = ayah;
+          this.opts.onTrackChange?.({ surahNumber: this.currentSurah, ayahNumber: ayah });
+        }
+      }
+    );
   }
 
   /**
@@ -181,6 +225,12 @@ export class SurahStreamPlayer {
 
     // Notify UI BEFORE the play() so React state is in sync.
     this.opts.onTrackChange?.({ surahNumber, ayahNumber: seekToAyah ?? 1 });
+
+    // Build a precise per-ayah timeline in the background. First playback
+    // uses proportional estimation; once the timeline is ready (often
+    // within a few seconds, instant on subsequent plays from cache) the
+    // highlighted ayah snaps to the accurate position.
+    this.kickOffTimeline(surahNumber);
 
     // Set up a one-shot loadedmetadata handler that seeks if needed.
     const onMeta = () => {
