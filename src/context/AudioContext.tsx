@@ -77,7 +77,8 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         transitionInFlightRef.current = false;
         const r = rangeRef.current;
         if (r) {
-          corePlayRef.current?.(r.surahNumber, r.current, true);
+          // Use sync transition path — same constraints as onended handler
+          playSyncTransition(r.surahNumber, r.current);
         }
       }
     }, 8000);
