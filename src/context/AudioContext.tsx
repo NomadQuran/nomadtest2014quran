@@ -221,9 +221,15 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, [ensureAudio, isIOS, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
 
   // ─────────────────────────────────────────────────────────────────────
-  // MSE-based range playback (PRIMARY path for screen-off reliability)
+  // Dual-audio range playback (PRIMARY path for screen-off reliability)
+  //
+  // CRITICAL: this function MUST run synchronously inside the user gesture
+  // (the click that started range playback). DualAudioStream.start() calls
+  // audio.play() synchronously inside its constructor flow — that's what
+  // grants the OS media session and keeps it alive across ayah transitions
+  // when the screen is off.
   // ─────────────────────────────────────────────────────────────────────
-  const startRangePlaybackMSE = useCallback((
+  const startRangePlaybackDual = useCallback((
     surahNumber: number,
     start: number,
     end: number,
@@ -232,20 +238,17 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     continueNext: boolean
   ) => {
     const audio = ensureAudio();
-    // Detach HTML5 listeners — the stream class adds its own
     audio.onended = null;
     audio.onplay = null;
     audio.onpause = null;
     audio.oncanplay = null;
     audio.onerror = null;
 
-    // Tear down any prior stream
     if (streamRef.current) {
       streamRef.current.stop();
       streamRef.current = null;
     }
 
-    // Determine ending surah/ayah for "continueNextSurah"
     const surahEnd = continueNext ? 114 : surahNumber;
     const ayahEnd = continueNext
       ? (surahMap.get(114)?.numberOfAyahs || 6)
@@ -253,21 +256,14 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     setCurrentTrack({ surahNumber, ayahNumber: start });
     setIsLoading(true);
-    engineRef.current = 'mse';
+    engineRef.current = 'dual';
 
-    const initialState: RangePlaybackState = {
-      surahNumber,
-      start,
-      end,
-      current: start,
-      loop,
-      repeatCount,
-      currentRepeat: 1,
-      continueNextSurah: continueNext,
-    };
-    setRangePlayback(initialState);
+    setRangePlayback({
+      surahNumber, start, end, current: start, loop, repeatCount,
+      currentRepeat: 1, continueNextSurah: continueNext,
+    });
 
-    const stream = new ContinuousAudioStream(audio, {
+    const stream = new DualAudioStream(audio, {
       reciterId: reciterRef.current.id,
       surahStart: surahNumber,
       ayahStart: start,
@@ -275,14 +271,12 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       ayahEnd,
       loop,
       repeatCount,
-      continueNextSurah: continueNext,
       onTrackChange: (track: StreamTrack | null) => {
         if (!track) return;
         setCurrentTrack({ surahNumber: track.surahNumber, ayahNumber: track.ayahNumber });
         setRangePlayback((prev) => prev ? {
           ...prev,
           surahNumber: track.surahNumber,
-          // When crossing into a new surah while continueNext is on, expand range
           end: track.surahNumber !== prev.surahNumber
             ? (surahMap.get(track.surahNumber)?.numberOfAyahs || prev.end)
             : prev.end,
@@ -312,14 +306,15 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         toast.success('Finished playing selected range');
       },
       onError: (msg) => {
-        // Swallow most errors — stream auto-recovers on next ayah
         console.warn('[stream]', msg);
       },
     });
 
     streamRef.current = stream;
     requestWakeLock();
-    stream.play().catch(() => {
+
+    // Synchronous start — keeps the user-gesture grant intact.
+    stream.start().catch(() => {
       setIsLoading(false);
       setIsPlaying(false);
       toast.error('Tap play to enable audio');
