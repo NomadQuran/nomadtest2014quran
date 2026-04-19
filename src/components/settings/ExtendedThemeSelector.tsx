@@ -1176,7 +1176,7 @@ const ExtendedThemeSelector: React.FC = () => {
           </div>
         ) : (
           <Tabs defaultValue="page" className="w-full">
-            <TabsList className="w-full grid grid-cols-4 h-auto bg-muted/50 border border-border rounded-xl p-0.5 mb-3">
+            <TabsList className="w-full grid grid-cols-5 h-auto bg-muted/50 border border-border rounded-xl p-0.5 mb-3">
               {elementCategories.map((cat) => (
                 <TabsTrigger
                   key={cat.id}
@@ -1187,6 +1187,13 @@ const ExtendedThemeSelector: React.FC = () => {
                   <span className="leading-tight">{cat.title.split(' ')[0]}</span>
                 </TabsTrigger>
               ))}
+              <TabsTrigger
+                value="learn"
+                className="flex flex-col items-center gap-0.5 py-2 px-1 text-[10px] rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              >
+                <GraduationCap className="w-4 h-4" />
+                <span className="leading-tight">Learn</span>
+              </TabsTrigger>
             </TabsList>
 
             {elementCategories.map((category) => (
@@ -1209,6 +1216,60 @@ const ExtendedThemeSelector: React.FC = () => {
                 </ScrollArea>
               </TabsContent>
             ))}
+
+            <TabsContent value="learn" className="mt-0">
+              <ScrollArea className="h-[400px] pr-2">
+                <div className="space-y-4">
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    Customize colors for the Learn-page cards independently from the main theme. Changes apply to Quiz, Practice, and Review surfaces.
+                  </p>
+                  {([
+                    { key: 'quiz' as const, title: 'Quiz Cards', subtitle: 'Multiple choice, audio, fill-in-blank' },
+                    { key: 'practice' as const, title: 'Practice Card', subtitle: 'Recitation read-and-listen' },
+                    { key: 'review' as const, title: 'Review Card', subtitle: 'Flashcard front (Ayah Review)' },
+                  ]).map((surface) => (
+                    <div key={surface.key} className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider">
+                            {surface.title}
+                          </h4>
+                          <p className="text-[10px] text-muted-foreground">{surface.subtitle}</p>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => resetLearnSurfaceColors(surface.key)}
+                          className="h-7 px-2 text-[10px]"
+                        >
+                          <RotateCcw className="w-3 h-3 mr-1" />
+                          Reset
+                        </Button>
+                      </div>
+                      <HSLColorPicker
+                        label="Card Background"
+                        icon={<Square className="w-4 h-4 text-muted-foreground" />}
+                        value={learnTheme[surface.key].card}
+                        onChange={(value) => updateLearnColor(surface.key, 'card', value)}
+                      />
+                      <HSLColorPicker
+                        label="Arabic Text"
+                        icon={<Type className="w-4 h-4 text-muted-foreground" />}
+                        value={learnTheme[surface.key].arabic}
+                        onChange={(value) => updateLearnColor(surface.key, 'arabic', value)}
+                      />
+                      <HSLColorPicker
+                        label="Translation Text"
+                        icon={<Type className="w-4 h-4 text-muted-foreground" />}
+                        value={learnTheme[surface.key].translation}
+                        onChange={(value) => updateLearnColor(surface.key, 'translation', value)}
+                      />
+                      <Separator className="my-2" />
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </TabsContent>
           </Tabs>
         )}
       </div>
