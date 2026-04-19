@@ -155,12 +155,15 @@ const QuizCard: React.FC<QuizCardProps> = ({
             <div className="flex-1 min-h-0 overflow-y-auto flex items-center justify-center px-1">
               {useTajweed ? (
                 <p 
-                  className="tajweed-text text-foreground text-center break-words"
-                  style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.4' }}
+                  className="tajweed-text text-center break-words"
+                  style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.4', color: 'hsl(var(--learn-quiz-arabic))' }}
                   dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(displayedContent.arabicText) }}
                 />
               ) : (
-                <p className="arabic-text text-[clamp(1.7rem,6vw,2rem)] text-foreground leading-[2.35] text-center break-words">
+                <p
+                  className="arabic-text text-[clamp(1.7rem,6vw,2rem)] leading-[2.35] text-center break-words"
+                  style={{ color: 'hsl(var(--learn-quiz-arabic))' }}
+                >
                   {displayedContent.arabicText}
                 </p>
               )}
@@ -183,7 +186,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
               {showTransliteration && displayedContent.transliteration && (
                 <p className="text-sm italic text-center break-words" style={{ color: 'hsl(var(--learn-transliteration))' }}>{displayedContent.transliteration}</p>
               )}
-              <p className="text-base sm:text-lg leading-relaxed text-center break-words" style={{ color: 'hsl(var(--learn-translation))' }}>{displayedContent.translation}</p>
+              <p className="text-base sm:text-lg leading-relaxed text-center break-words" style={{ color: 'hsl(var(--learn-quiz-translation))' }}>{displayedContent.translation}</p>
             </div>
             
             <div className="flex items-center justify-center gap-4 mt-4 shrink-0">
@@ -211,7 +214,10 @@ const QuizCard: React.FC<QuizCardProps> = ({
   // Audio Quiz Mode
   if (mode === 'audio') {
     return (
-      <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
+      <div
+        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+        style={{ backgroundColor: 'hsl(var(--learn-quiz-card))' }}
+      >
         <div className="text-center mb-6">
           <p className="text-sm text-muted-foreground mb-2">Listen and identify</p>
           <Button 
@@ -247,12 +253,12 @@ const QuizCard: React.FC<QuizCardProps> = ({
               >
                 {isTajweedChoice ? (
                   <p 
-                    className="tajweed-text text-foreground text-right"
-                    style={{ fontSize: '1.125rem', lineHeight: '2' }}
+                    className="tajweed-text text-right"
+                    style={{ fontSize: '1.125rem', lineHeight: '2', color: 'hsl(var(--learn-quiz-arabic))' }}
                     dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(choice) }}
                   />
                 ) : (
-                  <p className="font-arabic text-lg leading-relaxed">{choice}</p>
+                  <p className="font-arabic text-lg leading-relaxed" style={{ color: 'hsl(var(--learn-quiz-arabic))' }}>{choice}</p>
                 )}
               </button>
             );
