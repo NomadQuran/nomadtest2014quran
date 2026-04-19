@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Palette, RotateCcw, Type, BookOpen, Square, Layers, Check, Sparkles, ImageIcon, X, LayoutGrid, Heading, FileText, ChevronDown, Grid3X3, Image, GraduationCap, Save, Trash2, Plus } from 'lucide-react';
+import { Palette, RotateCcw, Type, BookOpen, Square, Layers, Check, Sparkles, ImageIcon, X, LayoutGrid, Heading, FileText, ChevronDown, Grid3X3, Image, GraduationCap, Save, Trash2, Plus, Upload } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,11 +13,13 @@ import { useProfile } from '@/context/ProfileContext';
 import { toast } from 'sonner';
 import HSLColorPicker from '@/components/settings/theme/HSLColorPicker';
 import ThemePreview from '@/components/settings/theme/ThemePreview';
+import ExportImportDialog from '@/components/settings/theme/ExportImportDialog';
 import {
   loadLearnTheme,
   saveLearnTheme,
   resetLearnSurface,
   applyLearnPreset,
+  parseLearnThemeFromJson,
   LEARN_THEME_PRESETS,
   DEFAULT_LEARN_THEME,
   type LearnTheme,
@@ -805,7 +807,29 @@ const ExtendedThemeSelector: React.FC = () => {
     toast.success(`Removed "${name}"`);
   };
 
-  // Persist locally + push to cloud (debounced) whenever it changes
+  // Export / Import dialog state
+  const [mainExportOpen, setMainExportOpen] = useState(false);
+  const [learnExportOpen, setLearnExportOpen] = useState(false);
+
+  // Validate an arbitrary parsed JSON value as a CustomTheme. All HSL color
+  // fields must be present as strings; missing fields fall back to defaults
+  // (so we accept partial themes from older exports).
+  const validateMainTheme = (parsed: unknown): CustomTheme | null => {
+    if (!parsed || typeof parsed !== 'object') return null;
+    const v = parsed as Record<string, unknown>;
+    const hasAnyKey = ['primary', 'background', 'card', 'foreground', 'arabicText'].some(
+      (k) => typeof v[k] === 'string'
+    );
+    if (!hasAnyKey) return null;
+    const merged: CustomTheme = { ...defaultTheme };
+    (Object.keys(defaultTheme) as (keyof CustomTheme)[]).forEach((k) => {
+      if (typeof v[k as string] === 'string') {
+        (merged as unknown as Record<string, string>)[k as string] = v[k as string] as string;
+      }
+    });
+    return merged;
+  };
+
   useEffect(() => {
     saveLearnTheme(learnTheme);
 
@@ -1195,10 +1219,16 @@ const ExtendedThemeSelector: React.FC = () => {
               <p className="text-sm text-muted-foreground">Full control over every element</p>
             </div>
           </div>
-          <Button variant="ghost" size="sm" onClick={resetToDefault}>
-            <RotateCcw className="w-4 h-4 mr-1" />
-            Reset
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="sm" onClick={() => setMainExportOpen(true)}>
+              <Upload className="w-4 h-4 mr-1" />
+              Share
+            </Button>
+            <Button variant="ghost" size="sm" onClick={resetToDefault}>
+              <RotateCcw className="w-4 h-4 mr-1" />
+              Reset
+            </Button>
+          </div>
         </div>
 
         {/* Presets / Custom Toggle */}
@@ -1375,9 +1405,20 @@ const ExtendedThemeSelector: React.FC = () => {
             <TabsContent value="learn" className="mt-0">
               <ScrollArea className="h-[400px] pr-2">
                 <div className="space-y-4">
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    Customize colors for the Learn-page cards independently from the main theme. Changes apply to Quiz, Practice, and Review surfaces.
-                  </p>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[11px] text-muted-foreground leading-relaxed flex-1">
+                      Customize colors for the Learn-page cards independently from the main theme. Changes apply to Quiz, Practice, and Review surfaces.
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setLearnExportOpen(true)}
+                      className="h-8 shrink-0"
+                    >
+                      <Upload className="w-3.5 h-3.5 mr-1" />
+                      Share
+                    </Button>
+                  </div>
 
                   {/* Curated presets */}
                   <div className="space-y-2">
@@ -1539,6 +1580,32 @@ const ExtendedThemeSelector: React.FC = () => {
 
       {/* Live Preview */}
       <ThemePreview theme={customTheme} />
+
+      {/* Export / Import dialogs */}
+      <ExportImportDialog
+        open={mainExportOpen}
+        onOpenChange={setMainExportOpen}
+        data={customTheme}
+        validate={(parsed) => validateMainTheme(parsed)}
+        onImport={(snapshot) => setCustomTheme(snapshot as CustomTheme)}
+        filename="nomad-theme"
+        title="Export / Import theme"
+        description="Copy or download your full color setup, or paste a snippet to apply someone else's."
+      />
+      <ExportImportDialog
+        open={learnExportOpen}
+        onOpenChange={setLearnExportOpen}
+        data={learnTheme}
+        validate={(parsed) => parseLearnThemeFromJson(parsed)}
+        onImport={(snapshot) => {
+          const next = snapshot as LearnTheme;
+          setLearnTheme(next);
+          saveLearnTheme(next);
+        }}
+        filename="nomad-learn-theme"
+        title="Export / Import Learn theme"
+        description="Share your Learn-card colors (Quiz, Practice, Review) as a snippet."
+      />
     </div>
   );
 };
