@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Palette, RotateCcw, Type, BookOpen, Square, Layers, Check, Sparkles, ImageIcon, X, LayoutGrid, Heading, FileText, ChevronDown, Grid3X3, Image, GraduationCap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
