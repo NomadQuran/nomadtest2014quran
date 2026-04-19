@@ -289,17 +289,20 @@ const QuizCard: React.FC<QuizCardProps> = ({
   // Multiple Choice Mode
   if (mode === 'choice') {
     return (
-      <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
+      <div
+        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+        style={{ backgroundColor: 'hsl(var(--learn-quiz-card))' }}
+      >
         <div className="text-center mb-6">
           <span className="text-sm text-muted-foreground">{surahName} : {ayahNumber}</span>
           {useTajweed ? (
             <p 
-              className="tajweed-text text-foreground text-center mt-4 mb-6"
-              style={{ fontSize: '1.5rem', lineHeight: '2.4' }}
+              className="tajweed-text text-center mt-4 mb-6"
+              style={{ fontSize: '1.5rem', lineHeight: '2.4', color: 'hsl(var(--learn-quiz-arabic))' }}
               dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
             />
           ) : (
-            <p className="arabic-text text-2xl text-foreground leading-loose mt-4 mb-6">
+            <p className="arabic-text text-2xl leading-loose mt-4 mb-6" style={{ color: 'hsl(var(--learn-quiz-arabic))' }}>
               {arabicText}
             </p>
           )}
@@ -318,6 +321,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                 showResult && index === selectedChoice && index !== correctChoice && "border-destructive bg-destructive/10",
                 !showResult && "border-border hover:border-primary/50"
               )}
+              style={{ color: 'hsl(var(--learn-quiz-translation))' }}
             >
               {choice}
             </button>
@@ -357,20 +361,23 @@ const QuizCard: React.FC<QuizCardProps> = ({
   const displayText = createFillInBlankDisplay();
   
   return (
-    <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
+    <div
+      className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+      style={{ backgroundColor: 'hsl(var(--learn-quiz-card))' }}
+    >
       <span className="text-sm text-muted-foreground">{surahName} : {ayahNumber}</span>
       
       <div className="my-6">
         <p className="text-muted-foreground text-center mb-4">Complete the verse:</p>
         {useTajweed ? (
           <p 
-            className="tajweed-text text-foreground leading-loose text-center"
-            style={{ fontSize: '1.5rem', lineHeight: '2.5' }}
+            className="tajweed-text leading-loose text-center"
+            style={{ fontSize: '1.5rem', lineHeight: '2.5', color: 'hsl(var(--learn-quiz-arabic))' }}
             dir="rtl"
             dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(displayText) }}
           />
         ) : (
-          <p className="arabic-text text-2xl text-foreground leading-loose text-center" dir="rtl">
+          <p className="arabic-text text-2xl leading-loose text-center" dir="rtl" style={{ color: 'hsl(var(--learn-quiz-arabic))' }}>
             {displayText}
           </p>
         )}
@@ -390,6 +397,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                 showResult && index === selectedChoice && index !== correctChoice && "border-destructive bg-destructive/10",
                 !showResult && "border-border hover:border-primary/50"
               )}
+              style={{ color: 'hsl(var(--learn-quiz-arabic))' }}
             >
               {cleanChoice}
             </button>
