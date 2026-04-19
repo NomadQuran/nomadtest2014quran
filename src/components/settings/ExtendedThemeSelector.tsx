@@ -742,11 +742,25 @@ const ExtendedThemeSelector: React.FC = () => {
   });
 
   const [learnTheme, setLearnTheme] = useState<LearnTheme>(() => loadLearnTheme());
+  const learnThemeHydratedRef = useRef(false);
 
-  // Persist + apply learn-card theme whenever it changes
+  // Persist locally + push to cloud (debounced) whenever it changes
   useEffect(() => {
     saveLearnTheme(learnTheme);
-  }, [learnTheme]);
+
+    // Skip cloud write on first mount (initial hydrate from localStorage)
+    if (!learnThemeHydratedRef.current) {
+      learnThemeHydratedRef.current = true;
+      return;
+    }
+
+    if (!isAuthenticated) return;
+    const t = setTimeout(() => {
+      // updateSettings accepts arbitrary profile fields; cast for new column
+      updateSettings({ learn_card_theme: learnTheme as any } as any);
+    }, 600);
+    return () => clearTimeout(t);
+  }, [learnTheme, isAuthenticated, updateSettings]);
 
   const updateLearnColor = (
     surface: LearnSurfaceKey,
