@@ -103,3 +103,89 @@ export function saveLearnTheme(theme: LearnTheme): void {
 export function resetLearnSurface(theme: LearnTheme, surface: LearnSurfaceKey): LearnTheme {
   return { ...theme, [surface]: { ...DEFAULT_LEARN_THEME[surface] } };
 }
+
+/**
+ * Curated preset color combinations applied across all three learn surfaces
+ * (quiz, practice, review) in one tap. Each preset is intentionally readable
+ * — high-contrast text on its chosen background.
+ */
+export interface LearnThemePreset {
+  id: string;
+  name: string;
+  description: string;
+  /** Small swatch shown in the chip — HSL background hint. */
+  swatch: string;
+  theme: LearnTheme;
+}
+
+const makeUniform = (card: string, arabic: string, translation: string): LearnTheme => ({
+  quiz: { card, arabic, translation },
+  practice: { card, arabic, translation },
+  review: { card, arabic, translation },
+});
+
+export const LEARN_THEME_PRESETS: LearnThemePreset[] = [
+  {
+    id: 'default',
+    name: 'Default',
+    description: 'Matches the app baseline',
+    swatch: '140 14% 15%',
+    theme: DEFAULT_LEARN_THEME,
+  },
+  {
+    id: 'parchment',
+    name: 'Parchment',
+    description: 'Warm cream with deep ink',
+    swatch: '40 45% 88%',
+    theme: makeUniform('40 45% 88%', '30 35% 18%', '30 25% 28%'),
+  },
+  {
+    id: 'midnight',
+    name: 'Midnight',
+    description: 'Deep navy with soft gold',
+    swatch: '220 35% 12%',
+    theme: makeUniform('220 35% 12%', '42 75% 78%', '210 20% 88%'),
+  },
+  {
+    id: 'high-contrast',
+    name: 'High Contrast',
+    description: 'Pure black on white',
+    swatch: '0 0% 100%',
+    theme: makeUniform('0 0% 100%', '0 0% 5%', '0 0% 15%'),
+  },
+  {
+    id: 'sage',
+    name: 'Sage',
+    description: 'Calm green with cream text',
+    swatch: '140 22% 22%',
+    theme: makeUniform('140 22% 22%', '40 30% 90%', '40 15% 85%'),
+  },
+  {
+    id: 'rose-quartz',
+    name: 'Rose Quartz',
+    description: 'Soft pink with plum text',
+    swatch: '340 35% 90%',
+    theme: makeUniform('340 35% 90%', '340 40% 22%', '340 25% 32%'),
+  },
+  {
+    id: 'forest-night',
+    name: 'Forest Night',
+    description: 'Deep emerald with mint',
+    swatch: '160 40% 12%',
+    theme: makeUniform('160 40% 12%', '150 45% 80%', '150 25% 85%'),
+  },
+  {
+    id: 'sand',
+    name: 'Sand',
+    description: 'Desert warmth, dark text',
+    swatch: '35 50% 82%',
+    theme: makeUniform('35 50% 82%', '25 45% 22%', '25 30% 32%'),
+  },
+];
+
+export function applyLearnPreset(presetId: string): LearnTheme {
+  const preset = LEARN_THEME_PRESETS.find((p) => p.id === presetId);
+  const next = preset ? preset.theme : DEFAULT_LEARN_THEME;
+  saveLearnTheme(next);
+  return next;
+}
