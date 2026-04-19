@@ -1580,6 +1580,32 @@ const ExtendedThemeSelector: React.FC = () => {
 
       {/* Live Preview */}
       <ThemePreview theme={customTheme} />
+
+      {/* Export / Import dialogs */}
+      <ExportImportDialog
+        open={mainExportOpen}
+        onOpenChange={setMainExportOpen}
+        data={customTheme}
+        validate={(parsed) => validateMainTheme(parsed)}
+        onImport={(snapshot) => setCustomTheme(snapshot as CustomTheme)}
+        filename="nomad-theme"
+        title="Export / Import theme"
+        description="Copy or download your full color setup, or paste a snippet to apply someone else's."
+      />
+      <ExportImportDialog
+        open={learnExportOpen}
+        onOpenChange={setLearnExportOpen}
+        data={learnTheme}
+        validate={(parsed) => parseLearnThemeFromJson(parsed)}
+        onImport={(snapshot) => {
+          const next = snapshot as LearnTheme;
+          setLearnTheme(next);
+          saveLearnTheme(next);
+        }}
+        filename="nomad-learn-theme"
+        title="Export / Import Learn theme"
+        description="Share your Learn-card colors (Quiz, Practice, Review) as a snippet."
+      />
     </div>
   );
 };
