@@ -142,6 +142,15 @@ export class SurahStreamPlayer {
 
   stop(): void {
     this.destroyed = true;
+    // Detach all listeners so a subsequent single-ayah playback on the
+    // same <audio> element isn't shadowed by stale stream callbacks.
+    try {
+      this.audio.removeEventListener('play', this.onPlayListener);
+      this.audio.removeEventListener('pause', this.onPauseListener);
+      this.audio.removeEventListener('timeupdate', this.onTimeUpdateListener);
+      this.audio.removeEventListener('ended', this.onEndedListener);
+      this.audio.removeEventListener('error', this.onErrorListener);
+    } catch {}
     try {
       this.audio.pause();
       this.audio.removeAttribute('src');
@@ -238,10 +247,21 @@ export class SurahStreamPlayer {
 
     this.qcomAudio = cached;
     this.qcomSurah = surahNumber;
+    this.deepPrefetchFired = false;
 
-    // Pre-warm the NEXT surah so the next `ended` handler hits cache.
-    if (surahNumber < this.opts.surahEnd && surahNumber < 114) {
+    // Mark this surah as cached for offline range playback. The full-surah
+    // MP3 is now in the SW Cache (or will be once it loads), so the user
+    // can replay this range offline.
+    try { markSurahStreamCached(this.opts.reciterId, surahNumber); } catch {}
+
+    // Pre-warm the NEXT TWO surahs so subsequent `ended` handlers always
+    // hit cache, even when the screen is off and the JS event loop is
+    // throttled.
+    if (surahNumber + 1 <= this.opts.surahEnd && surahNumber + 1 <= 114) {
       this.prefetchQuranCom(surahNumber + 1);
+    }
+    if (surahNumber + 2 <= this.opts.surahEnd && surahNumber + 2 <= 114) {
+      this.prefetchQuranCom(surahNumber + 2);
     }
 
     // Notify UI BEFORE play() so React state is in sync.
@@ -283,26 +303,30 @@ export class SurahStreamPlayer {
   }
 
   private attachListeners(): void {
-    this.audio.addEventListener('play', () => {
-      if (!this.destroyed) this.opts.onPlay?.();
-    });
-    this.audio.addEventListener('pause', () => {
-      if (!this.destroyed) this.opts.onPause?.();
-    });
-    this.audio.addEventListener('timeupdate', () => this.handleTimeUpdate());
-    this.audio.addEventListener('ended', () => this.handleEnded());
-    this.audio.addEventListener('error', () => {
-      if (this.destroyed) return;
-      if (!this.audio.currentSrc) return;
-      const msg = this.audio.error?.message || `audio error code ${this.audio.error?.code ?? '?'}`;
-      this.diagnostics.lastError = msg;
-      console.warn('[SurahStream] error:', msg);
-      this.advanceToNextSurah();
-    });
+    this.audio.addEventListener('play', this.onPlayListener);
+    this.audio.addEventListener('pause', this.onPauseListener);
+    this.audio.addEventListener('timeupdate', this.onTimeUpdateListener);
+    this.audio.addEventListener('ended', this.onEndedListener);
+    this.audio.addEventListener('error', this.onErrorListener);
   }
 
   private handleTimeUpdate(): void {
     if (this.destroyed) return;
+
+    // Halfway-mark deeper prefetch — by this point the next surah's
+    // timings + MP3 should already be cached, but reissue the request
+    // anyway in case the initial prefetch failed (network race) or got
+    // throttled before the audio body landed in the SW cache.
+    const dur = this.audio.duration;
+    if (
+      !this.deepPrefetchFired &&
+      Number.isFinite(dur) && dur > 0 &&
+      this.audio.currentTime >= dur * 0.5
+    ) {
+      this.deepPrefetchFired = true;
+      this.prefetchQuranCom(this.currentSurah + 1);
+      this.prefetchQuranCom(this.currentSurah + 2);
+    }
 
     // Report ayah changes for UI highlighting using exact timings.
     const ayah = this.estimateAyah();
