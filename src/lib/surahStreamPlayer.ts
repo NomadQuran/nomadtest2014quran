@@ -60,6 +60,24 @@ export class SurahStreamPlayer {
   /** Quran.com chapter audio + exact verse timings for current surah. */
   private qcomAudio: ChapterAudio | null = null;
   private qcomSurah: number = -1;
+  /** Tracks which upcoming surahs we've already kicked off prefetches for. */
+  private prefetchedSurahs = new Set<number>();
+  /** Have we triggered the deeper "halfway" prefetch for the current surah? */
+  private deepPrefetchFired = false;
+
+  // Bound listener references so we can remove them on stop().
+  private onPlayListener = () => { if (!this.destroyed) this.opts.onPlay?.(); };
+  private onPauseListener = () => { if (!this.destroyed) this.opts.onPause?.(); };
+  private onTimeUpdateListener = () => this.handleTimeUpdate();
+  private onEndedListener = () => this.handleEnded();
+  private onErrorListener = () => {
+    if (this.destroyed) return;
+    if (!this.audio.currentSrc) return;
+    const msg = this.audio.error?.message || `audio error code ${this.audio.error?.code ?? '?'}`;
+    this.diagnostics.lastError = msg;
+    console.warn('[SurahStream] error:', msg);
+    this.advanceToNextSurah();
+  };
 
   diagnostics = {
     surahLoadsTotal: 0,
@@ -76,15 +94,26 @@ export class SurahStreamPlayer {
     this.opts = opts;
     this.currentSurah = opts.surahStart;
     this.attachListeners();
-    // Warm the Quran.com cache for the first surah so the synchronous
-    // load path inside start() can use it. Fire-and-forget.
+    // Aggressively warm cache for the first 2 surahs so screen-off
+    // transitions never need a fresh network round-trip.
     this.prefetchQuranCom(opts.surahStart);
+    this.prefetchQuranCom(opts.surahStart + 1);
   }
 
   /** Pre-fetch Quran.com chapter audio + timings (no-op if unsupported). */
   private prefetchQuranCom(surahNumber: number): void {
+    if (surahNumber < 1 || surahNumber > 114) return;
+    if (this.prefetchedSurahs.has(surahNumber)) return;
+    this.prefetchedSurahs.add(surahNumber);
     if (!isQuranComSupported(this.opts.reciterId)) return;
-    fetchChapterAudio(this.opts.reciterId, surahNumber).catch(() => {});
+    fetchChapterAudio(this.opts.reciterId, surahNumber).then((data) => {
+      // Trigger SW to cache the actual MP3 too — without this, only the
+      // timings JSON is cached and screen-off advance still has to fetch
+      // the audio body from the network.
+      if (data?.audioUrl) {
+        fetch(data.audioUrl).catch(() => {});
+      }
+    }).catch(() => {});
   }
 
   /** MUST run synchronously inside the user gesture. */
