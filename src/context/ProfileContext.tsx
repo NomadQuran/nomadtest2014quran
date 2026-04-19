@@ -177,6 +177,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
           word_by_word_mode: (newProfile as any).word_by_word_mode ?? false,
           pinned_ayahs: (newProfile as any).pinned_ayahs || null,
           ayah_bookmarks: (newProfile as any).ayah_bookmarks || null,
+          learn_card_theme: (newProfile as any).learn_card_theme || null,
         };
         
         setProfile(profileData);
