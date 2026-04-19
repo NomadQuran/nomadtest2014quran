@@ -807,7 +807,29 @@ const ExtendedThemeSelector: React.FC = () => {
     toast.success(`Removed "${name}"`);
   };
 
-  // Persist locally + push to cloud (debounced) whenever it changes
+  // Export / Import dialog state
+  const [mainExportOpen, setMainExportOpen] = useState(false);
+  const [learnExportOpen, setLearnExportOpen] = useState(false);
+
+  // Validate an arbitrary parsed JSON value as a CustomTheme. All HSL color
+  // fields must be present as strings; missing fields fall back to defaults
+  // (so we accept partial themes from older exports).
+  const validateMainTheme = (parsed: unknown): CustomTheme | null => {
+    if (!parsed || typeof parsed !== 'object') return null;
+    const v = parsed as Record<string, unknown>;
+    const hasAnyKey = ['primary', 'background', 'card', 'foreground', 'arabicText'].some(
+      (k) => typeof v[k] === 'string'
+    );
+    if (!hasAnyKey) return null;
+    const merged: CustomTheme = { ...defaultTheme };
+    (Object.keys(defaultTheme) as (keyof CustomTheme)[]).forEach((k) => {
+      if (typeof v[k as string] === 'string') {
+        (merged as Record<string, string>)[k as string] = v[k as string] as string;
+      }
+    });
+    return merged;
+  };
+
   useEffect(() => {
     saveLearnTheme(learnTheme);
 
