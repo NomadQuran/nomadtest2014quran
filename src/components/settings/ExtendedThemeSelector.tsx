@@ -1536,6 +1536,13 @@ const ExtendedThemeSelector: React.FC = () => {
         title="Export / Import theme"
         description="Copy or download your full color setup (including Learn cards), or paste a snippet to apply someone else's."
       />
+
+      {/* Send the unified theme to a friend as a chat message */}
+      <ShareThemeDialog
+        open={sendThemeOpen}
+        onOpenChange={setSendThemeOpen}
+        bundle={{ theme: customTheme as unknown as Record<string, string>, learn: learnTheme }}
+      />
     </div>
   );
 };
