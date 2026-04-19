@@ -1318,25 +1318,33 @@ const ExtendedThemeSelector: React.FC = () => {
                           : "border-border hover:border-primary/50"
                       )}
                     >
-                      <button
-                        type="button"
-                        onClick={() => handleApplyMainPreset(preset)}
-                        className="block w-full text-left"
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <p className="text-xs font-medium truncate pr-1">{preset.name}</p>
-                          {JSON.stringify(customTheme) === JSON.stringify(preset.theme) && (
-                            <Check className="w-3.5 h-3.5 text-primary shrink-0" />
-                          )}
-                        </div>
-                        <div className="flex gap-1 mb-2">
-                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.primary})` }} />
-                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.background})` }} />
-                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.surahHeader})` }} />
-                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.ayahCard})` }} />
-                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.arabicText})` }} />
-                        </div>
-                      </button>
+                      {(() => {
+                        // Backward-compat: older entries are bare CustomTheme objects.
+                        const raw = preset.theme as unknown as { theme?: CustomTheme } & CustomTheme;
+                        const main: CustomTheme = (raw && typeof raw === 'object' && 'theme' in raw && raw.theme)
+                          ? raw.theme
+                          : (raw as CustomTheme);
+                        const isActive = JSON.stringify(customTheme) === JSON.stringify(main);
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => handleApplyMainPreset(preset)}
+                            className="block w-full text-left"
+                          >
+                            <div className="flex items-center justify-between mb-1">
+                              <p className="text-xs font-medium truncate pr-1">{preset.name}</p>
+                              {isActive && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
+                            </div>
+                            <div className="flex gap-1 mb-2">
+                              <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${main.primary})` }} />
+                              <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${main.background})` }} />
+                              <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${main.surahHeader})` }} />
+                              <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${main.ayahCard})` }} />
+                              <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${main.arabicText})` }} />
+                            </div>
+                          </button>
+                        );
+                      })()}
                       <Button
                         variant="ghost"
                         size="sm"
