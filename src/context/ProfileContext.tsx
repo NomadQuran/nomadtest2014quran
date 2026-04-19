@@ -56,6 +56,7 @@ export interface Profile {
   word_by_word_mode: boolean;
   pinned_ayahs: Json | null;
   ayah_bookmarks: Json | null;
+  learn_card_theme: Json | null;
 }
 
 interface ProfileContextType {
