@@ -102,7 +102,10 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
 
   if (failedToGenerate) {
     return (
-      <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
+      <div
+        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+        style={{ backgroundColor: 'hsl(var(--learn-quiz-card))' }}
+      >
         <div className="flex flex-col items-center justify-center h-48 gap-3">
           <p className="text-muted-foreground text-sm text-center">
             {questionError === 'too_few_words' 
