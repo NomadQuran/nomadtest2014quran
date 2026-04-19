@@ -38,7 +38,7 @@ interface ShareThemeDialogProps {
 
 const ShareThemeDialog: React.FC<ShareThemeDialogProps> = ({ open, onOpenChange, bundle }) => {
   const { user } = useAuth();
-  const { friends, loading } = useFriends();
+  const { friends, loading } = useFriends(user?.id);
   const [query, setQuery] = useState('');
   const [sendingId, setSendingId] = useState<string | null>(null);
   const [senderUsername, setSenderUsername] = useState<string | undefined>(undefined);

@@ -33,10 +33,6 @@ export const THEME_MESSAGE_PREFIX = '__nomad_theme::v1::';
 
 /** Base64-encode a UTF-8 string safely (handles non-Latin chars). */
 function encodeBase64(input: string): string {
-  if (typeof window === 'undefined') {
-    // Node fallback (tests / SSR)
-    return Buffer.from(input, 'utf-8').toString('base64');
-  }
   // btoa only accepts Latin-1; round-trip via TextEncoder for safety.
   const bytes = new TextEncoder().encode(input);
   let binary = '';
@@ -47,9 +43,6 @@ function encodeBase64(input: string): string {
 }
 
 function decodeBase64(input: string): string {
-  if (typeof window === 'undefined') {
-    return Buffer.from(input, 'base64').toString('utf-8');
-  }
   const binary = atob(input);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
