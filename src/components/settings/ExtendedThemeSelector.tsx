@@ -756,56 +756,49 @@ const ExtendedThemeSelector: React.FC = () => {
   const [learnTheme, setLearnTheme] = useState<LearnTheme>(() => loadLearnTheme());
   const learnThemeHydratedRef = useRef(false);
 
-  // User-saved presets (local-only, persisted in localStorage)
-  const [mainPresets, setMainPresets] = useState<MainCustomPreset<CustomTheme>[]>(() => loadMainPresets<CustomTheme>());
-  const [learnPresets, setLearnPresets] = useState<MainCustomPreset<LearnTheme>[]>(() => loadLearnPresets());
+  // Unified user-saved presets — each snapshot captures BOTH the main color
+  // theme and the Learn-card theme so a preset fully restores the look.
+  interface UnifiedPresetBundle {
+    theme: CustomTheme;
+    learn: LearnTheme;
+  }
+  const [mainPresets, setMainPresets] = useState<MainCustomPreset<UnifiedPresetBundle>[]>(
+    () => loadMainPresets<UnifiedPresetBundle>(),
+  );
   const [mainPresetName, setMainPresetName] = useState('');
-  const [learnPresetName, setLearnPresetName] = useState('');
 
   const handleSaveMainPreset = () => {
     if (!mainPresetName.trim()) {
       toast.error('Give your preset a name');
       return;
     }
-    const next = saveMainPreset<CustomTheme>(mainPresetName, customTheme);
+    const bundle: UnifiedPresetBundle = { theme: customTheme, learn: learnTheme };
+    const next = saveMainPreset<UnifiedPresetBundle>(mainPresetName, bundle);
     setMainPresets(next);
     setMainPresetName('');
     toast.success('Preset saved');
   };
 
-  const handleApplyMainPreset = (preset: MainCustomPreset<CustomTheme>) => {
-    setCustomTheme(preset.theme);
+  const handleApplyMainPreset = (preset: MainCustomPreset<UnifiedPresetBundle>) => {
+    // Backward-compat: older saved presets stored a bare CustomTheme directly.
+    const raw = preset.theme as unknown;
+    if (raw && typeof raw === 'object' && 'theme' in raw && 'learn' in raw) {
+      const bundle = raw as UnifiedPresetBundle;
+      setCustomTheme(bundle.theme);
+      setLearnTheme(bundle.learn);
+      saveLearnTheme(bundle.learn);
+    } else {
+      setCustomTheme(raw as CustomTheme);
+    }
     toast.success(`Applied "${preset.name}"`);
   };
 
   const handleDeleteMainPreset = (id: string, name: string) => {
-    const next = deleteMainPreset(id) as MainCustomPreset<CustomTheme>[];
+    const next = deleteMainPreset(id) as MainCustomPreset<UnifiedPresetBundle>[];
     setMainPresets(next);
     toast.success(`Removed "${name}"`);
   };
 
-  const handleSaveLearnPreset = () => {
-    if (!learnPresetName.trim()) {
-      toast.error('Give your preset a name');
-      return;
-    }
-    const next = saveLearnPreset(learnPresetName, learnTheme);
-    setLearnPresets(next);
-    setLearnPresetName('');
-    toast.success('Learn preset saved');
-  };
-
-  const handleApplyLearnPreset = (preset: MainCustomPreset<LearnTheme>) => {
-    setLearnTheme(preset.theme);
-    saveLearnTheme(preset.theme);
-    toast.success(`Applied "${preset.name}"`);
-  };
-
-  const handleDeleteLearnPreset = (id: string, name: string) => {
-    const next = deleteLearnPreset(id);
-    setLearnPresets(next);
-    toast.success(`Removed "${name}"`);
-  };
 
   // Export / Import dialog state
   const [mainExportOpen, setMainExportOpen] = useState(false);
