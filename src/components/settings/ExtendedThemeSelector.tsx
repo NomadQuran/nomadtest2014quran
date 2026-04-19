@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Palette, RotateCcw, Type, BookOpen, Square, Layers, Check, Sparkles, ImageIcon, X, LayoutGrid, Heading, FileText, ChevronDown, Grid3X3, Image, GraduationCap, Save, Trash2, Plus, Upload } from 'lucide-react';
+import { Palette, RotateCcw, Type, BookOpen, Square, Layers, Check, Sparkles, ImageIcon, X, LayoutGrid, Heading, FileText, ChevronDown, Grid3X3, Image, GraduationCap, Save, Trash2, Plus, Upload, Send } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -57,6 +57,7 @@ import courtyardFountain from '@/assets/backgrounds/courtyard-fountain.jpg';
 import mihrabGolden from '@/assets/backgrounds/mihrab-golden.jpg';
 import archesCorridor from '@/assets/backgrounds/arches-corridor.jpg';
 import geometricCeiling from '@/assets/backgrounds/geometric-ceiling.jpg';
+import ShareThemeDialog from '@/components/social/ShareThemeDialog';
 
 const backgroundImageOptions = [
   { id: 'none', name: 'None', src: null, isPattern: false },
@@ -802,6 +803,7 @@ const ExtendedThemeSelector: React.FC = () => {
 
   // Export / Import dialog state
   const [mainExportOpen, setMainExportOpen] = useState(false);
+  const [sendThemeOpen, setSendThemeOpen] = useState(false);
   
 
   // Validate an arbitrary parsed JSON value as a CustomTheme. All HSL color
@@ -1213,6 +1215,10 @@ const ExtendedThemeSelector: React.FC = () => {
             </div>
           </div>
           <div className="flex items-center gap-1">
+            <Button variant="ghost" size="sm" onClick={() => setSendThemeOpen(true)}>
+              <Send className="w-4 h-4 mr-1" />
+              Send
+            </Button>
             <Button variant="ghost" size="sm" onClick={() => setMainExportOpen(true)}>
               <Upload className="w-4 h-4 mr-1" />
               Share
