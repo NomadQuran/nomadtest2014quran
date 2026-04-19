@@ -48,10 +48,10 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
   }, []);
 
   const tabs: { id: PreviewTab; label: string }[] = [
-    { id: 'full', label: 'Full Page' },
-    { id: 'surah-list', label: 'Surah List' },
+    { id: 'full', label: 'Full' },
+    { id: 'surah-list', label: 'List' },
     { id: 'surah-header', label: 'Header' },
-    { id: 'ayah-card', label: 'Ayah Card' },
+    { id: 'ayah-card', label: 'Ayah' },
     { id: 'learn', label: 'Learn' },
   ];
 
