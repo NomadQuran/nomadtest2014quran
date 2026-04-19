@@ -13,6 +13,7 @@ import { useProfile } from '@/context/ProfileContext';
 import { toast } from 'sonner';
 import HSLColorPicker from '@/components/settings/theme/HSLColorPicker';
 import ThemePreview from '@/components/settings/theme/ThemePreview';
+import ExportImportDialog from '@/components/settings/theme/ExportImportDialog';
 import {
   loadLearnTheme,
   saveLearnTheme,
