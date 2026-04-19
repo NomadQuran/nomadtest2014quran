@@ -19,6 +19,7 @@ import {
   saveLearnTheme,
   resetLearnSurface,
   applyLearnPreset,
+  parseLearnThemeFromJson,
   LEARN_THEME_PRESETS,
   DEFAULT_LEARN_THEME,
   type LearnTheme,
