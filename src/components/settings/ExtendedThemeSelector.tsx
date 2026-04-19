@@ -802,7 +802,7 @@ const ExtendedThemeSelector: React.FC = () => {
 
   // Export / Import dialog state
   const [mainExportOpen, setMainExportOpen] = useState(false);
-  const [learnExportOpen, setLearnExportOpen] = useState(false);
+  
 
   // Validate an arbitrary parsed JSON value as a CustomTheme. All HSL color
   // fields must be present as strings; missing fields fall back to defaults
