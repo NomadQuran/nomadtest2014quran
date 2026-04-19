@@ -1222,34 +1222,112 @@ const ExtendedThemeSelector: React.FC = () => {
         </div>
 
         {activeSection === 'presets' ? (
-          <div className="grid grid-cols-2 gap-2">
-            {themePresets.map((preset) => (
-              <button
-                key={preset.id}
-                onClick={() => applyPreset(preset)}
-                className={cn(
-                  "p-3 rounded-xl border text-left transition-all hover:border-primary/50",
-                  JSON.stringify(customTheme) === JSON.stringify(preset.colors)
-                    ? "border-primary bg-primary/5"
-                    : "border-border"
-                )}
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <p className="text-xs font-medium">{preset.name}</p>
-                  {JSON.stringify(customTheme) === JSON.stringify(preset.colors) && (
-                    <Check className="w-3.5 h-3.5 text-primary" />
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-2">
+              {themePresets.map((preset) => (
+                <button
+                  key={preset.id}
+                  onClick={() => applyPreset(preset)}
+                  className={cn(
+                    "p-3 rounded-xl border text-left transition-all hover:border-primary/50",
+                    JSON.stringify(customTheme) === JSON.stringify(preset.colors)
+                      ? "border-primary bg-primary/5"
+                      : "border-border"
                   )}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <p className="text-xs font-medium">{preset.name}</p>
+                    {JSON.stringify(customTheme) === JSON.stringify(preset.colors) && (
+                      <Check className="w-3.5 h-3.5 text-primary" />
+                    )}
+                  </div>
+                  <p className="text-[10px] text-muted-foreground mb-2">{preset.description}</p>
+                  <div className="flex gap-1">
+                    <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.colors.primary})` }} />
+                    <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.colors.background})` }} />
+                    <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.colors.surahHeader})` }} />
+                    <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.colors.ayahCard})` }} />
+                    <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.colors.arabicText})` }} />
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <Separator />
+
+            {/* My saved presets */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider">My Presets</h4>
+                <span className="text-[10px] text-muted-foreground">{mainPresets.length} saved</span>
+              </div>
+              <p className="text-[10px] text-muted-foreground">
+                Save the current colors as a named preset you can apply later.
+              </p>
+              <div className="flex gap-2">
+                <Input
+                  value={mainPresetName}
+                  onChange={(e) => setMainPresetName(e.target.value)}
+                  placeholder="e.g. My Sunset"
+                  maxLength={32}
+                  className="h-9 text-xs"
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSaveMainPreset(); } }}
+                />
+                <Button size="sm" onClick={handleSaveMainPreset} className="h-9 shrink-0">
+                  <Save className="w-3.5 h-3.5 mr-1" />
+                  Save
+                </Button>
+              </div>
+
+              {mainPresets.length === 0 ? (
+                <p className="text-[10px] text-muted-foreground italic py-2">
+                  No saved presets yet. Tweak colors in the Custom tab, then save here.
+                </p>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  {mainPresets.map((preset) => (
+                    <div
+                      key={preset.id}
+                      className={cn(
+                        "p-3 rounded-xl border text-left transition-all",
+                        JSON.stringify(customTheme) === JSON.stringify(preset.theme)
+                          ? "border-primary bg-primary/5"
+                          : "border-border hover:border-primary/50"
+                      )}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleApplyMainPreset(preset)}
+                        className="block w-full text-left"
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <p className="text-xs font-medium truncate pr-1">{preset.name}</p>
+                          {JSON.stringify(customTheme) === JSON.stringify(preset.theme) && (
+                            <Check className="w-3.5 h-3.5 text-primary shrink-0" />
+                          )}
+                        </div>
+                        <div className="flex gap-1 mb-2">
+                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.primary})` }} />
+                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.background})` }} />
+                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.surahHeader})` }} />
+                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.ayahCard})` }} />
+                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.arabicText})` }} />
+                        </div>
+                      </button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteMainPreset(preset.id, preset.name)}
+                        className="h-6 px-1.5 text-[10px] text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 className="w-3 h-3 mr-1" />
+                        Delete
+                      </Button>
+                    </div>
+                  ))}
                 </div>
-                <p className="text-[10px] text-muted-foreground mb-2">{preset.description}</p>
-                <div className="flex gap-1">
-                  <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.colors.primary})` }} />
-                  <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.colors.background})` }} />
-                  <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.colors.surahHeader})` }} />
-                  <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.colors.ayahCard})` }} />
-                  <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.colors.arabicText})` }} />
-                </div>
-              </button>
-            ))}
+              )}
+            </div>
           </div>
         ) : (
           <Tabs defaultValue="page" className="w-full">
