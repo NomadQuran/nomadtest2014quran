@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Palette, RotateCcw, Type, BookOpen, Square, Layers, Check, Sparkles, ImageIcon, X, LayoutGrid, Heading, FileText, ChevronDown, Grid3X3, Image, GraduationCap } from 'lucide-react';
+import { Palette, RotateCcw, Type, BookOpen, Square, Layers, Check, Sparkles, ImageIcon, X, LayoutGrid, Heading, FileText, ChevronDown, Grid3X3, Image, GraduationCap, Save, Trash2, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -22,6 +23,15 @@ import {
   type LearnTheme,
   type LearnSurfaceKey,
 } from '@/lib/learnTheme';
+import {
+  loadMainPresets,
+  saveMainPreset,
+  deleteMainPreset,
+  loadLearnPresets,
+  saveLearnPreset,
+  deleteLearnPreset,
+  type MainCustomPreset,
+} from '@/lib/customPresets';
 
 // Import background images
 import alhambraInterior from '@/assets/backgrounds/alhambra-interior.jpg';
