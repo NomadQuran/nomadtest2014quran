@@ -27,6 +27,7 @@ import {
   peekQuranComCache,
   type ChapterAudio,
 } from '@/lib/quranComTimings';
+import { markSurahStreamCached } from '@/lib/audioOfflineCache';
 
 export interface SurahStreamTrack {
   surahNumber: number;
