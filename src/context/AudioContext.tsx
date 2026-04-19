@@ -208,7 +208,10 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     try {
       audio.src = url;
-      if (isIOS) audio.load();
+      // Always call load() — without it, browsers may keep the previous
+      // (full-surah) buffer attached and ignore the new per-ayah src,
+      // which manifests as "tap doesn't play anything" after range mode.
+      audio.load();
       await audio.play();
     } catch (e) {
       setIsLoading(false);
@@ -302,6 +305,13 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         stopPositionTicker();
         releaseWakeLock();
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+        // Clear the stream ref so the next single-ayah tap doesn't try
+        // to tear down a stale (already-ended) stream.
+        if (streamRef.current) {
+          streamRef.current.stop();
+          streamRef.current = null;
+        }
+        engineRef.current = 'idle';
         toast.success('Finished playing selected range');
       },
       onError: (msg) => {
