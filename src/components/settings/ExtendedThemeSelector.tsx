@@ -16,6 +16,8 @@ import {
   loadLearnTheme,
   saveLearnTheme,
   resetLearnSurface,
+  applyLearnPreset,
+  LEARN_THEME_PRESETS,
   DEFAULT_LEARN_THEME,
   type LearnTheme,
   type LearnSurfaceKey,
