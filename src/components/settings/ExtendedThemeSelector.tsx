@@ -756,60 +756,53 @@ const ExtendedThemeSelector: React.FC = () => {
   const [learnTheme, setLearnTheme] = useState<LearnTheme>(() => loadLearnTheme());
   const learnThemeHydratedRef = useRef(false);
 
-  // User-saved presets (local-only, persisted in localStorage)
-  const [mainPresets, setMainPresets] = useState<MainCustomPreset<CustomTheme>[]>(() => loadMainPresets<CustomTheme>());
-  const [learnPresets, setLearnPresets] = useState<MainCustomPreset<LearnTheme>[]>(() => loadLearnPresets());
+  // Unified user-saved presets — each snapshot captures BOTH the main color
+  // theme and the Learn-card theme so a preset fully restores the look.
+  interface UnifiedPresetBundle {
+    theme: CustomTheme;
+    learn: LearnTheme;
+  }
+  const [mainPresets, setMainPresets] = useState<MainCustomPreset<UnifiedPresetBundle>[]>(
+    () => loadMainPresets<UnifiedPresetBundle>(),
+  );
   const [mainPresetName, setMainPresetName] = useState('');
-  const [learnPresetName, setLearnPresetName] = useState('');
 
   const handleSaveMainPreset = () => {
     if (!mainPresetName.trim()) {
       toast.error('Give your preset a name');
       return;
     }
-    const next = saveMainPreset<CustomTheme>(mainPresetName, customTheme);
+    const bundle: UnifiedPresetBundle = { theme: customTheme, learn: learnTheme };
+    const next = saveMainPreset<UnifiedPresetBundle>(mainPresetName, bundle);
     setMainPresets(next);
     setMainPresetName('');
     toast.success('Preset saved');
   };
 
-  const handleApplyMainPreset = (preset: MainCustomPreset<CustomTheme>) => {
-    setCustomTheme(preset.theme);
+  const handleApplyMainPreset = (preset: MainCustomPreset<UnifiedPresetBundle>) => {
+    // Backward-compat: older saved presets stored a bare CustomTheme directly.
+    const raw = preset.theme as unknown;
+    if (raw && typeof raw === 'object' && 'theme' in raw && 'learn' in raw) {
+      const bundle = raw as UnifiedPresetBundle;
+      setCustomTheme(bundle.theme);
+      setLearnTheme(bundle.learn);
+      saveLearnTheme(bundle.learn);
+    } else {
+      setCustomTheme(raw as CustomTheme);
+    }
     toast.success(`Applied "${preset.name}"`);
   };
 
   const handleDeleteMainPreset = (id: string, name: string) => {
-    const next = deleteMainPreset(id) as MainCustomPreset<CustomTheme>[];
+    const next = deleteMainPreset(id) as MainCustomPreset<UnifiedPresetBundle>[];
     setMainPresets(next);
     toast.success(`Removed "${name}"`);
   };
 
-  const handleSaveLearnPreset = () => {
-    if (!learnPresetName.trim()) {
-      toast.error('Give your preset a name');
-      return;
-    }
-    const next = saveLearnPreset(learnPresetName, learnTheme);
-    setLearnPresets(next);
-    setLearnPresetName('');
-    toast.success('Learn preset saved');
-  };
-
-  const handleApplyLearnPreset = (preset: MainCustomPreset<LearnTheme>) => {
-    setLearnTheme(preset.theme);
-    saveLearnTheme(preset.theme);
-    toast.success(`Applied "${preset.name}"`);
-  };
-
-  const handleDeleteLearnPreset = (id: string, name: string) => {
-    const next = deleteLearnPreset(id);
-    setLearnPresets(next);
-    toast.success(`Removed "${name}"`);
-  };
 
   // Export / Import dialog state
   const [mainExportOpen, setMainExportOpen] = useState(false);
-  const [learnExportOpen, setLearnExportOpen] = useState(false);
+  
 
   // Validate an arbitrary parsed JSON value as a CustomTheme. All HSL color
   // fields must be present as strings; missing fields fall back to defaults
@@ -1325,25 +1318,33 @@ const ExtendedThemeSelector: React.FC = () => {
                           : "border-border hover:border-primary/50"
                       )}
                     >
-                      <button
-                        type="button"
-                        onClick={() => handleApplyMainPreset(preset)}
-                        className="block w-full text-left"
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <p className="text-xs font-medium truncate pr-1">{preset.name}</p>
-                          {JSON.stringify(customTheme) === JSON.stringify(preset.theme) && (
-                            <Check className="w-3.5 h-3.5 text-primary shrink-0" />
-                          )}
-                        </div>
-                        <div className="flex gap-1 mb-2">
-                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.primary})` }} />
-                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.background})` }} />
-                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.surahHeader})` }} />
-                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.ayahCard})` }} />
-                          <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${preset.theme.arabicText})` }} />
-                        </div>
-                      </button>
+                      {(() => {
+                        // Backward-compat: older entries are bare CustomTheme objects.
+                        const raw = preset.theme as unknown as { theme?: CustomTheme } & CustomTheme;
+                        const main: CustomTheme = (raw && typeof raw === 'object' && 'theme' in raw && raw.theme)
+                          ? raw.theme
+                          : (raw as CustomTheme);
+                        const isActive = JSON.stringify(customTheme) === JSON.stringify(main);
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => handleApplyMainPreset(preset)}
+                            className="block w-full text-left"
+                          >
+                            <div className="flex items-center justify-between mb-1">
+                              <p className="text-xs font-medium truncate pr-1">{preset.name}</p>
+                              {isActive && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
+                            </div>
+                            <div className="flex gap-1 mb-2">
+                              <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${main.primary})` }} />
+                              <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${main.background})` }} />
+                              <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${main.surahHeader})` }} />
+                              <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${main.ayahCard})` }} />
+                              <div className="w-4 h-4 rounded-full border border-border/50" style={{ backgroundColor: `hsl(${main.arabicText})` }} />
+                            </div>
+                          </button>
+                        );
+                      })()}
                       <Button
                         variant="ghost"
                         size="sm"
@@ -1405,20 +1406,9 @@ const ExtendedThemeSelector: React.FC = () => {
             <TabsContent value="learn" className="mt-0">
               <ScrollArea className="h-[400px] pr-2">
                 <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-[11px] text-muted-foreground leading-relaxed flex-1">
-                      Customize colors for the Learn-page cards independently from the main theme. Changes apply to Quiz, Practice, and Review surfaces.
-                    </p>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setLearnExportOpen(true)}
-                      className="h-8 shrink-0"
-                    >
-                      <Upload className="w-3.5 h-3.5 mr-1" />
-                      Share
-                    </Button>
-                  </div>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    Customize Quiz, Practice, and Review card colors. These are part of your theme — saving a preset or sharing the theme captures these too.
+                  </p>
 
                   {/* Curated presets */}
                   <div className="space-y-2">
@@ -1447,80 +1437,6 @@ const ExtendedThemeSelector: React.FC = () => {
                         </button>
                       ))}
                     </div>
-                  </div>
-
-                  <Separator />
-
-                  {/* User-saved Learn presets */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider">My Learn Presets</h4>
-                      <span className="text-[10px] text-muted-foreground">{learnPresets.length} saved</span>
-                    </div>
-                    <p className="text-[10px] text-muted-foreground">
-                      Save the current Learn-card colors (all 3 surfaces) as a named preset.
-                    </p>
-                    <div className="flex gap-2">
-                      <Input
-                        value={learnPresetName}
-                        onChange={(e) => setLearnPresetName(e.target.value)}
-                        placeholder="e.g. My Cream Cards"
-                        maxLength={32}
-                        className="h-9 text-xs"
-                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSaveLearnPreset(); } }}
-                      />
-                      <Button size="sm" onClick={handleSaveLearnPreset} className="h-9 shrink-0">
-                        <Save className="w-3.5 h-3.5 mr-1" />
-                        Save
-                      </Button>
-                    </div>
-
-                    {learnPresets.length === 0 ? (
-                      <p className="text-[10px] text-muted-foreground italic py-2">
-                        No saved Learn presets yet. Adjust the colors below, then save here.
-                      </p>
-                    ) : (
-                      <div className="space-y-2">
-                        {learnPresets.map((preset) => {
-                          const isActive = JSON.stringify(learnTheme) === JSON.stringify(preset.theme);
-                          return (
-                            <div
-                              key={preset.id}
-                              className={cn(
-                                "flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-colors",
-                                isActive ? "border-primary bg-primary/5" : "border-border bg-card/50",
-                              )}
-                            >
-                              <button
-                                type="button"
-                                onClick={() => handleApplyLearnPreset(preset)}
-                                className="flex items-center gap-2 flex-1 min-w-0 text-left"
-                              >
-                                <div className="flex gap-0.5 shrink-0">
-                                  <span className="w-4 h-6 rounded-l border border-border" style={{ backgroundColor: `hsl(${preset.theme.quiz.card})` }} />
-                                  <span className="w-4 h-6 border-y border-border" style={{ backgroundColor: `hsl(${preset.theme.practice.card})` }} />
-                                  <span className="w-4 h-6 rounded-r border border-border" style={{ backgroundColor: `hsl(${preset.theme.review.card})` }} />
-                                </div>
-                                <span className="min-w-0 flex-1">
-                                  <span className="block text-[11px] font-medium text-foreground truncate">{preset.name}</span>
-                                  <span className="block text-[9px] text-muted-foreground">Quiz · Practice · Review</span>
-                                </span>
-                                {isActive && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
-                              </button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleDeleteLearnPreset(preset.id, preset.name)}
-                                className="h-7 w-7 p-0 shrink-0 text-muted-foreground hover:text-destructive"
-                                aria-label={`Delete ${preset.name}`}
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </Button>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
                   </div>
 
                   <Separator />
@@ -1581,30 +1497,38 @@ const ExtendedThemeSelector: React.FC = () => {
       {/* Live Preview */}
       <ThemePreview theme={customTheme} />
 
-      {/* Export / Import dialogs */}
+      {/* Unified Export / Import dialog — captures both the main theme and the Learn-card theme */}
       <ExportImportDialog
         open={mainExportOpen}
         onOpenChange={setMainExportOpen}
-        data={customTheme}
-        validate={(parsed) => validateMainTheme(parsed)}
-        onImport={(snapshot) => setCustomTheme(snapshot as CustomTheme)}
+        data={{ theme: customTheme, learn: learnTheme }}
+        validate={(parsed) => {
+          if (!parsed || typeof parsed !== 'object') return null;
+          const v = parsed as { theme?: unknown; learn?: unknown } & Record<string, unknown>;
+          // New format: { theme, learn }
+          if ('theme' in v || 'learn' in v) {
+            const main = validateMainTheme(v.theme ?? {});
+            const learn = parseLearnThemeFromJson(v.learn);
+            if (!main && !learn) return null;
+            return {
+              theme: main ?? customTheme,
+              learn: learn ?? learnTheme,
+            };
+          }
+          // Legacy: bare CustomTheme snippet
+          const legacyMain = validateMainTheme(parsed);
+          if (legacyMain) return { theme: legacyMain, learn: learnTheme };
+          return null;
+        }}
+        onImport={(snapshot) => {
+          const bundle = snapshot as { theme: CustomTheme; learn: LearnTheme };
+          setCustomTheme(bundle.theme);
+          setLearnTheme(bundle.learn);
+          saveLearnTheme(bundle.learn);
+        }}
         filename="nomad-theme"
         title="Export / Import theme"
-        description="Copy or download your full color setup, or paste a snippet to apply someone else's."
-      />
-      <ExportImportDialog
-        open={learnExportOpen}
-        onOpenChange={setLearnExportOpen}
-        data={learnTheme}
-        validate={(parsed) => parseLearnThemeFromJson(parsed)}
-        onImport={(snapshot) => {
-          const next = snapshot as LearnTheme;
-          setLearnTheme(next);
-          saveLearnTheme(next);
-        }}
-        filename="nomad-learn-theme"
-        title="Export / Import Learn theme"
-        description="Share your Learn-card colors (Quiz, Practice, Review) as a snippet."
+        description="Copy or download your full color setup (including Learn cards), or paste a snippet to apply someone else's."
       />
     </div>
   );
