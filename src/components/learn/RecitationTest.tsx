@@ -86,21 +86,27 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
       </div>
 
       {/* Arabic Text Card */}
-      <div className="w-full bg-card rounded-2xl p-6 shadow-soft border border-border">
+      <div
+        className="w-full rounded-2xl p-6 shadow-soft border border-border"
+        style={{ backgroundColor: 'hsl(var(--learn-practice-card))' }}
+      >
         {useTajweed ? (
           <p 
             className="tajweed-text text-center"
-            style={{ fontSize: '1.85rem', lineHeight: '2.8' }}
+            style={{ fontSize: '1.85rem', lineHeight: '2.8', color: 'hsl(var(--learn-practice-arabic))' }}
             dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
           />
         ) : (
-          <p className="arabic-text text-2xl md:text-3xl text-foreground leading-loose text-center">
+          <p
+            className="arabic-text text-2xl md:text-3xl leading-loose text-center"
+            style={{ color: 'hsl(var(--learn-practice-arabic))' }}
+          >
             {arabicText}
           </p>
         )}
         
         {showTransliteration && transliteration && (
-          <p className="text-sm text-muted-foreground italic mt-4 text-center">
+          <p className="text-sm italic mt-4 text-center" style={{ color: 'hsl(var(--learn-practice-translation))' }}>
             {transliteration}
           </p>
         )}

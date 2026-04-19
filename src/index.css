@@ -42,6 +42,19 @@ html, body {
   :root {
     --learn-transliteration: 0 0% 95%;
     --learn-translation: 0 0% 95%;
+
+    /* Learn-page card surfaces (independent of main theme) */
+    --learn-quiz-card: 140 14% 15%;
+    --learn-quiz-arabic: 40 25% 88%;
+    --learn-quiz-translation: 0 0% 95%;
+
+    --learn-practice-card: 140 14% 15%;
+    --learn-practice-arabic: 40 25% 88%;
+    --learn-practice-translation: 0 0% 95%;
+
+    --learn-review-card: 140 14% 15%;
+    --learn-review-arabic: 40 25% 88%;
+    --learn-review-translation: 0 0% 95%;
   }
 
   /* Default: Emerald Night - Deep immersive emerald theme */

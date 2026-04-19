@@ -102,7 +102,10 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
 
   if (failedToGenerate) {
     return (
-      <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
+      <div
+        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+        style={{ backgroundColor: 'hsl(var(--learn-quiz-card))' }}
+      >
         <div className="flex flex-col items-center justify-center h-48 gap-3">
           <p className="text-muted-foreground text-sm text-center">
             {questionError === 'too_few_words' 
@@ -117,7 +120,10 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
 
   if (questionLoading || !question) {
     return (
-      <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
+      <div
+        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+        style={{ backgroundColor: 'hsl(var(--learn-quiz-card))' }}
+      >
         <div className="flex flex-col items-center justify-center h-48 gap-3">
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           {questionError && (
@@ -134,7 +140,10 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   }
 
   return (
-    <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
+    <div
+      className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+      style={{ backgroundColor: 'hsl(var(--learn-quiz-card))' }}
+    >
       <div className="flex items-center justify-between mb-4">
         <span className="text-sm text-muted-foreground">{surahName} : {ayahNumber}</span>
         <Button 
@@ -171,11 +180,14 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
                 !isHidden && "bg-muted/30"
               )}
             >
-              <span className={cn(
-                "arabic-text text-lg",
-                isHidden && !isRevealed && "opacity-0 select-none",
-                isRevealed && "text-primary font-semibold"
-              )}>
+              <span
+                className={cn(
+                  "arabic-text text-lg",
+                  isHidden && !isRevealed && "opacity-0 select-none",
+                  isRevealed && "text-primary font-semibold"
+                )}
+                style={!isRevealed && !isHidden ? { color: 'hsl(var(--learn-quiz-arabic))' } : undefined}
+              >
                 {isHidden && !isRevealed ? '؟' : word.text}
               </span>
             </div>
@@ -200,6 +212,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
                 showResult && isSelected && !isCorrect && "border-destructive bg-destructive/10 text-destructive",
                 !showResult && "border-border hover:border-primary/50 active:scale-95"
               )}
+              style={!showResult ? { color: 'hsl(var(--learn-quiz-arabic))' } : undefined}
             >
               {choice}
             </button>

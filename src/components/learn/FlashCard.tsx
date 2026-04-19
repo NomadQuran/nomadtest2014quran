@@ -43,8 +43,8 @@ const FlashCard: React.FC<FlashCardProps> = ({
       >
         {/* Front - Arabic */}
         <div
-          className="w-full bg-card rounded-3xl p-6 shadow-card border border-border flex flex-col min-h-[420px]"
-          style={{ backfaceVisibility: 'hidden' }}
+          className="w-full rounded-3xl p-6 shadow-card border border-border flex flex-col min-h-[420px]"
+          style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--learn-review-card))' }}
         >
           <div className="flex items-center justify-between mb-4">
             <span className="text-sm text-muted-foreground">
@@ -58,13 +58,16 @@ const FlashCard: React.FC<FlashCardProps> = ({
           <div className="flex-1 flex items-center justify-center overflow-y-auto">
             {useTajweed ? (
               <p 
-                className="text-foreground text-center break-words"
-                style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.8' }}
+                className="text-center break-words"
+                style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.8', color: 'hsl(var(--learn-review-arabic))' }}
                 dir="rtl"
                 dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
               />
             ) : (
-              <p className="arabic-text text-3xl text-foreground leading-loose text-center">
+              <p
+                className="arabic-text text-3xl leading-loose text-center"
+                style={{ color: 'hsl(var(--learn-review-arabic))' }}
+              >
                 {arabicText}
               </p>
             )}
@@ -103,7 +106,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
                 {transliteration}
               </p>
             )}
-            <p className="text-lg leading-relaxed text-center" style={{ color: 'hsl(var(--learn-translation))' }}>
+            <p className="text-lg leading-relaxed text-center" style={{ color: 'hsl(var(--learn-review-translation))' }}>
               {translation}
             </p>
           </div>
