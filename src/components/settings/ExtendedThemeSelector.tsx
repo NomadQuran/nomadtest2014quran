@@ -1405,9 +1405,20 @@ const ExtendedThemeSelector: React.FC = () => {
             <TabsContent value="learn" className="mt-0">
               <ScrollArea className="h-[400px] pr-2">
                 <div className="space-y-4">
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    Customize colors for the Learn-page cards independently from the main theme. Changes apply to Quiz, Practice, and Review surfaces.
-                  </p>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[11px] text-muted-foreground leading-relaxed flex-1">
+                      Customize colors for the Learn-page cards independently from the main theme. Changes apply to Quiz, Practice, and Review surfaces.
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setLearnExportOpen(true)}
+                      className="h-8 shrink-0"
+                    >
+                      <Upload className="w-3.5 h-3.5 mr-1" />
+                      Share
+                    </Button>
+                  </div>
 
                   {/* Curated presets */}
                   <div className="space-y-2">
