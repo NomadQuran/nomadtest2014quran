@@ -754,6 +754,57 @@ const ExtendedThemeSelector: React.FC = () => {
   const [learnTheme, setLearnTheme] = useState<LearnTheme>(() => loadLearnTheme());
   const learnThemeHydratedRef = useRef(false);
 
+  // User-saved presets (local-only, persisted in localStorage)
+  const [mainPresets, setMainPresets] = useState<MainCustomPreset<CustomTheme>[]>(() => loadMainPresets<CustomTheme>());
+  const [learnPresets, setLearnPresets] = useState<MainCustomPreset<LearnTheme>[]>(() => loadLearnPresets());
+  const [mainPresetName, setMainPresetName] = useState('');
+  const [learnPresetName, setLearnPresetName] = useState('');
+
+  const handleSaveMainPreset = () => {
+    if (!mainPresetName.trim()) {
+      toast.error('Give your preset a name');
+      return;
+    }
+    const next = saveMainPreset<CustomTheme>(mainPresetName, customTheme);
+    setMainPresets(next);
+    setMainPresetName('');
+    toast.success('Preset saved');
+  };
+
+  const handleApplyMainPreset = (preset: MainCustomPreset<CustomTheme>) => {
+    setCustomTheme(preset.theme);
+    toast.success(`Applied "${preset.name}"`);
+  };
+
+  const handleDeleteMainPreset = (id: string, name: string) => {
+    const next = deleteMainPreset(id) as MainCustomPreset<CustomTheme>[];
+    setMainPresets(next);
+    toast.success(`Removed "${name}"`);
+  };
+
+  const handleSaveLearnPreset = () => {
+    if (!learnPresetName.trim()) {
+      toast.error('Give your preset a name');
+      return;
+    }
+    const next = saveLearnPreset(learnPresetName, learnTheme);
+    setLearnPresets(next);
+    setLearnPresetName('');
+    toast.success('Learn preset saved');
+  };
+
+  const handleApplyLearnPreset = (preset: MainCustomPreset<LearnTheme>) => {
+    setLearnTheme(preset.theme);
+    saveLearnTheme(preset.theme);
+    toast.success(`Applied "${preset.name}"`);
+  };
+
+  const handleDeleteLearnPreset = (id: string, name: string) => {
+    const next = deleteLearnPreset(id);
+    setLearnPresets(next);
+    toast.success(`Removed "${name}"`);
+  };
+
   // Persist locally + push to cloud (debounced) whenever it changes
   useEffect(() => {
     saveLearnTheme(learnTheme);
