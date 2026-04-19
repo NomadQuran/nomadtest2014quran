@@ -1225,6 +1225,38 @@ const ExtendedThemeSelector: React.FC = () => {
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
                     Customize colors for the Learn-page cards independently from the main theme. Changes apply to Quiz, Practice, and Review surfaces.
                   </p>
+
+                  {/* Curated presets */}
+                  <div className="space-y-2">
+                    <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider">Presets</h4>
+                    <p className="text-[10px] text-muted-foreground">Apply a curated combo to all three surfaces in one tap.</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {LEARN_THEME_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => {
+                            const next = applyLearnPreset(preset.id);
+                            setLearnTheme(next);
+                            toast.success(`Applied ${preset.name}`);
+                          }}
+                          className="flex items-center gap-2 rounded-lg border border-border bg-card/50 hover:bg-card transition-colors px-2.5 py-2 text-left"
+                        >
+                          <span
+                            className="w-6 h-6 rounded-md border border-border shrink-0"
+                            style={{ backgroundColor: `hsl(${preset.swatch})` }}
+                          />
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[11px] font-medium text-foreground truncate">{preset.name}</span>
+                            <span className="block text-[9px] text-muted-foreground truncate">{preset.description}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Separator />
+
                   {([
                     { key: 'quiz' as const, title: 'Quiz Cards', subtitle: 'Multiple choice, audio, fill-in-blank' },
                     { key: 'practice' as const, title: 'Practice Card', subtitle: 'Recitation read-and-listen' },
