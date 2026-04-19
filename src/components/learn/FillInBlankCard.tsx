@@ -180,11 +180,14 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
                 !isHidden && "bg-muted/30"
               )}
             >
-              <span className={cn(
-                "arabic-text text-lg",
-                isHidden && !isRevealed && "opacity-0 select-none",
-                isRevealed && "text-primary font-semibold"
-              )}>
+              <span
+                className={cn(
+                  "arabic-text text-lg",
+                  isHidden && !isRevealed && "opacity-0 select-none",
+                  isRevealed && "text-primary font-semibold"
+                )}
+                style={!isRevealed && !isHidden ? { color: 'hsl(var(--learn-quiz-arabic))' } : undefined}
+              >
                 {isHidden && !isRevealed ? '؟' : word.text}
               </span>
             </div>
@@ -209,6 +212,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
                 showResult && isSelected && !isCorrect && "border-destructive bg-destructive/10 text-destructive",
                 !showResult && "border-border hover:border-primary/50 active:scale-95"
               )}
+              style={!showResult ? { color: 'hsl(var(--learn-quiz-arabic))' } : undefined}
             >
               {choice}
             </button>
