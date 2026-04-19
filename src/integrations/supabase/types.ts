@@ -388,6 +388,7 @@ export type Database = {
           frame_variant: string | null
           id: string
           invite_code: string | null
+          learn_card_theme: Json | null
           level: number
           pinned_ayahs: Json | null
           reciter_id: string | null
@@ -419,6 +420,7 @@ export type Database = {
           frame_variant?: string | null
           id: string
           invite_code?: string | null
+          learn_card_theme?: Json | null
           level?: number
           pinned_ayahs?: Json | null
           reciter_id?: string | null
@@ -450,6 +452,7 @@ export type Database = {
           frame_variant?: string | null
           id?: string
           invite_code?: string | null
+          learn_card_theme?: Json | null
           level?: number
           pinned_ayahs?: Json | null
           reciter_id?: string | null
