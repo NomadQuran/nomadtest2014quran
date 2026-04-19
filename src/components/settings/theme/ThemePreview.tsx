@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { Play, BookmarkPlus, Pin, Bookmark, Info, ChevronLeft } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Play, BookmarkPlus, Pin, Bookmark, Info, ChevronLeft, Volume2, RotateCcw, CheckCircle, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { loadLearnTheme, type LearnTheme, LEARN_THEME_STORAGE_KEY } from '@/lib/learnTheme';
 
 interface ThemeColors {
   primary: string;
@@ -25,16 +26,33 @@ interface ThemePreviewProps {
   theme: ThemeColors;
 }
 
-type PreviewTab = 'full' | 'surah-list' | 'surah-header' | 'ayah-card';
+type PreviewTab = 'full' | 'surah-list' | 'surah-header' | 'ayah-card' | 'learn';
 
 const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
   const [activeTab, setActiveTab] = useState<PreviewTab>('full');
+  const [learnTheme, setLearnTheme] = useState<LearnTheme>(() => loadLearnTheme());
+
+  // Re-read learn theme when storage changes (e.g. user edits Learn tab colors)
+  useEffect(() => {
+    const refresh = () => setLearnTheme(loadLearnTheme());
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === LEARN_THEME_STORAGE_KEY) refresh();
+    };
+    window.addEventListener('storage', onStorage);
+    // Poll briefly after mount in case parent updated localStorage in same tab
+    const interval = window.setInterval(refresh, 400);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.clearInterval(interval);
+    };
+  }, []);
 
   const tabs: { id: PreviewTab; label: string }[] = [
     { id: 'full', label: 'Full Page' },
     { id: 'surah-list', label: 'Surah List' },
     { id: 'surah-header', label: 'Header' },
     { id: 'ayah-card', label: 'Ayah Card' },
+    { id: 'learn', label: 'Learn' },
   ];
 
   const renderSurahCard = (name: string, arabic: string, verses: number, index: number) => (
@@ -46,11 +64,13 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
         borderColor: `hsl(${theme.border})`,
       }}
     >
-      <div
-        className="w-5 h-5 rounded rotate-45 flex items-center justify-center shrink-0"
-        style={{ background: `linear-gradient(135deg, hsl(${theme.primary}), hsl(${theme.secondary}))` }}
-      >
-        <span className="text-[8px] font-bold -rotate-45" style={{ color: `hsl(${theme.background})` }}>
+      {/* Diamond badge: rounded square rotated 45° to mirror actual SurahCard */}
+      <div className="relative flex items-center justify-center w-7 h-7 shrink-0">
+        <div
+          className="absolute inset-0 rounded-md rotate-45"
+          style={{ background: `linear-gradient(135deg, hsl(${theme.primary}), hsl(${theme.secondary}))` }}
+        />
+        <span className="relative text-[9px] font-bold" style={{ color: `hsl(${theme.background})` }}>
           {index + 1}
         </span>
       </div>
@@ -163,6 +183,95 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
     </div>
   );
 
+  // ---- Learn surfaces (quiz / practice / review) ----
+  const renderLearnSurface = (
+    label: string,
+    surface: 'quiz' | 'practice' | 'review',
+  ) => {
+    const s = learnTheme[surface];
+    return (
+      <div className="space-y-1">
+        <p className="text-[9px] font-medium uppercase tracking-wide" style={{ color: `hsl(${theme.mutedForeground})` }}>
+          {label}
+        </p>
+        <div
+          className="rounded-xl p-3 border"
+          style={{ backgroundColor: `hsl(${s.card})`, borderColor: `hsl(${theme.border})` }}
+        >
+          {surface === 'quiz' && (
+            <>
+              <p className="text-[9px] mb-1.5" style={{ color: `hsl(${s.translation})` }}>
+                Which translation matches?
+              </p>
+              <p className="font-arabic text-base text-right mb-2" style={{ color: `hsl(${s.arabic})` }}>
+                ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ
+              </p>
+              <div className="space-y-1">
+                {['All praise is for Allah', 'In the name of Allah', 'Guide us'].map((t, i) => (
+                  <div
+                    key={i}
+                    className="rounded-md px-2 py-1 text-[9px] border"
+                    style={{
+                      borderColor: `hsl(${theme.border})`,
+                      color: `hsl(${s.translation})`,
+                      backgroundColor: `hsl(${s.card})`,
+                    }}
+                  >
+                    {t}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+          {surface === 'practice' && (
+            <>
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[9px]" style={{ color: `hsl(${s.translation})` }}>Read &amp; listen</span>
+                <Volume2 className="w-3 h-3" style={{ color: `hsl(${s.translation})` }} />
+              </div>
+              <p className="font-arabic text-lg text-right leading-relaxed mb-1.5" style={{ color: `hsl(${s.arabic})` }}>
+                بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
+              </p>
+              <p className="text-[9px]" style={{ color: `hsl(${s.translation})` }}>
+                In the name of Allah, the Most Gracious, the Most Merciful.
+              </p>
+            </>
+          )}
+          {surface === 'review' && (
+            <>
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[9px]" style={{ color: `hsl(${s.translation})` }}>Al-Fatihah : 2</span>
+                <RotateCcw className="w-3 h-3" style={{ color: `hsl(${s.translation})` }} />
+              </div>
+              <p className="font-arabic text-base text-center leading-loose mb-2" style={{ color: `hsl(${s.arabic})` }}>
+                ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ
+              </p>
+              <div className="flex items-center justify-center gap-2">
+                <div className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[8px]" style={{ backgroundColor: `hsl(${theme.muted})`, color: `hsl(${s.translation})` }}>
+                  <XCircle className="w-2.5 h-2.5" /> Again
+                </div>
+                <div className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[8px]" style={{ background: `linear-gradient(135deg, hsl(${theme.primary}), hsl(${theme.secondary}))`, color: `hsl(${theme.background})` }}>
+                  <CheckCircle className="w-2.5 h-2.5" /> Got it
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const renderLearn = () => (
+    <div className="space-y-2.5">
+      {renderLearnSurface('Quiz card', 'quiz')}
+      {renderLearnSurface('Practice card', 'practice')}
+      {renderLearnSurface('Review card', 'review')}
+      <p className="text-[9px] text-center" style={{ color: `hsl(${theme.mutedForeground})` }}>
+        Edit colors in the <span className="font-medium">Learn</span> tab above
+      </p>
+    </div>
+  );
+
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2 mb-1">
@@ -174,13 +283,13 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
       </div>
 
       {/* Tab selector */}
-      <div className="flex gap-1 p-1 rounded-xl bg-muted/50 border border-border">
+      <div className="flex gap-1 p-1 rounded-xl bg-muted/50 border border-border overflow-x-auto scrollbar-hide">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={cn(
-              "flex-1 text-[10px] py-1.5 rounded-lg font-medium transition-all",
+              "flex-1 min-w-fit text-[10px] py-1.5 px-2 rounded-lg font-medium transition-all whitespace-nowrap",
               activeTab === tab.id
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
@@ -215,6 +324,7 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
             </p>
           </div>
         )}
+        {activeTab === 'learn' && renderLearn()}
       </div>
     </div>
   );
