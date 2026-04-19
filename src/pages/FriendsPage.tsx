@@ -31,6 +31,8 @@ import { useSearchParams } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import DOMPurify from 'dompurify';
 import ReportUserDialog from '@/components/social/ReportUserDialog';
+import ThemeMessageCard from '@/components/social/ThemeMessageCard';
+import { isThemeMessage } from '@/lib/themeShare';
 
 const FriendsPage: React.FC = () => {
   const { user, profile, isAuthenticated } = useProfile();
@@ -946,17 +948,22 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
           ) : (
             messages.map((msg, idx) => {
               const isMine = msg.sender_id === userId;
+              const isTheme = isThemeMessage(msg.content);
               return (
                 <div key={msg.id} ref={idx === firstUnreadIndex ? firstUnreadRef : undefined} className={cn("flex", isMine ? "justify-end" : "justify-start")}>
-                  <div className={cn(
-                    "max-w-[75%] rounded-2xl px-4 py-2 text-sm",
-                    isMine ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-card border border-border rounded-bl-sm"
-                  )}>
-                    <div>{renderMessageContent(msg.content)}</div>
-                    <p className={cn("text-[10px] mt-1", isMine ? "text-primary-foreground/60" : "text-muted-foreground")}>
-                      {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </p>
-                  </div>
+                  {isTheme ? (
+                    <ThemeMessageCard content={msg.content} isMine={isMine} timestamp={msg.created_at} />
+                  ) : (
+                    <div className={cn(
+                      "max-w-[75%] rounded-2xl px-4 py-2 text-sm",
+                      isMine ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-card border border-border rounded-bl-sm"
+                    )}>
+                      <div>{renderMessageContent(msg.content)}</div>
+                      <p className={cn("text-[10px] mt-1", isMine ? "text-primary-foreground/60" : "text-muted-foreground")}>
+                        {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                    </div>
+                  )}
                 </div>
               );
             })
