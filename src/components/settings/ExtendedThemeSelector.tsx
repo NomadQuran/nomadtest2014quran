@@ -1204,27 +1204,27 @@ const ExtendedThemeSelector: React.FC = () => {
 
       {/* Theme Colors */}
       <div>
-        <div className="flex items-center justify-between mb-4">
+        <div className="mb-4 space-y-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-secondary/10 rounded-xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-secondary/10 rounded-xl flex items-center justify-center shrink-0">
               <Layers className="w-5 h-5 text-secondary-foreground" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="font-medium">Theme Colors</p>
               <p className="text-sm text-muted-foreground">Full control over every element</p>
             </div>
           </div>
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="sm" onClick={() => setSendThemeOpen(true)}>
-              <Send className="w-4 h-4 mr-1" />
+          <div className="grid grid-cols-3 gap-2">
+            <Button variant="outline" size="sm" onClick={() => setSendThemeOpen(true)} className="w-full">
+              <Send className="w-4 h-4 mr-1.5" />
               Send
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setMainExportOpen(true)}>
-              <Upload className="w-4 h-4 mr-1" />
+            <Button variant="outline" size="sm" onClick={() => setMainExportOpen(true)} className="w-full">
+              <Upload className="w-4 h-4 mr-1.5" />
               Share
             </Button>
-            <Button variant="ghost" size="sm" onClick={resetToDefault}>
-              <RotateCcw className="w-4 h-4 mr-1" />
+            <Button variant="outline" size="sm" onClick={resetToDefault} className="w-full">
+              <RotateCcw className="w-4 h-4 mr-1.5" />
               Reset
             </Button>
           </div>

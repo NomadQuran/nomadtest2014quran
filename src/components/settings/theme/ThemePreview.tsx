@@ -48,10 +48,10 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
   }, []);
 
   const tabs: { id: PreviewTab; label: string }[] = [
-    { id: 'full', label: 'Full Page' },
-    { id: 'surah-list', label: 'Surah List' },
+    { id: 'full', label: 'Full' },
+    { id: 'surah-list', label: 'List' },
     { id: 'surah-header', label: 'Header' },
-    { id: 'ayah-card', label: 'Ayah Card' },
+    { id: 'ayah-card', label: 'Ayah' },
     { id: 'learn', label: 'Learn' },
   ];
 
@@ -283,13 +283,13 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
       </div>
 
       {/* Tab selector */}
-      <div className="flex gap-1 p-1 rounded-xl bg-muted/50 border border-border overflow-x-auto scrollbar-hide">
+      <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-muted/50 border border-border">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={cn(
-              "flex-1 min-w-fit text-[10px] py-1.5 px-2 rounded-lg font-medium transition-all whitespace-nowrap",
+              "text-[10px] py-1.5 px-1 rounded-lg font-medium transition-all whitespace-nowrap text-center",
               activeTab === tab.id
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
