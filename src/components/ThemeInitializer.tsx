@@ -1,4 +1,12 @@
 import { useLayoutEffect, useEffect, useState } from 'react';
+import { applyLearnTheme, loadLearnTheme } from '@/lib/learnTheme';
+
+// Apply persisted learn-card theme as early as possible
+try {
+  applyLearnTheme(loadLearnTheme());
+} catch {
+  /* no-op */
+}
 
 // CSS pattern definitions
 export const cssPatterns: Record<string, { image: string; size: string }> = {

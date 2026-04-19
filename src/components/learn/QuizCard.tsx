@@ -132,8 +132,8 @@ const QuizCard: React.FC<QuizCardProps> = ({
         >
           {/* Front */}
           <div
-            className="col-start-1 row-start-1 w-full min-h-[420px] bg-card rounded-3xl p-5 sm:p-6 shadow-card border border-border flex flex-col"
-            style={{ backfaceVisibility: 'hidden' }}
+            className="col-start-1 row-start-1 w-full min-h-[420px] rounded-3xl p-5 sm:p-6 shadow-card border border-border flex flex-col"
+            style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--learn-quiz-card))' }}
           >
           <div className="flex items-center justify-between gap-3 mb-4 shrink-0">
               <span className="text-sm text-muted-foreground">{displayedContent.surahName} : {displayedContent.ayahNumber}</span>
