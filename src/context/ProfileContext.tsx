@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { supabase } from '@/integrations/supabase/client';
 import { User } from '@supabase/supabase-js';
 import { Json } from '@/integrations/supabase/types';
+import { applyLearnTheme, parseLearnThemeFromJson, saveLearnTheme } from '@/lib/learnTheme';
 
 export interface UserSettings {
   reciter_id: string;
@@ -55,6 +56,7 @@ export interface Profile {
   word_by_word_mode: boolean;
   pinned_ayahs: Json | null;
   ayah_bookmarks: Json | null;
+  learn_card_theme: Json | null;
 }
 
 interface ProfileContextType {
@@ -175,6 +177,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
           word_by_word_mode: (newProfile as any).word_by_word_mode ?? false,
           pinned_ayahs: (newProfile as any).pinned_ayahs || null,
           ayah_bookmarks: (newProfile as any).ayah_bookmarks || null,
+          learn_card_theme: (newProfile as any).learn_card_theme || null,
         };
         
         setProfile(profileData);
@@ -213,7 +216,20 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
         word_by_word_mode: (data as any).word_by_word_mode ?? false,
         pinned_ayahs: (data as any).pinned_ayahs || null,
         ayah_bookmarks: (data as any).ayah_bookmarks || null,
+        learn_card_theme: (data as any).learn_card_theme || null,
       };
+      
+      // Hydrate Learn-card theme from cloud (cloud wins on first load)
+      const cloudLearnTheme = parseLearnThemeFromJson((data as any).learn_card_theme);
+      if (cloudLearnTheme) {
+        saveLearnTheme(cloudLearnTheme);
+      } else {
+        applyLearnTheme(JSON.parse(localStorage.getItem('learn-card-theme') || 'null') || {
+          quiz: { card: '140 14% 15%', arabic: '40 25% 88%', translation: '0 0% 95%' },
+          practice: { card: '140 14% 15%', arabic: '40 25% 88%', translation: '0 0% 95%' },
+          review: { card: '140 14% 15%', arabic: '40 25% 88%', translation: '0 0% 95%' },
+        });
+      }
       
       setProfile(profileData);
       setSettingsLoaded(true);

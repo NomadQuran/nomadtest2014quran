@@ -100,6 +100,22 @@ export function saveLearnTheme(theme: LearnTheme): void {
   applyLearnTheme(theme);
 }
 
+/**
+ * Parse an arbitrary JSON value (e.g. from the profile) into a LearnTheme,
+ * merging with defaults for any missing surfaces/fields. Returns null if the
+ * input is not a recognizable theme object.
+ */
+export function parseLearnThemeFromJson(value: unknown): LearnTheme | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = value as Partial<LearnTheme>;
+  if (!v.quiz && !v.practice && !v.review) return null;
+  return {
+    quiz: { ...DEFAULT_LEARN_THEME.quiz, ...(v.quiz || {}) },
+    practice: { ...DEFAULT_LEARN_THEME.practice, ...(v.practice || {}) },
+    review: { ...DEFAULT_LEARN_THEME.review, ...(v.review || {}) },
+  };
+}
+
 export function resetLearnSurface(theme: LearnTheme, surface: LearnSurfaceKey): LearnTheme {
   return { ...theme, [surface]: { ...DEFAULT_LEARN_THEME[surface] } };
 }
