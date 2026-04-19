@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Palette, RotateCcw, Type, BookOpen, Square, Layers, Check, Sparkles, ImageIcon, X, LayoutGrid, Heading, FileText, ChevronDown, Grid3X3, Image, GraduationCap, Save, Trash2, Plus } from 'lucide-react';
+import { Palette, RotateCcw, Type, BookOpen, Square, Layers, Check, Sparkles, ImageIcon, X, LayoutGrid, Heading, FileText, ChevronDown, Grid3X3, Image, GraduationCap, Save, Trash2, Plus, Upload } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
