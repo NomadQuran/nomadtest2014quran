@@ -1497,30 +1497,38 @@ const ExtendedThemeSelector: React.FC = () => {
       {/* Live Preview */}
       <ThemePreview theme={customTheme} />
 
-      {/* Export / Import dialogs */}
+      {/* Unified Export / Import dialog — captures both the main theme and the Learn-card theme */}
       <ExportImportDialog
         open={mainExportOpen}
         onOpenChange={setMainExportOpen}
-        data={customTheme}
-        validate={(parsed) => validateMainTheme(parsed)}
-        onImport={(snapshot) => setCustomTheme(snapshot as CustomTheme)}
+        data={{ theme: customTheme, learn: learnTheme }}
+        validate={(parsed) => {
+          if (!parsed || typeof parsed !== 'object') return null;
+          const v = parsed as { theme?: unknown; learn?: unknown } & Record<string, unknown>;
+          // New format: { theme, learn }
+          if ('theme' in v || 'learn' in v) {
+            const main = validateMainTheme(v.theme ?? {});
+            const learn = parseLearnThemeFromJson(v.learn);
+            if (!main && !learn) return null;
+            return {
+              theme: main ?? customTheme,
+              learn: learn ?? learnTheme,
+            };
+          }
+          // Legacy: bare CustomTheme snippet
+          const legacyMain = validateMainTheme(parsed);
+          if (legacyMain) return { theme: legacyMain, learn: learnTheme };
+          return null;
+        }}
+        onImport={(snapshot) => {
+          const bundle = snapshot as { theme: CustomTheme; learn: LearnTheme };
+          setCustomTheme(bundle.theme);
+          setLearnTheme(bundle.learn);
+          saveLearnTheme(bundle.learn);
+        }}
         filename="nomad-theme"
         title="Export / Import theme"
-        description="Copy or download your full color setup, or paste a snippet to apply someone else's."
-      />
-      <ExportImportDialog
-        open={learnExportOpen}
-        onOpenChange={setLearnExportOpen}
-        data={learnTheme}
-        validate={(parsed) => parseLearnThemeFromJson(parsed)}
-        onImport={(snapshot) => {
-          const next = snapshot as LearnTheme;
-          setLearnTheme(next);
-          saveLearnTheme(next);
-        }}
-        filename="nomad-learn-theme"
-        title="Export / Import Learn theme"
-        description="Share your Learn-card colors (Quiz, Practice, Review) as a snippet."
+        description="Copy or download your full color setup (including Learn cards), or paste a snippet to apply someone else's."
       />
     </div>
   );
