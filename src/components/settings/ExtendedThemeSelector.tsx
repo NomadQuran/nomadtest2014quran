@@ -1219,10 +1219,16 @@ const ExtendedThemeSelector: React.FC = () => {
               <p className="text-sm text-muted-foreground">Full control over every element</p>
             </div>
           </div>
-          <Button variant="ghost" size="sm" onClick={resetToDefault}>
-            <RotateCcw className="w-4 h-4 mr-1" />
-            Reset
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="sm" onClick={() => setMainExportOpen(true)}>
+              <Upload className="w-4 h-4 mr-1" />
+              Share
+            </Button>
+            <Button variant="ghost" size="sm" onClick={resetToDefault}>
+              <RotateCcw className="w-4 h-4 mr-1" />
+              Reset
+            </Button>
+          </div>
         </div>
 
         {/* Presets / Custom Toggle */}
