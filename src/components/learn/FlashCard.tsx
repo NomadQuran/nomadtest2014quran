@@ -106,7 +106,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
                 {transliteration}
               </p>
             )}
-            <p className="text-lg leading-relaxed text-center" style={{ color: 'hsl(var(--learn-translation))' }}>
+            <p className="text-lg leading-relaxed text-center" style={{ color: 'hsl(var(--learn-review-translation))' }}>
               {translation}
             </p>
           </div>
