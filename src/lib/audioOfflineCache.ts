@@ -102,6 +102,17 @@ function markSurahDownloaded(reciterId: string, surahNumber: number): void {
   }
 }
 
+/**
+ * Mark a surah as cached because the user just played it via the
+ * range/stream engine, which fetches the full-surah MP3 (cached by SW).
+ * Only marks it if the service worker is active — otherwise the MP3
+ * won't actually persist and the manifest would lie to the user.
+ */
+export function markSurahStreamCached(reciterId: string, surahNumber: number): void {
+  if (!isServiceWorkerActive()) return;
+  markSurahDownloaded(reciterId, surahNumber);
+}
+
 export function clearReciterManifest(reciterId: string): void {
   const m = loadManifest();
   delete m.reciters[reciterId];
