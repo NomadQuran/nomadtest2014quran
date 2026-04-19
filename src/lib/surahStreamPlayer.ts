@@ -278,9 +278,15 @@ export class SurahStreamPlayer {
     };
     this.audio.addEventListener('loadedmetadata', onMeta);
 
-    // Synchronous src + play(). Critical for keeping the gesture grant.
+    // Fully reset the element before each surah handoff. Some mobile
+    // browsers keep the old decoder/buffer attached across repeated src
+    // swaps when the screen is off, which is why playback would stall on
+    // the third surah even with the next file already cached.
+    this.audio.pause();
+    this.audio.currentTime = 0;
     this.audio.src = cached.audioUrl;
     this.audio.preload = 'auto';
+    this.audio.load();
 
     try {
       const p = this.audio.play();
