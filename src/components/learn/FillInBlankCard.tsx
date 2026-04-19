@@ -120,7 +120,10 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
 
   if (questionLoading || !question) {
     return (
-      <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
+      <div
+        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+        style={{ backgroundColor: 'hsl(var(--learn-quiz-card))' }}
+      >
         <div className="flex flex-col items-center justify-center h-48 gap-3">
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           {questionError && (
@@ -137,7 +140,10 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   }
 
   return (
-    <div className="w-full max-w-md mx-auto bg-card rounded-3xl p-6 shadow-card border border-border">
+    <div
+      className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+      style={{ backgroundColor: 'hsl(var(--learn-quiz-card))' }}
+    >
       <div className="flex items-center justify-between mb-4">
         <span className="text-sm text-muted-foreground">{surahName} : {ayahNumber}</span>
         <Button 
