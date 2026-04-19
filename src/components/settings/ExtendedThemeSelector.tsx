@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Palette, RotateCcw, Type, BookOpen, Square, Layers, Check, Sparkles, ImageIcon, X, LayoutGrid, Heading, FileText, ChevronDown, Grid3X3, Image } from 'lucide-react';
+import { Palette, RotateCcw, Type, BookOpen, Square, Layers, Check, Sparkles, ImageIcon, X, LayoutGrid, Heading, FileText, ChevronDown, Grid3X3, Image, GraduationCap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -12,6 +12,14 @@ import { useProfile } from '@/context/ProfileContext';
 import { toast } from 'sonner';
 import HSLColorPicker from '@/components/settings/theme/HSLColorPicker';
 import ThemePreview from '@/components/settings/theme/ThemePreview';
+import {
+  loadLearnTheme,
+  saveLearnTheme,
+  resetLearnSurface,
+  DEFAULT_LEARN_THEME,
+  type LearnTheme,
+  type LearnSurfaceKey,
+} from '@/lib/learnTheme';
 
 // Import background images
 import alhambraInterior from '@/assets/backgrounds/alhambra-interior.jpg';
