@@ -824,7 +824,7 @@ const ExtendedThemeSelector: React.FC = () => {
     const merged: CustomTheme = { ...defaultTheme };
     (Object.keys(defaultTheme) as (keyof CustomTheme)[]).forEach((k) => {
       if (typeof v[k as string] === 'string') {
-        (merged as Record<string, string>)[k as string] = v[k as string] as string;
+        (merged as unknown as Record<string, string>)[k as string] = v[k as string] as string;
       }
     });
     return merged;
