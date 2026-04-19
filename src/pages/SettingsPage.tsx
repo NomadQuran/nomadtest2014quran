@@ -315,9 +315,8 @@ const SettingsPage: React.FC = () => {
                 <OfflineDownload />
               </div>
 
-              {/* Audio Diagnostics — debugging aid for screen-off playback */}
-              <AudioDiagnostics />
-
+              {/* Audio Diagnostics — admin-only debugging aid for screen-off playback */}
+              {isAdmin && <AudioDiagnostics />}
               {/* Danger Zone */}
               <div className="bg-card rounded-2xl p-5 border border-destructive/30">
                 <h3 className="text-sm font-medium text-destructive mb-3 flex items-center gap-2">
