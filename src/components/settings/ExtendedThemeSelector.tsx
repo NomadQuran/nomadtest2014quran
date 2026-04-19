@@ -739,6 +739,29 @@ const ExtendedThemeSelector: React.FC = () => {
     return false;
   });
 
+  const [learnTheme, setLearnTheme] = useState<LearnTheme>(() => loadLearnTheme());
+
+  // Persist + apply learn-card theme whenever it changes
+  useEffect(() => {
+    saveLearnTheme(learnTheme);
+  }, [learnTheme]);
+
+  const updateLearnColor = (
+    surface: LearnSurfaceKey,
+    field: 'card' | 'arabic' | 'translation',
+    value: string,
+  ) => {
+    setLearnTheme((prev) => ({
+      ...prev,
+      [surface]: { ...prev[surface], [field]: value },
+    }));
+  };
+
+  const resetLearnSurfaceColors = (surface: LearnSurfaceKey) => {
+    setLearnTheme((prev) => resetLearnSurface(prev, surface));
+    toast.success('Reset learn card colors');
+  };
+
   // Apply all theme CSS variables
   useEffect(() => {
     const root = document.documentElement;
