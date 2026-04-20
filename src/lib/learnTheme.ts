@@ -28,8 +28,10 @@ export type LearnSurfaceKey = keyof LearnTheme;
 
 export const LEARN_THEME_STORAGE_KEY = 'learn-card-theme';
 
-// Defaults track the current visual baseline (uses theme card / foreground tones).
-// We pick neutral, themable starting points; users can recolor freely.
+// Defaults track the current visual baseline.
+//  - quiz   → applies to QuizCard, FillInBlankCard, FlashCard front, RecitationTest
+//  - practice → drives the home "Practice All Memorized" call-to-action card
+//  - review   → drives the home "Review Due" call-to-action card
 export const DEFAULT_LEARN_THEME: LearnTheme = {
   quiz: {
     card: '140 14% 15%',
@@ -37,14 +39,16 @@ export const DEFAULT_LEARN_THEME: LearnTheme = {
     translation: '0 0% 95%',
   },
   practice: {
-    card: '140 14% 15%',
-    arabic: '40 25% 88%',
-    translation: '0 0% 95%',
+    // Gold tone matches the original `bg-gold-gradient` Practice CTA
+    card: '42 65% 52%',
+    arabic: '30 50% 18%',
+    translation: '30 40% 22%',
   },
   review: {
-    card: '140 14% 15%',
-    arabic: '40 25% 88%',
-    translation: '0 0% 95%',
+    // Orange tone matches the original Review Due gradient
+    card: '24 90% 52%',
+    arabic: '40 95% 95%',
+    translation: '40 80% 92%',
   },
 };
 

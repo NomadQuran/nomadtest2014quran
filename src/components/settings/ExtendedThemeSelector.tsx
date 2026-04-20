@@ -1448,9 +1448,9 @@ const ExtendedThemeSelector: React.FC = () => {
                   <Separator />
 
                   {([
-                    { key: 'quiz' as const, title: 'Quiz Cards', subtitle: 'Multiple choice, audio, fill-in-blank' },
-                    { key: 'practice' as const, title: 'Practice Card', subtitle: 'Recitation read-and-listen' },
-                    { key: 'review' as const, title: 'Review Card', subtitle: 'Flashcard front (Ayah Review)' },
+                    { key: 'quiz' as const, title: 'Quiz Cards', subtitle: 'Quiz, fill-in-blank, flashcard front & recitation' },
+                    { key: 'practice' as const, title: 'Practice Card', subtitle: 'Home "Practice All Memorized" CTA' },
+                    { key: 'review' as const, title: 'Review Card', subtitle: 'Home "Review Due" CTA' },
                   ]).map((surface) => (
                     <div key={surface.key} className="space-y-2">
                       <div className="flex items-center justify-between">
