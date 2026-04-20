@@ -103,14 +103,15 @@ function markSurahDownloaded(reciterId: string, surahNumber: number): void {
 }
 
 /**
- * Mark a surah as cached because the user just played it via the
- * range/stream engine, which fetches the full-surah MP3 (cached by SW).
- * Only marks it if the service worker is active — otherwise the MP3
- * won't actually persist and the manifest would lie to the user.
+ * @deprecated No longer used. We previously marked a surah as "downloaded"
+ * the moment the user played it via the range/stream engine, but that gave
+ * users surprising offline state they never opted into. Surahs now only
+ * flip to downloaded via the explicit Settings → Audio download flow
+ * (`downloadSurahAudio` / `downloadReciterAudio`). Kept exported as a no-op
+ * to avoid breaking older callers.
  */
-export function markSurahStreamCached(reciterId: string, surahNumber: number): void {
-  if (!isServiceWorkerActive()) return;
-  markSurahDownloaded(reciterId, surahNumber);
+export function markSurahStreamCached(_reciterId: string, _surahNumber: number): void {
+  /* intentionally no-op — see deprecation note */
 }
 
 export function clearReciterManifest(reciterId: string): void {
@@ -494,33 +495,21 @@ export async function getPartialCacheCounts(
   return counts;
 }
 
-/** Reconcile SW cache with manifest. Returns surah numbers newly marked. */
+/**
+ * Reconcile the SW cache with the manifest.
+ *
+ * NOTE: This used to auto-mark any surah whose ayahs all happened to be
+ * cached by the SW (typically as a side effect of the user playing the
+ * surah). That surprised users who never opted into offline downloads, so
+ * automatic marking is now disabled. The function is kept as a no-op so
+ * existing callers (`startAutoCacheReconciliation`) compile and behave
+ * predictably.
+ *
+ * Surahs are only added to the manifest via the explicit Settings download
+ * flow (`downloadSurahAudio` / `downloadReciterAudio`).
+ */
 export async function reconcileAudioManifest(): Promise<number[]> {
-  const sw = navigator.serviceWorker?.controller;
-  if (!sw) return [];
-
-  const urls = await fetchCachedAudioUrls();
-  if (urls.length === 0) return [];
-
-  const byReciter = indexCachedUrls(urls);
-  const newlyAdded: number[] = [];
-
-  byReciter.forEach((bySurah, reciterId) => {
-    const complete = fullyCachedSurahs(bySurah);
-    const existing = getDownloadedSurahs(reciterId);
-    for (const surah of complete) {
-      if (!existing.has(surah)) {
-        markSurahDownloaded(reciterId, surah);
-        newlyAdded.push(surah);
-        // Also pre-cache range resources so this surah is fully usable
-        // offline in BOTH tap and range modes (we know the user has all
-        // per-ayah MP3s — most likely from tap-playing the whole surah).
-        prefetchRangeResources(reciterId, surah).catch(() => {});
-      }
-    }
-  });
-
-  return newlyAdded;
+  return [];
 }
 
 let pollTimer: number | null = null;

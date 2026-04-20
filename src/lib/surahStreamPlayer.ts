@@ -27,7 +27,8 @@ import {
   peekQuranComCache,
   type ChapterAudio,
 } from '@/lib/quranComTimings';
-import { markSurahStreamCached } from '@/lib/audioOfflineCache';
+// markSurahStreamCached intentionally NOT imported — playback no longer
+// auto-marks surahs as downloaded. Only explicit Settings downloads do.
 
 export interface SurahStreamTrack {
   surahNumber: number;
@@ -249,10 +250,12 @@ export class SurahStreamPlayer {
     this.qcomSurah = surahNumber;
     this.deepPrefetchFired = false;
 
-    // Mark this surah as cached for offline range playback. The full-surah
-    // MP3 is now in the SW Cache (or will be once it loads), so the user
-    // can replay this range offline.
-    try { markSurahStreamCached(this.opts.reciterId, surahNumber); } catch {}
+    // NOTE: We intentionally do NOT mark this surah as "downloaded" in the
+    // offline manifest just because the user played it via the range engine.
+    // Surahs only flip to downloaded when the user explicitly taps Download
+    // in Settings → Audio. (The browser/SW may still cache the MP3 as a
+    // performance side effect, but the UI no longer claims an "offline copy"
+    // exists unless the user asked for one.)
 
     // Pre-warm the NEXT TWO surahs so subsequent `ended` handlers always
     // hit cache, even when the screen is off and the JS event loop is
