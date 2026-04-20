@@ -627,18 +627,22 @@ const LearnPage: React.FC = () => {
               <div className="mb-4">
                 <Button
                   onClick={() => setShowModeSelector(true)}
-                  className="w-full bg-gold-gradient text-secondary-foreground p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden"
+                  className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border border-border"
+                  style={{
+                    backgroundColor: 'hsl(var(--learn-practice-card))',
+                    color: 'hsl(var(--learn-practice-translation))',
+                  }}
                 >
                   <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMSkiLz48L3N2Zz4=')] opacity-30" />
                   <div className="flex items-center gap-4 w-full relative z-10">
-                    <div className="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center">
-                      <BookMarked className="w-7 h-7" />
+                    <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--learn-practice-arabic) / 0.18)' }}>
+                      <BookMarked className="w-7 h-7" style={{ color: 'hsl(var(--learn-practice-arabic))' }} />
                     </div>
                     <div className="text-left flex-1">
-                      <p className="text-lg font-semibold">Practice All Memorized</p>
+                      <p className="text-lg font-semibold" style={{ color: 'hsl(var(--learn-practice-arabic))' }}>Practice All Memorized</p>
                       <p className="text-sm opacity-80">{memorizedAyahs.length} verses</p>
                     </div>
-                    <Play className="w-6 h-6" />
+                    <Play className="w-6 h-6" style={{ color: 'hsl(var(--learn-practice-arabic))' }} />
                   </div>
                 </Button>
               </div>
