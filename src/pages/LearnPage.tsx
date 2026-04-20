@@ -594,17 +594,21 @@ const LearnPage: React.FC = () => {
               <div className="mb-4">
                 <Button
                   onClick={() => setShowReviewModeSelector(true)}
-                  className="w-full bg-gradient-to-r from-orange-500 to-amber-500 text-white p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden"
+                  className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border border-border"
+                  style={{
+                    backgroundColor: 'hsl(var(--learn-review-card))',
+                    color: 'hsl(var(--learn-review-translation))',
+                  }}
                 >
                   <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMSkiLz48L3N2Zz4=')] opacity-30" />
                   <div className="flex items-center gap-4 w-full relative z-10">
-                    <div className="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center">
-                      <Clock className="w-7 h-7" />
+                    <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--learn-review-arabic) / 0.18)' }}>
+                      <Clock className="w-7 h-7" style={{ color: 'hsl(var(--learn-review-arabic))' }} />
                     </div>
                     <div className="text-left flex-1">
                       <div className="flex items-center gap-2">
-                        <p className="text-lg font-semibold">Review Due!</p>
-                        <span className="bg-white/20 text-white text-xs px-2 py-0.5 rounded-full">
+                        <p className="text-lg font-semibold" style={{ color: 'hsl(var(--learn-review-arabic))' }}>Review Due!</p>
+                        <span className="text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: 'hsl(var(--learn-review-arabic) / 0.18)', color: 'hsl(var(--learn-review-arabic))' }}>
                           {ayahsDueForReview.length}
                         </span>
                       </div>
@@ -612,7 +616,7 @@ const LearnPage: React.FC = () => {
                         {ayahsDueForReview.length} ayah{ayahsDueForReview.length !== 1 ? 's' : ''} ready for spaced review
                       </p>
                     </div>
-                    <RotateCcw className="w-6 h-6" />
+                    <RotateCcw className="w-6 h-6" style={{ color: 'hsl(var(--learn-review-arabic))' }} />
                   </div>
                 </Button>
               </div>
