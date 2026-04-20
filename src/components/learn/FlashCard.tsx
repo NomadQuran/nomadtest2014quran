@@ -59,14 +59,14 @@ const FlashCard: React.FC<FlashCardProps> = ({
             {useTajweed ? (
               <p 
                 className="text-center break-words"
-                style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.8', color: 'hsl(var(--learn-review-arabic))' }}
+                style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.8', color: 'hsl(var(--learn-quiz-arabic))' }}
                 dir="rtl"
                 dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
               />
             ) : (
               <p
                 className="arabic-text text-3xl leading-loose text-center"
-                style={{ color: 'hsl(var(--learn-review-arabic))' }}
+                style={{ color: 'hsl(var(--learn-quiz-arabic))' }}
               >
                 {arabicText}
               </p>
@@ -106,7 +106,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
                 {transliteration}
               </p>
             )}
-            <p className="text-lg leading-relaxed text-center" style={{ color: 'hsl(var(--learn-review-translation))' }}>
+            <p className="text-lg leading-relaxed text-center" style={{ color: 'hsl(var(--learn-quiz-translation))' }}>
               {translation}
             </p>
           </div>
