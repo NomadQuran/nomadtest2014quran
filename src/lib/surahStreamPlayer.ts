@@ -160,6 +160,10 @@ export class SurahStreamPlayer {
       this.audio.removeAttribute('src');
       this.audio.load();
     } catch {}
+    if (this.currentBlobUrl) {
+      try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
+      this.currentBlobUrl = null;
+    }
   }
 
   skipNext(): void {
