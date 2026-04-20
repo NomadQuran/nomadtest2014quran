@@ -43,8 +43,19 @@ async function prefetchRangeResources(
   try {
     const chapter = await fetchChapterAudio(reciterId, surahNumber);
     if (signal?.aborted || !chapter?.audioUrl) return;
-    // Trigger SW to cache the full-surah MP3.
-    await fetch(chapter.audioUrl, { signal }).catch(() => {});
+    // Fetch the full-surah MP3 AND explicitly persist it to the audio
+    // cache. The SW now uses NetworkOnly for audio, so without this
+    // explicit `cache.put`, the file would not be available offline
+    // for range playback after a download.
+    try {
+      const r = await fetch(chapter.audioUrl, { signal });
+      if (r.ok) {
+        const cache = await openAudioCache();
+        if (cache) await cache.put(chapter.audioUrl, r.clone());
+      }
+    } catch {
+      /* best-effort */
+    }
   } catch {
     /* best-effort */
   }
