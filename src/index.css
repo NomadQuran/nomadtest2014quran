@@ -44,17 +44,20 @@ html, body {
     --learn-translation: 0 0% 95%;
 
     /* Learn-page card surfaces (independent of main theme) */
+    /* Quiz tokens drive: QuizCard, FillInBlankCard, FlashCard front, RecitationTest */
     --learn-quiz-card: 140 14% 15%;
     --learn-quiz-arabic: 40 25% 88%;
     --learn-quiz-translation: 0 0% 95%;
 
-    --learn-practice-card: 140 14% 15%;
-    --learn-practice-arabic: 40 25% 88%;
-    --learn-practice-translation: 0 0% 95%;
+    /* Practice tokens drive the home "Practice All Memorized" CTA card */
+    --learn-practice-card: 42 65% 52%;
+    --learn-practice-arabic: 30 50% 18%;
+    --learn-practice-translation: 30 40% 22%;
 
-    --learn-review-card: 140 14% 15%;
-    --learn-review-arabic: 40 25% 88%;
-    --learn-review-translation: 0 0% 95%;
+    /* Review tokens drive the home "Review Due" CTA card */
+    --learn-review-card: 24 90% 52%;
+    --learn-review-arabic: 40 95% 95%;
+    --learn-review-translation: 40 80% 92%;
   }
 
   /* Default: Emerald Night - Deep immersive emerald theme */
