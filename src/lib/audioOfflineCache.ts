@@ -517,56 +517,19 @@ let listenerInstalled = false;
 const updateCallbacks = new Set<() => void>();
 
 /**
- * Periodically reconcile Cache Storage with the manifest so any surah
- * the user listens to fully flips to "downloaded" within a few seconds.
+ * Previously polled Cache Storage and auto-marked any surah whose ayahs
+ * had been transparently cached by the SW. That auto-promotion has been
+ * removed (see `reconcileAudioManifest`), so this function now just
+ * registers the optional `onUpdate` callback for symmetry — no polling
+ * happens, no automatic surah promotion occurs.
  *
- * We previously listened for AUDIO_CACHED postMessages from a custom
- * service worker; now that the workbox-generated SW handles caching we
- * poll the cache directly. The poll is cheap (one cache.keys() call).
- *
- * Pass an `onUpdate` callback to be notified when new surahs become
- * marked as downloaded. Multiple subscribers are supported.
+ * Surahs only enter the manifest through explicit Settings downloads.
  */
 export function startAutoCacheReconciliation(onUpdate?: () => void): () => void {
   if (typeof window === 'undefined' || typeof caches === 'undefined') {
     return () => {};
   }
   if (onUpdate) updateCallbacks.add(onUpdate);
-
-  if (!listenerInstalled) {
-    listenerInstalled = true;
-    const fireUpdate = () => updateCallbacks.forEach((cb) => cb());
-
-    const tick = async () => {
-      try {
-        const added = await reconcileAudioManifest();
-        if (added.length > 0) fireUpdate();
-      } catch {}
-    };
-
-    // Initial reconcile, then poll every 5s while the page is visible.
-    tick();
-    const startPolling = () => {
-      if (pollTimer) return;
-      pollTimer = window.setInterval(tick, 5000);
-    };
-    const stopPolling = () => {
-      if (pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-      }
-    };
-    if (document.visibilityState === 'visible') startPolling();
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        tick();
-        startPolling();
-      } else {
-        stopPolling();
-      }
-    });
-  }
-
   return () => {
     if (onUpdate) updateCallbacks.delete(onUpdate);
   };
