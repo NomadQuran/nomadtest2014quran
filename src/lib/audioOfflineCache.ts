@@ -512,8 +512,6 @@ export async function reconcileAudioManifest(): Promise<number[]> {
   return [];
 }
 
-let pollTimer: number | null = null;
-let listenerInstalled = false;
 const updateCallbacks = new Set<() => void>();
 
 /**
