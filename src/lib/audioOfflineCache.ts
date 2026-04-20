@@ -168,18 +168,50 @@ export interface DownloadProgress {
 }
 
 /**
- * Fetch a single audio URL through the service worker.
+ * Fetch a single audio URL and write the response into the
+ * `quran-audio-v1` Cache Storage bucket so it's available offline.
  *
- * Quran.com's CDNs (verses.quran.com, mirrors.quranicaudio.com) send
- * `access-control-allow-origin: *`, so we get a real response with
- * `ok: true` and the SW caches it under our cache-first rule.
+ * The service worker uses a `NetworkOnly` rule for these URLs
+ * (intentionally — see vite.config.ts), so playback never silently
+ * persists audio. This helper is the *only* path that writes audio
+ * to the cache, and it is called exclusively from the explicit
+ * Settings download flows.
  */
 async function fetchAudio(url: string, signal?: AbortSignal): Promise<boolean> {
   try {
     const r = await fetch(url, { signal });
-    return r.ok;
+    if (!r.ok) return false;
+    // Persist into the offline cache so playback can serve it later.
+    try {
+      const cache = await openAudioCache();
+      if (cache) await cache.put(url, r.clone());
+    } catch {
+      /* best-effort — quota errors etc. */
+    }
+    return true;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Look up an audio URL in the offline cache. Returns a blob object URL
+ * the caller can assign to an `<audio>` element when present, or `null`
+ * if the file has not been explicitly downloaded.
+ *
+ * The caller owns the blob URL and MUST `URL.revokeObjectURL()` it once
+ * playback moves to a different source to avoid memory leaks.
+ */
+export async function getCachedAudioObjectUrl(url: string): Promise<string | null> {
+  try {
+    const cache = await openAudioCache();
+    if (!cache) return null;
+    const cached = await cache.match(url);
+    if (!cached) return null;
+    const blob = await cached.blob();
+    return URL.createObjectURL(blob);
+  } catch {
+    return null;
   }
 }
 
