@@ -103,14 +103,15 @@ function markSurahDownloaded(reciterId: string, surahNumber: number): void {
 }
 
 /**
- * Mark a surah as cached because the user just played it via the
- * range/stream engine, which fetches the full-surah MP3 (cached by SW).
- * Only marks it if the service worker is active — otherwise the MP3
- * won't actually persist and the manifest would lie to the user.
+ * @deprecated No longer used. We previously marked a surah as "downloaded"
+ * the moment the user played it via the range/stream engine, but that gave
+ * users surprising offline state they never opted into. Surahs now only
+ * flip to downloaded via the explicit Settings → Audio download flow
+ * (`downloadSurahAudio` / `downloadReciterAudio`). Kept exported as a no-op
+ * to avoid breaking older callers.
  */
-export function markSurahStreamCached(reciterId: string, surahNumber: number): void {
-  if (!isServiceWorkerActive()) return;
-  markSurahDownloaded(reciterId, surahNumber);
+export function markSurahStreamCached(_reciterId: string, _surahNumber: number): void {
+  /* intentionally no-op — see deprecation note */
 }
 
 export function clearReciterManifest(reciterId: string): void {
@@ -494,90 +495,39 @@ export async function getPartialCacheCounts(
   return counts;
 }
 
-/** Reconcile SW cache with manifest. Returns surah numbers newly marked. */
+/**
+ * Reconcile the SW cache with the manifest.
+ *
+ * NOTE: This used to auto-mark any surah whose ayahs all happened to be
+ * cached by the SW (typically as a side effect of the user playing the
+ * surah). That surprised users who never opted into offline downloads, so
+ * automatic marking is now disabled. The function is kept as a no-op so
+ * existing callers (`startAutoCacheReconciliation`) compile and behave
+ * predictably.
+ *
+ * Surahs are only added to the manifest via the explicit Settings download
+ * flow (`downloadSurahAudio` / `downloadReciterAudio`).
+ */
 export async function reconcileAudioManifest(): Promise<number[]> {
-  const sw = navigator.serviceWorker?.controller;
-  if (!sw) return [];
-
-  const urls = await fetchCachedAudioUrls();
-  if (urls.length === 0) return [];
-
-  const byReciter = indexCachedUrls(urls);
-  const newlyAdded: number[] = [];
-
-  byReciter.forEach((bySurah, reciterId) => {
-    const complete = fullyCachedSurahs(bySurah);
-    const existing = getDownloadedSurahs(reciterId);
-    for (const surah of complete) {
-      if (!existing.has(surah)) {
-        markSurahDownloaded(reciterId, surah);
-        newlyAdded.push(surah);
-        // Also pre-cache range resources so this surah is fully usable
-        // offline in BOTH tap and range modes (we know the user has all
-        // per-ayah MP3s — most likely from tap-playing the whole surah).
-        prefetchRangeResources(reciterId, surah).catch(() => {});
-      }
-    }
-  });
-
-  return newlyAdded;
+  return [];
 }
 
-let pollTimer: number | null = null;
-let listenerInstalled = false;
 const updateCallbacks = new Set<() => void>();
 
 /**
- * Periodically reconcile Cache Storage with the manifest so any surah
- * the user listens to fully flips to "downloaded" within a few seconds.
+ * Previously polled Cache Storage and auto-marked any surah whose ayahs
+ * had been transparently cached by the SW. That auto-promotion has been
+ * removed (see `reconcileAudioManifest`), so this function now just
+ * registers the optional `onUpdate` callback for symmetry — no polling
+ * happens, no automatic surah promotion occurs.
  *
- * We previously listened for AUDIO_CACHED postMessages from a custom
- * service worker; now that the workbox-generated SW handles caching we
- * poll the cache directly. The poll is cheap (one cache.keys() call).
- *
- * Pass an `onUpdate` callback to be notified when new surahs become
- * marked as downloaded. Multiple subscribers are supported.
+ * Surahs only enter the manifest through explicit Settings downloads.
  */
 export function startAutoCacheReconciliation(onUpdate?: () => void): () => void {
   if (typeof window === 'undefined' || typeof caches === 'undefined') {
     return () => {};
   }
   if (onUpdate) updateCallbacks.add(onUpdate);
-
-  if (!listenerInstalled) {
-    listenerInstalled = true;
-    const fireUpdate = () => updateCallbacks.forEach((cb) => cb());
-
-    const tick = async () => {
-      try {
-        const added = await reconcileAudioManifest();
-        if (added.length > 0) fireUpdate();
-      } catch {}
-    };
-
-    // Initial reconcile, then poll every 5s while the page is visible.
-    tick();
-    const startPolling = () => {
-      if (pollTimer) return;
-      pollTimer = window.setInterval(tick, 5000);
-    };
-    const stopPolling = () => {
-      if (pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-      }
-    };
-    if (document.visibilityState === 'visible') startPolling();
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        tick();
-        startPolling();
-      } else {
-        stopPolling();
-      }
-    });
-  }
-
   return () => {
     if (onUpdate) updateCallbacks.delete(onUpdate);
   };
