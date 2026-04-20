@@ -184,88 +184,98 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
   );
 
   // ---- Learn surfaces (quiz / practice / review) ----
+  // quiz   → QuizCard, FillInBlankCard, FlashCard front, RecitationTest
+  // practice → Home "Practice All Memorized" CTA
+  // review   → Home "Review Due" CTA
   const renderLearnSurface = (
     label: string,
     surface: 'quiz' | 'practice' | 'review',
+    sublabel: string,
   ) => {
     const s = learnTheme[surface];
     return (
       <div className="space-y-1">
-        <p className="text-[9px] font-medium uppercase tracking-wide" style={{ color: `hsl(${theme.mutedForeground})` }}>
-          {label}
-        </p>
-        <div
-          className="rounded-xl p-3 border"
-          style={{ backgroundColor: `hsl(${s.card})`, borderColor: `hsl(${theme.border})` }}
-        >
-          {surface === 'quiz' && (
-            <>
-              <p className="text-[9px] mb-1.5" style={{ color: `hsl(${s.translation})` }}>
-                Which translation matches?
-              </p>
-              <p className="font-arabic text-base text-right mb-2" style={{ color: `hsl(${s.arabic})` }}>
-                ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ
-              </p>
-              <div className="space-y-1">
-                {['All praise is for Allah', 'In the name of Allah', 'Guide us'].map((t, i) => (
-                  <div
-                    key={i}
-                    className="rounded-md px-2 py-1 text-[9px] border"
-                    style={{
-                      borderColor: `hsl(${theme.border})`,
-                      color: `hsl(${s.translation})`,
-                      backgroundColor: `hsl(${s.card})`,
-                    }}
-                  >
-                    {t}
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-          {surface === 'practice' && (
-            <>
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[9px]" style={{ color: `hsl(${s.translation})` }}>Read &amp; listen</span>
-                <Volume2 className="w-3 h-3" style={{ color: `hsl(${s.translation})` }} />
-              </div>
-              <p className="font-arabic text-lg text-right leading-relaxed mb-1.5" style={{ color: `hsl(${s.arabic})` }}>
-                بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
-              </p>
-              <p className="text-[9px]" style={{ color: `hsl(${s.translation})` }}>
-                In the name of Allah, the Most Gracious, the Most Merciful.
-              </p>
-            </>
-          )}
-          {surface === 'review' && (
-            <>
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[9px]" style={{ color: `hsl(${s.translation})` }}>Al-Fatihah : 2</span>
-                <RotateCcw className="w-3 h-3" style={{ color: `hsl(${s.translation})` }} />
-              </div>
-              <p className="font-arabic text-base text-center leading-loose mb-2" style={{ color: `hsl(${s.arabic})` }}>
-                ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ
-              </p>
-              <div className="flex items-center justify-center gap-2">
-                <div className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[8px]" style={{ backgroundColor: `hsl(${theme.muted})`, color: `hsl(${s.translation})` }}>
-                  <XCircle className="w-2.5 h-2.5" /> Again
-                </div>
-                <div className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[8px]" style={{ background: `linear-gradient(135deg, hsl(${theme.primary}), hsl(${theme.secondary}))`, color: `hsl(${theme.background})` }}>
-                  <CheckCircle className="w-2.5 h-2.5" /> Got it
-                </div>
-              </div>
-            </>
-          )}
+        <div className="flex items-baseline justify-between">
+          <p className="text-[9px] font-medium uppercase tracking-wide" style={{ color: `hsl(${theme.mutedForeground})` }}>
+            {label}
+          </p>
+          <p className="text-[8px]" style={{ color: `hsl(${theme.mutedForeground})` }}>
+            {sublabel}
+          </p>
         </div>
+        {surface === 'quiz' && (
+          <div
+            className="rounded-xl p-3 border"
+            style={{ backgroundColor: `hsl(${s.card})`, borderColor: `hsl(${theme.border})` }}
+          >
+            <p className="text-[9px] mb-1.5" style={{ color: `hsl(${s.translation})` }}>
+              Which translation matches?
+            </p>
+            <p className="font-arabic text-base text-right mb-2" style={{ color: `hsl(${s.arabic})` }}>
+              ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ
+            </p>
+            <div className="space-y-1">
+              {['All praise is for Allah', 'In the name of Allah'].map((t, i) => (
+                <div
+                  key={i}
+                  className="rounded-md px-2 py-1 text-[9px] border"
+                  style={{
+                    borderColor: `hsl(${theme.border})`,
+                    color: `hsl(${s.translation})`,
+                    backgroundColor: `hsl(${s.card})`,
+                  }}
+                >
+                  {t}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {surface === 'practice' && (
+          <div
+            className="rounded-xl p-3 border flex items-center gap-2.5"
+            style={{ backgroundColor: `hsl(${s.card})`, borderColor: `hsl(${theme.border})` }}
+          >
+            <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: `hsl(${s.arabic} / 0.18)` }}>
+              <Play className="w-3.5 h-3.5" style={{ color: `hsl(${s.arabic})` }} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[10px] font-semibold truncate" style={{ color: `hsl(${s.arabic})` }}>
+                Practice All Memorized
+              </p>
+              <p className="text-[8px] opacity-80" style={{ color: `hsl(${s.translation})` }}>
+                12 verses
+              </p>
+            </div>
+          </div>
+        )}
+        {surface === 'review' && (
+          <div
+            className="rounded-xl p-3 border flex items-center gap-2.5"
+            style={{ backgroundColor: `hsl(${s.card})`, borderColor: `hsl(${theme.border})` }}
+          >
+            <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: `hsl(${s.arabic} / 0.18)` }}>
+              <RotateCcw className="w-3.5 h-3.5" style={{ color: `hsl(${s.arabic})` }} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[10px] font-semibold truncate" style={{ color: `hsl(${s.arabic})` }}>
+                Review Due!
+              </p>
+              <p className="text-[8px] opacity-80" style={{ color: `hsl(${s.translation})` }}>
+                3 ayahs ready
+              </p>
+            </div>
+          </div>
+        )}
       </div>
     );
   };
 
   const renderLearn = () => (
     <div className="space-y-2.5">
-      {renderLearnSurface('Quiz card', 'quiz')}
-      {renderLearnSurface('Practice card', 'practice')}
-      {renderLearnSurface('Review card', 'review')}
+      {renderLearnSurface('Quiz / Flashcard / Recite', 'quiz', 'Session cards')}
+      {renderLearnSurface('Practice card', 'practice', 'Home CTA')}
+      {renderLearnSurface('Review card', 'review', 'Home CTA')}
       <p className="text-[9px] text-center" style={{ color: `hsl(${theme.mutedForeground})` }}>
         Edit colors in the <span className="font-medium">Learn</span> tab above
       </p>
