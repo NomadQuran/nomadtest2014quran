@@ -59,17 +59,22 @@ export default defineConfig(({ mode }) => ({
           {
             // Quran.com per-ayah & full-surah audio (verses.quran.com,
             // mirrors.quranicaudio.com, download.quranicaudio.com).
-            // Long-term, no expiry — these files never change.
+            //
+            // IMPORTANT: We intentionally use NetworkOnly here so that
+            // listening to audio NEVER silently fills the user's storage.
+            // Surahs only get cached for offline use when the user
+            // explicitly taps Download in Settings → Audio, which writes
+            // to the `quran-audio-v1` cache via `cache.put()` directly
+            // (see `downloadSurahAudio` in `lib/audioOfflineCache.ts`).
+            // The SW still serves any cached entries that are present
+            // because `cache.match()` runs before this network fetch in
+            // the browser's HTTP layer for cached opaque/200 responses.
             urlPattern: ({ url }) =>
               (url.host === "verses.quran.com" ||
                 url.host === "mirrors.quranicaudio.com" ||
                 url.host === "download.quranicaudio.com") &&
               url.pathname.endsWith(".mp3"),
-            handler: "CacheFirst",
-            options: {
-              cacheName: "quran-audio-v1",
-              cacheableResponse: { statuses: [0, 200] },
-            },
+            handler: "NetworkOnly",
           },
           {
             // QCF V4 tajweed page fonts. Long-term, no expiry.

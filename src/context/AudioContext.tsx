@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useRef, useMemo, ReactNode } from 'react';
 import { getAudioUrl } from '@/data/reciters';
+import { getCachedAudioObjectUrl } from '@/lib/audioOfflineCache';
 import { useQuran } from '@/context/QuranContext';
 import { surahMap } from '@/data/surahs';
 import { toast } from 'sonner';
@@ -206,8 +207,21 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       toast.error('Could not play audio');
     };
 
+    // Resolve the playback source: if the surah has been explicitly
+    // downloaded, swap in a blob URL backed by Cache Storage so playback
+    // works fully offline. Otherwise fall back to the network URL.
+    let resolvedSrc = url;
+    let createdBlobUrl: string | null = null;
     try {
-      audio.src = url;
+      const blobUrl = await getCachedAudioObjectUrl(url);
+      if (blobUrl) {
+        resolvedSrc = blobUrl;
+        createdBlobUrl = blobUrl;
+      }
+    } catch { /* fall through to network */ }
+
+    try {
+      audio.src = resolvedSrc;
       // Always call load() — without it, browsers may keep the previous
       // (full-surah) buffer attached and ignore the new per-ayah src,
       // which manifests as "tap doesn't play anything" after range mode.
@@ -216,11 +230,23 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     } catch (e) {
       setIsLoading(false);
       setIsPlaying(false);
+      if (createdBlobUrl) URL.revokeObjectURL(createdBlobUrl);
       if (e instanceof Error && e.name === 'NotAllowedError') {
         toast.error('Tap the play button to enable audio');
       } else {
         toast.error('Could not play audio');
       }
+    }
+    // Revoke the blob URL when this track ends or is replaced. We piggy-back
+    // on the existing onended/onpause hooks via a one-shot cleanup.
+    if (createdBlobUrl) {
+      const cleanup = () => {
+        try { URL.revokeObjectURL(createdBlobUrl!); } catch {}
+        audio.removeEventListener('ended', cleanup);
+        audio.removeEventListener('emptied', cleanup);
+      };
+      audio.addEventListener('ended', cleanup);
+      audio.addEventListener('emptied', cleanup);
     }
   }, [ensureAudio, isIOS, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
 

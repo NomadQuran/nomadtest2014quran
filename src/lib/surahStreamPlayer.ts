@@ -27,6 +27,7 @@ import {
   peekQuranComCache,
   type ChapterAudio,
 } from '@/lib/quranComTimings';
+import { getCachedAudioObjectUrl } from '@/lib/audioOfflineCache';
 // markSurahStreamCached intentionally NOT imported — playback no longer
 // auto-marks surahs as downloaded. Only explicit Settings downloads do.
 
@@ -65,6 +66,8 @@ export class SurahStreamPlayer {
   private prefetchedSurahs = new Set<number>();
   /** Have we triggered the deeper "halfway" prefetch for the current surah? */
   private deepPrefetchFired = false;
+  /** Blob URL currently bound to the audio element (if served from offline cache). */
+  private currentBlobUrl: string | null = null;
 
   // Bound listener references so we can remove them on stop().
   private onPlayListener = () => { if (!this.destroyed) this.opts.onPlay?.(); };
@@ -157,6 +160,10 @@ export class SurahStreamPlayer {
       this.audio.removeAttribute('src');
       this.audio.load();
     } catch {}
+    if (this.currentBlobUrl) {
+      try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
+      this.currentBlobUrl = null;
+    }
   }
 
   skipNext(): void {
@@ -287,7 +294,24 @@ export class SurahStreamPlayer {
     // the third surah even with the next file already cached.
     this.audio.pause();
     this.audio.currentTime = 0;
-    this.audio.src = cached.audioUrl;
+
+    // Resolve the source: prefer the offline cache (explicit downloads)
+    // and fall back to the network URL. Revoke any previous blob URL to
+    // avoid memory leaks across surah handoffs.
+    if (this.currentBlobUrl) {
+      try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
+      this.currentBlobUrl = null;
+    }
+    let src = cached.audioUrl;
+    try {
+      const blobUrl = await getCachedAudioObjectUrl(cached.audioUrl);
+      if (blobUrl && !this.destroyed) {
+        src = blobUrl;
+        this.currentBlobUrl = blobUrl;
+      }
+    } catch { /* network fallback */ }
+
+    this.audio.src = src;
     this.audio.preload = 'auto';
     this.audio.load();
 
