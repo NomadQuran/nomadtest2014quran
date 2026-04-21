@@ -43,21 +43,21 @@ html, body {
     --learn-transliteration: 0 0% 95%;
     --learn-translation: 0 0% 95%;
 
-    /* Learn-page card surfaces (independent of main theme) */
+    /* Learn-page card surfaces (independent of main theme) — Sand preset default */
     /* Quiz tokens drive: QuizCard, FillInBlankCard, FlashCard front, RecitationTest */
-    --learn-quiz-card: 140 14% 15%;
-    --learn-quiz-arabic: 40 25% 88%;
-    --learn-quiz-translation: 0 0% 95%;
+    --learn-quiz-card: 35 50% 82%;
+    --learn-quiz-arabic: 25 45% 22%;
+    --learn-quiz-translation: 25 30% 32%;
 
     /* Practice tokens drive the home "Practice All Memorized" CTA card */
-    --learn-practice-card: 42 65% 52%;
-    --learn-practice-arabic: 30 50% 18%;
-    --learn-practice-translation: 30 40% 22%;
+    --learn-practice-card: 35 50% 82%;
+    --learn-practice-arabic: 25 45% 22%;
+    --learn-practice-translation: 25 30% 32%;
 
     /* Review tokens drive the home "Review Due" CTA card */
-    --learn-review-card: 24 90% 52%;
-    --learn-review-arabic: 40 95% 95%;
-    --learn-review-translation: 40 80% 92%;
+    --learn-review-card: 35 50% 82%;
+    --learn-review-arabic: 25 45% 22%;
+    --learn-review-translation: 25 30% 32%;
   }
 
   /* Default: Emerald Night - Deep immersive emerald theme */
