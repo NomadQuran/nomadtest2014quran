@@ -262,11 +262,18 @@ const QuizCard: React.FC<QuizCardProps> = ({
                 disabled={showResult}
                 className={cn(
                   "w-full px-4 py-5 rounded-2xl border-2 transition-all flex items-center justify-center min-h-[78px]",
-                  isCorrect && "border-primary bg-primary/15",
-                  isWrong && "border-destructive bg-destructive/15",
-                  !showResult && "border-border bg-background/40 hover:border-primary/60 hover:bg-background/60 active:scale-[0.99]",
-                  showResult && !isCorrect && !isWrong && "border-border opacity-50",
+                  isCorrect && "border-primary",
+                  isWrong && "border-destructive",
+                  !showResult && "border-border/60 hover:border-primary/60 active:scale-[0.99]",
+                  showResult && !isCorrect && !isWrong && "border-border opacity-60",
                 )}
+                style={{
+                  backgroundColor: isCorrect
+                    ? 'hsl(var(--primary) / 0.18)'
+                    : isWrong
+                    ? 'hsl(var(--destructive) / 0.18)'
+                    : 'hsl(var(--learn-quiz-arabic) / 0.10)',
+                }}
               >
                 {isTajweedChoice ? (
                   <p
