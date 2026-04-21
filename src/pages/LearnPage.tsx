@@ -260,7 +260,7 @@ const LearnPage: React.FC = () => {
       setChoices(newChoices);
       setCorrectChoice(correctIndex);
     }
-  }, [gameMode, generateChoices]);
+  }, [gameMode, generateChoices, useTajweed]);
 
   // Handle surah card click - show mode selector first
   const handleSurahClick = (surahNumber: number) => {
