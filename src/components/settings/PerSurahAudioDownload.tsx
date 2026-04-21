@@ -358,6 +358,11 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
                 value={Math.round((progress.ayahsCompleted / Math.max(progress.totalAyahs, 1)) * 100)}
                 className="h-1.5 mt-1"
               />
+              {bundleStep && (
+                <p className="text-[11px] text-muted-foreground mt-1 truncate">
+                  {bundleStep}
+                </p>
+              )}
             </div>
             <button
               onClick={handleCancel}
