@@ -12,7 +12,7 @@
  */
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
 import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
-import { setCachedTranslation, getCachedTranslation, type CachedSurahData } from '@/lib/translationCache';
+import { setCachedTranslation, type CachedSurahData } from '@/lib/translationCache';
 import { setWBWData, hasWBWData } from '@/lib/wbwStorage';
 import { surahMap } from '@/data/surahs';
 import type { FawazEdition } from '@/hooks/useEditions';
