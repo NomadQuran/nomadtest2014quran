@@ -272,7 +272,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                     ? 'hsl(var(--primary) / 0.18)'
                     : isWrong
                     ? 'hsl(var(--destructive) / 0.18)'
-                    : 'hsl(var(--learn-quiz-arabic) / 0.10)',
+                    : 'hsl(var(--learn-quiz-card))',
                 }}
               >
                 {isTajweedChoice ? (
