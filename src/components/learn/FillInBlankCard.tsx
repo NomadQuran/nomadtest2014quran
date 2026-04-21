@@ -177,7 +177,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
                 isHidden && !isRevealed && "bg-primary/10 border-2 border-dashed border-primary",
                 isRevealed && selectedChoice === question.correctChoiceIndex && "bg-primary/20 border-2 border-primary",
                 isRevealed && selectedChoice !== question.correctChoiceIndex && "bg-destructive/20 border-2 border-destructive",
-                !isHidden && "bg-muted/30"
+                
               )}
             >
               <span
