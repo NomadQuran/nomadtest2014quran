@@ -34,21 +34,19 @@ export const LEARN_THEME_STORAGE_KEY = 'learn-card-theme';
 //  - review   → drives the home "Review Due" call-to-action card
 export const DEFAULT_LEARN_THEME: LearnTheme = {
   quiz: {
-    card: '140 14% 15%',
-    arabic: '40 25% 88%',
-    translation: '0 0% 95%',
+    card: '35 50% 82%',
+    arabic: '25 45% 22%',
+    translation: '25 30% 32%',
   },
   practice: {
-    // Gold tone matches the original `bg-gold-gradient` Practice CTA
-    card: '42 65% 52%',
-    arabic: '30 50% 18%',
-    translation: '30 40% 22%',
+    card: '35 50% 82%',
+    arabic: '25 45% 22%',
+    translation: '25 30% 32%',
   },
   review: {
-    // Orange tone matches the original Review Due gradient
-    card: '24 90% 52%',
-    arabic: '40 95% 95%',
-    translation: '40 80% 92%',
+    card: '35 50% 82%',
+    arabic: '25 45% 22%',
+    translation: '25 30% 32%',
   },
 };
 
