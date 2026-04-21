@@ -609,9 +609,9 @@ const LearnPage: React.FC = () => {
               <div className="mb-4">
                 <Button
                   onClick={() => setShowReviewModeSelector(true)}
-                  className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border border-border"
+                  className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border border-border backdrop-blur-md"
                   style={{
-                    backgroundColor: 'hsl(var(--learn-review-card))',
+                    backgroundColor: 'hsl(var(--learn-review-card) / 0.85)',
                     color: 'hsl(var(--learn-review-translation))',
                   }}
                 >
@@ -639,9 +639,9 @@ const LearnPage: React.FC = () => {
               <div className="mb-4">
                 <Button
                   onClick={() => setShowModeSelector(true)}
-                  className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border border-border"
+                  className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border border-border backdrop-blur-md"
                   style={{
-                    backgroundColor: 'hsl(var(--learn-practice-card))',
+                    backgroundColor: 'hsl(var(--learn-practice-card) / 0.85)',
                     color: 'hsl(var(--learn-practice-translation))',
                   }}
                 >
