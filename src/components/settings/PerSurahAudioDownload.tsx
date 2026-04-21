@@ -34,6 +34,7 @@ import {
   type SurahDownloadProgress,
 } from '@/lib/audioOfflineCache';
 import { useQuran } from '@/context/QuranContext';
+import { prepareSurahForOffline } from '@/lib/surahOfflineBundle';
 
 interface Props {
   open: boolean;
