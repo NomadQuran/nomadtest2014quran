@@ -44,8 +44,9 @@ interface Props {
 }
 
 const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }) => {
-  const { selectedReciter } = useQuran();
+  const { selectedReciter, selectedEdition, useTajweed } = useQuran();
   const reciterId = selectedReciter.id;
+  const [bundleStep, setBundleStep] = useState<string | null>(null);
 
   const [downloaded, setDownloaded] = useState<Set<number>>(() =>
     getDownloadedSurahs(reciterId)
