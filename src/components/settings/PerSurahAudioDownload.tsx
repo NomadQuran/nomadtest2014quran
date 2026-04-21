@@ -231,12 +231,28 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
         abortRef.current?.signal
       );
       totalFailed += r.failed;
+
+      if (r.success && !abortRef.current?.signal.aborted) {
+        setBundleStep('Preparing offline content…');
+        try {
+          await prepareSurahForOffline(s, selectedEdition, {
+            useTajweed: true,
+            signal: abortRef.current?.signal,
+            onProgress: (p) => setBundleStep(p.step),
+          });
+        } catch (err) {
+          console.warn('Offline bundle prep failed:', err);
+        }
+        setBundleStep(null);
+      }
+
       refresh();
       refreshPartial();
     }
 
     setActiveSurah(null);
     setProgress(null);
+    setBundleStep(null);
     abortRef.current = null;
 
     if (totalFailed === 0) toast.success('Download complete');
