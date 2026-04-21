@@ -283,31 +283,36 @@ const LearnPage: React.FC = () => {
     setPracticeMode('surah');
     setShowSurahModeSelector(false);
     setPendingSurah(null);
-    
-    // Always fetch plain text (KFGQPC source)
-    const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en');
-    
-    if (data) {
-      // Build QCF V4 tajweed overlay when enabled
-      let tajweedMap: Map<number, string> | null = null;
-      if (useTajweed) {
-        const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-        tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
-      }
+    setSessionPreparing(true);
 
-      const sessionData = shuffleArray(data.arabic.map((arabic, index) => ({
-        surahNumber,
-        ayahNumber: index + 1,
-        arabic: arabic.text,
-        tajweedHtml: tajweedMap?.get(index + 1) || undefined,
-        translation: data.translation[index]?.text || '',
-        transliteration: data.transliteration[index]?.text || '',
-      })));
-      
-      setSession(sessionData);
-      setCurrentIndex(0);
-      setGameState(prev => ({ ...prev, streak: 0, maxStreak: 0, correct: 0, total: 0 }));
-      setupQuestion(sessionData, 0, mode);
+    try {
+      // Always fetch plain text (KFGQPC source)
+      const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en');
+
+      if (data) {
+        // Build QCF V4 tajweed overlay when enabled
+        let tajweedMap: Map<number, string> | null = null;
+        if (useTajweed) {
+          const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
+          tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
+        }
+
+        const sessionData = shuffleArray(data.arabic.map((arabic, index) => ({
+          surahNumber,
+          ayahNumber: index + 1,
+          arabic: arabic.text,
+          tajweedHtml: tajweedMap?.get(index + 1) || undefined,
+          translation: data.translation[index]?.text || '',
+          transliteration: data.transliteration[index]?.text || '',
+        })));
+
+        setSession(sessionData);
+        setCurrentIndex(0);
+        setGameState(prev => ({ ...prev, streak: 0, maxStreak: 0, correct: 0, total: 0 }));
+        setupQuestion(sessionData, 0, mode);
+      }
+    } finally {
+      setSessionPreparing(false);
     }
   };
 
