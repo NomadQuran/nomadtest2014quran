@@ -215,72 +215,108 @@ const QuizCard: React.FC<QuizCardProps> = ({
   if (mode === 'audio') {
     return (
       <div
-        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+        className="w-full max-w-md mx-auto rounded-3xl p-5 sm:p-7 shadow-card border border-border flex flex-col"
         style={{ backgroundColor: 'hsl(var(--learn-quiz-card))' }}
       >
-        <div className="text-center mb-6">
-          <p className="text-sm text-muted-foreground mb-2">Listen and identify</p>
-          <Button 
-            variant="gold" 
-            size="lg"
+        {/* Hero: prompt + play button */}
+        <div className="flex flex-col items-center text-center mb-6">
+          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-1">
+            Audio Quiz
+          </p>
+          <p className="text-base font-medium text-muted-foreground mb-5">
+            Listen and pick the matching ayah
+          </p>
+          <button
             onClick={playAudio}
             disabled={isLoading}
-            className="w-24 h-24 rounded-full"
+            aria-label={isPlaying ? 'Stop audio' : 'Play audio'}
+            className={cn(
+              "relative w-28 h-28 rounded-full flex items-center justify-center transition-transform active:scale-95 shadow-lg",
+              "bg-gold text-gold-foreground hover:brightness-110 disabled:opacity-70"
+            )}
           >
+            {isPlaying && (
+              <span className="absolute inset-0 rounded-full bg-gold/40 animate-ping" />
+            )}
             {isLoading ? (
               <div className="w-10 h-10 border-4 border-current border-t-transparent rounded-full animate-spin" />
             ) : (
-              <Volume2 className={cn("w-10 h-10", isPlaying && "animate-pulse")} />
+              <Volume2 className={cn("w-12 h-12 relative", isPlaying && "animate-pulse")} />
             )}
-          </Button>
+          </button>
+          <p className="text-xs text-muted-foreground mt-3">
+            Tap to {isPlaying ? 'stop' : 'play'} • Replay anytime
+          </p>
         </div>
-        
-        <div className="grid grid-cols-1 gap-3">
+
+        {/* Choice list */}
+        <div className="flex flex-col gap-3">
           {choices.map((choice, index) => {
-            // Auto-detect if this specific choice contains QCF V4 tajweed HTML
             const isTajweedChoice = useTajweed && choice.includes('qcf-word');
+            const isCorrect = showResult && index === correctChoice;
+            const isWrong = showResult && index === selectedChoice && index !== correctChoice;
             return (
               <button
                 key={index}
                 onClick={() => handleChoice(index)}
                 disabled={showResult}
                 className={cn(
-                  "p-4 rounded-xl border-2 text-right transition-all",
-                  showResult && index === correctChoice && "border-primary bg-primary/10",
-                  showResult && index === selectedChoice && index !== correctChoice && "border-destructive bg-destructive/10",
-                  !showResult && "border-border hover:border-primary/50"
+                  "w-full px-4 py-5 rounded-2xl border-2 transition-all flex items-center justify-center min-h-[78px]",
+                  isCorrect && "border-primary bg-primary/15",
+                  isWrong && "border-destructive bg-destructive/15",
+                  !showResult && "border-border bg-background/40 hover:border-primary/60 hover:bg-background/60 active:scale-[0.99]",
+                  showResult && !isCorrect && !isWrong && "border-border opacity-50",
                 )}
               >
                 {isTajweedChoice ? (
-                  <p 
-                    className="tajweed-text text-right"
-                    style={{ fontSize: '1.125rem', lineHeight: '2', color: 'hsl(var(--learn-quiz-arabic))' }}
+                  <p
+                    className="tajweed-text text-center w-full break-words"
+                    style={{
+                      fontSize: 'clamp(1.45rem, 5.5vw, 1.85rem)',
+                      lineHeight: '2.4',
+                      color: 'hsl(var(--learn-quiz-arabic))',
+                    }}
+                    dir="rtl"
                     dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(choice) }}
                   />
                 ) : (
-                  <p className="font-arabic text-lg leading-relaxed" style={{ color: 'hsl(var(--learn-quiz-arabic))' }}>{choice}</p>
+                  <p
+                    className="arabic-text text-center w-full break-words"
+                    style={{
+                      fontSize: 'clamp(1.45rem, 5.5vw, 1.85rem)',
+                      lineHeight: '2.2',
+                      color: 'hsl(var(--learn-quiz-arabic))',
+                    }}
+                    dir="rtl"
+                  >
+                    {choice}
+                  </p>
                 )}
               </button>
             );
           })}
         </div>
 
-        {showHint && (
-          <p className="text-center text-sm text-muted-foreground mt-4 italic">
-            First word: {arabicText.replace(/<[^>]*>/g, '').split(' ')[0]}
-          </p>
-        )}
-        
+        {/* Hint */}
         {!showResult && (
-          <Button 
-            variant="ghost" 
-            size="sm" 
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => setShowHint(true)}
-            className="w-full mt-4"
+            className="w-full mt-5 text-muted-foreground"
           >
             <Lightbulb className="w-4 h-4 mr-2" />
-            Show Hint
+            {showHint ? 'Hint shown' : 'Show Hint'}
           </Button>
+        )}
+        {showHint && (
+          <p
+            className="text-center mt-3 italic text-muted-foreground"
+            style={{ fontSize: '0.95rem' }}
+            dir="rtl"
+          >
+            {arabicText.replace(/<[^>]*>/g, '').split(' ')[0]}…
+          </p>
         )}
       </div>
     );
