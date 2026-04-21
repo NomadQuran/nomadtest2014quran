@@ -115,6 +115,65 @@ export default defineConfig(({ mode }) => ({
               },
             },
           },
+          {
+            // Fawaz Ahmed translation editions (raw GitHub + jsDelivr mirror)
+            // and KFGQPC dataset JSON. Whole-edition files are large but we
+            // only fetch each one once and reuse it across all surahs.
+            urlPattern: ({ url }) =>
+              (url.host === "raw.githubusercontent.com" ||
+                url.host === "cdn.jsdelivr.net") &&
+              (url.pathname.includes("/fawazahmed0/quran-api") ||
+                url.pathname.includes("/quran-data-kfgqpc")),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "quran-translations-v1",
+              expiration: {
+                maxEntries: 60,
+                maxAgeSeconds: 60 * 60 * 24 * 90,
+              },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            // quranapi.pages.dev — surah info + fallback translations.
+            urlPattern: /^https:\/\/quranapi\.pages\.dev\/api\/.*/i,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "quran-info-fallback-v1",
+              expiration: {
+                maxEntries: 200,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            // KFGQPC Hafs Uthmani primary font + sunnah.com Naskh fonts.
+            urlPattern: ({ url }) =>
+              (url.host === "verses.quran.foundation" &&
+                url.pathname.includes("/fonts/quran/hafs/uthmanic_hafs/")) ||
+              (url.host === "sunnah.com" && url.pathname.includes("/css/fonts/")),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "quran-fonts-v1",
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            // Word-by-word audio (per-word recitations from QuranCDN).
+            urlPattern: ({ url }) =>
+              url.host === "audio.qurancdn.com" && url.pathname.endsWith(".mp3"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "wbw-audio-v1",
+              expiration: {
+                maxEntries: 2000,
+                maxAgeSeconds: 60 * 60 * 24 * 90,
+              },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+
         ],
       },
     }),
