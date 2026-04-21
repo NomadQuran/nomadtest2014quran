@@ -96,6 +96,7 @@ const LearnPage: React.FC = () => {
   const [reviewGameMode, setReviewGameMode] = useState<GameMode>('mixed');
   const [reviewSessionSize, setReviewSessionSize] = useState(5);
   const [session, setSession] = useState<LearnSession[]>([]);
+  const [sessionPreparing, setSessionPreparing] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentQuizMode, setCurrentQuizMode] = useState<QuizMode>('flashcard');
   const [choices, setChoices] = useState<string[]>([]);
