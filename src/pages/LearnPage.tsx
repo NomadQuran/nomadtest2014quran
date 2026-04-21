@@ -606,8 +606,8 @@ const LearnPage: React.FC = () => {
                 >
                   <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMSkiLz48L3N2Zz4=')] opacity-30" />
                   <div className="flex items-center gap-4 w-full relative z-10">
-                    <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--learn-review-arabic) / 0.18)' }}>
-                      <Clock className="w-7 h-7" style={{ color: 'hsl(var(--learn-review-arabic))' }} />
+                    <div className="w-14 h-14 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: 'hsl(var(--learn-review-arabic) / 0.18)' }}>
+                      <Clock style={{ width: '1.75rem', height: '1.75rem', color: 'hsl(var(--learn-review-arabic))' }} />
                     </div>
                     <div className="text-left flex-1">
                       <div className="flex items-center gap-2">
@@ -620,7 +620,7 @@ const LearnPage: React.FC = () => {
                         {ayahsDueForReview.length} ayah{ayahsDueForReview.length !== 1 ? 's' : ''} ready for spaced review
                       </p>
                     </div>
-                    <RotateCcw className="w-6 h-6" style={{ color: 'hsl(var(--learn-review-arabic))' }} />
+                    <RotateCcw style={{ width: '1.5rem', height: '1.5rem', color: 'hsl(var(--learn-review-arabic))' }} />
                   </div>
                 </Button>
               </div>
@@ -639,14 +639,14 @@ const LearnPage: React.FC = () => {
                 >
                   <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMSkiLz48L3N2Zz4=')] opacity-30" />
                   <div className="flex items-center gap-4 w-full relative z-10">
-                    <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--learn-practice-arabic) / 0.18)' }}>
-                      <BookMarked className="w-7 h-7" style={{ color: 'hsl(var(--learn-practice-arabic))' }} />
+                    <div className="w-14 h-14 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: 'hsl(var(--learn-practice-arabic) / 0.18)' }}>
+                      <BookMarked style={{ width: '1.75rem', height: '1.75rem', color: 'hsl(var(--learn-practice-arabic))' }} />
                     </div>
                     <div className="text-left flex-1">
                       <p className="text-lg font-semibold" style={{ color: 'hsl(var(--learn-practice-arabic))' }}>Practice All Memorized</p>
                       <p className="text-sm opacity-80">{memorizedAyahs.length} verses</p>
                     </div>
-                    <Play className="w-6 h-6" style={{ color: 'hsl(var(--learn-practice-arabic))' }} />
+                    <Play style={{ width: '1.5rem', height: '1.5rem', color: 'hsl(var(--learn-practice-arabic))' }} />
                   </div>
                 </Button>
               </div>
