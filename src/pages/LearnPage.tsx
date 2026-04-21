@@ -96,6 +96,7 @@ const LearnPage: React.FC = () => {
   const [reviewGameMode, setReviewGameMode] = useState<GameMode>('mixed');
   const [reviewSessionSize, setReviewSessionSize] = useState(5);
   const [session, setSession] = useState<LearnSession[]>([]);
+  const [sessionPreparing, setSessionPreparing] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentQuizMode, setCurrentQuizMode] = useState<QuizMode>('flashcard');
   const [choices, setChoices] = useState<string[]>([]);
@@ -282,82 +283,92 @@ const LearnPage: React.FC = () => {
     setPracticeMode('surah');
     setShowSurahModeSelector(false);
     setPendingSurah(null);
-    
-    // Always fetch plain text (KFGQPC source)
-    const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en');
-    
-    if (data) {
-      // Build QCF V4 tajweed overlay when enabled
-      let tajweedMap: Map<number, string> | null = null;
-      if (useTajweed) {
-        const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-        tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
-      }
+    setSessionPreparing(true);
 
-      const sessionData = shuffleArray(data.arabic.map((arabic, index) => ({
-        surahNumber,
-        ayahNumber: index + 1,
-        arabic: arabic.text,
-        tajweedHtml: tajweedMap?.get(index + 1) || undefined,
-        translation: data.translation[index]?.text || '',
-        transliteration: data.transliteration[index]?.text || '',
-      })));
-      
-      setSession(sessionData);
-      setCurrentIndex(0);
-      setGameState(prev => ({ ...prev, streak: 0, maxStreak: 0, correct: 0, total: 0 }));
-      setupQuestion(sessionData, 0, mode);
+    try {
+      // Always fetch plain text (KFGQPC source)
+      const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en');
+
+      if (data) {
+        // Build QCF V4 tajweed overlay when enabled
+        let tajweedMap: Map<number, string> | null = null;
+        if (useTajweed) {
+          const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
+          tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
+        }
+
+        const sessionData = shuffleArray(data.arabic.map((arabic, index) => ({
+          surahNumber,
+          ayahNumber: index + 1,
+          arabic: arabic.text,
+          tajweedHtml: tajweedMap?.get(index + 1) || undefined,
+          translation: data.translation[index]?.text || '',
+          transliteration: data.transliteration[index]?.text || '',
+        })));
+
+        setSession(sessionData);
+        setCurrentIndex(0);
+        setGameState(prev => ({ ...prev, streak: 0, maxStreak: 0, correct: 0, total: 0 }));
+        setupQuestion(sessionData, 0, mode);
+      }
+    } finally {
+      setSessionPreparing(false);
     }
   };
 
   // Start session from all memorized ayahs
   const startMemorizedSession = async (limit?: number) => {
     setPracticeMode('memorized');
-    
-    // Group memorized ayahs by surah for efficient fetching
-    const surahGroups = memorizedAyahs.reduce((acc, p) => {
-      if (!acc[p.surahNumber]) acc[p.surahNumber] = [];
-      acc[p.surahNumber].push(p.ayahNumber);
-      return acc;
-    }, {} as Record<number, number[]>);
+    setSessionPreparing(true);
 
-    const allSessionData: LearnSession[] = [];
-    
-    // Fetch all surahs that have memorized ayahs - always use plain text
-    for (const [surahNum, ayahNums] of Object.entries(surahGroups)) {
-      const num = Number(surahNum);
-      const data = await fetchSurah(num, false, selectedEdition?.languageCode || 'en');
-      if (data) {
-        // Build QCF V4 tajweed overlay when enabled
-        let tajweedMap: Map<number, string> | null = null;
-        if (useTajweed) {
-          const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-          tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
-        }
+    try {
+      // Group memorized ayahs by surah for efficient fetching
+      const surahGroups = memorizedAyahs.reduce((acc, p) => {
+        if (!acc[p.surahNumber]) acc[p.surahNumber] = [];
+        acc[p.surahNumber].push(p.ayahNumber);
+        return acc;
+      }, {} as Record<number, number[]>);
 
-        for (const ayahNum of ayahNums) {
-          const index = ayahNum - 1;
-          if (data.arabic[index]) {
-            allSessionData.push({
-              surahNumber: num,
-              ayahNumber: ayahNum,
-              arabic: data.arabic[index].text,
-              tajweedHtml: tajweedMap?.get(ayahNum) || undefined,
-              translation: data.translation[index]?.text || '',
-              transliteration: data.transliteration[index]?.text || '',
-            });
+      const allSessionData: LearnSession[] = [];
+
+      // Fetch all surahs that have memorized ayahs - always use plain text
+      for (const [surahNum, ayahNums] of Object.entries(surahGroups)) {
+        const num = Number(surahNum);
+        const data = await fetchSurah(num, false, selectedEdition?.languageCode || 'en');
+        if (data) {
+          // Build QCF V4 tajweed overlay when enabled
+          let tajweedMap: Map<number, string> | null = null;
+          if (useTajweed) {
+            const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
+            tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+          }
+
+          for (const ayahNum of ayahNums) {
+            const index = ayahNum - 1;
+            if (data.arabic[index]) {
+              allSessionData.push({
+                surahNumber: num,
+                ayahNumber: ayahNum,
+                arabic: data.arabic[index].text,
+                tajweedHtml: tajweedMap?.get(ayahNum) || undefined,
+                translation: data.translation[index]?.text || '',
+                transliteration: data.transliteration[index]?.text || '',
+              });
+            }
           }
         }
       }
-    }
 
-    const shuffledSession = shuffleArray(allSessionData);
-    const limitedSession = limit ? shuffledSession.slice(0, limit) : shuffledSession;
-    setSession(limitedSession);
-    setCurrentIndex(0);
-    setGameState(prev => ({ ...prev, streak: 0, maxStreak: 0, correct: 0, total: 0 }));
-    setupQuestion(limitedSession, 0);
-    startSessionTracking();
+      const shuffledSession = shuffleArray(allSessionData);
+      const limitedSession = limit ? shuffledSession.slice(0, limit) : shuffledSession;
+      setSession(limitedSession);
+      setCurrentIndex(0);
+      setGameState(prev => ({ ...prev, streak: 0, maxStreak: 0, correct: 0, total: 0 }));
+      setupQuestion(limitedSession, 0);
+      startSessionTracking();
+    } finally {
+      setSessionPreparing(false);
+    }
   };
 
   const handleCorrect = () => {
@@ -1024,7 +1035,7 @@ const LearnPage: React.FC = () => {
               })}
             </div>
           </>
-        ) : loading ? (
+        ) : loading || sessionPreparing ? (
           <div className="flex items-center justify-center h-96">
             <div className="text-center">
               <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
