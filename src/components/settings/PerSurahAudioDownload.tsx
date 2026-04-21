@@ -143,10 +143,27 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
         (p) => setProgress(p),
         abortRef.current.signal
       );
+
+      // Bundle text/translation/tajweed/WBW/fonts so the surah is fully
+      // usable offline, not just audible.
+      if (result.success && !abortRef.current?.signal.aborted) {
+        setBundleStep('Preparing offline content…');
+        try {
+          await prepareSurahForOffline(surahNumber, selectedEdition, {
+            useTajweed: true, // always cache tajweed so toggling works offline
+            signal: abortRef.current.signal,
+            onProgress: (p) => setBundleStep(p.step),
+          });
+        } catch (err) {
+          console.warn('Offline bundle prep failed:', err);
+        }
+        setBundleStep(null);
+      }
+
       refresh();
       refreshPartial();
       if (result.success) {
-        toast.success(`Surah ${surahNumber} downloaded`);
+        toast.success(`Surah ${surahNumber} ready offline`);
       } else if (abortRef.current?.signal.aborted) {
         toast.info('Download cancelled');
       } else {
@@ -158,6 +175,7 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
     } finally {
       setActiveSurah(null);
       setProgress(null);
+      setBundleStep(null);
       abortRef.current = null;
     }
   };
