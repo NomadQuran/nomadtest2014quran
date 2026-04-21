@@ -246,10 +246,14 @@ const LearnPage: React.FC = () => {
         setCorrectChoice(correctIndex);
       }
     } else if (mode === 'audio') {
-      // For audio quiz, use full Arabic ayah text as choices
-      const allArabicTexts = sessionData.map(s => s.arabic);
+      // For audio quiz, use full Arabic ayah text as choices.
+      // Honor Tajweed mode by using tajweedHtml when available so the QuizCard
+      // can render proper QCF V4 colored choices.
+      const getDisplayText = (s: typeof sessionData[number]) =>
+        useTajweed && s.tajweedHtml ? s.tajweedHtml : s.arabic;
+      const allArabicTexts = sessionData.map(getDisplayText);
       const { choices: newChoices, correctIndex } = generateChoices(
-        sessionData[index].arabic,
+        getDisplayText(sessionData[index]),
         allArabicTexts,
         'arabic'
       );
