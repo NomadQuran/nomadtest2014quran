@@ -379,6 +379,38 @@ export function isServiceWorkerActive(): boolean {
   return Boolean(navigator.serviceWorker?.controller);
 }
 
+/**
+ * Wait up to `timeoutMs` for the service worker to control the page.
+ * On first install the SW registers and activates but doesn't control
+ * the already-loaded page until `clientsClaim` runs (set in vite.config.ts)
+ * or the user reloads. This helper bridges that small gap so download
+ * actions don't immediately fail with a "reload the live site" toast.
+ */
+export async function waitForServiceWorker(timeoutMs = 4000): Promise<boolean> {
+  if (!('serviceWorker' in navigator)) return false;
+  if (navigator.serviceWorker.controller) return true;
+
+  return new Promise<boolean>((resolve) => {
+    let settled = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      navigator.serviceWorker.removeEventListener('controllerchange', onChange);
+      resolve(ok);
+    };
+    const onChange = () => {
+      if (navigator.serviceWorker.controller) finish(true);
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', onChange);
+    navigator.serviceWorker.ready
+      .then(() => {
+        if (navigator.serviceWorker.controller) finish(true);
+      })
+      .catch(() => {});
+    setTimeout(() => finish(Boolean(navigator.serviceWorker.controller)), timeoutMs);
+  });
+}
+
 export interface SurahDownloadProgress {
   surahNumber: number;
   ayahsCompleted: number;
