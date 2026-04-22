@@ -119,12 +119,20 @@ export const useWordByWord = () => {
       if (offlineData) {
         const verse = offlineData.find((v: any) => Number(v.verseNumber) === verseNumber);
         if (verse && verse.words?.length) {
+          // Always overlay KFGQPC-encoded Arabic text — older cached entries
+          // may have been persisted with quran.com `text_uthmani` (which uses
+          // characters like U+06DF that the KFGQPC font doesn't render and
+          // shows as a dotted-circle placeholder). The overlay keeps cached
+          // translations & audio metadata intact.
+          const kfgqpcWords = await getKfgqpcWords(surahNumber, verseNumber);
           const result: VerseWords = {
             verseNumber,
-            words: verse.words.map((w: any) => ({
+            words: verse.words.map((w: any, idx: number) => ({
               id: w.id,
               position: w.position,
-              text: w.text,
+              text: (kfgqpcWords && idx < kfgqpcWords.length)
+                ? kfgqpcWords[idx]
+                : w.text,
               translation: w.translation || '',
               transliteration: w.transliteration || '',
               charType: 'word' as const,
