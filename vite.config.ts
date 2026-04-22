@@ -51,6 +51,15 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         navigateFallbackDenylist: [/^\/~oauth/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,jpg}"],
+        // First-install fix: when a brand-new user installs the app, the
+        // freshly-registered SW would normally activate but NOT control the
+        // already-loaded page until the next full reload. That left
+        // `navigator.serviceWorker.controller === null` and blocked offline
+        // audio downloads with a "reload the live site once" toast. Setting
+        // clientsClaim makes the SW take control of all open clients as
+        // soon as it activates (only on first install — updates still
+        // respect the prompt flow because we don't set skipWaiting).
+        clientsClaim: true,
         // Bring our own audio + font caching INTO the PWA service worker
         // so there is only one SW controlling the page. Two registrations
         // (vite-plugin-pwa's sw.js + a manual tajweed-sw.js) would race and
