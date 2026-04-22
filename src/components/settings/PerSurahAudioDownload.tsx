@@ -29,6 +29,7 @@ import {
   estimateSurahBytes,
   formatBytes,
   isServiceWorkerActive,
+  waitForServiceWorker,
   getPartialCacheCounts,
   AYAH_COUNT_BY_SURAH,
   type SurahDownloadProgress,
