@@ -11,6 +11,7 @@ import {
   formatBytes,
   isIOSSafari,
   isServiceWorkerActive,
+  waitForServiceWorker,
   TOTAL_AYAHS,
   startAutoCacheReconciliation,
   type DownloadProgress,
