@@ -11,6 +11,7 @@ import {
   formatBytes,
   isIOSSafari,
   isServiceWorkerActive,
+  waitForServiceWorker,
   TOTAL_AYAHS,
   startAutoCacheReconciliation,
   type DownloadProgress,
@@ -58,16 +59,17 @@ const OfflineAudioSection: React.FC = () => {
   const sizeLabel = formatBytes(totalBytes);
   const swActive = isServiceWorkerActive();
 
-  const handleStart = () => {
+  const handleStart = async () => {
     if (!navigator.onLine) {
       toast.error('You need an internet connection to download');
       return;
     }
     if (!swActive) {
-      toast.error(
-        'Offline audio needs the service worker to be active. Try reloading the page once on the live site.'
-      );
-      return;
+      const ok = await waitForServiceWorker();
+      if (!ok) {
+        toast.error('Offline audio is still warming up. Please try again in a moment.');
+        return;
+      }
     }
     setShowWarning(true);
   };

@@ -29,6 +29,7 @@ import {
   estimateSurahBytes,
   formatBytes,
   isServiceWorkerActive,
+  waitForServiceWorker,
   getPartialCacheCounts,
   AYAH_COUNT_BY_SURAH,
   type SurahDownloadProgress,
@@ -122,8 +123,11 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
       return;
     }
     if (!isServiceWorkerActive()) {
-      toast.error('Offline audio needs the service worker. Reload the live site once and try again.');
-      return;
+      const ok = await waitForServiceWorker();
+      if (!ok) {
+        toast.error('Offline audio is still warming up. Please try again in a moment.');
+        return;
+      }
     }
     if (activeSurah !== null) return;
 
@@ -203,8 +207,11 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
       return;
     }
     if (!isServiceWorkerActive()) {
-      toast.error('Offline audio needs the service worker. Reload once and try again.');
-      return;
+      const ok = await waitForServiceWorker();
+      if (!ok) {
+        toast.error('Offline audio is still warming up. Please try again in a moment.');
+        return;
+      }
     }
     if (activeSurah !== null) return;
     if (surahs.length === 0) return;
