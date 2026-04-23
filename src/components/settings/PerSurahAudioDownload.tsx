@@ -304,10 +304,11 @@ const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }
         <DialogHeader className="p-6 pb-2">
           <DialogTitle className="flex items-center gap-2">
             <ListMusic className="w-5 h-5 text-primary" />
-            Download surahs · {selectedReciter.name}
+            <span className="truncate">Download surahs · {selectedReciter.name}</span>
           </DialogTitle>
           <DialogDescription>
-            Tap any surah to save it for offline listening.
+            <span className="font-medium text-foreground">{downloaded.size}</span>
+            <span> / 114 downloaded · tap any surah to save it for offline listening.</span>
           </DialogDescription>
         </DialogHeader>
 
