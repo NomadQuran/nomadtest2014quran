@@ -197,7 +197,7 @@ export const LEARN_THEME_PRESETS: LearnThemePreset[] = [
     name: 'Sand',
     description: 'Desert warmth, dark text',
     swatch: '35 50% 82%',
-    theme: makeUniform('35 50% 82%', '25 45% 22%', '25 30% 32%'),
+    theme: makeUniform('35 50% 82%', '0 0% 0%', '25 30% 32%'),
   },
 ];
 
