@@ -1,25 +1,22 @@
-// Cache translations in localStorage for offline access
+/**
+ * Translation cache.
+ *
+ * Hot reads stay synchronous (used inside React render paths) so we keep
+ * an in-memory `Map` mirror that is hydrated once from IndexedDB at module
+ * load. Writes go to both the in-memory map and IndexedDB so a reload
+ * (online or offline) gets every cached surah back instantly.
+ *
+ * IndexedDB replaces the previous localStorage backing — localStorage's
+ * 5–10 MB ceiling forced us to LRU-evict at 40 entries, which made it
+ * impossible to keep the full Quran cached for one language let alone
+ * several. IndexedDB has a per-origin quota measured in tens of MB at
+ * minimum, so 114 surahs × N languages fits easily.
+ */
 
-const CACHE_PREFIX = 'quran_translation_';
-const CACHE_VERSION = 'v22'; // Always include transliteration data
-const CACHE_EXPIRY_DAYS = 30;
-
-// Purge ALL old cache entries on load to force fresh data
-(function purgeOldCache() {
-  try {
-    const keysToRemove: string[] = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith(CACHE_PREFIX) && !key.includes(CACHE_VERSION)) {
-        keysToRemove.push(key);
-      }
-    }
-    keysToRemove.forEach(k => localStorage.removeItem(k));
-    if (keysToRemove.length > 0) {
-      console.log(`[Cache] Purged ${keysToRemove.length} old cache entries`);
-    }
-  } catch (e) { /* ignore */ }
-})();
+const DB_NAME = 'quran_translation_db';
+const DB_VERSION = 1;
+const STORE = 'entries';
+const CACHE_VERSION = 'v22'; // bump to invalidate everything
 
 export interface CachedSurahData {
   arabic: { number: number; text: string; numberInSurah: number }[];
@@ -27,45 +24,183 @@ export interface CachedSurahData {
   transliteration: { number: number; text: string; numberInSurah: number }[];
 }
 
-interface CachedTranslation {
+interface CachedEntry {
   data: CachedSurahData;
   timestamp: number;
   languageCode: string;
 }
 
 function getCacheKey(surahNumber: number, languageCode: string, useTajweed: boolean): string {
-  return `${CACHE_PREFIX}${CACHE_VERSION}_${surahNumber}_${languageCode}_${useTajweed ? 'tajweed' : 'plain'}`;
+  return `${CACHE_VERSION}_${surahNumber}_${languageCode}_${useTajweed ? 'tajweed' : 'plain'}`;
 }
+
+// ─── Synchronous in-memory mirror ───────────────────────────────────────────
+const memCache = new Map<string, CachedEntry>();
+let hydrated = false;
+let hydratePromise: Promise<void> | null = null;
+
+// ─── IndexedDB plumbing ────────────────────────────────────────────────────
+let dbPromise: Promise<IDBDatabase> | null = null;
+function openDB(): Promise<IDBDatabase> {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => { dbPromise = null; reject(req.error); };
+  });
+  return dbPromise;
+}
+
+async function idbReadAll(): Promise<void> {
+  try {
+    const db = await openDB();
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const store = tx.objectStore(STORE);
+      const req = store.openCursor();
+      req.onsuccess = () => {
+        const cursor = req.result;
+        if (!cursor) return resolve();
+        const key = String(cursor.key);
+        // Only load entries matching the current cache version so old
+        // shapes are ignored (and pruned below in idbPruneOldVersions).
+        if (key.startsWith(`${CACHE_VERSION}_`)) {
+          memCache.set(key, cursor.value as CachedEntry);
+        }
+        cursor.continue();
+      };
+      req.onerror = () => resolve();
+    });
+  } catch (err) {
+    console.warn('[translationCache] IDB hydrate failed:', err);
+  }
+}
+
+async function idbPruneOldVersions(): Promise<void> {
+  try {
+    const db = await openDB();
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      const store = tx.objectStore(STORE);
+      const req = store.openCursor();
+      let removed = 0;
+      req.onsuccess = () => {
+        const cursor = req.result;
+        if (!cursor) {
+          if (removed > 0) console.log(`[translationCache] Pruned ${removed} stale entries`);
+          return resolve();
+        }
+        const key = String(cursor.key);
+        if (!key.startsWith(`${CACHE_VERSION}_`)) {
+          cursor.delete();
+          removed++;
+        }
+        cursor.continue();
+      };
+      req.onerror = () => resolve();
+    });
+  } catch {}
+}
+
+function idbPut(key: string, entry: CachedEntry): void {
+  openDB().then((db) => {
+    try {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(entry, key);
+    } catch (err) {
+      console.warn('[translationCache] IDB put failed:', err);
+    }
+  }).catch(() => {});
+}
+
+function idbDelete(key: string): void {
+  openDB().then((db) => {
+    try {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).delete(key);
+    } catch {}
+  }).catch(() => {});
+}
+
+async function idbClearAll(): Promise<void> {
+  try {
+    const db = await openDB();
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch {}
+}
+
+// ─── Public API ────────────────────────────────────────────────────────────
+
+/**
+ * Hydrate the in-memory mirror from IndexedDB. Idempotent. Call once at
+ * app start, then `getCachedTranslation` becomes a synchronous Map read.
+ */
+export function hydrateTranslationCache(): Promise<void> {
+  if (hydrated) return Promise.resolve();
+  if (hydratePromise) return hydratePromise;
+  hydratePromise = (async () => {
+    await idbPruneOldVersions();
+    await idbReadAll();
+    hydrated = true;
+    console.log(`[translationCache] Hydrated ${memCache.size} entries from IDB`);
+  })();
+  return hydratePromise;
+}
+
+// Kick off hydration immediately so callers get cache hits as soon as
+// possible. Module-level — safe in the browser.
+if (typeof indexedDB !== 'undefined') {
+  hydrateTranslationCache().catch(() => {});
+}
+
+// One-time migration from the old localStorage cache (`quran_translation_*`).
+// Deletes keys after copying so we free the localStorage budget.
+(function migrateLegacyLocalStorage() {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    const LEGACY_PREFIX = 'quran_translation_';
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(LEGACY_PREFIX)) keys.push(k);
+    }
+    for (const k of keys) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (raw) {
+          const parsed = JSON.parse(raw) as CachedEntry & { languageCode?: string };
+          // Old key shape: quran_translation_v22_{surah}_{lang}_{plain|tajweed}
+          const newKey = k.slice(LEGACY_PREFIX.length);
+          if (newKey.startsWith(`${CACHE_VERSION}_`) && parsed?.data) {
+            memCache.set(newKey, parsed);
+            idbPut(newKey, parsed);
+          }
+        }
+      } catch {}
+      localStorage.removeItem(k);
+    }
+    if (keys.length > 0) console.log(`[translationCache] Migrated ${keys.length} legacy entries to IDB`);
+  } catch {}
+})();
 
 export function getCachedTranslation(
   surahNumber: number,
   languageCode: string,
   useTajweed: boolean
 ): CachedSurahData | null {
-  try {
-    const key = getCacheKey(surahNumber, languageCode, useTajweed);
-    const cached = localStorage.getItem(key);
-    
-    if (!cached) return null;
-    
-    const parsed: CachedTranslation = JSON.parse(cached);
-
-    // Check if cache is expired
-    const expiryTime = CACHE_EXPIRY_DAYS * 24 * 60 * 60 * 1000;
-    if (Date.now() - parsed.timestamp > expiryTime) {
-      localStorage.removeItem(key);
-      return null;
-    }
-    
-    return parsed.data;
-  } catch (error) {
-    console.error('Error reading from cache:', error);
-    return null;
-  }
+  const key = getCacheKey(surahNumber, languageCode, useTajweed);
+  const entry = memCache.get(key);
+  return entry ? entry.data : null;
 }
-
-// Maximum number of cache entries before LRU eviction
-const MAX_CACHE_ENTRIES = 40;
 
 export function setCachedTranslation(
   surahNumber: number,
@@ -73,139 +208,68 @@ export function setCachedTranslation(
   useTajweed: boolean,
   data: CachedSurahData
 ): void {
-  try {
-    // Only run LRU eviction every 10 writes to avoid parsing all entries on each save
-    const writeCount = (setCachedTranslation as any).__writeCount = ((setCachedTranslation as any).__writeCount || 0) + 1;
-    if (writeCount % 10 === 0) {
-      enforceMaxCacheEntries(MAX_CACHE_ENTRIES - 1);
-    }
-
-    const key = getCacheKey(surahNumber, languageCode, useTajweed);
-    const cacheEntry: CachedTranslation = {
-      data,
-      timestamp: Date.now(),
-      languageCode,
-    };
-    
-    localStorage.setItem(key, JSON.stringify(cacheEntry));
-  } catch (error) {
-    // Handle quota exceeded or other storage errors
-    console.error('Error saving to cache:', error);
-    
-    // Try to clear old cache entries if storage is full
-    if (error instanceof DOMException && error.name === 'QuotaExceededError') {
-      clearOldCacheEntries();
-    }
-  }
-}
-
-/** Remove oldest cache entries to stay under the given limit */
-function enforceMaxCacheEntries(limit: number): void {
-  try {
-    const entries: { key: string; timestamp: number }[] = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key?.startsWith(CACHE_PREFIX)) {
-        try {
-          const cached = localStorage.getItem(key);
-          if (cached) {
-            const parsed: CachedTranslation = JSON.parse(cached);
-            entries.push({ key, timestamp: parsed.timestamp });
-          }
-        } catch {
-          entries.push({ key, timestamp: 0 });
-        }
-      }
-    }
-    if (entries.length <= limit) return;
-    entries.sort((a, b) => a.timestamp - b.timestamp);
-    const removeCount = entries.length - limit;
-    for (let i = 0; i < removeCount; i++) {
-      localStorage.removeItem(entries[i].key);
-    }
-  } catch {}
-}
-
-function clearOldCacheEntries(): void {
-  enforceMaxCacheEntries(Math.floor(MAX_CACHE_ENTRIES / 2));
+  const key = getCacheKey(surahNumber, languageCode, useTajweed);
+  const entry: CachedEntry = { data, timestamp: Date.now(), languageCode };
+  memCache.set(key, entry);
+  idbPut(key, entry);
 }
 
 export function getCacheStats(): { count: number; languages: string[] } {
   const languages = new Set<string>();
-  let count = 0;
-  
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key?.startsWith(CACHE_PREFIX)) {
-        count++;
-        try {
-          const cached = localStorage.getItem(key);
-          if (cached) {
-            const parsed: CachedTranslation = JSON.parse(cached);
-            languages.add(parsed.languageCode);
-          }
-        } catch {
-          // Ignore invalid entries
-        }
-      }
-    }
-  } catch (error) {
-    console.error('Error getting cache stats:', error);
+  for (const entry of memCache.values()) {
+    if (entry.languageCode) languages.add(entry.languageCode);
   }
-  
-  return { count, languages: Array.from(languages) };
+  return { count: memCache.size, languages: Array.from(languages) };
 }
 
 /**
- * Inspect the translation cache and return the set of surah numbers that have
- * cached data of the given type. Optionally filter by languageCode (for translation/transliteration).
- * `type` controls which sub-array of CachedSurahData is checked.
+ * Inspect the cache and return surah numbers that have non-empty data of
+ * the given type. Optionally filter by `languageCode` (used for
+ * translation/transliteration views).
  */
 export function getCachedSurahNumbers(
   type: 'arabic' | 'translation' | 'transliteration',
   languageCode?: string
 ): Set<number> {
   const surahNumbers = new Set<number>();
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key?.startsWith(CACHE_PREFIX)) continue;
-      // Key: quran_translation_v22_{surah}_{lang}_{plain|tajweed}
-      const rest = key.slice(CACHE_PREFIX.length);
-      const parts = rest.split('_');
-      if (parts.length < 4) continue;
-      // parts[0] = version, parts[1] = surah, parts[2..-2] = lang (may contain underscores), parts[-1] = plain|tajweed
-      const surahNum = parseInt(parts[1], 10);
-      if (!Number.isFinite(surahNum) || surahNum < 1 || surahNum > 114) continue;
-      try {
-        const cached = localStorage.getItem(key);
-        if (!cached) continue;
-        const parsed: CachedTranslation = JSON.parse(cached);
-        if (languageCode && parsed.languageCode !== languageCode) continue;
-        const arr = parsed.data?.[type];
-        if (Array.isArray(arr) && arr.length > 0) {
-          surahNumbers.add(surahNum);
-        }
-      } catch {}
-    }
-  } catch {}
+  for (const [key, entry] of memCache) {
+    if (languageCode && entry.languageCode !== languageCode) continue;
+    // key shape: v22_{surah}_{lang}_{plain|tajweed}
+    const parts = key.split('_');
+    if (parts.length < 4) continue;
+    const surahNum = parseInt(parts[1], 10);
+    if (!Number.isFinite(surahNum) || surahNum < 1 || surahNum > 114) continue;
+    const arr = entry.data?.[type];
+    if (Array.isArray(arr) && arr.length > 0) surahNumbers.add(surahNum);
+  }
   return surahNumbers;
 }
 
 export function clearAllCache(): void {
-  try {
-    const keysToRemove: string[] = [];
-    
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key?.startsWith(CACHE_PREFIX)) {
-        keysToRemove.push(key);
-      }
-    }
-    
-    keysToRemove.forEach(key => localStorage.removeItem(key));
-  } catch (error) {
-    console.error('Error clearing cache:', error);
+  memCache.clear();
+  idbClearAll();
+}
+
+/** Convenience: does the given surah have non-empty translation cached for the language? */
+export function hasTranslationCached(surahNumber: number, languageCode: string): boolean {
+  // Check both the bare-language key and any edition-scoped key for the language.
+  for (const [key, entry] of memCache) {
+    if (entry.languageCode !== languageCode) continue;
+    const parts = key.split('_');
+    if (parts.length < 4) continue;
+    if (parseInt(parts[1], 10) !== surahNumber) continue;
+    if ((entry.data?.translation?.length ?? 0) > 0) return true;
   }
+  return false;
+}
+
+/** Convenience: does the given surah have non-empty transliteration cached? */
+export function hasTransliterationCached(surahNumber: number): boolean {
+  for (const [key, entry] of memCache) {
+    const parts = key.split('_');
+    if (parts.length < 4) continue;
+    if (parseInt(parts[1], 10) !== surahNumber) continue;
+    if ((entry.data?.transliteration?.length ?? 0) > 0) return true;
+  }
+  return false;
 }
