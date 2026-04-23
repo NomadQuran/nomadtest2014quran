@@ -12,7 +12,13 @@
  */
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
 import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
-import { setCachedTranslation, type CachedSurahData } from '@/lib/translationCache';
+import {
+  setCachedTranslation,
+  getCachedTranslation,
+  hasTranslationCached,
+  hasTransliterationCached,
+  type CachedSurahData,
+} from '@/lib/translationCache';
 import { setWBWData, hasWBWData } from '@/lib/wbwStorage';
 import { surahMap } from '@/data/surahs';
 import type { FawazEdition } from '@/hooks/useEditions';
@@ -152,42 +158,62 @@ export async function prepareSurahForOffline(
 
   if (signal?.aborted) return;
 
-  // 1. Plain KFGQPC text — the dataset is loaded once for all 114 surahs
-  //    on first call and persisted to IndexedDB by kfgqpcData.ts.
+  // 1. Plain KFGQPC text — already pre-warmed on first visit, this just
+  //    pulls it from IndexedDB into memory.
   report('Plain Arabic text');
   const plain = await getKfgqpcSurah(surahNumber);
   completedWeight += steps[0].weight;
 
   if (signal?.aborted) return;
 
-  // 2. Translation (current edition).
+  // 2. Translation — skip if the user's default-language translation for
+  //    this surah is already cached (the first-visit prefetch warms all
+  //    114 surahs for the default edition).
   report('Translation');
-  const translation = await fetchFawazSurah(editionId, surahNumber);
+  let translation: { verse: number; text: string }[] | null = null;
+  const existingTranslation = getCachedTranslation(surahNumber, cacheKey, false)
+    || getCachedTranslation(surahNumber, languageCode, false);
+  if (existingTranslation?.translation?.length) {
+    translation = existingTranslation.translation.map((t) => ({ verse: t.numberInSurah, text: t.text }));
+  } else if (!hasTranslationCached(surahNumber, languageCode)) {
+    translation = await fetchFawazSurah(editionId, surahNumber);
+  }
   completedWeight += steps[1].weight;
 
   if (signal?.aborted) return;
 
-  // 3. Transliteration.
+  // 3. Transliteration — skip if cached (first-visit prefetch covers all 114).
   report('Roman script');
-  const transliteration = await fetchTransliteration(surahNumber);
+  let transliteration: { verse: number; text: string }[] = [];
+  const existingTranslit = getCachedTranslation(surahNumber, cacheKey, false)
+    || getCachedTranslation(surahNumber, languageCode, false);
+  if (existingTranslit?.transliteration?.length) {
+    transliteration = existingTranslit.transliteration.map((t) => ({ verse: t.numberInSurah, text: t.text }));
+  } else if (!hasTransliterationCached(surahNumber)) {
+    transliteration = await fetchTransliteration(surahNumber);
+  }
   completedWeight += steps[2].weight;
 
   // Persist the combined text bundle into the translation cache so the
   // app's normal load path (`useQuranData.fetchSurah`) hits cache without
-  // the network. Mirror to the bare language key as well.
-  if (plain && translation) {
+  // the network. Only write when we actually have something new — avoids
+  // overwriting a richer cached entry with empty arrays.
+  if (plain && (translation || transliteration.length > 0)) {
     const data: CachedSurahData = {
       arabic: plain.chapter.map((a) => ({
         number: a.verse,
         text: a.text,
         numberInSurah: a.verse,
       })),
-      translation: translation.map((t: any) => ({
+      translation: (translation || existingTranslation?.translation?.map((t) => ({ verse: t.numberInSurah, text: t.text })) || []).map((t: any) => ({
         number: typeof t.verse === 'string' ? parseInt(t.verse, 10) : t.verse,
         text: t.text,
         numberInSurah: typeof t.verse === 'string' ? parseInt(t.verse, 10) : t.verse,
       })),
-      transliteration: transliteration.map((t) => ({
+      transliteration: (transliteration.length > 0
+        ? transliteration
+        : (existingTranslit?.transliteration?.map((t) => ({ verse: t.numberInSurah, text: t.text })) || [])
+      ).map((t) => ({
         number: t.verse,
         text: t.text,
         numberInSurah: t.verse,
@@ -197,7 +223,6 @@ export async function prepareSurahForOffline(
     if (cacheKey !== languageCode) {
       setCachedTranslation(surahNumber, languageCode, false, data);
     }
-    // Also store under the tajweed flag so toggling tajweed on/off both hit cache.
     setCachedTranslation(surahNumber, cacheKey, true, data);
   }
 
@@ -234,15 +259,8 @@ export async function prepareSurahForOffline(
   }
   completedWeight += steps[4].weight;
 
-  // Touch the global Uthmani + Naskh fonts so the SW caches them. Safe
-  // to call repeatedly — fetch hits the SW's CacheFirst handler after
-  // the first warm-up.
-  try {
-    await Promise.all([
-      fetch('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2', { mode: 'no-cors' }),
-      fetch('https://sunnah.com/css/fonts/KFGQPCUthmanTahaNaskh.woff2', { mode: 'no-cors' }),
-    ]);
-  } catch {}
+  // The Hafs + Naskh fonts are warmed by firstVisitPrefetch; no need to
+  // re-fetch them per surah.
 
   report('Done');
 }

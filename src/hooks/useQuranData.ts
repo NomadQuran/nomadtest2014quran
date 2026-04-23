@@ -97,105 +97,13 @@ const fawazEditionsByLanguage: Record<string, string> = {
   fr: 'fra-hamidulla',
 };
 
-// Cache for full edition data (to avoid re-fetching) — capped at 5 entries via LRU
-const editionCache = new Map<string, { quran: any[]; timestamp: number }>();
-const EDITION_CACHE_TTL = 30 * 60 * 1000; // 30 minutes
-const MAX_EDITION_CACHE = 5;
-
-// Helper function to fetch full edition and extract surah
-async function fetchFromFawaz(edition: string, surahNumber: number): Promise<any> {
-  // Check in-memory cache first
-  const cached = editionCache.get(edition);
-  if (cached && Date.now() - cached.timestamp < EDITION_CACHE_TTL) {
-    return extractSurahFromEdition(cached.quran, surahNumber, edition);
-  }
-
-  let fullEditionData = null;
-  
-  // Try primary URL (raw GitHub) - fetch full edition
-  try {
-    const res = await fetch(`${FAWAZ_AHMED_API}/editions/${edition}.json`);
-    if (res.ok) {
-      fullEditionData = await res.json();
-    }
-  } catch (err) {
-    console.log('Primary Fawaz API failed, trying fallback:', err);
-  }
-  
-  // Try fallback URL (jsDelivr) if primary failed
-  if (!fullEditionData) {
-    try {
-      const res = await fetch(`${FAWAZ_AHMED_API_FALLBACK}/editions/${edition}.json`);
-      if (res.ok) {
-        fullEditionData = await res.json();
-      }
-    } catch (err) {
-      console.log('Fallback Fawaz API also failed:', err);
-    }
-  }
-  
-  if (!fullEditionData || !fullEditionData.quran) {
-    return null;
-  }
-  
-  // LRU eviction: remove oldest if at capacity
-  if (editionCache.size >= MAX_EDITION_CACHE) {
-    let oldestKey: string | null = null;
-    let oldestTs = Infinity;
-    for (const [k, v] of editionCache) {
-      if (v.timestamp < oldestTs) { oldestTs = v.timestamp; oldestKey = k; }
-    }
-    if (oldestKey) editionCache.delete(oldestKey);
-  }
-  // Cache the full edition data
-  editionCache.set(edition, { quran: fullEditionData.quran, timestamp: Date.now() });
-  
-  return extractSurahFromEdition(fullEditionData.quran, surahNumber, edition);
-}
-
-// Pre-built surah index: edition key → Map<surahNumber, verses[]>
-const surahIndexCache = new Map<string, Map<number, { verse: number; text: string }[]>>();
-
-// Build an O(1) lookup index from a full edition's verse array
-function buildSurahIndex(editionKey: string, quran: any[]): Map<number, { verse: number; text: string }[]> {
-  const existing = surahIndexCache.get(editionKey);
-  if (existing) return existing;
-
-  const index = new Map<number, { verse: number; text: string }[]>();
-  for (const verse of quran) {
-    if (typeof verse !== 'object' || verse === null) continue;
-    const ch = Number(verse.chapter);
-    if (!Number.isFinite(ch)) continue;
-    let arr = index.get(ch);
-    if (!arr) { arr = []; index.set(ch, arr); }
-    arr.push({ verse: verse.verse, text: verse.text });
-  }
-
-  // Cap index cache at 5 editions
-  if (surahIndexCache.size >= 5) {
-    const firstKey = surahIndexCache.keys().next().value;
-    if (firstKey !== undefined) surahIndexCache.delete(firstKey);
-  }
-  surahIndexCache.set(editionKey, index);
-  return index;
-}
-
-// Extract a specific surah from the full edition data using indexed lookup
-function extractSurahFromEdition(quran: any[], surahNumber: number, editionKey?: string): any {
-  if (editionKey) {
-    const index = buildSurahIndex(editionKey, quran);
-    const verses = index.get(surahNumber);
-    if (verses && verses.length > 0) return { chapter: verses };
-    return null;
-  }
-
-  // Fallback: linear scan (shouldn't happen with proper calls)
-  const surahVerses = quran.filter((verse: any) =>
-    typeof verse === 'object' && verse !== null && Number(verse.chapter) === surahNumber
-  );
-  if (surahVerses.length > 0) {
-    return { chapter: surahVerses.map((v: any) => ({ verse: v.verse, text: v.text })) };
-  }
+// Per-surah Fawaz fetcher — single source of truth used by every code path
+// (replacing the previous whole-edition fetch that pulled 5–10 MB just to
+// extract one surah). Tries the per-surah file first on raw GitHub, then
+// the jsDelivr mirror.
+async function fetchFromFawaz(edition: string, surahNumber: number): Promise<{ chapter: { verse: number; text: string }[] } | null> {
+  const data = await fetchSurahFileFromFawazDir(edition, surahNumber);
+  if (data?.chapter?.length) return data;
   return null;
 }
 
