@@ -132,6 +132,21 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return saved ? JSON.parse(saved) : [];
   });
 
+  // First-visit (and every-boot) background prefetch: warms KFGQPC fonts
+  // and pulls every surah's translation + transliteration for the current
+  // default edition into IndexedDB. Idempotent — re-runs are cheap once
+  // everything is cached. Re-runs when the user switches editions so the
+  // NEW default language also gets fully cached.
+  useEffect(() => {
+    if (!selectedEdition) return;
+    import('@/lib/firstVisitPrefetch').then(({ scheduleFirstVisitPrefetch }) => {
+      scheduleFirstVisitPrefetch({
+        editionId: selectedEdition.id,
+        languageCode: selectedEdition.languageCode || 'en',
+      });
+    }).catch(() => {});
+  }, [selectedEdition?.id, selectedEdition?.languageCode]);
+
   // Load settings from profile when authenticated
   useEffect(() => {
     if (isAuthenticated && settingsLoaded && profile && !hasLoadedFromProfile.current) {
