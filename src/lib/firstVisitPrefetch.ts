@@ -28,8 +28,10 @@ import {
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
 
 const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
+// Fawaz repo lives on raw.githubusercontent.com only — jsDelivr 403s every
+// file in this repo because it exceeds the 50 MB per-package limit. The
+// previous fallback wasted one request per surah for nothing.
 const FAWAZ_RAW = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1';
-const FAWAZ_CDN = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1';
 
 const HAFS_FONT_URL =
   'https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2';
@@ -38,27 +40,25 @@ const NASKH_FONT_URL =
 
 const FLAG_KEY = 'first_visit_prefetch_v2';
 
-/** Per-surah Fawaz fetch, identical fallback chain to surahOfflineBundle. */
+/** Per-surah Fawaz fetch — raw.github only (jsDelivr can no longer serve this repo). */
 async function fetchFawazSurah(edition: string, surahNumber: number): Promise<{ verse: number; text: string }[] | null> {
-  for (const base of [FAWAZ_RAW, FAWAZ_CDN]) {
-    try {
-      const r = await fetch(`${base}/editions/${edition}/${surahNumber}.json`);
-      if (!r.ok) continue;
-      const data = await r.json();
-      if (Array.isArray(data)) {
-        return data.map((v: any) => ({
-          verse: typeof v.verse === 'string' ? parseInt(v.verse, 10) : v.verse,
-          text: v.text,
-        }));
-      }
-      if (Array.isArray(data?.chapter)) {
-        return data.chapter.map((v: any) => ({
-          verse: typeof v.verse === 'string' ? parseInt(v.verse, 10) : v.verse,
-          text: v.text,
-        }));
-      }
-    } catch {}
-  }
+  try {
+    const r = await fetch(`${FAWAZ_RAW}/editions/${edition}/${surahNumber}.json`);
+    if (!r.ok) return null;
+    const data = await r.json();
+    if (Array.isArray(data)) {
+      return data.map((v: any) => ({
+        verse: typeof v.verse === 'string' ? parseInt(v.verse, 10) : v.verse,
+        text: v.text,
+      }));
+    }
+    if (Array.isArray(data?.chapter)) {
+      return data.chapter.map((v: any) => ({
+        verse: typeof v.verse === 'string' ? parseInt(v.verse, 10) : v.verse,
+        text: v.text,
+      }));
+    }
+  } catch {}
   return null;
 }
 
