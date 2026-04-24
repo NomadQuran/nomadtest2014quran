@@ -18,15 +18,34 @@ import {
   syncAllLearningDataToCloud,
 } from '@/hooks/useCloudSync';
 
+// Map old (now-broken) Fawaz edition slugs → current dash-form slugs.
+// Used to migrate cached/persisted user selections silently after the
+// Fawaz repo renamed every edition file.
+const LEGACY_EDITION_SLUG_MAP: Record<string, string> = {
+  'eng-mustafakhlat': 'eng-mustafakhattaba',
+  'som-abduh': 'som-mahmudmuhammada',
+  'urd-jalandhr': 'urd-fatehmuhammadja',
+  'tur-diyanetva': 'tur-diyanetvakfi',
+  'fra-hamidulla': 'fra-muhammadhamidul',
+  'ind-indonesian': 'ind-indonesianislam',
+};
+
+function migrateEditionSlug(edition: FawazEdition | undefined): FawazEdition | undefined {
+  if (!edition) return edition;
+  const next = LEGACY_EDITION_SLUG_MAP[edition.id];
+  if (!next) return edition;
+  return { ...edition, id: next };
+}
+
 // Default edition when nothing is cached
 const DEFAULT_EDITION: FawazEdition = {
-  id: 'eng-mustafakhlat',
+  id: 'eng-mustafakhattaba',
   name: 'The Clear Quran',
   author: 'Dr. Mustafa Khattab',
   language: 'English',
   languageCode: 'en',
   direction: 'ltr',
-  link: 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/eng-mustafakhlat.json',
+  link: 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/eng-mustafakhattaba.json',
 };
 
 interface QuranContextType {
