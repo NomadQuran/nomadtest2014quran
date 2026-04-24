@@ -287,6 +287,14 @@ const LearnPage: React.FC = () => {
     setPendingSurah(null);
     setSessionPreparing(true);
 
+    // Fire-and-forget WBW prefetch when fill-in-the-blank may appear, so the
+    // first fillblank question doesn't pay a full network round-trip and the
+    // surah works offline in fillblank mode after first open.
+    if (mode === 'fillblank' || mode === 'mixed') {
+      const meta = surahMap.get(surahNumber);
+      if (meta) fetchSurahWords(surahNumber, meta.numberOfAyahs).catch(() => {});
+    }
+
     try {
       // Always fetch plain text (KFGQPC source). Pass selectedEdition so the
       // cache key matches SurahPage — otherwise quizmode caches under bare
