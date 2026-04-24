@@ -161,7 +161,7 @@ const OfflineDownload: React.FC = () => {
     surahNumber: number,
     types: DownloadType[]
   ): Promise<boolean> => {
-    const editionId = selectedEdition?.id || 'eng-mustafakhlat';
+    const editionId = selectedEdition?.id || 'eng-mustafakhattaba';
     const cacheKey = buildCacheKey(false);
     const tajweedCacheKey = buildCacheKey(true);
 

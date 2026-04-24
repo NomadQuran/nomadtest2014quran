@@ -321,7 +321,7 @@ export const useQuranData = () => {
 
     // Fetch only the translation for Surah 1 from Fawaz API (lightweight)
     try {
-      const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhlat';
+      const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhattaba';
       const data = await fetchFromFawaz(editionToUse, 1);
       if (data?.chapter && Array.isArray(data.chapter)) {
         const ayah1 = data.chapter.find((a: any) => {
