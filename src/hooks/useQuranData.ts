@@ -6,9 +6,9 @@ import { getKfgqpcSurah } from '@/lib/kfgqpcData';
 
 const QURAN_API = 'https://quranapi.pages.dev/api';
 const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
-// Use raw GitHub URL as primary (jsDelivr has 50MB package size limit issues)
+// Fawaz repo lives on raw.githubusercontent.com only — jsDelivr 403s every
+// file in this repo because it exceeds the 50 MB per-package limit.
 const FAWAZ_AHMED_API = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1';
-const FAWAZ_AHMED_API_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1';
 
 // Strip Unicode characters that KFGQPC font can't render (end-of-ayah markers, ornate symbols)
 function stripEndOfAyahMarkers(text: string): string {
@@ -19,37 +19,28 @@ function stripEndOfAyahMarkers(text: string): string {
     .trim();
 }
 
-// NOTE: Some large editions (notably tajweed) are stored as per-surah files
-// e.g. /editions/ara-qurantajwee/1.json instead of a single ara-qurantajwee.json.
+// Per-surah Fawaz fetch. Single source of truth used by every code path.
 async function fetchSurahFileFromFawazDir(edition: string, surahNumber: number): Promise<any> {
-  const urls = [
-    `${FAWAZ_AHMED_API}/editions/${edition}/${surahNumber}.json`,
-    `${FAWAZ_AHMED_API_FALLBACK}/editions/${edition}/${surahNumber}.json`,
-  ];
+  try {
+    const res = await fetch(`${FAWAZ_AHMED_API}/editions/${edition}/${surahNumber}.json`);
+    if (!res.ok) return null;
+    const data = await res.json();
 
-  for (const url of urls) {
-    try {
-      const res = await fetch(url);
-      if (!res.ok) continue;
-      const data = await res.json();
-
-      // Common format: an array of { verse, text }
-      if (Array.isArray(data)) {
-        return {
-          chapter: data
-            .filter((v: any) => v && (v.verse != null || v.text != null))
-            .map((v: any) => ({ verse: v.verse, text: v.text })),
-        };
-      }
-
-      // Some editions may already wrap it
-      if (data && typeof data === 'object' && Array.isArray((data as any).chapter)) {
-        return data;
-      }
-    } catch (err) {
-      // Try next URL
-      console.log('Per-surah Fawaz fetch failed:', err);
+    // Common format: an array of { verse, text }
+    if (Array.isArray(data)) {
+      return {
+        chapter: data
+          .filter((v: any) => v && (v.verse != null || v.text != null))
+          .map((v: any) => ({ verse: v.verse, text: v.text })),
+      };
     }
+
+    // Some editions may already wrap it
+    if (data && typeof data === 'object' && Array.isArray((data as any).chapter)) {
+      return data;
+    }
+  } catch (err) {
+    console.log('Per-surah Fawaz fetch failed:', err);
   }
 
   return null;
@@ -87,14 +78,16 @@ async function fetchPlainUthmaniFromQuranCom(surahNumber: number): Promise<Tajwe
 
 
 
-// Map language codes to Fawaz Ahmed API edition codes
+// Default Fawaz dash-form slugs by language. MUST match real per-surah
+// files at raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/<slug>/<n>.json
+// (the old abbreviated slugs no longer exist in the repo).
 const fawazEditionsByLanguage: Record<string, string> = {
-  en: 'eng-mustafakhlat', // The Clear Quran
-  so: 'som-abduh',
-  ur: 'urd-jalandhr',
-  tr: 'tur-diyanetva',
-  id: 'ind-indonesian',
-  fr: 'fra-hamidulla',
+  en: 'eng-mustafakhattaba', // The Clear Quran (Allah edition)
+  so: 'som-mahmudmuhammada',
+  ur: 'urd-fatehmuhammadja',
+  tr: 'tur-diyanetvakfi',
+  id: 'ind-indonesianislam',
+  fr: 'fra-muhammadhamidul',
 };
 
 // Per-surah Fawaz fetcher — single source of truth used by every code path
@@ -142,7 +135,7 @@ export const useQuranData = () => {
     
     try {
       // Determine which edition to use
-      const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhlat';
+      const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhattaba';
 
       // --- Parallel fetch: Arabic (always KFGQPC plain), translation, transliteration, and fallback data ---
       const arabicPromise = getKfgqpcSurah(surahNumber).then(k => k || fetchPlainUthmaniFromQuranCom(surahNumber));
@@ -328,7 +321,7 @@ export const useQuranData = () => {
 
     // Fetch only the translation for Surah 1 from Fawaz API (lightweight)
     try {
-      const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhlat';
+      const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhattaba';
       const data = await fetchFromFawaz(editionToUse, 1);
       if (data?.chapter && Array.isArray(data.chapter)) {
         const ayah1 = data.chapter.find((a: any) => {

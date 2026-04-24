@@ -3,7 +3,7 @@ import { useProfile } from '@/context/ProfileContext';
 
 const FAWAZ_EDITIONS_URL = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions.json';
 const FAWAZ_EDITIONS_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions.json';
-const CACHE_KEY = 'fawaz-editions-cache-v8';
+const CACHE_KEY = 'fawaz-editions-cache-v9';
 const CACHE_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 days
 const FAVORITES_KEY = 'quran-favorite-editions';
 
@@ -50,25 +50,28 @@ const languageCodeMap: Record<string, string> = {
   'uyghur': 'ug', 'uzbek': 'uz', 'vietnamese': 'vi', 'wolof': 'wo', 'yoruba': 'yo',
 };
 
-// Known good translations that should be prioritized
+// Known good translations that should be prioritized.
+// Slugs match the current dash-form per-surah files on
+// raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/<slug>/<n>.json
 const recommendedEditions = new Set([
-  'eng-mustafakhlat', // The Clear Quran
-  'eng-saheehintl',   // Sahih International
-  'ara-quranuthmanisimple', // Simple Uthmani
-  'urd-jalandhr',     // Urdu
-  'tur-diyanetva',    // Turkish Diyanet
-  'ind-indonesian',   // Indonesian
-  'fra-hamidulla',    // French
-  'som-abduh',        // Somali
-  'rus-kulievm',      // Russian
-  'spa-juliocortes',  // Spanish
-  'deu-aburid',       // German
-  'por-samir',        // Portuguese
-  'ben-zohurul',      // Bengali
-  'hin-suhelfarooq',  // Hindi
-  'chi-majianzhu',    // Chinese
-  'jpn-ryoichimita',  // Japanese
-  'kor-unknown',      // Korean
+  'eng-mustafakhattaba',     // The Clear Quran (Allah)
+  'eng-mustafakhattabg',     // The Clear Quran (God)
+  'eng-saheehintl',          // Sahih International
+  'eng-abdelhaleem',         // Abdel Haleem
+  'urd-fatehmuhammadja',     // Urdu Jalandhry
+  'tur-diyanetvakfi',        // Turkish Diyanet Vakfı
+  'ind-indonesianislam',     // Indonesian
+  'fra-muhammadhamidul',     // French Hamidullah
+  'som-mahmudmuhammada',     // Somali Abduh
+  'rus-kulievm',             // Russian
+  'spa-juliocortes',         // Spanish
+  'deu-aburid',              // German
+  'por-samir',               // Portuguese
+  'ben-zohurul',             // Bengali
+  'hin-suhelfarooq',         // Hindi
+  'chi-majianzhu',           // Chinese
+  'jpn-ryoichimita',         // Japanese
+  'kor-unknown',             // Korean
 ]);
 
 function getLanguageCode(languageName: string): string {

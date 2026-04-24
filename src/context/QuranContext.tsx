@@ -18,15 +18,34 @@ import {
   syncAllLearningDataToCloud,
 } from '@/hooks/useCloudSync';
 
+// Map old (now-broken) Fawaz edition slugs → current dash-form slugs.
+// Used to migrate cached/persisted user selections silently after the
+// Fawaz repo renamed every edition file.
+const LEGACY_EDITION_SLUG_MAP: Record<string, string> = {
+  'eng-mustafakhlat': 'eng-mustafakhattaba',
+  'som-abduh': 'som-mahmudmuhammada',
+  'urd-jalandhr': 'urd-fatehmuhammadja',
+  'tur-diyanetva': 'tur-diyanetvakfi',
+  'fra-hamidulla': 'fra-muhammadhamidul',
+  'ind-indonesian': 'ind-indonesianislam',
+};
+
+function migrateEditionSlug(edition: FawazEdition | undefined): FawazEdition | undefined {
+  if (!edition) return edition;
+  const next = LEGACY_EDITION_SLUG_MAP[edition.id];
+  if (!next) return edition;
+  return { ...edition, id: next };
+}
+
 // Default edition when nothing is cached
 const DEFAULT_EDITION: FawazEdition = {
-  id: 'eng-mustafakhlat',
+  id: 'eng-mustafakhattaba',
   name: 'The Clear Quran',
   author: 'Dr. Mustafa Khattab',
   language: 'English',
   languageCode: 'en',
   direction: 'ltr',
-  link: 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/eng-mustafakhlat.json',
+  link: 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/eng-mustafakhattaba.json',
 };
 
 interface QuranContextType {
@@ -92,7 +111,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [selectedEdition, setSelectedEditionState] = useState<FawazEdition | undefined>(() => {
     try {
       const saved = initialSettings[EDITION_CACHE_KEY];
-      if (saved) return JSON.parse(saved) as FawazEdition;
+      if (saved) return migrateEditionSlug(JSON.parse(saved) as FawazEdition);
     } catch {}
     return DEFAULT_EDITION;
   });
@@ -158,11 +177,17 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         if (found) setSelectedReciterState(found);
       }
       
-      // Load translation edition
+      // Load translation edition (migrate legacy slugs silently)
       if (profile.translation_edition && typeof profile.translation_edition === 'object' && !Array.isArray(profile.translation_edition)) {
         const editionData = profile.translation_edition as unknown as FawazEdition;
         if (editionData.id && editionData.name) {
-          setSelectedEditionState(editionData);
+          const migrated = migrateEditionSlug(editionData)!;
+          setSelectedEditionState(migrated);
+          if (migrated.id !== editionData.id) {
+            // Persist the migration so we don't keep rewriting on every boot
+            localStorage.setItem(EDITION_CACHE_KEY, JSON.stringify(migrated));
+            updateSettings({ translation_edition: JSON.parse(JSON.stringify(migrated)) });
+          }
         }
       }
       

@@ -14,60 +14,64 @@ export interface TranslationEdition {
   apiSource: 'alquran' | 'fawaz' | 'quranapi' | 'quranenc';
 }
 
-// Available translation editions grouped by language
+// Available translation editions grouped by language.
+// IMPORTANT: `apiEdition` MUST match a real dash-form slug under
+// https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/<slug>/<n>.json
+// The previous abbreviated names ("eng-mustafakhlat", "som-abduh", etc.)
+// are no longer valid — the Fawaz repo now uses full author names.
 export const translationEditions: TranslationEdition[] = [
-  // English - Clear Quran as default
+  // English — Mustafa Khattab "The Clear Quran" (Allah edition)
   {
-    id: 'en-clearquran',
+    id: 'eng-mustafakhattaba',
     name: 'The Clear Quran',
     author: 'Dr. Mustafa Khattab',
     languageCode: 'en',
-    apiEdition: 'eng-mustafakhlat',
+    apiEdition: 'eng-mustafakhattaba',
     apiSource: 'fawaz',
   },
-  // Somali translations
+  // Somali
   {
-    id: 'so-abduh',
+    id: 'som-mahmudmuhammada',
     name: 'Somali Translation',
     author: 'Mahmud Muhammad Abduh',
     languageCode: 'so',
-    apiEdition: 'som-abduh',
+    apiEdition: 'som-mahmudmuhammada',
     apiSource: 'fawaz',
   },
   // Urdu
   {
-    id: 'ur-jalandhry',
+    id: 'urd-fatehmuhammadja',
     name: 'Jalandhry',
     author: 'Fateh Muhammad Jalandhry',
     languageCode: 'ur',
-    apiEdition: 'urd-jalandhr',
+    apiEdition: 'urd-fatehmuhammadja',
     apiSource: 'fawaz',
   },
   // Turkish
   {
-    id: 'tr-diyanet',
-    name: 'Diyanet İşleri',
-    author: 'Diyanet İşleri',
+    id: 'tur-diyanetvakfi',
+    name: 'Diyanet Vakfı',
+    author: 'Diyanet Vakfı',
     languageCode: 'tr',
-    apiEdition: 'tur-diyanetva',
+    apiEdition: 'tur-diyanetvakfi',
     apiSource: 'fawaz',
   },
   // French
   {
-    id: 'fr-hamidullah',
+    id: 'fra-muhammadhamidul',
     name: 'Hamidullah',
     author: 'Muhammad Hamidullah',
     languageCode: 'fr',
-    apiEdition: 'fra-hamidulla',
+    apiEdition: 'fra-muhammadhamidul',
     apiSource: 'fawaz',
   },
   // Indonesian
   {
-    id: 'id-indonesian',
+    id: 'ind-indonesianislam',
     name: 'Indonesian Translation',
-    author: 'Indonesian Ministry of Religious Affairs',
+    author: 'Indonesian Islamic Affairs Ministry',
     languageCode: 'id',
-    apiEdition: 'ind-indonesian',
+    apiEdition: 'ind-indonesianislam',
     apiSource: 'fawaz',
   },
   // Arabic (no translation, just for completeness)

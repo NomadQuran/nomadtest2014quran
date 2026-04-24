@@ -26,16 +26,19 @@ import type { FawazEdition } from '@/hooks/useEditions';
 const QURAN_API = 'https://quranapi.pages.dev/api';
 const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
 const FAWAZ_RAW = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1';
-const FAWAZ_CDN = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1';
 const QURAN_COM_API = 'https://api.quran.com/api/v4';
 
+// Default Fawaz dash-form slugs by language. MUST match real per-surah
+// files under raw.githubusercontent — see translations.ts for the
+// comment about why the old abbreviated slugs ("eng-mustafakhlat", etc.)
+// no longer work.
 const fawazEditionsByLanguage: Record<string, string> = {
-  en: 'eng-mustafakhlat',
-  so: 'som-abduh',
-  ur: 'urd-jalandhr',
-  tr: 'tur-diyanetva',
-  id: 'ind-indonesian',
-  fr: 'fra-hamidulla',
+  en: 'eng-mustafakhattaba',
+  so: 'som-mahmudmuhammada',
+  ur: 'urd-fatehmuhammadja',
+  tr: 'tur-diyanetvakfi',
+  id: 'ind-indonesianislam',
+  fr: 'fra-muhammadhamidul',
 };
 
 export interface BundleProgress {
@@ -45,31 +48,18 @@ export interface BundleProgress {
   fraction: number;
 }
 
+// Fawaz per-surah fetcher. We dropped the jsDelivr fallback (the repo is
+// past jsDelivr's 50 MB package size limit so every request 403s) and
+// the whole-edition fallback (jsDelivr also 403s and raw.github 404s on
+// these names). raw.github per-surah is the only path that still works.
 async function fetchFawazSurah(edition: string, surahNumber: number): Promise<any[] | null> {
-  // Try the per-surah file first (smaller, used by tajweed editions).
-  for (const base of [FAWAZ_RAW, FAWAZ_CDN]) {
-    try {
-      const r = await fetch(`${base}/editions/${edition}/${surahNumber}.json`);
-      if (!r.ok) continue;
-      const data = await r.json();
-      if (Array.isArray(data)) return data.map((v: any) => ({ verse: v.verse, text: v.text }));
-      if (Array.isArray(data?.chapter)) return data.chapter;
-    } catch {}
-  }
-  // Fall back to the full edition file (heavy but warms the SW cache for
-  // every other surah in the same edition for free).
-  for (const base of [FAWAZ_RAW, FAWAZ_CDN]) {
-    try {
-      const r = await fetch(`${base}/editions/${edition}.json`);
-      if (!r.ok) continue;
-      const data = await r.json();
-      const verses = Array.isArray(data?.quran)
-        ? data.quran.filter((v: any) => Number(v.chapter) === surahNumber)
-            .map((v: any) => ({ verse: v.verse, text: v.text }))
-        : [];
-      if (verses.length > 0) return verses;
-    } catch {}
-  }
+  try {
+    const r = await fetch(`${FAWAZ_RAW}/editions/${edition}/${surahNumber}.json`);
+    if (!r.ok) return null;
+    const data = await r.json();
+    if (Array.isArray(data)) return data.map((v: any) => ({ verse: v.verse, text: v.text }));
+    if (Array.isArray(data?.chapter)) return data.chapter;
+  } catch {}
   return null;
 }
 
@@ -142,7 +132,7 @@ export async function prepareSurahForOffline(
 ): Promise<void> {
   const { useTajweed = true, signal, onProgress } = options;
   const languageCode = edition?.languageCode || 'en';
-  const editionId = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhlat';
+  const editionId = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhattaba';
   const cacheKey = edition ? `${languageCode}_${edition.id}` : languageCode;
 
   // Step weights (must sum to 1)
