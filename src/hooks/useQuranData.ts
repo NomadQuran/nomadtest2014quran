@@ -6,9 +6,9 @@ import { getKfgqpcSurah } from '@/lib/kfgqpcData';
 
 const QURAN_API = 'https://quranapi.pages.dev/api';
 const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
-// Use raw GitHub URL as primary (jsDelivr has 50MB package size limit issues)
+// Fawaz repo lives on raw.githubusercontent.com only — jsDelivr 403s every
+// file in this repo because it exceeds the 50 MB per-package limit.
 const FAWAZ_AHMED_API = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1';
-const FAWAZ_AHMED_API_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1';
 
 // Strip Unicode characters that KFGQPC font can't render (end-of-ayah markers, ornate symbols)
 function stripEndOfAyahMarkers(text: string): string {
@@ -19,37 +19,28 @@ function stripEndOfAyahMarkers(text: string): string {
     .trim();
 }
 
-// NOTE: Some large editions (notably tajweed) are stored as per-surah files
-// e.g. /editions/ara-qurantajwee/1.json instead of a single ara-qurantajwee.json.
+// Per-surah Fawaz fetch. Single source of truth used by every code path.
 async function fetchSurahFileFromFawazDir(edition: string, surahNumber: number): Promise<any> {
-  const urls = [
-    `${FAWAZ_AHMED_API}/editions/${edition}/${surahNumber}.json`,
-    `${FAWAZ_AHMED_API_FALLBACK}/editions/${edition}/${surahNumber}.json`,
-  ];
+  try {
+    const res = await fetch(`${FAWAZ_AHMED_API}/editions/${edition}/${surahNumber}.json`);
+    if (!res.ok) return null;
+    const data = await res.json();
 
-  for (const url of urls) {
-    try {
-      const res = await fetch(url);
-      if (!res.ok) continue;
-      const data = await res.json();
-
-      // Common format: an array of { verse, text }
-      if (Array.isArray(data)) {
-        return {
-          chapter: data
-            .filter((v: any) => v && (v.verse != null || v.text != null))
-            .map((v: any) => ({ verse: v.verse, text: v.text })),
-        };
-      }
-
-      // Some editions may already wrap it
-      if (data && typeof data === 'object' && Array.isArray((data as any).chapter)) {
-        return data;
-      }
-    } catch (err) {
-      // Try next URL
-      console.log('Per-surah Fawaz fetch failed:', err);
+    // Common format: an array of { verse, text }
+    if (Array.isArray(data)) {
+      return {
+        chapter: data
+          .filter((v: any) => v && (v.verse != null || v.text != null))
+          .map((v: any) => ({ verse: v.verse, text: v.text })),
+      };
     }
+
+    // Some editions may already wrap it
+    if (data && typeof data === 'object' && Array.isArray((data as any).chapter)) {
+      return data;
+    }
+  } catch (err) {
+    console.log('Per-surah Fawaz fetch failed:', err);
   }
 
   return null;
