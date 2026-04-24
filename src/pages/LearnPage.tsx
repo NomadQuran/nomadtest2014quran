@@ -67,6 +67,7 @@ interface GameState {
 const LearnPage: React.FC = () => {
   const { showTransliteration, progress, updateProgress, selectedEdition, useTajweed } = useQuran();
   const { fetchSurah, loading } = useQuranData();
+  const { fetchSurahWords } = useWordByWord();
   const { profile, syncXP, addWeeklyXP, isAuthenticated } = useProfile();
   const { updateStats } = useAchievements();
   const { activeChallenges, getChallengeBySurah } = useActiveChallenges(profile?.id);
