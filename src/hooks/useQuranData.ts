@@ -129,9 +129,12 @@ export const useQuranData = () => {
     // Use edition id for caching if available, otherwise use language code
     const cacheKey = edition ? `${languageCode}_${edition.id}` : languageCode;
     
-    // Check cache first
+    // Check cache first. Treat an entry with an empty translation array as a
+    // miss when we're online — this happens if a previous offline fetch
+    // poisoned the cache with KFGQPC arabic + empty translation.
     const cached = getCachedTranslation(surahNumber, cacheKey, useTajweed);
-    if (cached) {
+    const cachedHasTranslation = !!cached && Array.isArray(cached.translation) && cached.translation.length > 0;
+    if (cached && (cachedHasTranslation || !navigator.onLine)) {
       console.log(`Using cached translation for Surah ${surahNumber} in ${cacheKey}`);
       setLoading(false);
       return cached;
@@ -221,12 +224,16 @@ export const useQuranData = () => {
         transliteration: transliterationAyahs,
       };
 
-      // Cache the result for offline access
-      setCachedTranslation(surahNumber, cacheKey, useTajweed, result);
-      
-      // Also cache under the base language key so offline lookups always find it
-      if (cacheKey !== languageCode) {
-        setCachedTranslation(surahNumber, languageCode, useTajweed, result);
+      // Only cache when we actually got a translation back. Caching a result
+      // with an empty translation poisons the cache: subsequent reads (even
+      // when back online) hit the cached empty array and never refetch.
+      if (translationAyahs.length > 0) {
+        setCachedTranslation(surahNumber, cacheKey, useTajweed, result);
+
+        // Also cache under the base language key so offline lookups always find it
+        if (cacheKey !== languageCode) {
+          setCachedTranslation(surahNumber, languageCode, useTajweed, result);
+        }
       }
       
       // Cache the plain (non-tajweed) variant too when viewing with tajweed,
