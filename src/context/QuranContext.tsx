@@ -111,7 +111,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [selectedEdition, setSelectedEditionState] = useState<FawazEdition | undefined>(() => {
     try {
       const saved = initialSettings[EDITION_CACHE_KEY];
-      if (saved) return JSON.parse(saved) as FawazEdition;
+      if (saved) return migrateEditionSlug(JSON.parse(saved) as FawazEdition);
     } catch {}
     return DEFAULT_EDITION;
   });
@@ -177,11 +177,17 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         if (found) setSelectedReciterState(found);
       }
       
-      // Load translation edition
+      // Load translation edition (migrate legacy slugs silently)
       if (profile.translation_edition && typeof profile.translation_edition === 'object' && !Array.isArray(profile.translation_edition)) {
         const editionData = profile.translation_edition as unknown as FawazEdition;
         if (editionData.id && editionData.name) {
-          setSelectedEditionState(editionData);
+          const migrated = migrateEditionSlug(editionData)!;
+          setSelectedEditionState(migrated);
+          if (migrated.id !== editionData.id) {
+            // Persist the migration so we don't keep rewriting on every boot
+            localStorage.setItem(EDITION_CACHE_KEY, JSON.stringify(migrated));
+            updateSettings({ translation_edition: JSON.parse(JSON.stringify(migrated)) });
+          }
         }
       }
       
