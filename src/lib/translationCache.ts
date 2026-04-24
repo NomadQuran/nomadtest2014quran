@@ -16,7 +16,7 @@
 const DB_NAME = 'quran_translation_db';
 const DB_VERSION = 1;
 const STORE = 'entries';
-const CACHE_VERSION = 'v22'; // bump to invalidate everything
+const CACHE_VERSION = 'v23'; // bump to invalidate everything
 
 export interface CachedSurahData {
   arabic: { number: number; text: string; numberInSurah: number }[];
