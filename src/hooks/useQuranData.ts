@@ -238,7 +238,7 @@ export const useQuranData = () => {
       
       // Cache the plain (non-tajweed) variant too when viewing with tajweed,
       // so toggling tajweed off still loads instantly from cache.
-      if (useTajweed) {
+      if (useTajweed && translationAyahs.length > 0) {
         const kfgqpcData = await getKfgqpcSurah(surahNumber);
         if (kfgqpcData && kfgqpcData.chapter) {
           const plainArabic = kfgqpcData.chapter.map((ayah: any) => ({
