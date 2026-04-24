@@ -286,8 +286,11 @@ const LearnPage: React.FC = () => {
     setSessionPreparing(true);
 
     try {
-      // Always fetch plain text (KFGQPC source)
-      const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en');
+      // Always fetch plain text (KFGQPC source). Pass selectedEdition so the
+      // cache key matches SurahPage — otherwise quizmode caches under bare
+      // language code and SurahPage misses, refetches, and (offline) caches
+      // an empty translation that sticks even after coming back online.
+      const data = await fetchSurah(surahNumber, false, selectedEdition?.languageCode || 'en', selectedEdition);
 
       if (data) {
         // Build QCF V4 tajweed overlay when enabled
@@ -334,7 +337,7 @@ const LearnPage: React.FC = () => {
       // Fetch all surahs that have memorized ayahs - always use plain text
       for (const [surahNum, ayahNums] of Object.entries(surahGroups)) {
         const num = Number(surahNum);
-        const data = await fetchSurah(num, false, selectedEdition?.languageCode || 'en');
+        const data = await fetchSurah(num, false, selectedEdition?.languageCode || 'en', selectedEdition);
         if (data) {
           // Build QCF V4 tajweed overlay when enabled
           let tajweedMap: Map<number, string> | null = null;
