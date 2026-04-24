@@ -78,14 +78,16 @@ async function fetchPlainUthmaniFromQuranCom(surahNumber: number): Promise<Tajwe
 
 
 
-// Map language codes to Fawaz Ahmed API edition codes
+// Default Fawaz dash-form slugs by language. MUST match real per-surah
+// files at raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/<slug>/<n>.json
+// (the old abbreviated slugs no longer exist in the repo).
 const fawazEditionsByLanguage: Record<string, string> = {
-  en: 'eng-mustafakhlat', // The Clear Quran
-  so: 'som-abduh',
-  ur: 'urd-jalandhr',
-  tr: 'tur-diyanetva',
-  id: 'ind-indonesian',
-  fr: 'fra-hamidulla',
+  en: 'eng-mustafakhattaba', // The Clear Quran (Allah edition)
+  so: 'som-mahmudmuhammada',
+  ur: 'urd-fatehmuhammadja',
+  tr: 'tur-diyanetvakfi',
+  id: 'ind-indonesianislam',
+  fr: 'fra-muhammadhamidul',
 };
 
 // Per-surah Fawaz fetcher — single source of truth used by every code path
@@ -133,7 +135,7 @@ export const useQuranData = () => {
     
     try {
       // Determine which edition to use
-      const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhlat';
+      const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhattaba';
 
       // --- Parallel fetch: Arabic (always KFGQPC plain), translation, transliteration, and fallback data ---
       const arabicPromise = getKfgqpcSurah(surahNumber).then(k => k || fetchPlainUthmaniFromQuranCom(surahNumber));
