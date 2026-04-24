@@ -347,6 +347,10 @@ const LearnPage: React.FC = () => {
       // Fetch all surahs that have memorized ayahs - always use plain text
       for (const [surahNum, ayahNums] of Object.entries(surahGroups)) {
         const num = Number(surahNum);
+        // Fire-and-forget WBW prefetch so fillblank questions in mixed mode
+        // are warm and offline-ready for every memorized surah.
+        const meta = surahMap.get(num);
+        if (meta) fetchSurahWords(num, meta.numberOfAyahs).catch(() => {});
         const data = await fetchSurah(num, false, selectedEdition?.languageCode || 'en', selectedEdition);
         if (data) {
           // Build QCF V4 tajweed overlay when enabled
