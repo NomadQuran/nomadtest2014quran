@@ -34,6 +34,7 @@ import { Slider } from '@/components/ui/slider';
 import { useQuran } from '@/context/QuranContext';
 import { surahList, surahMap } from '@/data/surahs';
 import { useQuranData } from '@/hooks/useQuranData';
+import { useWordByWord } from '@/hooks/useWordByWord';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { cn } from '@/lib/utils';
 import { useProfile } from '@/context/ProfileContext';
@@ -66,6 +67,7 @@ interface GameState {
 const LearnPage: React.FC = () => {
   const { showTransliteration, progress, updateProgress, selectedEdition, useTajweed } = useQuran();
   const { fetchSurah, loading } = useQuranData();
+  const { fetchSurahWords } = useWordByWord();
   const { profile, syncXP, addWeeklyXP, isAuthenticated } = useProfile();
   const { updateStats } = useAchievements();
   const { activeChallenges, getChallengeBySurah } = useActiveChallenges(profile?.id);
@@ -285,6 +287,14 @@ const LearnPage: React.FC = () => {
     setPendingSurah(null);
     setSessionPreparing(true);
 
+    // Fire-and-forget WBW prefetch when fill-in-the-blank may appear, so the
+    // first fillblank question doesn't pay a full network round-trip and the
+    // surah works offline in fillblank mode after first open.
+    if (mode === 'fillblank' || mode === 'mixed') {
+      const meta = surahMap.get(surahNumber);
+      if (meta) fetchSurahWords(surahNumber, meta.numberOfAyahs).catch(() => {});
+    }
+
     try {
       // Always fetch plain text (KFGQPC source). Pass selectedEdition so the
       // cache key matches SurahPage — otherwise quizmode caches under bare
@@ -337,6 +347,10 @@ const LearnPage: React.FC = () => {
       // Fetch all surahs that have memorized ayahs - always use plain text
       for (const [surahNum, ayahNums] of Object.entries(surahGroups)) {
         const num = Number(surahNum);
+        // Fire-and-forget WBW prefetch so fillblank questions in mixed mode
+        // are warm and offline-ready for every memorized surah.
+        const meta = surahMap.get(num);
+        if (meta) fetchSurahWords(num, meta.numberOfAyahs).catch(() => {});
         const data = await fetchSurah(num, false, selectedEdition?.languageCode || 'en', selectedEdition);
         if (data) {
           // Build QCF V4 tajweed overlay when enabled
