@@ -34,6 +34,7 @@ import { Slider } from '@/components/ui/slider';
 import { useQuran } from '@/context/QuranContext';
 import { surahList, surahMap } from '@/data/surahs';
 import { useQuranData } from '@/hooks/useQuranData';
+import { useWordByWord } from '@/hooks/useWordByWord';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { cn } from '@/lib/utils';
 import { useProfile } from '@/context/ProfileContext';
