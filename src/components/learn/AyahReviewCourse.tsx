@@ -76,6 +76,7 @@ interface AyahReviewCourseProps {
 const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, gameMode = 'mixed', sessionLimit = 5 }) => {
   const { progress, updateProgress, showTransliteration, useTajweed, selectedEdition } = useQuran();
   const { fetchSurah } = useQuranData();
+  const { fetchSurahWords } = useWordByWord();
 
   // Compute the effective quiz mode from the gameMode prop
   const getEffectiveMode = useCallback((): QuizMode => {
@@ -138,6 +139,12 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
 
       for (const [surahNum, ayahs] of Object.entries(surahGroups)) {
         const num = Number(surahNum);
+        // Fire-and-forget WBW prefetch so fill-in-the-blank questions (used
+        // by 'mixed' and 'fillblank' modes) are warm and offline-ready.
+        if (gameMode === 'mixed' || gameMode === 'fillblank') {
+          const meta = surahMap.get(num);
+          if (meta) fetchSurahWords(num, meta.numberOfAyahs).catch(() => {});
+        }
         // Always fetch plain text (KFGQPC source)
         const data = await fetchSurah(num, false, selectedEdition?.languageCode || 'en', selectedEdition);
         if (data) {
