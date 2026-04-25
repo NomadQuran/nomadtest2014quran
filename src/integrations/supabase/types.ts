@@ -164,6 +164,86 @@ export type Database = {
         }
         Relationships: []
       }
+      halaqa_participants: {
+        Row: {
+          id: string
+          joined_at: string
+          left_at: string | null
+          session_id: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          joined_at?: string
+          left_at?: string | null
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          joined_at?: string
+          left_at?: string | null
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "halaqa_participants_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "halaqa_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      halaqa_sessions: {
+        Row: {
+          current_ayah: number
+          ended_at: string | null
+          id: string
+          is_playing: boolean
+          leader_id: string
+          league_id: string
+          playback_position: number
+          playback_started_at: string | null
+          reciter_id: string
+          started_at: string
+          status: string
+          surah_number: number
+          updated_at: string
+        }
+        Insert: {
+          current_ayah?: number
+          ended_at?: string | null
+          id?: string
+          is_playing?: boolean
+          leader_id: string
+          league_id: string
+          playback_position?: number
+          playback_started_at?: string | null
+          reciter_id?: string
+          started_at?: string
+          status?: string
+          surah_number: number
+          updated_at?: string
+        }
+        Update: {
+          current_ayah?: number
+          ended_at?: string | null
+          id?: string
+          is_playing?: boolean
+          leader_id?: string
+          league_id?: string
+          playback_position?: number
+          playback_started_at?: string | null
+          reciter_id?: string
+          started_at?: string
+          status?: string
+          surah_number?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       league_challenge_scores: {
         Row: {
           challenge_id: string
