@@ -1,0 +1,523 @@
+/**
+ * Halaqa: live group reading session.
+ *
+ * Both the leader and followers render this page. Differences:
+ *  • Leader sees prev/next ayah buttons, play/pause, surah picker, "End".
+ *  • Followers see the same ayah card and hear the same audio (event-driven
+ *    sync), plus a "Re-sync to leader" pill if they've drifted (soft follow).
+ */
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play, Users, X, Radio } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { useAuth } from '@/hooks/useAuth';
+import { useHalaqa } from '@/hooks/useHalaqa';
+import { useQuranData } from '@/hooks/useQuranData';
+import { useQuran } from '@/context/QuranContext';
+import { surahList, surahMap } from '@/data/surahs';
+import { reciters } from '@/data/reciters';
+import { getQuranComAyahUrl } from '@/lib/quranComTimings';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
+
+interface ParticipantProfile {
+  id: string;
+  username: string | null;
+  avatar_url: string | null;
+}
+
+const HalaqaPage: React.FC = () => {
+  const { sessionId } = useParams<{ sessionId: string }>();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { selectedEdition } = useQuran();
+
+  const {
+    session,
+    participants,
+    isLeader,
+    loading,
+    setSurah,
+    setAyah,
+    setPlaying,
+    endSession,
+    leave,
+  } = useHalaqa(sessionId ?? null, user?.id);
+
+  const { fetchSurah } = useQuranData();
+
+  // ── Surah text loading ───────────────────────────────────────────────
+  const [arabicAyahs, setArabicAyahs] = useState<{ number: number; text: string }[]>([]);
+  const [translationByAyah, setTranslationByAyah] = useState<Map<number, string>>(new Map());
+  const [textLoading, setTextLoading] = useState(false);
+
+  useEffect(() => {
+    if (!session) return;
+    let cancelled = false;
+    setTextLoading(true);
+    setArabicAyahs([]);
+    setTranslationByAyah(new Map());
+
+    const lang = selectedEdition?.languageCode || 'en';
+    fetchSurah(session.surah_number, false, lang, selectedEdition, { skipTransliteration: true })
+      .then((data) => {
+        if (cancelled || !data) return;
+        setArabicAyahs(data.arabic.map((a) => ({ number: a.numberInSurah, text: a.text })));
+        setTranslationByAyah(new Map(data.translation.map((a) => [a.numberInSurah, a.text])));
+      })
+      .finally(() => {
+        if (!cancelled) setTextLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.surah_number, selectedEdition, fetchSurah, session]);
+
+  // ── Soft follow: track if user has drifted from leader's ayah ────────
+  // Followers can scroll their own ayah; we show a pill to re-sync when
+  // the local view differs from the leader's.
+  const [localAyah, setLocalAyah] = useState<number | null>(null);
+
+  useEffect(() => {
+    // When leader moves, followers without a local override mirror immediately.
+    if (!session) return;
+    if (!isLeader && localAyah == null) {
+      // Leader moved — nothing to do, the displayed ayah is session.current_ayah.
+      return;
+    }
+  }, [session?.current_ayah, isLeader, localAyah, session]);
+
+  const displayedAyah = isLeader
+    ? session?.current_ayah ?? 1
+    : localAyah ?? session?.current_ayah ?? 1;
+
+  const isOutOfSync = !isLeader && localAyah !== null && localAyah !== session?.current_ayah;
+
+  // ── Audio engine (self-contained, separate from global AudioContext) ─
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+
+  useEffect(() => {
+    const el = new Audio();
+    el.preload = 'auto';
+    audioRef.current = el;
+    const onPlay = () => setAudioPlaying(true);
+    const onPause = () => setAudioPlaying(false);
+    const onEnded = () => {
+      setAudioPlaying(false);
+      // For the leader: auto-advance to next ayah and keep playing.
+      // (Followers receive that update via realtime.)
+    };
+    el.addEventListener('play', onPlay);
+    el.addEventListener('pause', onPause);
+    el.addEventListener('ended', onEnded);
+
+    return () => {
+      el.removeEventListener('play', onPlay);
+      el.removeEventListener('pause', onPause);
+      el.removeEventListener('ended', onEnded);
+      try { el.pause(); } catch { }
+      audioRef.current = null;
+    };
+  }, []);
+
+  // ── Leader auto-advance: when current ayah audio finishes, move to next ─
+  const isLeaderRef = useRef(isLeader);
+  isLeaderRef.current = isLeader;
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el || !session) return;
+    const handleEnded = () => {
+      if (!isLeaderRef.current) return;
+      const meta = surahMap.get(session.surah_number);
+      const nextAyah = (session.current_ayah ?? 1) + 1;
+      if (meta && nextAyah <= meta.numberOfAyahs) {
+        setAyah(nextAyah);
+        // is_playing remains true → followers will load+play the new ayah.
+      } else {
+        // Reached end of surah
+        setPlaying(false);
+      }
+    };
+    el.addEventListener('ended', handleEnded);
+    return () => el.removeEventListener('ended', handleEnded);
+  }, [session, setAyah, setPlaying]);
+
+  // ── Mirror leader's audio state ──────────────────────────────────────
+  // The "audio target" is whatever ayah the **session** says is current,
+  // even if the follower has scrolled to a different ayah locally — audio
+  // always follows the leader so members hear the same recitation.
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el || !session) return;
+
+    const url = getQuranComAyahUrl(session.reciter_id, session.surah_number, session.current_ayah);
+    if (!url) return;
+
+    // Reload the audio if the source changed (different ayah / reciter / surah).
+    if (el.src !== url) {
+      el.src = url;
+      try { el.load(); } catch { }
+    }
+
+    if (session.is_playing) {
+      const playPromise = el.play();
+      if (playPromise) {
+        playPromise.catch((err) => {
+          // iOS / browsers can block autoplay before user interaction. Followers
+          // will see a "Tap to enable audio" prompt.
+          console.warn('Halaqa audio autoplay blocked:', err);
+        });
+      }
+    } else {
+      try { el.pause(); } catch { }
+    }
+  }, [session?.surah_number, session?.current_ayah, session?.reciter_id, session?.is_playing]);
+
+  // ── Participant profiles (avatars + names) ───────────────────────────
+  const [profiles, setProfiles] = useState<Map<string, ParticipantProfile>>(new Map());
+  useEffect(() => {
+    const ids = participants.map((p) => p.user_id);
+    if (ids.length === 0) {
+      setProfiles(new Map());
+      return;
+    }
+    let cancelled = false;
+    supabase
+      .from('profiles')
+      .select('id, username, avatar_url')
+      .in('id', ids)
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        setProfiles(new Map(data.map((p: any) => [p.id, p as ParticipantProfile])));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [participants]);
+
+  // ── Leave handler ────────────────────────────────────────────────────
+  const handleClose = async () => {
+    if (isLeader) {
+      // Leader closing the page does NOT end the halaqa (per "Leader ends manually").
+      // We just navigate away. Leader can use the explicit "End Halaqa" button.
+    } else {
+      await leave();
+    }
+    navigate(-1);
+  };
+
+  const handleEnd = async () => {
+    await endSession();
+    toast.success('Halaqa ended');
+    navigate(-1);
+  };
+
+  // ── UI: surah picker (leader only) ───────────────────────────────────
+  const [surahPickerOpen, setSurahPickerOpen] = useState(false);
+
+  const currentArabic = useMemo(
+    () => arabicAyahs.find((a) => a.number === displayedAyah)?.text ?? '',
+    [arabicAyahs, displayedAyah]
+  );
+  const currentTranslation = useMemo(
+    () => translationByAyah.get(displayedAyah) ?? '',
+    [translationByAyah, displayedAyah]
+  );
+
+  const surahMeta = session ? surahMap.get(session.surah_number) : null;
+  const totalAyahs = surahMeta?.numberOfAyahs ?? 0;
+
+  // ── Loading / not-found states ───────────────────────────────────────
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="w-10 h-10 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!session) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 bg-background">
+        <p className="text-muted-foreground text-center">This Halaqa is no longer available.</p>
+        <Button onClick={() => navigate(-1)}>Go back</Button>
+      </div>
+    );
+  }
+
+  if (session.status === 'ended') {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 bg-background">
+        <Radio className="w-12 h-12 text-muted-foreground" />
+        <p className="text-lg font-medium">This Halaqa has ended</p>
+        <p className="text-sm text-muted-foreground">Thank you for joining 🤲</p>
+        <Button onClick={() => navigate(-1)}>Go back</Button>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {/* Background */}
+      <div className="fixed inset-0 bg-center -z-10" style={{
+        backgroundImage: 'var(--app-background-image)',
+        backgroundColor: 'hsl(var(--custom-background))',
+        backgroundSize: 'var(--app-background-size, cover)',
+        backgroundRepeat: 'var(--app-background-repeat, no-repeat)',
+      }} />
+      <div className="fixed inset-0 -z-10" style={{
+        backgroundColor: `hsl(var(--custom-background) / var(--app-background-overlay, 0))`,
+      }} />
+
+      <div className="min-h-screen flex flex-col">
+        {/* Header */}
+        <div className="flex items-center gap-3 p-4 border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-20">
+          <Button variant="ghost" size="icon" onClick={handleClose} aria-label="Back">
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <div className="flex-1 min-w-0">
+            <h1 className="font-semibold truncate flex items-center gap-2">
+              <Radio className="w-4 h-4 text-destructive shrink-0 animate-pulse" />
+              Halaqa — {surahMeta?.englishName ?? `Surah ${session.surah_number}`}
+            </h1>
+            <p className="text-xs text-muted-foreground truncate">
+              {isLeader ? 'You are leading' : 'Following the leader'}
+            </p>
+          </div>
+
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm" className="h-8 gap-1 px-2">
+                <Users className="w-3.5 h-3.5" />
+                <span className="text-xs">{participants.length}</span>
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-sm">
+              <DialogHeader>
+                <DialogTitle>Listening now ({participants.length})</DialogTitle>
+              </DialogHeader>
+              <ScrollArea className="max-h-72">
+                <div className="space-y-2 pr-2">
+                  {participants.map((p) => {
+                    const prof = profiles.get(p.user_id);
+                    const isThisLeader = p.user_id === session.leader_id;
+                    return (
+                      <div key={p.id} className="flex items-center gap-3 p-2 rounded-lg bg-card/50">
+                        <Avatar className="w-8 h-8">
+                          <AvatarImage src={prof?.avatar_url || undefined} />
+                          <AvatarFallback>{prof?.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+                        </Avatar>
+                        <span className="flex-1 truncate text-sm">{prof?.username || 'Member'}</span>
+                        {isThisLeader && <Badge variant="secondary" className="text-[10px]">Leader</Badge>}
+                      </div>
+                    );
+                  })}
+                </div>
+              </ScrollArea>
+            </DialogContent>
+          </Dialog>
+
+          {isLeader && (
+            <Button variant="destructive" size="sm" className="h-8 gap-1 px-2" onClick={handleEnd}>
+              <X className="w-3.5 h-3.5" />
+              <span className="text-xs">End</span>
+            </Button>
+          )}
+        </div>
+
+        {/* Surah selector (leader only) */}
+        {isLeader && (
+          <div className="px-4 py-2 border-b border-border bg-card/40">
+            <Dialog open={surahPickerOpen} onOpenChange={setSurahPickerOpen}>
+              <DialogTrigger asChild>
+                <Button variant="ghost" size="sm" className="w-full justify-between h-9">
+                  <span className="text-sm font-medium">
+                    {session.surah_number}. {surahMeta?.englishName ?? '—'}
+                  </span>
+                  <span className="text-xs text-muted-foreground">Tap to change</span>
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Choose Surah</DialogTitle>
+                </DialogHeader>
+                <ScrollArea className="h-[60vh]">
+                  <div className="space-y-1 pr-2">
+                    {surahList.map((s) => (
+                      <button
+                        key={s.number}
+                        onClick={() => {
+                          setSurah(s.number, 1);
+                          setLocalAyah(null);
+                          setSurahPickerOpen(false);
+                        }}
+                        className={cn(
+                          'w-full flex items-center gap-3 p-2 rounded-lg text-left hover:bg-accent transition-colors',
+                          s.number === session.surah_number && 'bg-primary/10'
+                        )}
+                      >
+                        <span className="w-8 text-center text-sm font-bold text-muted-foreground">
+                          {s.number}
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium truncate">{s.englishName}</p>
+                          <p className="text-xs text-muted-foreground truncate">{s.englishNameTranslation}</p>
+                        </div>
+                        <span className="text-xs text-muted-foreground">{s.numberOfAyahs}</span>
+                      </button>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </DialogContent>
+            </Dialog>
+          </div>
+        )}
+
+        {/* Out-of-sync pill (followers, soft follow) */}
+        {isOutOfSync && (
+          <div className="sticky top-[57px] z-10 px-4 py-2 flex justify-center pointer-events-none">
+            <Button
+              size="sm"
+              className="pointer-events-auto h-8 rounded-full shadow-lg gap-1"
+              onClick={() => setLocalAyah(null)}
+            >
+              <Radio className="w-3.5 h-3.5" />
+              Re-sync to leader (Ayah {session.current_ayah})
+            </Button>
+          </div>
+        )}
+
+        {/* Main ayah card */}
+        <main className="flex-1 flex flex-col items-center justify-center p-4">
+          <Card className="w-full max-w-xl bg-card/85 backdrop-blur border-border/50 p-6 sm:p-8">
+            {textLoading ? (
+              <div className="space-y-4 animate-pulse">
+                <div className="h-8 bg-muted/50 rounded" />
+                <div className="h-8 bg-muted/50 rounded w-5/6 mx-auto" />
+                <div className="h-4 bg-muted/30 rounded mt-6" />
+                <div className="h-4 bg-muted/30 rounded w-3/4" />
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between mb-4 text-xs text-muted-foreground">
+                  <span>Ayah {displayedAyah} of {totalAyahs}</span>
+                  {isOutOfSync && <span className="text-primary">Leader at {session.current_ayah}</span>}
+                </div>
+
+                <p
+                  className="text-right leading-loose font-arabic"
+                  style={{ fontSize: '1.9rem', direction: 'rtl' }}
+                  lang="ar"
+                >
+                  {currentArabic || '...'}
+                </p>
+
+                {currentTranslation && (
+                  <p className="mt-6 text-base leading-relaxed text-foreground/90">
+                    {currentTranslation}
+                  </p>
+                )}
+              </>
+            )}
+          </Card>
+
+          {/* Audio enable nudge for followers (handles autoplay block) */}
+          {!isLeader && session.is_playing && !audioPlaying && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="mt-4 gap-2"
+              onClick={() => audioRef.current?.play().catch(() => {})}
+            >
+              <Play className="w-4 h-4" />
+              Tap to hear leader
+            </Button>
+          )}
+        </main>
+
+        {/* Bottom controls */}
+        <div className="border-t border-border bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
+          <div className="max-w-xl mx-auto flex items-center justify-center gap-3">
+            {isLeader ? (
+              <>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-11 w-11 rounded-full"
+                  disabled={(session.current_ayah ?? 1) <= 1}
+                  onClick={() => setAyah(Math.max(1, (session.current_ayah ?? 1) - 1))}
+                  aria-label="Previous ayah"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </Button>
+
+                <Button
+                  size="icon"
+                  className="h-14 w-14 rounded-full"
+                  onClick={() => setPlaying(!session.is_playing)}
+                  aria-label={session.is_playing ? 'Pause' : 'Play'}
+                >
+                  {session.is_playing ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-11 w-11 rounded-full"
+                  disabled={(session.current_ayah ?? 1) >= totalAyahs}
+                  onClick={() => setAyah(Math.min(totalAyahs, (session.current_ayah ?? 1) + 1))}
+                  aria-label="Next ayah"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </Button>
+              </>
+            ) : (
+              <>
+                {/* Soft-follow controls for followers */}
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-11 w-11 rounded-full"
+                  disabled={displayedAyah <= 1}
+                  onClick={() => setLocalAyah(Math.max(1, displayedAyah - 1))}
+                  aria-label="Previous ayah"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </Button>
+                <div className="text-xs text-muted-foreground px-2 text-center">
+                  {audioPlaying ? '🔊 Hearing leader' : session.is_playing ? 'Tap above to enable audio' : 'Audio paused'}
+                </div>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-11 w-11 rounded-full"
+                  disabled={displayedAyah >= totalAyahs}
+                  onClick={() => setLocalAyah(Math.min(totalAyahs, displayedAyah + 1))}
+                  aria-label="Next ayah"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default HalaqaPage;
