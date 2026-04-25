@@ -103,6 +103,11 @@ async function fetchFromFawaz(edition: string, surahNumber: number): Promise<{ c
 // Bismillah translation cache: editionKey → translation text
 const bismillahCache = new Map<string, string>();
 
+// In-flight request dedup: if multiple components ask for the same surah
+// (same lang + edition + tajweed) at the same moment, share the single
+// promise instead of firing N identical network waterfalls.
+const inflightSurahFetches = new Map<string, Promise<CachedSurahData | null>>();
+
 export const useQuranData = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
