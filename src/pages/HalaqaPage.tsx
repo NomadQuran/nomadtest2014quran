@@ -31,6 +31,7 @@ import { getQuranComAyahUrl } from '@/lib/quranComTimings';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
 
 interface ParticipantProfile {
   id: string;
@@ -42,7 +43,14 @@ const HalaqaPage: React.FC = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { selectedEdition } = useQuran();
+  const {
+    selectedEdition,
+    useTajweed,
+    showTranslation,
+    showTransliteration,
+    arabicFontSize,
+    tajweedFontSize,
+  } = useQuran();
 
   const {
     session,
@@ -58,24 +66,64 @@ const HalaqaPage: React.FC = () => {
 
   const { fetchSurah } = useQuranData();
 
-  // ── Surah text loading ───────────────────────────────────────────────
-  const [arabicAyahs, setArabicAyahs] = useState<{ number: number; text: string }[]>([]);
-  const [translationByAyah, setTranslationByAyah] = useState<Map<number, string>>(new Map());
+  // ── Surah text loading (respects user's tajweed/transliteration prefs) ──
+  const [ayahsData, setAyahsData] = useState<
+    {
+      number: number;
+      plainArabic: string;
+      tajweedHtml: string;
+      hasTajweed: boolean;
+      translation: string;
+      transliteration: string;
+    }[]
+  >([]);
   const [textLoading, setTextLoading] = useState(false);
+
+  // Prefetch tajweed when enabled
+  useEffect(() => {
+    if (session?.surah_number && useTajweed) {
+      prefetchTajweedData(session.surah_number);
+    }
+  }, [session?.surah_number, useTajweed]);
 
   useEffect(() => {
     if (!session) return;
     let cancelled = false;
     setTextLoading(true);
-    setArabicAyahs([]);
-    setTranslationByAyah(new Map());
+    setAyahsData([]);
 
     const lang = selectedEdition?.languageCode || 'en';
-    fetchSurah(session.surah_number, false, lang, selectedEdition, { skipTransliteration: true })
-      .then((data) => {
+    fetchSurah(session.surah_number, false, lang, selectedEdition, { skipTransliteration: false })
+      .then(async (data) => {
         if (cancelled || !data) return;
-        setArabicAyahs(data.arabic.map((a) => ({ number: a.numberInSurah, text: a.text })));
-        setTranslationByAyah(new Map(data.translation.map((a) => [a.numberInSurah, a.text])));
+
+        const translationByAyah = new Map(data.translation.map((a) => [a.numberInSurah, a.text] as const));
+        const transliterationByAyah = new Map(
+          data.transliteration.map((a) => [a.numberInSurah, a.text] as const)
+        );
+
+        const initial = data.arabic.map((a) => ({
+          number: a.numberInSurah,
+          plainArabic: a.text,
+          tajweedHtml: a.text,
+          hasTajweed: false,
+          translation: translationByAyah.get(a.numberInSurah) || '',
+          transliteration: transliterationByAyah.get(a.numberInSurah) || '',
+        }));
+        if (!cancelled) setAyahsData(initial);
+
+        // Build tajweed overlay if enabled
+        if (useTajweed) {
+          const kfgqpcAyahs = data.arabic.map((a) => ({ verse: a.numberInSurah, text: a.text }));
+          const tajweedMap = await buildTajweedForSurah(session.surah_number, kfgqpcAyahs);
+          if (cancelled || tajweedMap.size === 0) return;
+          setAyahsData((prev) =>
+            prev.map((ayah) => {
+              const html = tajweedMap.get(ayah.number);
+              return html ? { ...ayah, tajweedHtml: html, hasTajweed: true } : ayah;
+            })
+          );
+        }
       })
       .finally(() => {
         if (!cancelled) setTextLoading(false);
@@ -84,7 +132,7 @@ const HalaqaPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [session?.surah_number, selectedEdition, fetchSurah, session]);
+  }, [session?.surah_number, selectedEdition, fetchSurah, useTajweed, session]);
 
   // ── Soft follow: track if user has drifted from leader's ayah ────────
   // Followers can scroll their own ayah; we show a pill to re-sync when
@@ -229,13 +277,9 @@ const HalaqaPage: React.FC = () => {
   // ── UI: surah picker (leader only) ───────────────────────────────────
   const [surahPickerOpen, setSurahPickerOpen] = useState(false);
 
-  const currentArabic = useMemo(
-    () => arabicAyahs.find((a) => a.number === displayedAyah)?.text ?? '',
-    [arabicAyahs, displayedAyah]
-  );
-  const currentTranslation = useMemo(
-    () => translationByAyah.get(displayedAyah) ?? '',
-    [translationByAyah, displayedAyah]
+  const currentAyahData = useMemo(
+    () => ayahsData.find((a) => a.number === displayedAyah),
+    [ayahsData, displayedAyah]
   );
 
   const surahMeta = session ? surahMap.get(session.surah_number) : null;
@@ -418,17 +462,44 @@ const HalaqaPage: React.FC = () => {
                   {isOutOfSync && <span className="text-primary">Leader at {session.current_ayah}</span>}
                 </div>
 
-                <p
-                  className="text-right leading-loose font-arabic"
-                  style={{ fontSize: '1.9rem', direction: 'rtl' }}
-                  lang="ar"
-                >
-                  {currentArabic || '...'}
-                </p>
+                {(() => {
+                  const isTajweed = !!(useTajweed && currentAyahData?.hasTajweed);
+                  const arabicText = isTajweed
+                    ? currentAyahData?.tajweedHtml ?? ''
+                    : currentAyahData?.plainArabic ?? '';
+                  const fontSizeRem = isTajweed
+                    ? `${2.1 * tajweedFontSize}rem`
+                    : `${2.1 * arabicFontSize}rem`;
+                  return isTajweed ? (
+                    <div
+                      className="tajweed-text text-center"
+                      style={{ fontSize: fontSizeRem, direction: 'rtl' }}
+                      lang="ar"
+                      dangerouslySetInnerHTML={{ __html: arabicText || '...' }}
+                    />
+                  ) : (
+                    <p
+                      className="text-right leading-loose font-arabic"
+                      style={{ fontSize: fontSizeRem, direction: 'rtl' }}
+                      lang="ar"
+                    >
+                      {arabicText || '...'}
+                    </p>
+                  );
+                })()}
 
-                {currentTranslation && (
+                {showTransliteration && currentAyahData?.transliteration && (
+                  <p
+                    className="mt-4 text-sm italic leading-relaxed text-center"
+                    style={{ color: 'hsl(var(--custom-transliteration-text))' }}
+                  >
+                    {currentAyahData.transliteration}
+                  </p>
+                )}
+
+                {showTranslation && currentAyahData?.translation && (
                   <p className="mt-6 text-base leading-relaxed text-foreground/90">
-                    {currentTranslation}
+                    {currentAyahData.translation}
                   </p>
                 )}
               </>
