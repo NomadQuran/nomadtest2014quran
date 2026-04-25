@@ -462,17 +462,44 @@ const HalaqaPage: React.FC = () => {
                   {isOutOfSync && <span className="text-primary">Leader at {session.current_ayah}</span>}
                 </div>
 
-                <p
-                  className="text-right leading-loose font-arabic"
-                  style={{ fontSize: '1.9rem', direction: 'rtl' }}
-                  lang="ar"
-                >
-                  {currentArabic || '...'}
-                </p>
+                {(() => {
+                  const isTajweed = !!(useTajweed && currentAyahData?.hasTajweed);
+                  const arabicText = isTajweed
+                    ? currentAyahData?.tajweedHtml ?? ''
+                    : currentAyahData?.plainArabic ?? '';
+                  const fontSizeRem = isTajweed
+                    ? `${2.1 * tajweedFontSize}rem`
+                    : `${2.1 * arabicFontSize}rem`;
+                  return isTajweed ? (
+                    <div
+                      className="tajweed-text text-center"
+                      style={{ fontSize: fontSizeRem, direction: 'rtl' }}
+                      lang="ar"
+                      dangerouslySetInnerHTML={{ __html: arabicText || '...' }}
+                    />
+                  ) : (
+                    <p
+                      className="text-right leading-loose font-arabic"
+                      style={{ fontSize: fontSizeRem, direction: 'rtl' }}
+                      lang="ar"
+                    >
+                      {arabicText || '...'}
+                    </p>
+                  );
+                })()}
 
-                {currentTranslation && (
+                {showTransliteration && currentAyahData?.transliteration && (
+                  <p
+                    className="mt-4 text-sm italic leading-relaxed text-center"
+                    style={{ color: 'hsl(var(--custom-transliteration-text))' }}
+                  >
+                    {currentAyahData.transliteration}
+                  </p>
+                )}
+
+                {showTranslation && currentAyahData?.translation && (
                   <p className="mt-6 text-base leading-relaxed text-foreground/90">
-                    {currentTranslation}
+                    {currentAyahData.translation}
                   </p>
                 )}
               </>
