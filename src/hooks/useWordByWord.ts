@@ -20,6 +20,10 @@ export interface VerseWords {
 
 // Cache for word-by-word data
 const wbwCache = new Map<string, VerseWords>();
+// In-flight per-verse promises to dedup simultaneous fetches
+const inflightVerseFetches = new Map<string, Promise<VerseWords | null>>();
+// In-flight per-surah hydration promises (so multiple callers share one IDB read)
+const inflightSurahHydrations = new Map<number, Promise<boolean>>();
 // Cache for KFGQPC words per surah: surahNumber → Map<verseNumber, string[]>
 const kfgqpcWordsCache = new Map<number, Map<number, string[]>>();
 // Track surahs already fully persisted to IndexedDB this session
