@@ -53,6 +53,7 @@ const App = () => (
                     <Route path="/settings" element={<SettingsPage />} />
                     <Route path="/friends" element={<FriendsPage />} />
                     <Route path="/admin" element={<AdminPage />} />
+                    <Route path="/halaqa/:sessionId" element={<HalaqaPage />} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                 </Suspense>
