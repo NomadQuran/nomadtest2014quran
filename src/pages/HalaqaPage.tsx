@@ -277,13 +277,9 @@ const HalaqaPage: React.FC = () => {
   // ── UI: surah picker (leader only) ───────────────────────────────────
   const [surahPickerOpen, setSurahPickerOpen] = useState(false);
 
-  const currentArabic = useMemo(
-    () => arabicAyahs.find((a) => a.number === displayedAyah)?.text ?? '',
-    [arabicAyahs, displayedAyah]
-  );
-  const currentTranslation = useMemo(
-    () => translationByAyah.get(displayedAyah) ?? '',
-    [translationByAyah, displayedAyah]
+  const currentAyahData = useMemo(
+    () => ayahsData.find((a) => a.number === displayedAyah),
+    [ayahsData, displayedAyah]
   );
 
   const surahMeta = session ? surahMap.get(session.surah_number) : null;
