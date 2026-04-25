@@ -470,7 +470,7 @@ const HalaqaInlineControls: React.FC<{
 
   if (active) {
     return (
-      <Link to={`/halaqa/${active.id}`} className="ml-auto">
+      <Link to={`/halaqa/${active.id}`}>
         <Button size="sm" className="h-7 gap-1 text-xs bg-destructive hover:bg-destructive/90 text-destructive-foreground">
           <Radio className="w-3 h-3 animate-pulse" />
           Join Halaqa
@@ -479,9 +479,5 @@ const HalaqaInlineControls: React.FC<{
     );
   }
   if (!canStart) return null;
-  return (
-    <div className="ml-auto">
-      <StartHalaqaDialog leagueId={leagueId} leaderId={leaderId} />
-    </div>
-  );
+  return <StartHalaqaDialog leagueId={leagueId} leaderId={leaderId} />;
 };
