@@ -301,6 +301,11 @@ export const LeagueDetailView = ({
               hasActiveChallenge={!!challenge && challenge.status === 'active'}
             />
           )}
+          <HalaqaInlineControls
+            leagueId={league.id}
+            leaderId={currentUserId}
+            canStart={isAdminOrLeader}
+          />
         </div>
 
         {/* Tabs content */}
