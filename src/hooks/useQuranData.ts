@@ -137,142 +137,162 @@ export const useQuranData = () => {
       setLoading(false);
       return cached;
     }
-    
-    try {
-      // Determine which edition to use
-      const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhattaba';
 
-      // --- Parallel fetch: Arabic (always KFGQPC plain), translation, transliteration, and fallback data ---
-      const arabicPromise = getKfgqpcSurah(surahNumber).then(k => k || fetchPlainUthmaniFromQuranCom(surahNumber));
-
-      const translationPromise = fetchFromFawaz(editionToUse, surahNumber);
-
-      const transliterationPromise = options?.skipTransliteration
-        ? Promise.resolve(null)
-        : fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/en.transliteration`)
-            .then(r => r.ok ? r.json() : null)
-            .catch(() => null);
-
-      // Fallback data (quranapi.pages.dev) — fetched in parallel in case primary sources fail
-      const fallbackPromise = fetch(`${QURAN_API}/${surahNumber}.json`)
-        .then(r => r.json())
-        .catch(() => null);
-
-      const [arabicData, translationData, translitJson, quranApiData] = await Promise.all([
-        arabicPromise,
-        translationPromise,
-        transliterationPromise,
-        fallbackPromise,
-      ]);
-
-      // --- Process Arabic ---
-      let arabicAyahs: { number: number; text: string; numberInSurah: number }[];
-      if (!arabicData || !arabicData.chapter || !Array.isArray(arabicData.chapter)) {
-        throw new Error('Failed to fetch Arabic text');
+    // In-flight dedup: if an identical request is already running, wait on it
+    // instead of starting a parallel network waterfall.
+    const inflightKey = `${surahNumber}|${cacheKey}|${useTajweed ? 't' : 'p'}|${options?.skipTransliteration ? 's' : 'f'}`;
+    const existing = inflightSurahFetches.get(inflightKey);
+    if (existing) {
+      try {
+        const result = await existing;
+        return result;
+      } finally {
+        setLoading(false);
       }
-      arabicAyahs = arabicData.chapter.map((ayah: any) => {
-        const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
-        const rawText = typeof ayah.text === 'string' ? ayah.text : '';
-        return { number: verseNum, text: rawText, numberInSurah: verseNum };
-      });
+    }
 
-      // --- Process translation ---
-      let translationAyahs: { number: number; text: string; numberInSurah: number }[];
-      if (translationData && translationData.chapter && Array.isArray(translationData.chapter)) {
-        translationAyahs = translationData.chapter.map((ayah: any) => {
-          const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : Number(ayah.verse);
-          return { number: verseNum, text: ayah.text, numberInSurah: verseNum };
+    const work = (async (): Promise<CachedSurahData | null> => {
+      try {
+        // Determine which edition to use
+        const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhattaba';
+
+        // --- Parallel fetch: Arabic (always KFGQPC plain), translation, transliteration, and fallback data ---
+        const arabicPromise = getKfgqpcSurah(surahNumber).then(k => k || fetchPlainUthmaniFromQuranCom(surahNumber));
+
+        const translationPromise = fetchFromFawaz(editionToUse, surahNumber);
+
+        const transliterationPromise = options?.skipTransliteration
+          ? Promise.resolve(null)
+          : fetch(`${ALQURAN_CLOUD_API}/surah/${surahNumber}/en.transliteration`)
+              .then(r => r.ok ? r.json() : null)
+              .catch(() => null);
+
+        // Fallback data (quranapi.pages.dev) — fetched in parallel in case primary sources fail
+        const fallbackPromise = fetch(`${QURAN_API}/${surahNumber}.json`)
+          .then(r => r.json())
+          .catch(() => null);
+
+        const [arabicData, translationData, translitJson, quranApiData] = await Promise.all([
+          arabicPromise,
+          translationPromise,
+          transliterationPromise,
+          fallbackPromise,
+        ]);
+
+        // --- Process Arabic ---
+        let arabicAyahs: { number: number; text: string; numberInSurah: number }[];
+        if (!arabicData || !arabicData.chapter || !Array.isArray(arabicData.chapter)) {
+          throw new Error('Failed to fetch Arabic text');
+        }
+        arabicAyahs = arabicData.chapter.map((ayah: any) => {
+          const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse;
+          const rawText = typeof ayah.text === 'string' ? ayah.text : '';
+          return { number: verseNum, text: rawText, numberInSurah: verseNum };
         });
-      } else {
-        console.error('Fawaz Ahmed API failed, using quranapi.pages.dev English fallback');
-        translationAyahs = quranApiData?.english?.map((text: string, idx: number) => ({
-          number: idx + 1, text, numberInSurah: idx + 1,
-        })) || [];
-      }
 
-      // --- Process transliteration ---
-      let transliterationAyahs: { number: number; text: string; numberInSurah: number }[] = [];
-      if (!options?.skipTransliteration) {
-        const ayahs = translitJson?.data?.ayahs;
-        if (Array.isArray(ayahs)) {
-          transliterationAyahs = ayahs.map((a: any) => ({
-            number: a.numberInSurah, text: a.text, numberInSurah: a.numberInSurah,
-          }));
+        // --- Process translation ---
+        let translationAyahs: { number: number; text: string; numberInSurah: number }[];
+        if (translationData && translationData.chapter && Array.isArray(translationData.chapter)) {
+          translationAyahs = translationData.chapter.map((ayah: any) => {
+            const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : Number(ayah.verse);
+            return { number: verseNum, text: ayah.text, numberInSurah: verseNum };
+          });
+        } else {
+          console.error('Fawaz Ahmed API failed, using quranapi.pages.dev English fallback');
+          translationAyahs = quranApiData?.english?.map((text: string, idx: number) => ({
+            number: idx + 1, text, numberInSurah: idx + 1,
+          })) || [];
         }
 
-        // Fallback chain if primary transliteration failed
-        if (transliterationAyahs.length === 0) {
-          const translitData = await fetchFromFawaz('ara-quran-la', surahNumber);
-          if (translitData && translitData.chapter && Array.isArray(translitData.chapter)) {
-            transliterationAyahs = translitData.chapter.map((ayah: any) => {
-              const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : Number(ayah.verse);
-              return { number: verseNum, text: ayah.text, numberInSurah: verseNum };
-            });
-          } else if (quranApiData?.englishTransliteration) {
-            transliterationAyahs = quranApiData.englishTransliteration.map((text: string, idx: number) => ({
-              number: idx + 1, text, numberInSurah: idx + 1,
+        // --- Process transliteration ---
+        let transliterationAyahs: { number: number; text: string; numberInSurah: number }[] = [];
+        if (!options?.skipTransliteration) {
+          const ayahs = translitJson?.data?.ayahs;
+          if (Array.isArray(ayahs)) {
+            transliterationAyahs = ayahs.map((a: any) => ({
+              number: a.numberInSurah, text: a.text, numberInSurah: a.numberInSurah,
             }));
           }
-        }
-      }
 
-      const result: CachedSurahData = {
-        arabic: arabicAyahs,
-        translation: translationAyahs,
-        transliteration: transliterationAyahs,
-      };
-
-      // Only cache when we actually got a translation back. Caching a result
-      // with an empty translation poisons the cache: subsequent reads (even
-      // when back online) hit the cached empty array and never refetch.
-      if (translationAyahs.length > 0) {
-        setCachedTranslation(surahNumber, cacheKey, useTajweed, result);
-
-        // Also cache under the base language key so offline lookups always find it
-        if (cacheKey !== languageCode) {
-          setCachedTranslation(surahNumber, languageCode, useTajweed, result);
-        }
-      }
-      
-      // Cache the plain (non-tajweed) variant too when viewing with tajweed,
-      // so toggling tajweed off still loads instantly from cache.
-      if (useTajweed && translationAyahs.length > 0) {
-        const kfgqpcData = await getKfgqpcSurah(surahNumber);
-        if (kfgqpcData && kfgqpcData.chapter) {
-          const plainArabic = kfgqpcData.chapter.map((ayah: any) => ({
-            number: typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse,
-            text: ayah.text,
-            numberInSurah: typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse,
-          }));
-          const plainResult: CachedSurahData = {
-            arabic: plainArabic,
-            translation: translationAyahs,
-            transliteration: transliterationAyahs,
-          };
-          setCachedTranslation(surahNumber, cacheKey, false, plainResult);
-          if (cacheKey !== languageCode) {
-            setCachedTranslation(surahNumber, languageCode, false, plainResult);
+          // Fallback chain if primary transliteration failed
+          if (transliterationAyahs.length === 0) {
+            const translitData = await fetchFromFawaz('ara-quran-la', surahNumber);
+            if (translitData && translitData.chapter && Array.isArray(translitData.chapter)) {
+              transliterationAyahs = translitData.chapter.map((ayah: any) => {
+                const verseNum = typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : Number(ayah.verse);
+                return { number: verseNum, text: ayah.text, numberInSurah: verseNum };
+              });
+            } else if (quranApiData?.englishTransliteration) {
+              transliterationAyahs = quranApiData.englishTransliteration.map((text: string, idx: number) => ({
+                number: idx + 1, text, numberInSurah: idx + 1,
+              }));
+            }
           }
         }
-      }
-      
-      return result;
-    } catch (err) {
-      // Check if we're offline and try to use cache
-      if (!navigator.onLine) {
-        setIsOffline(true);
-        const offlineCached = getCachedTranslation(surahNumber, cacheKey, useTajweed);
-        if (offlineCached) {
-          console.log(`Offline: Using cached translation for Surah ${surahNumber}`);
-          setLoading(false);
-          return offlineCached;
+
+        const result: CachedSurahData = {
+          arabic: arabicAyahs,
+          translation: translationAyahs,
+          transliteration: transliterationAyahs,
+        };
+
+        // Only cache when we actually got a translation back. Caching a result
+        // with an empty translation poisons the cache: subsequent reads (even
+        // when back online) hit the cached empty array and never refetch.
+        if (translationAyahs.length > 0) {
+          setCachedTranslation(surahNumber, cacheKey, useTajweed, result);
+
+          // Also cache under the base language key so offline lookups always find it
+          if (cacheKey !== languageCode) {
+            setCachedTranslation(surahNumber, languageCode, useTajweed, result);
+          }
         }
-        setError('You are offline and this surah is not cached. Please connect to the internet.');
-      } else {
-        setError(err instanceof Error ? err.message : 'An error occurred');
+        
+        // Cache the plain (non-tajweed) variant too when viewing with tajweed,
+        // so toggling tajweed off still loads instantly from cache.
+        if (useTajweed && translationAyahs.length > 0) {
+          const kfgqpcData = await getKfgqpcSurah(surahNumber);
+          if (kfgqpcData && kfgqpcData.chapter) {
+            const plainArabic = kfgqpcData.chapter.map((ayah: any) => ({
+              number: typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse,
+              text: ayah.text,
+              numberInSurah: typeof ayah.verse === 'string' ? parseInt(ayah.verse, 10) : ayah.verse,
+            }));
+            const plainResult: CachedSurahData = {
+              arabic: plainArabic,
+              translation: translationAyahs,
+              transliteration: transliterationAyahs,
+            };
+            setCachedTranslation(surahNumber, cacheKey, false, plainResult);
+            if (cacheKey !== languageCode) {
+              setCachedTranslation(surahNumber, languageCode, false, plainResult);
+            }
+          }
+        }
+        
+        return result;
+      } catch (err) {
+        // Check if we're offline and try to use cache
+        if (!navigator.onLine) {
+          setIsOffline(true);
+          const offlineCached = getCachedTranslation(surahNumber, cacheKey, useTajweed);
+          if (offlineCached) {
+            console.log(`Offline: Using cached translation for Surah ${surahNumber}`);
+            return offlineCached;
+          }
+          setError('You are offline and this surah is not cached. Please connect to the internet.');
+        } else {
+          setError(err instanceof Error ? err.message : 'An error occurred');
+        }
+        return null;
       }
-      return null;
+    })();
+
+    inflightSurahFetches.set(inflightKey, work);
+    try {
+      return await work;
     } finally {
+      inflightSurahFetches.delete(inflightKey);
       setLoading(false);
     }
   }, []);
