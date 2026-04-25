@@ -20,6 +20,7 @@ import { CreateLeagueDialog } from '@/components/leaderboard/CreateLeagueDialog'
 import { JoinLeagueDialog } from '@/components/leaderboard/JoinLeagueDialog';
 import { LeagueCardCompact } from '@/components/leaderboard/LeagueCardCompact';
 import { LeagueDetailView } from '@/components/leaderboard/LeagueDetailView';
+import { HalaqaActiveBanner } from '@/components/halaqa/HalaqaActiveBanner';
 import ChallengeQuiz from '@/components/social/ChallengeQuiz';
 import NamesOfAllahChallengeQuiz from '@/components/social/NamesOfAllahChallengeQuiz';
 import PillarsChallengeQuiz from '@/components/social/PillarsChallengeQuiz';
