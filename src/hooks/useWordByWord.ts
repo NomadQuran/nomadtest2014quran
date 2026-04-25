@@ -229,6 +229,53 @@ export const useWordByWord = () => {
 
     const results = new Map<number, VerseWords>();
 
+    // Short-circuit: if the surah is already fully cached in IDB, hydrate
+    // the in-memory cache from a single IDB read instead of running 114
+    // individual `fetchVerseWords` calls (each of which would re-open IDB).
+    try {
+      let hydration = inflightSurahHydrations.get(surahNumber);
+      if (!hydration) {
+        hydration = (async () => {
+          const offlineData = await getWBWData(surahNumber);
+          if (!offlineData || offlineData.length < totalVerses) return false;
+          // Hydrate in-memory cache for every verse using KFGQPC overlay.
+          for (const v of offlineData) {
+            const verseNum = Number(v.verseNumber);
+            if (!Number.isFinite(verseNum) || !v.words?.length) continue;
+            const cacheKey = `${surahNumber}:${verseNum}`;
+            if (wbwCache.has(cacheKey)) continue;
+            const kfgqpcWords = await getKfgqpcWords(surahNumber, verseNum);
+            wbwCache.set(cacheKey, {
+              verseNumber: verseNum,
+              words: v.words.map((w: any, idx: number) => ({
+                id: w.id,
+                position: w.position,
+                text: (kfgqpcWords && idx < kfgqpcWords.length) ? kfgqpcWords[idx] : w.text,
+                translation: w.translation || '',
+                transliteration: w.transliteration || '',
+                charType: 'word' as const,
+              })),
+            });
+          }
+          persistedSurahs.add(surahNumber);
+          return true;
+        })();
+        inflightSurahHydrations.set(surahNumber, hydration);
+      }
+      const hydrated = await hydration;
+      inflightSurahHydrations.delete(surahNumber);
+      if (hydrated) {
+        for (let v = 1; v <= totalVerses; v++) {
+          const entry = wbwCache.get(`${surahNumber}:${v}`);
+          if (entry) results.set(v, entry);
+        }
+        setLoading(false);
+        return results;
+      }
+    } catch {
+      inflightSurahHydrations.delete(surahNumber);
+    }
+
     try {
       // Fetch in batches to avoid rate limiting
       const batchSize = 10;
