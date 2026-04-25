@@ -20,6 +20,7 @@ import { CreateLeagueDialog } from '@/components/leaderboard/CreateLeagueDialog'
 import { JoinLeagueDialog } from '@/components/leaderboard/JoinLeagueDialog';
 import { LeagueCardCompact } from '@/components/leaderboard/LeagueCardCompact';
 import { LeagueDetailView } from '@/components/leaderboard/LeagueDetailView';
+import { HalaqaActiveBanner } from '@/components/halaqa/HalaqaActiveBanner';
 import ChallengeQuiz from '@/components/social/ChallengeQuiz';
 import NamesOfAllahChallengeQuiz from '@/components/social/NamesOfAllahChallengeQuiz';
 import PillarsChallengeQuiz from '@/components/social/PillarsChallengeQuiz';
@@ -296,6 +297,10 @@ const FriendsPage: React.FC = () => {
         <Header title="Friends" subtitle={`${friends.length} friend${friends.length !== 1 ? 's' : ''}`} />
 
         <main className="max-w-lg mx-auto px-4 py-4">
+          <HalaqaActiveBanner
+            leagueIds={leagues.map((l) => l.id)}
+            leagueNamesById={new Map(leagues.map((l) => [l.id, l.name]))}
+          />
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-5 mb-4">
               <TabsTrigger value="friends" className="relative text-xs">

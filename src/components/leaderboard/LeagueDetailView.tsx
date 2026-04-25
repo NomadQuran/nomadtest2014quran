@@ -1,13 +1,16 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
-import { ArrowLeft, Copy, Users, Trophy, LogOut, Trash2, Send, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Copy, Users, Trophy, LogOut, Trash2, Send, MessageCircle, Radio } from 'lucide-react';
 import { FriendLeague, LeagueMemberWithProfile } from '@/hooks/useLeagues';
 import { useLeagueChallenges } from '@/hooks/useLeagueChallenges';
+import { useActiveHalaqasForLeagues } from '@/hooks/useHalaqa';
+import { StartHalaqaDialog } from '@/components/halaqa/StartHalaqaDialog';
 import { Profile } from '@/context/ProfileContext';
 import { useToast } from '@/hooks/use-toast';
 import { CreateChallengeDialog } from './CreateChallengeDialog';
@@ -298,6 +301,11 @@ export const LeagueDetailView = ({
               hasActiveChallenge={!!challenge && challenge.status === 'active'}
             />
           )}
+          <HalaqaInlineControls
+            leagueId={league.id}
+            leaderId={currentUserId}
+            canStart={isAdminOrLeader}
+          />
         </div>
 
         {/* Tabs content */}
@@ -444,5 +452,36 @@ export const LeagueDetailView = ({
         </div>
       </div>
     </>
+  );
+};
+
+/**
+ * Compact controls in the league info bar:
+ *  • If a Halaqa is active for this league → "Join Live Halaqa" pill
+ *  • Else if user is admin/leader → "Start Halaqa" dialog
+ */
+const HalaqaInlineControls: React.FC<{
+  leagueId: string;
+  leaderId: string;
+  canStart: boolean;
+}> = ({ leagueId, leaderId, canStart }) => {
+  const sessions = useActiveHalaqasForLeagues(useMemo(() => [leagueId], [leagueId]));
+  const active = sessions[0];
+
+  if (active) {
+    return (
+      <Link to={`/halaqa/${active.id}`} className="ml-auto">
+        <Button size="sm" className="h-7 gap-1 text-xs bg-destructive hover:bg-destructive/90 text-destructive-foreground">
+          <Radio className="w-3 h-3 animate-pulse" />
+          Join Halaqa
+        </Button>
+      </Link>
+    );
+  }
+  if (!canStart) return null;
+  return (
+    <div className="ml-auto">
+      <StartHalaqaDialog leagueId={leagueId} leaderId={leaderId} />
+    </div>
   );
 };
