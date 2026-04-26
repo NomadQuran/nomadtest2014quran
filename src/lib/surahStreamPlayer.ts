@@ -21,6 +21,7 @@
 import { surahMap } from '@/data/surahs';
 import {
   fetchChapterAudio,
+  getQuranComChapterAudioUrl,
   isQuranComSupported,
   ayahFromTimestamps,
   timeFromAyahTimestamps,
@@ -77,6 +78,7 @@ export class SurahStreamPlayer {
   private deepPrefetchFired = false;
   /** Blob URL currently bound to the audio element (if served from offline cache). */
   private currentBlobUrl: string | null = null;
+  private lastUserGesturePlayAt = 0;
 
   // Bound listener references so we can remove them on stop().
   private onPlayListener = () => { if (!this.destroyed) this.opts.onPlay?.(); };
@@ -150,10 +152,17 @@ export class SurahStreamPlayer {
     // <audio> element permanent playback rights for the rest of the
     // session, so subsequent src swaps + play() work without re-asking
     // for user interaction.
+    this.lastUserGesturePlayAt = Date.now();
+
+    // If the deterministic chapter URL is known, bind the real MP3 before
+    // the first play() call. This avoids a silent-data-URL swap racing the
+    // decoder on mobile/preview browsers and keeps startup in the original
+    // user gesture even when timings are still cold.
+    const immediateAudioUrl = getQuranComChapterAudioUrl(this.opts.reciterId, this.currentSurah);
     try {
-      this.audio.src = SILENT_MP3_DATA_URL;
-      // Don't await — we want to keep the gesture grant intact and
-      // return control immediately so loadSurah can swap in the real src.
+      this.audio.src = immediateAudioUrl || SILENT_MP3_DATA_URL;
+      this.audio.preload = 'auto';
+      this.audio.load();
       void this.audio.play().catch(() => {});
     } catch {}
 
