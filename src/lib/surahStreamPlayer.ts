@@ -315,23 +315,30 @@ export class SurahStreamPlayer {
     // Notify UI BEFORE play() so React state is in sync.
     this.opts.onTrackChange?.({ surahNumber, ayahNumber: seekToAyah ?? 1 });
 
-    // Set up a one-shot loadedmetadata handler that seeks if needed.
-    const onMeta = () => {
-      this.audio.removeEventListener('loadedmetadata', onMeta);
+    const applyMetadataSeek = () => {
       if (this.destroyed) return;
       this.diagnostics.currentSurahDuration = this.audio.duration;
-      if (seekToAyah && seekToAyah > 1) {
-        this.seekToAyah(seekToAyah);
-      }
+      if (seekToAyah && seekToAyah > 1) this.seekToAyah(seekToAyah);
     };
-    this.audio.addEventListener('loadedmetadata', onMeta);
+    const onMeta = () => {
+      this.audio.removeEventListener('loadedmetadata', onMeta);
+      applyMetadataSeek();
+    };
+    if (this.audio.readyState >= HTMLMediaElement.HAVE_METADATA) {
+      applyMetadataSeek();
+    } else {
+      this.audio.addEventListener('loadedmetadata', onMeta);
+    }
 
     // Fully reset the element before each surah handoff. Some mobile
     // browsers keep the old decoder/buffer attached across repeated src
     // swaps when the screen is off, which is why playback would stall on
     // the third surah even with the next file already cached.
-    this.audio.pause();
-    this.audio.currentTime = 0;
+    const alreadyUsingSource = this.audio.currentSrc === cached.audioUrl || this.audio.src === cached.audioUrl;
+    if (!alreadyUsingSource) {
+      this.audio.pause();
+      this.audio.currentTime = 0;
+    }
 
     // Use the network URL directly. We intentionally do NOT await an
     // offline-cache lookup here: chapter MP3s come from quranicaudio.com,
@@ -346,13 +353,17 @@ export class SurahStreamPlayer {
       try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
       this.currentBlobUrl = null;
     }
-    this.audio.src = cached.audioUrl;
-    this.audio.preload = 'auto';
-    this.audio.load();
+    if (!alreadyUsingSource) {
+      this.audio.src = cached.audioUrl;
+      this.audio.preload = 'auto';
+      this.audio.load();
+    }
 
     try {
-      const p = this.audio.play();
-      if (p) await p;
+      if (this.audio.paused) {
+        const p = this.audio.play();
+        if (p) await p;
+      }
     } catch (e) {
       this.diagnostics.surahLoadsFailed++;
       const msg = e instanceof Error ? e.message : 'play failed';
