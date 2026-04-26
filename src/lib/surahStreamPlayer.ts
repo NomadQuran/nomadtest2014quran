@@ -27,9 +27,18 @@ import {
   peekQuranComCache,
   type ChapterAudio,
 } from '@/lib/quranComTimings';
-import { getCachedAudioObjectUrl } from '@/lib/audioOfflineCache';
 // markSurahStreamCached intentionally NOT imported — playback no longer
 // auto-marks surahs as downloaded. Only explicit Settings downloads do.
+
+/**
+ * Tiny silent MP3 (≈ 50 bytes) used to capture the user-gesture audio
+ * grant synchronously inside start(). Without this, awaiting any Promise
+ * before the first audio.play() causes mobile browsers (especially iOS
+ * Safari) to silently reject playback when the chapter timings have to
+ * be fetched on a cold cache.
+ */
+const SILENT_MP3_DATA_URL =
+  'data:audio/mpeg;base64,/+MYxAAAAANIAUAAAASEEB/jwOFM/0MM/90b/+RhST//w4NFwOjf///PZu////9lns5GFDv//l9GlUIEEIAAAgIg8Ir/JGq3/+MYxDsLIj5QAYcoAPwUO9Vrl9PD9NWDzyXBNSXJtIfg5n8KmBz3hJBs3pGgxci0iJiIUERrSJBEYhERYRRGYRECEnEcJiIVEYhMRiEzEMRkRRE4nERoLi4vLi8uLy8vLi4uLi4uLi4uLi4u';
 
 export interface SurahStreamTrack {
   surahNumber: number;
