@@ -128,6 +128,26 @@ export class SurahStreamPlayer {
       this.opts.onError?.(msg);
       return;
     }
+
+    // ── User-gesture capture ────────────────────────────────────────
+    // iOS Safari (and increasingly other mobile browsers) only honor
+    // audio.play() if it is invoked synchronously inside the user gesture
+    // that triggered it. Any awaited Promise between the click and the
+    // first play() call silently revokes that grant — and our cold-cache
+    // path has to fetch the chapter timings before we know the MP3 URL.
+    //
+    // The well-established workaround: synchronously call play() on a
+    // tiny silent data URL right inside the gesture. This grants the
+    // <audio> element permanent playback rights for the rest of the
+    // session, so subsequent src swaps + play() work without re-asking
+    // for user interaction.
+    try {
+      this.audio.src = SILENT_MP3_DATA_URL;
+      // Don't await — we want to keep the gesture grant intact and
+      // return control immediately so loadSurah can swap in the real src.
+      void this.audio.play().catch(() => {});
+    } catch {}
+
     await this.loadSurah(this.currentSurah, this.opts.ayahStart);
   }
 
