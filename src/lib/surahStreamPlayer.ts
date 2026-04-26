@@ -21,6 +21,7 @@
 import { surahMap } from '@/data/surahs';
 import {
   fetchChapterAudio,
+  getQuranComChapterAudioUrl,
   isQuranComSupported,
   ayahFromTimestamps,
   timeFromAyahTimestamps,
@@ -77,6 +78,7 @@ export class SurahStreamPlayer {
   private deepPrefetchFired = false;
   /** Blob URL currently bound to the audio element (if served from offline cache). */
   private currentBlobUrl: string | null = null;
+  private lastUserGesturePlayAt = 0;
 
   // Bound listener references so we can remove them on stop().
   private onPlayListener = () => { if (!this.destroyed) this.opts.onPlay?.(); };
@@ -150,10 +152,17 @@ export class SurahStreamPlayer {
     // <audio> element permanent playback rights for the rest of the
     // session, so subsequent src swaps + play() work without re-asking
     // for user interaction.
+    this.lastUserGesturePlayAt = Date.now();
+
+    // If the deterministic chapter URL is known, bind the real MP3 before
+    // the first play() call. This avoids a silent-data-URL swap racing the
+    // decoder on mobile/preview browsers and keeps startup in the original
+    // user gesture even when timings are still cold.
+    const immediateAudioUrl = getQuranComChapterAudioUrl(this.opts.reciterId, this.currentSurah);
     try {
-      this.audio.src = SILENT_MP3_DATA_URL;
-      // Don't await — we want to keep the gesture grant intact and
-      // return control immediately so loadSurah can swap in the real src.
+      this.audio.src = immediateAudioUrl || SILENT_MP3_DATA_URL;
+      this.audio.preload = 'auto';
+      this.audio.load();
       void this.audio.play().catch(() => {});
     } catch {}
 
@@ -306,23 +315,30 @@ export class SurahStreamPlayer {
     // Notify UI BEFORE play() so React state is in sync.
     this.opts.onTrackChange?.({ surahNumber, ayahNumber: seekToAyah ?? 1 });
 
-    // Set up a one-shot loadedmetadata handler that seeks if needed.
-    const onMeta = () => {
-      this.audio.removeEventListener('loadedmetadata', onMeta);
+    const applyMetadataSeek = () => {
       if (this.destroyed) return;
       this.diagnostics.currentSurahDuration = this.audio.duration;
-      if (seekToAyah && seekToAyah > 1) {
-        this.seekToAyah(seekToAyah);
-      }
+      if (seekToAyah && seekToAyah > 1) this.seekToAyah(seekToAyah);
     };
-    this.audio.addEventListener('loadedmetadata', onMeta);
+    const onMeta = () => {
+      this.audio.removeEventListener('loadedmetadata', onMeta);
+      applyMetadataSeek();
+    };
+    if (this.audio.readyState >= HTMLMediaElement.HAVE_METADATA) {
+      applyMetadataSeek();
+    } else {
+      this.audio.addEventListener('loadedmetadata', onMeta);
+    }
 
     // Fully reset the element before each surah handoff. Some mobile
     // browsers keep the old decoder/buffer attached across repeated src
     // swaps when the screen is off, which is why playback would stall on
     // the third surah even with the next file already cached.
-    this.audio.pause();
-    this.audio.currentTime = 0;
+    const alreadyUsingSource = this.audio.currentSrc === cached.audioUrl || this.audio.src === cached.audioUrl;
+    if (!alreadyUsingSource) {
+      this.audio.pause();
+      this.audio.currentTime = 0;
+    }
 
     // Use the network URL directly. We intentionally do NOT await an
     // offline-cache lookup here: chapter MP3s come from quranicaudio.com,
@@ -337,13 +353,17 @@ export class SurahStreamPlayer {
       try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
       this.currentBlobUrl = null;
     }
-    this.audio.src = cached.audioUrl;
-    this.audio.preload = 'auto';
-    this.audio.load();
+    if (!alreadyUsingSource) {
+      this.audio.src = cached.audioUrl;
+      this.audio.preload = 'auto';
+      this.audio.load();
+    }
 
     try {
-      const p = this.audio.play();
-      if (p) await p;
+      if (this.audio.paused) {
+        const p = this.audio.play();
+        if (p) await p;
+      }
     } catch (e) {
       this.diagnostics.surahLoadsFailed++;
       const msg = e instanceof Error ? e.message : 'play failed';

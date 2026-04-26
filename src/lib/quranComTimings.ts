@@ -67,7 +67,26 @@ const QURAN_COM_AYAH_FOLDER: Record<string, { host: string; folder: string }> = 
   shuraym:            { host: 'verses.quran.com',          folder: 'Shuraym/mp3' },
 };
 
+const QURAN_COM_CHAPTER_FOLDER: Record<string, { folder: string; padded?: boolean }> = {
+  mishary:            { folder: 'mishari_al_afasy/murattal' },
+  sudais:             { folder: 'abdurrahmaan_as_sudais/murattal' },
+  minshawi:           { folder: 'siddiq_minshawi/murattal' },
+  husary:             { folder: 'khalil_al_husary/murattal' },
+  abdulbasit:         { folder: 'abdul_baset/mujawwad' },
+  abdulbasitmurattal: { folder: 'abdul_baset/murattal' },
+  shatri:             { folder: 'abu_bakr_shatri/murattal' },
+  hanirifai:          { folder: 'hani_ar_rifai/murattal' },
+  shuraym:            { folder: 'saud_ash-shuraym/murattal', padded: true },
+};
+
 const pad3 = (n: number) => n.toString().padStart(3, '0');
+
+export function getQuranComChapterAudioUrl(reciterId: string, surahNumber: number): string | null {
+  const r = QURAN_COM_CHAPTER_FOLDER[reciterId];
+  if (!r) return null;
+  const fileName = r.padded ? pad3(surahNumber) : String(surahNumber);
+  return `https://download.quranicaudio.com/qdc/${r.folder}/${fileName}.mp3`;
+}
 
 /**
  * Build the Quran.com per-ayah MP3 URL for the given reciter.
@@ -185,10 +204,11 @@ export async function fetchChapterAudio(
     if (!res.ok) return null;
     const json = await res.json();
     const file = json?.audio_file;
-    if (!file?.audio_url || !Array.isArray(file.timestamps)) return null;
+    const audioUrl = file?.audio_url || getQuranComChapterAudioUrl(reciterId, chapter);
+    if (!audioUrl || !Array.isArray(file?.timestamps)) return null;
 
     const data: ChapterAudio = {
-      audioUrl: file.audio_url,
+      audioUrl,
       timestamps: file.timestamps.map((t: { verse_key: string; timestamp_from: number; timestamp_to: number }) => {
         const [, ayah] = t.verse_key.split(':');
         return {
