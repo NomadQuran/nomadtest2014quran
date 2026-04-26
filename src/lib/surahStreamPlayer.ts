@@ -295,23 +295,20 @@ export class SurahStreamPlayer {
     this.audio.pause();
     this.audio.currentTime = 0;
 
-    // Resolve the source: prefer the offline cache (explicit downloads)
-    // and fall back to the network URL. Revoke any previous blob URL to
-    // avoid memory leaks across surah handoffs.
+    // Use the network URL directly. We intentionally do NOT await an
+    // offline-cache lookup here: chapter MP3s come from quranicaudio.com,
+    // while explicit downloads cache per-ayah islamic.network URLs, so a
+    // blob lookup never matches. More importantly, awaiting *anything*
+    // between the user-gesture click and `audio.play()` causes iOS Safari
+    // to silently reject playback ("not working on multiple surahs").
+    // The service worker still transparently caches the chapter MP3 on
+    // first network hit, so subsequent plays are offline-friendly without
+    // the gesture-breaking await.
     if (this.currentBlobUrl) {
       try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
       this.currentBlobUrl = null;
     }
-    let src = cached.audioUrl;
-    try {
-      const blobUrl = await getCachedAudioObjectUrl(cached.audioUrl);
-      if (blobUrl && !this.destroyed) {
-        src = blobUrl;
-        this.currentBlobUrl = blobUrl;
-      }
-    } catch { /* network fallback */ }
-
-    this.audio.src = src;
+    this.audio.src = cached.audioUrl;
     this.audio.preload = 'auto';
     this.audio.load();
 
