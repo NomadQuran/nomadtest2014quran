@@ -27,9 +27,18 @@ import {
   peekQuranComCache,
   type ChapterAudio,
 } from '@/lib/quranComTimings';
-import { getCachedAudioObjectUrl } from '@/lib/audioOfflineCache';
 // markSurahStreamCached intentionally NOT imported — playback no longer
 // auto-marks surahs as downloaded. Only explicit Settings downloads do.
+
+/**
+ * Tiny silent MP3 (≈ 50 bytes) used to capture the user-gesture audio
+ * grant synchronously inside start(). Without this, awaiting any Promise
+ * before the first audio.play() causes mobile browsers (especially iOS
+ * Safari) to silently reject playback when the chapter timings have to
+ * be fetched on a cold cache.
+ */
+const SILENT_MP3_DATA_URL =
+  'data:audio/mpeg;base64,/+MYxAAAAANIAUAAAASEEB/jwOFM/0MM/90b/+RhST//w4NFwOjf///PZu////9lns5GFDv//l9GlUIEEIAAAgIg8Ir/JGq3/+MYxDsLIj5QAYcoAPwUO9Vrl9PD9NWDzyXBNSXJtIfg5n8KmBz3hJBs3pGgxci0iJiIUERrSJBEYhERYRRGYRECEnEcJiIVEYhMRiEzEMRkRRE4nERoLi4vLi8uLy8vLi4uLi4uLi4uLi4u';
 
 export interface SurahStreamTrack {
   surahNumber: number;
@@ -128,6 +137,26 @@ export class SurahStreamPlayer {
       this.opts.onError?.(msg);
       return;
     }
+
+    // ── User-gesture capture ────────────────────────────────────────
+    // iOS Safari (and increasingly other mobile browsers) only honor
+    // audio.play() if it is invoked synchronously inside the user gesture
+    // that triggered it. Any awaited Promise between the click and the
+    // first play() call silently revokes that grant — and our cold-cache
+    // path has to fetch the chapter timings before we know the MP3 URL.
+    //
+    // The well-established workaround: synchronously call play() on a
+    // tiny silent data URL right inside the gesture. This grants the
+    // <audio> element permanent playback rights for the rest of the
+    // session, so subsequent src swaps + play() work without re-asking
+    // for user interaction.
+    try {
+      this.audio.src = SILENT_MP3_DATA_URL;
+      // Don't await — we want to keep the gesture grant intact and
+      // return control immediately so loadSurah can swap in the real src.
+      void this.audio.play().catch(() => {});
+    } catch {}
+
     await this.loadSurah(this.currentSurah, this.opts.ayahStart);
   }
 
@@ -295,23 +324,20 @@ export class SurahStreamPlayer {
     this.audio.pause();
     this.audio.currentTime = 0;
 
-    // Resolve the source: prefer the offline cache (explicit downloads)
-    // and fall back to the network URL. Revoke any previous blob URL to
-    // avoid memory leaks across surah handoffs.
+    // Use the network URL directly. We intentionally do NOT await an
+    // offline-cache lookup here: chapter MP3s come from quranicaudio.com,
+    // while explicit downloads cache per-ayah islamic.network URLs, so a
+    // blob lookup never matches. More importantly, awaiting *anything*
+    // between the user-gesture click and `audio.play()` causes iOS Safari
+    // to silently reject playback ("not working on multiple surahs").
+    // The service worker still transparently caches the chapter MP3 on
+    // first network hit, so subsequent plays are offline-friendly without
+    // the gesture-breaking await.
     if (this.currentBlobUrl) {
       try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
       this.currentBlobUrl = null;
     }
-    let src = cached.audioUrl;
-    try {
-      const blobUrl = await getCachedAudioObjectUrl(cached.audioUrl);
-      if (blobUrl && !this.destroyed) {
-        src = blobUrl;
-        this.currentBlobUrl = blobUrl;
-      }
-    } catch { /* network fallback */ }
-
-    this.audio.src = src;
+    this.audio.src = cached.audioUrl;
     this.audio.preload = 'auto';
     this.audio.load();
 
