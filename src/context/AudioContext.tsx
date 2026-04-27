@@ -83,8 +83,6 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   reciterRef.current = selectedReciter;
   const currentTrackRef = useRef(currentTrack);
   currentTrackRef.current = currentTrack;
-  const isIOS = useMemo(() => detectIOS(), []);
-
   // ─────────────────────────────────────────────────────────────────────
   // Media Session helpers
   // ─────────────────────────────────────────────────────────────────────
@@ -248,7 +246,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       audio.addEventListener('ended', cleanup);
       audio.addEventListener('emptied', cleanup);
     }
-  }, [ensureAudio, isIOS, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
+  }, [ensureAudio, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
 
   // ─────────────────────────────────────────────────────────────────────
   // Dual-audio range playback (PRIMARY path for screen-off reliability)
