@@ -56,13 +56,6 @@ export const useAudio = () => {
   return ctx;
 };
 
-/** Detect iOS Safari — needs explicit audio.load() after src change. */
-const detectIOS = (): boolean => {
-  if (typeof navigator === 'undefined') return false;
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && (navigator as any).maxTouchPoints > 1);
-};
-
 export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { selectedReciter } = useQuran();
 
@@ -83,8 +76,6 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   reciterRef.current = selectedReciter;
   const currentTrackRef = useRef(currentTrack);
   currentTrackRef.current = currentTrack;
-  const isIOS = useMemo(() => detectIOS(), []);
-
   // ─────────────────────────────────────────────────────────────────────
   // Media Session helpers
   // ─────────────────────────────────────────────────────────────────────
@@ -248,7 +239,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       audio.addEventListener('ended', cleanup);
       audio.addEventListener('emptied', cleanup);
     }
-  }, [ensureAudio, isIOS, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
+  }, [ensureAudio, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
 
   // ─────────────────────────────────────────────────────────────────────
   // Dual-audio range playback (PRIMARY path for screen-off reliability)

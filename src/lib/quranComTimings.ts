@@ -18,7 +18,7 @@
  */
 
 const API_BASE = 'https://api.quran.com/api/v4';
-const CACHE_PREFIX = 'qcom-chapter-v1:';
+const CACHE_PREFIX = 'qcom-chapter-v2:';
 
 /**
  * Map our internal reciter ids to Quran.com's recitation ids.
@@ -171,8 +171,9 @@ export function peekQuranComCache(reciterId: string, chapter: number): ChapterAu
   if (memCache.has(key)) return memCache.get(key)!;
   const stored = loadFromStorage(recitationId, chapter);
   if (stored) {
-    memCache.set(key, stored);
-    return stored;
+    const normalized = { ...stored, audioUrl: getQuranComChapterAudioUrl(reciterId, chapter) || stored.audioUrl };
+    memCache.set(key, normalized);
+    return normalized;
   }
   return null;
 }
@@ -193,8 +194,9 @@ export async function fetchChapterAudio(
 
   const stored = loadFromStorage(recitationId, chapter);
   if (stored) {
-    memCache.set(key, stored);
-    return stored;
+    const normalized = { ...stored, audioUrl: getQuranComChapterAudioUrl(reciterId, chapter) || stored.audioUrl };
+    memCache.set(key, normalized);
+    return normalized;
   }
 
   try {

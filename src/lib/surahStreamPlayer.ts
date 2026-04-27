@@ -28,18 +28,9 @@ import {
   peekQuranComCache,
   type ChapterAudio,
 } from '@/lib/quranComTimings';
+import { getCachedAudioObjectUrl } from '@/lib/audioOfflineCache';
 // markSurahStreamCached intentionally NOT imported — playback no longer
 // auto-marks surahs as downloaded. Only explicit Settings downloads do.
-
-/**
- * Tiny silent MP3 (≈ 50 bytes) used to capture the user-gesture audio
- * grant synchronously inside start(). Without this, awaiting any Promise
- * before the first audio.play() causes mobile browsers (especially iOS
- * Safari) to silently reject playback when the chapter timings have to
- * be fetched on a cold cache.
- */
-const SILENT_MP3_DATA_URL =
-  'data:audio/mpeg;base64,/+MYxAAAAANIAUAAAASEEB/jwOFM/0MM/90b/+RhST//w4NFwOjf///PZu////9lns5GFDv//l9GlUIEEIAAAgIg8Ir/JGq3/+MYxDsLIj5QAYcoAPwUO9Vrl9PD9NWDzyXBNSXJtIfg5n8KmBz3hJBs3pGgxci0iJiIUERrSJBEYhERYRRGYRECEnEcJiIVEYhMRiEzEMRkRRE4nERoLi4vLi8uLy8vLi4uLi4uLi4uLi4u';
 
 export interface SurahStreamTrack {
   surahNumber: number;
@@ -78,7 +69,6 @@ export class SurahStreamPlayer {
   private deepPrefetchFired = false;
   /** Blob URL currently bound to the audio element (if served from offline cache). */
   private currentBlobUrl: string | null = null;
-  private lastUserGesturePlayAt = 0;
 
   // Bound listener references so we can remove them on stop().
   private onPlayListener = () => { if (!this.destroyed) this.opts.onPlay?.(); };
@@ -91,7 +81,7 @@ export class SurahStreamPlayer {
     const msg = this.audio.error?.message || `audio error code ${this.audio.error?.code ?? '?'}`;
     this.diagnostics.lastError = msg;
     console.warn('[SurahStream] error:', msg);
-    this.advanceToNextSurah();
+    this.tryOfflineFallback(msg);
   };
 
   diagnostics = {
@@ -109,10 +99,6 @@ export class SurahStreamPlayer {
     this.opts = opts;
     this.currentSurah = opts.surahStart;
     this.attachListeners();
-    // Aggressively warm cache for the first 2 surahs so screen-off
-    // transitions never need a fresh network round-trip.
-    this.prefetchQuranCom(opts.surahStart);
-    this.prefetchQuranCom(opts.surahStart + 1);
   }
 
   /** Pre-fetch Quran.com chapter audio + timings (no-op if unsupported). */
@@ -140,33 +126,18 @@ export class SurahStreamPlayer {
       return;
     }
 
-    // ── User-gesture capture ────────────────────────────────────────
-    // iOS Safari (and increasingly other mobile browsers) only honor
-    // audio.play() if it is invoked synchronously inside the user gesture
-    // that triggered it. Any awaited Promise between the click and the
-    // first play() call silently revokes that grant — and our cold-cache
-    // path has to fetch the chapter timings before we know the MP3 URL.
-    //
-    // The well-established workaround: synchronously call play() on a
-    // tiny silent data URL right inside the gesture. This grants the
-    // <audio> element permanent playback rights for the rest of the
-    // session, so subsequent src swaps + play() work without re-asking
-    // for user interaction.
-    this.lastUserGesturePlayAt = Date.now();
-
-    // If the deterministic chapter URL is known, bind the real MP3 before
-    // the first play() call. This avoids a silent-data-URL swap racing the
-    // decoder on mobile/preview browsers and keeps startup in the original
-    // user gesture even when timings are still cold.
     const immediateAudioUrl = getQuranComChapterAudioUrl(this.opts.reciterId, this.currentSurah);
-    try {
-      this.audio.src = immediateAudioUrl || SILENT_MP3_DATA_URL;
-      this.audio.preload = 'auto';
-      this.audio.load();
-      void this.audio.play().catch(() => {});
-    } catch {}
+    if (!immediateAudioUrl) {
+      const msg = 'Could not resolve surah audio for this reciter.';
+      this.diagnostics.lastError = msg;
+      this.opts.onError?.(msg);
+      return;
+    }
 
-    await this.loadSurah(this.currentSurah, this.opts.ayahStart);
+    this.opts.onTrackChange?.({ surahNumber: this.currentSurah, ayahNumber: this.opts.ayahStart });
+    this.bindSource(immediateAudioUrl);
+    this.playNow('initial range start');
+    void this.loadSurah(this.currentSurah, this.opts.ayahStart);
   }
 
   pause(): void {
@@ -238,6 +209,58 @@ export class SurahStreamPlayer {
   // Internals
   // ─────────────────────────────────────────────────────────────────
 
+  private bindSource(sourceUrl: string): boolean {
+    const alreadyUsingSource = this.audio.currentSrc === sourceUrl || this.audio.src === sourceUrl;
+    if (alreadyUsingSource) return false;
+    if (this.currentBlobUrl && this.currentBlobUrl !== sourceUrl) {
+      try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
+      this.currentBlobUrl = null;
+    }
+    this.audio.src = sourceUrl;
+    this.audio.preload = 'auto';
+    this.audio.load();
+    return true;
+  }
+
+  private playNow(reason: string): void {
+    try {
+      const p = this.audio.play();
+      if (p) {
+        p.catch((e) => {
+          const msg = e instanceof Error ? e.message : `${reason} play failed`;
+          this.diagnostics.lastError = msg;
+          console.warn('[SurahStream] play() rejected:', msg);
+          if (e instanceof Error && e.name === 'NotAllowedError') {
+            this.opts.onError?.('Tap play to enable audio');
+          }
+        });
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : `${reason} play failed`;
+      this.diagnostics.lastError = msg;
+    }
+  }
+
+  private tryOfflineFallback(previousError: string): void {
+    const networkUrl = getQuranComChapterAudioUrl(this.opts.reciterId, this.currentSurah);
+    if (!networkUrl || this.currentBlobUrl === this.audio.currentSrc) {
+      this.opts.onError?.(previousError);
+      return;
+    }
+    getCachedAudioObjectUrl(networkUrl).then((blobUrl) => {
+      if (this.destroyed) return;
+      if (!blobUrl) {
+        this.opts.onError?.('Could not play audio. Check your connection and try again.');
+        return;
+      }
+      this.currentBlobUrl = blobUrl;
+      this.bindSource(blobUrl);
+      this.playNow('offline fallback');
+    }).catch(() => {
+      if (!this.destroyed) this.opts.onError?.('Could not play audio. Check your connection and try again.');
+    });
+  }
+
   /** Map current playback time to ayah number using exact Quran.com timings. */
   private estimateAyah(): number {
     if (this.qcomAudio && this.qcomSurah === this.currentSurah) {
@@ -268,8 +291,17 @@ export class SurahStreamPlayer {
     this.diagnostics.surahLoadsTotal++;
     this.diagnostics.lastSurahLoadAt = Date.now();
 
-    // Resolve audio + timings SYNCHRONOUSLY from cache. The constructor
-    // (and previous surah's loadSurah) prewarm this.
+    const immediateAudioUrl = getQuranComChapterAudioUrl(this.opts.reciterId, surahNumber);
+    if (!immediateAudioUrl) {
+      const msg = 'Could not resolve surah audio for this reciter.';
+      this.diagnostics.lastError = msg;
+      this.opts.onError?.(msg);
+      return;
+    }
+
+    const sourceChanged = this.bindSource(immediateAudioUrl);
+    if (sourceChanged || this.audio.paused) this.playNow('surah load');
+
     let cached = peekQuranComCache(this.opts.reciterId, surahNumber);
 
     if (!cached) {
@@ -284,14 +316,13 @@ export class SurahStreamPlayer {
     }
 
     if (!cached) {
-      this.diagnostics.surahLoadsFailed++;
-      const msg = 'Could not load surah audio. Check your connection and try again.';
+      const msg = 'Audio started, but timing data is still unavailable.';
       this.diagnostics.lastError = msg;
-      this.opts.onError?.(msg);
+      if (this.audio.paused) this.opts.onError?.('Could not load surah audio. Check your connection and try again.');
       return;
     }
 
-    this.qcomAudio = cached;
+    this.qcomAudio = { ...cached, audioUrl: immediateAudioUrl };
     this.qcomSurah = surahNumber;
     this.deepPrefetchFired = false;
 
@@ -330,55 +361,7 @@ export class SurahStreamPlayer {
       this.audio.addEventListener('loadedmetadata', onMeta);
     }
 
-    // Fully reset the element before each surah handoff. Some mobile
-    // browsers keep the old decoder/buffer attached across repeated src
-    // swaps when the screen is off, which is why playback would stall on
-    // the third surah even with the next file already cached.
-    const alreadyUsingSource = this.audio.currentSrc === cached.audioUrl || this.audio.src === cached.audioUrl;
-    if (!alreadyUsingSource) {
-      this.audio.pause();
-      this.audio.currentTime = 0;
-    }
-
-    // Use the network URL directly. We intentionally do NOT await an
-    // offline-cache lookup here: chapter MP3s come from quranicaudio.com,
-    // while explicit downloads cache per-ayah islamic.network URLs, so a
-    // blob lookup never matches. More importantly, awaiting *anything*
-    // between the user-gesture click and `audio.play()` causes iOS Safari
-    // to silently reject playback ("not working on multiple surahs").
-    // The service worker still transparently caches the chapter MP3 on
-    // first network hit, so subsequent plays are offline-friendly without
-    // the gesture-breaking await.
-    if (this.currentBlobUrl) {
-      try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
-      this.currentBlobUrl = null;
-    }
-    if (!alreadyUsingSource) {
-      this.audio.src = cached.audioUrl;
-      this.audio.preload = 'auto';
-      this.audio.load();
-    }
-
-    try {
-      if (this.audio.paused) {
-        const p = this.audio.play();
-        if (p) await p;
-      }
-    } catch (e) {
-      this.diagnostics.surahLoadsFailed++;
-      const msg = e instanceof Error ? e.message : 'play failed';
-      this.diagnostics.lastError = msg;
-      console.warn('[SurahStream] play() rejected:', msg);
-      // Retry once after metadata is ready.
-      setTimeout(() => {
-        if (!this.destroyed && this.audio.paused) {
-          this.audio.play().catch((e2) => {
-            this.diagnostics.lastError = e2 instanceof Error ? e2.message : 'retry failed';
-            this.opts.onError?.('Tap play to enable audio');
-          });
-        }
-      }, 200);
-    }
+    if (this.audio.paused) this.playNow('timing hydration');
   }
 
   private attachListeners(): void {
