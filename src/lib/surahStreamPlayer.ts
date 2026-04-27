@@ -304,8 +304,17 @@ export class SurahStreamPlayer {
     this.diagnostics.surahLoadsTotal++;
     this.diagnostics.lastSurahLoadAt = Date.now();
 
-    // Resolve audio + timings SYNCHRONOUSLY from cache. The constructor
-    // (and previous surah's loadSurah) prewarm this.
+    const immediateAudioUrl = getQuranComChapterAudioUrl(this.opts.reciterId, surahNumber);
+    if (!immediateAudioUrl) {
+      const msg = 'Could not resolve surah audio for this reciter.';
+      this.diagnostics.lastError = msg;
+      this.opts.onError?.(msg);
+      return;
+    }
+
+    const sourceChanged = this.bindSource(immediateAudioUrl);
+    if (sourceChanged || this.audio.paused) this.playNow('surah load');
+
     let cached = peekQuranComCache(this.opts.reciterId, surahNumber);
 
     if (!cached) {
@@ -320,14 +329,13 @@ export class SurahStreamPlayer {
     }
 
     if (!cached) {
-      this.diagnostics.surahLoadsFailed++;
-      const msg = 'Could not load surah audio. Check your connection and try again.';
+      const msg = 'Audio started, but timing data is still unavailable.';
       this.diagnostics.lastError = msg;
       this.opts.onError?.(msg);
       return;
     }
 
-    this.qcomAudio = cached;
+    this.qcomAudio = { ...cached, audioUrl: immediateAudioUrl };
     this.qcomSurah = surahNumber;
     this.deepPrefetchFired = false;
 
@@ -366,55 +374,7 @@ export class SurahStreamPlayer {
       this.audio.addEventListener('loadedmetadata', onMeta);
     }
 
-    // Fully reset the element before each surah handoff. Some mobile
-    // browsers keep the old decoder/buffer attached across repeated src
-    // swaps when the screen is off, which is why playback would stall on
-    // the third surah even with the next file already cached.
-    const alreadyUsingSource = this.audio.currentSrc === cached.audioUrl || this.audio.src === cached.audioUrl;
-    if (!alreadyUsingSource) {
-      this.audio.pause();
-      this.audio.currentTime = 0;
-    }
-
-    // Use the network URL directly. We intentionally do NOT await an
-    // offline-cache lookup here: chapter MP3s come from quranicaudio.com,
-    // while explicit downloads cache per-ayah islamic.network URLs, so a
-    // blob lookup never matches. More importantly, awaiting *anything*
-    // between the user-gesture click and `audio.play()` causes iOS Safari
-    // to silently reject playback ("not working on multiple surahs").
-    // The service worker still transparently caches the chapter MP3 on
-    // first network hit, so subsequent plays are offline-friendly without
-    // the gesture-breaking await.
-    if (this.currentBlobUrl) {
-      try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
-      this.currentBlobUrl = null;
-    }
-    if (!alreadyUsingSource) {
-      this.audio.src = cached.audioUrl;
-      this.audio.preload = 'auto';
-      this.audio.load();
-    }
-
-    try {
-      if (this.audio.paused) {
-        const p = this.audio.play();
-        if (p) await p;
-      }
-    } catch (e) {
-      this.diagnostics.surahLoadsFailed++;
-      const msg = e instanceof Error ? e.message : 'play failed';
-      this.diagnostics.lastError = msg;
-      console.warn('[SurahStream] play() rejected:', msg);
-      // Retry once after metadata is ready.
-      setTimeout(() => {
-        if (!this.destroyed && this.audio.paused) {
-          this.audio.play().catch((e2) => {
-            this.diagnostics.lastError = e2 instanceof Error ? e2.message : 'retry failed';
-            this.opts.onError?.('Tap play to enable audio');
-          });
-        }
-      }, 200);
-    }
+    if (this.audio.paused) this.playNow('timing hydration');
   }
 
   private attachListeners(): void {
