@@ -56,13 +56,6 @@ export const useAudio = () => {
   return ctx;
 };
 
-/** Detect iOS Safari — needs explicit audio.load() after src change. */
-const detectIOS = (): boolean => {
-  if (typeof navigator === 'undefined') return false;
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && (navigator as any).maxTouchPoints > 1);
-};
-
 export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { selectedReciter } = useQuran();
 
