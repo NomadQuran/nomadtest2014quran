@@ -137,33 +137,20 @@ export class SurahStreamPlayer {
       return;
     }
 
-    // ── User-gesture capture ────────────────────────────────────────
-    // iOS Safari (and increasingly other mobile browsers) only honor
-    // audio.play() if it is invoked synchronously inside the user gesture
-    // that triggered it. Any awaited Promise between the click and the
-    // first play() call silently revokes that grant — and our cold-cache
-    // path has to fetch the chapter timings before we know the MP3 URL.
-    //
-    // The well-established workaround: synchronously call play() on a
-    // tiny silent data URL right inside the gesture. This grants the
-    // <audio> element permanent playback rights for the rest of the
-    // session, so subsequent src swaps + play() work without re-asking
-    // for user interaction.
     this.lastUserGesturePlayAt = Date.now();
 
-    // If the deterministic chapter URL is known, bind the real MP3 before
-    // the first play() call. This avoids a silent-data-URL swap racing the
-    // decoder on mobile/preview browsers and keeps startup in the original
-    // user gesture even when timings are still cold.
     const immediateAudioUrl = getQuranComChapterAudioUrl(this.opts.reciterId, this.currentSurah);
-    try {
-      this.audio.src = immediateAudioUrl || SILENT_MP3_DATA_URL;
-      this.audio.preload = 'auto';
-      this.audio.load();
-      void this.audio.play().catch(() => {});
-    } catch {}
+    if (!immediateAudioUrl) {
+      const msg = 'Could not resolve surah audio for this reciter.';
+      this.diagnostics.lastError = msg;
+      this.opts.onError?.(msg);
+      return;
+    }
 
-    await this.loadSurah(this.currentSurah, this.opts.ayahStart);
+    this.opts.onTrackChange?.({ surahNumber: this.currentSurah, ayahNumber: this.opts.ayahStart });
+    this.bindSource(immediateAudioUrl);
+    this.playNow('initial range start');
+    void this.loadSurah(this.currentSurah, this.opts.ayahStart);
   }
 
   pause(): void {
