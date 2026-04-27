@@ -222,6 +222,58 @@ export class SurahStreamPlayer {
   // Internals
   // ─────────────────────────────────────────────────────────────────
 
+  private bindSource(sourceUrl: string): boolean {
+    const alreadyUsingSource = this.audio.currentSrc === sourceUrl || this.audio.src === sourceUrl;
+    if (alreadyUsingSource) return false;
+    if (this.currentBlobUrl && this.currentBlobUrl !== sourceUrl) {
+      try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
+      this.currentBlobUrl = null;
+    }
+    this.audio.src = sourceUrl;
+    this.audio.preload = 'auto';
+    this.audio.load();
+    return true;
+  }
+
+  private playNow(reason: string): void {
+    try {
+      const p = this.audio.play();
+      if (p) {
+        p.catch((e) => {
+          const msg = e instanceof Error ? e.message : `${reason} play failed`;
+          this.diagnostics.lastError = msg;
+          console.warn('[SurahStream] play() rejected:', msg);
+          if (Date.now() - this.lastUserGesturePlayAt > 500) {
+            this.opts.onError?.('Tap play to enable audio');
+          }
+        });
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : `${reason} play failed`;
+      this.diagnostics.lastError = msg;
+    }
+  }
+
+  private tryOfflineFallback(previousError: string): void {
+    const networkUrl = getQuranComChapterAudioUrl(this.opts.reciterId, this.currentSurah);
+    if (!networkUrl || this.currentBlobUrl === this.audio.currentSrc) {
+      this.opts.onError?.(previousError);
+      return;
+    }
+    getCachedAudioObjectUrl(networkUrl).then((blobUrl) => {
+      if (this.destroyed) return;
+      if (!blobUrl) {
+        this.opts.onError?.('Could not play audio. Check your connection and try again.');
+        return;
+      }
+      this.currentBlobUrl = blobUrl;
+      this.bindSource(blobUrl);
+      this.playNow('offline fallback');
+    }).catch(() => {
+      if (!this.destroyed) this.opts.onError?.('Could not play audio. Check your connection and try again.');
+    });
+  }
+
   /** Map current playback time to ayah number using exact Quran.com timings. */
   private estimateAyah(): number {
     if (this.qcomAudio && this.qcomSurah === this.currentSurah) {
