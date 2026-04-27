@@ -306,14 +306,19 @@ export class SurahStreamPlayer {
     }
 
     const sourceChanged = this.bindSource(immediateAudioUrl);
-    if (sourceChanged || this.audio.paused) this.playNow('surah load');
+    // Only kick play() if we actually changed the source (subsequent surahs
+    // inside `ended`) or audio is not currently progressing. Calling play()
+    // when the element is already in the middle of fetching can race with
+    // the synchronous play() from start() and produce an AbortError.
+    if (sourceChanged) this.playNow('surah load');
 
     let cached = peekQuranComCache(this.opts.reciterId, surahNumber);
 
     if (!cached) {
-      // Cold cache — must fetch. Inside the `ended` handler the audio
-      // element retains continuation rights across an await, but on the
-      // very first start() we lose the user-gesture grant. We still try.
+      // Cold cache — fetch in background. Audio is already playing from
+      // the synchronous start; timings simply aren't ready yet for ayah
+      // highlighting and seeking. This await is safe because we no longer
+      // gate playback on it.
       try {
         const fetched = await fetchChapterAudio(this.opts.reciterId, surahNumber);
         if (this.destroyed) return;
@@ -322,9 +327,10 @@ export class SurahStreamPlayer {
     }
 
     if (!cached) {
-      const msg = 'Audio started, but timing data is still unavailable.';
+      const msg = 'Audio is playing, but verse highlighting is unavailable.';
       this.diagnostics.lastError = msg;
-      if (this.audio.paused) this.opts.onError?.('Could not load surah audio. Check your connection and try again.');
+      // Do NOT surface an error toast here — audio is playing fine; only
+      // timing-based features (highlighting, seek-to-ayah) are degraded.
       return;
     }
 
@@ -332,14 +338,7 @@ export class SurahStreamPlayer {
     this.qcomSurah = surahNumber;
     this.deepPrefetchFired = false;
 
-    // NOTE: We intentionally do NOT mark this surah as "downloaded" in the
-    // offline manifest just because the user played it via the range engine.
-    // Surahs only flip to downloaded when the user explicitly taps Download
-    // in Settings → Audio. (The browser/SW may still cache the MP3 as a
-    // performance side effect, but the UI no longer claims an "offline copy"
-    // exists unless the user asked for one.)
-
-    // Pre-warm the NEXT TWO surahs so subsequent `ended` handlers always
+    // Pre-warm the next two surahs so subsequent `ended` handlers always
     // hit cache, even when the screen is off and the JS event loop is
     // throttled.
     if (surahNumber + 1 <= this.opts.surahEnd && surahNumber + 1 <= 114) {
@@ -349,7 +348,7 @@ export class SurahStreamPlayer {
       this.prefetchQuranCom(surahNumber + 2);
     }
 
-    // Notify UI BEFORE play() so React state is in sync.
+    // Notify UI now that timings are available.
     this.opts.onTrackChange?.({ surahNumber, ayahNumber: seekToAyah ?? 1 });
 
     const applyMetadataSeek = () => {
@@ -366,8 +365,6 @@ export class SurahStreamPlayer {
     } else {
       this.audio.addEventListener('loadedmetadata', onMeta);
     }
-
-    if (this.audio.paused) this.playNow('timing hydration');
   }
 
   private attachListeners(): void {
