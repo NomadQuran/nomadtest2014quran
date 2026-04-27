@@ -28,6 +28,7 @@ import {
   peekQuranComCache,
   type ChapterAudio,
 } from '@/lib/quranComTimings';
+import { getCachedAudioObjectUrl } from '@/lib/audioOfflineCache';
 // markSurahStreamCached intentionally NOT imported — playback no longer
 // auto-marks surahs as downloaded. Only explicit Settings downloads do.
 
@@ -91,7 +92,7 @@ export class SurahStreamPlayer {
     const msg = this.audio.error?.message || `audio error code ${this.audio.error?.code ?? '?'}`;
     this.diagnostics.lastError = msg;
     console.warn('[SurahStream] error:', msg);
-    this.advanceToNextSurah();
+    this.tryOfflineFallback(msg);
   };
 
   diagnostics = {
@@ -109,10 +110,6 @@ export class SurahStreamPlayer {
     this.opts = opts;
     this.currentSurah = opts.surahStart;
     this.attachListeners();
-    // Aggressively warm cache for the first 2 surahs so screen-off
-    // transitions never need a fresh network round-trip.
-    this.prefetchQuranCom(opts.surahStart);
-    this.prefetchQuranCom(opts.surahStart + 1);
   }
 
   /** Pre-fetch Quran.com chapter audio + timings (no-op if unsupported). */
