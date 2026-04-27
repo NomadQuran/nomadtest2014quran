@@ -69,7 +69,6 @@ export class SurahStreamPlayer {
   private deepPrefetchFired = false;
   /** Blob URL currently bound to the audio element (if served from offline cache). */
   private currentBlobUrl: string | null = null;
-  private lastUserGesturePlayAt = 0;
 
   // Bound listener references so we can remove them on stop().
   private onPlayListener = () => { if (!this.destroyed) this.opts.onPlay?.(); };
@@ -126,8 +125,6 @@ export class SurahStreamPlayer {
       this.opts.onError?.(msg);
       return;
     }
-
-    this.lastUserGesturePlayAt = Date.now();
 
     const immediateAudioUrl = getQuranComChapterAudioUrl(this.opts.reciterId, this.currentSurah);
     if (!immediateAudioUrl) {
