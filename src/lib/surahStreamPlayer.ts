@@ -216,9 +216,15 @@ export class SurahStreamPlayer {
       try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
       this.currentBlobUrl = null;
     }
-    this.audio.src = sourceUrl;
+    // Set preload BEFORE src so the browser begins fetching immediately
+    // with the right strategy. We deliberately do NOT call load() here:
+    // assigning a new src already triggers loading, and an explicit
+    // load() aborts any in-flight requests and resets readyState — which
+    // for large surah MP3s (200+ ayahs) adds noticeable delay before
+    // play() can resolve. The HTML spec guarantees src assignment kicks
+    // off the resource selection algorithm on its own.
     this.audio.preload = 'auto';
-    this.audio.load();
+    this.audio.src = sourceUrl;
     return true;
   }
 
