@@ -75,9 +75,7 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
                 variant="secondary" 
                 className={cn(
                   "text-[9px] px-1.5 py-0 h-3.5",
-                  surah.revelationType === 'Meccan' 
-                    ? "bg-primary/15 text-primary" 
-                    : "bg-secondary/15 text-secondary"
+                  "bg-primary/15 text-primary"
                 )}
               >
                 {surah.revelationType}
