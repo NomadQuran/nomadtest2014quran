@@ -3,23 +3,32 @@ import { Type } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { useQuran } from '@/context/QuranContext';
 import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
+import { getKfgqpcSurah } from '@/lib/kfgqpcData';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
 
-const BISMILLAH_PLAIN = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
+// Fallback plain Arabic for Surah 2 Ayah 1 (Alif Lam Meem)
+const SURAH_2_AYAH_1_FALLBACK = 'الٓمٓ';
 
 const FontSizeSelector: React.FC = () => {
   const { arabicFontSize, setArabicFontSize, tajweedFontSize, setTajweedFontSize } = useQuran();
   const [tajweedHtml, setTajweedHtml] = useState<string>('');
+  const [plainArabic, setPlainArabic] = useState<string>(SURAH_2_AYAH_1_FALLBACK);
 
-  // Load QCF V4 tajweed HTML for surah 1, ayah 1 (Bismillah) so the
-  // preview shows the actual color font instead of plain fallback text.
+  // Load Surah 2, Ayah 1 — both plain and tajweed — to mirror AyahCard exactly.
   useEffect(() => {
     let cancelled = false;
-    buildTajweedForSurah(1, [])
+    buildTajweedForSurah(2, [])
       .then((map) => {
         if (cancelled) return;
         const html = map.get(1);
         if (html) setTajweedHtml(html);
+      })
+      .catch(() => {});
+    getKfgqpcSurah(2)
+      .then((data) => {
+        if (cancelled || !data) return;
+        const ayah = data.chapter.find((a) => a.verse === 1);
+        if (ayah?.text) setPlainArabic(ayah.text);
       })
       .catch(() => {});
     return () => {
@@ -34,7 +43,7 @@ const FontSizeSelector: React.FC = () => {
         Font Size
       </h3>
 
-      {/* Plain Arabic */}
+      {/* Plain Arabic — mirrors AyahCard plain rendering */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium">Plain Arabic</p>
@@ -50,16 +59,26 @@ const FontSizeSelector: React.FC = () => {
           step={0.05}
           className="w-full"
         />
-        <p
-          className="arabic-text text-center p-3 bg-muted/30 rounded-xl"
-          style={{ fontSize: `${2 * arabicFontSize}rem`, lineHeight: '2.6' }}
-          dir="rtl"
+        <div
+          className="rounded-2xl p-5 border-2 border-border/50 overflow-hidden"
+          style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
         >
-          {BISMILLAH_PLAIN}
-        </p>
+          <p
+            className="arabic-text leading-loose text-right"
+            style={{
+              color: 'hsl(var(--custom-arabic-text))',
+              fontSize: `${2 * arabicFontSize}rem`,
+              wordWrap: 'break-word',
+              overflowWrap: 'break-word',
+            }}
+            dir="rtl"
+          >
+            {plainArabic}
+          </p>
+        </div>
       </div>
 
-      {/* Tajweed */}
+      {/* Tajweed — mirrors AyahCard tajweed rendering (beige container) */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium">Tajweed Script</p>
@@ -75,22 +94,45 @@ const FontSizeSelector: React.FC = () => {
           step={0.05}
           className="w-full"
         />
-        {tajweedHtml ? (
-          <p
-            className="tajweed-text text-center p-3 bg-muted/30 rounded-xl"
-            style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: '2.8' }}
-            dir="rtl"
-            dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(tajweedHtml) }}
-          />
-        ) : (
-          <p
-            className="arabic-text text-center p-3 bg-muted/30 rounded-xl opacity-70"
-            style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: '2.8' }}
-            dir="rtl"
+        <div
+          className="rounded-2xl p-5 border-2 border-border/50 overflow-hidden"
+          style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
+        >
+          <div
+            className="rounded-xl text-center overflow-hidden border border-border/30"
+            style={{ backgroundColor: '#e8dcc8' }}
           >
-            {BISMILLAH_PLAIN}
-          </p>
-        )}
+            {tajweedHtml ? (
+              <p
+                className="tajweed-text text-center inline-block"
+                style={{
+                  fontSize: `${2.1 * tajweedFontSize}rem`,
+                  lineHeight: '2.8',
+                  padding: '1rem',
+                  maxWidth: '100%',
+                  wordWrap: 'break-word',
+                  overflowWrap: 'break-word',
+                }}
+                dir="rtl"
+                dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(tajweedHtml) }}
+              />
+            ) : (
+              <p
+                className="arabic-text text-center inline-block opacity-70"
+                style={{
+                  fontSize: `${2.1 * tajweedFontSize}rem`,
+                  lineHeight: '2.8',
+                  padding: '1rem',
+                  maxWidth: '100%',
+                  color: '#1a1a1a',
+                }}
+                dir="rtl"
+              >
+                {plainArabic}
+              </p>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
