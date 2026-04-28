@@ -362,7 +362,14 @@ export const LeagueDetailView = ({
                             <AvatarImage src={profile.avatar_url || undefined} />
                             <AvatarFallback>{profile.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
                           </Avatar>
-                          <span className="flex-1 truncate text-sm">{profile.username || 'Anonymous'}</span>
+                          <span className={cn(
+                            "flex-1 min-w-0 truncate text-sm px-3 py-1 rounded-full font-medium",
+                            profile.id === currentUserId
+                              ? "bg-yellow-500/20 text-yellow-600 dark:text-yellow-400"
+                              : "bg-primary/15 text-primary"
+                          )}>
+                            {profile.username || 'Anonymous'}
+                          </span>
                           <span className="text-sm font-medium text-primary">
                             {period === 'weekly' ? profile.weeklyXp || 0 : profile.xp} pts
                           </span>
