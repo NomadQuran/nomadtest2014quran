@@ -291,6 +291,10 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       surahEnd,
       ayahEnd,
       loop,
+      repeatCount,
+      onRepeatChange: (currentRepeat) => {
+        setRangePlayback((prev) => prev ? { ...prev, currentRepeat } : prev);
+      },
       onTrackChange: (track: SurahStreamTrack) => {
         setCurrentTrack({ surahNumber: track.surahNumber, ayahNumber: track.ayahNumber });
         setRangePlayback((prev) => prev ? {
