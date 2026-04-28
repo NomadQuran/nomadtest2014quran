@@ -400,10 +400,43 @@ export class SurahStreamPlayer {
       this.prefetchQuranCom(this.currentSurah + 2);
     }
 
-    // Report ayah changes for UI highlighting using exact timings.
+    // Per-ayah repeat: detect when we cross out of the current ayah's segment.
+    // If the user requested >1 repeats and we still owe some, seek back.
+    const repeatTotal = Math.max(1, this.opts.repeatCount ?? 1);
     const ayah = this.estimateAyah();
+
+    if (
+      repeatTotal > 1 &&
+      this.qcomAudio &&
+      this.qcomSurah === this.currentSurah &&
+      this.currentRepeatAyah !== -1 &&
+      ayah !== this.currentRepeatAyah
+    ) {
+      // Audio just crossed from currentRepeatAyah into the next segment.
+      if (this.currentRepeatCount < repeatTotal) {
+        // Owe more repeats of currentRepeatAyah → seek back to its start.
+        const start = timeFromAyahTimestamps(this.qcomAudio.timestamps, this.currentRepeatAyah);
+        this.audio.currentTime = Math.max(0, start);
+        this.currentRepeatCount += 1;
+        this.opts.onRepeatChange?.(this.currentRepeatCount, repeatTotal);
+        return; // Skip the rest of this tick; new ayah report comes next tick.
+      } else {
+        // Done repeating; advance to the new ayah.
+        this.currentRepeatAyah = ayah;
+        this.currentRepeatCount = 1;
+        this.opts.onRepeatChange?.(1, repeatTotal);
+      }
+    }
+
+    // Report ayah changes for UI highlighting using exact timings.
     if (ayah !== this.lastReportedAyah) {
       this.lastReportedAyah = ayah;
+      // Initialize repeat tracking the first time we see an ayah.
+      if (this.currentRepeatAyah === -1 || repeatTotal <= 1) {
+        this.currentRepeatAyah = ayah;
+        this.currentRepeatCount = 1;
+        if (repeatTotal > 1) this.opts.onRepeatChange?.(1, repeatTotal);
+      }
       this.opts.onTrackChange?.({ surahNumber: this.currentSurah, ayahNumber: ayah });
     }
 
