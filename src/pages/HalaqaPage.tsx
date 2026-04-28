@@ -182,27 +182,17 @@ const HalaqaPage: React.FC = () => {
     };
   }, []);
 
-  // ── Leader auto-advance: when current ayah audio finishes, move to next ─
-  const isLeaderRef = useRef(isLeader);
-  isLeaderRef.current = isLeader;
+  // ── When current ayah audio finishes, leader stops playback ──────────
+  // No auto-advance: the leader manually moves to the next ayah.
   useEffect(() => {
     const el = audioRef.current;
-    if (!el || !session) return;
+    if (!el || !session || !isLeader) return;
     const handleEnded = () => {
-      if (!isLeaderRef.current) return;
-      const meta = surahMap.get(session.surah_number);
-      const nextAyah = (session.current_ayah ?? 1) + 1;
-      if (meta && nextAyah <= meta.numberOfAyahs) {
-        setAyah(nextAyah);
-        // is_playing remains true → followers will load+play the new ayah.
-      } else {
-        // Reached end of surah
-        setPlaying(false);
-      }
+      setPlaying(false);
     };
     el.addEventListener('ended', handleEnded);
     return () => el.removeEventListener('ended', handleEnded);
-  }, [session, setAyah, setPlaying]);
+  }, [session, isLeader, setPlaying]);
 
   // ── Mirror leader's audio state ──────────────────────────────────────
   // The "audio target" is whatever ayah the **session** says is current,
