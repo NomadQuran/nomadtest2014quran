@@ -347,9 +347,12 @@ export const LeagueDetailView = ({
                       {leaderboard.map((profile, index) => (
                         <div
                           key={profile.id}
-                          className={`flex items-center gap-3 p-2 rounded-lg ${
-                            profile.id === currentUserId ? 'bg-primary/10' : ''
-                          }`}
+                          className={cn(
+                            "flex items-center gap-3 p-2 rounded-full",
+                            profile.id === currentUserId
+                              ? "bg-yellow-500/10"
+                              : "bg-primary/10"
+                          )}
                         >
                           <span className={`w-6 text-center font-bold ${
                             index === 0 ? 'text-yellow-500' :
@@ -362,15 +365,8 @@ export const LeagueDetailView = ({
                             <AvatarImage src={profile.avatar_url || undefined} />
                             <AvatarFallback>{profile.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
                           </Avatar>
-                          <span className={cn(
-                            "flex-1 min-w-0 truncate text-sm px-3 py-1 rounded-full font-medium",
-                            profile.id === currentUserId
-                              ? "bg-yellow-500/20 text-yellow-600 dark:text-yellow-400"
-                              : "bg-primary/15 text-primary"
-                          )}>
-                            {profile.username || 'Anonymous'}
-                          </span>
-                          <span className="text-sm font-medium text-primary">
+                          <span className="flex-1 truncate text-sm">{profile.username || 'Anonymous'}</span>
+                          <span className="text-sm font-medium text-primary pr-2">
                             {period === 'weekly' ? profile.weeklyXp || 0 : profile.xp} pts
                           </span>
                         </div>
