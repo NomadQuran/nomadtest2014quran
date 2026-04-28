@@ -47,6 +47,10 @@ export interface SurahStreamOptions {
   /** Last ayah of the ending surah; we stop when we cross it. */
   ayahEnd: number;
   loop?: boolean;
+  /** How many times to repeat each ayah before advancing. Default 1. */
+  repeatCount?: number;
+  /** Called when the per-ayah repeat counter changes (1-based). */
+  onRepeatChange?: (currentRepeat: number, total: number) => void;
   onTrackChange?: (track: SurahStreamTrack) => void;
   onPlay?: () => void;
   onPause?: () => void;
