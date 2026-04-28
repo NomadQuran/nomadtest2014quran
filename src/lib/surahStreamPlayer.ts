@@ -301,6 +301,8 @@ export class SurahStreamPlayer {
 
     this.currentSurah = surahNumber;
     this.lastReportedAyah = -1;
+    this.currentRepeatAyah = -1;
+    this.currentRepeatCount = 1;
     this.diagnostics.surahLoadsTotal++;
     this.diagnostics.lastSurahLoadAt = Date.now();
 
