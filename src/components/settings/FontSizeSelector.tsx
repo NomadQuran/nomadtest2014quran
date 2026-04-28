@@ -4,17 +4,19 @@ import { Slider } from '@/components/ui/slider';
 import { useQuran } from '@/context/QuranContext';
 import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
-import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import AyahCard from '@/components/surah/AyahCard';
 
 // Fallback plain Arabic for Surah 2 Ayah 1 (Alif Lam Meem)
 const SURAH_2_AYAH_1_FALLBACK = 'الٓمٓ';
+const PREVIEW_TRANSLATION = 'Alif-Lam-Meem.';
+const PREVIEW_TRANSLITERATION = 'Alif-Laaam-Meeem';
 
 const FontSizeSelector: React.FC = () => {
   const { arabicFontSize, setArabicFontSize, tajweedFontSize, setTajweedFontSize } = useQuran();
   const [tajweedHtml, setTajweedHtml] = useState<string>('');
   const [plainArabic, setPlainArabic] = useState<string>(SURAH_2_AYAH_1_FALLBACK);
 
-  // Load Surah 2, Ayah 1 — both plain and tajweed — to mirror AyahCard exactly.
+  // Load Surah 2, Ayah 1 — both plain and tajweed.
   useEffect(() => {
     let cancelled = false;
     buildTajweedForSurah(2, [])
@@ -36,6 +38,36 @@ const FontSizeSelector: React.FC = () => {
     };
   }, []);
 
+  // No-op handlers — preview cards are non-interactive.
+  const noopAsync = async () => {};
+  const noop = () => {};
+
+  // Shared base props for the preview AyahCards.
+  const baseProps = {
+    surahNumber: 2,
+    ayahNumber: 1,
+    translation: PREVIEW_TRANSLATION,
+    transliteration: PREVIEW_TRANSLITERATION,
+    index: 0,
+    isCurrentlyPlaying: false,
+    isRangePlaybackActive: false,
+    isPinned: false,
+    skipAnimation: true,
+    solidWhiteCard: false,
+    solidBeigeCard: false,
+    ayahCardOpacity: 0.85,
+    memorizedLevel: 0,
+    showTransliteration: false,
+    showTranslation: false,
+    onUpdateProgress: noop,
+    isThisPlaying: false,
+    isThisLoading: false,
+    isCurrentAyah: false,
+    onPlayAyah: noopAsync,
+    onStopAudio: noop,
+    onTogglePin: noop,
+  };
+
   return (
     <div className="space-y-6">
       <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -43,7 +75,7 @@ const FontSizeSelector: React.FC = () => {
         Font Size
       </h3>
 
-      {/* Plain Arabic — mirrors AyahCard plain rendering */}
+      {/* Plain Arabic preview — uses real AyahCard */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium">Plain Arabic</p>
@@ -59,26 +91,19 @@ const FontSizeSelector: React.FC = () => {
           step={0.05}
           className="w-full"
         />
-        <div
-          className="rounded-2xl p-5 border-2 border-border/50 overflow-hidden"
-          style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
-        >
-          <p
-            className="arabic-text leading-loose text-right"
-            style={{
-              color: 'hsl(var(--custom-arabic-text))',
-              fontSize: `${2 * arabicFontSize}rem`,
-              wordWrap: 'break-word',
-              overflowWrap: 'break-word',
-            }}
-            dir="rtl"
-          >
-            {plainArabic}
-          </p>
+        <div className="overflow-hidden">
+          <AyahCard
+            {...baseProps}
+            arabicText={plainArabic}
+            isTajweed={false}
+            useTajweed={false}
+            arabicFontSize={arabicFontSize}
+            tajweedFontSize={tajweedFontSize}
+          />
         </div>
       </div>
 
-      {/* Tajweed — mirrors AyahCard tajweed rendering (beige container) */}
+      {/* Tajweed preview — uses real AyahCard */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium">Tajweed Script</p>
@@ -94,44 +119,15 @@ const FontSizeSelector: React.FC = () => {
           step={0.05}
           className="w-full"
         />
-        <div
-          className="rounded-2xl p-5 border-2 border-border/50 overflow-hidden"
-          style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
-        >
-          <div
-            className="rounded-xl text-center overflow-hidden border border-border/30"
-            style={{ backgroundColor: '#e8dcc8' }}
-          >
-            {tajweedHtml ? (
-              <p
-                className="tajweed-text text-center inline-block"
-                style={{
-                  fontSize: `${2.1 * tajweedFontSize}rem`,
-                  lineHeight: '2.8',
-                  padding: '1rem',
-                  maxWidth: '100%',
-                  wordWrap: 'break-word',
-                  overflowWrap: 'break-word',
-                }}
-                dir="rtl"
-                dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(tajweedHtml) }}
-              />
-            ) : (
-              <p
-                className="arabic-text text-center inline-block opacity-70"
-                style={{
-                  fontSize: `${2.1 * tajweedFontSize}rem`,
-                  lineHeight: '2.8',
-                  padding: '1rem',
-                  maxWidth: '100%',
-                  color: '#1a1a1a',
-                }}
-                dir="rtl"
-              >
-                {plainArabic}
-              </p>
-            )}
-          </div>
+        <div className="overflow-hidden">
+          <AyahCard
+            {...baseProps}
+            arabicText={tajweedHtml || plainArabic}
+            isTajweed={!!tajweedHtml}
+            useTajweed={!!tajweedHtml}
+            arabicFontSize={arabicFontSize}
+            tajweedFontSize={tajweedFontSize}
+          />
         </div>
       </div>
     </div>
