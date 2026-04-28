@@ -73,6 +73,9 @@ export class SurahStreamPlayer {
   private deepPrefetchFired = false;
   /** Blob URL currently bound to the audio element (if served from offline cache). */
   private currentBlobUrl: string | null = null;
+  /** Per-ayah repeat tracking. */
+  private currentRepeatAyah = -1;
+  private currentRepeatCount = 1;
 
   // Bound listener references so we can remove them on stop().
   private onPlayListener = () => { if (!this.destroyed) this.opts.onPlay?.(); };
