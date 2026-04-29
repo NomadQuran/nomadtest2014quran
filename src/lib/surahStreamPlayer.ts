@@ -402,8 +402,10 @@ export class SurahStreamPlayer {
       this.prefetchQuranCom(this.currentSurah + 2);
     }
 
-    // Per-ayah repeat: detect when we cross out of the current ayah's segment.
-    // If the user requested >1 repeats and we still owe some, seek back.
+    // Per-ayah repeat: seek back BEFORE the audio crosses into the next ayah.
+    // We watch currentTime against the END timestamp of the current repeat ayah
+    // (with a small lookahead) so the listener never hears a chunk of the next
+    // ayah before we loop back.
     const repeatTotal = Math.max(1, this.opts.repeatCount ?? 1);
     const ayah = this.estimateAyah();
 
@@ -411,22 +413,28 @@ export class SurahStreamPlayer {
       repeatTotal > 1 &&
       this.qcomAudio &&
       this.qcomSurah === this.currentSurah &&
-      this.currentRepeatAyah !== -1 &&
-      ayah !== this.currentRepeatAyah
+      this.currentRepeatAyah !== -1
     ) {
-      // Audio just crossed from currentRepeatAyah into the next segment.
-      if (this.currentRepeatCount < repeatTotal) {
-        // Owe more repeats of currentRepeatAyah → seek back to its start.
-        const start = timeFromAyahTimestamps(this.qcomAudio.timestamps, this.currentRepeatAyah);
-        this.audio.currentTime = Math.max(0, start);
-        this.currentRepeatCount += 1;
-        this.opts.onRepeatChange?.(this.currentRepeatCount, repeatTotal);
-        return; // Skip the rest of this tick; new ayah report comes next tick.
-      } else {
-        // Done repeating; advance to the new ayah.
-        this.currentRepeatAyah = ayah;
-        this.currentRepeatCount = 1;
-        this.opts.onRepeatChange?.(1, repeatTotal);
+      const seg = this.qcomAudio.timestamps.find(
+        (t) => t.ayahNumber === this.currentRepeatAyah
+      );
+      // Lookahead: timeupdate fires every ~250ms, so trigger slightly before
+      // the segment end to avoid bleeding into the next ayah.
+      const LOOKAHEAD = 0.06;
+      if (seg && this.audio.currentTime >= seg.to - LOOKAHEAD) {
+        if (this.currentRepeatCount < repeatTotal) {
+          // Owe more repeats → seek back to this ayah's start.
+          this.audio.currentTime = Math.max(0, seg.from);
+          this.currentRepeatCount += 1;
+          this.opts.onRepeatChange?.(this.currentRepeatCount, repeatTotal);
+          return;
+        } else {
+          // Done repeating; let it flow into the next ayah naturally.
+          const nextAyah = this.currentRepeatAyah + 1;
+          this.currentRepeatAyah = nextAyah;
+          this.currentRepeatCount = 1;
+          this.opts.onRepeatChange?.(1, repeatTotal);
+        }
       }
     }
 
