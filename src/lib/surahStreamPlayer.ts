@@ -448,6 +448,8 @@ export class SurahStreamPlayer {
     if (
       this.destroyed ||
       repeatTotal <= 1 ||
+      this.audio.paused ||
+      this.audio.seeking ||
       !this.qcomAudio ||
       this.qcomSurah !== this.currentSurah ||
       !Number.isFinite(this.audio.currentTime)
