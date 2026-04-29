@@ -465,13 +465,6 @@ const SurahPage: React.FC = () => {
     return () => { cancelled = true; };
   }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition]);
 
-  // Update range end when ayahs load
-  useEffect(() => {
-    if (ayahs.length > 0 && rangeEnd === 1) {
-      setRangeEnd(ayahs.length);
-    }
-  }, [ayahs.length, rangeEnd]);
-
   // Scroll to specific ayah from query param (?ayah=N)
   useEffect(() => {
     if (!surahReady || ayahs.length === 0) return;
