@@ -76,6 +76,7 @@ export class SurahStreamPlayer {
   /** Per-ayah repeat tracking. */
   private currentRepeatAyah = -1;
   private currentRepeatCount = 1;
+  private repeatBoundaryTimer: number | null = null;
 
   // Bound listener references so we can remove them on stop().
   private onPlayListener = () => { if (!this.destroyed) this.opts.onPlay?.(); };
@@ -171,6 +172,10 @@ export class SurahStreamPlayer {
       this.audio.removeEventListener('ended', this.onEndedListener);
       this.audio.removeEventListener('error', this.onErrorListener);
     } catch {}
+    if (this.repeatBoundaryTimer !== null) {
+      window.clearInterval(this.repeatBoundaryTimer);
+      this.repeatBoundaryTimer = null;
+    }
     try {
       this.audio.pause();
       this.audio.removeAttribute('src');
@@ -382,6 +387,11 @@ export class SurahStreamPlayer {
     this.audio.addEventListener('timeupdate', this.onTimeUpdateListener);
     this.audio.addEventListener('ended', this.onEndedListener);
     this.audio.addEventListener('error', this.onErrorListener);
+    if ((this.opts.repeatCount ?? 1) > 1) {
+      this.repeatBoundaryTimer = window.setInterval(() => {
+        this.handleRepeatBoundary();
+      }, 25);
+    }
   }
 
   private handleTimeUpdate(): void {
@@ -402,41 +412,9 @@ export class SurahStreamPlayer {
       this.prefetchQuranCom(this.currentSurah + 2);
     }
 
-    // Per-ayah repeat: seek back BEFORE the audio crosses into the next ayah.
-    // We watch currentTime against the END timestamp of the current repeat ayah
-    // (with a small lookahead) so the listener never hears a chunk of the next
-    // ayah before we loop back.
     const repeatTotal = Math.max(1, this.opts.repeatCount ?? 1);
     const ayah = this.estimateAyah();
-
-    if (
-      repeatTotal > 1 &&
-      this.qcomAudio &&
-      this.qcomSurah === this.currentSurah &&
-      this.currentRepeatAyah !== -1
-    ) {
-      const seg = this.qcomAudio.timestamps.find(
-        (t) => t.ayahNumber === this.currentRepeatAyah
-      );
-      // Lookahead: timeupdate fires every ~250ms, so trigger slightly before
-      // the segment end to avoid bleeding into the next ayah.
-      const LOOKAHEAD = 0.06;
-      if (seg && this.audio.currentTime >= seg.to - LOOKAHEAD) {
-        if (this.currentRepeatCount < repeatTotal) {
-          // Owe more repeats → seek back to this ayah's start.
-          this.audio.currentTime = Math.max(0, seg.from);
-          this.currentRepeatCount += 1;
-          this.opts.onRepeatChange?.(this.currentRepeatCount, repeatTotal);
-          return;
-        } else {
-          // Done repeating; let it flow into the next ayah naturally.
-          const nextAyah = this.currentRepeatAyah + 1;
-          this.currentRepeatAyah = nextAyah;
-          this.currentRepeatCount = 1;
-          this.opts.onRepeatChange?.(1, repeatTotal);
-        }
-      }
-    }
+    if (this.handleRepeatBoundary()) return;
 
     // Report ayah changes for UI highlighting using exact timings.
     if (ayah !== this.lastReportedAyah) {
@@ -463,6 +441,48 @@ export class SurahStreamPlayer {
         }
       }
     }
+  }
+
+  private handleRepeatBoundary(): boolean {
+    const repeatTotal = Math.max(1, this.opts.repeatCount ?? 1);
+    if (
+      this.destroyed ||
+      repeatTotal <= 1 ||
+      !this.qcomAudio ||
+      this.qcomSurah !== this.currentSurah ||
+      !Number.isFinite(this.audio.currentTime)
+    ) {
+      return false;
+    }
+
+    if (this.currentRepeatAyah === -1) {
+      this.currentRepeatAyah = this.estimateAyah();
+      this.currentRepeatCount = 1;
+      this.opts.onRepeatChange?.(1, repeatTotal);
+    }
+
+    const segIndex = this.qcomAudio.timestamps.findIndex(
+      (t) => t.ayahNumber === this.currentRepeatAyah
+    );
+    const seg = segIndex >= 0 ? this.qcomAudio.timestamps[segIndex] : null;
+    if (!seg) return false;
+
+    const nextSeg = this.qcomAudio.timestamps[segIndex + 1];
+    const boundary = nextSeg ? Math.min(seg.to, nextSeg.from) : seg.to;
+    const BOUNDARY_LOOKAHEAD = 0.18;
+    if (this.audio.currentTime < boundary - BOUNDARY_LOOKAHEAD) return false;
+
+    if (this.currentRepeatCount < repeatTotal) {
+      this.audio.currentTime = Math.max(0, seg.from);
+      this.currentRepeatCount += 1;
+      this.opts.onRepeatChange?.(this.currentRepeatCount, repeatTotal);
+      return true;
+    }
+
+    this.currentRepeatAyah += 1;
+    this.currentRepeatCount = 1;
+    this.opts.onRepeatChange?.(1, repeatTotal);
+    return false;
   }
 
   private handleRangeEnd(): void {
