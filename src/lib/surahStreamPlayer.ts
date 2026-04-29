@@ -457,10 +457,18 @@ export class SurahStreamPlayer {
       return false;
     }
 
-    if (this.currentRepeatAyah === -1) {
-      this.currentRepeatAyah = this.estimateAyah();
-      this.currentRepeatCount = 1;
-      this.opts.onRepeatChange?.(1, repeatTotal);
+    // Initialize / re-sync to actual playback position. Always trust
+    // estimateAyah() so that an initial seek to ayahStart, a manual
+    // skip, or a surah change all reset the repeat tracking correctly.
+    const playingAyah = this.estimateAyah();
+    if (this.currentRepeatAyah === -1 || playingAyah !== this.currentRepeatAyah) {
+      // Only reset count if we genuinely moved to a new ayah, not if
+      // we just looped back inside the same one.
+      if (this.currentRepeatAyah !== playingAyah) {
+        this.currentRepeatAyah = playingAyah;
+        this.currentRepeatCount = 1;
+        this.opts.onRepeatChange?.(1, repeatTotal);
+      }
     }
 
     const segIndex = this.qcomAudio.timestamps.findIndex(
@@ -478,6 +486,19 @@ export class SurahStreamPlayer {
       this.audio.currentTime = Math.max(0, seg.from);
       this.currentRepeatCount += 1;
       this.opts.onRepeatChange?.(this.currentRepeatCount, repeatTotal);
+      return true;
+    }
+
+    // Final repeat finished. If this was the last ayah of the user's
+    // selected range, stop now instead of bleeding into the next ayah.
+    if (
+      this.currentSurah === this.opts.surahEnd &&
+      this.currentRepeatAyah >= this.opts.ayahEnd
+    ) {
+      // Pin currentTime exactly at the boundary so handleRangeEnd's
+      // currentTime >= lastSeg.to check passes immediately.
+      this.audio.currentTime = seg.to;
+      this.handleRangeEnd();
       return true;
     }
 
