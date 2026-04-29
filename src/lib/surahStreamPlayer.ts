@@ -502,9 +502,11 @@ export class SurahStreamPlayer {
       return true;
     }
 
-    this.currentRepeatAyah += 1;
-    this.currentRepeatCount = 1;
-    this.opts.onRepeatChange?.(1, repeatTotal);
+    // Final repeat finished for this ayah. Let playback cross the real
+    // timestamp boundary naturally; the next timer tick after `estimateAyah()`
+    // changes will reset repeat tracking for the next ayah. Pre-incrementing
+    // here happens while currentTime still belongs to the old ayah, causing the
+    // re-sync above to snap back and loop the first ayah forever.
     return false;
   }
 
