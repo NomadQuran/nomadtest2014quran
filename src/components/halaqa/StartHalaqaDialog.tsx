@@ -1,9 +1,12 @@
 /**
  * Dialog for an admin/leader to start a new Halaqa.
- * Picks the starting surah; reciter defaults to the leader's current selection.
+ * Two content modes:
+ *   • Quran — pick a starting surah; leader controls audio per ayah.
+ *   • Hisn al-Muslim — pick a chapter; leader steps through duas one by one.
+ * Reciter defaults to the leader's current selection (only used for Quran).
  */
 import React, { useState } from 'react';
-import { Radio } from 'lucide-react';
+import { Radio, BookOpen, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -13,10 +16,12 @@ import {
   DialogTrigger,
   DialogFooter,
 } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { surahList } from '@/data/surahs';
-import { startHalaqa } from '@/hooks/useHalaqa';
+import { hisnAlMuslim } from '@/data/hisnAlMuslim';
+import { startHalaqa, type HalaqaContentType } from '@/hooks/useHalaqa';
 import { useQuran } from '@/context/QuranContext';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
@@ -36,11 +41,13 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
   const { selectedReciter } = useQuran();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<HalaqaContentType>('quran');
   const [surahNumber, setSurahNumber] = useState<number>(1);
+  const [hisnChapterId, setHisnChapterId] = useState<number>(1);
   const [filter, setFilter] = useState('');
   const [starting, setStarting] = useState(false);
 
-  const filtered = surahList.filter((s) => {
+  const filteredSurahs = surahList.filter((s) => {
     const q = filter.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -50,13 +57,25 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
     );
   });
 
+  const filteredHisn = hisnAlMuslim.filter((c) => {
+    const q = filter.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      c.name.toLowerCase().includes(q) ||
+      c.arabicName.includes(filter.trim()) ||
+      String(c.id) === q
+    );
+  });
+
   const handleStart = async () => {
     setStarting(true);
+    const isHisn = tab === 'hisn';
     const { sessionId, error } = await startHalaqa({
       leagueId,
       leaderId,
-      surahNumber,
+      surahNumber: isHisn ? hisnChapterId : surahNumber,
       reciterId: selectedReciter.id,
+      contentType: tab,
     });
     setStarting(false);
     if (error || !sessionId) {
@@ -84,41 +103,85 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
           </DialogTitle>
         </DialogHeader>
         <p className="text-xs text-muted-foreground">
-          Members of this league will be notified and can join. You'll control the surah, ayah,
+          Members of this league will be notified and can join. You'll control the content
           and audio for everyone.
         </p>
 
-        <Input
-          placeholder="Search surah…"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        />
+        <Tabs value={tab} onValueChange={(v) => { setTab(v as HalaqaContentType); setFilter(''); }}>
+          <TabsList className="grid grid-cols-2 w-full">
+            <TabsTrigger value="quran" className="gap-1.5">
+              <BookOpen className="w-3.5 h-3.5" />
+              Quran
+            </TabsTrigger>
+            <TabsTrigger value="hisn" className="gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              Hisn al-Muslim
+            </TabsTrigger>
+          </TabsList>
 
-        <ScrollArea className="h-72 border border-border rounded-lg">
-          <div className="space-y-1 p-2">
-            {filtered.map((s) => (
-              <button
-                key={s.number}
-                onClick={() => setSurahNumber(s.number)}
-                className={cn(
-                  'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors',
-                  s.number === surahNumber && 'bg-primary/10 ring-1 ring-primary/40'
-                )}
-              >
-                <span className="w-7 text-center text-xs font-bold text-muted-foreground">
-                  {s.number}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{s.englishName}</p>
-                  <p className="text-xs text-muted-foreground truncate">
-                    {s.englishNameTranslation}
-                  </p>
-                </div>
-                <span className="text-[10px] text-muted-foreground">{s.numberOfAyahs} ayahs</span>
-              </button>
-            ))}
-          </div>
-        </ScrollArea>
+          <Input
+            placeholder={tab === 'quran' ? 'Search surah…' : 'Search chapter…'}
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            className="mt-3"
+          />
+
+          <TabsContent value="quran" className="mt-3">
+            <ScrollArea className="h-72 border border-border rounded-lg">
+              <div className="space-y-1 p-2">
+                {filteredSurahs.map((s) => (
+                  <button
+                    key={s.number}
+                    onClick={() => setSurahNumber(s.number)}
+                    className={cn(
+                      'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors',
+                      s.number === surahNumber && 'bg-primary/10 ring-1 ring-primary/40'
+                    )}
+                  >
+                    <span className="w-7 text-center text-xs font-bold text-muted-foreground">
+                      {s.number}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{s.englishName}</p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {s.englishNameTranslation}
+                      </p>
+                    </div>
+                    <span className="text-[10px] text-muted-foreground">{s.numberOfAyahs} ayahs</span>
+                  </button>
+                ))}
+              </div>
+            </ScrollArea>
+          </TabsContent>
+
+          <TabsContent value="hisn" className="mt-3">
+            <ScrollArea className="h-72 border border-border rounded-lg">
+              <div className="space-y-1 p-2">
+                {filteredHisn.map((c) => (
+                  <button
+                    key={c.id}
+                    onClick={() => setHisnChapterId(c.id)}
+                    className={cn(
+                      'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors',
+                      c.id === hisnChapterId && 'bg-primary/10 ring-1 ring-primary/40'
+                    )}
+                  >
+                    <span className="w-7 text-center text-xs font-bold text-muted-foreground">
+                      {c.id}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate capitalize">{c.name}</p>
+                      <p className="text-xs text-muted-foreground truncate font-dua text-right" dir="rtl">
+                        {c.arabicName}
+                      </p>
+                    </div>
+                    <span className="text-[10px] text-muted-foreground">{c.duas.length} duas</span>
+                  </button>
+                ))}
+              </div>
+            </ScrollArea>
+          </TabsContent>
+        </Tabs>
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>

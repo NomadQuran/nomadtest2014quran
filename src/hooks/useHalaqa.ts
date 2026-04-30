@@ -15,17 +15,28 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
+export type HalaqaContentType = 'quran' | 'hisn';
+
 export interface HalaqaSession {
   id: string;
   league_id: string;
   leader_id: string;
+  /**
+   * For content_type='quran': the surah number (1–114).
+   * For content_type='hisn': the Hisn al-Muslim chapter id.
+   */
   surah_number: number;
+  /**
+   * For content_type='quran': the current ayah (1-based).
+   * For content_type='hisn': the 1-based dua position within the chapter.
+   */
   current_ayah: number;
   reciter_id: string;
   is_playing: boolean;
   playback_position: number;
   playback_started_at: string | null;
   status: 'active' | 'ended';
+  content_type: HalaqaContentType;
   started_at: string;
   ended_at: string | null;
   updated_at: string;
@@ -207,6 +218,24 @@ export const useHalaqa = (sessionId: string | null, currentUserId: string | unde
     [updateLeaderState]
   );
 
+  /**
+   * Switch the halaqa to a different content source (e.g. Hisn chapter or
+   * a Quran surah). Resets dua/ayah position to 1 and stops playback so
+   * followers don't continue hearing audio from the previous content.
+   */
+  const setContent = useCallback(
+    (params: { content_type: HalaqaContentType; surah_number: number; ayah?: number }) =>
+      updateLeaderState({
+        content_type: params.content_type,
+        surah_number: params.surah_number,
+        current_ayah: params.ayah ?? 1,
+        is_playing: false,
+        playback_position: 0,
+        playback_started_at: null,
+      }),
+    [updateLeaderState]
+  );
+
   const setAyah = useCallback(
     (ayah: number) => updateLeaderState({ current_ayah: ayah, playback_position: 0, playback_started_at: new Date().toISOString() }),
     [updateLeaderState]
@@ -250,6 +279,7 @@ export const useHalaqa = (sessionId: string | null, currentUserId: string | unde
     isLeader,
     loading,
     setSurah,
+    setContent,
     setAyah,
     setPlaying,
     setReciter,
@@ -265,8 +295,10 @@ export const useHalaqa = (sessionId: string | null, currentUserId: string | unde
 export async function startHalaqa(opts: {
   leagueId: string;
   leaderId: string;
+  /** Surah number for Quran, or Hisn chapter id for hisn. */
   surahNumber: number;
   reciterId: string;
+  contentType?: HalaqaContentType;
 }): Promise<{ sessionId?: string; error?: Error }> {
   // First end any existing active sessions for this league led by this user
   // (prevents zombies if the leader navigates away without ending).
@@ -285,6 +317,7 @@ export async function startHalaqa(opts: {
       surah_number: opts.surahNumber,
       current_ayah: 1,
       reciter_id: opts.reciterId,
+      content_type: opts.contentType ?? 'quran',
     })
     .select('id')
     .single();

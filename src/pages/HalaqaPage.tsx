@@ -28,6 +28,7 @@ import { useQuran } from '@/context/QuranContext';
 import { surahList, surahMap } from '@/data/surahs';
 import { reciters } from '@/data/reciters';
 import { getQuranComAyahUrl } from '@/lib/quranComTimings';
+import { hisnAlMuslim } from '@/data/hisnAlMuslim';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -58,11 +59,14 @@ const HalaqaPage: React.FC = () => {
     isLeader,
     loading,
     setSurah,
+    setContent,
     setAyah,
     setPlaying,
     endSession,
     leave,
   } = useHalaqa(sessionId ?? null, user?.id);
+
+  const isHisn = session?.content_type === 'hisn';
 
   const { fetchSurah } = useQuranData();
 
@@ -79,16 +83,47 @@ const HalaqaPage: React.FC = () => {
   >([]);
   const [textLoading, setTextLoading] = useState(false);
 
-  // Prefetch tajweed when enabled
+  // Prefetch tajweed when enabled (Quran content only)
   useEffect(() => {
-    if (session?.surah_number && useTajweed) {
+    if (!isHisn && session?.surah_number && useTajweed) {
       prefetchTajweedData(session.surah_number);
     }
-  }, [session?.surah_number, useTajweed]);
+  }, [session?.surah_number, useTajweed, isHisn]);
+
+  // ── Hisn al-Muslim chapter (instant, local data) ─────────────────────
+  const hisnChapter = useMemo(() => {
+    if (!isHisn || !session) return null;
+    return hisnAlMuslim.find((c) => c.id === session.surah_number) ?? null;
+  }, [isHisn, session?.surah_number, session]);
 
   useEffect(() => {
     if (!session) return;
     let cancelled = false;
+
+    // ── Hisn path: build ayahsData synchronously from the chapter ──────
+    // For hisn, "ayah number" is the 1-based dua position within the chapter.
+    if (isHisn) {
+      setTextLoading(false);
+      if (!hisnChapter) {
+        setAyahsData([]);
+        return;
+      }
+      setAyahsData(
+        hisnChapter.duas.map((dua, idx) => ({
+          number: idx + 1,
+          plainArabic: dua.arabic,
+          tajweedHtml: dua.arabic,
+          hasTajweed: false,
+          translation: dua.translation,
+          transliteration: dua.transliteration,
+        }))
+      );
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    // ── Quran path ─────────────────────────────────────────────────────
     setTextLoading(true);
     setAyahsData([]);
 
@@ -132,7 +167,7 @@ const HalaqaPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [session?.surah_number, selectedEdition, fetchSurah, useTajweed, session]);
+  }, [session?.surah_number, selectedEdition, fetchSurah, useTajweed, session, isHisn, hisnChapter]);
 
   // ── Soft follow: track if user has drifted from leader's ayah ────────
   // Followers can scroll their own ayah; we show a pill to re-sync when
@@ -202,10 +237,19 @@ const HalaqaPage: React.FC = () => {
     const el = audioRef.current;
     if (!el || !session) return;
 
-    const url = getQuranComAyahUrl(session.reciter_id, session.surah_number, session.current_ayah);
+    // Resolve audio URL for the current content type.
+    // - quran: per-ayah recitation from Quran.com CDN
+    // - hisn:  per-dua mp3 baked into the Hisn al-Muslim dataset
+    let url: string | null = null;
+    if (isHisn) {
+      const dua = hisnChapter?.duas[session.current_ayah - 1];
+      url = dua?.audioUrl ?? null;
+    } else {
+      url = getQuranComAyahUrl(session.reciter_id, session.surah_number, session.current_ayah);
+    }
     if (!url) return;
 
-    // Reload the audio if the source changed (different ayah / reciter / surah).
+    // Reload the audio if the source changed (different ayah / reciter / surah / chapter).
     if (el.src !== url) {
       el.src = url;
       try { el.load(); } catch { }
@@ -223,7 +267,7 @@ const HalaqaPage: React.FC = () => {
     } else {
       try { el.pause(); } catch { }
     }
-  }, [session?.surah_number, session?.current_ayah, session?.reciter_id, session?.is_playing]);
+  }, [session?.surah_number, session?.current_ayah, session?.reciter_id, session?.is_playing, isHisn, hisnChapter]);
 
   // ── Participant profiles (avatars + names) ───────────────────────────
   const [profiles, setProfiles] = useState<Map<string, ParticipantProfile>>(new Map());
@@ -272,8 +316,14 @@ const HalaqaPage: React.FC = () => {
     [ayahsData, displayedAyah]
   );
 
-  const surahMeta = session ? surahMap.get(session.surah_number) : null;
-  const totalAyahs = surahMeta?.numberOfAyahs ?? 0;
+  const surahMeta = !isHisn && session ? surahMap.get(session.surah_number) : null;
+  const totalAyahs = isHisn
+    ? hisnChapter?.duas.length ?? 0
+    : surahMeta?.numberOfAyahs ?? 0;
+  const contentTitle = isHisn
+    ? hisnChapter?.name ?? `Chapter ${session?.surah_number ?? ''}`
+    : surahMeta?.englishName ?? `Surah ${session?.surah_number ?? ''}`;
+  const positionLabel = isHisn ? 'Dua' : 'Ayah';
 
   // ── Loading / not-found states ───────────────────────────────────────
   if (loading) {
@@ -326,7 +376,7 @@ const HalaqaPage: React.FC = () => {
           <div className="flex-1 min-w-0">
             <h1 className="font-semibold truncate flex items-center gap-2">
               <Radio className="w-4 h-4 text-destructive shrink-0 animate-pulse" />
-              Halaqa — {surahMeta?.englishName ?? `Surah ${session.surah_number}`}
+              <span className="truncate capitalize">Halaqa — {contentTitle}</span>
             </h1>
             <p className="text-xs text-muted-foreground truncate">
               {isLeader ? 'You are leading' : 'Following the leader'}
@@ -373,47 +423,71 @@ const HalaqaPage: React.FC = () => {
           )}
         </div>
 
-        {/* Surah selector (leader only) */}
+        {/* Surah / Chapter selector (leader only) */}
         {isLeader && (
           <div className="px-4 py-2 border-b border-border bg-card/40">
             <Dialog open={surahPickerOpen} onOpenChange={setSurahPickerOpen}>
               <DialogTrigger asChild>
                 <Button variant="ghost" size="sm" className="w-full justify-between h-9">
-                  <span className="text-sm font-medium">
-                    {session.surah_number}. {surahMeta?.englishName ?? '—'}
+                  <span className="text-sm font-medium truncate capitalize">
+                    {session.surah_number}. {contentTitle}
                   </span>
-                  <span className="text-xs text-muted-foreground">Tap to change</span>
+                  <span className="text-xs text-muted-foreground shrink-0 ml-2">Tap to change</span>
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
-                  <DialogTitle>Choose Surah</DialogTitle>
+                  <DialogTitle>{isHisn ? 'Choose Chapter' : 'Choose Surah'}</DialogTitle>
                 </DialogHeader>
                 <ScrollArea className="h-[60vh]">
                   <div className="space-y-1 pr-2">
-                    {surahList.map((s) => (
-                      <button
-                        key={s.number}
-                        onClick={() => {
-                          setSurah(s.number, 1);
-                          setLocalAyah(null);
-                          setSurahPickerOpen(false);
-                        }}
-                        className={cn(
-                          'w-full flex items-center gap-3 p-2 rounded-lg text-left hover:bg-accent transition-colors',
-                          s.number === session.surah_number && 'bg-primary/10'
-                        )}
-                      >
-                        <span className="w-8 text-center text-sm font-bold text-muted-foreground">
-                          {s.number}
-                        </span>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">{s.englishName}</p>
-                          <p className="text-xs text-muted-foreground truncate">{s.englishNameTranslation}</p>
-                        </div>
-                        <span className="text-xs text-muted-foreground">{s.numberOfAyahs}</span>
-                      </button>
-                    ))}
+                    {isHisn
+                      ? hisnAlMuslim.map((c) => (
+                          <button
+                            key={c.id}
+                            onClick={() => {
+                              setSurah(c.id, 1);
+                              setLocalAyah(null);
+                              setSurahPickerOpen(false);
+                            }}
+                            className={cn(
+                              'w-full flex items-center gap-3 p-2 rounded-lg text-left hover:bg-accent transition-colors',
+                              c.id === session.surah_number && 'bg-primary/10'
+                            )}
+                          >
+                            <span className="w-8 text-center text-sm font-bold text-muted-foreground">
+                              {c.id}
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium truncate capitalize">{c.name}</p>
+                              <p className="text-xs text-muted-foreground truncate font-dua text-right" dir="rtl">{c.arabicName}</p>
+                            </div>
+                            <span className="text-xs text-muted-foreground">{c.duas.length}</span>
+                          </button>
+                        ))
+                      : surahList.map((s) => (
+                          <button
+                            key={s.number}
+                            onClick={() => {
+                              setSurah(s.number, 1);
+                              setLocalAyah(null);
+                              setSurahPickerOpen(false);
+                            }}
+                            className={cn(
+                              'w-full flex items-center gap-3 p-2 rounded-lg text-left hover:bg-accent transition-colors',
+                              s.number === session.surah_number && 'bg-primary/10'
+                            )}
+                          >
+                            <span className="w-8 text-center text-sm font-bold text-muted-foreground">
+                              {s.number}
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium truncate">{s.englishName}</p>
+                              <p className="text-xs text-muted-foreground truncate">{s.englishNameTranslation}</p>
+                            </div>
+                            <span className="text-xs text-muted-foreground">{s.numberOfAyahs}</span>
+                          </button>
+                        ))}
                   </div>
                 </ScrollArea>
               </DialogContent>
@@ -430,7 +504,7 @@ const HalaqaPage: React.FC = () => {
               onClick={() => setLocalAyah(null)}
             >
               <Radio className="w-3.5 h-3.5" />
-              Re-sync to leader (Ayah {session.current_ayah})
+              Re-sync to leader ({positionLabel} {session.current_ayah})
             </Button>
           </div>
         )}
@@ -448,7 +522,7 @@ const HalaqaPage: React.FC = () => {
             ) : (
               <>
                 <div className="flex items-center justify-between mb-4 text-xs text-muted-foreground">
-                  <span>Ayah {displayedAyah} of {totalAyahs}</span>
+                  <span>{positionLabel} {displayedAyah} of {totalAyahs}</span>
                   {isOutOfSync && <span className="text-primary">Leader at {session.current_ayah}</span>}
                 </div>
 
