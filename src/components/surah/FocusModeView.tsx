@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { ChevronLeft, ChevronRight, X, Minimize2, Play, Pause, BookmarkPlus, BookmarkCheck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, Minimize2, Play, Pause, CheckCircle2 } from 'lucide-react';
 import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import { Button } from '@/components/ui/button';
 import { useQuran } from '@/context/QuranContext';
@@ -102,14 +102,14 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
         </div>
         <div className="flex items-center gap-2">
           <Button
-            variant={isMemorized ? "gold" : "ghost"}
+            variant="ghost"
             size="icon"
             onClick={onToggleMemorized}
             className={cn(
-              isMemorized ? "text-secondary-foreground" : "text-muted-foreground hover:text-gold"
+              isMemorized ? "text-emerald-500 hover:text-emerald-400" : "text-muted-foreground"
             )}
           >
-            {isMemorized ? <BookmarkCheck className="w-5 h-5" /> : <BookmarkPlus className="w-5 h-5" />}
+            <CheckCircle2 className={cn("w-5 h-5", isMemorized && "fill-emerald-500/20 stroke-emerald-500")} />
           </Button>
           {rangePlaybackActive ? (
             <Button
