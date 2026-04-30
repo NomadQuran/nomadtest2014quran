@@ -316,8 +316,14 @@ const HalaqaPage: React.FC = () => {
     [ayahsData, displayedAyah]
   );
 
-  const surahMeta = session ? surahMap.get(session.surah_number) : null;
-  const totalAyahs = surahMeta?.numberOfAyahs ?? 0;
+  const surahMeta = !isHisn && session ? surahMap.get(session.surah_number) : null;
+  const totalAyahs = isHisn
+    ? hisnChapter?.duas.length ?? 0
+    : surahMeta?.numberOfAyahs ?? 0;
+  const contentTitle = isHisn
+    ? hisnChapter?.name ?? `Chapter ${session?.surah_number ?? ''}`
+    : surahMeta?.englishName ?? `Surah ${session?.surah_number ?? ''}`;
+  const positionLabel = isHisn ? 'Dua' : 'Ayah';
 
   // ── Loading / not-found states ───────────────────────────────────────
   if (loading) {
