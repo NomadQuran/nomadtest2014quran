@@ -423,47 +423,71 @@ const HalaqaPage: React.FC = () => {
           )}
         </div>
 
-        {/* Surah selector (leader only) */}
+        {/* Surah / Chapter selector (leader only) */}
         {isLeader && (
           <div className="px-4 py-2 border-b border-border bg-card/40">
             <Dialog open={surahPickerOpen} onOpenChange={setSurahPickerOpen}>
               <DialogTrigger asChild>
                 <Button variant="ghost" size="sm" className="w-full justify-between h-9">
-                  <span className="text-sm font-medium">
-                    {session.surah_number}. {surahMeta?.englishName ?? '—'}
+                  <span className="text-sm font-medium truncate capitalize">
+                    {session.surah_number}. {contentTitle}
                   </span>
-                  <span className="text-xs text-muted-foreground">Tap to change</span>
+                  <span className="text-xs text-muted-foreground shrink-0 ml-2">Tap to change</span>
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
-                  <DialogTitle>Choose Surah</DialogTitle>
+                  <DialogTitle>{isHisn ? 'Choose Chapter' : 'Choose Surah'}</DialogTitle>
                 </DialogHeader>
                 <ScrollArea className="h-[60vh]">
                   <div className="space-y-1 pr-2">
-                    {surahList.map((s) => (
-                      <button
-                        key={s.number}
-                        onClick={() => {
-                          setSurah(s.number, 1);
-                          setLocalAyah(null);
-                          setSurahPickerOpen(false);
-                        }}
-                        className={cn(
-                          'w-full flex items-center gap-3 p-2 rounded-lg text-left hover:bg-accent transition-colors',
-                          s.number === session.surah_number && 'bg-primary/10'
-                        )}
-                      >
-                        <span className="w-8 text-center text-sm font-bold text-muted-foreground">
-                          {s.number}
-                        </span>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">{s.englishName}</p>
-                          <p className="text-xs text-muted-foreground truncate">{s.englishNameTranslation}</p>
-                        </div>
-                        <span className="text-xs text-muted-foreground">{s.numberOfAyahs}</span>
-                      </button>
-                    ))}
+                    {isHisn
+                      ? hisnAlMuslim.map((c) => (
+                          <button
+                            key={c.id}
+                            onClick={() => {
+                              setSurah(c.id, 1);
+                              setLocalAyah(null);
+                              setSurahPickerOpen(false);
+                            }}
+                            className={cn(
+                              'w-full flex items-center gap-3 p-2 rounded-lg text-left hover:bg-accent transition-colors',
+                              c.id === session.surah_number && 'bg-primary/10'
+                            )}
+                          >
+                            <span className="w-8 text-center text-sm font-bold text-muted-foreground">
+                              {c.id}
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium truncate capitalize">{c.name}</p>
+                              <p className="text-xs text-muted-foreground truncate font-dua text-right" dir="rtl">{c.arabicName}</p>
+                            </div>
+                            <span className="text-xs text-muted-foreground">{c.duas.length}</span>
+                          </button>
+                        ))
+                      : surahList.map((s) => (
+                          <button
+                            key={s.number}
+                            onClick={() => {
+                              setSurah(s.number, 1);
+                              setLocalAyah(null);
+                              setSurahPickerOpen(false);
+                            }}
+                            className={cn(
+                              'w-full flex items-center gap-3 p-2 rounded-lg text-left hover:bg-accent transition-colors',
+                              s.number === session.surah_number && 'bg-primary/10'
+                            )}
+                          >
+                            <span className="w-8 text-center text-sm font-bold text-muted-foreground">
+                              {s.number}
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium truncate">{s.englishName}</p>
+                              <p className="text-xs text-muted-foreground truncate">{s.englishNameTranslation}</p>
+                            </div>
+                            <span className="text-xs text-muted-foreground">{s.numberOfAyahs}</span>
+                          </button>
+                        ))}
                   </div>
                 </ScrollArea>
               </DialogContent>
