@@ -15,17 +15,28 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
+export type HalaqaContentType = 'quran' | 'hisn';
+
 export interface HalaqaSession {
   id: string;
   league_id: string;
   leader_id: string;
+  /**
+   * For content_type='quran': the surah number (1–114).
+   * For content_type='hisn': the Hisn al-Muslim chapter id.
+   */
   surah_number: number;
+  /**
+   * For content_type='quran': the current ayah (1-based).
+   * For content_type='hisn': the 1-based dua position within the chapter.
+   */
   current_ayah: number;
   reciter_id: string;
   is_playing: boolean;
   playback_position: number;
   playback_started_at: string | null;
   status: 'active' | 'ended';
+  content_type: HalaqaContentType;
   started_at: string;
   ended_at: string | null;
   updated_at: string;
