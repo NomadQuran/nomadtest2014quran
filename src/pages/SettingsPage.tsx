@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Type, Trash2, BookOpen, User, LogOut, LogIn, Languages, Mail, Palette, Headphones, Users, Shield } from 'lucide-react';
+import { Type, Trash2, BookOpen, User, LogOut, LogIn, Languages, Mail, Palette, Headphones, Users, Shield, Globe } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
@@ -182,7 +182,7 @@ const SettingsPage: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
-                      <Languages className="w-5 h-5 text-primary" />
+                      <Globe className="w-5 h-5 text-primary" />
                     </div>
                     <div>
                       <p className="font-medium">Translation</p>
