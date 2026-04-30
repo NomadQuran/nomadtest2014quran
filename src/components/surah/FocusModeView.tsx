@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { ChevronLeft, ChevronRight, X, Minimize2, Play, Pause, BookmarkPlus, BookmarkCheck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, Minimize2, Play, Pause, CheckCircle2 } from 'lucide-react';
 import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import { Button } from '@/components/ui/button';
 import { useQuran } from '@/context/QuranContext';
