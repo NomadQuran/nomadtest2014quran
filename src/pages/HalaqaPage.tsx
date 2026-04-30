@@ -237,10 +237,19 @@ const HalaqaPage: React.FC = () => {
     const el = audioRef.current;
     if (!el || !session) return;
 
-    const url = getQuranComAyahUrl(session.reciter_id, session.surah_number, session.current_ayah);
+    // Resolve audio URL for the current content type.
+    // - quran: per-ayah recitation from Quran.com CDN
+    // - hisn:  per-dua mp3 baked into the Hisn al-Muslim dataset
+    let url: string | null = null;
+    if (isHisn) {
+      const dua = hisnChapter?.duas[session.current_ayah - 1];
+      url = dua?.audioUrl ?? null;
+    } else {
+      url = getQuranComAyahUrl(session.reciter_id, session.surah_number, session.current_ayah);
+    }
     if (!url) return;
 
-    // Reload the audio if the source changed (different ayah / reciter / surah).
+    // Reload the audio if the source changed (different ayah / reciter / surah / chapter).
     if (el.src !== url) {
       el.src = url;
       try { el.load(); } catch { }
@@ -258,7 +267,7 @@ const HalaqaPage: React.FC = () => {
     } else {
       try { el.pause(); } catch { }
     }
-  }, [session?.surah_number, session?.current_ayah, session?.reciter_id, session?.is_playing]);
+  }, [session?.surah_number, session?.current_ayah, session?.reciter_id, session?.is_playing, isHisn, hisnChapter]);
 
   // ── Participant profiles (avatars + names) ───────────────────────────
   const [profiles, setProfiles] = useState<Map<string, ParticipantProfile>>(new Map());
