@@ -376,7 +376,7 @@ const HalaqaPage: React.FC = () => {
           <div className="flex-1 min-w-0">
             <h1 className="font-semibold truncate flex items-center gap-2">
               <Radio className="w-4 h-4 text-destructive shrink-0 animate-pulse" />
-              Halaqa — {surahMeta?.englishName ?? `Surah ${session.surah_number}`}
+              <span className="truncate capitalize">Halaqa — {contentTitle}</span>
             </h1>
             <p className="text-xs text-muted-foreground truncate">
               {isLeader ? 'You are leading' : 'Following the leader'}
