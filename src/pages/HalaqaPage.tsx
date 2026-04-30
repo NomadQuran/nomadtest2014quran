@@ -83,16 +83,47 @@ const HalaqaPage: React.FC = () => {
   >([]);
   const [textLoading, setTextLoading] = useState(false);
 
-  // Prefetch tajweed when enabled
+  // Prefetch tajweed when enabled (Quran content only)
   useEffect(() => {
-    if (session?.surah_number && useTajweed) {
+    if (!isHisn && session?.surah_number && useTajweed) {
       prefetchTajweedData(session.surah_number);
     }
-  }, [session?.surah_number, useTajweed]);
+  }, [session?.surah_number, useTajweed, isHisn]);
+
+  // ── Hisn al-Muslim chapter (instant, local data) ─────────────────────
+  const hisnChapter = useMemo(() => {
+    if (!isHisn || !session) return null;
+    return hisnAlMuslim.find((c) => c.id === session.surah_number) ?? null;
+  }, [isHisn, session?.surah_number, session]);
 
   useEffect(() => {
     if (!session) return;
     let cancelled = false;
+
+    // ── Hisn path: build ayahsData synchronously from the chapter ──────
+    // For hisn, "ayah number" is the 1-based dua position within the chapter.
+    if (isHisn) {
+      setTextLoading(false);
+      if (!hisnChapter) {
+        setAyahsData([]);
+        return;
+      }
+      setAyahsData(
+        hisnChapter.duas.map((dua, idx) => ({
+          number: idx + 1,
+          plainArabic: dua.arabic,
+          tajweedHtml: dua.arabic,
+          hasTajweed: false,
+          translation: dua.translation,
+          transliteration: dua.transliteration,
+        }))
+      );
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    // ── Quran path ─────────────────────────────────────────────────────
     setTextLoading(true);
     setAyahsData([]);
 
@@ -136,7 +167,7 @@ const HalaqaPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [session?.surah_number, selectedEdition, fetchSurah, useTajweed, session]);
+  }, [session?.surah_number, selectedEdition, fetchSurah, useTajweed, session, isHisn, hisnChapter]);
 
   // ── Soft follow: track if user has drifted from leader's ayah ────────
   // Followers can scroll their own ayah; we show a pill to re-sync when
