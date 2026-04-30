@@ -77,6 +77,8 @@ export class SurahStreamPlayer {
   private currentRepeatAyah = -1;
   private currentRepeatCount = 1;
   private repeatBoundaryTimer: number | null = null;
+  /** Suppresses stale range-end checks while loop mode is seeking back. */
+  private loopingRangeRestart = false;
 
   // Bound listener references so we can remove them on stop().
   private onPlayListener = () => { if (!this.destroyed) this.opts.onPlay?.(); };
@@ -429,7 +431,7 @@ export class SurahStreamPlayer {
     }
 
     // If we're in the final surah, stop early when we cross ayahEnd.
-    if (this.currentSurah === this.opts.surahEnd) {
+    if (!this.loopingRangeRestart && this.currentSurah === this.opts.surahEnd) {
       const surah = surahMap.get(this.currentSurah);
       if (surah && this.opts.ayahEnd < surah.numberOfAyahs && this.qcomAudio) {
         // Find the end-time of the user's chosen last ayah.
@@ -512,10 +514,35 @@ export class SurahStreamPlayer {
 
   private handleRangeEnd(): void {
     if (this.opts.loop) {
-      this.loadSurah(this.opts.surahStart, this.opts.ayahStart);
+      this.restartLoopRange();
     } else {
       this.audio.pause();
       this.opts.onEnded?.();
+    }
+  }
+
+  private restartLoopRange(): void {
+    this.loopingRangeRestart = true;
+    this.currentRepeatAyah = -1;
+    this.currentRepeatCount = 1;
+    this.lastReportedAyah = -1;
+
+    const finishRestart = () => {
+      if (this.destroyed) return;
+      this.seekToAyah(this.opts.ayahStart);
+      const ayah = this.opts.ayahStart;
+      this.currentRepeatAyah = ayah;
+      this.currentRepeatCount = 1;
+      this.opts.onRepeatChange?.(1, Math.max(1, this.opts.repeatCount ?? 1));
+      this.opts.onTrackChange?.({ surahNumber: this.currentSurah, ayahNumber: ayah });
+      this.playNow('range loop restart');
+      window.setTimeout(() => { this.loopingRangeRestart = false; }, 120);
+    };
+
+    if (this.currentSurah === this.opts.surahStart && this.qcomAudio && this.qcomSurah === this.currentSurah) {
+      finishRestart();
+    } else {
+      void this.loadSurah(this.opts.surahStart, this.opts.ayahStart).then(finishRestart);
     }
   }
 
