@@ -59,11 +59,14 @@ const HalaqaPage: React.FC = () => {
     isLeader,
     loading,
     setSurah,
+    setContent,
     setAyah,
     setPlaying,
     endSession,
     leave,
   } = useHalaqa(sessionId ?? null, user?.id);
+
+  const isHisn = session?.content_type === 'hisn';
 
   const { fetchSurah } = useQuranData();
 
