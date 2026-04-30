@@ -279,6 +279,7 @@ export const useHalaqa = (sessionId: string | null, currentUserId: string | unde
     isLeader,
     loading,
     setSurah,
+    setContent,
     setAyah,
     setPlaying,
     setReciter,
