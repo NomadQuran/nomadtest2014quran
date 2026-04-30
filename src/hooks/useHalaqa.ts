@@ -295,8 +295,10 @@ export const useHalaqa = (sessionId: string | null, currentUserId: string | unde
 export async function startHalaqa(opts: {
   leagueId: string;
   leaderId: string;
+  /** Surah number for Quran, or Hisn chapter id for hisn. */
   surahNumber: number;
   reciterId: string;
+  contentType?: HalaqaContentType;
 }): Promise<{ sessionId?: string; error?: Error }> {
   // First end any existing active sessions for this league led by this user
   // (prevents zombies if the leader navigates away without ending).
@@ -315,6 +317,7 @@ export async function startHalaqa(opts: {
       surah_number: opts.surahNumber,
       current_ayah: 1,
       reciter_id: opts.reciterId,
+      content_type: opts.contentType ?? 'quran',
     })
     .select('id')
     .single();
