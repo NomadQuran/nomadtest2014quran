@@ -218,6 +218,24 @@ export const useHalaqa = (sessionId: string | null, currentUserId: string | unde
     [updateLeaderState]
   );
 
+  /**
+   * Switch the halaqa to a different content source (e.g. Hisn chapter or
+   * a Quran surah). Resets dua/ayah position to 1 and stops playback so
+   * followers don't continue hearing audio from the previous content.
+   */
+  const setContent = useCallback(
+    (params: { content_type: HalaqaContentType; surah_number: number; ayah?: number }) =>
+      updateLeaderState({
+        content_type: params.content_type,
+        surah_number: params.surah_number,
+        current_ayah: params.ayah ?? 1,
+        is_playing: false,
+        playback_position: 0,
+        playback_started_at: null,
+      }),
+    [updateLeaderState]
+  );
+
   const setAyah = useCallback(
     (ayah: number) => updateLeaderState({ current_ayah: ayah, playback_position: 0, playback_started_at: new Date().toISOString() }),
     [updateLeaderState]
