@@ -198,6 +198,7 @@ export type Database = {
       }
       halaqa_sessions: {
         Row: {
+          content_type: string
           current_ayah: number
           ended_at: string | null
           id: string
@@ -213,6 +214,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          content_type?: string
           current_ayah?: number
           ended_at?: string | null
           id?: string
@@ -228,6 +230,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          content_type?: string
           current_ayah?: number
           ended_at?: string | null
           id?: string
