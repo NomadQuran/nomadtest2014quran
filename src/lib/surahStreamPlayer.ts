@@ -389,7 +389,11 @@ export class SurahStreamPlayer {
     this.audio.addEventListener('timeupdate', this.onTimeUpdateListener);
     this.audio.addEventListener('ended', this.onEndedListener);
     this.audio.addEventListener('error', this.onErrorListener);
-    if ((this.opts.repeatCount ?? 1) > 1) {
+    // Run the high-frequency boundary timer whenever we need precise
+    // ayah-boundary detection: per-ayah repeats (>1) OR range loop
+    // (so the loop snaps back exactly at ayahEnd's end without bleeding
+    // into the next ayah).
+    if ((this.opts.repeatCount ?? 1) > 1 || this.opts.loop) {
       this.repeatBoundaryTimer = window.setInterval(() => {
         this.handleRepeatBoundary();
       }, 25);
