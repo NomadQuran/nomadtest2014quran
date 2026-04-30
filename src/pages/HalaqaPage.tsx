@@ -504,7 +504,7 @@ const HalaqaPage: React.FC = () => {
               onClick={() => setLocalAyah(null)}
             >
               <Radio className="w-3.5 h-3.5" />
-              Re-sync to leader (Ayah {session.current_ayah})
+              Re-sync to leader ({positionLabel} {session.current_ayah})
             </Button>
           </div>
         )}
@@ -522,7 +522,7 @@ const HalaqaPage: React.FC = () => {
             ) : (
               <>
                 <div className="flex items-center justify-between mb-4 text-xs text-muted-foreground">
-                  <span>Ayah {displayedAyah} of {totalAyahs}</span>
+                  <span>{positionLabel} {displayedAyah} of {totalAyahs}</span>
                   {isOutOfSync && <span className="text-primary">Leader at {session.current_ayah}</span>}
                 </div>
 
