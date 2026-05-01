@@ -127,7 +127,7 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
           />
 
           <TabsContent value="quran" className="mt-3">
-            <ScrollArea className="h-72 border border-border rounded-lg">
+            <ScrollArea className="h-[55vh] max-h-72 border border-border rounded-lg">
               <div className="space-y-1 p-2">
                 {filteredSurahs.map((s) => (
                   <button
@@ -155,7 +155,7 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
           </TabsContent>
 
           <TabsContent value="hisn" className="mt-3">
-            <ScrollArea className="h-72 border border-border rounded-lg">
+            <ScrollArea className="h-[55vh] max-h-72 border border-border rounded-lg">
               <div className="space-y-1 p-2">
                 {filteredHisn.map((c) => (
                   <button
