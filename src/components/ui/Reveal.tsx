@@ -5,7 +5,6 @@ import { useRevealOnScroll } from '@/hooks/useRevealOnScroll';
 interface RevealProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Delay in ms before the fade-in starts (capped at ~400ms for staggers) */
   delay?: number;
-  as?: 'div' | 'li' | 'section' | 'article';
 }
 
 /**
@@ -17,20 +16,19 @@ const Reveal: React.FC<RevealProps> = ({
   delay = 0,
   className,
   style,
-  as: Tag = 'div',
   ...rest
 }) => {
   const { ref, visible } = useRevealOnScroll<HTMLDivElement>();
   const cappedDelay = Math.min(Math.max(delay, 0), 400);
   return (
-    <Tag
-      ref={ref as React.Ref<HTMLDivElement>}
+    <div
+      ref={ref}
       className={cn('reveal-on-scroll', visible && 'is-visible', className)}
       style={{ transitionDelay: cappedDelay ? `${cappedDelay}ms` : undefined, ...style }}
       {...rest}
     >
       {children}
-    </Tag>
+    </div>
   );
 };
 
