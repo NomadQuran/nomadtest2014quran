@@ -27,7 +27,7 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
       style={{ WebkitTapHighlightColor: 'transparent' }}
     >
       <div 
-        className="group relative rounded-xl p-3 shadow-soft transition-colors duration-200 border border-border/50 overflow-hidden"
+        className="group relative rounded-xl p-3 shadow-soft hover-lift border border-border/50 overflow-hidden"
         style={{ 
           backgroundColor: 'hsl(var(--custom-surah-card, var(--custom-card)) / 0.85)' 
         }}
