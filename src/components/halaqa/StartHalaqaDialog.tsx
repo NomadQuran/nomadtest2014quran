@@ -183,9 +183,9 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
           </TabsContent>
         </Tabs>
 
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button onClick={handleStart} disabled={starting}>
+        <DialogFooter className="flex-row justify-end gap-2">
+          <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button size="sm" onClick={handleStart} disabled={starting}>
             {starting ? 'Starting…' : 'Start Halaqa'}
           </Button>
         </DialogFooter>
