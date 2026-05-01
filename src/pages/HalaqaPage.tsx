@@ -526,47 +526,89 @@ const HalaqaPage: React.FC = () => {
                   {isOutOfSync && <span className="text-primary">Leader at {session.current_ayah}</span>}
                 </div>
 
-                {(() => {
-                  const isTajweed = !!(useTajweed && currentAyahData?.hasTajweed);
-                  const arabicText = isTajweed
-                    ? currentAyahData?.tajweedHtml ?? ''
-                    : currentAyahData?.plainArabic ?? '';
-                  const fontSizeRem = isTajweed
-                    ? `${2.1 * tajweedFontSize}rem`
-                    : `${2.1 * arabicFontSize}rem`;
-                  return isTajweed ? (
-                    <div className="rounded-xl text-center overflow-hidden border border-border/30 mb-4" style={{ backgroundColor: '#e8dcc8' }}>
-                      <div
-                        className="tajweed-text text-center inline-block"
-                        style={{ fontSize: fontSizeRem, direction: 'rtl', padding: '1rem', maxWidth: '100%' }}
-                        lang="ar"
-                        dangerouslySetInnerHTML={{ __html: arabicText || '...' }}
-                      />
-                    </div>
-                  ) : (
-                    <p
-                      className="text-right leading-loose font-arabic"
-                      style={{ fontSize: fontSizeRem, direction: 'rtl' }}
-                      lang="ar"
-                    >
-                      {arabicText || '...'}
-                    </p>
-                  );
-                })()}
+                {isHisn ? (
+                  (() => {
+                    const dua = hisnChapter?.duas[displayedAyah - 1];
+                    if (!dua) return <p className="text-center text-muted-foreground">...</p>;
+                    return (
+                      <>
+                        {(dua.reference || (dua.repeat && dua.repeat > 1)) && (
+                          <div className="flex items-center gap-2 mb-3 flex-wrap">
+                            {dua.reference && (
+                              <span className="text-xs text-muted-foreground">{dua.reference}</span>
+                            )}
+                            {dua.repeat && dua.repeat > 1 && (
+                              <span className="text-xs bg-accent/20 text-accent-foreground px-2 py-0.5 rounded-full">
+                                ×{dua.repeat}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                        <p
+                          className="font-dua leading-loose text-foreground text-right"
+                          style={{ fontSize: `${1.5 * arabicFontSize}rem`, direction: 'rtl' }}
+                          lang="ar"
+                        >
+                          {dua.arabic}
+                        </p>
+                        {dua.transliteration && (
+                          <p className="mt-4 text-sm italic leading-relaxed text-muted-foreground">
+                            {dua.transliteration}
+                          </p>
+                        )}
+                        {dua.translation && (
+                          <p className="mt-4 text-sm leading-relaxed text-foreground/80">
+                            {dua.translation}
+                          </p>
+                        )}
+                      </>
+                    );
+                  })()
+                ) : (
+                  <>
+                    {(() => {
+                      const isTajweed = !!(useTajweed && currentAyahData?.hasTajweed);
+                      const arabicText = isTajweed
+                        ? currentAyahData?.tajweedHtml ?? ''
+                        : currentAyahData?.plainArabic ?? '';
+                      const fontSizeRem = isTajweed
+                        ? `${2.1 * tajweedFontSize}rem`
+                        : `${2.1 * arabicFontSize}rem`;
+                      return isTajweed ? (
+                        <div className="rounded-xl text-center overflow-hidden border border-border/30 mb-4" style={{ backgroundColor: '#e8dcc8' }}>
+                          <div
+                            className="tajweed-text text-center inline-block"
+                            style={{ fontSize: fontSizeRem, direction: 'rtl', padding: '1rem', maxWidth: '100%' }}
+                            lang="ar"
+                            dangerouslySetInnerHTML={{ __html: arabicText || '...' }}
+                          />
+                        </div>
+                      ) : (
+                        <p
+                          className="text-right leading-loose font-arabic"
+                          style={{ fontSize: fontSizeRem, direction: 'rtl' }}
+                          lang="ar"
+                        >
+                          {arabicText || '...'}
+                        </p>
+                      );
+                    })()}
 
-                {showTransliteration && currentAyahData?.transliteration && (
-                  <p
-                    className="mt-4 text-sm italic leading-relaxed text-center"
-                    style={{ color: 'hsl(var(--custom-transliteration-text))' }}
-                  >
-                    {currentAyahData.transliteration}
-                  </p>
-                )}
+                    {showTransliteration && currentAyahData?.transliteration && (
+                      <p
+                        className="mt-4 text-sm italic leading-relaxed text-center"
+                        style={{ color: 'hsl(var(--custom-transliteration-text))' }}
+                      >
+                        {currentAyahData.transliteration}
+                      </p>
+                    )}
 
-                {showTranslation && currentAyahData?.translation && (
-                  <p className="mt-6 text-base leading-relaxed text-foreground/90">
-                    {currentAyahData.translation}
-                  </p>
+                    {showTranslation && currentAyahData?.translation && (
+                      <p className="mt-6 text-base leading-relaxed text-foreground/90">
+                        {currentAyahData.translation}
+                      </p>
+                    )}
+                  </>
                 )}
               </>
             )}

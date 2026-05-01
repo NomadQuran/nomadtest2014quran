@@ -95,9 +95,9 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
           Start Halaqa
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-md p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="flex items-center gap-2 text-base">
             <Radio className="w-4 h-4 text-destructive" />
             Start a Halaqa
           </DialogTitle>
@@ -109,13 +109,13 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
 
         <Tabs value={tab} onValueChange={(v) => { setTab(v as HalaqaContentType); setFilter(''); }}>
           <TabsList className="grid grid-cols-2 w-full">
-            <TabsTrigger value="quran" className="gap-1.5">
-              <BookOpen className="w-3.5 h-3.5" />
-              Quran
+            <TabsTrigger value="quran" className="gap-1 text-xs px-1">
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Quran</span>
             </TabsTrigger>
-            <TabsTrigger value="hisn" className="gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              Hisn al-Muslim
+            <TabsTrigger value="hisn" className="gap-1 text-xs px-1">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Hisn al-Muslim</span>
             </TabsTrigger>
           </TabsList>
 
@@ -127,7 +127,7 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
           />
 
           <TabsContent value="quran" className="mt-3">
-            <ScrollArea className="h-72 border border-border rounded-lg">
+            <ScrollArea className="h-[55vh] max-h-72 border border-border rounded-lg">
               <div className="space-y-1 p-2">
                 {filteredSurahs.map((s) => (
                   <button
@@ -155,7 +155,7 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
           </TabsContent>
 
           <TabsContent value="hisn" className="mt-3">
-            <ScrollArea className="h-72 border border-border rounded-lg">
+            <ScrollArea className="h-[55vh] max-h-72 border border-border rounded-lg">
               <div className="space-y-1 p-2">
                 {filteredHisn.map((c) => (
                   <button
@@ -183,9 +183,9 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
           </TabsContent>
         </Tabs>
 
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button onClick={handleStart} disabled={starting}>
+        <DialogFooter className="flex-row justify-end gap-2">
+          <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button size="sm" onClick={handleStart} disabled={starting}>
             {starting ? 'Starting…' : 'Start Halaqa'}
           </Button>
         </DialogFooter>
