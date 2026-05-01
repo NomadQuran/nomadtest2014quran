@@ -10,6 +10,7 @@ import { surahList } from '@/data/surahs';
 import { useQuran } from '@/context/QuranContext';
 import { useVirtualizedList } from '@/hooks/useVirtualizedList';
 import NomadMenu from '@/components/home/NomadMenu';
+import Reveal from '@/components/ui/Reveal';
 
 const BOOKMARKS_KEY = 'surah-bookmarks';
 
@@ -158,14 +159,15 @@ const Index: React.FC = () => {
             ).map((surah, i) => {
               const index = shouldVirtualize ? visibleRange.start + i : i;
               return (
-                <SurahCard
-                  key={surah.number}
-                  surah={surah}
-                  progress={surahProgressMap.get(surah.number) || 0}
-                  index={index}
-                  isBookmarked={bookmarkedSurahs.has(surah.number)}
-                  onToggleBookmark={toggleBookmark}
-                />
+                <Reveal key={surah.number} delay={Math.min(i * 25, 250)}>
+                  <SurahCard
+                    surah={surah}
+                    progress={surahProgressMap.get(surah.number) || 0}
+                    index={index}
+                    isBookmarked={bookmarkedSurahs.has(surah.number)}
+                    onToggleBookmark={toggleBookmark}
+                  />
+                </Reveal>
               );
             })}
             {shouldVirtualize && <div style={{ height: spacerBottomHeight }} />}
