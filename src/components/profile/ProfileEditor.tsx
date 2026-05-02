@@ -9,58 +9,7 @@ import { toast } from 'sonner';
 import { useProfile } from '@/context/ProfileContext';
 import { isUsernameClean } from '@/lib/usernameFilter';
 
-import cherryBlossoms from '@/assets/avatars/cherry-blossoms.jpg';
-import oceanSunset from '@/assets/avatars/ocean-sunset.jpg';
-import lavenderFields from '@/assets/avatars/lavender-fields.jpg';
-import redRose from '@/assets/avatars/red-rose.jpg';
-import mountainLake from '@/assets/avatars/mountain-lake.jpg';
-import jasmine from '@/assets/avatars/jasmine.jpg';
-import desertSunrise from '@/assets/avatars/desert-sunrise.jpg';
-import forestLight from '@/assets/avatars/forest-light.jpg';
-import colorTeal from '@/assets/avatars/color-teal.jpg';
-import colorTerracotta from '@/assets/avatars/color-terracotta.jpg';
-import colorSage from '@/assets/avatars/color-sage.jpg';
-import mountainsGolden from '@/assets/avatars/mountains-golden.jpg';
-import mountainsMisty from '@/assets/avatars/mountains-misty.jpg';
-import desertGolden from '@/assets/avatars/desert-golden.jpg';
-import desertOasis from '@/assets/avatars/desert-oasis.jpg';
-import mosqueTwilight from '@/assets/avatars/mosque-twilight.jpg';
-import mosqueGolden from '@/assets/avatars/mosque-golden.jpg';
-import seaTurquoise from '@/assets/avatars/sea-turquoise.jpg';
-import seaSunset from '@/assets/avatars/sea-sunset.jpg';
-import boatDhow from '@/assets/avatars/boat-dhow.jpg';
-
-
-const PRESET_AVATARS = [
-  // Colors
-  { id: 'color-teal', src: colorTeal, label: 'Teal' },
-  { id: 'color-terracotta', src: colorTerracotta, label: 'Terracotta' },
-  { id: 'color-sage', src: colorSage, label: 'Sage' },
-  // Flowers & Nature (original)
-  { id: 'cherry-blossoms', src: cherryBlossoms, label: 'Cherry Blossoms' },
-  { id: 'ocean-sunset', src: oceanSunset, label: 'Ocean Sunset' },
-  { id: 'lavender-fields', src: lavenderFields, label: 'Lavender Fields' },
-  { id: 'red-rose', src: redRose, label: 'Red Rose' },
-  { id: 'mountain-lake', src: mountainLake, label: 'Mountain Lake' },
-  { id: 'jasmine', src: jasmine, label: 'Jasmine' },
-  { id: 'desert-sunrise', src: desertSunrise, label: 'Desert Sunrise' },
-  { id: 'forest-light', src: forestLight, label: 'Forest Light' },
-  // Mountains
-  { id: 'mountains-golden', src: mountainsGolden, label: 'Golden Mountains' },
-  { id: 'mountains-misty', src: mountainsMisty, label: 'Misty Mountains' },
-  // Desert
-  { id: 'desert-golden', src: desertGolden, label: 'Golden Desert' },
-  { id: 'desert-oasis', src: desertOasis, label: 'Desert Oasis' },
-  // Mosques
-  { id: 'mosque-twilight', src: mosqueTwilight, label: 'Mosque Twilight' },
-  { id: 'mosque-golden', src: mosqueGolden, label: 'Golden Mosque' },
-  // Sea
-  { id: 'sea-turquoise', src: seaTurquoise, label: 'Turquoise Sea' },
-  { id: 'sea-sunset', src: seaSunset, label: 'Sea Sunset' },
-  // Boats
-  { id: 'boat-dhow', src: boatDhow, label: 'Dhow Boat' },
-  
-];
+import { PRESET_AVATARS, presetStorageValue, detectPresetId, resolveAvatarUrl } from '@/lib/avatarPresets';
 
 interface ProfileEditorProps {
   open: boolean;
