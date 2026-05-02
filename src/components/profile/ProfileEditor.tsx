@@ -29,14 +29,10 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
     }
   }, [profile?.username]);
 
-  // Detect if current avatar is a preset
+  // Detect if current avatar is a preset (handles legacy hashed paths too)
   React.useEffect(() => {
-    if (profile?.avatar_url) {
-      const match = PRESET_AVATARS.find(a => profile.avatar_url?.includes(a.id));
-      if (match) {
-        setSelectedAvatar(match.id);
-      }
-    }
+    const id = detectPresetId(profile?.avatar_url);
+    if (id) setSelectedAvatar(id);
   }, [profile?.avatar_url]);
 
   const usernameChangesUsed = profile?.username_changes ?? 0;
