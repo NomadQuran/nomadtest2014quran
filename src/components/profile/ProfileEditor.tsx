@@ -83,8 +83,8 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
     }
   };
 
-  const currentAvatarUrl = profile?.avatar_url || undefined;
-  const isExistingCustomAvatar = currentAvatarUrl && !PRESET_AVATARS.some(a => currentAvatarUrl.includes(a.id));
+  const currentAvatarUrl = resolveAvatarUrl(profile?.avatar_url);
+  const isExistingCustomAvatar = !!profile?.avatar_url && !detectPresetId(profile?.avatar_url);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
