@@ -63,12 +63,9 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
 
     const updates: Record<string, unknown> = { username: username.trim() };
 
-    // If a preset avatar was selected, save its path
+    // Save preset as a stable id, not the hashed bundle path.
     if (selectedAvatar) {
-      const preset = PRESET_AVATARS.find(a => a.id === selectedAvatar);
-      if (preset) {
-        updates.avatar_url = preset.src;
-      }
+      updates.avatar_url = presetStorageValue(selectedAvatar);
     }
 
     const { error } = await updateProfile(updates as any);
