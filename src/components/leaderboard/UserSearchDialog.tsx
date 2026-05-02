@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Search, UserPlus, UserCheck, Clock, User } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -86,7 +87,7 @@ const UserSearchDialog: React.FC<UserSearchDialogProps> = ({
               className="flex items-center gap-3 p-3 rounded-xl border border-border bg-card"
             >
               <Avatar className="w-10 h-10">
-                <AvatarImage src={profile.avatar_url || undefined} />
+                <AvatarImage src={resolveAvatarUrl(profile.avatar_url)} />
                 <AvatarFallback className="bg-primary/10 text-primary">
                   {profile.username?.charAt(0).toUpperCase() || <User className="w-4 h-4" />}
                 </AvatarFallback>

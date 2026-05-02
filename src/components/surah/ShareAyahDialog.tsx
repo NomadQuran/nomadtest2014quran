@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -214,7 +215,7 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
                   )}
                 >
                   <Avatar className="h-8 w-8">
-                    <AvatarImage src={friend.avatar_url || undefined} />
+                    <AvatarImage src={resolveAvatarUrl(friend.avatar_url)} />
                     <AvatarFallback className="text-xs">
                       {(friend.username || '?')[0].toUpperCase()}
                     </AvatarFallback>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Card } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Trophy, Users, ChevronRight } from 'lucide-react';
@@ -44,7 +45,7 @@ export const LeagueCardCompact = ({ league, getMembers, onClick }: LeagueCardCom
           <div className="flex -space-x-2">
             {memberAvatars.map((url, i) => (
               <Avatar key={i} className="w-6 h-6 border-2 border-card">
-                <AvatarImage src={url || undefined} />
+                <AvatarImage src={resolveAvatarUrl(url)} />
                 <AvatarFallback className="text-[8px] bg-muted">?</AvatarFallback>
               </Avatar>
             ))}

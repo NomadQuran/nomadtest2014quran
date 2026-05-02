@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Users, UserPlus, Search, Share2, Copy, MessageCircle, Swords, Activity, Trophy, Flame, Zap, BookOpen, Check, X, Clock, ArrowLeft, Send, UserX, UserCheck, Flag, Star, Heart } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
@@ -360,7 +361,7 @@ const FriendsPage: React.FC = () => {
                     return (
                       <Card key={p.id} className="p-3 flex items-center gap-3">
                         <Avatar className="w-10 h-10">
-                          <AvatarImage src={p.avatar_url || undefined} />
+                          <AvatarImage src={resolveAvatarUrl(p.avatar_url)} />
                           <AvatarFallback className="bg-primary/10 text-primary">{p.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
@@ -407,7 +408,7 @@ const FriendsPage: React.FC = () => {
                     {pendingReceived.map(req => (
                       <Card key={req.id} className="p-3 flex items-center gap-3">
                         <Avatar className="w-10 h-10">
-                          <AvatarImage src={req.profile?.avatar_url || undefined} />
+                          <AvatarImage src={resolveAvatarUrl(req.profile?.avatar_url)} />
                           <AvatarFallback className="bg-primary/10 text-primary">{req.profile?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
@@ -444,7 +445,7 @@ const FriendsPage: React.FC = () => {
                     {pendingSent.map(req => (
                       <Card key={req.id} className="p-3 flex items-center gap-3">
                         <Avatar className="w-8 h-8">
-                          <AvatarImage src={req.profile?.avatar_url || undefined} />
+                          <AvatarImage src={resolveAvatarUrl(req.profile?.avatar_url)} />
                           <AvatarFallback className="bg-muted text-muted-foreground text-xs">{req.profile?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
@@ -474,7 +475,7 @@ const FriendsPage: React.FC = () => {
                     {friends.map(friend => (
                       <Card key={friend.id} className="p-3 flex items-center gap-3">
                         <Avatar className="w-10 h-10">
-                          <AvatarImage src={friend.avatar_url || undefined} />
+                          <AvatarImage src={resolveAvatarUrl(friend.avatar_url)} />
                           <AvatarFallback className="bg-primary/10 text-primary">{friend.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
@@ -548,7 +549,7 @@ const FriendsPage: React.FC = () => {
                 activities.map(a => (
                   <Card key={a.id} className="p-3 flex items-start gap-3">
                     <Avatar className="w-8 h-8 mt-0.5">
-                      <AvatarImage src={a.profile?.avatar_url || undefined} />
+                      <AvatarImage src={resolveAvatarUrl(a.profile?.avatar_url)} />
                       <AvatarFallback className="bg-primary/10 text-primary text-xs">{a.profile?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
@@ -585,7 +586,7 @@ const FriendsPage: React.FC = () => {
                     <Card key={c.id} className="p-4">
                       <div className="flex items-center gap-3 mb-2">
                         <Avatar className="w-8 h-8">
-                          <AvatarImage src={opponent?.avatar_url || undefined} />
+                          <AvatarImage src={resolveAvatarUrl(opponent?.avatar_url)} />
                           <AvatarFallback className="bg-primary/10 text-primary text-xs">{opponent?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1">
@@ -661,7 +662,7 @@ const FriendsPage: React.FC = () => {
                     onClick={() => setChatFriendId(friend.id)}
                   >
                     <Avatar className="w-10 h-10">
-                      <AvatarImage src={friend.avatar_url || undefined} />
+                      <AvatarImage src={resolveAvatarUrl(friend.avatar_url)} />
                       <AvatarFallback className="bg-primary/10 text-primary">{friend.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
@@ -935,7 +936,7 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <Avatar className="w-8 h-8">
-            <AvatarImage src={friend.avatar_url || undefined} />
+            <AvatarImage src={resolveAvatarUrl(friend.avatar_url)} />
             <AvatarFallback className="bg-primary/10 text-primary text-xs">{friend.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
           </Avatar>
           <p className="font-medium">{friend.username || 'Anonymous'}</p>

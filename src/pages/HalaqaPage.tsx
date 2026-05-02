@@ -7,6 +7,7 @@
  *    sync), plus a "Re-sync to leader" pill if they've drifted (soft follow).
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play, Users, X, Radio } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -402,7 +403,7 @@ const HalaqaPage: React.FC = () => {
                     return (
                       <div key={p.id} className="flex items-center gap-3 p-2 rounded-lg bg-card/50">
                         <Avatar className="w-8 h-8">
-                          <AvatarImage src={prof?.avatar_url || undefined} />
+                          <AvatarImage src={resolveAvatarUrl(prof?.avatar_url)} />
                           <AvatarFallback>{prof?.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
                         </Avatar>
                         <span className="flex-1 truncate text-sm">{prof?.username || 'Member'}</span>

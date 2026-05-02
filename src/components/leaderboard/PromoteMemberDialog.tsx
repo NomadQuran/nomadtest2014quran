@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -88,7 +89,7 @@ export const PromoteMemberDialog = ({ members, currentUserId, onUpdate }: Promot
             nonAdminMembers.map(member => (
               <div key={member.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50">
                 <Avatar className="w-8 h-8">
-                  <AvatarImage src={member.profile?.avatar_url || undefined} />
+                  <AvatarImage src={resolveAvatarUrl(member.profile?.avatar_url)} />
                   <AvatarFallback>
                     {member.profile?.username?.[0]?.toUpperCase() || '?'}
                   </AvatarFallback>

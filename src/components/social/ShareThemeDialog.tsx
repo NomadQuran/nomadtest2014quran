@@ -10,6 +10,7 @@
  * Presets" named "From @sender".
  */
 import React, { useEffect, useMemo, useState } from 'react';
+import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Search, Send } from 'lucide-react';
 import {
   Dialog,
@@ -146,7 +147,7 @@ const ShareThemeDialog: React.FC<ShareThemeDialogProps> = ({ open, onOpenChange,
                       )}
                     >
                       <Avatar className="w-9 h-9 shrink-0">
-                        <AvatarImage src={friend.avatar_url || undefined} />
+                        <AvatarImage src={resolveAvatarUrl(friend.avatar_url)} />
                         <AvatarFallback className="bg-primary/10 text-primary text-xs">
                           {friend.username?.charAt(0).toUpperCase() || '?'}
                         </AvatarFallback>
