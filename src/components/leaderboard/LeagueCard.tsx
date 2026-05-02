@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -237,7 +238,7 @@ export const LeagueCard = ({
                           {index + 1}
                         </span>
                         <Avatar className="w-8 h-8">
-                          <AvatarImage src={profile.avatar_url || undefined} />
+                          <AvatarImage src={resolveAvatarUrl(profile.avatar_url)} />
                           <AvatarFallback>
                             {profile.username?.[0]?.toUpperCase() || '?'}
                           </AvatarFallback>

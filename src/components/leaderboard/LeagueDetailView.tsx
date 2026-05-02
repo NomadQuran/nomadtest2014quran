@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -362,7 +363,7 @@ export const LeagueDetailView = ({
                             {index + 1}
                           </span>
                           <Avatar className="w-8 h-8">
-                            <AvatarImage src={profile.avatar_url || undefined} />
+                            <AvatarImage src={resolveAvatarUrl(profile.avatar_url)} />
                             <AvatarFallback>{profile.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
                           </Avatar>
                           <span className="flex-1 truncate text-sm">{profile.username || 'Anonymous'}</span>
@@ -414,7 +415,7 @@ export const LeagueDetailView = ({
                       <div key={msg.id} className={cn("flex gap-2", isMine ? "flex-row-reverse" : "flex-row")}>
                         {!isMine && (
                           <Avatar className="w-6 h-6 shrink-0 mt-1">
-                            <AvatarImage src={msg.avatar_url || undefined} />
+                            <AvatarImage src={resolveAvatarUrl(msg.avatar_url)} />
                             <AvatarFallback className="text-[8px]">{msg.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
                           </Avatar>
                         )}

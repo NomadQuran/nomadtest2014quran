@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Search, Trash2, KeyRound, Pencil, Upload, User, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -262,7 +263,7 @@ const AdminUserManagement: React.FC = () => {
           <Card key={u.id} className="p-3">
             <div className="flex items-center gap-2.5">
               <Avatar className="w-10 h-10 shrink-0 border-2 border-background">
-                <AvatarImage src={u.avatar_url || undefined} />
+                <AvatarImage src={resolveAvatarUrl(u.avatar_url)} />
                 <AvatarFallback className="bg-primary/10 text-primary text-xs">
                   {u.username?.charAt(0).toUpperCase() || '?'}
                 </AvatarFallback>
@@ -412,7 +413,7 @@ const AdminUserManagement: React.FC = () => {
             {/* Current avatar */}
             <div className="flex items-center gap-3">
               <Avatar className="w-12 h-12 border-2 border-border shrink-0">
-                <AvatarImage src={editAvatarUser?.avatar_url || undefined} />
+                <AvatarImage src={resolveAvatarUrl(editAvatarUser?.avatar_url)} />
                 <AvatarFallback className="bg-primary/10 text-primary">
                   {editAvatarUser?.username?.charAt(0).toUpperCase() || '?'}
                 </AvatarFallback>

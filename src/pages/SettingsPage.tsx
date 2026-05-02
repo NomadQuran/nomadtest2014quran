@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Type, Trash2, BookOpen, User, LogOut, LogIn, Languages, Mail, Palette, Headphones, Users, Shield, Globe } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/layout/Header';
@@ -105,7 +106,7 @@ const SettingsPage: React.FC = () => {
                   className="w-full flex items-center gap-4 text-left"
                 >
                   <Avatar className="w-14 h-14 border-2 border-primary/20">
-                    <AvatarImage src={profile?.avatar_url || undefined} />
+                    <AvatarImage src={resolveAvatarUrl(profile?.avatar_url)} />
                     <AvatarFallback className="bg-primary/10 text-primary text-lg">
                       {profile?.username?.charAt(0).toUpperCase() || <User className="w-6 h-6" />}
                     </AvatarFallback>

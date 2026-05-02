@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Trophy, Zap, User, Users, UserPlus } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -136,7 +137,7 @@ const FriendsRankings: React.FC = () => {
               </div>
 
               <Avatar className="w-10 h-10 border-2 border-background">
-                <AvatarImage src={profile.avatar_url || undefined} />
+                <AvatarImage src={resolveAvatarUrl(profile.avatar_url)} />
                 <AvatarFallback className="bg-primary/10 text-primary">
                   {profile.username?.charAt(0).toUpperCase() || <User className="w-4 h-4" />}
                 </AvatarFallback>
