@@ -1286,7 +1286,7 @@ html, body {
 }
 
 .animate-slide-in-up {
-  animation: slide-in-up 0.4s ease-out forwards;
+  animation: slide-in-up 0.32s var(--ease-out-spring) forwards;
 }
 
 .animate-sparkle {
