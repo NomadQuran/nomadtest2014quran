@@ -123,7 +123,7 @@ const FriendsRankings: React.FC = () => {
             <div
               key={profile.id}
               className={cn(
-                "flex items-center gap-3 p-3 rounded-xl border transition-all",
+                "flex items-center gap-3 p-3 rounded-xl border transition-colors press",
                 isCurrentUser
                   ? "bg-primary/5 border-primary/30"
                   : "bg-card border-border hover:bg-muted/50"

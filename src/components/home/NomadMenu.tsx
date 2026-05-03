@@ -376,7 +376,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     <button
       key={`${type}-${surahNumber}-${ayahNumber ?? 0}`}
       onClick={() => navigateToSurah(surahNumber, ayahNumber)}
-      className="w-full flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 transition-colors text-left"
+      className="press w-full flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 transition-colors text-left"
       style={{ backgroundColor: 'hsl(var(--card) / 0.7)' }}
     >
       <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
@@ -464,7 +464,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
               </div>
             ) : dailyAyah ? (
               <div
-                className="rounded-2xl border border-border/50 p-6 cursor-pointer hover:border-primary/30 transition-colors max-w-sm mx-auto"
+                className="press hover-lift rounded-2xl border border-border/50 p-6 cursor-pointer hover:border-primary/30 transition-[border-color,box-shadow,background-color] max-w-sm mx-auto"
                 style={{ backgroundColor: 'hsl(var(--card) / 0.8)' }}
                 onClick={() => navigateToSurah(dailyAyah.surahNumber, dailyAyah.ayahNumber)}
               >
@@ -515,7 +515,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                   <button
                     key={`${h.surahNumber}-${i}`}
                     onClick={() => navigateToSurah(h.surahNumber)}
-                    className="w-full flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 transition-colors text-left"
+                    className="press w-full flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 transition-colors text-left"
                     style={{ backgroundColor: 'hsl(var(--card) / 0.7)' }}
                   >
                     <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
@@ -548,7 +548,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                 {/* Create folder button */}
                 <button
                   onClick={() => setShowCreateFolder(true)}
-                  className="w-full flex items-center gap-2 p-3 rounded-xl border border-dashed border-border/60 hover:border-primary/40 transition-colors text-muted-foreground hover:text-foreground"
+                  className="press w-full flex items-center gap-2 p-3 rounded-xl border border-dashed border-border/60 hover:border-primary/40 transition-colors text-muted-foreground hover:text-foreground"
                 >
                   <FolderPlus className="w-4 h-4" />
                   <span className="text-sm">New Folder</span>
@@ -709,7 +709,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
               <button
                 key={folder.id}
                 onClick={() => handleMoveToFolder(folder.id)}
-                className="w-full flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 hover:bg-muted/30 transition-colors text-left"
+                className="press w-full flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 hover:bg-muted/30 transition-colors text-left"
               >
                 <Folder className="w-4 h-4 text-primary" />
                 <span className="text-sm font-medium text-foreground">{folder.name}</span>
