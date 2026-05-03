@@ -10,6 +10,7 @@ import { surahList } from '@/data/surahs';
 import { useQuran } from '@/context/QuranContext';
 import { useVirtualizedList } from '@/hooks/useVirtualizedList';
 import NomadMenu from '@/components/home/NomadMenu';
+import StaggerItem from '@/components/ui/StaggerItem';
 
 const BOOKMARKS_KEY = 'surah-bookmarks';
 
@@ -158,14 +159,7 @@ const Index: React.FC = () => {
             ).map((surah, i) => {
               const index = shouldVirtualize ? visibleRange.start + i : i;
               return (
-                <div
-                  key={surah.number}
-                  className="animate-fade-in-up opacity-0"
-                  style={{
-                    animationDelay: `${Math.min(i * 25, 300)}ms`,
-                    animationFillMode: 'forwards',
-                  }}
-                >
+                <StaggerItem key={surah.number} index={i}>
                   <SurahCard
                     surah={surah}
                     progress={surahProgressMap.get(surah.number) || 0}
@@ -173,7 +167,7 @@ const Index: React.FC = () => {
                     isBookmarked={bookmarkedSurahs.has(surah.number)}
                     onToggleBookmark={toggleBookmark}
                   />
-                </div>
+                </StaggerItem>
               );
             })}
             {shouldVirtualize && <div style={{ height: spacerBottomHeight }} />}

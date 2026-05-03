@@ -13,6 +13,7 @@ import { ScrollToTop } from "./components/ScrollToTop";
 import { AudioProvider } from "@/context/AudioContext";
 import MiniPlayer from "@/components/layout/MiniPlayer";
 import PWAUpdatePrompt from "@/components/PWAUpdatePrompt";
+import PageTransition from "@/components/layout/PageTransition";
 
 // Lazy-loaded pages
 const Index = lazy(() => import("./pages/Index"));
@@ -44,18 +45,20 @@ const App = () => (
                 <ScrollToTop />
                 <MiniPlayer />
                 <Suspense fallback={<div className="min-h-screen bg-background" />}>
-                  <Routes>
-                    <Route path="/" element={<Index />} />
-                    <Route path="/auth" element={<AuthPage />} />
-                    <Route path="/surah/:surahNumber" element={<SurahPage />} />
-                    <Route path="/learn" element={<LearnPage />} />
-                    <Route path="/progress" element={<ProgressPage />} />
-                    <Route path="/settings" element={<SettingsPage />} />
-                    <Route path="/friends" element={<FriendsPage />} />
-                    <Route path="/admin" element={<AdminPage />} />
-                    <Route path="/halaqa/:sessionId" element={<HalaqaPage />} />
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
+                  <PageTransition>
+                    <Routes>
+                      <Route path="/" element={<Index />} />
+                      <Route path="/auth" element={<AuthPage />} />
+                      <Route path="/surah/:surahNumber" element={<SurahPage />} />
+                      <Route path="/learn" element={<LearnPage />} />
+                      <Route path="/progress" element={<ProgressPage />} />
+                      <Route path="/settings" element={<SettingsPage />} />
+                      <Route path="/friends" element={<FriendsPage />} />
+                      <Route path="/admin" element={<AdminPage />} />
+                      <Route path="/halaqa/:sessionId" element={<HalaqaPage />} />
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </PageTransition>
                 </Suspense>
               </AudioProvider>
             </BrowserRouter>
