@@ -27,7 +27,7 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
       style={{ WebkitTapHighlightColor: 'transparent' }}
     >
       <div 
-        className="group relative rounded-xl p-3 shadow-soft hover-lift border border-border/50 overflow-hidden"
+        className="group relative rounded-xl p-3 shadow-soft hover-lift press border border-border/50 overflow-hidden"
         style={{ 
           backgroundColor: 'hsl(var(--custom-surah-card, var(--custom-card)) / 0.85)' 
         }}
@@ -83,13 +83,14 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
             </div>
             <button
               onClick={handleBookmarkClick}
-              className="p-1 rounded-lg hover:bg-background/50 transition-colors"
+              className="press-sm p-1 rounded-lg hover:bg-background/50 transition-colors"
             >
               <Bookmark 
+                key={isBookmarked ? 'on' : 'off'}
                 className={cn(
-                  "w-4 h-4 transition-all duration-300",
+                  "w-4 h-4 transition-colors duration-200",
                   isBookmarked 
-                    ? "fill-gold text-gold" 
+                    ? "fill-gold text-gold animate-pop" 
                     : "text-muted-foreground hover:text-gold"
                 )} 
               />
