@@ -14,6 +14,7 @@ import { AudioProvider } from "@/context/AudioContext";
 import MiniPlayer from "@/components/layout/MiniPlayer";
 import PWAUpdatePrompt from "@/components/PWAUpdatePrompt";
 import PageTransition from "@/components/PageTransition";
+import TabSwipeNavigator from "@/components/TabSwipeNavigator";
 
 // Lazy-loaded pages
 const Index = lazy(() => import("./pages/Index"));
@@ -43,6 +44,7 @@ const App = () => (
             <BrowserRouter>
               <AudioProvider>
                 <ScrollToTop />
+                <TabSwipeNavigator />
                 <MiniPlayer />
                 <Suspense fallback={<div className="min-h-screen bg-background" />}>
                   <Routes>
