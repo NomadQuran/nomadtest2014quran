@@ -20,15 +20,20 @@ const PageTransition: React.FC<{ children: React.ReactNode }> = ({ children }) =
   const [animKey, setAnimKey] = useState(location.key);
 
   useEffect(() => {
-    const state = (window.history.state ?? {}) as { idx?: number };
+    const state = (window.history.state ?? {}) as { idx?: number; usr?: { swipeDir?: 'forward' | 'back' } };
     const currentIdx = typeof state.idx === "number" ? state.idx : 0;
+    const swipeDir = state.usr?.swipeDir;
 
     if (lastIdxRef.current === null) {
       lastIdxRef.current = currentIdx;
       return;
     }
 
-    setDirection(currentIdx < lastIdxRef.current ? "back" : "forward");
+    // Prefer explicit swipe-direction hint when present (sibling-tab navigation),
+    // otherwise infer from history index (browser back/forward).
+    const dir: "forward" | "back" =
+      swipeDir ?? (currentIdx < lastIdxRef.current ? "back" : "forward");
+    setDirection(dir);
     lastIdxRef.current = currentIdx;
     setAnimKey(location.key);
     setAnimating(true);
