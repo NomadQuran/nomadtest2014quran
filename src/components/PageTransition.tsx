@@ -3,17 +3,20 @@ import { useLocation } from "react-router-dom";
 
 /**
  * iOS-style horizontal page transition.
- * - Forward navigation: new page slides in from the right.
- * - Back navigation: new page slides in from the left.
  *
- * Direction is inferred by tracking history.state.idx across location changes.
+ * IMPORTANT: A wrapping element with `transform` creates a new containing
+ * block, which breaks `position: fixed` children (background layer, bottom
+ * nav). To avoid this, we only apply the transform DURING the animation,
+ * then switch the wrapper to `display: contents` so it disappears from the
+ * layout/stacking tree entirely.
  */
-const HISTORY_KEY = "__nav_idx_stack";
+const ANIM_MS = 320;
 
 const PageTransition: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
   const lastIdxRef = useRef<number | null>(null);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
+  const [animating, setAnimating] = useState(false);
   const [animKey, setAnimKey] = useState(location.key);
 
   useEffect(() => {
@@ -28,13 +31,23 @@ const PageTransition: React.FC<{ children: React.ReactNode }> = ({ children }) =
     setDirection(currentIdx < lastIdxRef.current ? "back" : "forward");
     lastIdxRef.current = currentIdx;
     setAnimKey(location.key);
+    setAnimating(true);
+    const t = setTimeout(() => setAnimating(false), ANIM_MS + 20);
+    return () => clearTimeout(t);
   }, [location.key]);
+
+  // Once the animation is done, render as `display: contents` so this
+  // wrapper does NOT create a containing block / stacking context. This
+  // keeps `position: fixed` children (BackgroundLayer, BottomNav) anchored
+  // to the viewport and preserves the original layout.
+  if (!animating) {
+    return <div style={{ display: "contents" }}>{children}</div>;
+  }
 
   return (
     <div
       key={animKey}
       className={`page-transition ${direction === "back" ? "enter-back" : "enter-forward"}`}
-      style={{ minHeight: "100%" }}
     >
       {children}
     </div>

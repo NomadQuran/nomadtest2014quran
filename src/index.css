@@ -1244,32 +1244,27 @@ html, body {
   animation: ring-expand 0.6s ease-out forwards;
 }
 
-/* ===== iOS-style page transitions ===== */
+/* ===== iOS-style page transitions =====
+   Note: the wrapper only exists during the animation. After it finishes
+   the wrapper switches to `display: contents` (see PageTransition.tsx) so
+   it does NOT create a containing block — keeping fixed-position children
+   (background layer, bottom nav) anchored to the viewport. */
 @keyframes page-slide-in-from-right {
   from { transform: translate3d(100%, 0, 0); }
   to   { transform: translate3d(0, 0, 0); }
 }
-@keyframes page-slide-out-to-left {
-  from { transform: translate3d(0, 0, 0); opacity: 1; }
-  to   { transform: translate3d(-30%, 0, 0); opacity: 0.6; }
-}
 @keyframes page-slide-in-from-left {
-  from { transform: translate3d(-30%, 0, 0); opacity: 0.6; }
+  from { transform: translate3d(-20%, 0, 0); opacity: 0.85; }
   to   { transform: translate3d(0, 0, 0); opacity: 1; }
-}
-@keyframes page-slide-out-to-right {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(100%, 0, 0); }
 }
 
 .page-transition {
-  will-change: transform, opacity;
   animation-duration: 320ms;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
   animation-fill-mode: both;
 }
-.page-transition.enter-forward  { animation-name: page-slide-in-from-right; }
-.page-transition.enter-back     { animation-name: page-slide-in-from-left; }
+.page-transition.enter-forward { animation-name: page-slide-in-from-right; }
+.page-transition.enter-back    { animation-name: page-slide-in-from-left; }
 
 @media (prefers-reduced-motion: reduce) {
   .page-transition { animation: none !important; }
