@@ -23,7 +23,7 @@ const DailyChallengeCard: React.FC<DailyChallengeCardProps> = ({
     <button
       onClick={onClick}
       className={cn(
-        "w-full text-left rounded-2xl p-5 transition-all border press hover-lift",
+        "w-full text-left rounded-2xl p-5 transition-all border",
         completed 
           ? "bg-primary/10 border-primary/30" 
           : "bg-card border-border hover:border-primary/50"

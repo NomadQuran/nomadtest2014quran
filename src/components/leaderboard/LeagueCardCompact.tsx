@@ -27,7 +27,7 @@ export const LeagueCardCompact = ({ league, getMembers, onClick }: LeagueCardCom
 
   return (
     <Card
-      className="p-4 cursor-pointer hover:border-primary/40 transition-[border-color,box-shadow,background-color] press hover-lift"
+      className="p-4 cursor-pointer hover:border-primary/40 transition-all active:scale-[0.98]"
       onClick={onClick}
     >
       <div className="flex items-center gap-3">

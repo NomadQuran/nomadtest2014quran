@@ -77,7 +77,7 @@ const LeaderboardList: React.FC = () => {
       <div
         key={profile.id}
         className={cn(
-          "flex items-center gap-3 p-3 rounded-xl border transition-colors press",
+          "flex items-center gap-3 p-3 rounded-xl border transition-all",
           isCurrentUser 
             ? "bg-primary/5 border-primary/30" 
             : "bg-card border-border hover:bg-muted/50"
@@ -156,7 +156,7 @@ const LeaderboardList: React.FC = () => {
             <div
               key={entry.user_id}
               className={cn(
-                "flex items-center gap-3 p-3 rounded-xl border transition-colors press",
+                "flex items-center gap-3 p-3 rounded-xl border transition-all",
                 isCurrentUser 
                   ? "bg-primary/5 border-primary/30" 
                   : "bg-card border-border hover:bg-muted/50"

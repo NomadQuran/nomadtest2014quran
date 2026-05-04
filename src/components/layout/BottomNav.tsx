@@ -33,13 +33,13 @@ const BottomNav: React.FC = () => {
               key={path}
               to={path}
               className={cn(
-                "press flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-xl transition-colors duration-200",
+                "flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200",
                 isActive 
                   ? "text-primary" 
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Icon className={cn("w-5 h-5 transition-transform duration-200 ease-[cubic-bezier(0.34,1.4,0.64,1)]", isActive && "scale-110")} />
+              <Icon className="w-5 h-5" />
               <span className="text-[10px] font-medium leading-none">{label}</span>
             </Link>
           );
