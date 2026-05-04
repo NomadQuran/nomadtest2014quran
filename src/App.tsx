@@ -44,6 +44,7 @@ const App = () => (
             <BrowserRouter>
               <AudioProvider>
                 <ScrollToTop />
+                <TabSwipeNavigator />
                 <MiniPlayer />
                 <Suspense fallback={<div className="min-h-screen bg-background" />}>
                   <Routes>
