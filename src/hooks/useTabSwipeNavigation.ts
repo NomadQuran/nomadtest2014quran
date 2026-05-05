@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { triggerHaptic } from './useHapticFeedback';
 
 /**
  * Horizontal swipe navigation between the 5 main tabs.
