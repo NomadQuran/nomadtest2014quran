@@ -55,12 +55,30 @@ export const useTabSwipeNavigation = () => {
       startRef.current = null;
       if (!start) return;
 
+      // Disable swipe nav whenever the bottom nav isn't visible (e.g. focus/immersive modes)
+      const navEl = document.querySelector('[data-bottom-nav]') as HTMLElement | null;
+      if (!navEl || navEl.offsetParent === null) return;
+
       const touch = e.changedTouches[0];
       const dx = touch.clientX - start.x;
       const dy = touch.clientY - start.y;
       const dt = Date.now() - start.t;
 
       if (dt > SWIPE_MAX_DURATION) return;
+      if (Math.abs(dy) > SWIPE_MAX_OFF_AXIS) return;
+      if (Math.abs(dx) < SWIPE_THRESHOLD) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.5) return; // must be clearly horizontal
+
+      if (dx < 0 && currentIdx < TAB_ORDER.length - 1) {
+        // swipe left → next tab (forward animation)
+        triggerHaptic('light');
+        navigate(TAB_ORDER[currentIdx + 1], { state: { swipeDir: 'forward' } });
+      } else if (dx > 0 && currentIdx > 0) {
+        // swipe right → previous tab (back animation)
+        triggerHaptic('light');
+        navigate(TAB_ORDER[currentIdx - 1], { state: { swipeDir: 'back' } });
+      }
+    };
       if (Math.abs(dy) > SWIPE_MAX_OFF_AXIS) return;
       if (Math.abs(dx) < SWIPE_THRESHOLD) return;
       if (Math.abs(dx) < Math.abs(dy) * 1.5) return; // must be clearly horizontal
