@@ -54,8 +54,9 @@ export const useTabSwipeNavigation = () => {
   const startRef = useRef<{ x: number; y: number; t: number } | null>(null);
 
   useEffect(() => {
-    const currentIdx = TAB_ORDER.indexOf(location.pathname);
+    const currentIdx = TAB_ORDER.indexOf(location.pathname as TabPath);
     if (currentIdx === -1) return; // not on a main tab
+    const thresholds = TAB_THRESHOLDS[location.pathname as TabPath];
 
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) {
