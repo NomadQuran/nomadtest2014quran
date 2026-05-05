@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { triggerHaptic } from './useHapticFeedback';
 
 /**
  * Horizontal swipe navigation between the 5 main tabs.
@@ -54,6 +55,10 @@ export const useTabSwipeNavigation = () => {
       startRef.current = null;
       if (!start) return;
 
+      // Disable swipe nav whenever the bottom nav isn't visible (e.g. focus/immersive modes)
+      const navEl = document.querySelector('[data-bottom-nav]') as HTMLElement | null;
+      if (!navEl || navEl.offsetParent === null) return;
+
       const touch = e.changedTouches[0];
       const dx = touch.clientX - start.x;
       const dy = touch.clientY - start.y;
@@ -66,9 +71,11 @@ export const useTabSwipeNavigation = () => {
 
       if (dx < 0 && currentIdx < TAB_ORDER.length - 1) {
         // swipe left → next tab (forward animation)
+        triggerHaptic('light');
         navigate(TAB_ORDER[currentIdx + 1], { state: { swipeDir: 'forward' } });
       } else if (dx > 0 && currentIdx > 0) {
         // swipe right → previous tab (back animation)
+        triggerHaptic('light');
         navigate(TAB_ORDER[currentIdx - 1], { state: { swipeDir: 'back' } });
       }
     };
