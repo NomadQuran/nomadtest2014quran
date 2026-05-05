@@ -95,100 +95,102 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
           Start Halaqa
         </Button>
       </DialogTrigger>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-md p-4 sm:p-6">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-base">
-            <Radio className="w-4 h-4 text-destructive" />
-            Start a Halaqa
-          </DialogTitle>
-        </DialogHeader>
-        <p className="text-xs text-muted-foreground">
-          Members of this league will be notified and can join. You'll control the content
-          and audio for everyone.
-        </p>
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-md p-4 sm:p-6 rounded-2xl overflow-hidden">
+        <div className="min-w-0 flex flex-col gap-3">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base">
+              <Radio className="w-4 h-4 text-destructive" />
+              Start a Halaqa
+            </DialogTitle>
+          </DialogHeader>
+          <p className="text-xs text-muted-foreground">
+            Members of this league will be notified and can join. You'll control the content
+            and audio for everyone.
+          </p>
 
-        <Tabs value={tab} onValueChange={(v) => { setTab(v as HalaqaContentType); setFilter(''); }}>
-          <TabsList className="grid grid-cols-2 w-full">
-            <TabsTrigger value="quran" className="gap-1 text-xs px-1">
-              <BookOpen className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">Quran</span>
-            </TabsTrigger>
-            <TabsTrigger value="hisn" className="gap-1 text-xs px-1">
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">Hisn al-Muslim</span>
-            </TabsTrigger>
-          </TabsList>
+          <Tabs value={tab} onValueChange={(v) => { setTab(v as HalaqaContentType); setFilter(''); }} className="min-w-0">
+            <TabsList className="grid grid-cols-2 w-full">
+              <TabsTrigger value="quran" className="gap-1 text-xs px-1 min-w-0">
+                <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Quran</span>
+              </TabsTrigger>
+              <TabsTrigger value="hisn" className="gap-1 text-xs px-1 min-w-0">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Hisn al-Muslim</span>
+              </TabsTrigger>
+            </TabsList>
 
-          <Input
-            placeholder={tab === 'quran' ? 'Search surah…' : 'Search chapter…'}
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            className="mt-3"
-          />
+            <Input
+              placeholder={tab === 'quran' ? 'Search surah…' : 'Search chapter…'}
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              className="mt-3"
+            />
 
-          <TabsContent value="quran" className="mt-3">
-            <ScrollArea className="h-[55vh] max-h-72 border border-border rounded-lg">
-              <div className="space-y-1 p-2">
-                {filteredSurahs.map((s) => (
-                  <button
-                    key={s.number}
-                    onClick={() => setSurahNumber(s.number)}
-                    className={cn(
-                      'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors',
-                      s.number === surahNumber && 'bg-primary/10 ring-1 ring-primary/40'
-                    )}
-                  >
-                    <span className="w-7 text-center text-xs font-bold text-muted-foreground">
-                      {s.number}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{s.englishName}</p>
-                      <p className="text-xs text-muted-foreground truncate">
-                        {s.englishNameTranslation}
-                      </p>
-                    </div>
-                    <span className="text-[10px] text-muted-foreground">{s.numberOfAyahs} ayahs</span>
-                  </button>
-                ))}
-              </div>
-            </ScrollArea>
-          </TabsContent>
+            <TabsContent value="quran" className="mt-3 min-w-0">
+              <ScrollArea className="h-[55vh] max-h-72 border border-border rounded-lg">
+                <div className="space-y-1 p-2 min-w-0">
+                  {filteredSurahs.map((s) => (
+                    <button
+                      key={s.number}
+                      onClick={() => setSurahNumber(s.number)}
+                      className={cn(
+                        'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors min-w-0',
+                        s.number === surahNumber && 'bg-primary/10 ring-1 ring-primary/40'
+                      )}
+                    >
+                      <span className="w-7 text-center text-xs font-bold text-muted-foreground shrink-0">
+                        {s.number}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">{s.englishName}</p>
+                        <p className="text-xs text-muted-foreground truncate">
+                          {s.englishNameTranslation}
+                        </p>
+                      </div>
+                      <span className="text-[10px] text-muted-foreground shrink-0">{s.numberOfAyahs} ayahs</span>
+                    </button>
+                  ))}
+                </div>
+              </ScrollArea>
+            </TabsContent>
 
-          <TabsContent value="hisn" className="mt-3">
-            <ScrollArea className="h-[55vh] max-h-72 border border-border rounded-lg">
-              <div className="space-y-1 p-2">
-                {filteredHisn.map((c) => (
-                  <button
-                    key={c.id}
-                    onClick={() => setHisnChapterId(c.id)}
-                    className={cn(
-                      'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors',
-                      c.id === hisnChapterId && 'bg-primary/10 ring-1 ring-primary/40'
-                    )}
-                  >
-                    <span className="w-7 text-center text-xs font-bold text-muted-foreground">
-                      {c.id}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate capitalize">{c.name}</p>
-                      <p className="text-xs text-muted-foreground truncate font-dua text-right" dir="rtl">
-                        {c.arabicName}
-                      </p>
-                    </div>
-                    <span className="text-[10px] text-muted-foreground">{c.duas.length} duas</span>
-                  </button>
-                ))}
-              </div>
-            </ScrollArea>
-          </TabsContent>
-        </Tabs>
+            <TabsContent value="hisn" className="mt-3 min-w-0">
+              <ScrollArea className="h-[55vh] max-h-72 border border-border rounded-lg">
+                <div className="space-y-1 p-2 min-w-0">
+                  {filteredHisn.map((c) => (
+                    <button
+                      key={c.id}
+                      onClick={() => setHisnChapterId(c.id)}
+                      className={cn(
+                        'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors min-w-0',
+                        c.id === hisnChapterId && 'bg-primary/10 ring-1 ring-primary/40'
+                      )}
+                    >
+                      <span className="w-7 text-center text-xs font-bold text-muted-foreground shrink-0">
+                        {c.id}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate capitalize">{c.name}</p>
+                        <p className="text-xs text-muted-foreground truncate font-dua text-right" dir="rtl">
+                          {c.arabicName}
+                        </p>
+                      </div>
+                      <span className="text-[10px] text-muted-foreground shrink-0">{c.duas.length} duas</span>
+                    </button>
+                  ))}
+                </div>
+              </ScrollArea>
+            </TabsContent>
+          </Tabs>
 
-        <DialogFooter className="flex-row justify-end gap-2">
-          <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button size="sm" onClick={handleStart} disabled={starting}>
-            {starting ? 'Starting…' : 'Start Halaqa'}
-          </Button>
-        </DialogFooter>
+          <DialogFooter className="flex-row justify-end gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button size="sm" onClick={handleStart} disabled={starting}>
+              {starting ? 'Starting…' : 'Start Halaqa'}
+            </Button>
+          </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );
