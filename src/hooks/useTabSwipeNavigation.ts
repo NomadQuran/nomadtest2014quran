@@ -55,9 +55,12 @@ export const useTabSwipeNavigation = () => {
       startRef.current = null;
       if (!start) return;
 
-      // Disable swipe nav whenever the bottom nav isn't visible (e.g. focus/immersive modes)
+      // Disable swipe nav whenever the bottom nav isn't visible (e.g. focus/immersive modes).
+      // NOTE: offsetParent is always null for position:fixed elements — use getBoundingClientRect instead.
       const navEl = document.querySelector('[data-bottom-nav]') as HTMLElement | null;
-      if (!navEl || navEl.offsetParent === null) return;
+      if (!navEl) return;
+      const rect = navEl.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
 
       const touch = e.changedTouches[0];
       const dx = touch.clientX - start.x;
