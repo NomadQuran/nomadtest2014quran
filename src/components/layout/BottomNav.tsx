@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { BookOpen, GraduationCap, Settings, BarChart3, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -11,8 +11,24 @@ const navItems = [
   { icon: Settings, label: 'Settings', path: '/settings' },
 ];
 
+const TAB_PATHS = navItems.map((i) => i.path);
+
 const BottomNav: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const currentIdx = TAB_PATHS.indexOf(
+    location.pathname.startsWith('/surah') ? '/' : location.pathname
+  );
+
+  const handleNav = (e: React.MouseEvent, path: string, targetIdx: number) => {
+    e.preventDefault();
+    if (path === location.pathname) return;
+    // Match swipe behavior: tabs to the LEFT animate as 'back', tabs to the RIGHT as 'forward'.
+    const swipeDir =
+      currentIdx !== -1 && targetIdx < currentIdx ? 'back' : 'forward';
+    navigate(path, { state: { swipeDir } });
+  };
 
   return (
     <nav data-bottom-nav className="fixed bottom-4 left-0 right-0 z-[100] px-4" style={{ touchAction: 'manipulation' }}>
@@ -24,14 +40,15 @@ const BottomNav: React.FC = () => {
           WebkitBackdropFilter: 'blur(16px)',
         }}
       >
-        {navItems.map(({ icon: Icon, label, path }) => {
+        {navItems.map(({ icon: Icon, label, path }, idx) => {
           const isActive = location.pathname === path || 
             (path === '/' && location.pathname.startsWith('/surah'));
           
           return (
-            <Link
+            <a
               key={path}
-              to={path}
+              href={path}
+              onClick={(e) => handleNav(e, path, idx)}
               className={cn(
                 "flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200",
                 isActive 
@@ -41,7 +58,7 @@ const BottomNav: React.FC = () => {
             >
               <Icon className="w-5 h-5" />
               <span className="text-[10px] font-medium leading-none">{label}</span>
-            </Link>
+            </a>
           );
         })}
       </div>
