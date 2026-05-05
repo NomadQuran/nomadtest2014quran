@@ -14,12 +14,39 @@ import { triggerHaptic } from './useHapticFeedback';
  * automatically. We do NOT use `navigate(-1)` for back swipes because the
  * previous history entry might not be a sibling tab.
  */
-const TAB_ORDER = ['/', '/learn', '/friends', '/progress', '/settings'];
+const TAB_ORDER = ['/', '/learn', '/friends', '/progress', '/settings'] as const;
+type TabPath = typeof TAB_ORDER[number];
 
-const SWIPE_THRESHOLD = 60;        // px — minimum horizontal distance
-const SWIPE_MAX_OFF_AXIS = 50;     // px — vertical drift tolerance
-const SWIPE_MAX_DURATION = 500;    // ms — must be a flick, not a slow drag
-const EDGE_IGNORE = 20;            // px — ignore edge swipes (browser back)
+interface SwipeThresholds {
+  /** Minimum horizontal distance in px to trigger navigation. */
+  distance: number;
+  /** Maximum gesture duration in ms (must be a flick, not a slow drag). */
+  duration: number;
+  /** Maximum vertical drift in px before the gesture is rejected. */
+  offAxis: number;
+  /** Horizontal/vertical ratio — gesture must be this much more horizontal than vertical. */
+  ratio: number;
+}
+
+// Shared baseline — every tab uses these unless overridden, so navigation feels identical.
+const DEFAULT_THRESHOLDS: SwipeThresholds = {
+  distance: 60,
+  duration: 500,
+  offAxis: 50,
+  ratio: 1.5,
+};
+
+// Per-tab overrides. Keep all tabs on the defaults for consistent behavior;
+// individual tabs can be tuned here without affecting the others.
+const TAB_THRESHOLDS: Record<TabPath, SwipeThresholds> = {
+  '/':         { ...DEFAULT_THRESHOLDS },
+  '/learn':    { ...DEFAULT_THRESHOLDS },
+  '/friends':  { ...DEFAULT_THRESHOLDS },
+  '/progress': { ...DEFAULT_THRESHOLDS },
+  '/settings': { ...DEFAULT_THRESHOLDS },
+};
+
+const EDGE_IGNORE = 20; // px — ignore edge swipes (browser back gesture conflict)
 
 export const useTabSwipeNavigation = () => {
   const navigate = useNavigate();
