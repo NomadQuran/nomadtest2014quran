@@ -95,10 +95,10 @@ export const useTabSwipeNavigation = () => {
       const dy = touch.clientY - start.y;
       const dt = Date.now() - start.t;
 
-      if (dt > SWIPE_MAX_DURATION) return;
-      if (Math.abs(dy) > SWIPE_MAX_OFF_AXIS) return;
-      if (Math.abs(dx) < SWIPE_THRESHOLD) return;
-      if (Math.abs(dx) < Math.abs(dy) * 1.5) return; // must be clearly horizontal
+      if (dt > thresholds.duration) return;
+      if (Math.abs(dy) > thresholds.offAxis) return;
+      if (Math.abs(dx) < thresholds.distance) return;
+      if (Math.abs(dx) < Math.abs(dy) * thresholds.ratio) return; // must be clearly horizontal
 
       if (dx < 0 && currentIdx < TAB_ORDER.length - 1) {
         // swipe left → next tab (forward animation)
