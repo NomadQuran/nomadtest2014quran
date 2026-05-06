@@ -202,27 +202,41 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
           <TabsContent value="quran" className="flex-1 min-h-0 mt-3 px-4 pb-2 data-[state=inactive]:hidden" forceMount>
             <ScrollArea className="h-full border border-border rounded-lg">
               <div className="space-y-1 p-2 min-w-0">
-                {filteredSurahs.map((s) => (
-                  <button
-                    key={s.number}
-                    onClick={() => setSurahNumber(s.number)}
-                    className={cn(
-                      'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors min-w-0',
-                      s.number === surahNumber && 'bg-primary/10 ring-1 ring-primary/40'
-                    )}
-                  >
-                    <span className="w-7 text-center text-xs font-bold text-muted-foreground shrink-0">
-                      {s.number}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{s.englishName}</p>
-                      <p className="text-xs text-muted-foreground truncate">
-                        {s.englishNameTranslation}
-                      </p>
+                {filteredSurahs.map((s) => {
+                  const bm = surahBookmarks.has(s.number);
+                  return (
+                    <div
+                      key={s.number}
+                      className={cn(
+                        'w-full flex items-center gap-2 p-2 rounded-md hover:bg-accent transition-colors min-w-0',
+                        s.number === surahNumber && 'bg-primary/10 ring-1 ring-primary/40'
+                      )}
+                    >
+                      <button
+                        onClick={(e) => { e.stopPropagation(); toggleSurahBookmark(s.number); }}
+                        className="shrink-0 p-1 rounded hover:bg-background/50"
+                        aria-label={bm ? 'Remove bookmark' : 'Add bookmark'}
+                      >
+                        <Bookmark className={cn('w-4 h-4', bm ? 'fill-primary text-primary' : 'text-muted-foreground')} />
+                      </button>
+                      <button
+                        onClick={() => setSurahNumber(s.number)}
+                        className="flex-1 flex items-center gap-3 min-w-0 text-left"
+                      >
+                        <span className="w-7 text-center text-xs font-bold text-muted-foreground shrink-0">
+                          {s.number}
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium truncate">{s.englishName}</p>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {s.englishNameTranslation}
+                          </p>
+                        </div>
+                        <span className="text-[10px] text-muted-foreground shrink-0">{s.numberOfAyahs} ayahs</span>
+                      </button>
                     </div>
-                    <span className="text-[10px] text-muted-foreground shrink-0">{s.numberOfAyahs} ayahs</span>
-                  </button>
-                ))}
+                  );
+                })}
               </div>
             </ScrollArea>
           </TabsContent>
