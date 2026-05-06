@@ -65,6 +65,12 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
   const [tab, setTab] = useState<DialogTab>('quran');
   const [surahNumber, setSurahNumber] = useState<number>(1);
   const [hisnChapterId, setHisnChapterId] = useState<number>(1);
+  /**
+   * Starting position within the selected Hisn chapter (1-based dua index).
+   * Set when a Hisn *dua* bookmark is picked so the halaqa opens directly
+   * on that dua. Resets to 1 whenever the chapter changes via any other path.
+   */
+  const [hisnStartDuaPos, setHisnStartDuaPos] = useState<number>(1);
   const [filter, setFilter] = useState('');
   const [starting, setStarting] = useState(false);
 
@@ -89,9 +95,9 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
     } catch { setHisnDuaBookmarks([]); }
   }, [open]);
 
-  // Map bookmarked dua IDs → their parent Hisn chapter (deduped, preserving order)
+  // Map bookmarked dua IDs → chapter + dua position. One entry per
+  // bookmarked dua so the user can pick the exact dua to start on.
   const bookmarkedHisnEntries = useMemo(() => {
-    const seen = new Set<number>();
     const out: { chapter: typeof hisnAlMuslim[number]; duaId: number; duaPosition: number }[] = [];
     for (const idStr of hisnDuaBookmarks) {
       const duaId = Number(idStr);
@@ -99,10 +105,7 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
       for (const chapter of hisnAlMuslim) {
         const pos = chapter.duas.findIndex(d => d.id === duaId);
         if (pos >= 0) {
-          if (!seen.has(chapter.id)) {
-            out.push({ chapter, duaId, duaPosition: pos + 1 });
-            seen.add(chapter.id);
-          }
+          out.push({ chapter, duaId, duaPosition: pos + 1 });
           break;
         }
       }
@@ -152,8 +155,9 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
     setSurahNumber(n);
     setTab('quran');
   }, []);
-  const pickBookmarkedHisnChapter = useCallback((id: number) => {
+  const pickBookmarkedHisnChapter = useCallback((id: number, duaPosition: number = 1) => {
     setHisnChapterId(id);
+    setHisnStartDuaPos(Math.max(1, duaPosition));
     setTab('hisn');
   }, []);
 
@@ -167,6 +171,7 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
       surahNumber: isHisn ? hisnChapterId : surahNumber,
       reciterId: selectedReciter.id,
       contentType,
+      startAyah: isHisn ? hisnStartDuaPos : 1,
     });
     setStarting(false);
     if (error || !sessionId) {
@@ -289,7 +294,7 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
                   return (
                     <button
                       key={c.id}
-                      onClick={() => setHisnChapterId(c.id)}
+                      onClick={() => { setHisnChapterId(c.id); setHisnStartDuaPos(1); }}
                       className={cn(
                         'w-full bg-card rounded-xl p-4 border transition-all text-left overflow-hidden',
                         selected ? 'border-primary' : 'border-border hover:border-primary/50'
@@ -418,12 +423,14 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
                       Hisn al-Muslim · {bookmarkedHisnEntries.length}
                     </h4>
                     <div className="space-y-2">
-                      {bookmarkedHisnEntries.map(({ chapter }) => {
-                        const isSel = tab === 'hisn' && hisnChapterId === chapter.id;
+                      {bookmarkedHisnEntries.map(({ chapter, duaPosition }) => {
+                        const isSel = tab === 'hisn'
+                          && hisnChapterId === chapter.id
+                          && hisnStartDuaPos === duaPosition;
                         return (
                           <button
-                            key={`h-${chapter.id}`}
-                            onClick={() => pickBookmarkedHisnChapter(chapter.id)}
+                            key={`h-${chapter.id}-${duaPosition}`}
+                            onClick={() => pickBookmarkedHisnChapter(chapter.id, duaPosition)}
                             className={cn(
                               'w-full bg-card rounded-xl p-3 border transition-all text-left overflow-hidden',
                               isSel ? 'border-primary' : 'border-border hover:border-primary/50'
@@ -438,6 +445,9 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
                                   </p>
                                   <p className="font-medium text-foreground text-sm capitalize leading-snug truncate">
                                     {chapter.name}
+                                  </p>
+                                  <p className="text-[10px] text-muted-foreground mt-0.5">
+                                    Starts at dua {duaPosition} of {chapter.duas.length}
                                   </p>
                                 </div>
                               </div>

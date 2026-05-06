@@ -299,6 +299,13 @@ export async function startHalaqa(opts: {
   surahNumber: number;
   reciterId: string;
   contentType?: HalaqaContentType;
+  /**
+   * Optional starting position:
+   *   • Quran  → ayah number within the surah (1-based)
+   *   • Hisn   → dua position within the chapter (1-based)
+   * Defaults to 1.
+   */
+  startAyah?: number;
 }): Promise<{ sessionId?: string; error?: Error }> {
   // First end any existing active sessions for this league led by this user
   // (prevents zombies if the leader navigates away without ending).
@@ -315,7 +322,7 @@ export async function startHalaqa(opts: {
       league_id: opts.leagueId,
       leader_id: opts.leaderId,
       surah_number: opts.surahNumber,
-      current_ayah: 1,
+      current_ayah: Math.max(1, Math.floor(opts.startAyah ?? 1)),
       reciter_id: opts.reciterId,
       content_type: opts.contentType ?? 'quran',
     })
