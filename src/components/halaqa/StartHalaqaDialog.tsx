@@ -95,9 +95,9 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
     } catch { setHisnDuaBookmarks([]); }
   }, [open]);
 
-  // Map bookmarked dua IDs → their parent Hisn chapter (deduped, preserving order)
+  // Map bookmarked dua IDs → chapter + dua position. One entry per
+  // bookmarked dua so the user can pick the exact dua to start on.
   const bookmarkedHisnEntries = useMemo(() => {
-    const seen = new Set<number>();
     const out: { chapter: typeof hisnAlMuslim[number]; duaId: number; duaPosition: number }[] = [];
     for (const idStr of hisnDuaBookmarks) {
       const duaId = Number(idStr);
@@ -105,10 +105,7 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
       for (const chapter of hisnAlMuslim) {
         const pos = chapter.duas.findIndex(d => d.id === duaId);
         if (pos >= 0) {
-          if (!seen.has(chapter.id)) {
-            out.push({ chapter, duaId, duaPosition: pos + 1 });
-            seen.add(chapter.id);
-          }
+          out.push({ chapter, duaId, duaPosition: pos + 1 });
           break;
         }
       }
