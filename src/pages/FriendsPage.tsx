@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Users, UserPlus, Search, Share2, Copy, MessageCircle, Swords, Activity, Trophy, Flame, Zap, BookOpen, Check, X, Clock, ArrowLeft, Send, UserX, UserCheck, Flag, Star, Heart } from 'lucide-react';
 import Header from '@/components/layout/Header';
-import BottomNav from '@/components/layout/BottomNav';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
@@ -190,7 +189,6 @@ const FriendsPage: React.FC = () => {
             <p className="text-muted-foreground mb-6">Create an account to add friends and compete together.</p>
             <Button onClick={() => window.location.href = '/auth'}>Sign In</Button>
           </main>
-          <BottomNav />
         </div>
       </>
     );
@@ -824,7 +822,6 @@ const FriendsPage: React.FC = () => {
           />
         )}
 
-        <BottomNav />
       </div>
     </>
   );

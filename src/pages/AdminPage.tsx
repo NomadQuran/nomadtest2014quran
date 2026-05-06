@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Shield, Ban, CheckCircle, AlertTriangle, Clock, Undo2, Flag, Eye, Users } from 'lucide-react';
 import Header from '@/components/layout/Header';
-import BottomNav from '@/components/layout/BottomNav';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -38,7 +37,6 @@ const AdminPage: React.FC = () => {
               <p className="text-muted-foreground">Please sign in.</p>
             )}
           </main>
-          <BottomNav />
         </div>
       </>
     );
@@ -55,7 +53,6 @@ const AdminPage: React.FC = () => {
             <h2 className="text-xl font-semibold mb-2">Access Denied</h2>
             <p className="text-muted-foreground">You don't have admin permissions.</p>
           </main>
-          <BottomNav />
         </div>
       </>
     );
@@ -249,7 +246,6 @@ const AdminPage: React.FC = () => {
           </Tabs>
         </main>
 
-        <BottomNav />
       </div>
     </>
   );
