@@ -5,8 +5,8 @@
  *   • Hisn al-Muslim — pick a chapter; leader steps through duas one by one.
  * Reciter defaults to the leader's current selection (only used for Quran).
  */
-import React, { useState } from 'react';
-import { Radio, BookOpen, Sparkles } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { Radio, BookOpen, Sparkles, Book, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -120,12 +120,15 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
               </TabsTrigger>
             </TabsList>
 
-            <Input
-              placeholder={tab === 'quran' ? 'Search surah…' : 'Search chapter…'}
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              className="mt-3"
-            />
+            <div className="relative mt-3">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <Input
+                placeholder={tab === 'quran' ? 'Search surah…' : 'Search duas, chapters, or translations…'}
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                className="pl-10 rounded-full"
+              />
+            </div>
 
             <TabsContent value="quran" className="mt-3 min-w-0">
               <ScrollArea className="h-[55vh] max-h-72 border border-border rounded-lg">
@@ -156,29 +159,51 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
             </TabsContent>
 
             <TabsContent value="hisn" className="mt-3 min-w-0">
-              <ScrollArea className="h-[55vh] max-h-72 border border-border rounded-lg">
-                <div className="space-y-1 p-2 min-w-0">
-                  {filteredHisn.map((c) => (
-                    <button
-                      key={c.id}
-                      onClick={() => setHisnChapterId(c.id)}
-                      className={cn(
-                        'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors min-w-0',
-                        c.id === hisnChapterId && 'bg-primary/10 ring-1 ring-primary/40'
-                      )}
-                    >
-                      <span className="w-7 text-center text-xs font-bold text-muted-foreground shrink-0">
-                        {c.id}
-                      </span>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate capitalize">{c.name}</p>
-                        <p className="text-xs text-muted-foreground truncate font-dua text-right" dir="rtl">
-                          {c.arabicName}
-                        </p>
-                      </div>
-                      <span className="text-[10px] text-muted-foreground shrink-0">{c.duas.length} duas</span>
-                    </button>
-                  ))}
+              {/* Header strip mirroring the Hisn al-Muslim course view */}
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
+                  <Book className="w-5 h-5 text-amber-500" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-bold leading-tight">Hisn al-Muslim</h3>
+                  <p className="text-[11px] text-muted-foreground truncate">
+                    Fortress of the Muslim • {hisnAlMuslim.reduce((n, c) => n + c.duas.length, 0)} Duas
+                  </p>
+                </div>
+              </div>
+
+              <ScrollArea className="h-[55vh] max-h-80 border border-border rounded-lg">
+                <div className="space-y-3 p-3 min-w-0">
+                  {filteredHisn.map((c) => {
+                    const selected = c.id === hisnChapterId;
+                    return (
+                      <button
+                        key={c.id}
+                        onClick={() => setHisnChapterId(c.id)}
+                        className={cn(
+                          'w-full bg-card rounded-xl p-3 border transition-all text-left',
+                          selected ? 'border-primary ring-1 ring-primary/40' : 'border-border hover:border-primary/50'
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <p className="font-dua text-base text-primary mb-0.5 truncate" dir="rtl">
+                              {c.arabicName}
+                            </p>
+                            <p className="font-medium text-foreground text-sm capitalize truncate">
+                              {c.name}
+                            </p>
+                            <p className="text-[11px] text-muted-foreground mt-0.5">
+                              {c.duas.length} dua{c.duas.length !== 1 ? 's' : ''}
+                            </p>
+                          </div>
+                          <span className="text-[11px] bg-muted px-2 py-1 rounded-full text-muted-foreground shrink-0">
+                            #{c.id}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </ScrollArea>
             </TabsContent>
