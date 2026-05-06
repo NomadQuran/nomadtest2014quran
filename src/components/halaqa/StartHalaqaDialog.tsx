@@ -259,35 +259,47 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
               <div className="p-4 pb-8 space-y-3 min-w-0">
                 {filteredHisn.map((c) => {
                   const selected = c.id === hisnChapterId;
+                  const bm = hisnBookmarks.has(c.id);
                   return (
-                    <button
+                    <div
                       key={c.id}
-                      onClick={() => setHisnChapterId(c.id)}
                       className={cn(
-                        'w-full bg-card rounded-xl p-4 border transition-all text-left overflow-hidden',
+                        'w-full bg-card rounded-xl border transition-all overflow-hidden flex items-stretch',
                         selected ? 'border-primary' : 'border-border hover:border-primary/50'
                       )}
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex-1 min-w-0 pr-2">
-                          <p className="font-dua text-lg text-primary mb-1 leading-relaxed" dir="rtl">
-                            {c.arabicName}
-                          </p>
-                          <p className="font-medium text-foreground text-sm capitalize leading-snug">
-                            {c.name}
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-1 leading-tight">
-                            {c.duas.length} dua{c.duas.length !== 1 ? 's' : ''}
-                          </p>
+                      <button
+                        onClick={() => setHisnChapterId(c.id)}
+                        className="flex-1 min-w-0 text-left p-4"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex-1 min-w-0 pr-2">
+                            <p className="font-dua text-lg text-primary mb-1 leading-relaxed" dir="rtl">
+                              {c.arabicName}
+                            </p>
+                            <p className="font-medium text-foreground text-sm capitalize leading-snug">
+                              {c.name}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-1 leading-tight">
+                              {c.duas.length} dua{c.duas.length !== 1 ? 's' : ''}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-xs bg-muted px-2 py-1 rounded-full text-muted-foreground">
+                              #{c.id}
+                            </span>
+                            <ChevronDown className="w-5 h-5 text-muted-foreground" />
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-xs bg-muted px-2 py-1 rounded-full text-muted-foreground">
-                            #{c.id}
-                          </span>
-                          <ChevronDown className="w-5 h-5 text-muted-foreground" />
-                        </div>
-                      </div>
-                    </button>
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); toggleHisnBookmark(c.id); }}
+                        className="shrink-0 px-3 flex items-center justify-center hover:bg-accent/40"
+                        aria-label={bm ? 'Remove bookmark' : 'Add bookmark'}
+                      >
+                        <Bookmark className={cn('w-5 h-5', bm ? 'fill-primary text-primary' : 'text-muted-foreground')} />
+                      </button>
+                    </div>
                   );
                 })}
               </div>
