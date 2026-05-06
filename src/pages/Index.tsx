@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Search } from 'lucide-react';
-import { Search } from 'lucide-react';
 
 import BottomNav from '@/components/layout/BottomNav';
 import SurahCard from '@/components/surah/SurahCard';
@@ -117,8 +116,6 @@ const Index: React.FC = () => {
 
   return (
     <>
-      <BackgroundLayer />
-      
       <div className="min-h-screen pb-20">
         {/* Ornamental Header */}
         <div className="pt-8 pb-4 flex justify-center px-6">
