@@ -5,8 +5,8 @@
  *   • Hisn al-Muslim — pick a chapter; leader steps through duas one by one.
  * Reciter defaults to the leader's current selection (only used for Quran).
  */
-import React, { useState, useMemo } from 'react';
-import { Radio, BookOpen, Sparkles, Book, Search, ChevronDown } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { Radio, BookOpen, Sparkles, Book, Search, ChevronDown, Bookmark } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -47,25 +47,85 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
   const [filter, setFilter] = useState('');
   const [starting, setStarting] = useState(false);
 
-  const filteredSurahs = surahList.filter((s) => {
-    const q = filter.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      s.englishName.toLowerCase().includes(q) ||
-      s.englishNameTranslation.toLowerCase().includes(q) ||
-      String(s.number) === q
-    );
-  });
+  // ── Bookmarks (shared with home page for surah; separate key for hisn) ──
+  const SURAH_BM_KEY = 'surah-bookmarks';
+  const HISN_BM_KEY = 'hisn-bookmarks';
+  const [surahBookmarks, setSurahBookmarks] = useState<Set<number>>(new Set());
+  const [hisnBookmarks, setHisnBookmarks] = useState<Set<number>>(new Set());
 
-  const filteredHisn = hisnAlMuslim.filter((c) => {
-    const q = filter.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      c.name.toLowerCase().includes(q) ||
-      c.arabicName.includes(filter.trim()) ||
-      String(c.id) === q
-    );
-  });
+  useEffect(() => {
+    try {
+      const s = localStorage.getItem(SURAH_BM_KEY);
+      if (s) setSurahBookmarks(new Set(JSON.parse(s) as number[]));
+      const h = localStorage.getItem(HISN_BM_KEY);
+      if (h) setHisnBookmarks(new Set(JSON.parse(h) as number[]));
+    } catch {/* ignore */}
+  }, [open]);
+
+  const toggleSurahBookmark = useCallback((n: number) => {
+    setSurahBookmarks(prev => {
+      const next = new Set(prev);
+      if (next.has(n)) next.delete(n); else next.add(n);
+      try { localStorage.setItem(SURAH_BM_KEY, JSON.stringify([...next])); } catch {/* ignore */}
+      return next;
+    });
+  }, []);
+
+  const toggleHisnBookmark = useCallback((n: number) => {
+    setHisnBookmarks(prev => {
+      const next = new Set(prev);
+      if (next.has(n)) next.delete(n); else next.add(n);
+      try { localStorage.setItem(HISN_BM_KEY, JSON.stringify([...next])); } catch {/* ignore */}
+      return next;
+    });
+  }, []);
+
+  // Hide global bottom nav while the full-screen dialog is open
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.dataset.hideBottomNav;
+    document.body.dataset.hideBottomNav = '1';
+    return () => {
+      if (prev === undefined) delete document.body.dataset.hideBottomNav;
+      else document.body.dataset.hideBottomNav = prev;
+    };
+  }, [open]);
+
+  const filteredSurahs = surahList
+    .filter((s) => {
+      const q = filter.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        s.englishName.toLowerCase().includes(q) ||
+        s.englishNameTranslation.toLowerCase().includes(q) ||
+        String(s.number) === q
+      );
+    })
+    .slice()
+    .sort((a, b) => {
+      const aB = surahBookmarks.has(a.number) ? 0 : 1;
+      const bB = surahBookmarks.has(b.number) ? 0 : 1;
+      if (aB !== bB) return aB - bB;
+      return a.number - b.number;
+    });
+
+  const filteredHisn = hisnAlMuslim
+    .filter((c) => {
+      const q = filter.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.arabicName.includes(filter.trim()) ||
+        String(c.id) === q
+      );
+    })
+    .slice()
+    .sort((a, b) => {
+      const aB = hisnBookmarks.has(a.id) ? 0 : 1;
+      const bB = hisnBookmarks.has(b.id) ? 0 : 1;
+      if (aB !== bB) return aB - bB;
+      return a.id - b.id;
+    });
 
   const handleStart = async () => {
     setStarting(true);
@@ -142,27 +202,41 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
           <TabsContent value="quran" className="flex-1 min-h-0 mt-3 px-4 pb-2 data-[state=inactive]:hidden" forceMount>
             <ScrollArea className="h-full border border-border rounded-lg">
               <div className="space-y-1 p-2 min-w-0">
-                {filteredSurahs.map((s) => (
-                  <button
-                    key={s.number}
-                    onClick={() => setSurahNumber(s.number)}
-                    className={cn(
-                      'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors min-w-0',
-                      s.number === surahNumber && 'bg-primary/10 ring-1 ring-primary/40'
-                    )}
-                  >
-                    <span className="w-7 text-center text-xs font-bold text-muted-foreground shrink-0">
-                      {s.number}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{s.englishName}</p>
-                      <p className="text-xs text-muted-foreground truncate">
-                        {s.englishNameTranslation}
-                      </p>
+                {filteredSurahs.map((s) => {
+                  const bm = surahBookmarks.has(s.number);
+                  return (
+                    <div
+                      key={s.number}
+                      className={cn(
+                        'w-full flex items-center gap-2 p-2 rounded-md hover:bg-accent transition-colors min-w-0',
+                        s.number === surahNumber && 'bg-primary/10 ring-1 ring-primary/40'
+                      )}
+                    >
+                      <button
+                        onClick={(e) => { e.stopPropagation(); toggleSurahBookmark(s.number); }}
+                        className="shrink-0 p-1 rounded hover:bg-background/50"
+                        aria-label={bm ? 'Remove bookmark' : 'Add bookmark'}
+                      >
+                        <Bookmark className={cn('w-4 h-4', bm ? 'fill-primary text-primary' : 'text-muted-foreground')} />
+                      </button>
+                      <button
+                        onClick={() => setSurahNumber(s.number)}
+                        className="flex-1 flex items-center gap-3 min-w-0 text-left"
+                      >
+                        <span className="w-7 text-center text-xs font-bold text-muted-foreground shrink-0">
+                          {s.number}
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium truncate">{s.englishName}</p>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {s.englishNameTranslation}
+                          </p>
+                        </div>
+                        <span className="text-[10px] text-muted-foreground shrink-0">{s.numberOfAyahs} ayahs</span>
+                      </button>
                     </div>
-                    <span className="text-[10px] text-muted-foreground shrink-0">{s.numberOfAyahs} ayahs</span>
-                  </button>
-                ))}
+                  );
+                })}
               </div>
             </ScrollArea>
           </TabsContent>
@@ -185,35 +259,47 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
               <div className="p-4 pb-8 space-y-3 min-w-0">
                 {filteredHisn.map((c) => {
                   const selected = c.id === hisnChapterId;
+                  const bm = hisnBookmarks.has(c.id);
                   return (
-                    <button
+                    <div
                       key={c.id}
-                      onClick={() => setHisnChapterId(c.id)}
                       className={cn(
-                        'w-full bg-card rounded-xl p-4 border transition-all text-left overflow-hidden',
+                        'w-full bg-card rounded-xl border transition-all overflow-hidden flex items-stretch',
                         selected ? 'border-primary' : 'border-border hover:border-primary/50'
                       )}
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex-1 min-w-0 pr-2">
-                          <p className="font-dua text-lg text-primary mb-1 leading-relaxed" dir="rtl">
-                            {c.arabicName}
-                          </p>
-                          <p className="font-medium text-foreground text-sm capitalize leading-snug">
-                            {c.name}
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-1 leading-tight">
-                            {c.duas.length} dua{c.duas.length !== 1 ? 's' : ''}
-                          </p>
+                      <button
+                        onClick={() => setHisnChapterId(c.id)}
+                        className="flex-1 min-w-0 text-left p-4"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex-1 min-w-0 pr-2">
+                            <p className="font-dua text-lg text-primary mb-1 leading-relaxed" dir="rtl">
+                              {c.arabicName}
+                            </p>
+                            <p className="font-medium text-foreground text-sm capitalize leading-snug">
+                              {c.name}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-1 leading-tight">
+                              {c.duas.length} dua{c.duas.length !== 1 ? 's' : ''}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-xs bg-muted px-2 py-1 rounded-full text-muted-foreground">
+                              #{c.id}
+                            </span>
+                            <ChevronDown className="w-5 h-5 text-muted-foreground" />
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-xs bg-muted px-2 py-1 rounded-full text-muted-foreground">
-                            #{c.id}
-                          </span>
-                          <ChevronDown className="w-5 h-5 text-muted-foreground" />
-                        </div>
-                      </div>
-                    </button>
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); toggleHisnBookmark(c.id); }}
+                        className="shrink-0 px-3 flex items-center justify-center hover:bg-accent/40"
+                        aria-label={bm ? 'Remove bookmark' : 'Add bookmark'}
+                      >
+                        <Bookmark className={cn('w-5 h-5', bm ? 'fill-primary text-primary' : 'text-muted-foreground')} />
+                      </button>
+                    </div>
                   );
                 })}
               </div>
