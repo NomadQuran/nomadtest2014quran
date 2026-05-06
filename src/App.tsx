@@ -16,6 +16,7 @@ import PWAUpdatePrompt from "@/components/PWAUpdatePrompt";
 import PageTransition from "@/components/PageTransition";
 import TabSwipeNavigator from "@/components/TabSwipeNavigator";
 import BackgroundLayer from "@/components/layout/BackgroundLayer";
+import GlobalBottomNav from "@/components/layout/GlobalBottomNav";
 
 // Lazy-loaded pages
 const Index = lazy(() => import("./pages/Index"));
@@ -48,6 +49,7 @@ const App = () => (
                 <ScrollToTop />
                 <TabSwipeNavigator />
                 <MiniPlayer />
+                <GlobalBottomNav />
                 <Suspense fallback={<div className="min-h-screen bg-background" />}>
                   <Routes>
                     <Route path="/" element={<PageTransition><Index /></PageTransition>} />

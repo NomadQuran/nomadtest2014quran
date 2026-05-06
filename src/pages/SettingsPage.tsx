@@ -3,7 +3,6 @@ import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Type, Trash2, BookOpen, User, LogOut, LogIn, Languages, Mail, Palette, Headphones, Users, Shield, Globe } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/layout/Header';
-import BottomNav from '@/components/layout/BottomNav';
 import ReciterSelector from '@/components/settings/ReciterSelector';
 import LanguageSelector from '@/components/settings/LanguageSelector';
 import OfflineDownload from '@/components/settings/OfflineDownload';
@@ -355,7 +354,6 @@ const SettingsPage: React.FC = () => {
           </Tabs>
         </main>
 
-        <BottomNav />
 
         <ProfileEditor open={showProfileEditor} onOpenChange={setShowProfileEditor} />
       </div>

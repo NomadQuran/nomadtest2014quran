@@ -3,18 +3,29 @@ import React from 'react';
 /**
  * Shared fixed background + overlay rendered once at app root.
  *
- * Uses `inset: 0` (anchored to all 4 viewport edges) instead of explicit
- * `height: 100lvh / 100vh`. Viewport-unit heights recompute when the mobile
- * address bar shows/hides on navigation, which made `background-size: cover`
- * rescale the image visibly between tab switches. With `inset: 0` the layer
- * tracks the visual viewport without re-measuring, so the background stays
- * perfectly stable across navigations.
+ * Uses fixed `100vw × 100lvh` (largest viewport height) anchored to top:0/left:0.
+ * `inset: 0` follows the *dynamic* viewport, which shrinks/grows as the mobile
+ * browser's address bar shows or hides between navigations — that caused
+ * `background-size: cover` to rescale the image (visible zoom-in/zoom-out
+ * during tab switches). `100lvh` is constant (always the largest viewport),
+ * so the background image dimensions never change and the layer stays still.
  */
+const FIXED_LAYER: React.CSSProperties = {
+  position: 'fixed',
+  top: 0,
+  left: 0,
+  width: '100vw',
+  height: '100lvh',
+  zIndex: -10,
+  pointerEvents: 'none',
+};
+
 const BackgroundLayer: React.FC = () => (
   <>
     <div
-      className="fixed inset-0 -z-10 bg-center"
+      className="bg-center"
       style={{
+        ...FIXED_LAYER,
         backgroundImage: 'var(--app-background-image)',
         backgroundColor: 'hsl(var(--custom-background))',
         backgroundSize: 'var(--app-background-size, cover)',
@@ -22,8 +33,8 @@ const BackgroundLayer: React.FC = () => (
       }}
     />
     <div
-      className="fixed inset-0 -z-10"
       style={{
+        ...FIXED_LAYER,
         backgroundColor: 'hsl(var(--custom-background) / var(--app-background-overlay, 0))',
       }}
     />
