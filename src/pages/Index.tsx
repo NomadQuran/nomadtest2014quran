@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Search } from 'lucide-react';
 
-import BottomNav from '@/components/layout/BottomNav';
+
 import SurahCard from '@/components/surah/SurahCard';
 import { Input } from '@/components/ui/input';
 import IslamicFrame, { getStoredFrameVariant, FrameVariant, getStoredFrameColor, FrameColor } from '@/components/ui/IslamicFrame';
