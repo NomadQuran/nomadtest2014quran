@@ -65,6 +65,12 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
   const [tab, setTab] = useState<DialogTab>('quran');
   const [surahNumber, setSurahNumber] = useState<number>(1);
   const [hisnChapterId, setHisnChapterId] = useState<number>(1);
+  /**
+   * Starting position within the selected Hisn chapter (1-based dua index).
+   * Set when a Hisn *dua* bookmark is picked so the halaqa opens directly
+   * on that dua. Resets to 1 whenever the chapter changes via any other path.
+   */
+  const [hisnStartDuaPos, setHisnStartDuaPos] = useState<number>(1);
   const [filter, setFilter] = useState('');
   const [starting, setStarting] = useState(false);
 
