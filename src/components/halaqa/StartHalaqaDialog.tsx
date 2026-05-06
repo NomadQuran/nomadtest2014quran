@@ -158,8 +158,9 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
     setSurahNumber(n);
     setTab('quran');
   }, []);
-  const pickBookmarkedHisnChapter = useCallback((id: number) => {
+  const pickBookmarkedHisnChapter = useCallback((id: number, duaPosition: number = 1) => {
     setHisnChapterId(id);
+    setHisnStartDuaPos(Math.max(1, duaPosition));
     setTab('hisn');
   }, []);
 
@@ -173,6 +174,7 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
       surahNumber: isHisn ? hisnChapterId : surahNumber,
       reciterId: selectedReciter.id,
       contentType,
+      startAyah: isHisn ? hisnStartDuaPos : 1,
     });
     setStarting(false);
     if (error || !sessionId) {
