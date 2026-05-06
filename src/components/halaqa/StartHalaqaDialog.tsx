@@ -47,6 +47,50 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
   const [filter, setFilter] = useState('');
   const [starting, setStarting] = useState(false);
 
+  // ── Bookmarks (shared with home page for surah; separate key for hisn) ──
+  const SURAH_BM_KEY = 'surah-bookmarks';
+  const HISN_BM_KEY = 'hisn-bookmarks';
+  const [surahBookmarks, setSurahBookmarks] = useState<Set<number>>(new Set());
+  const [hisnBookmarks, setHisnBookmarks] = useState<Set<number>>(new Set());
+
+  useEffect(() => {
+    try {
+      const s = localStorage.getItem(SURAH_BM_KEY);
+      if (s) setSurahBookmarks(new Set(JSON.parse(s) as number[]));
+      const h = localStorage.getItem(HISN_BM_KEY);
+      if (h) setHisnBookmarks(new Set(JSON.parse(h) as number[]));
+    } catch {/* ignore */}
+  }, [open]);
+
+  const toggleSurahBookmark = useCallback((n: number) => {
+    setSurahBookmarks(prev => {
+      const next = new Set(prev);
+      if (next.has(n)) next.delete(n); else next.add(n);
+      try { localStorage.setItem(SURAH_BM_KEY, JSON.stringify([...next])); } catch {/* ignore */}
+      return next;
+    });
+  }, []);
+
+  const toggleHisnBookmark = useCallback((n: number) => {
+    setHisnBookmarks(prev => {
+      const next = new Set(prev);
+      if (next.has(n)) next.delete(n); else next.add(n);
+      try { localStorage.setItem(HISN_BM_KEY, JSON.stringify([...next])); } catch {/* ignore */}
+      return next;
+    });
+  }, []);
+
+  // Hide global bottom nav while the full-screen dialog is open
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.dataset.hideBottomNav;
+    document.body.dataset.hideBottomNav = '1';
+    return () => {
+      if (prev === undefined) delete document.body.dataset.hideBottomNav;
+      else document.body.dataset.hideBottomNav = prev;
+    };
+  }, [open]);
+
   const filteredSurahs = surahList.filter((s) => {
     const q = filter.trim().toLowerCase();
     if (!q) return true;
