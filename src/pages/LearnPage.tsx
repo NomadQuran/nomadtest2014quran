@@ -121,6 +121,23 @@ const LearnPage: React.FC = () => {
   const [showConfetti, setShowConfetti] = useState(false);
   const [previousLevel, setPreviousLevel] = useState(gameState.level);
 
+  // Hide global bottom nav whenever an immersive course / practice / mode-selector is open
+  useEffect(() => {
+    const immersive =
+      showPopularVerses || showDhikrCourse || showAlphabetCourse ||
+      showWuduCourse || showHarakatCourse || showTajweedCourse || showAyahReview ||
+      showHisnCourse || showNamesCourse || showPillarsCourse || showImanCourse ||
+      !!practiceMode || showSurahModeSelector || showReviewModeSelector || showModeSelector;
+    if (immersive) document.body.dataset.hideBottomNav = '1';
+    else delete document.body.dataset.hideBottomNav;
+    return () => { delete document.body.dataset.hideBottomNav; };
+  }, [
+    showPopularVerses, showDhikrCourse, showAlphabetCourse,
+    showWuduCourse, showHarakatCourse, showTajweedCourse, showAyahReview,
+    showHisnCourse, showNamesCourse, showPillarsCourse, showImanCourse,
+    practiceMode, showSurahModeSelector, showReviewModeSelector, showModeSelector,
+  ]);
+
   // Sync game state with profile when authenticated
   useEffect(() => {
     if (profile) {
@@ -1143,11 +1160,6 @@ const LearnPage: React.FC = () => {
       <LevelUpCelebration level={gameState.level} show={showLevelUp} onComplete={() => setShowLevelUp(false)} />
       <ConfettiEffect show={showConfetti} onComplete={() => setShowConfetti(false)} />
 
-      {/* Only show bottom nav when no course or practice session is open */}
-      {!showPopularVerses && !showDhikrCourse && !showAlphabetCourse && 
-       !showWuduCourse && !showHarakatCourse && !showTajweedCourse && !showAyahReview && 
-       !showHisnCourse && !showNamesCourse && !showPillarsCourse && !showImanCourse && !practiceMode && !showSurahModeSelector && !showReviewModeSelector && !showModeSelector && (
-      )}
       </div>
     </>
   );
