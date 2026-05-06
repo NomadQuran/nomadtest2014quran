@@ -120,12 +120,15 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
               </TabsTrigger>
             </TabsList>
 
-            <Input
-              placeholder={tab === 'quran' ? 'Search surah…' : 'Search chapter…'}
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              className="mt-3"
-            />
+            <div className="relative mt-3">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <Input
+                placeholder={tab === 'quran' ? 'Search surah…' : 'Search duas, chapters, or translations…'}
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                className="pl-10 rounded-full"
+              />
+            </div>
 
             <TabsContent value="quran" className="mt-3 min-w-0">
               <ScrollArea className="h-[55vh] max-h-72 border border-border rounded-lg">
