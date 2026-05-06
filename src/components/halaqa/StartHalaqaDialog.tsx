@@ -182,7 +182,7 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
             </div>
 
             <ScrollArea className="flex-1 min-h-0">
-              <div className="space-y-3 pb-2 min-w-0">
+              <div className="space-y-2 pb-2 min-w-0">
                 {filteredHisn.map((c) => {
                   const selected = c.id === hisnChapterId;
                   return (
@@ -190,23 +190,23 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
                       key={c.id}
                       onClick={() => setHisnChapterId(c.id)}
                       className={cn(
-                        'w-full bg-card rounded-xl p-4 border transition-all text-left',
+                        'w-full bg-card rounded-xl px-3 py-2 border transition-all text-left',
                         selected ? 'border-primary ring-1 ring-primary/40' : 'border-border hover:border-primary/50'
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex-1 min-w-0">
-                          <p className="font-dua text-lg text-primary mb-1 truncate" dir="rtl">
+                          <p className="font-dua text-sm text-primary truncate leading-tight" dir="rtl">
                             {c.arabicName}
                           </p>
-                          <p className="font-medium text-foreground text-sm capitalize">
+                          <p className="font-medium text-foreground text-xs capitalize truncate leading-tight mt-0.5">
                             {c.name}
                           </p>
-                          <p className="text-xs text-muted-foreground mt-1">
+                          <p className="text-[10px] text-muted-foreground mt-0.5 leading-tight">
                             {c.duas.length} dua{c.duas.length !== 1 ? 's' : ''}
                           </p>
                         </div>
-                        <span className="text-xs bg-muted px-2 py-1 rounded-full text-muted-foreground shrink-0">
+                        <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded-full text-muted-foreground shrink-0">
                           #{c.id}
                         </span>
                       </div>
