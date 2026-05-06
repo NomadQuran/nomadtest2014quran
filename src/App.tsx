@@ -49,6 +49,7 @@ const App = () => (
                 <ScrollToTop />
                 <TabSwipeNavigator />
                 <MiniPlayer />
+                <GlobalBottomNav />
                 <Suspense fallback={<div className="min-h-screen bg-background" />}>
                   <Routes>
                     <Route path="/" element={<PageTransition><Index /></PageTransition>} />
