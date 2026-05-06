@@ -155,14 +155,7 @@ const Index: React.FC = () => {
             ).map((surah, i) => {
               const index = shouldVirtualize ? visibleRange.start + i : i;
               return (
-                <div
-                  key={surah.number}
-                  className="animate-fade-in-up opacity-0"
-                  style={{
-                    animationDelay: `${Math.min(i * 25, 300)}ms`,
-                    animationFillMode: 'forwards',
-                  }}
-                >
+                <div key={surah.number}>
                   <SurahCard
                     surah={surah}
                     progress={surahProgressMap.get(surah.number) || 0}
