@@ -182,8 +182,6 @@ const FriendsPage: React.FC = () => {
   if (!isAuthenticated) {
     return (
       <>
-        <div className="fixed inset-0 bg-center -z-10" style={{ backgroundImage: 'var(--app-background-image)', backgroundColor: 'hsl(var(--custom-background))', backgroundSize: 'var(--app-background-size, cover)', backgroundRepeat: 'var(--app-background-repeat, no-repeat)' }} />
-        <div className="fixed inset-0 -z-10" style={{ backgroundColor: `hsl(var(--custom-background) / var(--app-background-overlay, 0))` }} />
         <div className="min-h-screen pb-20">
           <Header title="Friends" subtitle="Connect & compete" />
           <main className="max-w-lg mx-auto px-4 py-8 text-center">
@@ -291,9 +289,6 @@ const FriendsPage: React.FC = () => {
 
   return (
     <>
-      <div className="fixed inset-0 bg-center -z-10" style={{ backgroundImage: 'var(--app-background-image)', backgroundColor: 'hsl(var(--custom-background))', backgroundSize: 'var(--app-background-size, cover)', backgroundRepeat: 'var(--app-background-repeat, no-repeat)' }} />
-      <div className="fixed inset-0 -z-10" style={{ backgroundColor: `hsl(var(--custom-background) / var(--app-background-overlay, 0))` }} />
-
       <div className="min-h-screen pb-20">
         <Header title="Friends" subtitle={`${friends.length} friend${friends.length !== 1 ? 's' : ''}`} />
 
