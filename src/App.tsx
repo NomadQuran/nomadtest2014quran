@@ -15,6 +15,7 @@ import MiniPlayer from "@/components/layout/MiniPlayer";
 import PWAUpdatePrompt from "@/components/PWAUpdatePrompt";
 import PageTransition from "@/components/PageTransition";
 import TabSwipeNavigator from "@/components/TabSwipeNavigator";
+import BackgroundLayer from "@/components/layout/BackgroundLayer";
 
 // Lazy-loaded pages
 const Index = lazy(() => import("./pages/Index"));
@@ -43,6 +44,7 @@ const App = () => (
             <Sonner />
             <BrowserRouter>
               <AudioProvider>
+                <BackgroundLayer />
                 <ScrollToTop />
                 <TabSwipeNavigator />
                 <MiniPlayer />
