@@ -426,12 +426,14 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
                       Hisn al-Muslim · {bookmarkedHisnEntries.length}
                     </h4>
                     <div className="space-y-2">
-                      {bookmarkedHisnEntries.map(({ chapter }) => {
-                        const isSel = tab === 'hisn' && hisnChapterId === chapter.id;
+                      {bookmarkedHisnEntries.map(({ chapter, duaPosition }) => {
+                        const isSel = tab === 'hisn'
+                          && hisnChapterId === chapter.id
+                          && hisnStartDuaPos === duaPosition;
                         return (
                           <button
-                            key={`h-${chapter.id}`}
-                            onClick={() => pickBookmarkedHisnChapter(chapter.id)}
+                            key={`h-${chapter.id}-${duaPosition}`}
+                            onClick={() => pickBookmarkedHisnChapter(chapter.id, duaPosition)}
                             className={cn(
                               'w-full bg-card rounded-xl p-3 border transition-all text-left overflow-hidden',
                               isSel ? 'border-primary' : 'border-border hover:border-primary/50'
@@ -446,6 +448,9 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
                                   </p>
                                   <p className="font-medium text-foreground text-sm capitalize leading-snug truncate">
                                     {chapter.name}
+                                  </p>
+                                  <p className="text-[10px] text-muted-foreground mt-0.5">
+                                    Starts at dua {duaPosition} of {chapter.duas.length}
                                   </p>
                                 </div>
                               </div>
