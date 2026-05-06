@@ -268,7 +268,10 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
                 {filteredSurahs.map((s) => (
                   <button
                     key={s.number}
-                    onClick={() => setSurahNumber(s.number)}
+                    onClick={() => {
+                      setSurahNumber(s.number);
+                      void launchHalaqa('quran', s.number, 1);
+                    }}
                     className={cn(
                       'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors min-w-0',
                       s.number === surahNumber && 'bg-primary/10 ring-1 ring-primary/40'
@@ -311,7 +314,11 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
                   return (
                     <button
                       key={c.id}
-                      onClick={() => { setHisnChapterId(c.id); setHisnStartDuaPos(1); }}
+                      onClick={() => {
+                        setHisnChapterId(c.id);
+                        setHisnStartDuaPos(1);
+                        void launchHalaqa('hisn', c.id, 1);
+                      }}
                       className={cn(
                         'w-full bg-card rounded-xl p-4 border transition-all text-left overflow-hidden',
                         selected ? 'border-primary' : 'border-border hover:border-primary/50'
@@ -410,7 +417,7 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
                         return (
                           <button
                             key={`a-${b.surahNumber}-${b.ayahNumber}`}
-                            onClick={() => pickBookmarkedAyah(b.surahNumber)}
+                            onClick={() => pickBookmarkedAyah(b.surahNumber, b.ayahNumber)}
                             className={cn(
                               'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors min-w-0 border',
                               isSel ? 'border-primary bg-primary/10' : 'border-border'
