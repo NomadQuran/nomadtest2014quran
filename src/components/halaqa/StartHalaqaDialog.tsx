@@ -91,25 +91,41 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
     };
   }, [open]);
 
-  const filteredSurahs = surahList.filter((s) => {
-    const q = filter.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      s.englishName.toLowerCase().includes(q) ||
-      s.englishNameTranslation.toLowerCase().includes(q) ||
-      String(s.number) === q
-    );
-  });
+  const filteredSurahs = surahList
+    .filter((s) => {
+      const q = filter.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        s.englishName.toLowerCase().includes(q) ||
+        s.englishNameTranslation.toLowerCase().includes(q) ||
+        String(s.number) === q
+      );
+    })
+    .slice()
+    .sort((a, b) => {
+      const aB = surahBookmarks.has(a.number) ? 0 : 1;
+      const bB = surahBookmarks.has(b.number) ? 0 : 1;
+      if (aB !== bB) return aB - bB;
+      return a.number - b.number;
+    });
 
-  const filteredHisn = hisnAlMuslim.filter((c) => {
-    const q = filter.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      c.name.toLowerCase().includes(q) ||
-      c.arabicName.includes(filter.trim()) ||
-      String(c.id) === q
-    );
-  });
+  const filteredHisn = hisnAlMuslim
+    .filter((c) => {
+      const q = filter.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.arabicName.includes(filter.trim()) ||
+        String(c.id) === q
+      );
+    })
+    .slice()
+    .sort((a, b) => {
+      const aB = hisnBookmarks.has(a.id) ? 0 : 1;
+      const bB = hisnBookmarks.has(b.id) ? 0 : 1;
+      if (aB !== bB) return aB - bB;
+      return a.id - b.id;
+    });
 
   const handleStart = async () => {
     setStarting(true);
