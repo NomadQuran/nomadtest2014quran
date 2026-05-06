@@ -6,7 +6,7 @@
  * Reciter defaults to the leader's current selection (only used for Quran).
  */
 import React, { useState, useMemo } from 'react';
-import { Radio, BookOpen, Sparkles, Book, Search } from 'lucide-react';
+import { Radio, BookOpen, Sparkles, Book, Search, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -181,8 +181,8 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
               </div>
             </div>
 
-            <ScrollArea className="flex-1 min-h-0">
-              <div className="space-y-2 pb-2 min-w-0">
+            <ScrollArea className="flex-1 min-h-0 -mx-4 border-t border-border">
+              <div className="p-4 pb-8 space-y-3 min-w-0">
                 {filteredHisn.map((c) => {
                   const selected = c.id === hisnChapterId;
                   return (
@@ -190,25 +190,28 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
                       key={c.id}
                       onClick={() => setHisnChapterId(c.id)}
                       className={cn(
-                        'w-full bg-card rounded-xl px-3 py-2 border transition-all text-left',
-                        selected ? 'border-primary ring-1 ring-primary/40' : 'border-border hover:border-primary/50'
+                        'w-full bg-card rounded-xl p-4 border transition-all text-left overflow-hidden',
+                        selected ? 'border-primary' : 'border-border hover:border-primary/50'
                       )}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex-1 min-w-0">
-                          <p className="font-dua text-sm text-primary truncate leading-tight" dir="rtl">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex-1 min-w-0 pr-2">
+                          <p className="font-dua text-lg text-primary mb-1 leading-relaxed" dir="rtl">
                             {c.arabicName}
                           </p>
-                          <p className="font-medium text-foreground text-xs capitalize truncate leading-tight mt-0.5">
+                          <p className="font-medium text-foreground text-sm capitalize leading-snug">
                             {c.name}
                           </p>
-                          <p className="text-[10px] text-muted-foreground mt-0.5 leading-tight">
+                          <p className="text-xs text-muted-foreground mt-1 leading-tight">
                             {c.duas.length} dua{c.duas.length !== 1 ? 's' : ''}
                           </p>
                         </div>
-                        <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded-full text-muted-foreground shrink-0">
-                          #{c.id}
-                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-xs bg-muted px-2 py-1 rounded-full text-muted-foreground">
+                            #{c.id}
+                          </span>
+                          <ChevronDown className="w-5 h-5 text-muted-foreground" />
+                        </div>
                       </div>
                     </button>
                   );
