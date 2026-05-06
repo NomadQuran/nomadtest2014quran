@@ -5,8 +5,8 @@
  *   • Hisn al-Muslim — pick a chapter; leader steps through duas one by one.
  * Reciter defaults to the leader's current selection (only used for Quran).
  */
-import React, { useState, useMemo } from 'react';
-import { Radio, BookOpen, Sparkles, Book, Search, ChevronDown } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { Radio, BookOpen, Sparkles, Book, Search, ChevronDown, Bookmark } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
