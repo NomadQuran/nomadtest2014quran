@@ -7,8 +7,7 @@
  *   • Bookmarks    — read-only view of the user's existing bookmarks from
  *                    elsewhere in the app (surah list, ayahs in surah view,
  *                    and duas in the Hisn al-Muslim course). Tapping any
- *                    bookmark selects the corresponding content and switches
- *                    to the matching tab so the leader can confirm and start.
+ *                    saved item starts the matching Halaqa immediately.
  *
  * Bookmark sources (read only — never written by this component):
  *   - localStorage 'surah-bookmarks'   → number[]   (surah numbers)
@@ -144,43 +143,61 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
     );
   }), [filter]);
 
-  // Selecting a bookmark jumps to the right tab + selection
+  const launchHalaqa = useCallback(async (
+    contentType: HalaqaContentType,
+    contentId: number,
+    startAyah: number = 1,
+  ) => {
+    if (starting) return;
+
+    setStarting(true);
+    try {
+      const { sessionId, error } = await startHalaqa({
+        leagueId,
+        leaderId,
+        surahNumber: contentId,
+        reciterId: selectedReciter.id,
+        contentType,
+        startAyah,
+      });
+
+      if (error || !sessionId) {
+        toast.error('Could not start Halaqa');
+        return;
+      }
+
+      setOpen(false);
+      toast.success('Halaqa started — members can join now');
+      navigate(`/halaqa/${sessionId}`);
+    } finally {
+      setStarting(false);
+    }
+  }, [leagueId, leaderId, navigate, selectedReciter.id, starting]);
+
   const pickBookmarkedSurah = useCallback((n: number) => {
     setSurahNumber(n);
     setTab('quran');
-  }, []);
-  const pickBookmarkedAyah = useCallback((n: number) => {
-    // Halaqa for Quran starts at ayah 1 from the chosen surah; we just pick
-    // the surah here. Leader can step to the bookmarked ayah inside the session.
-    setSurahNumber(n);
+    void launchHalaqa('quran', n, 1);
+  }, [launchHalaqa]);
+  const pickBookmarkedAyah = useCallback((surah: number, ayah: number) => {
+    setSurahNumber(surah);
     setTab('quran');
-  }, []);
+    void launchHalaqa('quran', surah, ayah);
+  }, [launchHalaqa]);
   const pickBookmarkedHisnChapter = useCallback((id: number, duaPosition: number = 1) => {
     setHisnChapterId(id);
     setHisnStartDuaPos(Math.max(1, duaPosition));
     setTab('hisn');
-  }, []);
+    void launchHalaqa('hisn', id, Math.max(1, duaPosition));
+  }, [launchHalaqa]);
 
   const handleStart = async () => {
-    setStarting(true);
     const isHisn = tab === 'hisn';
-    const contentType: HalaqaContentType = isHisn ? 'hisn' : 'quran';
-    const { sessionId, error } = await startHalaqa({
-      leagueId,
-      leaderId,
-      surahNumber: isHisn ? hisnChapterId : surahNumber,
-      reciterId: selectedReciter.id,
-      contentType,
-      startAyah: isHisn ? hisnStartDuaPos : 1,
-    });
-    setStarting(false);
-    if (error || !sessionId) {
-      toast.error('Could not start Halaqa');
-      return;
-    }
-    setOpen(false);
-    toast.success('Halaqa started — members can join now');
-    navigate(`/halaqa/${sessionId}`);
+    await launchHalaqa(
+      isHisn ? 'hisn' : 'quran',
+      isHisn ? hisnChapterId : surahNumber,
+      isHisn ? hisnStartDuaPos : 1,
+    );
   };
 
   const totalBookmarks =
