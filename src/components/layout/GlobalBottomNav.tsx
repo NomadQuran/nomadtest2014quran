@@ -15,7 +15,7 @@ import BottomNav from './BottomNav';
  * Hidden on routes where the bottom nav shouldn't appear (auth, halaqa
  * sessions, surah pages — surah keeps its own header/focus modes).
  */
-const HIDDEN_PREFIXES = ['/auth', '/halaqa', '/surah'];
+const HIDDEN_PREFIXES = ['/auth', '/halaqa'];
 
 const GlobalBottomNav: React.FC = () => {
   const { pathname } = useLocation();
