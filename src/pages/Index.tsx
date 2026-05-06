@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import BackgroundLayer from '@/components/layout/BackgroundLayer';
+import { Search } from 'lucide-react';
 import { Search } from 'lucide-react';
 
 import BottomNav from '@/components/layout/BottomNav';
