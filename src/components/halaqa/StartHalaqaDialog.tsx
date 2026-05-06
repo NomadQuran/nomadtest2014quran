@@ -1,11 +1,23 @@
 /**
  * Dialog for an admin/leader to start a new Halaqa.
- * Two content modes:
- *   • Quran — pick a starting surah; leader controls audio per ayah.
+ *
+ * Three tabs:
+ *   • Quran        — pick a starting surah; leader controls audio per ayah.
  *   • Hisn al-Muslim — pick a chapter; leader steps through duas one by one.
+ *   • Bookmarks    — read-only view of the user's existing bookmarks from
+ *                    elsewhere in the app (surah list, ayahs in surah view,
+ *                    and duas in the Hisn al-Muslim course). Tapping any
+ *                    bookmark selects the corresponding content and switches
+ *                    to the matching tab so the leader can confirm and start.
+ *
+ * Bookmark sources (read only — never written by this component):
+ *   - localStorage 'surah-bookmarks'   → number[]   (surah numbers)
+ *   - localStorage 'ayah-bookmarks'    → AyahBookmark[] (surah+ayah)
+ *   - localStorage 'hisn-bookmarks'    → string[]   (dua IDs as strings)
+ *
  * Reciter defaults to the leader's current selection (only used for Quran).
  */
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Radio, BookOpen, Sparkles, Book, Search, ChevronDown, Bookmark } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,7 +31,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
-import { surahList } from '@/data/surahs';
+import { surahList, surahMap } from '@/data/surahs';
 import { hisnAlMuslim } from '@/data/hisnAlMuslim';
 import { startHalaqa, type HalaqaContentType } from '@/hooks/useHalaqa';
 import { useQuran } from '@/context/QuranContext';
@@ -33,6 +45,15 @@ interface StartHalaqaDialogProps {
   buttonClassName?: string;
 }
 
+// Storage keys (must match other components — read only here)
+const SURAH_BM_KEY = 'surah-bookmarks';
+const AYAH_BM_KEY = 'ayah-bookmarks';
+const HISN_BM_KEY = 'hisn-bookmarks';
+
+interface AyahBookmark { surahNumber: number; ayahNumber: number; timestamp: number }
+
+type DialogTab = HalaqaContentType | 'bookmarks';
+
 export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
   leagueId,
   leaderId,
@@ -41,44 +62,53 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
   const { selectedReciter } = useQuran();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<HalaqaContentType>('quran');
+  const [tab, setTab] = useState<DialogTab>('quran');
   const [surahNumber, setSurahNumber] = useState<number>(1);
   const [hisnChapterId, setHisnChapterId] = useState<number>(1);
   const [filter, setFilter] = useState('');
   const [starting, setStarting] = useState(false);
 
-  // ── Bookmarks (shared with home page for surah; separate key for hisn) ──
-  const SURAH_BM_KEY = 'surah-bookmarks';
-  const HISN_BM_KEY = 'hisn-bookmarks';
-  const [surahBookmarks, setSurahBookmarks] = useState<Set<number>>(new Set());
-  const [hisnBookmarks, setHisnBookmarks] = useState<Set<number>>(new Set());
+  // ── Bookmark snapshots, refreshed each open ────────────────────────
+  const [surahBookmarks, setSurahBookmarks] = useState<number[]>([]);
+  const [ayahBookmarks, setAyahBookmarks] = useState<AyahBookmark[]>([]);
+  const [hisnDuaBookmarks, setHisnDuaBookmarks] = useState<string[]>([]);
 
   useEffect(() => {
+    if (!open) return;
     try {
       const s = localStorage.getItem(SURAH_BM_KEY);
-      if (s) setSurahBookmarks(new Set(JSON.parse(s) as number[]));
+      setSurahBookmarks(s ? (JSON.parse(s) as number[]) : []);
+    } catch { setSurahBookmarks([]); }
+    try {
+      const a = localStorage.getItem(AYAH_BM_KEY);
+      setAyahBookmarks(a ? (JSON.parse(a) as AyahBookmark[]) : []);
+    } catch { setAyahBookmarks([]); }
+    try {
       const h = localStorage.getItem(HISN_BM_KEY);
-      if (h) setHisnBookmarks(new Set(JSON.parse(h) as number[]));
-    } catch {/* ignore */}
+      setHisnDuaBookmarks(h ? (JSON.parse(h) as string[]) : []);
+    } catch { setHisnDuaBookmarks([]); }
   }, [open]);
 
-  const toggleSurahBookmark = useCallback((n: number) => {
-    setSurahBookmarks(prev => {
-      const next = new Set(prev);
-      if (next.has(n)) next.delete(n); else next.add(n);
-      try { localStorage.setItem(SURAH_BM_KEY, JSON.stringify([...next])); } catch {/* ignore */}
-      return next;
-    });
-  }, []);
-
-  const toggleHisnBookmark = useCallback((n: number) => {
-    setHisnBookmarks(prev => {
-      const next = new Set(prev);
-      if (next.has(n)) next.delete(n); else next.add(n);
-      try { localStorage.setItem(HISN_BM_KEY, JSON.stringify([...next])); } catch {/* ignore */}
-      return next;
-    });
-  }, []);
+  // Map bookmarked dua IDs → their parent Hisn chapter (deduped, preserving order)
+  const bookmarkedHisnEntries = useMemo(() => {
+    const seen = new Set<number>();
+    const out: { chapter: typeof hisnAlMuslim[number]; duaId: number; duaPosition: number }[] = [];
+    for (const idStr of hisnDuaBookmarks) {
+      const duaId = Number(idStr);
+      if (!Number.isFinite(duaId)) continue;
+      for (const chapter of hisnAlMuslim) {
+        const pos = chapter.duas.findIndex(d => d.id === duaId);
+        if (pos >= 0) {
+          if (!seen.has(chapter.id)) {
+            out.push({ chapter, duaId, duaPosition: pos + 1 });
+            seen.add(chapter.id);
+          }
+          break;
+        }
+      }
+    }
+    return out;
+  }, [hisnDuaBookmarks]);
 
   // Hide global bottom nav while the full-screen dialog is open
   useEffect(() => {
@@ -91,51 +121,52 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
     };
   }, [open]);
 
-  const filteredSurahs = surahList
-    .filter((s) => {
-      const q = filter.trim().toLowerCase();
-      if (!q) return true;
-      return (
-        s.englishName.toLowerCase().includes(q) ||
-        s.englishNameTranslation.toLowerCase().includes(q) ||
-        String(s.number) === q
-      );
-    })
-    .slice()
-    .sort((a, b) => {
-      const aB = surahBookmarks.has(a.number) ? 0 : 1;
-      const bB = surahBookmarks.has(b.number) ? 0 : 1;
-      if (aB !== bB) return aB - bB;
-      return a.number - b.number;
-    });
+  const filteredSurahs = useMemo(() => surahList.filter((s) => {
+    const q = filter.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      s.englishName.toLowerCase().includes(q) ||
+      s.englishNameTranslation.toLowerCase().includes(q) ||
+      String(s.number) === q
+    );
+  }), [filter]);
 
-  const filteredHisn = hisnAlMuslim
-    .filter((c) => {
-      const q = filter.trim().toLowerCase();
-      if (!q) return true;
-      return (
-        c.name.toLowerCase().includes(q) ||
-        c.arabicName.includes(filter.trim()) ||
-        String(c.id) === q
-      );
-    })
-    .slice()
-    .sort((a, b) => {
-      const aB = hisnBookmarks.has(a.id) ? 0 : 1;
-      const bB = hisnBookmarks.has(b.id) ? 0 : 1;
-      if (aB !== bB) return aB - bB;
-      return a.id - b.id;
-    });
+  const filteredHisn = useMemo(() => hisnAlMuslim.filter((c) => {
+    const q = filter.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      c.name.toLowerCase().includes(q) ||
+      c.arabicName.includes(filter.trim()) ||
+      String(c.id) === q
+    );
+  }), [filter]);
+
+  // Selecting a bookmark jumps to the right tab + selection
+  const pickBookmarkedSurah = useCallback((n: number) => {
+    setSurahNumber(n);
+    setTab('quran');
+  }, []);
+  const pickBookmarkedAyah = useCallback((n: number) => {
+    // Halaqa for Quran starts at ayah 1 from the chosen surah; we just pick
+    // the surah here. Leader can step to the bookmarked ayah inside the session.
+    setSurahNumber(n);
+    setTab('quran');
+  }, []);
+  const pickBookmarkedHisnChapter = useCallback((id: number) => {
+    setHisnChapterId(id);
+    setTab('hisn');
+  }, []);
 
   const handleStart = async () => {
     setStarting(true);
     const isHisn = tab === 'hisn';
+    const contentType: HalaqaContentType = isHisn ? 'hisn' : 'quran';
     const { sessionId, error } = await startHalaqa({
       leagueId,
       leaderId,
       surahNumber: isHisn ? hisnChapterId : surahNumber,
       reciterId: selectedReciter.id,
-      contentType: tab,
+      contentType,
     });
     setStarting(false);
     if (error || !sessionId) {
@@ -146,6 +177,9 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
     toast.success('Halaqa started — members can join now');
     navigate(`/halaqa/${sessionId}`);
   };
+
+  const totalBookmarks =
+    surahBookmarks.length + ayahBookmarks.length + bookmarkedHisnEntries.length;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -173,76 +207,69 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
 
         <Tabs
           value={tab}
-          onValueChange={(v) => { setTab(v as HalaqaContentType); setFilter(''); }}
+          onValueChange={(v) => { setTab(v as DialogTab); setFilter(''); }}
           className="flex-1 flex flex-col min-h-0"
         >
           <div className="flex-shrink-0 px-4 pt-3 space-y-3">
-            <TabsList className="grid grid-cols-2 w-full">
+            <TabsList className="grid grid-cols-3 w-full">
               <TabsTrigger value="quran" className="gap-1 text-xs px-1 min-w-0">
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">Quran</span>
               </TabsTrigger>
               <TabsTrigger value="hisn" className="gap-1 text-xs px-1 min-w-0">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">Hisn al-Muslim</span>
+                <span className="truncate">Hisn</span>
+              </TabsTrigger>
+              <TabsTrigger value="bookmarks" className="gap-1 text-xs px-1 min-w-0">
+                <Bookmark className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Saved{totalBookmarks > 0 ? ` (${totalBookmarks})` : ''}</span>
               </TabsTrigger>
             </TabsList>
 
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-              <Input
-                placeholder={tab === 'quran' ? 'Search surah…' : 'Search duas, chapters, or translations…'}
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-                className="pl-10 rounded-full"
-              />
-            </div>
+            {tab !== 'bookmarks' && (
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                <Input
+                  placeholder={tab === 'quran' ? 'Search surah…' : 'Search duas, chapters, or translations…'}
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                  className="pl-10 rounded-full"
+                />
+              </div>
+            )}
           </div>
 
+          {/* ── Quran tab ───────────────────────────────────────────── */}
           <TabsContent value="quran" className="flex-1 min-h-0 mt-3 px-4 pb-2 data-[state=inactive]:hidden" forceMount>
             <ScrollArea className="h-full border border-border rounded-lg">
               <div className="space-y-1 p-2 min-w-0">
-                {filteredSurahs.map((s) => {
-                  const bm = surahBookmarks.has(s.number);
-                  return (
-                    <div
-                      key={s.number}
-                      className={cn(
-                        'w-full flex items-center gap-2 p-2 rounded-md hover:bg-accent transition-colors min-w-0',
-                        s.number === surahNumber && 'bg-primary/10 ring-1 ring-primary/40'
-                      )}
-                    >
-                      <button
-                        onClick={(e) => { e.stopPropagation(); toggleSurahBookmark(s.number); }}
-                        className="shrink-0 p-1 rounded hover:bg-background/50"
-                        aria-label={bm ? 'Remove bookmark' : 'Add bookmark'}
-                      >
-                        <Bookmark className={cn('w-4 h-4', bm ? 'fill-primary text-primary' : 'text-muted-foreground')} />
-                      </button>
-                      <button
-                        onClick={() => setSurahNumber(s.number)}
-                        className="flex-1 flex items-center gap-3 min-w-0 text-left"
-                      >
-                        <span className="w-7 text-center text-xs font-bold text-muted-foreground shrink-0">
-                          {s.number}
-                        </span>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">{s.englishName}</p>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {s.englishNameTranslation}
-                          </p>
-                        </div>
-                        <span className="text-[10px] text-muted-foreground shrink-0">{s.numberOfAyahs} ayahs</span>
-                      </button>
+                {filteredSurahs.map((s) => (
+                  <button
+                    key={s.number}
+                    onClick={() => setSurahNumber(s.number)}
+                    className={cn(
+                      'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors min-w-0',
+                      s.number === surahNumber && 'bg-primary/10 ring-1 ring-primary/40'
+                    )}
+                  >
+                    <span className="w-7 text-center text-xs font-bold text-muted-foreground shrink-0">
+                      {s.number}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{s.englishName}</p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {s.englishNameTranslation}
+                      </p>
                     </div>
-                  );
-                })}
+                    <span className="text-[10px] text-muted-foreground shrink-0">{s.numberOfAyahs} ayahs</span>
+                  </button>
+                ))}
               </div>
             </ScrollArea>
           </TabsContent>
 
+          {/* ── Hisn tab ────────────────────────────────────────────── */}
           <TabsContent value="hisn" className="flex-1 min-h-0 mt-3 px-4 pb-2 flex flex-col data-[state=inactive]:hidden" forceMount>
-            {/* Header strip mirroring the Hisn al-Muslim course view */}
             <div className="flex items-center gap-3 mb-3 flex-shrink-0">
               <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
                 <Book className="w-5 h-5 text-amber-500" />
@@ -259,59 +286,189 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
               <div className="p-4 pb-8 space-y-3 min-w-0">
                 {filteredHisn.map((c) => {
                   const selected = c.id === hisnChapterId;
-                  const bm = hisnBookmarks.has(c.id);
                   return (
-                    <div
+                    <button
                       key={c.id}
+                      onClick={() => setHisnChapterId(c.id)}
                       className={cn(
-                        'w-full bg-card rounded-xl border transition-all overflow-hidden flex items-stretch',
+                        'w-full bg-card rounded-xl p-4 border transition-all text-left overflow-hidden',
                         selected ? 'border-primary' : 'border-border hover:border-primary/50'
                       )}
                     >
-                      <button
-                        onClick={() => setHisnChapterId(c.id)}
-                        className="flex-1 min-w-0 text-left p-4"
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex-1 min-w-0 pr-2">
-                            <p className="font-dua text-lg text-primary mb-1 leading-relaxed" dir="rtl">
-                              {c.arabicName}
-                            </p>
-                            <p className="font-medium text-foreground text-sm capitalize leading-snug">
-                              {c.name}
-                            </p>
-                            <p className="text-xs text-muted-foreground mt-1 leading-tight">
-                              {c.duas.length} dua{c.duas.length !== 1 ? 's' : ''}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-xs bg-muted px-2 py-1 rounded-full text-muted-foreground">
-                              #{c.id}
-                            </span>
-                            <ChevronDown className="w-5 h-5 text-muted-foreground" />
-                          </div>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex-1 min-w-0 pr-2">
+                          <p className="font-dua text-lg text-primary mb-1 leading-relaxed" dir="rtl">
+                            {c.arabicName}
+                          </p>
+                          <p className="font-medium text-foreground text-sm capitalize leading-snug">
+                            {c.name}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1 leading-tight">
+                            {c.duas.length} dua{c.duas.length !== 1 ? 's' : ''}
+                          </p>
                         </div>
-                      </button>
-                      <button
-                        onClick={(e) => { e.stopPropagation(); toggleHisnBookmark(c.id); }}
-                        className="shrink-0 px-3 flex items-center justify-center hover:bg-accent/40"
-                        aria-label={bm ? 'Remove bookmark' : 'Add bookmark'}
-                      >
-                        <Bookmark className={cn('w-5 h-5', bm ? 'fill-primary text-primary' : 'text-muted-foreground')} />
-                      </button>
-                    </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-xs bg-muted px-2 py-1 rounded-full text-muted-foreground">
+                            #{c.id}
+                          </span>
+                          <ChevronDown className="w-5 h-5 text-muted-foreground" />
+                        </div>
+                      </div>
+                    </button>
                   );
                 })}
               </div>
             </ScrollArea>
           </TabsContent>
+
+          {/* ── Bookmarks tab (read-only view of saved items) ──────── */}
+          <TabsContent value="bookmarks" className="flex-1 min-h-0 mt-3 px-4 pb-2 data-[state=inactive]:hidden" forceMount>
+            <ScrollArea className="h-full -mx-4 border-t border-border">
+              <div className="p-4 pb-8 space-y-6 min-w-0">
+
+                {totalBookmarks === 0 && (
+                  <div className="text-center py-12 text-sm text-muted-foreground">
+                    <Bookmark className="w-8 h-8 mx-auto mb-3 opacity-40" />
+                    <p>No bookmarks yet.</p>
+                    <p className="mt-1 text-xs">
+                      Bookmark surahs from the Quran tab, ayahs from a surah, or duas inside the
+                      Hisn al-Muslim course — they'll show up here.
+                    </p>
+                  </div>
+                )}
+
+                {/* Surahs */}
+                {surahBookmarks.length > 0 && (
+                  <section className="space-y-2">
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Surahs · {surahBookmarks.length}
+                    </h4>
+                    <div className="space-y-1">
+                      {surahBookmarks.map((n) => {
+                        const s = surahMap.get(n);
+                        if (!s) return null;
+                        const isSel = tab === 'quran' && surahNumber === n;
+                        return (
+                          <button
+                            key={`s-${n}`}
+                            onClick={() => pickBookmarkedSurah(n)}
+                            className={cn(
+                              'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors min-w-0 border',
+                              isSel ? 'border-primary bg-primary/10' : 'border-border'
+                            )}
+                          >
+                            <Bookmark className="w-4 h-4 fill-primary text-primary shrink-0" />
+                            <span className="w-7 text-center text-xs font-bold text-muted-foreground shrink-0">
+                              {s.number}
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium truncate">{s.englishName}</p>
+                              <p className="text-xs text-muted-foreground truncate">
+                                {s.englishNameTranslation}
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                {/* Ayahs */}
+                {ayahBookmarks.length > 0 && (
+                  <section className="space-y-2">
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Ayahs · {ayahBookmarks.length}
+                    </h4>
+                    <div className="space-y-1">
+                      {ayahBookmarks.map((b) => {
+                        const s = surahMap.get(b.surahNumber);
+                        if (!s) return null;
+                        const isSel = tab === 'quran' && surahNumber === b.surahNumber;
+                        return (
+                          <button
+                            key={`a-${b.surahNumber}-${b.ayahNumber}`}
+                            onClick={() => pickBookmarkedAyah(b.surahNumber)}
+                            className={cn(
+                              'w-full flex items-center gap-3 p-2 rounded-md text-left hover:bg-accent transition-colors min-w-0 border',
+                              isSel ? 'border-primary bg-primary/10' : 'border-border'
+                            )}
+                          >
+                            <Bookmark className="w-4 h-4 fill-primary text-primary shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium truncate">
+                                {s.englishName}
+                                <span className="text-muted-foreground font-normal"> · ayah {b.ayahNumber}</span>
+                              </p>
+                              <p className="text-[10px] text-muted-foreground truncate">
+                                Surah {s.number} starts the halaqa; step to ayah {b.ayahNumber} once live
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                {/* Hisn duas → grouped by chapter */}
+                {bookmarkedHisnEntries.length > 0 && (
+                  <section className="space-y-2">
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Hisn al-Muslim · {bookmarkedHisnEntries.length}
+                    </h4>
+                    <div className="space-y-2">
+                      {bookmarkedHisnEntries.map(({ chapter }) => {
+                        const isSel = tab === 'hisn' && hisnChapterId === chapter.id;
+                        return (
+                          <button
+                            key={`h-${chapter.id}`}
+                            onClick={() => pickBookmarkedHisnChapter(chapter.id)}
+                            className={cn(
+                              'w-full bg-card rounded-xl p-3 border transition-all text-left overflow-hidden',
+                              isSel ? 'border-primary' : 'border-border hover:border-primary/50'
+                            )}
+                          >
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-3 min-w-0">
+                                <Bookmark className="w-4 h-4 fill-primary text-primary shrink-0" />
+                                <div className="min-w-0">
+                                  <p className="font-dua text-base text-primary leading-relaxed truncate" dir="rtl">
+                                    {chapter.arabicName}
+                                  </p>
+                                  <p className="font-medium text-foreground text-sm capitalize leading-snug truncate">
+                                    {chapter.name}
+                                  </p>
+                                </div>
+                              </div>
+                              <span className="text-xs bg-muted px-2 py-1 rounded-full text-muted-foreground shrink-0">
+                                #{chapter.id}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+              </div>
+            </ScrollArea>
+          </TabsContent>
         </Tabs>
 
-        <DialogFooter className="flex-shrink-0 flex-row justify-end gap-2 px-4 py-3 border-t border-border bg-background">
-          <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button size="sm" onClick={handleStart} disabled={starting}>
-            {starting ? 'Starting…' : 'Start Halaqa'}
-          </Button>
+        <DialogFooter className="flex-shrink-0 flex-row items-center justify-between gap-2 px-4 py-3 border-t border-border bg-background">
+          <p className="text-[11px] text-muted-foreground truncate">
+            {tab === 'hisn'
+              ? `Hisn · ${hisnAlMuslim.find(c => c.id === hisnChapterId)?.name ?? `Chapter ${hisnChapterId}`}`
+              : `Quran · ${surahMap.get(surahNumber)?.englishName ?? `Surah ${surahNumber}`}`}
+          </p>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button size="sm" onClick={handleStart} disabled={starting}>
+              {starting ? 'Starting…' : 'Start Halaqa'}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
