@@ -564,24 +564,6 @@ const LearnPage: React.FC = () => {
 
   return (
     <>
-      {/* Fixed background image layer */}
-      <div 
-        className="fixed inset-0 bg-center -z-10"
-        style={{ 
-          backgroundImage: 'var(--app-background-image)',
-          backgroundColor: 'hsl(var(--custom-background))',
-          backgroundSize: 'var(--app-background-size, cover)',
-          backgroundRepeat: 'var(--app-background-repeat, no-repeat)',
-        }}
-      />
-      {/* Overlay for readability */}
-      <div 
-        className="fixed inset-0 -z-10"
-        style={{ 
-          backgroundColor: `hsl(var(--custom-background) / var(--app-background-overlay, 0))`
-        }}
-      />
-      
       <div className="min-h-screen pb-20 overflow-x-hidden">
       <Header 
         title="Practice"
