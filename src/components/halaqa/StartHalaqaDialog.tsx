@@ -297,7 +297,7 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
                   return (
                     <button
                       key={c.id}
-                      onClick={() => setHisnChapterId(c.id)}
+                      onClick={() => { setHisnChapterId(c.id); setHisnStartDuaPos(1); }}
                       className={cn(
                         'w-full bg-card rounded-xl p-4 border transition-all text-left overflow-hidden',
                         selected ? 'border-primary' : 'border-border hover:border-primary/50'
