@@ -12,7 +12,9 @@ const LETTER_IDS = new Set([
   'ha2','waw','ya',
 ]);
 
-const audioUrl = (id: string) => `${AUDIO_BASE}/${id}.mp3`;
+// Version bump to bust any stale 0-byte cached responses from a previous upload.
+const AUDIO_VERSION = '3';
+const audioUrl = (id: string) => `${AUDIO_BASE}/${id}.mp3?v=${AUDIO_VERSION}`;
 
 interface UseArabicLetterAudioOptions {
   onEnded?: () => void;
