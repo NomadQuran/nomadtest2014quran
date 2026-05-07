@@ -190,9 +190,10 @@ const AyahCard: React.FC<AyahCardProps> = ({
   const effectiveTajweedFontSizeRem = `${2.1 * tajweedFontSize}rem`;
   const isFatihaBismillah = surahNumber === 1 && ayahNumber === 1;
 
-  // Cap staggered animations: only first 8 items get staggered, rest appear instantly
-  const shouldAnimate = !skipAnimation && index < 8;
-  const animationDelay = shouldAnimate ? `${index * 40}ms` : undefined;
+  // Staggered fade-in caused visible "cards popping in" stutter on surah open,
+  // especially with content-visibility reflow + backdrop-blur. Disable it.
+  const shouldAnimate = false;
+  const animationDelay = undefined;
 
   return (
     <div 
