@@ -51,7 +51,9 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
       className={cn(!wordByWordMode && "cursor-pointer")}
       style={{
         contentVisibility: 'auto',
-        containIntrinsicSize: 'auto 300px',
+        // Closer to real card height — undersized estimates cause visible
+        // reflow stutter as cards enter the viewport and expand.
+        containIntrinsicSize: 'auto 500px',
         contain: 'layout style paint',
       }}
     >
