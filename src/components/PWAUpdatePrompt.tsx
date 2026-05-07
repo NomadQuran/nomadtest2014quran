@@ -3,37 +3,62 @@ import { toast } from "sonner";
 import { useEffect, useRef } from "react";
 
 const TOAST_ID = "pwa-update-toast";
-const SESSION_KEY = "pwa-update-prompted";
+// Key the per-session gate by SW version so each new build re-prompts even
+// if the user dismissed a previous one in the same standalone session
+// (Android WebAPK sessions persist across resumes).
+const SESSION_KEY_PREFIX = "pwa-update-prompted:";
 
 const PWAUpdatePrompt = () => {
-  const prompted = useRef(false);
+  const prompted = useRef<string | null>(null);
+  const registrationRef = useRef<ServiceWorkerRegistration | null>(null);
 
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
   } = useRegisterSW({
-    onRegisteredSW(swUrl, registration) {
-      // Check for updates every 60 minutes
-      if (registration) {
-        setInterval(() => {
-          registration.update();
-        }, 60 * 60 * 1000);
-      }
+    onRegisteredSW(_swUrl, registration) {
+      if (!registration) return;
+      registrationRef.current = registration;
+      // Periodic check (desktop / long-lived sessions)
+      setInterval(() => {
+        registration.update().catch(() => {});
+      }, 60 * 60 * 1000);
     },
   });
 
+  // Android Chrome WebAPKs only revalidate sw.js on hard navigation, and
+  // resuming from the launcher is NOT a navigation. Force an update check
+  // every time the app comes back to the foreground so Samsung/Android
+  // users get the same prompt cadence as iOS.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        registrationRef.current?.update().catch(() => {});
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
   useEffect(() => {
     if (!needRefresh) return;
-    // Only prompt once per browser session to avoid repeat toasts
-    if (prompted.current) return;
-    if (sessionStorage.getItem(SESSION_KEY) === "1") {
-      // Already prompted this session — clear the flag silently
+
+    // Identify this waiting SW so each new build re-prompts even within a
+    // long-lived standalone session.
+    const waiting = registrationRef.current?.waiting;
+    const swKey =
+      (waiting && (waiting.scriptURL + "|" + (waiting as any).state)) ||
+      String(Date.now());
+    const sessionKey = SESSION_KEY_PREFIX + swKey;
+
+    if (prompted.current === swKey) return;
+    if (sessionStorage.getItem(sessionKey) === "1") {
       setNeedRefresh(false);
       return;
     }
 
-    prompted.current = true;
-    sessionStorage.setItem(SESSION_KEY, "1");
+    prompted.current = swKey;
+    sessionStorage.setItem(sessionKey, "1");
 
     toast("New version available!", {
       id: TOAST_ID,
