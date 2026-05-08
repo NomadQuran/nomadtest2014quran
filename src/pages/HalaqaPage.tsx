@@ -632,6 +632,16 @@ const HalaqaPage: React.FC = () => {
           )}
         </main>
 
+        {/* Collapsible Jitsi voice panel */}
+        {sessionId && (
+          <HalaqaVoicePanel
+            sessionId={sessionId}
+            displayName={profile?.username || 'Member'}
+            avatarUrl={profile?.avatar_url}
+            isLeader={isLeader}
+          />
+        )}
+
         {/* Bottom controls */}
         <div className="border-t border-border bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
           <div className="max-w-xl mx-auto flex items-center justify-center gap-3">
