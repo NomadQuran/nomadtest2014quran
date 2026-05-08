@@ -13,8 +13,16 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Mic, MicOff, ChevronDown, ChevronUp } from 'lucide-react';
+import { Mic, MicOff, ChevronDown, ChevronUp, MicOff as MuteAllIcon, LayoutGrid, Hand, UserX } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const JITSI_DOMAIN = 'meet.jit.si';
 const SCRIPT_SRC = `https://${JITSI_DOMAIN}/external_api.js`;
