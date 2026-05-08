@@ -298,6 +298,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
   };
 
   const participantCount = participants.length;
+  const raisedCount = participants.filter((p) => p.handRaisedAt !== null).length;
   const myId = (() => { try { return apiRef.current?._myUserID || apiRef.current?.myUserId?.(); } catch { return null; } })();
 
   return (
@@ -327,14 +328,29 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
           {open && (
             <Popover>
               <PopoverTrigger asChild>
-                <Button size="sm" variant="outline" className="h-7 px-2 gap-1 text-xs" aria-label="Participants">
+                <Button size="sm" variant="outline" className="h-7 px-2 gap-1 text-xs relative" aria-label="Participants">
                   <Users className="w-3.5 h-3.5" />
                   <span className="tabular-nums">{participantCount}</span>
+                  {raisedCount > 0 && (
+                    <span
+                      className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 px-1.5 py-0.5 text-[10px] font-semibold"
+                      aria-label={`${raisedCount} hand${raisedCount === 1 ? '' : 's'} raised`}
+                    >
+                      <Hand className="w-3 h-3" />
+                      {raisedCount}
+                    </span>
+                  )}
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="end" side="top" className="w-64 p-0">
                 <div className="px-3 py-2 border-b border-border flex items-center justify-between">
                   <span className="text-sm font-semibold">On voice ({participantCount})</span>
+                  {raisedCount > 0 && (
+                    <span className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+                      <Hand className="w-3.5 h-3.5" />
+                      {raisedCount} raised
+                    </span>
+                  )}
                 </div>
                 <div className="max-h-64 overflow-y-auto">
                   {participants.length === 0 ? (
@@ -347,6 +363,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
                         key={p.id}
                         className={cn(
                           'flex items-center gap-2 px-3 py-2 text-sm border-b border-border/40 last:border-b-0',
+                          p.handRaisedAt !== null && 'bg-amber-500/10',
                           p.isSpeaking && 'bg-primary/10'
                         )}
                       >
@@ -354,7 +371,15 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
                           'w-2 h-2 rounded-full shrink-0',
                           p.isSpeaking ? 'bg-primary animate-pulse' : p.isMuted ? 'bg-muted-foreground/30' : 'bg-emerald-500'
                         )} />
-                        <span className="flex-1 truncate">{p.displayName}</span>
+                        <span className="flex-1 truncate flex items-center gap-1.5">
+                          {p.displayName}
+                          {p.handRaisedAt !== null && (
+                            <Hand
+                              className="w-3.5 h-3.5 text-amber-500 animate-pulse shrink-0"
+                              aria-label="Hand raised"
+                            />
+                          )}
+                        </span>
                         {p.isSpeaking ? (
                           <Volume2 className="w-3.5 h-3.5 text-primary shrink-0" />
                         ) : p.isMuted ? (
