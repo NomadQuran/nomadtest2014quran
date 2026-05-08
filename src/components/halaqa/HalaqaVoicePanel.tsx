@@ -84,16 +84,18 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [participants, setParticipants] = useState<
-    Array<{ id: string; displayName: string; isMuted: boolean; isSpeaking: boolean; isLocal: boolean }>
+    Array<{ id: string; displayName: string; isMuted: boolean; isSpeaking: boolean; isLocal: boolean; handRaisedAt: number | null }>
   >([]);
   const [muted, setMuted] = useState(true);
   const [tileView, setTileView] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const apiRef = useRef<any>(null);
-  // Per-participant mute / dominant-speaker state, kept in refs so listener
-  // callbacks can mutate without re-binding to React state.
+  // Per-participant mute / dominant-speaker / raised-hand state, kept in refs
+  // so listener callbacks can mutate without re-binding to React state.
   const muteMapRef = useRef<Map<string, boolean>>(new Map());
   const speakerIdRef = useRef<string | null>(null);
+  // Map<participantId, timestamp ms when raised>; absent = not raised.
+  const handRaisedMapRef = useRef<Map<string, number>>(new Map());
 
   const refreshRoster = (api: any) => {
     try {
@@ -103,9 +105,6 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
         list.map((p: any) => {
           const id = p.participantId;
           const isLocal = id === myId;
-          // Local mute state comes from the dedicated `muted` flag we already
-          // track; remote mute state is updated via `audioMuteStatusChanged`
-          // events into muteMapRef.
           const isMuted = isLocal ? muted : (muteMapRef.current.get(id) ?? true);
           return {
             id,
@@ -114,7 +113,15 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
             isMuted,
             isSpeaking: !isMuted && speakerIdRef.current === id,
             isLocal,
+            handRaisedAt: handRaisedMapRef.current.get(id) ?? null,
           };
+        })
+        // Raised hands first (oldest raise on top), then everyone else.
+        .sort((a: any, b: any) => {
+          if (a.handRaisedAt && b.handRaisedAt) return a.handRaisedAt - b.handRaisedAt;
+          if (a.handRaisedAt) return -1;
+          if (b.handRaisedAt) return 1;
+          return 0;
         })
       );
     } catch { /* noop */ }
