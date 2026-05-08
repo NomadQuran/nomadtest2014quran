@@ -253,6 +253,9 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
   const toggleMute = () => {
     try { apiRef.current?.executeCommand('toggleAudio'); } catch { /* noop */ }
   };
+  const toggleRaiseHand = () => {
+    try { apiRef.current?.executeCommand('toggleRaiseHand'); } catch { /* noop */ }
+  };
 
   // ── Leader-only commands ────────────────────────────────────────────
   const muteEveryone = () => {
