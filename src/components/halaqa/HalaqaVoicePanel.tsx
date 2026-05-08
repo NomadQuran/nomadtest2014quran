@@ -181,6 +181,27 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
     try { apiRef.current?.executeCommand('toggleAudio'); } catch { /* noop */ }
   };
 
+  // ── Leader-only commands ────────────────────────────────────────────
+  const muteEveryone = () => {
+    try { apiRef.current?.executeCommand('muteEveryone', 'audio'); } catch { /* noop */ }
+  };
+  const toggleTileView = () => {
+    try { apiRef.current?.executeCommand('toggleTileView'); } catch { /* noop */ }
+  };
+  const lowerAllHands = () => {
+    try { apiRef.current?.executeCommand('overwriteConfig', { disableModeratorIndicator: false }); } catch { /* noop */ }
+    try { apiRef.current?.executeCommand('cancelPrivateChat'); } catch { /* noop */ }
+  };
+  const kickParticipant = (id: string) => {
+    try { apiRef.current?.executeCommand('kickParticipant', id); } catch { /* noop */ }
+  };
+  const endRoomForAll = () => {
+    try { apiRef.current?.executeCommand('endConference'); } catch { /* noop */ }
+  };
+
+  const participantCount = participants.length;
+  const myId = (() => { try { return apiRef.current?._myUserID || apiRef.current?.myUserId?.(); } catch { return null; } })();
+
   return (
     <div className="border-t border-border bg-card/85 backdrop-blur-md">
       {/* Toggle bar */}
@@ -203,6 +224,47 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
           )}
         </span>
         <span className="flex items-center gap-2">
+          {open && isLeader && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1">
+                  Lead
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56" onClick={(e) => e.stopPropagation()}>
+                <DropdownMenuLabel>Halaqa controls</DropdownMenuLabel>
+                <DropdownMenuItem onClick={muteEveryone}>
+                  <MuteAllIcon className="w-4 h-4 mr-2" />
+                  Mute everyone
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={toggleTileView}>
+                  <LayoutGrid className="w-4 h-4 mr-2" />
+                  {tileView ? 'Speaker view' : 'Tile view'}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={lowerAllHands}>
+                  <Hand className="w-4 h-4 mr-2" />
+                  Lower hands
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel className="text-xs text-muted-foreground">
+                  Remove participant
+                </DropdownMenuLabel>
+                {participants.filter((p) => p.id !== myId).length === 0 && (
+                  <DropdownMenuItem disabled className="text-xs">No others on call</DropdownMenuItem>
+                )}
+                {participants.filter((p) => p.id !== myId).map((p) => (
+                  <DropdownMenuItem key={p.id} onClick={() => kickParticipant(p.id)}>
+                    <UserX className="w-4 h-4 mr-2" />
+                    <span className="truncate">{p.displayName}</span>
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={endRoomForAll} className="text-destructive focus:text-destructive">
+                  End voice for all
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
           {open && (
             <Button
               size="icon"
