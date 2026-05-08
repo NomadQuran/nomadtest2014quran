@@ -217,6 +217,8 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
       cancelled = true;
       try { api?.dispose(); } catch { /* noop */ }
       apiRef.current = null;
+      muteMapRef.current.clear();
+      speakerIdRef.current = null;
       setParticipants([]);
       setMuted(true);
       setTileView(false);
