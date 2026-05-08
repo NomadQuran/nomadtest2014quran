@@ -279,13 +279,19 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
                   <DropdownMenuItem disabled className="text-xs">No others on call</DropdownMenuItem>
                 )}
                 {participants.filter((p) => p.id !== myId).map((p) => (
-                  <DropdownMenuItem key={p.id} onClick={() => kickParticipant(p.id)}>
+                  <DropdownMenuItem
+                    key={p.id}
+                    onClick={() => setConfirm({ type: 'kick', id: p.id, name: p.displayName })}
+                  >
                     <UserX className="w-4 h-4 mr-2" />
                     <span className="truncate">{p.displayName}</span>
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={endRoomForAll} className="text-destructive focus:text-destructive">
+                <DropdownMenuItem
+                  onClick={() => setConfirm({ type: 'end' })}
+                  className="text-destructive focus:text-destructive"
+                >
                   End voice for all
                 </DropdownMenuItem>
               </DropdownMenuContent>
