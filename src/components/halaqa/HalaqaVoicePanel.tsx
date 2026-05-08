@@ -72,10 +72,24 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
   isLeader,
 }) => {
   const [open, setOpen] = useState(false);
-  const [participantCount, setParticipantCount] = useState(0);
+  const [participants, setParticipants] = useState<Array<{ id: string; displayName: string }>>([]);
   const [muted, setMuted] = useState(true);
+  const [tileView, setTileView] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const apiRef = useRef<any>(null);
+
+  const refreshRoster = (api: any) => {
+    try {
+      const list = api.getParticipantsInfo?.() ?? [];
+      const myId = api._myUserID || api.myUserId?.();
+      setParticipants(
+        list.map((p: any) => ({
+          id: p.participantId,
+          displayName: p.formattedDisplayName || p.displayName || (p.participantId === myId ? `${displayName} (you)` : 'Member'),
+        }))
+      );
+    } catch { /* noop */ }
+  };
 
   // Mount / unmount the Jitsi iframe based on `open`.
   useEffect(() => {
@@ -95,9 +109,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
           parentNode: containerRef.current,
           width: '100%',
           height: '100%',
-          userInfo: {
-            displayName,
-          },
+          userInfo: { displayName },
           configOverwrite: {
             startWithAudioMuted: true,
             startWithVideoMuted: true,
@@ -106,7 +118,6 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
             disableInviteFunctions: true,
             enableWelcomePage: false,
             enableClosePage: false,
-            // Audio-first community experience
             startAudioOnly: true,
             toolbarButtons: [
               'microphone',
@@ -138,24 +149,19 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
         });
         apiRef.current = api;
 
-        api.addListener('participantJoined', () => {
-          setParticipantCount(api.getNumberOfParticipants());
-        });
-        api.addListener('participantLeft', () => {
-          setParticipantCount(api.getNumberOfParticipants());
-        });
+        const onRosterChange = () => refreshRoster(api);
+        api.addListener('participantJoined', onRosterChange);
+        api.addListener('participantLeft', onRosterChange);
+        api.addListener('displayNameChange', onRosterChange);
         api.addListener('videoConferenceJoined', () => {
-          setParticipantCount(api.getNumberOfParticipants());
+          refreshRoster(api);
           if (avatarUrl) {
             try { api.executeCommand('avatarUrl', avatarUrl); } catch { /* noop */ }
           }
         });
-        api.addListener('audioMuteStatusChanged', (e: { muted: boolean }) => {
-          setMuted(e.muted);
-        });
-        api.addListener('readyToClose', () => {
-          setOpen(false);
-        });
+        api.addListener('audioMuteStatusChanged', (e: { muted: boolean }) => setMuted(e.muted));
+        api.addListener('tileViewChanged', (e: { enabled: boolean }) => setTileView(e.enabled));
+        api.addListener('readyToClose', () => setOpen(false));
       })
       .catch((err) => {
         console.warn('Jitsi load failed:', err);
@@ -165,8 +171,9 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
       cancelled = true;
       try { api?.dispose(); } catch { /* noop */ }
       apiRef.current = null;
-      setParticipantCount(0);
+      setParticipants([]);
       setMuted(true);
+      setTileView(false);
     };
   }, [open, sessionId, displayName, avatarUrl]);
 
