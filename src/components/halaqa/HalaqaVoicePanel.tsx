@@ -83,6 +83,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
   isLeader,
 }) => {
   const [open, setOpen] = useState(false);
+  const [minimized, setMinimized] = useState(false);
   const [participants, setParticipants] = useState<
     Array<{ id: string; displayName: string; isMuted: boolean; isSpeaking: boolean; isLocal: boolean; handRaisedAt: number | null }>
   >([]);
