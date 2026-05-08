@@ -266,6 +266,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
 
   const runConfirmed = () => {
     if (!confirm) return;
+    if (!isLeader) { setConfirm(null); return; }
     if (confirm.type === 'kick') kickParticipant(confirm.id);
     if (confirm.type === 'end') endRoomForAll();
     setConfirm(null);
@@ -375,7 +376,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
                 {participants.filter((p) => p.id !== myId).map((p) => (
                   <DropdownMenuItem
                     key={p.id}
-                    onClick={() => setConfirm({ type: 'kick', id: p.id, name: p.displayName })}
+                    onClick={() => requestConfirm({ type: 'kick', id: p.id, name: p.displayName })}
                   >
                     <UserX className="w-4 h-4 mr-2" />
                     <span className="truncate">{p.displayName}</span>
@@ -383,7 +384,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
                 ))}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onClick={() => setConfirm({ type: 'end' })}
+                  onClick={() => requestConfirm({ type: 'end' })}
                   className="text-destructive focus:text-destructive"
                 >
                   End voice for all
