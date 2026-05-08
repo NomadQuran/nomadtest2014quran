@@ -189,6 +189,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
         api.addListener('participantJoined', onRosterChange);
         api.addListener('participantLeft', (e: { id: string }) => {
           muteMapRef.current.delete(e.id);
+          handRaisedMapRef.current.delete(e.id);
           if (speakerIdRef.current === e.id) speakerIdRef.current = null;
           refreshRoster(api);
         });
@@ -214,6 +215,22 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
           refreshRoster(api);
         });
         api.addListener('tileViewChanged', (e: { enabled: boolean }) => setTileView(e.enabled));
+        // Raised-hand events. Jitsi fires `raiseHandUpdated` with `handRaised`
+        // as a boolean OR a timestamp (>0 = raised, 0 = lowered).
+        api.addListener('raiseHandUpdated', (e: { id: string; handRaised: number | boolean }) => {
+          const raised = typeof e.handRaised === 'number' ? e.handRaised > 0 : !!e.handRaised;
+          if (raised) {
+            if (!handRaisedMapRef.current.has(e.id)) {
+              handRaisedMapRef.current.set(
+                e.id,
+                typeof e.handRaised === 'number' && e.handRaised > 0 ? e.handRaised : Date.now()
+              );
+            }
+          } else {
+            handRaisedMapRef.current.delete(e.id);
+          }
+          refreshRoster(api);
+        });
         api.addListener('readyToClose', () => setOpen(false));
       })
       .catch((err) => {
@@ -225,6 +242,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
       try { api?.dispose(); } catch { /* noop */ }
       apiRef.current = null;
       muteMapRef.current.clear();
+      handRaisedMapRef.current.clear();
       speakerIdRef.current = null;
       setParticipants([]);
       setMuted(true);
