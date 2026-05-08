@@ -34,8 +34,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
-import HalaqaVoicePanel from '@/components/halaqa/HalaqaVoicePanel';
-import { useProfile } from '@/context/ProfileContext';
 
 interface ParticipantProfile {
   id: string;
@@ -47,7 +45,6 @@ const HalaqaPage: React.FC = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { profile } = useProfile();
   const {
     selectedEdition,
     useTajweed,
@@ -631,16 +628,6 @@ const HalaqaPage: React.FC = () => {
             </Button>
           )}
         </main>
-
-        {/* Collapsible Jitsi voice panel */}
-        {sessionId && (
-          <HalaqaVoicePanel
-            sessionId={sessionId}
-            displayName={profile?.username || 'Member'}
-            avatarUrl={profile?.avatar_url}
-            isLeader={isLeader}
-          />
-        )}
 
         {/* Bottom controls */}
         <div className="border-t border-border bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
