@@ -47,6 +47,7 @@ const HalaqaPage: React.FC = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { profile } = useProfile();
   const {
     selectedEdition,
     useTajweed,
