@@ -319,6 +319,33 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
           className="w-full h-[280px] sm:h-[340px] bg-black"
         />
       )}
+
+      {/* Confirmation for destructive leader actions */}
+      <AlertDialog open={confirm !== null} onOpenChange={(o) => !o && setConfirm(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirm?.type === 'kick' && `Remove ${confirm.name}?`}
+              {confirm?.type === 'end' && 'End voice for everyone?'}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirm?.type === 'kick' &&
+                'They will be disconnected from the voice room. They can rejoin from their own device.'}
+              {confirm?.type === 'end' &&
+                'This closes the voice room for all participants. The halaqa reading session itself will continue.'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={runConfirmed}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {confirm?.type === 'kick' ? 'Remove' : 'End voice'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
