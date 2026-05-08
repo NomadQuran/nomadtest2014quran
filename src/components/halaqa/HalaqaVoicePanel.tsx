@@ -1,0 +1,217 @@
+/**
+ * Collapsible Jitsi Meet voice panel for Halaqa sessions.
+ *
+ * Uses the public meet.jit.si instance via the Jitsi External API (iframe SDK).
+ * The Jitsi room name is derived from the halaqa session id (a UUID), making
+ * it effectively unguessable. Audio-only by default; users can enable video
+ * inside the Jitsi UI.
+ *
+ * Notes:
+ *  • The external_api.js script is loaded once on mount and cached on window.
+ *  • The iframe is unmounted (and the Jitsi instance disposed) whenever the
+ *    panel is collapsed, so we don't keep a mic open in the background.
+ */
+import React, { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Mic, MicOff, ChevronDown, ChevronUp } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+const JITSI_DOMAIN = 'meet.jit.si';
+const SCRIPT_SRC = `https://${JITSI_DOMAIN}/external_api.js`;
+
+declare global {
+  interface Window {
+    JitsiMeetExternalAPI?: any;
+  }
+}
+
+let scriptPromise: Promise<void> | null = null;
+const loadJitsiScript = (): Promise<void> => {
+  if (typeof window === 'undefined') return Promise.reject(new Error('SSR'));
+  if (window.JitsiMeetExternalAPI) return Promise.resolve();
+  if (scriptPromise) return scriptPromise;
+  scriptPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${SCRIPT_SRC}"]`);
+    if (existing) {
+      existing.addEventListener('load', () => resolve());
+      existing.addEventListener('error', () => reject(new Error('Jitsi script failed')));
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = SCRIPT_SRC;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => {
+      scriptPromise = null;
+      reject(new Error('Jitsi script failed'));
+    };
+    document.head.appendChild(s);
+  });
+  return scriptPromise;
+};
+
+interface HalaqaVoicePanelProps {
+  sessionId: string;
+  displayName: string;
+  avatarUrl?: string | null;
+  isLeader: boolean;
+}
+
+export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
+  sessionId,
+  displayName,
+  avatarUrl,
+  isLeader,
+}) => {
+  const [open, setOpen] = useState(false);
+  const [participantCount, setParticipantCount] = useState(0);
+  const [muted, setMuted] = useState(true);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const apiRef = useRef<any>(null);
+
+  // Mount / unmount the Jitsi iframe based on `open`.
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    let api: any = null;
+
+    loadJitsiScript()
+      .then(() => {
+        if (cancelled || !containerRef.current || !window.JitsiMeetExternalAPI) return;
+
+        // Sanitize: Jitsi room names should be URL-safe.
+        const room = `nomad-halaqa-${sessionId.replace(/[^a-zA-Z0-9-]/g, '')}`;
+
+        api = new window.JitsiMeetExternalAPI(JITSI_DOMAIN, {
+          roomName: room,
+          parentNode: containerRef.current,
+          width: '100%',
+          height: '100%',
+          userInfo: {
+            displayName,
+          },
+          configOverwrite: {
+            startWithAudioMuted: true,
+            startWithVideoMuted: true,
+            prejoinPageEnabled: false,
+            disableDeepLinking: true,
+            disableInviteFunctions: true,
+            enableWelcomePage: false,
+            enableClosePage: false,
+            // Audio-first community experience
+            startAudioOnly: true,
+            toolbarButtons: [
+              'microphone',
+              'camera',
+              'hangup',
+              'tileview',
+              'raisehand',
+              'settings',
+              'fullscreen',
+            ],
+          },
+          interfaceConfigOverwrite: {
+            SHOW_JITSI_WATERMARK: false,
+            SHOW_BRAND_WATERMARK: false,
+            DISABLE_VIDEO_BACKGROUND: true,
+            MOBILE_APP_PROMO: false,
+            DEFAULT_BACKGROUND: '#0b0b0b',
+            DEFAULT_REMOTE_DISPLAY_NAME: 'Member',
+            TOOLBAR_BUTTONS: [
+              'microphone',
+              'camera',
+              'hangup',
+              'tileview',
+              'raisehand',
+              'settings',
+              'fullscreen',
+            ],
+          },
+        });
+        apiRef.current = api;
+
+        api.addListener('participantJoined', () => {
+          setParticipantCount(api.getNumberOfParticipants());
+        });
+        api.addListener('participantLeft', () => {
+          setParticipantCount(api.getNumberOfParticipants());
+        });
+        api.addListener('videoConferenceJoined', () => {
+          setParticipantCount(api.getNumberOfParticipants());
+          if (avatarUrl) {
+            try { api.executeCommand('avatarUrl', avatarUrl); } catch { /* noop */ }
+          }
+        });
+        api.addListener('audioMuteStatusChanged', (e: { muted: boolean }) => {
+          setMuted(e.muted);
+        });
+        api.addListener('readyToClose', () => {
+          setOpen(false);
+        });
+      })
+      .catch((err) => {
+        console.warn('Jitsi load failed:', err);
+      });
+
+    return () => {
+      cancelled = true;
+      try { api?.dispose(); } catch { /* noop */ }
+      apiRef.current = null;
+      setParticipantCount(0);
+      setMuted(true);
+    };
+  }, [open, sessionId, displayName, avatarUrl]);
+
+  const toggleMute = () => {
+    try { apiRef.current?.executeCommand('toggleAudio'); } catch { /* noop */ }
+  };
+
+  return (
+    <div className="border-t border-border bg-card/85 backdrop-blur-md">
+      {/* Toggle bar */}
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center justify-between px-4 py-2.5 text-sm hover:bg-accent/40 transition-colors"
+        aria-expanded={open}
+      >
+        <span className="flex items-center gap-2 font-medium">
+          <span className={cn(
+            'w-2 h-2 rounded-full',
+            open ? 'bg-destructive animate-pulse' : 'bg-muted-foreground/40'
+          )} />
+          Voice {open ? 'live' : 'room'}
+          {open && participantCount > 0 && (
+            <span className="text-xs text-muted-foreground">· {participantCount} on call</span>
+          )}
+          {isLeader && !open && (
+            <span className="text-[10px] uppercase tracking-wide text-muted-foreground">tap to start</span>
+          )}
+        </span>
+        <span className="flex items-center gap-2">
+          {open && (
+            <Button
+              size="icon"
+              variant={muted ? 'outline' : 'default'}
+              className="h-7 w-7"
+              onClick={(e) => { e.stopPropagation(); toggleMute(); }}
+              aria-label={muted ? 'Unmute' : 'Mute'}
+            >
+              {muted ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+            </Button>
+          )}
+          {open ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+        </span>
+      </button>
+
+      {/* Iframe container */}
+      {open && (
+        <div
+          ref={containerRef}
+          className="w-full h-[280px] sm:h-[340px] bg-black"
+        />
+      )}
+    </div>
+  );
+};
+
+export default HalaqaVoicePanel;
