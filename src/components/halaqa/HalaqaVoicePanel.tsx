@@ -346,14 +346,30 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="end" side="top" className="w-64 p-0">
-                <div className="px-3 py-2 border-b border-border flex items-center justify-between">
+                <div className="px-3 py-2 border-b border-border flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold">On voice ({participantCount})</span>
-                  {raisedCount > 0 && (
-                    <span className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
-                      <Hand className="w-3.5 h-3.5" />
-                      {raisedCount} raised
-                    </span>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {raisedCount > 0 && (
+                      <span className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+                        <Hand className="w-3.5 h-3.5" />
+                        {raisedCount}
+                      </span>
+                    )}
+                    <Button
+                      size="sm"
+                      variant={localHandRaised ? 'default' : 'outline'}
+                      onClick={toggleRaiseHand}
+                      className={cn(
+                        'h-7 px-2 text-xs gap-1',
+                        localHandRaised && 'bg-amber-500 hover:bg-amber-500/90 text-white'
+                      )}
+                      aria-pressed={localHandRaised}
+                      aria-label={localHandRaised ? 'Lower hand' : 'Raise hand'}
+                    >
+                      <Hand className={cn('w-3.5 h-3.5', localHandRaised && 'animate-pulse')} />
+                      {localHandRaised ? 'Lower' : 'Raise'}
+                    </Button>
+                  </div>
                 </div>
                 <div className="max-h-64 overflow-y-auto">
                   {participants.length === 0 ? (
