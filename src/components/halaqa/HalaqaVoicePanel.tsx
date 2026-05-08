@@ -180,7 +180,11 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
 
         const onRosterChange = () => refreshRoster(api);
         api.addListener('participantJoined', onRosterChange);
-        api.addListener('participantLeft', onRosterChange);
+        api.addListener('participantLeft', (e: { id: string }) => {
+          muteMapRef.current.delete(e.id);
+          if (speakerIdRef.current === e.id) speakerIdRef.current = null;
+          refreshRoster(api);
+        });
         api.addListener('displayNameChange', onRosterChange);
         api.addListener('videoConferenceJoined', () => {
           refreshRoster(api);
@@ -188,7 +192,20 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
             try { api.executeCommand('avatarUrl', avatarUrl); } catch { /* noop */ }
           }
         });
-        api.addListener('audioMuteStatusChanged', (e: { muted: boolean }) => setMuted(e.muted));
+        api.addListener('audioMuteStatusChanged', (e: { muted: boolean }) => {
+          // Local mute changes — also refresh roster so the "(you)" row updates.
+          setMuted(e.muted);
+          refreshRoster(api);
+        });
+        // Remote participants' mute status.
+        api.addListener('participantAudioMuteChanged', (e: { id: string; muted: boolean }) => {
+          muteMapRef.current.set(e.id, e.muted);
+          refreshRoster(api);
+        });
+        api.addListener('dominantSpeakerChanged', (e: { id: string }) => {
+          speakerIdRef.current = e.id ?? null;
+          refreshRoster(api);
+        });
         api.addListener('tileViewChanged', (e: { enabled: boolean }) => setTileView(e.enabled));
         api.addListener('readyToClose', () => setOpen(false));
       })
