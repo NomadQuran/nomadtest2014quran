@@ -241,10 +241,18 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
     try { apiRef.current?.executeCommand('cancelPrivateChat'); } catch { /* noop */ }
   };
   const kickParticipant = (id: string) => {
+    if (!isLeader) return;
     try { apiRef.current?.executeCommand('kickParticipant', id); } catch { /* noop */ }
   };
   const endRoomForAll = () => {
+    if (!isLeader) return;
     try { apiRef.current?.executeCommand('endConference'); } catch { /* noop */ }
+  };
+  const requestConfirm = (
+    next: { type: 'kick'; id: string; name: string } | { type: 'end' }
+  ) => {
+    if (!isLeader) return;
+    setConfirm(next);
   };
 
   // Pending confirmation for destructive actions.
