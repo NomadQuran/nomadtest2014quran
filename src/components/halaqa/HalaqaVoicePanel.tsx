@@ -83,21 +83,39 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
   isLeader,
 }) => {
   const [open, setOpen] = useState(false);
-  const [participants, setParticipants] = useState<Array<{ id: string; displayName: string }>>([]);
+  const [participants, setParticipants] = useState<
+    Array<{ id: string; displayName: string; isMuted: boolean; isSpeaking: boolean; isLocal: boolean }>
+  >([]);
   const [muted, setMuted] = useState(true);
   const [tileView, setTileView] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const apiRef = useRef<any>(null);
+  // Per-participant mute / dominant-speaker state, kept in refs so listener
+  // callbacks can mutate without re-binding to React state.
+  const muteMapRef = useRef<Map<string, boolean>>(new Map());
+  const speakerIdRef = useRef<string | null>(null);
 
   const refreshRoster = (api: any) => {
     try {
       const list = api.getParticipantsInfo?.() ?? [];
       const myId = api._myUserID || api.myUserId?.();
       setParticipants(
-        list.map((p: any) => ({
-          id: p.participantId,
-          displayName: p.formattedDisplayName || p.displayName || (p.participantId === myId ? `${displayName} (you)` : 'Member'),
-        }))
+        list.map((p: any) => {
+          const id = p.participantId;
+          const isLocal = id === myId;
+          // Local mute state comes from the dedicated `muted` flag we already
+          // track; remote mute state is updated via `audioMuteStatusChanged`
+          // events into muteMapRef.
+          const isMuted = isLocal ? muted : (muteMapRef.current.get(id) ?? true);
+          return {
+            id,
+            displayName:
+              p.formattedDisplayName || p.displayName || (isLocal ? `${displayName} (you)` : 'Member'),
+            isMuted,
+            isSpeaking: !isMuted && speakerIdRef.current === id,
+            isLocal,
+          };
+        })
       );
     } catch { /* noop */ }
   };
