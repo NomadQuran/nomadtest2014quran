@@ -13,7 +13,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Mic, MicOff, ChevronDown, ChevronUp, MicOff as MuteAllIcon, LayoutGrid, Hand, UserX, Users, Volume2 } from 'lucide-react';
+import { Mic, MicOff, ChevronDown, ChevronUp, MicOff as MuteAllIcon, LayoutGrid, Hand, UserX, Users, Volume2, Minimize2, Maximize2, Phone, PhoneOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
@@ -83,6 +83,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
   isLeader,
 }) => {
   const [open, setOpen] = useState(false);
+  const [minimized, setMinimized] = useState(false);
   const [participants, setParticipants] = useState<
     Array<{ id: string; displayName: string; isMuted: boolean; isSpeaking: boolean; isLocal: boolean; handRaisedAt: number | null }>
   >([]);
@@ -308,188 +309,216 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
   return (
     <div className="border-t border-border bg-card/85 backdrop-blur-md">
       {/* Toggle bar */}
-      <div className="w-full flex items-center justify-between px-4 py-2.5 text-sm">
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="flex-1 flex items-center gap-2 font-medium text-left hover:bg-accent/40 -mx-2 px-2 py-1 rounded-md transition-colors"
-          aria-expanded={open}
-        >
-          <span className={cn(
-            'w-2 h-2 rounded-full',
-            open ? 'bg-destructive animate-pulse' : 'bg-muted-foreground/40'
-          )} />
-          Voice {open ? 'live' : 'room'}
-          {isLeader && !open && (
-            <span className="text-[10px] uppercase tracking-wide text-muted-foreground">tap to start</span>
-          )}
-          <span className="ml-auto sm:hidden">
-            {open ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-          </span>
-        </button>
+      <div className="w-full flex items-center gap-2 px-3 py-2 text-sm">
+        {!open ? (
+          // ── Not joined: prominent Join CTA ─────────────────────────
+          <Button
+            type="button"
+            onClick={() => { setOpen(true); setMinimized(false); }}
+            className="flex-1 h-10 gap-2 bg-emerald-600 hover:bg-emerald-600/90 text-white font-semibold shadow-sm"
+            aria-expanded={false}
+          >
+            <Phone className="w-4 h-4" />
+            Join voice room
+            {isLeader && (
+              <span className="ml-1 text-[10px] uppercase tracking-wide opacity-80">(start)</span>
+            )}
+          </Button>
+        ) : (
+          // ── In call: compact control strip ─────────────────────────
+          <>
+            <div className="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                Live
+              </span>
+            </div>
 
-        <div className="flex items-center gap-2 ml-2">
-          {open && (
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button size="sm" variant="outline" className="h-7 px-2 gap-1 text-xs relative" aria-label="Participants">
-                  <Users className="w-3.5 h-3.5" />
-                  <span className="tabular-nums">{participantCount}</span>
-                  {raisedCount > 0 && (
-                    <span
-                      className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 px-1.5 py-0.5 text-[10px] font-semibold"
-                      aria-label={`${raisedCount} hand${raisedCount === 1 ? '' : 's'} raised`}
-                    >
-                      <Hand className="w-3 h-3" />
-                      {raisedCount}
-                    </span>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent align="end" side="top" className="w-64 p-0">
-                <div className="px-3 py-2 border-b border-border flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold">On voice ({participantCount})</span>
-                  <div className="flex items-center gap-2">
-                    {raisedCount > 0 && (
-                      <span className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
-                        <Hand className="w-3.5 h-3.5" />
-                        {raisedCount}
-                      </span>
-                    )}
-                    <Button
-                      size="sm"
-                      variant={localHandRaised ? 'default' : 'outline'}
-                      onClick={toggleRaiseHand}
-                      className={cn(
-                        'h-7 px-2 text-xs gap-1',
-                        localHandRaised && 'bg-amber-500 hover:bg-amber-500/90 text-white'
-                      )}
-                      aria-pressed={localHandRaised}
-                      aria-label={localHandRaised ? 'Lower hand' : 'Raise hand'}
-                    >
-                      <Hand className={cn('w-3.5 h-3.5', localHandRaised && 'animate-pulse')} />
-                      {localHandRaised ? 'Lower' : 'Raise'}
-                    </Button>
-                  </div>
-                </div>
-                <div className="max-h-64 overflow-y-auto">
-                  {participants.length === 0 ? (
-                    <div className="px-3 py-6 text-xs text-muted-foreground text-center">
-                      Connecting…
-                    </div>
-                  ) : (
-                    participants.map((p) => (
-                      <div
-                        key={p.id}
-                        className={cn(
-                          'flex items-center gap-2 px-3 py-2 text-sm border-b border-border/40 last:border-b-0',
-                          p.handRaisedAt !== null && 'bg-amber-500/10',
-                          p.isSpeaking && 'bg-primary/10'
-                        )}
-                      >
-                        <span className={cn(
-                          'w-2 h-2 rounded-full shrink-0',
-                          p.isSpeaking ? 'bg-primary animate-pulse' : p.isMuted ? 'bg-muted-foreground/30' : 'bg-emerald-500'
-                        )} />
-                        <span className="flex-1 truncate flex items-center gap-1.5">
-                          {p.displayName}
-                          {p.handRaisedAt !== null && (
-                            <Hand
-                              className="w-3.5 h-3.5 text-amber-500 animate-pulse shrink-0"
-                              aria-label="Hand raised"
-                            />
-                          )}
-                        </span>
-                        {p.isSpeaking ? (
-                          <Volume2 className="w-3.5 h-3.5 text-primary shrink-0" />
-                        ) : p.isMuted ? (
-                          <MicOff className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                        ) : (
-                          <Mic className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                        )}
-                      </div>
-                    ))
-                  )}
-                </div>
-              </PopoverContent>
-            </Popover>
-          )}
-
-          {open && isLeader && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1">
-                  Lead
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>Halaqa controls</DropdownMenuLabel>
-                <DropdownMenuItem onClick={muteEveryone}>
-                  <MuteAllIcon className="w-4 h-4 mr-2" />
-                  Mute everyone
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={toggleTileView}>
-                  <LayoutGrid className="w-4 h-4 mr-2" />
-                  {tileView ? 'Speaker view' : 'Tile view'}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={lowerAllHands}>
-                  <Hand className="w-4 h-4 mr-2" />
-                  Lower hands
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel className="text-xs text-muted-foreground">
-                  Remove participant
-                </DropdownMenuLabel>
-                {participants.filter((p) => p.id !== myId).length === 0 && (
-                  <DropdownMenuItem disabled className="text-xs">No others on call</DropdownMenuItem>
-                )}
-                {participants.filter((p) => p.id !== myId).map((p) => (
-                  <DropdownMenuItem
-                    key={p.id}
-                    onClick={() => requestConfirm({ type: 'kick', id: p.id, name: p.displayName })}
-                  >
-                    <UserX className="w-4 h-4 mr-2" />
-                    <span className="truncate">{p.displayName}</span>
-                  </DropdownMenuItem>
-                ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => requestConfirm({ type: 'end' })}
-                  className="text-destructive focus:text-destructive"
-                >
-                  End voice for all
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-
-          {open && (
+            {/* Primary mute/unmute — always visible, even when minimized */}
             <Button
-              size="icon"
+              size="sm"
               variant={muted ? 'outline' : 'default'}
-              className="h-7 w-7"
+              className={cn(
+                'h-8 px-3 gap-1.5 font-medium',
+                !muted && 'bg-emerald-600 hover:bg-emerald-600/90 text-white'
+              )}
               onClick={toggleMute}
               aria-label={muted ? 'Unmute' : 'Mute'}
             >
-              {muted ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+              {muted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              <span className="text-xs">{muted ? 'Unmute' : 'Mute'}</span>
             </Button>
-          )}
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            className="hidden sm:inline-flex items-center justify-center h-7 w-7 rounded-md hover:bg-accent/40"
-            aria-label={open ? 'Collapse voice panel' : 'Expand voice panel'}
-          >
-            {open ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-          </button>
-        </div>
+
+            <div className="flex items-center gap-1.5 ml-auto">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button size="sm" variant="outline" className="h-8 px-2 gap-1 text-xs relative" aria-label="Participants">
+                    <Users className="w-3.5 h-3.5" />
+                    <span className="tabular-nums">{participantCount}</span>
+                    {raisedCount > 0 && (
+                      <span
+                        className="ml-0.5 inline-flex items-center gap-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 px-1.5 py-0.5 text-[10px] font-semibold"
+                        aria-label={`${raisedCount} hand${raisedCount === 1 ? '' : 's'} raised`}
+                      >
+                        <Hand className="w-3 h-3" />
+                        {raisedCount}
+                      </span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" side="top" className="w-64 p-0">
+                  <div className="px-3 py-2 border-b border-border flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold">On voice ({participantCount})</span>
+                    <div className="flex items-center gap-2">
+                      {raisedCount > 0 && (
+                        <span className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+                          <Hand className="w-3.5 h-3.5" />
+                          {raisedCount}
+                        </span>
+                      )}
+                      <Button
+                        size="sm"
+                        variant={localHandRaised ? 'default' : 'outline'}
+                        onClick={toggleRaiseHand}
+                        className={cn(
+                          'h-7 px-2 text-xs gap-1',
+                          localHandRaised && 'bg-amber-500 hover:bg-amber-500/90 text-white'
+                        )}
+                        aria-pressed={localHandRaised}
+                        aria-label={localHandRaised ? 'Lower hand' : 'Raise hand'}
+                      >
+                        <Hand className={cn('w-3.5 h-3.5', localHandRaised && 'animate-pulse')} />
+                        {localHandRaised ? 'Lower' : 'Raise'}
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="max-h-64 overflow-y-auto">
+                    {participants.length === 0 ? (
+                      <div className="px-3 py-6 text-xs text-muted-foreground text-center">
+                        Connecting…
+                      </div>
+                    ) : (
+                      participants.map((p) => (
+                        <div
+                          key={p.id}
+                          className={cn(
+                            'flex items-center gap-2 px-3 py-2 text-sm border-b border-border/40 last:border-b-0',
+                            p.handRaisedAt !== null && 'bg-amber-500/10',
+                            p.isSpeaking && 'bg-primary/10'
+                          )}
+                        >
+                          <span className={cn(
+                            'w-2 h-2 rounded-full shrink-0',
+                            p.isSpeaking ? 'bg-primary animate-pulse' : p.isMuted ? 'bg-muted-foreground/30' : 'bg-emerald-500'
+                          )} />
+                          <span className="flex-1 truncate flex items-center gap-1.5">
+                            {p.displayName}
+                            {p.handRaisedAt !== null && (
+                              <Hand
+                                className="w-3.5 h-3.5 text-amber-500 animate-pulse shrink-0"
+                                aria-label="Hand raised"
+                              />
+                            )}
+                          </span>
+                          {p.isSpeaking ? (
+                            <Volume2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                          ) : p.isMuted ? (
+                            <MicOff className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                          ) : (
+                            <Mic className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </PopoverContent>
+              </Popover>
+
+              {isLeader && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button size="sm" variant="outline" className="h-8 px-2 text-xs gap-1">
+                      Lead
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel>Halaqa controls</DropdownMenuLabel>
+                    <DropdownMenuItem onClick={muteEveryone}>
+                      <MuteAllIcon className="w-4 h-4 mr-2" />
+                      Mute everyone
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={toggleTileView}>
+                      <LayoutGrid className="w-4 h-4 mr-2" />
+                      {tileView ? 'Speaker view' : 'Tile view'}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={lowerAllHands}>
+                      <Hand className="w-4 h-4 mr-2" />
+                      Lower hands
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuLabel className="text-xs text-muted-foreground">
+                      Remove participant
+                    </DropdownMenuLabel>
+                    {participants.filter((p) => p.id !== myId).length === 0 && (
+                      <DropdownMenuItem disabled className="text-xs">No others on call</DropdownMenuItem>
+                    )}
+                    {participants.filter((p) => p.id !== myId).map((p) => (
+                      <DropdownMenuItem
+                        key={p.id}
+                        onClick={() => requestConfirm({ type: 'kick', id: p.id, name: p.displayName })}
+                      >
+                        <UserX className="w-4 h-4 mr-2" />
+                        <span className="truncate">{p.displayName}</span>
+                      </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() => requestConfirm({ type: 'end' })}
+                      className="text-destructive focus:text-destructive"
+                    >
+                      End voice for all
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+
+              {/* Minimize / expand the iframe view (call stays connected) */}
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8"
+                onClick={() => setMinimized((v) => !v)}
+                aria-label={minimized ? 'Expand voice view' : 'Minimize voice view'}
+                title={minimized ? 'Expand' : 'Minimize — keeps call going'}
+              >
+                {minimized ? <Maximize2 className="w-4 h-4" /> : <Minimize2 className="w-4 h-4" />}
+              </Button>
+
+              {/* Leave call entirely */}
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                onClick={() => setOpen(false)}
+                aria-label="Leave voice room"
+                title="Leave voice"
+              >
+                <PhoneOff className="w-4 h-4" />
+              </Button>
+            </div>
+          </>
+        )}
       </div>
 
-      {/* Iframe container */}
+      {/* Iframe container — kept mounted while minimized so the call stays live */}
       {open && (
         <div
           ref={containerRef}
-          className="w-full h-[280px] sm:h-[340px] bg-black"
+          className={cn(
+            'w-full bg-black transition-[height] duration-200',
+            minimized ? 'h-0 overflow-hidden' : 'h-[280px] sm:h-[340px]'
+          )}
+          aria-hidden={minimized}
         />
       )}
 
