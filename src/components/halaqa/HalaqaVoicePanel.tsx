@@ -84,16 +84,18 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [participants, setParticipants] = useState<
-    Array<{ id: string; displayName: string; isMuted: boolean; isSpeaking: boolean; isLocal: boolean }>
+    Array<{ id: string; displayName: string; isMuted: boolean; isSpeaking: boolean; isLocal: boolean; handRaisedAt: number | null }>
   >([]);
   const [muted, setMuted] = useState(true);
   const [tileView, setTileView] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const apiRef = useRef<any>(null);
-  // Per-participant mute / dominant-speaker state, kept in refs so listener
-  // callbacks can mutate without re-binding to React state.
+  // Per-participant mute / dominant-speaker / raised-hand state, kept in refs
+  // so listener callbacks can mutate without re-binding to React state.
   const muteMapRef = useRef<Map<string, boolean>>(new Map());
   const speakerIdRef = useRef<string | null>(null);
+  // Map<participantId, timestamp ms when raised>; absent = not raised.
+  const handRaisedMapRef = useRef<Map<string, number>>(new Map());
 
   const refreshRoster = (api: any) => {
     try {
@@ -103,9 +105,6 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
         list.map((p: any) => {
           const id = p.participantId;
           const isLocal = id === myId;
-          // Local mute state comes from the dedicated `muted` flag we already
-          // track; remote mute state is updated via `audioMuteStatusChanged`
-          // events into muteMapRef.
           const isMuted = isLocal ? muted : (muteMapRef.current.get(id) ?? true);
           return {
             id,
@@ -114,7 +113,15 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
             isMuted,
             isSpeaking: !isMuted && speakerIdRef.current === id,
             isLocal,
+            handRaisedAt: handRaisedMapRef.current.get(id) ?? null,
           };
+        })
+        // Raised hands first (oldest raise on top), then everyone else.
+        .sort((a: any, b: any) => {
+          if (a.handRaisedAt && b.handRaisedAt) return a.handRaisedAt - b.handRaisedAt;
+          if (a.handRaisedAt) return -1;
+          if (b.handRaisedAt) return 1;
+          return 0;
         })
       );
     } catch { /* noop */ }
@@ -182,6 +189,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
         api.addListener('participantJoined', onRosterChange);
         api.addListener('participantLeft', (e: { id: string }) => {
           muteMapRef.current.delete(e.id);
+          handRaisedMapRef.current.delete(e.id);
           if (speakerIdRef.current === e.id) speakerIdRef.current = null;
           refreshRoster(api);
         });
@@ -207,6 +215,22 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
           refreshRoster(api);
         });
         api.addListener('tileViewChanged', (e: { enabled: boolean }) => setTileView(e.enabled));
+        // Raised-hand events. Jitsi fires `raiseHandUpdated` with `handRaised`
+        // as a boolean OR a timestamp (>0 = raised, 0 = lowered).
+        api.addListener('raiseHandUpdated', (e: { id: string; handRaised: number | boolean }) => {
+          const raised = typeof e.handRaised === 'number' ? e.handRaised > 0 : !!e.handRaised;
+          if (raised) {
+            if (!handRaisedMapRef.current.has(e.id)) {
+              handRaisedMapRef.current.set(
+                e.id,
+                typeof e.handRaised === 'number' && e.handRaised > 0 ? e.handRaised : Date.now()
+              );
+            }
+          } else {
+            handRaisedMapRef.current.delete(e.id);
+          }
+          refreshRoster(api);
+        });
         api.addListener('readyToClose', () => setOpen(false));
       })
       .catch((err) => {
@@ -218,6 +242,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
       try { api?.dispose(); } catch { /* noop */ }
       apiRef.current = null;
       muteMapRef.current.clear();
+      handRaisedMapRef.current.clear();
       speakerIdRef.current = null;
       setParticipants([]);
       setMuted(true);
@@ -273,6 +298,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
   };
 
   const participantCount = participants.length;
+  const raisedCount = participants.filter((p) => p.handRaisedAt !== null).length;
   const myId = (() => { try { return apiRef.current?._myUserID || apiRef.current?.myUserId?.(); } catch { return null; } })();
 
   return (
@@ -302,14 +328,29 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
           {open && (
             <Popover>
               <PopoverTrigger asChild>
-                <Button size="sm" variant="outline" className="h-7 px-2 gap-1 text-xs" aria-label="Participants">
+                <Button size="sm" variant="outline" className="h-7 px-2 gap-1 text-xs relative" aria-label="Participants">
                   <Users className="w-3.5 h-3.5" />
                   <span className="tabular-nums">{participantCount}</span>
+                  {raisedCount > 0 && (
+                    <span
+                      className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 px-1.5 py-0.5 text-[10px] font-semibold"
+                      aria-label={`${raisedCount} hand${raisedCount === 1 ? '' : 's'} raised`}
+                    >
+                      <Hand className="w-3 h-3" />
+                      {raisedCount}
+                    </span>
+                  )}
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="end" side="top" className="w-64 p-0">
                 <div className="px-3 py-2 border-b border-border flex items-center justify-between">
                   <span className="text-sm font-semibold">On voice ({participantCount})</span>
+                  {raisedCount > 0 && (
+                    <span className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+                      <Hand className="w-3.5 h-3.5" />
+                      {raisedCount} raised
+                    </span>
+                  )}
                 </div>
                 <div className="max-h-64 overflow-y-auto">
                   {participants.length === 0 ? (
@@ -322,6 +363,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
                         key={p.id}
                         className={cn(
                           'flex items-center gap-2 px-3 py-2 text-sm border-b border-border/40 last:border-b-0',
+                          p.handRaisedAt !== null && 'bg-amber-500/10',
                           p.isSpeaking && 'bg-primary/10'
                         )}
                       >
@@ -329,7 +371,15 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
                           'w-2 h-2 rounded-full shrink-0',
                           p.isSpeaking ? 'bg-primary animate-pulse' : p.isMuted ? 'bg-muted-foreground/30' : 'bg-emerald-500'
                         )} />
-                        <span className="flex-1 truncate">{p.displayName}</span>
+                        <span className="flex-1 truncate flex items-center gap-1.5">
+                          {p.displayName}
+                          {p.handRaisedAt !== null && (
+                            <Hand
+                              className="w-3.5 h-3.5 text-amber-500 animate-pulse shrink-0"
+                              aria-label="Hand raised"
+                            />
+                          )}
+                        </span>
                         {p.isSpeaking ? (
                           <Volume2 className="w-3.5 h-3.5 text-primary shrink-0" />
                         ) : p.isMuted ? (
