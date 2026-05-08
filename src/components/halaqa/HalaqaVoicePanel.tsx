@@ -13,8 +13,9 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Mic, MicOff, ChevronDown, ChevronUp, MicOff as MuteAllIcon, LayoutGrid, Hand, UserX } from 'lucide-react';
+import { Mic, MicOff, ChevronDown, ChevronUp, MicOff as MuteAllIcon, LayoutGrid, Hand, UserX, Users, Volume2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   DropdownMenu,
   DropdownMenuContent,
