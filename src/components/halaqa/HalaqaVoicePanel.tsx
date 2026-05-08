@@ -13,8 +13,16 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Mic, MicOff, ChevronDown, ChevronUp } from 'lucide-react';
+import { Mic, MicOff, ChevronDown, ChevronUp, MicOff as MuteAllIcon, LayoutGrid, Hand, UserX } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const JITSI_DOMAIN = 'meet.jit.si';
 const SCRIPT_SRC = `https://${JITSI_DOMAIN}/external_api.js`;
@@ -64,10 +72,24 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
   isLeader,
 }) => {
   const [open, setOpen] = useState(false);
-  const [participantCount, setParticipantCount] = useState(0);
+  const [participants, setParticipants] = useState<Array<{ id: string; displayName: string }>>([]);
   const [muted, setMuted] = useState(true);
+  const [tileView, setTileView] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const apiRef = useRef<any>(null);
+
+  const refreshRoster = (api: any) => {
+    try {
+      const list = api.getParticipantsInfo?.() ?? [];
+      const myId = api._myUserID || api.myUserId?.();
+      setParticipants(
+        list.map((p: any) => ({
+          id: p.participantId,
+          displayName: p.formattedDisplayName || p.displayName || (p.participantId === myId ? `${displayName} (you)` : 'Member'),
+        }))
+      );
+    } catch { /* noop */ }
+  };
 
   // Mount / unmount the Jitsi iframe based on `open`.
   useEffect(() => {
@@ -87,9 +109,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
           parentNode: containerRef.current,
           width: '100%',
           height: '100%',
-          userInfo: {
-            displayName,
-          },
+          userInfo: { displayName },
           configOverwrite: {
             startWithAudioMuted: true,
             startWithVideoMuted: true,
@@ -98,7 +118,6 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
             disableInviteFunctions: true,
             enableWelcomePage: false,
             enableClosePage: false,
-            // Audio-first community experience
             startAudioOnly: true,
             toolbarButtons: [
               'microphone',
@@ -130,24 +149,19 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
         });
         apiRef.current = api;
 
-        api.addListener('participantJoined', () => {
-          setParticipantCount(api.getNumberOfParticipants());
-        });
-        api.addListener('participantLeft', () => {
-          setParticipantCount(api.getNumberOfParticipants());
-        });
+        const onRosterChange = () => refreshRoster(api);
+        api.addListener('participantJoined', onRosterChange);
+        api.addListener('participantLeft', onRosterChange);
+        api.addListener('displayNameChange', onRosterChange);
         api.addListener('videoConferenceJoined', () => {
-          setParticipantCount(api.getNumberOfParticipants());
+          refreshRoster(api);
           if (avatarUrl) {
             try { api.executeCommand('avatarUrl', avatarUrl); } catch { /* noop */ }
           }
         });
-        api.addListener('audioMuteStatusChanged', (e: { muted: boolean }) => {
-          setMuted(e.muted);
-        });
-        api.addListener('readyToClose', () => {
-          setOpen(false);
-        });
+        api.addListener('audioMuteStatusChanged', (e: { muted: boolean }) => setMuted(e.muted));
+        api.addListener('tileViewChanged', (e: { enabled: boolean }) => setTileView(e.enabled));
+        api.addListener('readyToClose', () => setOpen(false));
       })
       .catch((err) => {
         console.warn('Jitsi load failed:', err);
@@ -157,14 +171,36 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
       cancelled = true;
       try { api?.dispose(); } catch { /* noop */ }
       apiRef.current = null;
-      setParticipantCount(0);
+      setParticipants([]);
       setMuted(true);
+      setTileView(false);
     };
   }, [open, sessionId, displayName, avatarUrl]);
 
   const toggleMute = () => {
     try { apiRef.current?.executeCommand('toggleAudio'); } catch { /* noop */ }
   };
+
+  // ── Leader-only commands ────────────────────────────────────────────
+  const muteEveryone = () => {
+    try { apiRef.current?.executeCommand('muteEveryone', 'audio'); } catch { /* noop */ }
+  };
+  const toggleTileView = () => {
+    try { apiRef.current?.executeCommand('toggleTileView'); } catch { /* noop */ }
+  };
+  const lowerAllHands = () => {
+    try { apiRef.current?.executeCommand('overwriteConfig', { disableModeratorIndicator: false }); } catch { /* noop */ }
+    try { apiRef.current?.executeCommand('cancelPrivateChat'); } catch { /* noop */ }
+  };
+  const kickParticipant = (id: string) => {
+    try { apiRef.current?.executeCommand('kickParticipant', id); } catch { /* noop */ }
+  };
+  const endRoomForAll = () => {
+    try { apiRef.current?.executeCommand('endConference'); } catch { /* noop */ }
+  };
+
+  const participantCount = participants.length;
+  const myId = (() => { try { return apiRef.current?._myUserID || apiRef.current?.myUserId?.(); } catch { return null; } })();
 
   return (
     <div className="border-t border-border bg-card/85 backdrop-blur-md">
@@ -188,6 +224,47 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
           )}
         </span>
         <span className="flex items-center gap-2">
+          {open && isLeader && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1">
+                  Lead
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56" onClick={(e) => e.stopPropagation()}>
+                <DropdownMenuLabel>Halaqa controls</DropdownMenuLabel>
+                <DropdownMenuItem onClick={muteEveryone}>
+                  <MuteAllIcon className="w-4 h-4 mr-2" />
+                  Mute everyone
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={toggleTileView}>
+                  <LayoutGrid className="w-4 h-4 mr-2" />
+                  {tileView ? 'Speaker view' : 'Tile view'}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={lowerAllHands}>
+                  <Hand className="w-4 h-4 mr-2" />
+                  Lower hands
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel className="text-xs text-muted-foreground">
+                  Remove participant
+                </DropdownMenuLabel>
+                {participants.filter((p) => p.id !== myId).length === 0 && (
+                  <DropdownMenuItem disabled className="text-xs">No others on call</DropdownMenuItem>
+                )}
+                {participants.filter((p) => p.id !== myId).map((p) => (
+                  <DropdownMenuItem key={p.id} onClick={() => kickParticipant(p.id)}>
+                    <UserX className="w-4 h-4 mr-2" />
+                    <span className="truncate">{p.displayName}</span>
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={endRoomForAll} className="text-destructive focus:text-destructive">
+                  End voice for all
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
           {open && (
             <Button
               size="icon"
