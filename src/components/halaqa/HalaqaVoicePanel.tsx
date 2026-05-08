@@ -23,6 +23,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const JITSI_DOMAIN = 'meet.jit.si';
 const SCRIPT_SRC = `https://${JITSI_DOMAIN}/external_api.js`;
@@ -199,6 +209,22 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
     try { apiRef.current?.executeCommand('endConference'); } catch { /* noop */ }
   };
 
+  // Pending confirmation for destructive actions.
+  // - { type: 'kick', id, name } → confirm kicking a participant
+  // - { type: 'end' }            → confirm ending the voice room for all
+  const [confirm, setConfirm] = useState<
+    | { type: 'kick'; id: string; name: string }
+    | { type: 'end' }
+    | null
+  >(null);
+
+  const runConfirmed = () => {
+    if (!confirm) return;
+    if (confirm.type === 'kick') kickParticipant(confirm.id);
+    if (confirm.type === 'end') endRoomForAll();
+    setConfirm(null);
+  };
+
   const participantCount = participants.length;
   const myId = (() => { try { return apiRef.current?._myUserID || apiRef.current?.myUserId?.(); } catch { return null; } })();
 
@@ -253,13 +279,19 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
                   <DropdownMenuItem disabled className="text-xs">No others on call</DropdownMenuItem>
                 )}
                 {participants.filter((p) => p.id !== myId).map((p) => (
-                  <DropdownMenuItem key={p.id} onClick={() => kickParticipant(p.id)}>
+                  <DropdownMenuItem
+                    key={p.id}
+                    onClick={() => setConfirm({ type: 'kick', id: p.id, name: p.displayName })}
+                  >
                     <UserX className="w-4 h-4 mr-2" />
                     <span className="truncate">{p.displayName}</span>
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={endRoomForAll} className="text-destructive focus:text-destructive">
+                <DropdownMenuItem
+                  onClick={() => setConfirm({ type: 'end' })}
+                  className="text-destructive focus:text-destructive"
+                >
                   End voice for all
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -287,6 +319,33 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
           className="w-full h-[280px] sm:h-[340px] bg-black"
         />
       )}
+
+      {/* Confirmation for destructive leader actions */}
+      <AlertDialog open={confirm !== null} onOpenChange={(o) => !o && setConfirm(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirm?.type === 'kick' && `Remove ${confirm.name}?`}
+              {confirm?.type === 'end' && 'End voice for everyone?'}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirm?.type === 'kick' &&
+                'They will be disconnected from the voice room. They can rejoin from their own device.'}
+              {confirm?.type === 'end' &&
+                'This closes the voice room for all participants. The halaqa reading session itself will continue.'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={runConfirmed}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {confirm?.type === 'kick' ? 'Remove' : 'End voice'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
