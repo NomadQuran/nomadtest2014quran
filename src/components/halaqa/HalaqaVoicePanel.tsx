@@ -302,6 +302,7 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
 
   const participantCount = participants.length;
   const raisedCount = participants.filter((p) => p.handRaisedAt !== null).length;
+  const localHandRaised = participants.some((p) => p.isLocal && p.handRaisedAt !== null);
   const myId = (() => { try { return apiRef.current?._myUserID || apiRef.current?.myUserId?.(); } catch { return null; } })();
 
   return (
