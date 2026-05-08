@@ -209,6 +209,22 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
     try { apiRef.current?.executeCommand('endConference'); } catch { /* noop */ }
   };
 
+  // Pending confirmation for destructive actions.
+  // - { type: 'kick', id, name } → confirm kicking a participant
+  // - { type: 'end' }            → confirm ending the voice room for all
+  const [confirm, setConfirm] = useState<
+    | { type: 'kick'; id: string; name: string }
+    | { type: 'end' }
+    | null
+  >(null);
+
+  const runConfirmed = () => {
+    if (!confirm) return;
+    if (confirm.type === 'kick') kickParticipant(confirm.id);
+    if (confirm.type === 'end') endRoomForAll();
+    setConfirm(null);
+  };
+
   const participantCount = participants.length;
   const myId = (() => { try { return apiRef.current?._myUserID || apiRef.current?.myUserId?.(); } catch { return null; } })();
 
