@@ -13,8 +13,9 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Mic, MicOff, ChevronDown, ChevronUp, MicOff as MuteAllIcon, LayoutGrid, Hand, UserX } from 'lucide-react';
+import { Mic, MicOff, ChevronDown, ChevronUp, MicOff as MuteAllIcon, LayoutGrid, Hand, UserX, Users, Volume2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -82,21 +83,39 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
   isLeader,
 }) => {
   const [open, setOpen] = useState(false);
-  const [participants, setParticipants] = useState<Array<{ id: string; displayName: string }>>([]);
+  const [participants, setParticipants] = useState<
+    Array<{ id: string; displayName: string; isMuted: boolean; isSpeaking: boolean; isLocal: boolean }>
+  >([]);
   const [muted, setMuted] = useState(true);
   const [tileView, setTileView] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const apiRef = useRef<any>(null);
+  // Per-participant mute / dominant-speaker state, kept in refs so listener
+  // callbacks can mutate without re-binding to React state.
+  const muteMapRef = useRef<Map<string, boolean>>(new Map());
+  const speakerIdRef = useRef<string | null>(null);
 
   const refreshRoster = (api: any) => {
     try {
       const list = api.getParticipantsInfo?.() ?? [];
       const myId = api._myUserID || api.myUserId?.();
       setParticipants(
-        list.map((p: any) => ({
-          id: p.participantId,
-          displayName: p.formattedDisplayName || p.displayName || (p.participantId === myId ? `${displayName} (you)` : 'Member'),
-        }))
+        list.map((p: any) => {
+          const id = p.participantId;
+          const isLocal = id === myId;
+          // Local mute state comes from the dedicated `muted` flag we already
+          // track; remote mute state is updated via `audioMuteStatusChanged`
+          // events into muteMapRef.
+          const isMuted = isLocal ? muted : (muteMapRef.current.get(id) ?? true);
+          return {
+            id,
+            displayName:
+              p.formattedDisplayName || p.displayName || (isLocal ? `${displayName} (you)` : 'Member'),
+            isMuted,
+            isSpeaking: !isMuted && speakerIdRef.current === id,
+            isLocal,
+          };
+        })
       );
     } catch { /* noop */ }
   };
@@ -161,7 +180,11 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
 
         const onRosterChange = () => refreshRoster(api);
         api.addListener('participantJoined', onRosterChange);
-        api.addListener('participantLeft', onRosterChange);
+        api.addListener('participantLeft', (e: { id: string }) => {
+          muteMapRef.current.delete(e.id);
+          if (speakerIdRef.current === e.id) speakerIdRef.current = null;
+          refreshRoster(api);
+        });
         api.addListener('displayNameChange', onRosterChange);
         api.addListener('videoConferenceJoined', () => {
           refreshRoster(api);
@@ -169,7 +192,20 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
             try { api.executeCommand('avatarUrl', avatarUrl); } catch { /* noop */ }
           }
         });
-        api.addListener('audioMuteStatusChanged', (e: { muted: boolean }) => setMuted(e.muted));
+        api.addListener('audioMuteStatusChanged', (e: { muted: boolean }) => {
+          // Local mute changes — also refresh roster so the "(you)" row updates.
+          setMuted(e.muted);
+          refreshRoster(api);
+        });
+        // Remote participants' mute status.
+        api.addListener('participantAudioMuteChanged', (e: { id: string; muted: boolean }) => {
+          muteMapRef.current.set(e.id, e.muted);
+          refreshRoster(api);
+        });
+        api.addListener('dominantSpeakerChanged', (e: { id: string }) => {
+          speakerIdRef.current = e.id ?? null;
+          refreshRoster(api);
+        });
         api.addListener('tileViewChanged', (e: { enabled: boolean }) => setTileView(e.enabled));
         api.addListener('readyToClose', () => setOpen(false));
       })
@@ -181,6 +217,8 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
       cancelled = true;
       try { api?.dispose(); } catch { /* noop */ }
       apiRef.current = null;
+      muteMapRef.current.clear();
+      speakerIdRef.current = null;
       setParticipants([]);
       setMuted(true);
       setTileView(false);
@@ -231,33 +269,81 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
   return (
     <div className="border-t border-border bg-card/85 backdrop-blur-md">
       {/* Toggle bar */}
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-4 py-2.5 text-sm hover:bg-accent/40 transition-colors"
-        aria-expanded={open}
-      >
-        <span className="flex items-center gap-2 font-medium">
+      <div className="w-full flex items-center justify-between px-4 py-2.5 text-sm">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="flex-1 flex items-center gap-2 font-medium text-left hover:bg-accent/40 -mx-2 px-2 py-1 rounded-md transition-colors"
+          aria-expanded={open}
+        >
           <span className={cn(
             'w-2 h-2 rounded-full',
             open ? 'bg-destructive animate-pulse' : 'bg-muted-foreground/40'
           )} />
           Voice {open ? 'live' : 'room'}
-          {open && participantCount > 0 && (
-            <span className="text-xs text-muted-foreground">· {participantCount} on call</span>
-          )}
           {isLeader && !open && (
             <span className="text-[10px] uppercase tracking-wide text-muted-foreground">tap to start</span>
           )}
-        </span>
-        <span className="flex items-center gap-2">
+          <span className="ml-auto sm:hidden">
+            {open ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+          </span>
+        </button>
+
+        <div className="flex items-center gap-2 ml-2">
+          {open && (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button size="sm" variant="outline" className="h-7 px-2 gap-1 text-xs" aria-label="Participants">
+                  <Users className="w-3.5 h-3.5" />
+                  <span className="tabular-nums">{participantCount}</span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" side="top" className="w-64 p-0">
+                <div className="px-3 py-2 border-b border-border flex items-center justify-between">
+                  <span className="text-sm font-semibold">On voice ({participantCount})</span>
+                </div>
+                <div className="max-h-64 overflow-y-auto">
+                  {participants.length === 0 ? (
+                    <div className="px-3 py-6 text-xs text-muted-foreground text-center">
+                      Connecting…
+                    </div>
+                  ) : (
+                    participants.map((p) => (
+                      <div
+                        key={p.id}
+                        className={cn(
+                          'flex items-center gap-2 px-3 py-2 text-sm border-b border-border/40 last:border-b-0',
+                          p.isSpeaking && 'bg-primary/10'
+                        )}
+                      >
+                        <span className={cn(
+                          'w-2 h-2 rounded-full shrink-0',
+                          p.isSpeaking ? 'bg-primary animate-pulse' : p.isMuted ? 'bg-muted-foreground/30' : 'bg-emerald-500'
+                        )} />
+                        <span className="flex-1 truncate">{p.displayName}</span>
+                        {p.isSpeaking ? (
+                          <Volume2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                        ) : p.isMuted ? (
+                          <MicOff className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                        ) : (
+                          <Mic className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </PopoverContent>
+            </Popover>
+          )}
+
           {open && isLeader && (
             <DropdownMenu>
-              <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+              <DropdownMenuTrigger asChild>
                 <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1">
                   Lead
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56" onClick={(e) => e.stopPropagation()}>
+              <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>Halaqa controls</DropdownMenuLabel>
                 <DropdownMenuItem onClick={muteEveryone}>
                   <MuteAllIcon className="w-4 h-4 mr-2" />
@@ -297,20 +383,28 @@ export const HalaqaVoicePanel: React.FC<HalaqaVoicePanelProps> = ({
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+
           {open && (
             <Button
               size="icon"
               variant={muted ? 'outline' : 'default'}
               className="h-7 w-7"
-              onClick={(e) => { e.stopPropagation(); toggleMute(); }}
+              onClick={toggleMute}
               aria-label={muted ? 'Unmute' : 'Mute'}
             >
               {muted ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
             </Button>
           )}
-          {open ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-        </span>
-      </button>
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            className="hidden sm:inline-flex items-center justify-center h-7 w-7 rounded-md hover:bg-accent/40"
+            aria-label={open ? 'Collapse voice panel' : 'Expand voice panel'}
+          >
+            {open ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
 
       {/* Iframe container */}
       {open && (
