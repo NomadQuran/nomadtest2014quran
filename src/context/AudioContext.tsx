@@ -286,12 +286,12 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   // when the screen is off.
   // ─────────────────────────────────────────────────────────────────────
   const startRangePlaybackDual = useCallback((
-    surahNumber: number,
-    start: number,
-    end: number,
+    surahStart: number,
+    ayahStart: number,
+    surahEnd: number,
+    ayahEnd: number,
     loop: boolean,
     repeatCount: number,
-    continueNext: boolean
   ) => {
     const audio = ensureAudio();
     audio.onended = null;
@@ -305,24 +305,25 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       streamRef.current = null;
     }
 
-    const surahEnd = continueNext ? 114 : surahNumber;
-    const ayahEnd = continueNext
-      ? (surahMap.get(114)?.numberOfAyahs || 6)
-      : end;
-
-    setCurrentTrack({ surahNumber, ayahNumber: start });
+    setCurrentTrack({ surahNumber: surahStart, ayahNumber: ayahStart });
     setIsLoading(true);
     engineRef.current = 'surah-stream';
 
     setRangePlayback({
-      surahNumber, start, end, current: start, loop, repeatCount,
-      currentRepeat: 1, continueNextSurah: continueNext,
+      surahNumber: surahStart,
+      start: ayahStart,
+      end: surahStart === surahEnd ? ayahEnd : (surahMap.get(surahStart)?.numberOfAyahs || ayahEnd),
+      current: ayahStart,
+      loop,
+      repeatCount,
+      currentRepeat: 1,
+      continueNextSurah: surahEnd > surahStart,
     });
 
     const stream = new SurahStreamPlayer(audio, {
       reciterId: reciterRef.current.id,
-      surahStart: surahNumber,
-      ayahStart: start,
+      surahStart,
+      ayahStart,
       surahEnd,
       ayahEnd,
       loop,
