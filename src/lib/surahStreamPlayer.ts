@@ -372,7 +372,7 @@ export class SurahStreamPlayer {
         }
       } catch { /* fall through to network URL */ }
     } else {
-      this.prepareOfflineBlobUrl(immediateAudioUrl);
+      this.prepareOfflineBlobUrl(immediateAudioUrl, surahNumber);
     }
     if (this.destroyed) {
       if (blobUrlBound) { try { URL.revokeObjectURL(blobUrlBound); } catch {} }
