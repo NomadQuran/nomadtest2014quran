@@ -5,6 +5,19 @@ import { toast } from 'sonner';
 
 type Status = 'idle' | 'checking' | 'updating' | 'uptodate';
 
+// Wait for a service worker to reach the "installed" state.
+const waitForInstalled = (sw: ServiceWorker) =>
+  new Promise<void>((resolve) => {
+    if (sw.state === 'installed' || sw.state === 'activated') return resolve();
+    const onState = () => {
+      if (sw.state === 'installed' || sw.state === 'activated') {
+        sw.removeEventListener('statechange', onState);
+        resolve();
+      }
+    };
+    sw.addEventListener('statechange', onState);
+  });
+
 export const AppUpdateChecker = () => {
   const [status, setStatus] = useState<Status>('idle');
 
@@ -19,35 +32,57 @@ export const AppUpdateChecker = () => {
 
       const registrations = await navigator.serviceWorker.getRegistrations();
       if (registrations.length === 0) {
-        // No SW yet — just hard reload
+        // No SW yet — just hard reload to pick up latest assets
         toast.success('Reloading to get the latest version…');
         setTimeout(() => window.location.reload(), 600);
         return;
       }
 
+      // Reload as soon as the new SW takes control. Set up the listener
+      // BEFORE we tell the waiting worker to skip waiting so we don't miss
+      // the controllerchange event.
+      let reloaded = false;
+      const onControllerChange = () => {
+        if (reloaded) return;
+        reloaded = true;
+        window.location.reload();
+      };
+      navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+
       let foundUpdate = false;
 
-      await Promise.all(
-        registrations.map(async (reg) => {
-          await reg.update();
-          if (reg.waiting) {
-            foundUpdate = true;
-            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-          }
-          if (reg.installing) {
-            foundUpdate = true;
-          }
-        })
-      );
+      for (const reg of registrations) {
+        // Force a fresh check against the network for sw.js
+        await reg.update().catch(() => {});
+
+        // If a worker is currently installing, wait for it to finish so we
+        // can tell it to skip waiting.
+        if (reg.installing) {
+          foundUpdate = true;
+          await waitForInstalled(reg.installing);
+        }
+
+        if (reg.waiting) {
+          foundUpdate = true;
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+      }
 
       if (foundUpdate) {
         setStatus('updating');
         toast.success('New version found — reloading…');
-        // Give SW a moment to activate, then reload
-        setTimeout(() => window.location.reload(), 1200);
+        // Safety net in case controllerchange never fires (rare on iOS PWA).
+        setTimeout(() => {
+          if (!reloaded) {
+            reloaded = true;
+            window.location.reload();
+          }
+        }, 4000);
         return;
       }
 
+      // No update available — clean up listener and report.
+      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
       setStatus('uptodate');
       toast.success("You're on the latest version");
       setTimeout(() => setStatus('idle'), 2500);
