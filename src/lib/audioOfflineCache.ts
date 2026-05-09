@@ -213,17 +213,21 @@ async function fetchAudio(url: string, signal?: AbortSignal): Promise<boolean> {
  * The caller owns the blob URL and MUST `URL.revokeObjectURL()` it once
  * playback moves to a different source to avoid memory leaks.
  */
-export async function getCachedAudioObjectUrl(url: string): Promise<string | null> {
+export async function getCachedAudioBlob(url: string): Promise<Blob | null> {
   try {
     const cache = await openAudioCache();
     if (!cache) return null;
     const cached = await cache.match(url);
     if (!cached) return null;
-    const blob = await cached.blob();
-    return URL.createObjectURL(blob);
+    return await cached.blob();
   } catch {
     return null;
   }
+}
+
+export async function getCachedAudioObjectUrl(url: string): Promise<string | null> {
+  const blob = await getCachedAudioBlob(url);
+  return blob ? URL.createObjectURL(blob) : null;
 }
 
 /**
