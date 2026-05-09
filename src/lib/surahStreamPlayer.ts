@@ -249,23 +249,19 @@ export class SurahStreamPlayer {
   }
 
   private takePreparedBlobUrl(networkUrl: string): string | null {
-    const blobUrl = this.preparedBlobUrls.get(networkUrl);
-    if (!blobUrl) return null;
-    this.preparedBlobUrls.delete(networkUrl);
-    return blobUrl;
+    const blob = this.preparedAudioBlobs.get(networkUrl);
+    if (!blob) return null;
+    this.preparedAudioBlobs.delete(networkUrl);
+    return URL.createObjectURL(blob);
   }
 
   private prepareOfflineBlobUrl(networkUrl: string): void {
-    if (this.preparedBlobUrls.has(networkUrl) || this.pendingBlobPrepares.has(networkUrl)) return;
+    if (this.preparedAudioBlobs.has(networkUrl) || this.pendingBlobPrepares.has(networkUrl)) return;
     this.pendingBlobPrepares.add(networkUrl);
-    getCachedAudioObjectUrl(networkUrl).then((blobUrl) => {
+    getCachedAudioBlob(networkUrl).then((blob) => {
       this.pendingBlobPrepares.delete(networkUrl);
-      if (!blobUrl) return;
-      if (this.destroyed || this.preparedBlobUrls.has(networkUrl)) {
-        try { URL.revokeObjectURL(blobUrl); } catch {}
-        return;
-      }
-      this.preparedBlobUrls.set(networkUrl, blobUrl);
+      if (!blob || this.destroyed || this.preparedAudioBlobs.has(networkUrl)) return;
+      this.preparedAudioBlobs.set(networkUrl, blob);
     }).catch(() => {
       this.pendingBlobPrepares.delete(networkUrl);
     });
