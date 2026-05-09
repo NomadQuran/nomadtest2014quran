@@ -394,6 +394,11 @@ export class SurahStreamPlayer {
     // the synchronous play() from start() and produce an AbortError.
     if (sourceChanged) this.playNow('surah load');
 
+    // Kick off offline blob preparation before any timings/API await. This
+    // keeps downloaded next-surah handoffs reliable even if the page is
+    // already backgrounded and metadata requests are throttled.
+    this.prepareUpcomingOfflineSurahs(surahNumber);
+
     let cached = peekQuranComCache(this.opts.reciterId, surahNumber);
 
     if (!cached) {
@@ -429,7 +434,6 @@ export class SurahStreamPlayer {
     if (surahNumber + 2 <= this.opts.surahEnd && surahNumber + 2 <= 114) {
       this.prefetchQuranCom(surahNumber + 2);
     }
-    this.prepareUpcomingOfflineSurahs(surahNumber);
 
     // Notify UI now that timings are available.
     this.opts.onTrackChange?.({ surahNumber, ayahNumber: seekToAyah ?? 1 });
