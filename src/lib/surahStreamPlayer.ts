@@ -704,6 +704,12 @@ export class SurahStreamPlayer {
 
   private handleEnded(): void {
     if (this.destroyed) return;
+    // Merged blob = entire selected range in one source. `ended` here
+    // genuinely means the user's range finished playing.
+    if (this.mergedSegments) {
+      this.opts.onEnded?.();
+      return;
+    }
     this.advanceToNextSurah();
   }
 
