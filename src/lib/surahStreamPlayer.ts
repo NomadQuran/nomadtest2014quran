@@ -82,6 +82,9 @@ export class SurahStreamPlayer {
   private repeatBoundaryTimer: number | null = null;
   /** Suppresses stale range-end checks while loop mode is seeking back. */
   private loopingRangeRestart = false;
+  /** When non-null, the entire range plays from one merged offline blob. */
+  private mergedSegments: MergedRangeSegment[] | null = null;
+  private mergedAyahLookup: Map<number, MergedRangeSegment> | null = null;
 
   // Bound listener references so we can remove them on stop().
   private onPlayListener = () => { if (!this.destroyed) this.opts.onPlay?.(); };
