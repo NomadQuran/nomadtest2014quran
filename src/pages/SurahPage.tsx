@@ -538,7 +538,7 @@ const SurahPage: React.FC = () => {
       // Audio is already playing from the global AudioContext
       // Don't show range header — scroll first ayah to center of screen
       setShowRangeHeader(false);
-      setRangeContinueNext(true);
+      // (Cross-surah continuation now handled via explicit End Surah picker.)
       // Wait for DOM to render ayah cards, then scroll first one to center
       const scrollToFirst = () => {
         const firstAyah = ayahRefs.current.get(0);
