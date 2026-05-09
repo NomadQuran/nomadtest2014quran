@@ -41,7 +41,18 @@ interface AudioContextType {
   resumePlayback: () => void;
   stopAudio: () => void;
   rangePlayback: RangePlaybackState | null;
-  startRangePlayback: (surahNumber: number, start: number, end: number, loop: boolean, repeatCount?: number, continueNext?: boolean) => void;
+  /**
+   * Start range playback. `surahEnd`/`ayahEnd` may differ from
+   * `surahStart`/`ayahStart` to play across multiple surahs in one go.
+   */
+  startRangePlayback: (
+    surahStart: number,
+    ayahStart: number,
+    surahEnd: number,
+    ayahEnd: number,
+    loop: boolean,
+    repeatCount?: number,
+  ) => void;
   stopRangePlayback: () => void;
   skipNextAyah: () => void;
   skipPrevAyah: () => void;
