@@ -230,6 +230,117 @@ export async function getCachedAudioObjectUrl(url: string): Promise<string | nul
   return blob ? URL.createObjectURL(blob) : null;
 }
 
+/**
+ * One ayah inside a merged-range blob with its time window in seconds.
+ */
+export interface MergedRangeSegment {
+  surahNumber: number;
+  ayahNumber: number;
+  from: number;
+  to: number;
+}
+
+export interface MergedRangeBlob {
+  blob: Blob;
+  segments: MergedRangeSegment[];
+  totalDuration: number;
+}
+
+/**
+ * Probe an MP3 blob's duration via a hidden <audio> element's
+ * `loadedmetadata` event. Cheaper than decodeAudioData and parallelizable.
+ */
+function probeBlobDuration(blob: Blob): Promise<number> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('audio');
+    a.preload = 'metadata';
+    a.src = url;
+    const cleanup = () => { try { URL.revokeObjectURL(url); } catch {} };
+    a.onloadedmetadata = () => { const d = a.duration; cleanup(); resolve(Number.isFinite(d) ? d : NaN); };
+    a.onerror = () => { cleanup(); resolve(NaN); };
+  });
+}
+
+/**
+ * Build ONE continuous MP3 Blob from cached per-ayah audio for the
+ * selected range, plus a segment table mapping each ayah to its time
+ * window in the merged blob.
+ *
+ * Returns null if any ayah in the range is missing from cache so
+ * callers can fall back to chained-surah playback.
+ *
+ * The motivation: when bound as a single <audio> source, iOS hands the
+ * entire file to the OS audio decoder — playback continues to the end
+ * with the screen off without any JS event handoff (the chained
+ * approach hits the OS's ~2-surah background JS quota).
+ */
+export async function buildMergedRangeBlob(
+  reciterId: string,
+  surahStart: number,
+  ayahStart: number,
+  surahEnd: number,
+  ayahEnd: number,
+): Promise<MergedRangeBlob | null> {
+  try {
+    const cache = await openAudioCache();
+    if (!cache) return null;
+
+    // 1. Pull every ayah blob from cache. Bail early if any is missing.
+    type Piece = { surahNumber: number; ayahNumber: number; blob: Blob };
+    const pieces: Piece[] = [];
+    for (let s = surahStart; s <= surahEnd; s++) {
+      const ayahCount = AYAH_COUNT_BY_SURAH[s - 1] || 0;
+      const aFrom = s === surahStart ? Math.max(1, ayahStart) : 1;
+      const aTo = s === surahEnd ? Math.min(ayahCount, ayahEnd) : ayahCount;
+      for (let a = aFrom; a <= aTo; a++) {
+        const url = getAudioUrl(reciterId, s, a);
+        const cached = url ? await cache.match(url) : null;
+        if (!cached) return null;
+        pieces.push({ surahNumber: s, ayahNumber: a, blob: await cached.blob() });
+      }
+    }
+    if (pieces.length === 0) return null;
+
+    // 2. Probe durations in parallel batches (avoid creating 1000+
+    // <audio> elements at once on weaker devices).
+    const BATCH = 16;
+    const durations = new Array<number>(pieces.length);
+    for (let i = 0; i < pieces.length; i += BATCH) {
+      const slice = pieces.slice(i, i + BATCH);
+      const ds = await Promise.all(slice.map((p) => probeBlobDuration(p.blob)));
+      for (let j = 0; j < ds.length; j++) {
+        if (!Number.isFinite(ds[j]) || ds[j] <= 0) return null;
+        durations[i + j] = ds[j];
+      }
+    }
+
+    // 3. Build the segment table + final concatenated blob.
+    const segments: MergedRangeSegment[] = [];
+    let cursor = 0;
+    const blobParts: Blob[] = [];
+    for (let i = 0; i < pieces.length; i++) {
+      const dur = durations[i];
+      segments.push({
+        surahNumber: pieces[i].surahNumber,
+        ayahNumber: pieces[i].ayahNumber,
+        from: cursor,
+        to: cursor + dur,
+      });
+      cursor += dur;
+      blobParts.push(pieces[i].blob);
+    }
+
+    return {
+      blob: new Blob(blobParts, { type: 'audio/mpeg' }),
+      segments,
+      totalDuration: cursor,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function getCachedSurahAudioBlob(
   reciterId: string,
   surahNumber: number
