@@ -588,7 +588,8 @@ export class SurahStreamPlayer {
     }
 
     // If we're in the final surah, stop early when we cross ayahEnd.
-    if (!this.loopingRangeRestart && this.currentSurah === this.opts.surahEnd) {
+    // (Skipped in merged mode — the blob already ends exactly at ayahEnd.)
+    if (!this.mergedSegments && !this.loopingRangeRestart && this.currentSurah === this.opts.surahEnd) {
       const surah = surahMap.get(this.currentSurah);
       if (surah && this.opts.ayahEnd < surah.numberOfAyahs && this.qcomAudio) {
         // Find the end-time of the user's chosen last ayah.
