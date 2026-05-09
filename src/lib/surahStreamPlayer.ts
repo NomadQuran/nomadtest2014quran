@@ -306,7 +306,7 @@ export class SurahStreamPlayer {
       this.opts.onError?.(previousError);
       return;
     }
-    getCachedAudioObjectUrl(networkUrl).then((blobUrl) => {
+    this.createOfflineObjectUrl(networkUrl, this.currentSurah).then((blobUrl) => {
       if (this.destroyed) return;
       if (!blobUrl) {
         this.opts.onError?.('Could not play audio. Check your connection and try again.');
@@ -370,7 +370,7 @@ export class SurahStreamPlayer {
       sourceToBind = blobUrlBound;
     } else if (!this.audio.currentSrc) {
       try {
-        const blobUrl = await getCachedAudioObjectUrl(immediateAudioUrl);
+        const blobUrl = await this.createOfflineObjectUrl(immediateAudioUrl, surahNumber);
         if (blobUrl && !this.destroyed) {
           sourceToBind = blobUrl;
           blobUrlBound = blobUrl;
