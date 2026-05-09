@@ -28,7 +28,7 @@ import {
   peekQuranComCache,
   type ChapterAudio,
 } from '@/lib/quranComTimings';
-import { getCachedAudioObjectUrl } from '@/lib/audioOfflineCache';
+import { getCachedAudioBlob, getCachedAudioObjectUrl } from '@/lib/audioOfflineCache';
 // markSurahStreamCached intentionally NOT imported — playback no longer
 // auto-marks surahs as downloaded. Only explicit Settings downloads do.
 
@@ -73,8 +73,8 @@ export class SurahStreamPlayer {
   private deepPrefetchFired = false;
   /** Blob URL currently bound to the audio element (if served from offline cache). */
   private currentBlobUrl: string | null = null;
-  /** Blob URLs pre-created from downloaded audio so ended→next can stay synchronous. */
-  private preparedBlobUrls = new Map<string, string>();
+  /** Downloaded audio blobs held in memory so ended→next can create + bind a URL synchronously. */
+  private preparedAudioBlobs = new Map<string, Blob>();
   private pendingBlobPrepares = new Set<string>();
   /** Per-ayah repeat tracking. */
   private currentRepeatAyah = -1;
@@ -191,10 +191,7 @@ export class SurahStreamPlayer {
       try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
       this.currentBlobUrl = null;
     }
-    for (const blobUrl of this.preparedBlobUrls.values()) {
-      try { URL.revokeObjectURL(blobUrl); } catch {}
-    }
-    this.preparedBlobUrls.clear();
+    this.preparedAudioBlobs.clear();
     this.pendingBlobPrepares.clear();
   }
 
