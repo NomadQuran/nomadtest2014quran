@@ -2,7 +2,7 @@ import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Search, Check } from 'lucide-react';
-import { surahs } from '@/data/surahs';
+import { surahList } from '@/data/surahs';
 import { cn } from '@/lib/utils';
 
 interface SurahPickerSheetProps {
