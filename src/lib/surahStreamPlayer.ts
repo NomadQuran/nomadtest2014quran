@@ -321,7 +321,27 @@ export class SurahStreamPlayer {
       return;
     }
 
-    const sourceChanged = this.bindSource(immediateAudioUrl);
+    // Prefer a blob URL backed by Cache Storage when available. Binding a
+    // blob plays from memory with no SW/network round-trip — critical for
+    // screen-off transitions on iOS/Android, where backgrounded fetches
+    // through the service worker stall after ~1-2 surahs even when the
+    // bytes are already cached.
+    let sourceToBind = immediateAudioUrl;
+    let blobUrlBound: string | null = null;
+    try {
+      const blobUrl = await getCachedAudioObjectUrl(immediateAudioUrl);
+      if (blobUrl && !this.destroyed) {
+        sourceToBind = blobUrl;
+        blobUrlBound = blobUrl;
+      }
+    } catch { /* fall through to network URL */ }
+    if (this.destroyed) {
+      if (blobUrlBound) { try { URL.revokeObjectURL(blobUrlBound); } catch {} }
+      return;
+    }
+
+    const sourceChanged = this.bindSource(sourceToBind);
+    if (blobUrlBound) this.currentBlobUrl = blobUrlBound;
     // Only kick play() if we actually changed the source (subsequent surahs
     // inside `ended`) or audio is not currently progressing. Calling play()
     // when the element is already in the middle of fetching can race with
