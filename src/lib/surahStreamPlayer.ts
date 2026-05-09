@@ -28,7 +28,7 @@ import {
   peekQuranComCache,
   type ChapterAudio,
 } from '@/lib/quranComTimings';
-import { getCachedAudioBlob, getCachedSurahAudioBlob } from '@/lib/audioOfflineCache';
+import { getCachedAudioBlob, getCachedSurahAudioBlob, buildMergedRangeBlob, type MergedRangeSegment } from '@/lib/audioOfflineCache';
 // markSurahStreamCached intentionally NOT imported — playback no longer
 // auto-marks surahs as downloaded. Only explicit Settings downloads do.
 
