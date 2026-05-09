@@ -213,14 +213,40 @@ async function fetchAudio(url: string, signal?: AbortSignal): Promise<boolean> {
  * The caller owns the blob URL and MUST `URL.revokeObjectURL()` it once
  * playback moves to a different source to avoid memory leaks.
  */
-export async function getCachedAudioObjectUrl(url: string): Promise<string | null> {
+export async function getCachedAudioBlob(url: string): Promise<Blob | null> {
   try {
     const cache = await openAudioCache();
     if (!cache) return null;
     const cached = await cache.match(url);
     if (!cached) return null;
-    const blob = await cached.blob();
-    return URL.createObjectURL(blob);
+    return await cached.blob();
+  } catch {
+    return null;
+  }
+}
+
+export async function getCachedAudioObjectUrl(url: string): Promise<string | null> {
+  const blob = await getCachedAudioBlob(url);
+  return blob ? URL.createObjectURL(blob) : null;
+}
+
+export async function getCachedSurahAudioBlob(
+  reciterId: string,
+  surahNumber: number
+): Promise<Blob | null> {
+  try {
+    const cache = await openAudioCache();
+    const ayahCount = AYAH_COUNT_BY_SURAH[surahNumber - 1] || 0;
+    if (!cache || ayahCount <= 0) return null;
+
+    const parts: Blob[] = [];
+    for (let ayah = 1; ayah <= ayahCount; ayah++) {
+      const url = getAudioUrl(reciterId, surahNumber, ayah);
+      const cached = url ? await cache.match(url) : null;
+      if (!cached) return null;
+      parts.push(await cached.blob());
+    }
+    return new Blob(parts, { type: 'audio/mpeg' });
   } catch {
     return null;
   }
