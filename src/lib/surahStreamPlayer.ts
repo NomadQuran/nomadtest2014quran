@@ -239,6 +239,8 @@ export class SurahStreamPlayer {
     }
     this.preparedAudioBlobs.clear();
     this.pendingBlobPrepares.clear();
+    this.mergedSegments = null;
+    this.mergedAyahLookup = null;
   }
 
   skipNext(): void {
