@@ -554,8 +554,11 @@ export class SurahStreamPlayer {
     // timings + MP3 should already be cached, but reissue the request
     // anyway in case the initial prefetch failed (network race) or got
     // throttled before the audio body landed in the SW cache.
+    // Skip the prefetch loop entirely when the merged blob is active —
+    // the whole range is already in memory and bound as one source.
     const dur = this.audio.duration;
     if (
+      !this.mergedSegments &&
       !this.deepPrefetchFired &&
       Number.isFinite(dur) && dur > 0 &&
       this.audio.currentTime >= dur * 0.5
