@@ -73,6 +73,9 @@ export class SurahStreamPlayer {
   private deepPrefetchFired = false;
   /** Blob URL currently bound to the audio element (if served from offline cache). */
   private currentBlobUrl: string | null = null;
+  /** Blob URLs pre-created from downloaded audio so ended→next can stay synchronous. */
+  private preparedBlobUrls = new Map<string, string>();
+  private pendingBlobPrepares = new Set<string>();
   /** Per-ayah repeat tracking. */
   private currentRepeatAyah = -1;
   private currentRepeatCount = 1;
@@ -187,6 +190,11 @@ export class SurahStreamPlayer {
       try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
       this.currentBlobUrl = null;
     }
+    for (const blobUrl of this.preparedBlobUrls.values()) {
+      try { URL.revokeObjectURL(blobUrl); } catch {}
+    }
+    this.preparedBlobUrls.clear();
+    this.pendingBlobPrepares.clear();
   }
 
   skipNext(): void {
@@ -240,6 +248,38 @@ export class SurahStreamPlayer {
     this.audio.preload = 'auto';
     this.audio.src = sourceUrl;
     return true;
+  }
+
+  private takePreparedBlobUrl(networkUrl: string): string | null {
+    const blobUrl = this.preparedBlobUrls.get(networkUrl);
+    if (!blobUrl) return null;
+    this.preparedBlobUrls.delete(networkUrl);
+    return blobUrl;
+  }
+
+  private prepareOfflineBlobUrl(networkUrl: string): void {
+    if (this.preparedBlobUrls.has(networkUrl) || this.pendingBlobPrepares.has(networkUrl)) return;
+    this.pendingBlobPrepares.add(networkUrl);
+    getCachedAudioObjectUrl(networkUrl).then((blobUrl) => {
+      this.pendingBlobPrepares.delete(networkUrl);
+      if (!blobUrl) return;
+      if (this.destroyed || this.preparedBlobUrls.has(networkUrl)) {
+        try { URL.revokeObjectURL(blobUrl); } catch {}
+        return;
+      }
+      this.preparedBlobUrls.set(networkUrl, blobUrl);
+    }).catch(() => {
+      this.pendingBlobPrepares.delete(networkUrl);
+    });
+  }
+
+  private prepareUpcomingOfflineSurahs(surahNumber: number): void {
+    for (let offset = 1; offset <= 2; offset++) {
+      const next = surahNumber + offset;
+      if (next > this.opts.surahEnd || next > 114) continue;
+      const url = getQuranComChapterAudioUrl(this.opts.reciterId, next);
+      if (url) this.prepareOfflineBlobUrl(url);
+    }
   }
 
   private playNow(reason: string): void {
