@@ -73,6 +73,9 @@ export class SurahStreamPlayer {
   private deepPrefetchFired = false;
   /** Blob URL currently bound to the audio element (if served from offline cache). */
   private currentBlobUrl: string | null = null;
+  /** Blob URLs pre-created from downloaded audio so ended→next can stay synchronous. */
+  private preparedBlobUrls = new Map<string, string>();
+  private pendingBlobPrepares = new Set<string>();
   /** Per-ayah repeat tracking. */
   private currentRepeatAyah = -1;
   private currentRepeatCount = 1;
@@ -147,6 +150,7 @@ export class SurahStreamPlayer {
     this.opts.onTrackChange?.({ surahNumber: this.currentSurah, ayahNumber: this.opts.ayahStart });
     this.bindSource(immediateAudioUrl);
     this.playNow('initial range start');
+    this.prepareUpcomingOfflineSurahs(this.currentSurah);
     void this.loadSurah(this.currentSurah, this.opts.ayahStart);
   }
 
@@ -187,6 +191,11 @@ export class SurahStreamPlayer {
       try { URL.revokeObjectURL(this.currentBlobUrl); } catch {}
       this.currentBlobUrl = null;
     }
+    for (const blobUrl of this.preparedBlobUrls.values()) {
+      try { URL.revokeObjectURL(blobUrl); } catch {}
+    }
+    this.preparedBlobUrls.clear();
+    this.pendingBlobPrepares.clear();
   }
 
   skipNext(): void {
@@ -240,6 +249,38 @@ export class SurahStreamPlayer {
     this.audio.preload = 'auto';
     this.audio.src = sourceUrl;
     return true;
+  }
+
+  private takePreparedBlobUrl(networkUrl: string): string | null {
+    const blobUrl = this.preparedBlobUrls.get(networkUrl);
+    if (!blobUrl) return null;
+    this.preparedBlobUrls.delete(networkUrl);
+    return blobUrl;
+  }
+
+  private prepareOfflineBlobUrl(networkUrl: string): void {
+    if (this.preparedBlobUrls.has(networkUrl) || this.pendingBlobPrepares.has(networkUrl)) return;
+    this.pendingBlobPrepares.add(networkUrl);
+    getCachedAudioObjectUrl(networkUrl).then((blobUrl) => {
+      this.pendingBlobPrepares.delete(networkUrl);
+      if (!blobUrl) return;
+      if (this.destroyed || this.preparedBlobUrls.has(networkUrl)) {
+        try { URL.revokeObjectURL(blobUrl); } catch {}
+        return;
+      }
+      this.preparedBlobUrls.set(networkUrl, blobUrl);
+    }).catch(() => {
+      this.pendingBlobPrepares.delete(networkUrl);
+    });
+  }
+
+  private prepareUpcomingOfflineSurahs(surahNumber: number): void {
+    for (let offset = 1; offset <= 2; offset++) {
+      const next = surahNumber + offset;
+      if (next > this.opts.surahEnd || next > 114) continue;
+      const url = getQuranComChapterAudioUrl(this.opts.reciterId, next);
+      if (url) this.prepareOfflineBlobUrl(url);
+    }
   }
 
   private playNow(reason: string): void {
@@ -321,20 +362,25 @@ export class SurahStreamPlayer {
       return;
     }
 
-    // Prefer a blob URL backed by Cache Storage when available. Binding a
-    // blob plays from memory with no SW/network round-trip — critical for
-    // screen-off transitions on iOS/Android, where backgrounded fetches
-    // through the service worker stall after ~1-2 surahs even when the
-    // bytes are already cached.
+    // Prefer a pre-created blob URL backed by downloaded Cache Storage.
+    // The critical part is that ended→next must bind synchronously while the
+    // browser still grants background continuation rights; awaiting Cache API
+    // inside `ended` can miss that window after ~2 surahs on iOS/Android.
     let sourceToBind = immediateAudioUrl;
-    let blobUrlBound: string | null = null;
-    try {
-      const blobUrl = await getCachedAudioObjectUrl(immediateAudioUrl);
-      if (blobUrl && !this.destroyed) {
-        sourceToBind = blobUrl;
-        blobUrlBound = blobUrl;
-      }
-    } catch { /* fall through to network URL */ }
+    let blobUrlBound = this.takePreparedBlobUrl(immediateAudioUrl);
+    if (blobUrlBound) {
+      sourceToBind = blobUrlBound;
+    } else if (!this.audio.currentSrc) {
+      try {
+        const blobUrl = await getCachedAudioObjectUrl(immediateAudioUrl);
+        if (blobUrl && !this.destroyed) {
+          sourceToBind = blobUrl;
+          blobUrlBound = blobUrl;
+        }
+      } catch { /* fall through to network URL */ }
+    } else {
+      this.prepareOfflineBlobUrl(immediateAudioUrl);
+    }
     if (this.destroyed) {
       if (blobUrlBound) { try { URL.revokeObjectURL(blobUrlBound); } catch {} }
       return;
@@ -347,6 +393,11 @@ export class SurahStreamPlayer {
     // when the element is already in the middle of fetching can race with
     // the synchronous play() from start() and produce an AbortError.
     if (sourceChanged) this.playNow('surah load');
+
+    // Kick off offline blob preparation before any timings/API await. This
+    // keeps downloaded next-surah handoffs reliable even if the page is
+    // already backgrounded and metadata requests are throttled.
+    this.prepareUpcomingOfflineSurahs(surahNumber);
 
     let cached = peekQuranComCache(this.opts.reciterId, surahNumber);
 
@@ -436,6 +487,7 @@ export class SurahStreamPlayer {
       this.deepPrefetchFired = true;
       this.prefetchQuranCom(this.currentSurah + 1);
       this.prefetchQuranCom(this.currentSurah + 2);
+      this.prepareUpcomingOfflineSurahs(this.currentSurah);
     }
 
     const repeatTotal = Math.max(1, this.opts.repeatCount ?? 1);
