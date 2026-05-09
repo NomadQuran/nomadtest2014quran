@@ -127,6 +127,30 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       audio.preload = 'auto';
       audioRef.current = audio;
 
+      // ── Wake lock follows actual playback state ────────────────────
+      // Acquired on every `play` (including the play() that fires when
+      // the stream player swaps src to the next surah during auto-
+      // advance) and released on `pause`. This guarantees the screen
+      // never times out while audio is actually playing, regardless of
+      // which engine (single-ayah tap, range, merged-blob) is driving
+      // the element. Note: the OS auto-releases wake lock when the tab
+      // becomes hidden — `requestWakeLock` re-acquires on visibility
+      // change so playback continues smoothly when the user wakes the
+      // screen.
+      audio.addEventListener('play', () => { void requestWakeLock(); });
+      audio.addEventListener('playing', () => { void requestWakeLock(); });
+      audio.addEventListener('pause', () => {
+        // Pause fires briefly during src swaps between surahs — only
+        // release if the element is genuinely stopped (no pending play).
+        if (audio.ended || (audio.paused && !audio.seeking)) {
+          // Defer slightly so a near-immediate auto-resume keeps the lock.
+          window.setTimeout(() => {
+            if (audio.paused && !audio.seeking) releaseWakeLock();
+          }, 250);
+        }
+      });
+      audio.addEventListener('ended', () => { releaseWakeLock(); });
+
       // Media Session action handlers — wired once for the lifetime of the element
       if ('mediaSession' in navigator) {
         navigator.mediaSession.setActionHandler('pause', () => pauseAudioInternal());
