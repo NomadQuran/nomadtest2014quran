@@ -299,6 +299,9 @@ const SettingsPage: React.FC = () => {
                 <OfflineDownload />
               </div>
 
+              {/* App Update Checker */}
+              <AppUpdateChecker />
+
               {/* Audio Diagnostics — admin-only debugging aid for screen-off playback */}
               {isAdmin && <AudioDiagnostics />}
               {/* Danger Zone */}
