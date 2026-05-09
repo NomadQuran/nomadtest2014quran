@@ -674,22 +674,23 @@ const SurahPage: React.FC = () => {
 
           <RangePlayerControls
             surahNumber={surahNum}
-            totalAyahs={ayahs.length || surah.numberOfAyahs}
-            rangeStart={rangeStart}
-            rangeEnd={rangeEnd}
+            rangeStartSurah={rangeStartSurah}
+            rangeStartAyah={rangeStartAyah}
+            rangeEndSurah={rangeEndSurah}
+            rangeEndAyah={rangeEndAyah}
             rangeLoop={rangeLoop}
             rangeRepeatCount={rangeRepeatCount}
-            rangeContinueNext={rangeContinueNext}
             showRangeControls={showRangeControls}
             rangePlaybackActive={rangePlaybackActive}
             isPlaying={isPlaying}
             isLoading={isLoading}
             currentRangeAyah={currentRangeAyah}
-            onSetRangeStart={setRangeStart}
-            onSetRangeEnd={setRangeEnd}
+            onSetRangeStartSurah={setRangeStartSurah}
+            onSetRangeStartAyah={setRangeStartAyah}
+            onSetRangeEndSurah={setRangeEndSurah}
+            onSetRangeEndAyah={setRangeEndAyah}
             onSetRangeLoop={setRangeLoop}
             onSetRangeRepeatCount={setRangeRepeatCount}
-            onSetRangeContinueNext={setRangeContinueNext}
             onToggleControls={handleToggleRangeControls}
             onPlay={handleRangePlayAndClose}
             onPause={handleRangePause}
