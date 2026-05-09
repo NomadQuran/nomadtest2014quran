@@ -151,10 +151,53 @@ export class SurahStreamPlayer {
     }
 
     this.opts.onTrackChange?.({ surahNumber: this.currentSurah, ayahNumber: this.opts.ayahStart });
+    // Bind a network source synchronously inside the user gesture so iOS
+    // grants playback permission. We swap to the merged offline blob
+    // moments later if the entire range turned out to be downloaded.
     this.bindSource(immediateAudioUrl);
     this.playNow('initial range start');
+
+    // Try the screen-off-safe merged-blob path. This is the Quran.com
+    // iOS approach in spirit: hand the OS audio decoder ONE long file
+    // for the whole range so background continuation never depends on
+    // the JS event loop firing `ended` handlers.
+    void this.tryActivateMergedRangePlayback();
+
     this.prepareUpcomingOfflineSurahs(this.currentSurah);
     void this.loadSurah(this.currentSurah, this.opts.ayahStart);
+  }
+
+  private async tryActivateMergedRangePlayback(): Promise<void> {
+    // Loop + per-ayah repeats still need the per-surah timing engine,
+    // so skip merged mode in those cases.
+    if (this.opts.loop || (this.opts.repeatCount ?? 1) > 1) return;
+    try {
+      const merged = await buildMergedRangeBlob(
+        this.opts.reciterId,
+        this.opts.surahStart,
+        this.opts.ayahStart,
+        this.opts.surahEnd,
+        this.opts.ayahEnd,
+      );
+      if (this.destroyed || !merged) return;
+      // Once activated, loadSurah() side effects (timings fetch, etc.)
+      // are still useful for nicer ayah highlighting on first surah,
+      // but range advancement is now driven entirely by the merged blob.
+      this.mergedSegments = merged.segments;
+      this.mergedAyahLookup = new Map(
+        merged.segments.map((s) => [s.surahNumber * 1000 + s.ayahNumber, s]),
+      );
+      const blobUrl = URL.createObjectURL(merged.blob);
+      // Preserve currentTime if the user already started playing — for
+      // the first surah, the merged blob's start aligns with ayahStart.
+      const wasPlaying = !this.audio.paused;
+      this.bindSource(blobUrl);
+      this.currentBlobUrl = blobUrl;
+      if (wasPlaying) this.playNow('merged range activate');
+      this.diagnostics.audioSource = 'quran.com';
+    } catch {
+      /* fall back to chained playback silently */
+    }
   }
 
   pause(): void {
