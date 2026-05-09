@@ -230,6 +230,28 @@ export async function getCachedAudioObjectUrl(url: string): Promise<string | nul
   return blob ? URL.createObjectURL(blob) : null;
 }
 
+export async function getCachedSurahAudioBlob(
+  reciterId: string,
+  surahNumber: number
+): Promise<Blob | null> {
+  try {
+    const cache = await openAudioCache();
+    const ayahCount = AYAH_COUNT_BY_SURAH[surahNumber - 1] || 0;
+    if (!cache || ayahCount <= 0) return null;
+
+    const parts: Blob[] = [];
+    for (let ayah = 1; ayah <= ayahCount; ayah++) {
+      const url = getAudioUrl(reciterId, surahNumber, ayah);
+      const cached = url ? await cache.match(url) : null;
+      if (!cached) return null;
+      parts.push(await cached.blob());
+    }
+    return new Blob(parts, { type: 'audio/mpeg' });
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Download every ayah audio file for a reciter. The service worker
  * caches each response transparently. We just need to `fetch()` them.
