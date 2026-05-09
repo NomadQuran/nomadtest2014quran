@@ -150,6 +150,7 @@ export class SurahStreamPlayer {
     this.opts.onTrackChange?.({ surahNumber: this.currentSurah, ayahNumber: this.opts.ayahStart });
     this.bindSource(immediateAudioUrl);
     this.playNow('initial range start');
+    this.prepareUpcomingOfflineSurahs(this.currentSurah);
     void this.loadSurah(this.currentSurah, this.opts.ayahStart);
   }
 
@@ -482,6 +483,7 @@ export class SurahStreamPlayer {
       this.deepPrefetchFired = true;
       this.prefetchQuranCom(this.currentSurah + 1);
       this.prefetchQuranCom(this.currentSurah + 2);
+      this.prepareUpcomingOfflineSurahs(this.currentSurah);
     }
 
     const repeatTotal = Math.max(1, this.opts.repeatCount ?? 1);
