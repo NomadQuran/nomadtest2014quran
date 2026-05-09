@@ -235,19 +235,43 @@ const SurahPage: React.FC = () => {
     }
   }, [surahPlaybackIndex]);
 
-  // Range playback controls — delegate to global AudioContext
-  const handleRangePlay = useCallback((start: number, end: number, loop: boolean, repeatCount: number = 1, continueNextSurah: boolean = false) => {
+  // Range playback controls — delegate to global AudioContext.
+  // Single-surah path used by FocusModeView's PlaybackControlSheet.
+  const handleRangePlay = useCallback((
+    start: number,
+    end: number,
+    loop: boolean,
+    repeatCount: number = 1,
+    _continueNextSurah: boolean = false,
+  ) => {
     if (!surahNumber) return;
-    setRangeStart(start);
-    setRangeEnd(end);
+    setRangeStartSurah(surahNum);
+    setRangeStartAyah(start);
+    setRangeEndSurah(surahNum);
+    setRangeEndAyah(end);
     setRangeLoop(loop);
-    startRangePlayback(surahNum, start, end, loop, repeatCount, continueNextSurah);
+    startRangePlayback(surahNum, start, surahNum, end, loop, repeatCount);
     setShowRangeHeader(true);
     setShowRangeControls(false);
     const repeatInfo = repeatCount > 1 ? ` • ${repeatCount}x each` : '';
-    const nextSurahInfo = continueNextSurah ? ' → next surah' : '';
-    toast.info(`Playing ayahs ${start} to ${end}${loop ? ' (looping)' : ''}${repeatInfo}${nextSurahInfo}`);
+    toast.info(`Playing ayahs ${start} to ${end}${loop ? ' (looping)' : ''}${repeatInfo}`);
   }, [surahNumber, startRangePlayback, surahNum]);
+
+  // Cross-surah path used by RangePlayerControls.
+  const handleRangePlayCrossSurah = useCallback(() => {
+    if (!surahNumber) return;
+    startRangePlayback(rangeStartSurah, rangeStartAyah, rangeEndSurah, rangeEndAyah, rangeLoop, rangeRepeatCount);
+    setShowRangeHeader(true);
+    setShowRangeControls(false);
+    const startName = surahMap.get(rangeStartSurah)?.englishName || `Surah ${rangeStartSurah}`;
+    const endName = surahMap.get(rangeEndSurah)?.englishName || `Surah ${rangeEndSurah}`;
+    const sameSurah = rangeStartSurah === rangeEndSurah;
+    const summary = sameSurah
+      ? `${startName} ${rangeStartAyah}–${rangeEndAyah}`
+      : `${startName} ${rangeStartAyah} → ${endName} ${rangeEndAyah}`;
+    const repeatInfo = rangeRepeatCount > 1 ? ` • ${rangeRepeatCount}x each` : '';
+    toast.info(`Playing ${summary}${rangeLoop ? ' (looping)' : ''}${repeatInfo}`);
+  }, [surahNumber, startRangePlayback, rangeStartSurah, rangeStartAyah, rangeEndSurah, rangeEndAyah, rangeLoop, rangeRepeatCount]);
 
   const handleRangePause = useCallback(() => {
     pauseAudio();
@@ -271,9 +295,9 @@ const SurahPage: React.FC = () => {
   }, []);
 
   const handleRangePlayAndClose = useCallback(() => {
-    handleRangePlay(rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext);
+    handleRangePlayCrossSurah();
     setShowRangeControls(false);
-  }, [handleRangePlay, rangeStart, rangeEnd, rangeLoop, rangeRepeatCount, rangeContinueNext]);
+  }, [handleRangePlayCrossSurah]);
 
   // Sync pins to ayah-bookmarks for NomadMenu
   const syncPinsToBookmarks = useCallback((surahNum: number, pins: Set<number>) => {
