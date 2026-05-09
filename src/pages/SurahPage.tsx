@@ -80,12 +80,22 @@ const SurahPage: React.FC = () => {
   const focusScrollRef = useRef<HTMLDivElement>(null);
   const [surahPlaybackIndex, setSurahPlaybackIndex] = useState(0);
   
-  // Interval playback state
-  const [rangeStart, setRangeStart] = useState(1);
-  const [rangeEnd, setRangeEnd] = useState(() => {
+  // Range playback state — supports cross-surah ranges (e.g. Surah 2 Ayah 30 → Surah 5 Ayah 10)
+  const [rangeStartSurah, setRangeStartSurah] = useState(surahNum);
+  const [rangeStartAyah, setRangeStartAyah] = useState(1);
+  const [rangeEndSurah, setRangeEndSurah] = useState(surahNum);
+  const [rangeEndAyah, setRangeEndAyah] = useState(() => {
     const s = surahMap.get(surahNum);
     return s?.numberOfAyahs || 1;
   });
+  // Legacy aliases for the in-surah header / focus mode (which only show
+  // an ayah-window for the current surah).
+  const rangeStart = rangeStartSurah === surahNum ? rangeStartAyah : 1;
+  const rangeEnd = rangeEndSurah === surahNum
+    ? rangeEndAyah
+    : (surahMap.get(surahNum)?.numberOfAyahs || 1);
+  const setRangeStart = (v: number) => { setRangeStartSurah(surahNum); setRangeStartAyah(v); };
+  const setRangeEnd = (v: number) => { setRangeEndSurah(surahNum); setRangeEndAyah(v); };
 
   // Listen for open-nomad-menu event (e.g. from bookmark toast)
   useEffect(() => {
@@ -98,16 +108,17 @@ const SurahPage: React.FC = () => {
   useEffect(() => {
     const s = surahMap.get(surahNum);
     const total = s?.numberOfAyahs || 1;
-    setRangeStart(1);
-    setRangeEnd(total);
+    setRangeStartSurah(surahNum);
+    setRangeStartAyah(1);
+    setRangeEndSurah(surahNum);
+    setRangeEndAyah(total);
     // Clear stale DOM refs from previous surah
     ayahRefs.current.clear();
-  }, [surahNumber]);
+  }, [surahNumber, surahNum]);
   const [rangeLoop, setRangeLoop] = useState(true);
   const [showRangeHeader, setShowRangeHeader] = useState(false);
   const [showRangeControls, setShowRangeControls] = useState(false);
   const [rangeRepeatCount, setRangeRepeatCount] = useState(1);
-  const [rangeContinueNext, setRangeContinueNext] = useState(false);
   const [wordByWordMode, setWordByWordMode] = useState(() => {
     const saved = localStorage.getItem('quran-wbw-mode');
     return saved ? JSON.parse(saved) : false;
