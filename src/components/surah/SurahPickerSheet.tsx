@@ -28,7 +28,7 @@ const SurahPickerSheet: React.FC<SurahPickerSheetProps> = ({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return surahs.filter((s) => {
+    return surahList.filter((s) => {
       if (s.number < minSurah) return false;
       if (!q) return true;
       return (
