@@ -12,6 +12,7 @@ import ExtendedThemeSelector from '@/components/settings/ExtendedThemeSelector';
 import FrameSelector from '@/components/settings/FrameSelector';
 import NotificationSettings from '@/components/settings/NotificationSettings';
 import AudioDiagnostics from '@/components/settings/AudioDiagnostics';
+import AppUpdateChecker from '@/components/settings/AppUpdateChecker';
 import ProfileEditor from '@/components/profile/ProfileEditor';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
