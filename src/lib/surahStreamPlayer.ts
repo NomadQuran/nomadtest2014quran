@@ -361,20 +361,25 @@ export class SurahStreamPlayer {
       return;
     }
 
-    // Prefer a blob URL backed by Cache Storage when available. Binding a
-    // blob plays from memory with no SW/network round-trip — critical for
-    // screen-off transitions on iOS/Android, where backgrounded fetches
-    // through the service worker stall after ~1-2 surahs even when the
-    // bytes are already cached.
+    // Prefer a pre-created blob URL backed by downloaded Cache Storage.
+    // The critical part is that ended→next must bind synchronously while the
+    // browser still grants background continuation rights; awaiting Cache API
+    // inside `ended` can miss that window after ~2 surahs on iOS/Android.
     let sourceToBind = immediateAudioUrl;
-    let blobUrlBound: string | null = null;
-    try {
-      const blobUrl = await getCachedAudioObjectUrl(immediateAudioUrl);
-      if (blobUrl && !this.destroyed) {
-        sourceToBind = blobUrl;
-        blobUrlBound = blobUrl;
-      }
-    } catch { /* fall through to network URL */ }
+    let blobUrlBound = this.takePreparedBlobUrl(immediateAudioUrl);
+    if (blobUrlBound) {
+      sourceToBind = blobUrlBound;
+    } else if (!this.audio.currentSrc) {
+      try {
+        const blobUrl = await getCachedAudioObjectUrl(immediateAudioUrl);
+        if (blobUrl && !this.destroyed) {
+          sourceToBind = blobUrl;
+          blobUrlBound = blobUrl;
+        }
+      } catch { /* fall through to network URL */ }
+    } else {
+      this.prepareOfflineBlobUrl(immediateAudioUrl);
+    }
     if (this.destroyed) {
       if (blobUrlBound) { try { URL.revokeObjectURL(blobUrlBound); } catch {} }
       return;
@@ -423,6 +428,7 @@ export class SurahStreamPlayer {
     if (surahNumber + 2 <= this.opts.surahEnd && surahNumber + 2 <= 114) {
       this.prefetchQuranCom(surahNumber + 2);
     }
+    this.prepareUpcomingOfflineSurahs(surahNumber);
 
     // Notify UI now that timings are available.
     this.opts.onTrackChange?.({ surahNumber, ayahNumber: seekToAyah ?? 1 });
