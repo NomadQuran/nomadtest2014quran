@@ -28,7 +28,7 @@ import {
   peekQuranComCache,
   type ChapterAudio,
 } from '@/lib/quranComTimings';
-import { getCachedAudioBlob, getCachedAudioObjectUrl, getCachedSurahAudioBlob } from '@/lib/audioOfflineCache';
+import { getCachedAudioBlob, getCachedSurahAudioBlob } from '@/lib/audioOfflineCache';
 // markSurahStreamCached intentionally NOT imported — playback no longer
 // auto-marks surahs as downloaded. Only explicit Settings downloads do.
 
@@ -267,8 +267,13 @@ export class SurahStreamPlayer {
     });
   }
 
+  private async createOfflineObjectUrl(networkUrl: string, surahNumber: number): Promise<string | null> {
+    const blob = await getCachedAudioBlob(networkUrl) || await getCachedSurahAudioBlob(this.opts.reciterId, surahNumber);
+    return blob ? URL.createObjectURL(blob) : null;
+  }
+
   private prepareUpcomingOfflineSurahs(surahNumber: number): void {
-    for (let offset = 1; offset <= 2; offset++) {
+    for (let offset = 1; offset <= 4; offset++) {
       const next = surahNumber + offset;
       if (next > this.opts.surahEnd || next > 114) continue;
       const url = getQuranComChapterAudioUrl(this.opts.reciterId, next);
