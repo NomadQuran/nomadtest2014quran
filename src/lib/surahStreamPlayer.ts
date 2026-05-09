@@ -368,14 +368,46 @@ export class SurahStreamPlayer {
 
   /** Map current playback time to ayah number using exact Quran.com timings. */
   private estimateAyah(): number {
+    if (this.mergedSegments) {
+      const seg = this.findMergedSegmentAt(this.audio.currentTime);
+      if (seg) {
+        // Side-effect: keep currentSurah in sync as we cross surah boundaries
+        // inside the merged blob, so UI/track callbacks remain accurate.
+        if (seg.surahNumber !== this.currentSurah) this.currentSurah = seg.surahNumber;
+        return seg.ayahNumber;
+      }
+    }
     if (this.qcomAudio && this.qcomSurah === this.currentSurah) {
       return ayahFromTimestamps(this.qcomAudio.timestamps, this.audio.currentTime);
     }
     return 1;
   }
 
+  private findMergedSegmentAt(time: number): MergedRangeSegment | null {
+    if (!this.mergedSegments) return null;
+    // Binary search by `from`.
+    let lo = 0, hi = this.mergedSegments.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const s = this.mergedSegments[mid];
+      if (time < s.from) hi = mid - 1;
+      else if (time >= s.to) lo = mid + 1;
+      else return s;
+    }
+    // After last segment → return last.
+    return this.mergedSegments[Math.min(lo, this.mergedSegments.length - 1)] ?? null;
+  }
+
   private seekToAyah(ayahNumber: number): void {
     if (!this.audio.duration) return;
+    if (this.mergedSegments && this.mergedAyahLookup) {
+      const key = this.currentSurah * 1000 + ayahNumber;
+      const seg = this.mergedAyahLookup.get(key);
+      if (seg) {
+        this.audio.currentTime = Math.max(0, Math.min(seg.from, this.audio.duration - 0.1));
+        return;
+      }
+    }
     if (this.qcomAudio && this.qcomSurah === this.currentSurah) {
       const target = timeFromAyahTimestamps(this.qcomAudio.timestamps, ayahNumber);
       this.audio.currentTime = Math.max(0, Math.min(target, this.audio.duration - 0.1));
