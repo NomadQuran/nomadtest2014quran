@@ -1,5 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
-import { getAudioUrl } from '@/data/reciters';
+import { getStreamingAudioUrl } from '@/data/reciters';
 import { useQuran } from '@/context/QuranContext';
 import { surahMap } from '@/data/surahs';
 import { toast } from 'sonner';
@@ -48,7 +48,7 @@ export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
     
     setIsLoading(true);
     
-    const audioUrl = getAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
+    const audioUrl = getStreamingAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
 
     audio.oncanplay = () => {
       setIsLoading(false);

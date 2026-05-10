@@ -81,7 +81,8 @@ export default defineConfig(({ mode }) => ({
             urlPattern: ({ url }) =>
               (url.host === "verses.quran.com" ||
                 url.host === "mirrors.quranicaudio.com" ||
-                url.host === "download.quranicaudio.com") &&
+                url.host === "download.quranicaudio.com" ||
+                url.host === "everyayah.com") &&
               url.pathname.endsWith(".mp3"),
             handler: "NetworkOnly",
           },

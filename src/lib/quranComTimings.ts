@@ -67,6 +67,35 @@ const QURAN_COM_AYAH_FOLDER: Record<string, { host: string; folder: string }> = 
   shuraym:            { host: 'verses.quran.com',          folder: 'Shuraym/mp3' },
 };
 
+/**
+ * High-quality per-ayah folders on everyayah.com (128–192 kbps).
+ * Used when the user is online (better streaming quality) and when the
+ * user enables the "Download in High Quality" setting. Filename pattern
+ * is `{SSSAAA}.mp3` — same as the standard folders.
+ */
+const EVERYAYAH_HQ_FOLDER: Record<string, string> = {
+  mishary:            'Alafasy_128kbps',
+  sudais:             'Abdurrahmaan_As-Sudais_192kbps',
+  shuraym:            'Saood_ash-Shuraym_128kbps',
+  shatri:             'Abu_Bakr_Ash-Shaatree_128kbps',
+  hanirifai:          'Hani_Rifai_192kbps',
+  husary:             'Husary_128kbps',
+  minshawi:           'Minshawy_Murattal_128kbps',
+  abdulbasit:         'Abdul_Basit_Mujawwad_128kbps',
+  abdulbasitmurattal: 'Abdul_Basit_Murattal_192kbps',
+};
+
+/** Build the everyayah.com HQ per-ayah MP3 URL, or null if unsupported. */
+export function getEveryAyahHqUrl(
+  reciterId: string,
+  surahNumber: number,
+  ayahNumber: number,
+): string | null {
+  const folder = EVERYAYAH_HQ_FOLDER[reciterId];
+  if (!folder) return null;
+  return `https://everyayah.com/data/${folder}/${pad3(surahNumber)}${pad3(ayahNumber)}.mp3`;
+}
+
 const QURAN_COM_CHAPTER_FOLDER: Record<string, { folder: string; padded?: boolean }> = {
   mishary:            { folder: 'mishari_al_afasy/murattal' },
   sudais:             { folder: 'abdurrahmaan_as_sudais/murattal' },
@@ -106,6 +135,9 @@ export function getQuranComAyahUrl(
 export function reciterIdFromQuranComUrl(url: string): string | null {
   for (const [id, { host, folder }] of Object.entries(QURAN_COM_AYAH_FOLDER)) {
     if (url.includes(`${host}/${folder}/`)) return id;
+  }
+  for (const [id, folder] of Object.entries(EVERYAYAH_HQ_FOLDER)) {
+    if (url.includes(`everyayah.com/data/${folder}/`)) return id;
   }
   return null;
 }

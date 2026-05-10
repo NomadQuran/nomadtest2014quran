@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useRef, useMemo, ReactNode } from 'react';
-import { getAudioUrl } from '@/data/reciters';
+import { getStreamingAudioUrl } from '@/data/reciters';
 import { getCachedAudioObjectUrl } from '@/lib/audioOfflineCache';
 import { useQuran } from '@/context/QuranContext';
 import { surahMap } from '@/data/surahs';
@@ -206,7 +206,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setCurrentTrack({ surahNumber, ayahNumber });
     engineRef.current = 'html5';
 
-    const url = getAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
+    const url = getStreamingAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
 
     // Replace handlers for HTML5 mode
     audio.onended = () => {
