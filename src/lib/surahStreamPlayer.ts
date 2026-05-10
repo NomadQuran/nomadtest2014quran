@@ -99,6 +99,23 @@ export class SurahStreamPlayer {
     console.warn('[SurahStream] error:', msg);
     this.tryOfflineFallback(msg);
   };
+  // When the screen comes back on, browsers may have throttled `timeupdate`
+  // for many seconds — the audio kept playing via the OS decoder but the
+  // UI's "current ayah" reflects whatever the last throttled tick saw.
+  // Force an immediate resync so the highlighted ayah/surah snaps to the
+  // real `audio.currentTime` before the next natural timeupdate fires.
+  private onVisibilityResync = () => {
+    if (this.destroyed || document.visibilityState !== 'visible') return;
+    // Force re-emission even if estimateAyah returns the same number we
+    // last reported (we may have actually advanced past several ayahs).
+    this.lastReportedAyah = -1;
+    this.handleTimeUpdate();
+  };
+  private onFocusResync = () => {
+    if (this.destroyed) return;
+    this.lastReportedAyah = -1;
+    this.handleTimeUpdate();
+  };
 
   diagnostics = {
     surahLoadsTotal: 0,
@@ -223,6 +240,13 @@ export class SurahStreamPlayer {
       this.audio.removeEventListener('timeupdate', this.onTimeUpdateListener);
       this.audio.removeEventListener('ended', this.onEndedListener);
       this.audio.removeEventListener('error', this.onErrorListener);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', this.onVisibilityResync);
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('focus', this.onFocusResync);
+        window.removeEventListener('pageshow', this.onFocusResync);
+      }
     } catch {}
     if (this.repeatBoundaryTimer !== null) {
       window.clearInterval(this.repeatBoundaryTimer);
@@ -538,6 +562,13 @@ export class SurahStreamPlayer {
     this.audio.addEventListener('timeupdate', this.onTimeUpdateListener);
     this.audio.addEventListener('ended', this.onEndedListener);
     this.audio.addEventListener('error', this.onErrorListener);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.onVisibilityResync);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', this.onFocusResync);
+      window.addEventListener('pageshow', this.onFocusResync);
+    }
     // Run the high-frequency boundary timer whenever we need precise
     // ayah-boundary detection: per-ayah repeats (>1) OR range loop
     // (so the loop snaps back exactly at ayahEnd's end without bleeding
