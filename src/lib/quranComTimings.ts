@@ -136,6 +136,9 @@ export function reciterIdFromQuranComUrl(url: string): string | null {
   for (const [id, { host, folder }] of Object.entries(QURAN_COM_AYAH_FOLDER)) {
     if (url.includes(`${host}/${folder}/`)) return id;
   }
+  for (const [id, folder] of Object.entries(EVERYAYAH_HQ_FOLDER)) {
+    if (url.includes(`everyayah.com/data/${folder}/`)) return id;
+  }
   return null;
 }
 
