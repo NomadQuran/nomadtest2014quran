@@ -240,6 +240,13 @@ export class SurahStreamPlayer {
       this.audio.removeEventListener('timeupdate', this.onTimeUpdateListener);
       this.audio.removeEventListener('ended', this.onEndedListener);
       this.audio.removeEventListener('error', this.onErrorListener);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', this.onVisibilityResync);
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('focus', this.onFocusResync);
+        window.removeEventListener('pageshow', this.onFocusResync);
+      }
     } catch {}
     if (this.repeatBoundaryTimer !== null) {
       window.clearInterval(this.repeatBoundaryTimer);
