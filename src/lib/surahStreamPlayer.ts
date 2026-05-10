@@ -555,6 +555,13 @@ export class SurahStreamPlayer {
     this.audio.addEventListener('timeupdate', this.onTimeUpdateListener);
     this.audio.addEventListener('ended', this.onEndedListener);
     this.audio.addEventListener('error', this.onErrorListener);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.onVisibilityResync);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', this.onFocusResync);
+      window.addEventListener('pageshow', this.onFocusResync);
+    }
     // Run the high-frequency boundary timer whenever we need precise
     // ayah-boundary detection: per-ayah repeats (>1) OR range loop
     // (so the loop snaps back exactly at ayahEnd's end without bleeding
