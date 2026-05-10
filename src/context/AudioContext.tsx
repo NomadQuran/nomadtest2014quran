@@ -29,6 +29,10 @@ export interface AudioDiagnosticsSnapshot {
     timelineComplete: boolean;
     audioSource: 'quran.com' | 'islamic.network';
     lastError: string | null;
+    currentTime: number;
+    currentSurah: number;
+    currentAyah: number;
+    lastSyncAt: number;
   };
 }
 
