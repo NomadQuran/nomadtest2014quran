@@ -48,7 +48,7 @@ export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
     
     setIsLoading(true);
     
-    const audioUrl = getAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
+    const audioUrl = getStreamingAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
 
     audio.oncanplay = () => {
       setIsLoading(false);
