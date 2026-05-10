@@ -206,7 +206,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setCurrentTrack({ surahNumber, ayahNumber });
     engineRef.current = 'html5';
 
-    const url = getAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
+    const url = getStreamingAudioUrl(reciterRef.current.id, surahNumber, ayahNumber);
 
     // Replace handlers for HTML5 mode
     audio.onended = () => {
