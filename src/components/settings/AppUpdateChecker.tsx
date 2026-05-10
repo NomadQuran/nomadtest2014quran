@@ -81,11 +81,47 @@ export const AppUpdateChecker = () => {
         return;
       }
 
-      // No update available — clean up listener and report.
+      // No waiting/installing SW found via the registration API. On Samsung
+      // Internet / Android WebAPKs, sw.js is often served from HTTP cache so
+      // reg.update() never sees the new build. Force a cache-busting fetch of
+      // sw.js + clear all Cache Storage entries for HTML, then hard reload.
       navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
-      setStatus('uptodate');
-      toast.success("You're on the latest version");
-      setTimeout(() => setStatus('idle'), 2500);
+
+      setStatus('updating');
+      toast.success('Forcing a refresh…');
+
+      try {
+        // Bust HTTP cache for the SW script itself
+        await fetch('/sw.js', { cache: 'reload' }).catch(() => {});
+        await fetch('/service-worker.js', { cache: 'reload' }).catch(() => {});
+        // Re-trigger update with the freshly fetched sw.js
+        for (const reg of registrations) {
+          await reg.update().catch(() => {});
+          if (reg.waiting) {
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            foundUpdate = true;
+          }
+        }
+        // Drop cached HTML shells so the next navigation is network-fresh
+        if ('caches' in window) {
+          const names = await caches.keys();
+          await Promise.all(
+            names
+              .filter((n) => /html|pages|navigation|workbox-precache/i.test(n))
+              .map((n) => caches.delete(n)),
+          );
+        }
+      } catch (e) {
+        console.warn('[AppUpdateChecker] cache bust failed', e);
+      }
+
+      // Hard reload — bypasses bfcache on most browsers
+      setTimeout(() => {
+        if (!reloaded) {
+          reloaded = true;
+          window.location.replace(window.location.pathname + '?_u=' + Date.now());
+        }
+      }, 600);
     } catch (err) {
       console.error('[AppUpdateChecker] failed', err);
       toast.error('Could not check for updates');
