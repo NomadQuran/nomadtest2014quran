@@ -89,10 +89,68 @@ export const getGlobalAyahNumber = (surahNumber: number, ayahNumber: number): nu
 };
 
 /**
- * Per-ayah audio URL. Uses Quran.com's CDN exclusively (the catalog
- * only contains reciters they host). Returns an empty string for
- * unknown reciter ids — caller is responsible for handling that.
+ * Standard-quality per-ayah audio URL (Quran.com CDN, ~64 kbps).
+ * Always available offline once a surah has been downloaded in
+ * standard quality. Returns an empty string for unknown reciter ids.
+ */
+export const getStandardAudioUrl = (reciterId: string, surahNumber: number, ayahNumber: number): string => {
+  return getQuranComAyahUrl(reciterId, surahNumber, ayahNumber) || '';
+};
+
+/**
+ * High-quality per-ayah audio URL (everyayah.com, 128–192 kbps).
+ * Falls back to the standard URL if the reciter has no HQ folder.
+ */
+export const getHqAudioUrl = (reciterId: string, surahNumber: number, ayahNumber: number): string => {
+  return (
+    getEveryAyahHqUrl(reciterId, surahNumber, ayahNumber) ||
+    getStandardAudioUrl(reciterId, surahNumber, ayahNumber)
+  );
+};
+
+/**
+ * Persisted user preference: download surah audio in high quality.
+ * When enabled, the download flow fetches the larger HQ files AND
+ * offline cache lookups read the HQ URL so playback uses what was
+ * actually saved.
+ */
+const HQ_DOWNLOAD_KEY = 'audio_hq_downloads';
+
+export const getHqDownloadPref = (): boolean => {
+  try { return localStorage.getItem(HQ_DOWNLOAD_KEY) === '1'; } catch { return false; }
+};
+
+export const setHqDownloadPref = (v: boolean): void => {
+  try { localStorage.setItem(HQ_DOWNLOAD_KEY, v ? '1' : '0'); } catch {}
+};
+
+/**
+ * URL to use when *downloading* and when looking up cached audio.
+ * Driven by the HQ-download preference so the URL written into the
+ * cache and the URL read out of it are always consistent.
+ */
+export const getDownloadAudioUrl = (reciterId: string, surahNumber: number, ayahNumber: number): string => {
+  return getHqDownloadPref()
+    ? getHqAudioUrl(reciterId, surahNumber, ayahNumber)
+    : getStandardAudioUrl(reciterId, surahNumber, ayahNumber);
+};
+
+/**
+ * URL to use when *streaming* (tap-play, online).
+ * Online → always HQ for best fidelity.
+ * Offline → fall back to whatever was downloaded so the cache hits.
+ */
+export const getStreamingAudioUrl = (reciterId: string, surahNumber: number, ayahNumber: number): string => {
+  const online = typeof navigator !== 'undefined' ? navigator.onLine : true;
+  if (online) return getHqAudioUrl(reciterId, surahNumber, ayahNumber);
+  return getDownloadAudioUrl(reciterId, surahNumber, ayahNumber);
+};
+
+/**
+ * Legacy entry point. Used by the offline cache + merged-range blob
+ * builder, which must read the same URL it wrote during download.
+ * Kept as an alias for `getDownloadAudioUrl` to preserve cache integrity.
  */
 export const getAudioUrl = (reciterId: string, surahNumber: number, ayahNumber: number): string => {
-  return getQuranComAyahUrl(reciterId, surahNumber, ayahNumber) || '';
+  return getDownloadAudioUrl(reciterId, surahNumber, ayahNumber);
 };
