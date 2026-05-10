@@ -1,5 +1,5 @@
 import { Reciter } from '@/types/quran';
-import { getQuranComAyahUrl } from '@/lib/quranComTimings';
+import { getQuranComAyahUrl, getEveryAyahHqUrl } from '@/lib/quranComTimings';
 
 /**
  * Reciter catalog — restricted to reciters Quran.com hosts so we get
