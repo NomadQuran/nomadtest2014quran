@@ -125,7 +125,23 @@ export class SurahStreamPlayer {
     currentSurahDuration: 0,
     timelineComplete: true,
     audioSource: 'quran.com' as 'quran.com',
+    lastSyncAt: 0,
   };
+
+  /** Current playback position in seconds (0 if no audio loaded). */
+  getCurrentTime(): number {
+    return Number.isFinite(this.audio.currentTime) ? this.audio.currentTime : 0;
+  }
+
+  /** Currently estimated/reported ayah for the active surah. */
+  getCurrentAyah(): number {
+    return this.lastReportedAyah > 0 ? this.lastReportedAyah : (this.opts.ayahStart ?? 1);
+  }
+
+  /** Active surah number. */
+  getCurrentSurah(): number {
+    return this.currentSurah;
+  }
 
   constructor(audio: HTMLAudioElement, opts: SurahStreamOptions) {
     this.audio = audio;
@@ -609,6 +625,7 @@ export class SurahStreamPlayer {
     // Report ayah changes for UI highlighting using exact timings.
     if (ayah !== this.lastReportedAyah) {
       this.lastReportedAyah = ayah;
+      this.diagnostics.lastSyncAt = Date.now();
       // Initialize repeat tracking the first time we see an ayah.
       if (this.currentRepeatAyah === -1 || repeatTotal <= 1) {
         this.currentRepeatAyah = ayah;

@@ -29,6 +29,10 @@ export interface AudioDiagnosticsSnapshot {
     timelineComplete: boolean;
     audioSource: 'quran.com' | 'islamic.network';
     lastError: string | null;
+    currentTime: number;
+    currentSurah: number;
+    currentAyah: number;
+    lastSyncAt: number;
   };
 }
 
@@ -516,6 +520,10 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         timelineComplete: stream.diagnostics.timelineComplete,
         audioSource: stream.diagnostics.audioSource,
         lastError: stream.diagnostics.lastError,
+        currentTime: stream.getCurrentTime(),
+        currentSurah: stream.getCurrentSurah(),
+        currentAyah: stream.getCurrentAyah(),
+        lastSyncAt: stream.diagnostics.lastSyncAt,
       };
     }
     return snap;
