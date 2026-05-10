@@ -625,6 +625,7 @@ export class SurahStreamPlayer {
     // Report ayah changes for UI highlighting using exact timings.
     if (ayah !== this.lastReportedAyah) {
       this.lastReportedAyah = ayah;
+      this.diagnostics.lastSyncAt = Date.now();
       // Initialize repeat tracking the first time we see an ayah.
       if (this.currentRepeatAyah === -1 || repeatTotal <= 1) {
         this.currentRepeatAyah = ayah;
