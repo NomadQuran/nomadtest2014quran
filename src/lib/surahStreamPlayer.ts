@@ -99,6 +99,23 @@ export class SurahStreamPlayer {
     console.warn('[SurahStream] error:', msg);
     this.tryOfflineFallback(msg);
   };
+  // When the screen comes back on, browsers may have throttled `timeupdate`
+  // for many seconds — the audio kept playing via the OS decoder but the
+  // UI's "current ayah" reflects whatever the last throttled tick saw.
+  // Force an immediate resync so the highlighted ayah/surah snaps to the
+  // real `audio.currentTime` before the next natural timeupdate fires.
+  private onVisibilityResync = () => {
+    if (this.destroyed || document.visibilityState !== 'visible') return;
+    // Force re-emission even if estimateAyah returns the same number we
+    // last reported (we may have actually advanced past several ayahs).
+    this.lastReportedAyah = -1;
+    this.handleTimeUpdate();
+  };
+  private onFocusResync = () => {
+    if (this.destroyed) return;
+    this.lastReportedAyah = -1;
+    this.handleTimeUpdate();
+  };
 
   diagnostics = {
     surahLoadsTotal: 0,
