@@ -205,6 +205,9 @@ const SurahPage: React.FC = () => {
   // Auto-scroll to current ayah during range playback
   useEffect(() => {
     if (rangePlaybackActive && currentRangeAyah && !focusMode) {
+      // Make sure the target ayah is mounted (progressive render may not
+      // have reached it yet on long surahs).
+      setRenderedCount((c) => (c >= currentRangeAyah ? c : Math.min(ayahs.length, currentRangeAyah + 5)));
       // Small delay to ensure DOM is ready, especially on loop restart
       const timer = setTimeout(() => {
         const ayahElement = ayahRefs.current.get(currentRangeAyah);
@@ -214,7 +217,7 @@ const SurahPage: React.FC = () => {
       }, 100);
       return () => clearTimeout(timer);
     }
-  }, [currentRangeAyah, rangePlaybackActive, focusMode]);
+  }, [currentRangeAyah, rangePlaybackActive, focusMode, ayahs.length]);
 
   // Scroll to top in focus mode when ayah changes
   useEffect(() => {
