@@ -485,20 +485,24 @@ const SurahPage: React.FC = () => {
         hasTajweed: false,
       }));
 
-      // Build tajweed HTML overlay
-      const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-      const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
-      if (cancelled) return;
+      if (useTajweed) {
+        // Build tajweed HTML overlay only when Tajweed mode is enabled. Plain
+        // mode should not pay the QCF IndexedDB/font preparation cost.
+        const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
+        const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+        if (cancelled) return;
 
-      if (tajweedMap.size > 0) {
-        // Apply tajweed data before showing content — prevents flash of plain text
-        const ayahsWithTajweed = initialAyahs.map((ayah, i) => {
-          const ayahNum = i + 1;
-          const tajweedHtml = tajweedMap.get(ayahNum);
-          if (!tajweedHtml) return ayah;
-          return { ...ayah, tajweedHtml, hasTajweed: true };
-        });
-        setAyahs(ayahsWithTajweed);
+        if (tajweedMap.size > 0) {
+          const ayahsWithTajweed = initialAyahs.map((ayah, i) => {
+            const ayahNum = i + 1;
+            const tajweedHtml = tajweedMap.get(ayahNum);
+            if (!tajweedHtml) return ayah;
+            return { ...ayah, tajweedHtml, hasTajweed: true };
+          });
+          setAyahs(ayahsWithTajweed);
+        } else {
+          setAyahs(initialAyahs);
+        }
       } else {
         setAyahs(initialAyahs);
       }
@@ -508,7 +512,7 @@ const SurahPage: React.FC = () => {
 
     loadSurah();
     return () => { cancelled = true; };
-  }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition]);
+  }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition, useTajweed]);
 
   // Progressive mount: render first batch synchronously (fast paint),
   // then expand in idle frames until all ayahs are mounted. This keeps
@@ -516,8 +520,8 @@ const SurahPage: React.FC = () => {
   useEffect(() => {
     if (!surahReady || ayahs.length === 0) return;
     const total = ayahs.length;
-    const INITIAL = 15;
-    const CHUNK = 25;
+    const INITIAL = 8;
+    const CHUNK = 8;
     setRenderedCount((c) => (c === 0 ? Math.min(INITIAL, total) : c));
 
     let cancelled = false;
