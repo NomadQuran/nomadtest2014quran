@@ -823,7 +823,7 @@ const SurahPage: React.FC = () => {
           </div>
         ) : (
           <div ref={virtualContainerRef} className="space-y-4">
-            {ayahs.map((ayah, index) => {
+            {ayahs.slice(0, renderedCount || ayahs.length).map((ayah, index) => {
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
               const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
@@ -886,6 +886,12 @@ const SurahPage: React.FC = () => {
                 </AyahWrapper>
               );
             })}
+            {renderedCount > 0 && renderedCount < ayahs.length && (
+              <div
+                aria-hidden
+                style={{ height: (ayahs.length - renderedCount) * 500 }}
+              />
+            )}
           </div>
         )}
       </main>
