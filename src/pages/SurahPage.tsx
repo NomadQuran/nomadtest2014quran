@@ -659,6 +659,8 @@ const SurahPage: React.FC = () => {
   }
 
 
+  const displayedAyahCount = surahReady ? Math.min(renderedCount || 8, ayahs.length) : 0;
+
   return (
     <>
       <div className={cn("min-h-screen", !showRangeHeader && "pb-4")}>
@@ -816,7 +818,7 @@ const SurahPage: React.FC = () => {
           </div>
         ) : (
           <div ref={virtualContainerRef} className="space-y-4">
-            {ayahs.slice(0, renderedCount || ayahs.length).map((ayah, index) => {
+            {ayahs.slice(0, displayedAyahCount).map((ayah, index) => {
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
               const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
@@ -879,11 +881,11 @@ const SurahPage: React.FC = () => {
                 </AyahWrapper>
               );
             })}
-            {renderedCount > 0 && renderedCount < ayahs.length && (
+            {displayedAyahCount > 0 && displayedAyahCount < ayahs.length && (
               <div
                 ref={renderMoreRef}
                 aria-hidden
-                style={{ height: (ayahs.length - renderedCount) * 500 }}
+                style={{ height: (ayahs.length - displayedAyahCount) * 500 }}
               />
             )}
           </div>
