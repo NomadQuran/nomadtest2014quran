@@ -71,6 +71,11 @@ const SurahPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [ayahs, setAyahs] = useState<{ plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean }[]>([]);
   const [surahReady, setSurahReady] = useState(false);
+  // Progressive rendering: mount first chunk immediately so the page paints
+  // fast even on 286-ayah surahs, then expand on idle frames. content-
+  // visibility: auto is not enough on its own — mounting 286 React
+  // components in one tick still creates a long task that visibly stutters.
+  const [renderedCount, setRenderedCount] = useState(0);
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
   const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
