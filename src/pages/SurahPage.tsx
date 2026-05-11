@@ -881,6 +881,7 @@ const SurahPage: React.FC = () => {
             })}
             {renderedCount > 0 && renderedCount < ayahs.length && (
               <div
+                ref={renderMoreRef}
                 aria-hidden
                 style={{ height: (ayahs.length - renderedCount) * 500 }}
               />
