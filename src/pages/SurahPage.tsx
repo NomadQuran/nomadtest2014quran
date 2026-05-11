@@ -71,6 +71,11 @@ const SurahPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [ayahs, setAyahs] = useState<{ plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean }[]>([]);
   const [surahReady, setSurahReady] = useState(false);
+  // Progressive rendering: mount first chunk immediately so the page paints
+  // fast even on 286-ayah surahs, then expand on idle frames. content-
+  // visibility: auto is not enough on its own — mounting 286 React
+  // components in one tick still creates a long task that visibly stutters.
+  const [renderedCount, setRenderedCount] = useState(0);
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
   const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
@@ -200,6 +205,9 @@ const SurahPage: React.FC = () => {
   // Auto-scroll to current ayah during range playback
   useEffect(() => {
     if (rangePlaybackActive && currentRangeAyah && !focusMode) {
+      // Make sure the target ayah is mounted (progressive render may not
+      // have reached it yet on long surahs).
+      setRenderedCount((c) => (c >= currentRangeAyah ? c : Math.min(ayahs.length, currentRangeAyah + 5)));
       // Small delay to ensure DOM is ready, especially on loop restart
       const timer = setTimeout(() => {
         const ayahElement = ayahRefs.current.get(currentRangeAyah);
@@ -209,7 +217,7 @@ const SurahPage: React.FC = () => {
       }, 100);
       return () => clearTimeout(timer);
     }
-  }, [currentRangeAyah, rangePlaybackActive, focusMode]);
+  }, [currentRangeAyah, rangePlaybackActive, focusMode, ayahs.length]);
 
   // Scroll to top in focus mode when ayah changes
   useEffect(() => {
@@ -451,6 +459,7 @@ const SurahPage: React.FC = () => {
     // Immediately hide previous surah content — show skeletons until new data is ready
     setAyahs([]);
     setSurahReady(false);
+    setRenderedCount(0);
     setFocusedAyahIndex(0);
 
     const loadSurah = async () => {
@@ -501,6 +510,45 @@ const SurahPage: React.FC = () => {
     return () => { cancelled = true; };
   }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition]);
 
+  // Progressive mount: render first batch synchronously (fast paint),
+  // then expand in idle frames until all ayahs are mounted. This keeps
+  // the main thread responsive even on 286-ayah surahs.
+  useEffect(() => {
+    if (!surahReady || ayahs.length === 0) return;
+    const total = ayahs.length;
+    const INITIAL = 15;
+    const CHUNK = 25;
+    setRenderedCount((c) => (c === 0 ? Math.min(INITIAL, total) : c));
+
+    let cancelled = false;
+    let handle: number | null = null;
+
+    const idle: (cb: () => void) => number =
+      typeof (window as any).requestIdleCallback === 'function'
+        ? (cb) => (window as any).requestIdleCallback(cb, { timeout: 200 })
+        : (cb) => window.setTimeout(cb, 32);
+    const cancelIdle: (h: number) => void =
+      typeof (window as any).cancelIdleCallback === 'function'
+        ? (h) => (window as any).cancelIdleCallback(h)
+        : (h) => window.clearTimeout(h);
+
+    const grow = () => {
+      if (cancelled) return;
+      setRenderedCount((c) => {
+        if (c >= total) return c;
+        const next = Math.min(c + CHUNK, total);
+        if (next < total) handle = idle(grow);
+        return next;
+      });
+    };
+
+    handle = idle(grow);
+    return () => {
+      cancelled = true;
+      if (handle != null) cancelIdle(handle);
+    };
+  }, [surahReady, ayahs.length]);
+
   // Scroll to specific ayah from query param (?ayah=N)
   useEffect(() => {
     if (!surahReady || ayahs.length === 0) return;
@@ -508,6 +556,8 @@ const SurahPage: React.FC = () => {
     if (!ayahParam) return;
     const ayahNum = parseInt(ayahParam, 10);
     if (!Number.isFinite(ayahNum) || ayahNum < 1 || ayahNum > ayahs.length) return;
+    // Force-expand the progressive render window so the target ayah is mounted
+    setRenderedCount((c) => (c >= ayahNum ? c : Math.min(ayahs.length, ayahNum + 5)));
     // Scroll with retries to handle content-visibility layout estimation
     let attempts = 0;
     const maxAttempts = 5;
@@ -778,7 +828,7 @@ const SurahPage: React.FC = () => {
           </div>
         ) : (
           <div ref={virtualContainerRef} className="space-y-4">
-            {ayahs.map((ayah, index) => {
+            {ayahs.slice(0, renderedCount || ayahs.length).map((ayah, index) => {
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
               const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
@@ -841,6 +891,12 @@ const SurahPage: React.FC = () => {
                 </AyahWrapper>
               );
             })}
+            {renderedCount > 0 && renderedCount < ayahs.length && (
+              <div
+                aria-hidden
+                style={{ height: (ayahs.length - renderedCount) * 500 }}
+              />
+            )}
           </div>
         )}
       </main>
