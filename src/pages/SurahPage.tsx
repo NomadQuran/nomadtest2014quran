@@ -76,6 +76,7 @@ const SurahPage: React.FC = () => {
   // visibility: auto is not enough on its own — mounting 286 React
   // components in one tick still creates a long task that visibly stutters.
   const [renderedCount, setRenderedCount] = useState(0);
+  const renderMoreRef = useRef<HTMLDivElement>(null);
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
   const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
@@ -514,9 +515,9 @@ const SurahPage: React.FC = () => {
     return () => { cancelled = true; };
   }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition, useTajweed]);
 
-  // Progressive mount: render first batch synchronously (fast paint),
-  // then expand in idle frames until all ayahs are mounted. This keeps
-  // the main thread responsive even on 286-ayah surahs.
+  // Progressive mount: render the first screen immediately, then only expand
+  // when the user scrolls near the rendered edge. Auto-growing every long
+  // surah in the background still caused visible mobile stutter.
   useEffect(() => {
     if (!surahReady || ayahs.length === 0) return;
     const total = ayahs.length;
@@ -524,26 +525,15 @@ const SurahPage: React.FC = () => {
     const CHUNK = 8;
     setRenderedCount((c) => (c === 0 ? Math.min(INITIAL, total) : c));
 
-    let cancelled = false;
-    let handle: number | null = null;
+    const sentinel = renderMoreRef.current;
+    if (!sentinel || total <= INITIAL) return;
 
-    const schedule = (cb: () => void) => window.setTimeout(cb, 80);
-    const cancelSchedule = (h: number) => window.clearTimeout(h);
+    const grow = () => setRenderedCount((c) => (c >= total ? c : Math.min(c + CHUNK, total)));
+    const observer = new IntersectionObserver(grow, { rootMargin: '1200px 0px' });
+    observer.observe(sentinel);
 
-    const grow = () => {
-      if (cancelled) return;
-      setRenderedCount((c) => {
-        if (c >= total) return c;
-        const next = Math.min(c + CHUNK, total);
-        if (next < total) handle = schedule(grow);
-        return next;
-      });
-    };
-
-    handle = schedule(grow);
     return () => {
-      cancelled = true;
-      if (handle != null) cancelSchedule(handle);
+      observer.disconnect();
     };
   }, [surahReady, ayahs.length]);
 
