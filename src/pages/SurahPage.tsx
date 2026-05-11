@@ -529,8 +529,8 @@ const SurahPage: React.FC = () => {
 
     const idle: (cb: () => void) => number =
       typeof (window as any).requestIdleCallback === 'function'
-        ? (cb) => (window as any).requestIdleCallback(cb, { timeout: 200 })
-        : (cb) => window.setTimeout(cb, 32);
+        ? (cb) => (window as any).requestIdleCallback(cb, { timeout: 500 })
+        : (cb) => window.setTimeout(cb, 80);
     const cancelIdle: (h: number) => void =
       typeof (window as any).cancelIdleCallback === 'function'
         ? (h) => (window as any).cancelIdleCallback(h)
@@ -541,7 +541,7 @@ const SurahPage: React.FC = () => {
       setRenderedCount((c) => {
         if (c >= total) return c;
         const next = Math.min(c + CHUNK, total);
-        if (next < total) handle = idle(grow);
+        if (next < total) handle = window.setTimeout(() => { handle = idle(grow); }, 80);
         return next;
       });
     };
