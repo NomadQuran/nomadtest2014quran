@@ -255,7 +255,13 @@ export async function buildTajweedForSurah(
     }
   }
 
-  await Promise.all([...pageNumbers].map(loadPageFont));
+  // Register font-family names immediately so cached/downloaded surahs can
+  // render without waiting for every QCF page font to decode. Waiting here was
+  // the visible blank/stutter after navigation, especially on mobile Chrome.
+  for (const pageNumber of pageNumbers) ensurePageFontFaceStyle(pageNumber);
+  [...pageNumbers].forEach((pageNumber) => {
+    loadPageFont(pageNumber).catch(() => {});
+  });
 
   // Build HTML for each verse
   for (const verse of verses) {
