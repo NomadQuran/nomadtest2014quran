@@ -507,6 +507,45 @@ const SurahPage: React.FC = () => {
     return () => { cancelled = true; };
   }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition]);
 
+  // Progressive mount: render first batch synchronously (fast paint),
+  // then expand in idle frames until all ayahs are mounted. This keeps
+  // the main thread responsive even on 286-ayah surahs.
+  useEffect(() => {
+    if (!surahReady || ayahs.length === 0) return;
+    const total = ayahs.length;
+    const INITIAL = 15;
+    const CHUNK = 25;
+    setRenderedCount((c) => (c === 0 ? Math.min(INITIAL, total) : c));
+
+    let cancelled = false;
+    let handle: number | null = null;
+
+    const idle: (cb: () => void) => number =
+      typeof (window as any).requestIdleCallback === 'function'
+        ? (cb) => (window as any).requestIdleCallback(cb, { timeout: 200 })
+        : (cb) => window.setTimeout(cb, 32);
+    const cancelIdle: (h: number) => void =
+      typeof (window as any).cancelIdleCallback === 'function'
+        ? (h) => (window as any).cancelIdleCallback(h)
+        : (h) => window.clearTimeout(h);
+
+    const grow = () => {
+      if (cancelled) return;
+      setRenderedCount((c) => {
+        if (c >= total) return c;
+        const next = Math.min(c + CHUNK, total);
+        if (next < total) handle = idle(grow);
+        return next;
+      });
+    };
+
+    handle = idle(grow);
+    return () => {
+      cancelled = true;
+      if (handle != null) cancelIdle(handle);
+    };
+  }, [surahReady, ayahs.length]);
+
   // Scroll to specific ayah from query param (?ayah=N)
   useEffect(() => {
     if (!surahReady || ayahs.length === 0) return;
