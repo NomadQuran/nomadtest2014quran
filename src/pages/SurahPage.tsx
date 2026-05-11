@@ -527,29 +527,23 @@ const SurahPage: React.FC = () => {
     let cancelled = false;
     let handle: number | null = null;
 
-    const idle: (cb: () => void) => number =
-      typeof (window as any).requestIdleCallback === 'function'
-        ? (cb) => (window as any).requestIdleCallback(cb, { timeout: 500 })
-        : (cb) => window.setTimeout(cb, 80);
-    const cancelIdle: (h: number) => void =
-      typeof (window as any).cancelIdleCallback === 'function'
-        ? (h) => (window as any).cancelIdleCallback(h)
-        : (h) => window.clearTimeout(h);
+    const schedule = (cb: () => void) => window.setTimeout(cb, 80);
+    const cancelSchedule = (h: number) => window.clearTimeout(h);
 
     const grow = () => {
       if (cancelled) return;
       setRenderedCount((c) => {
         if (c >= total) return c;
         const next = Math.min(c + CHUNK, total);
-        if (next < total) handle = window.setTimeout(() => { handle = idle(grow); }, 80);
+        if (next < total) handle = schedule(grow);
         return next;
       });
     };
 
-    handle = idle(grow);
+    handle = schedule(grow);
     return () => {
       cancelled = true;
-      if (handle != null) cancelIdle(handle);
+      if (handle != null) cancelSchedule(handle);
     };
   }, [surahReady, ayahs.length]);
 
