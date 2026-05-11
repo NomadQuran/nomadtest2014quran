@@ -76,6 +76,7 @@ const SurahPage: React.FC = () => {
   // visibility: auto is not enough on its own — mounting 286 React
   // components in one tick still creates a long task that visibly stutters.
   const [renderedCount, setRenderedCount] = useState(0);
+  const renderMoreRef = useRef<HTMLDivElement>(null);
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
   const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
@@ -485,20 +486,24 @@ const SurahPage: React.FC = () => {
         hasTajweed: false,
       }));
 
-      // Build tajweed HTML overlay
-      const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-      const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
-      if (cancelled) return;
+      if (useTajweed) {
+        // Build tajweed HTML overlay only when Tajweed mode is enabled. Plain
+        // mode should not pay the QCF IndexedDB/font preparation cost.
+        const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
+        const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+        if (cancelled) return;
 
-      if (tajweedMap.size > 0) {
-        // Apply tajweed data before showing content — prevents flash of plain text
-        const ayahsWithTajweed = initialAyahs.map((ayah, i) => {
-          const ayahNum = i + 1;
-          const tajweedHtml = tajweedMap.get(ayahNum);
-          if (!tajweedHtml) return ayah;
-          return { ...ayah, tajweedHtml, hasTajweed: true };
-        });
-        setAyahs(ayahsWithTajweed);
+        if (tajweedMap.size > 0) {
+          const ayahsWithTajweed = initialAyahs.map((ayah, i) => {
+            const ayahNum = i + 1;
+            const tajweedHtml = tajweedMap.get(ayahNum);
+            if (!tajweedHtml) return ayah;
+            return { ...ayah, tajweedHtml, hasTajweed: true };
+          });
+          setAyahs(ayahsWithTajweed);
+        } else {
+          setAyahs(initialAyahs);
+        }
       } else {
         setAyahs(initialAyahs);
       }
@@ -508,44 +513,27 @@ const SurahPage: React.FC = () => {
 
     loadSurah();
     return () => { cancelled = true; };
-  }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition]);
+  }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition, useTajweed]);
 
-  // Progressive mount: render first batch synchronously (fast paint),
-  // then expand in idle frames until all ayahs are mounted. This keeps
-  // the main thread responsive even on 286-ayah surahs.
+  // Progressive mount: render the first screen immediately, then only expand
+  // when the user scrolls near the rendered edge. Auto-growing every long
+  // surah in the background still caused visible mobile stutter.
   useEffect(() => {
     if (!surahReady || ayahs.length === 0) return;
     const total = ayahs.length;
-    const INITIAL = 15;
-    const CHUNK = 25;
+    const INITIAL = 8;
+    const CHUNK = 8;
     setRenderedCount((c) => (c === 0 ? Math.min(INITIAL, total) : c));
 
-    let cancelled = false;
-    let handle: number | null = null;
+    const sentinel = renderMoreRef.current;
+    if (!sentinel || total <= INITIAL) return;
 
-    const idle: (cb: () => void) => number =
-      typeof (window as any).requestIdleCallback === 'function'
-        ? (cb) => (window as any).requestIdleCallback(cb, { timeout: 200 })
-        : (cb) => window.setTimeout(cb, 32);
-    const cancelIdle: (h: number) => void =
-      typeof (window as any).cancelIdleCallback === 'function'
-        ? (h) => (window as any).cancelIdleCallback(h)
-        : (h) => window.clearTimeout(h);
+    const grow = () => setRenderedCount((c) => (c >= total ? c : Math.min(c + CHUNK, total)));
+    const observer = new IntersectionObserver(grow, { rootMargin: '1200px 0px' });
+    observer.observe(sentinel);
 
-    const grow = () => {
-      if (cancelled) return;
-      setRenderedCount((c) => {
-        if (c >= total) return c;
-        const next = Math.min(c + CHUNK, total);
-        if (next < total) handle = idle(grow);
-        return next;
-      });
-    };
-
-    handle = idle(grow);
     return () => {
-      cancelled = true;
-      if (handle != null) cancelIdle(handle);
+      observer.disconnect();
     };
   }, [surahReady, ayahs.length]);
 
@@ -670,6 +658,8 @@ const SurahPage: React.FC = () => {
     );
   }
 
+
+  const displayedAyahCount = surahReady ? Math.min(renderedCount || 8, ayahs.length) : 0;
 
   return (
     <>
@@ -828,7 +818,7 @@ const SurahPage: React.FC = () => {
           </div>
         ) : (
           <div ref={virtualContainerRef} className="space-y-4">
-            {ayahs.slice(0, renderedCount || ayahs.length).map((ayah, index) => {
+            {ayahs.slice(0, displayedAyahCount).map((ayah, index) => {
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
               const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
@@ -891,10 +881,11 @@ const SurahPage: React.FC = () => {
                 </AyahWrapper>
               );
             })}
-            {renderedCount > 0 && renderedCount < ayahs.length && (
+            {displayedAyahCount > 0 && displayedAyahCount < ayahs.length && (
               <div
+                ref={renderMoreRef}
                 aria-hidden
-                style={{ height: (ayahs.length - renderedCount) * 500 }}
+                style={{ height: (ayahs.length - displayedAyahCount) * 500 }}
               />
             )}
           </div>

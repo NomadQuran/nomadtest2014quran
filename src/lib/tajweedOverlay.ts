@@ -10,6 +10,8 @@ const CDN_BASE = 'https://verses.quran.foundation';
 const API_BASE = 'https://api.quran.com/api/v4';
 
 const loadedFonts = new Set<string>();
+const registeredFontFaces = new Set<string>();
+const fontLoadPromises = new Map<string, Promise<string>>();
 const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
 
 /**
@@ -24,35 +26,49 @@ function getFontUrl(pageNumber: number): string {
   return `${CDN_BASE}/fonts/quran/hafs/v4/colrv1/woff2/p${pageNumber}.woff2`;
 }
 
+function ensurePageFontFaceStyle(pageNumber: number): string {
+  const fontName = `p${pageNumber}-v4`;
+  if (registeredFontFaces.has(fontName) || typeof document === 'undefined') return fontName;
+
+  const fontUrl = getFontUrl(pageNumber);
+  let styleEl = document.getElementById('qcf-font-styles');
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = 'qcf-font-styles';
+    document.head.appendChild(styleEl);
+  }
+  styleEl.textContent += `\n@font-face { font-family: '${fontName}'; src: url('${fontUrl}'); font-display: block; }`;
+  registeredFontFaces.add(fontName);
+  return fontName;
+}
+
 /**
  * Dynamically load a QCF V4 per-page font.
  */
 async function loadPageFont(pageNumber: number): Promise<string> {
   const fontName = `p${pageNumber}-v4`;
   if (loadedFonts.has(fontName)) return fontName;
+  const existing = fontLoadPromises.get(fontName);
+  if (existing) return existing;
 
-  try {
+  ensurePageFontFaceStyle(pageNumber);
+
+  const promise = (async () => { try {
     const fontUrl = getFontUrl(pageNumber);
     const fontFace = new FontFace(fontName, `url('${fontUrl}')`);
     fontFace.display = 'block';
     await fontFace.load();
     document.fonts.add(fontFace);
 
-    // Also inject a <style> @font-face rule so html-to-image can discover
-    // and embed the font when capturing ayah cards as PNG.
-    let styleEl = document.getElementById('qcf-font-styles');
-    if (!styleEl) {
-      styleEl = document.createElement('style');
-      styleEl.id = 'qcf-font-styles';
-      document.head.appendChild(styleEl);
-    }
-    styleEl.textContent += `\n@font-face { font-family: '${fontName}'; src: url('${fontUrl}'); font-display: block; }`;
-
     loadedFonts.add(fontName);
   } catch (err) {
     console.error(`Failed to load QCF V4 font for page ${pageNumber}:`, err);
+  } finally {
+    fontLoadPromises.delete(fontName);
   }
-  return fontName;
+  return fontName; })();
+  fontLoadPromises.set(fontName, promise);
+  return promise;
 }
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -239,7 +255,13 @@ export async function buildTajweedForSurah(
     }
   }
 
-  await Promise.all([...pageNumbers].map(loadPageFont));
+  // Register font-family names immediately so cached/downloaded surahs can
+  // render without waiting for every QCF page font to decode. Waiting here was
+  // the visible blank/stutter after navigation, especially on mobile Chrome.
+  for (const pageNumber of pageNumbers) ensurePageFontFaceStyle(pageNumber);
+  [...pageNumbers].forEach((pageNumber) => {
+    loadPageFont(pageNumber).catch(() => {});
+  });
 
   // Build HTML for each verse
   for (const verse of verses) {
