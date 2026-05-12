@@ -515,25 +515,65 @@ const SurahPage: React.FC = () => {
     return () => { cancelled = true; };
   }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition, useTajweed]);
 
-  // Progressive mount: render the first screen immediately, then only expand
-  // when the user scrolls near the rendered edge. Auto-growing every long
-  // surah in the background still caused visible mobile stutter.
+  // Progressive mount: paint first screen instantly, then keep growing
+  // proactively. Two mechanisms work together:
+  //   1. IntersectionObserver — when the sentinel approaches viewport, grow.
+  //      Re-arms itself so fast scrolls keep growing chunk-by-chunk.
+  //   2. Idle-time background growth — adds small chunks during browser idle
+  //      so the rest of the surah is silently mounted without blocking the
+  //      main thread, preventing late stutters when the user finally scrolls.
   useEffect(() => {
     if (!surahReady || ayahs.length === 0) return;
     const total = ayahs.length;
-    const INITIAL = 8;
-    const CHUNK = 8;
+    const INITIAL = 10;
+    const SCROLL_CHUNK = 12;
+    const IDLE_CHUNK = 6;
     setRenderedCount((c) => (c === 0 ? Math.min(INITIAL, total) : c));
 
-    const sentinel = renderMoreRef.current;
-    if (!sentinel || total <= INITIAL) return;
+    if (total <= INITIAL) return;
 
-    const grow = () => setRenderedCount((c) => (c >= total ? c : Math.min(c + CHUNK, total)));
-    const observer = new IntersectionObserver(grow, { rootMargin: '1200px 0px' });
-    observer.observe(sentinel);
+    let cancelled = false;
+    let idleHandle: number | null = null;
+
+    const ric: typeof requestIdleCallback =
+      (window as any).requestIdleCallback ||
+      ((cb: any) => window.setTimeout(() => cb({ timeRemaining: () => 16, didTimeout: false }), 200));
+    const cic: typeof cancelIdleCallback =
+      (window as any).cancelIdleCallback || ((id: number) => window.clearTimeout(id));
+
+    // Background growth: mount IDLE_CHUNK ayahs whenever the browser is idle,
+    // until everything is rendered. This avoids the late "first scroll = big
+    // mount = stutter" pattern.
+    const scheduleIdle = () => {
+      if (cancelled) return;
+      idleHandle = ric(() => {
+        if (cancelled) return;
+        setRenderedCount((c) => {
+          if (c >= total) return c;
+          const next = Math.min(c + IDLE_CHUNK, total);
+          if (next < total) scheduleIdle();
+          return next;
+        });
+      }, { timeout: 1000 });
+    };
+    scheduleIdle();
+
+    // Scroll-triggered growth (faster when user is actively scrolling).
+    const sentinel = renderMoreRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (sentinel) {
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setRenderedCount((c) => (c >= total ? c : Math.min(c + SCROLL_CHUNK, total)));
+        }
+      }, { rootMargin: '1500px 0px' });
+      observer.observe(sentinel);
+    }
 
     return () => {
-      observer.disconnect();
+      cancelled = true;
+      if (idleHandle != null) cic(idleHandle);
+      observer?.disconnect();
     };
   }, [surahReady, ayahs.length]);
 
