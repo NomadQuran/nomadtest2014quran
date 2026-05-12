@@ -926,7 +926,7 @@ const SurahPage: React.FC = () => {
               <div
                 ref={renderMoreRef}
                 aria-hidden
-                style={{ height: (ayahs.length - displayedAyahCount) * 500 }}
+                style={{ height: (ayahs.length - displayedAyahCount) * 560 }}
               />
             )}
           </div>
