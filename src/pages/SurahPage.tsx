@@ -516,19 +516,16 @@ const SurahPage: React.FC = () => {
     return () => { cancelled = true; };
   }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition, useTajweed]);
 
-  // Progressive mount: paint first screen instantly, then keep growing
-  // proactively. Two mechanisms work together:
-  //   1. IntersectionObserver — when the sentinel approaches viewport, grow.
-  //      Re-arms itself so fast scrolls keep growing chunk-by-chunk.
-  //   2. Idle-time background growth — adds small chunks during browser idle
-  //      so the rest of the surah is silently mounted without blocking the
-  //      main thread, preventing late stutters when the user finally scrolls.
+  // Progressive mount: paint first screen instantly, then only keep a modest
+  // buffer ahead of the user. Mounting the entire surah in idle time still
+  // creates intermittent long tasks on mobile, even when data is downloaded.
   useEffect(() => {
     if (!surahReady || ayahs.length === 0) return;
     const total = ayahs.length;
     const INITIAL = 10;
-    const SCROLL_CHUNK = 12;
-    const IDLE_CHUNK = 6;
+    const SCROLL_CHUNK = 6;
+    const WARM_COUNT = 28;
+    const WARM_CHUNK = 3;
     setRenderedCount((c) => (c === 0 ? Math.min(INITIAL, total) : c));
 
     if (total <= INITIAL) return;
@@ -542,17 +539,17 @@ const SurahPage: React.FC = () => {
     const cic: typeof cancelIdleCallback =
       (window as any).cancelIdleCallback || ((id: number) => window.clearTimeout(id));
 
-    // Background growth: mount IDLE_CHUNK ayahs whenever the browser is idle,
-    // until everything is rendered. This avoids the late "first scroll = big
-    // mount = stutter" pattern.
+    // Warm a small above-the-fold buffer, then stop. Do not render all 286
+    // ayahs for long surahs in the background.
     const scheduleIdle = () => {
       if (cancelled) return;
       idleHandle = ric(() => {
         if (cancelled) return;
         setRenderedCount((c) => {
-          if (c >= total) return c;
-          const next = Math.min(c + IDLE_CHUNK, total);
-          if (next < total) scheduleIdle();
+          const warmLimit = Math.min(WARM_COUNT, total);
+          if (c >= warmLimit) return c;
+          const next = Math.min(c + WARM_CHUNK, warmLimit);
+          if (next < warmLimit) scheduleIdle();
           return next;
         });
       }, { timeout: 1000 });
@@ -567,7 +564,7 @@ const SurahPage: React.FC = () => {
         if (entries.some((e) => e.isIntersecting)) {
           setRenderedCount((c) => (c >= total ? c : Math.min(c + SCROLL_CHUNK, total)));
         }
-      }, { rootMargin: '1500px 0px' });
+      }, { rootMargin: '2200px 0px' });
       observer.observe(sentinel);
     }
 
