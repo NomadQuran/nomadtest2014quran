@@ -577,7 +577,7 @@ const SurahPage: React.FC = () => {
       let acc = 0;
       let start = 0;
       for (let i = 0; i < total; i++) {
-        const h = heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT;
+        const h = (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
         if (acc + h > topBound) { start = i; break; }
         acc += h;
         start = i + 1;
@@ -586,7 +586,7 @@ const SurahPage: React.FC = () => {
       let acc2 = acc;
       for (let i = start; i < total; i++) {
         if (acc2 > bottomBound) break;
-        acc2 += heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT;
+        acc2 += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
         end = i + 1;
       }
       // Ensure at least 6 cards rendered (small surahs / very fast scroll).
