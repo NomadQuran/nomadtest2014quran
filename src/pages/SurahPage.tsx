@@ -533,64 +533,86 @@ const SurahPage: React.FC = () => {
     return () => { cancelled = true; };
   }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition, useTajweed]);
 
-  // Progressive mount: paint first screen instantly, then only keep a modest
-  // buffer ahead of the user. Mounting the entire surah in idle time still
-  // creates intermittent long tasks on mobile, even when data is downloaded.
+  // Phase 1: Measured windowed virtualization. Compute the visible window
+  // from scroll position + measured per-ayah heights. Only ayahs in
+  // [windowRange.start, windowRange.end) are rendered; everything else is
+  // replaced by accurately-sized top/bottom spacer divs.
+  const onMeasure = useCallback((idx: number, height: number) => {
+    const prev = heightsRef.current.get(idx);
+    // Snap to whole pixels and require >2px change to avoid feedback loops.
+    const next = Math.round(height);
+    if (prev && Math.abs(prev - next) < 2) return;
+    heightsRef.current.set(idx, next);
+    setHeightsVersion((v) => v + 1);
+  }, []);
+
+  // Force the window to include a target index (used for deep-link scroll,
+  // range-playback auto-scroll, etc.).
+  const ensureMounted = useCallback((targetIdx0Based: number) => {
+    setWindowRange((r) => {
+      if (targetIdx0Based >= r.start && targetIdx0Based < r.end) return r;
+      const start = Math.max(0, targetIdx0Based - 4);
+      const end = targetIdx0Based + 6;
+      return { start, end };
+    });
+  }, []);
+
   useEffect(() => {
     if (!surahReady || ayahs.length === 0) return;
     const total = ayahs.length;
-    const INITIAL = 10;
-    const SCROLL_CHUNK = 6;
-    const WARM_COUNT = 28;
-    const WARM_CHUNK = 3;
-    setRenderedCount((c) => (c === 0 ? Math.min(INITIAL, total) : c));
 
-    if (total <= INITIAL) return;
+    let rafId: number | null = null;
 
-    let cancelled = false;
-    let idleHandle: number | null = null;
+    const compute = () => {
+      const container = virtualContainerRef.current;
+      if (!container) return;
+      const containerTop = container.getBoundingClientRect().top + window.scrollY;
+      const scrollTop = window.scrollY;
+      const viewportH = window.innerHeight;
+      const topBound = Math.max(0, scrollTop - containerTop - OVERSCAN_PX);
+      const bottomBound = scrollTop - containerTop + viewportH + OVERSCAN_PX;
 
-    const ric: typeof requestIdleCallback =
-      (window as any).requestIdleCallback ||
-      ((cb: any) => window.setTimeout(() => cb({ timeRemaining: () => 16, didTimeout: false }), 200));
-    const cic: typeof cancelIdleCallback =
-      (window as any).cancelIdleCallback || ((id: number) => window.clearTimeout(id));
+      let acc = 0;
+      let start = 0;
+      for (let i = 0; i < total; i++) {
+        const h = heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT;
+        if (acc + h > topBound) { start = i; break; }
+        acc += h;
+        start = i + 1;
+      }
+      let end = start;
+      let acc2 = acc;
+      for (let i = start; i < total; i++) {
+        if (acc2 > bottomBound) break;
+        acc2 += heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT;
+        end = i + 1;
+      }
+      // Ensure at least 6 cards rendered (small surahs / very fast scroll).
+      end = Math.max(end, Math.min(total, start + 6));
 
-    // Warm a small above-the-fold buffer, then stop. Do not render all 286
-    // ayahs for long surahs in the background.
-    const scheduleIdle = () => {
-      if (cancelled) return;
-      idleHandle = ric(() => {
-        if (cancelled) return;
-        setRenderedCount((c) => {
-          const warmLimit = Math.min(WARM_COUNT, total);
-          if (c >= warmLimit) return c;
-          const next = Math.min(c + WARM_CHUNK, warmLimit);
-          if (next < warmLimit) scheduleIdle();
-          return next;
-        });
-      }, { timeout: 1000 });
+      setWindowRange((r) => {
+        if (r.start === start && r.end === end) return r;
+        return { start, end };
+      });
     };
-    scheduleIdle();
 
-    // Scroll-triggered growth (faster when user is actively scrolling).
-    const sentinel = renderMoreRef.current;
-    let observer: IntersectionObserver | null = null;
-    if (sentinel) {
-      observer = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setRenderedCount((c) => (c >= total ? c : Math.min(c + SCROLL_CHUNK, total)));
-        }
-      }, { rootMargin: '2200px 0px' });
-      observer.observe(sentinel);
-    }
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        compute();
+      });
+    };
 
+    compute();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
-      cancelled = true;
-      if (idleHandle != null) cic(idleHandle);
-      observer?.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [surahReady, ayahs.length]);
+  }, [surahReady, ayahs.length, heightsVersion]);
 
   // Scroll to specific ayah from query param (?ayah=N)
   useEffect(() => {
