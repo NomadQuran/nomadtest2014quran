@@ -905,77 +905,75 @@ const SurahPage: React.FC = () => {
             </Button>
           </div>
         ) : (
-          <div ref={virtualContainerRef} className="space-y-4">
-            {ayahs.slice(0, displayedAyahCount).map((ayah, index) => {
+          <div ref={virtualContainerRef}>
+            {topSpacerH > 0 && <div aria-hidden style={{ height: topSpacerH }} />}
+            {ayahs.slice(winStart, winEnd).map((ayah, sliceIdx) => {
+              const index = winStart + sliceIdx;
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
               const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
 
               return (
-                <AyahWrapper
-                  key={index}
-                  index={ayahNum}
-                  ayahRefs={ayahRefs}
-                  wordByWordMode={wordByWordMode}
-                  onEnterFocusMode={enterFocusMode}
-                >
-                  {wordByWordMode ? (
-                    <AyahWordByWord
-                      surahNumber={surahNum}
-                      ayahNumber={ayahNum}
-                      index={index}
-                      isCurrentlyPlaying={isAyahPlaying}
-                      skipAnimation={skipAnimation}
-                      memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
-                      showTransliteration={showTransliteration}
-                      showTranslation={showTranslation}
-                      isThisPlaying={isPlaying && !!trackMatch}
-                      isThisLoading={isLoading && !!trackMatch}
-                      onPlayAyah={playAyah}
-                      onStopAudio={stopAudio}
-                      onUpdateProgress={updateProgress}
-                    />
-                  ) : (
-                    <AyahCard
-                      surahNumber={surahNum}
-                      ayahNumber={ayahNum}
-                      arabicText={useTajweed && ayah.hasTajweed ? ayah.tajweedHtml : ayah.plainArabic}
-                      translation={ayah.translation}
-                      transliteration={ayah.transliteration}
-                      isTajweed={useTajweed && ayah.hasTajweed}
-                      index={index}
-                      isCurrentlyPlaying={isAyahPlaying}
-                      isRangePlaybackActive={rangePlaybackActive}
-                      isPinned={pinnedAyahs.has(ayahNum)}
-                      onTogglePin={togglePinnedAyah}
-                      skipAnimation={skipAnimation}
-                      solidWhiteCard={solidWhiteCard}
-                      solidBeigeCard={solidBeigeCard}
-                      ayahCardOpacity={ayahCardOpacity}
-                      memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
-                      showTransliteration={showTransliteration}
-                      showTranslation={showTranslation}
-                      useTajweed={useTajweed}
-                      arabicFontSize={arabicFontSize}
-                      tajweedFontSize={tajweedFontSize}
-                      onUpdateProgress={updateProgress}
-                      isThisPlaying={isPlaying && !!trackMatch}
-                      isThisLoading={isLoading && !!trackMatch}
-                      isCurrentAyah={!!trackMatch}
-                      onPlayAyah={playAyah}
-                      onStopAudio={stopAudio}
-                    />
-                  )}
-                </AyahWrapper>
+                <div key={index} style={{ marginBottom: 16 }}>
+                  <AyahWrapper
+                    index={ayahNum}
+                    ayahRefs={ayahRefs}
+                    wordByWordMode={wordByWordMode}
+                    onEnterFocusMode={enterFocusMode}
+                    onMeasure={onMeasure}
+                  >
+                    {wordByWordMode ? (
+                      <AyahWordByWord
+                        surahNumber={surahNum}
+                        ayahNumber={ayahNum}
+                        index={index}
+                        isCurrentlyPlaying={isAyahPlaying}
+                        skipAnimation={skipAnimation}
+                        memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
+                        showTransliteration={showTransliteration}
+                        showTranslation={showTranslation}
+                        isThisPlaying={isPlaying && !!trackMatch}
+                        isThisLoading={isLoading && !!trackMatch}
+                        onPlayAyah={playAyah}
+                        onStopAudio={stopAudio}
+                        onUpdateProgress={updateProgress}
+                      />
+                    ) : (
+                      <AyahCard
+                        surahNumber={surahNum}
+                        ayahNumber={ayahNum}
+                        arabicText={useTajweed && ayah.hasTajweed ? ayah.tajweedHtml : ayah.plainArabic}
+                        translation={ayah.translation}
+                        transliteration={ayah.transliteration}
+                        isTajweed={useTajweed && ayah.hasTajweed}
+                        index={index}
+                        isCurrentlyPlaying={isAyahPlaying}
+                        isRangePlaybackActive={rangePlaybackActive}
+                        isPinned={pinnedAyahs.has(ayahNum)}
+                        onTogglePin={togglePinnedAyah}
+                        skipAnimation={skipAnimation}
+                        solidWhiteCard={solidWhiteCard}
+                        solidBeigeCard={solidBeigeCard}
+                        ayahCardOpacity={ayahCardOpacity}
+                        memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
+                        showTransliteration={showTransliteration}
+                        showTranslation={showTranslation}
+                        useTajweed={useTajweed}
+                        arabicFontSize={arabicFontSize}
+                        tajweedFontSize={tajweedFontSize}
+                        onUpdateProgress={updateProgress}
+                        isThisPlaying={isPlaying && !!trackMatch}
+                        isThisLoading={isLoading && !!trackMatch}
+                        isCurrentAyah={!!trackMatch}
+                        onPlayAyah={playAyah}
+                        onStopAudio={stopAudio}
+                      />
+                    )}
+                  </AyahWrapper>
+                </div>
               );
             })}
-            {displayedAyahCount > 0 && displayedAyahCount < ayahs.length && (
-              <div
-                ref={renderMoreRef}
-                aria-hidden
-                style={{ height: (ayahs.length - displayedAyahCount) * 560 }}
-              />
-            )}
+            {bottomSpacerH > 0 && <div aria-hidden style={{ height: bottomSpacerH }} />}
           </div>
         )}
       </main>
