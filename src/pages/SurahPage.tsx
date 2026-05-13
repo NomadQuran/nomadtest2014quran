@@ -226,7 +226,7 @@ const SurahPage: React.FC = () => {
     if (rangePlaybackActive && currentRangeAyah && !focusMode) {
       // Make sure the target ayah is mounted (progressive render may not
       // have reached it yet on long surahs).
-      setRenderedCount((c) => (c >= currentRangeAyah ? c : Math.min(ayahs.length, currentRangeAyah + 5)));
+      ensureMounted(currentRangeAyah - 1);
       // Small delay to ensure DOM is ready, especially on loop restart
       const timer = setTimeout(() => {
         const ayahElement = ayahRefs.current.get(currentRangeAyah);
