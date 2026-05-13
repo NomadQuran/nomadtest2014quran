@@ -91,6 +91,7 @@ const SurahPage: React.FC = () => {
   // heights; heightsVersion bumps to trigger spacer recompute when sizes
   // change. windowRange is the slice of indices currently mounted.
   const DEFAULT_ROW_HEIGHT = 560;
+  const ROW_GAP = 16; // matches marginBottom on each rendered row
   const OVERSCAN_PX = 1500; // ~3 cards above & below viewport
   const heightsRef = useRef<Map<number, number>>(new Map());
   const [heightsVersion, setHeightsVersion] = useState(0);
