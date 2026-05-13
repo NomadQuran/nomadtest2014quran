@@ -25,20 +25,39 @@ import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
 import NomadMenu, { recordSurahVisit, toggleAyahBookmark } from '@/components/home/NomadMenu';
 
-// Long surahs use CSS content-visibility for smooth native virtualization
+// Phase 1: Measured windowed virtualization. Each AyahWrapper reports its
+// rendered height to a shared heights map via ResizeObserver. The page only
+// mounts cards inside [windowStart, windowEnd]; everything else is replaced
+// by accurately-sized top/bottom spacers, eliminating the giant shrinking
+// spacer that caused mid-scroll layout corrections.
 
-// Stable wrapper to avoid re-creating ref/onClick callbacks inside .map()
-// Uses content-visibility: auto for native browser virtualization (no scroll jumps)
-const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusMode, children }: {
+const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusMode, onMeasure, children }: {
   index: number;
   ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
   wordByWordMode: boolean;
   onEnterFocusMode: (i: number) => void;
+  onMeasure: (index: number, height: number) => void;
   children: React.ReactNode;
 }) => {
+  const innerRef = useRef<HTMLDivElement | null>(null);
+
   const refCb = useCallback((el: HTMLDivElement | null) => {
+    innerRef.current = el;
     if (el) ayahRefs.current.set(index, el);
   }, [index, ayahRefs]);
+
+  // Observe own size and report up. ResizeObserver fires once on mount with
+  // the final layout height, so we get accurate measurements without polling.
+  useEffect(() => {
+    const el = innerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver((entries) => {
+      const h = entries[0]?.contentRect.height;
+      if (h && h > 0) onMeasure(index, h);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [index, onMeasure]);
 
   const handleClick = useCallback(() => {
     if (!wordByWordMode) onEnterFocusMode(index - 1);
@@ -49,14 +68,10 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
       ref={refCb}
       onClick={handleClick}
       className={cn(!wordByWordMode && "cursor-pointer")}
-      style={{
-        contentVisibility: 'auto',
-        // Estimate close to typical rendered height. Undersized estimates
-        // cause cumulative reflow as cards enter the viewport (visible as
-        // scroll jitter / stutter on long surahs).
-        containIntrinsicSize: 'auto 560px',
-        contain: 'layout style paint',
-      }}
+      // contain: layout style — keep layout effects scoped per row but skip
+      // content-visibility (the JS window already prevents off-screen mounts,
+      // and c-v's intrinsic-size estimation was the source of jitter).
+      style={{ contain: 'layout style' }}
     >
       {children}
     </div>
