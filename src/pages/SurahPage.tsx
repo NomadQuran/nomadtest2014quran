@@ -623,7 +623,7 @@ const SurahPage: React.FC = () => {
     const ayahNum = parseInt(ayahParam, 10);
     if (!Number.isFinite(ayahNum) || ayahNum < 1 || ayahNum > ayahs.length) return;
     // Force-expand the progressive render window so the target ayah is mounted
-    setRenderedCount((c) => (c >= ayahNum ? c : Math.min(ayahs.length, ayahNum + 5)));
+    ensureMounted(ayahNum - 1);
     // Scroll with retries to handle content-visibility layout estimation
     let attempts = 0;
     const maxAttempts = 5;
