@@ -737,7 +737,17 @@ const SurahPage: React.FC = () => {
   }
 
 
-  const displayedAyahCount = surahReady ? Math.min(renderedCount || 8, ayahs.length) : 0;
+  // Phase 1+2: compute window bounds and accurate top/bottom spacer sizes
+  // from measured heights. These replace the giant shrinking spacer.
+  const totalAyahs = ayahs.length;
+  const winStart = surahReady ? Math.min(windowRange.start, Math.max(0, totalAyahs - 1)) : 0;
+  const winEnd = surahReady ? Math.min(windowRange.end, totalAyahs) : 0;
+  let topSpacerH = 0;
+  for (let i = 0; i < winStart; i++) topSpacerH += heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT;
+  let bottomSpacerH = 0;
+  for (let i = winEnd; i < totalAyahs; i++) bottomSpacerH += heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT;
+  // Reference heightsVersion so the spacer recomputes when heights change.
+  void heightsVersion;
 
   return (
     <>
