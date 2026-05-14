@@ -284,7 +284,32 @@ const SurahPage: React.FC = () => {
 
   const virtualContainerRef = useRef<HTMLDivElement>(null);
 
-  const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
+  const { useTajweed, setUseTajweed, selectedEdition, progress, updateProgress, showTranslation, setShowTranslation, showTransliteration, setShowTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
+
+  // Persist + broadcast solid card toggles. Mirrors logic in
+  // ExtendedThemeSelector so the in-surah popover stays in sync with the
+  // settings page and ThemeInitializer.
+  const applySolidWhite = useCallback((v: boolean) => {
+    setSolidWhiteCard(v);
+    localStorage.setItem('ayah-card-solid-white', v ? 'true' : 'false');
+    document.documentElement.dataset.solidWhiteCard = v ? '1' : '0';
+    if (v) {
+      // Mutually exclusive with beige
+      setSolidBeigeCard(false);
+      localStorage.setItem('ayah-card-solid-beige', 'false');
+      document.documentElement.dataset.solidBeigeCard = '0';
+    }
+  }, []);
+  const applySolidBeige = useCallback((v: boolean) => {
+    setSolidBeigeCard(v);
+    localStorage.setItem('ayah-card-solid-beige', v ? 'true' : 'false');
+    document.documentElement.dataset.solidBeigeCard = v ? '1' : '0';
+    if (v) {
+      setSolidWhiteCard(false);
+      localStorage.setItem('ayah-card-solid-white', 'false');
+      document.documentElement.dataset.solidWhiteCard = '0';
+    }
+  }, []);
   const { isAuthenticated, updateSettings } = useProfile();
   const showTransliterationRef = useRef(showTransliteration);
   showTransliterationRef.current = showTransliteration;
