@@ -79,6 +79,111 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
 });
 AyahWrapper.displayName = 'AyahWrapper';
 
+// Phase 6: dedicated memoized row to keep React reconciliation cheap during
+// scroll. The inline map closure used to recreate every prop object on each
+// scroll-driven setWindowRange, defeating React.memo on AyahCard. Stable
+// props + React.memo means only rows whose inputs actually changed re-render.
+type AyahData = { plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean };
+
+interface AyahRowProps {
+  ayah: AyahData;
+  index: number;
+  ayahNum: number;
+  surahNum: number;
+  wordByWordMode: boolean;
+  isAyahPlaying: boolean;
+  isThisPlaying: boolean;
+  isThisLoading: boolean;
+  isCurrentAyah: boolean;
+  rangePlaybackActive: boolean;
+  isPinned: boolean;
+  skipAnimation: boolean;
+  solidWhiteCard: boolean;
+  solidBeigeCard: boolean;
+  ayahCardOpacity: number;
+  memorizedLevel: number;
+  showTransliteration: boolean;
+  showTranslation: boolean;
+  useTajweed: boolean;
+  arabicFontSize: number;
+  tajweedFontSize: number;
+  ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
+  onEnterFocusMode: (i: number) => void;
+  onMeasure: (index: number, height: number) => void;
+  onTogglePin: (n: number) => void;
+  onUpdateProgress: (s: number, a: number, l: number) => void;
+  onPlayAyah: (s: number, a: number) => Promise<void>;
+  onStopAudio: () => void;
+}
+
+const AyahRow = React.memo(({
+  ayah, index, ayahNum, surahNum, wordByWordMode, isAyahPlaying,
+  isThisPlaying, isThisLoading, isCurrentAyah, rangePlaybackActive,
+  isPinned, skipAnimation, solidWhiteCard, solidBeigeCard, ayahCardOpacity,
+  memorizedLevel, showTransliteration, showTranslation, useTajweed,
+  arabicFontSize, tajweedFontSize, ayahRefs, onEnterFocusMode, onMeasure,
+  onTogglePin, onUpdateProgress, onPlayAyah, onStopAudio,
+}: AyahRowProps) => (
+  <div style={{ marginBottom: 16 }}>
+    <AyahWrapper
+      index={ayahNum}
+      ayahRefs={ayahRefs}
+      wordByWordMode={wordByWordMode}
+      onEnterFocusMode={onEnterFocusMode}
+      onMeasure={onMeasure}
+    >
+      {wordByWordMode ? (
+        <AyahWordByWord
+          surahNumber={surahNum}
+          ayahNumber={ayahNum}
+          index={index}
+          isCurrentlyPlaying={isAyahPlaying}
+          skipAnimation={skipAnimation}
+          memorizedLevel={memorizedLevel}
+          showTransliteration={showTransliteration}
+          showTranslation={showTranslation}
+          isThisPlaying={isThisPlaying}
+          isThisLoading={isThisLoading}
+          onPlayAyah={onPlayAyah}
+          onStopAudio={onStopAudio}
+          onUpdateProgress={onUpdateProgress}
+        />
+      ) : (
+        <AyahCard
+          surahNumber={surahNum}
+          ayahNumber={ayahNum}
+          arabicText={useTajweed && ayah.hasTajweed ? ayah.tajweedHtml : ayah.plainArabic}
+          translation={ayah.translation}
+          transliteration={ayah.transliteration}
+          isTajweed={useTajweed && ayah.hasTajweed}
+          index={index}
+          isCurrentlyPlaying={isAyahPlaying}
+          isRangePlaybackActive={rangePlaybackActive}
+          isPinned={isPinned}
+          onTogglePin={onTogglePin}
+          skipAnimation={skipAnimation}
+          solidWhiteCard={solidWhiteCard}
+          solidBeigeCard={solidBeigeCard}
+          ayahCardOpacity={ayahCardOpacity}
+          memorizedLevel={memorizedLevel}
+          showTransliteration={showTransliteration}
+          showTranslation={showTranslation}
+          useTajweed={useTajweed}
+          arabicFontSize={arabicFontSize}
+          tajweedFontSize={tajweedFontSize}
+          onUpdateProgress={onUpdateProgress}
+          isThisPlaying={isThisPlaying}
+          isThisLoading={isThisLoading}
+          isCurrentAyah={isCurrentAyah}
+          onPlayAyah={onPlayAyah}
+          onStopAudio={onStopAudio}
+        />
+      )}
+    </AyahWrapper>
+  </div>
+));
+AyahRow.displayName = 'AyahRow';
+
 
 const SurahPage: React.FC = () => {
   const { surahNumber } = useParams<{ surahNumber: string }>();
@@ -506,29 +611,33 @@ const SurahPage: React.FC = () => {
         hasTajweed: false,
       }));
 
-      if (useTajweed) {
-        // Build tajweed HTML overlay only when Tajweed mode is enabled. Plain
-        // mode should not pay the QCF IndexedDB/font preparation cost.
-        const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-        const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
-        if (cancelled) return;
-
-        if (tajweedMap.size > 0) {
-          const ayahsWithTajweed = initialAyahs.map((ayah, i) => {
-            const ayahNum = i + 1;
-            const tajweedHtml = tajweedMap.get(ayahNum);
-            if (!tajweedHtml) return ayah;
-            return { ...ayah, tajweedHtml, hasTajweed: true };
-          });
-          setAyahs(ayahsWithTajweed);
-        } else {
-          setAyahs(initialAyahs);
-        }
-      } else {
-        setAyahs(initialAyahs);
-      }
+      // Phase 4: paint plain Arabic immediately so cards appear without
+      // blocking on QCF data fetch / IndexedDB read / font decode. The
+      // tajweed overlay is then applied asynchronously in idle time and
+      // swapped in via setAyahs once ready — the swap is a cheap text-node
+      // change inside already-mounted cards, not a remount.
+      setAyahs(initialAyahs);
       setSurahReady(true);
       recordSurahVisit(num);
+
+      if (useTajweed) {
+        const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
+        const ric: (cb: () => void) => void =
+          typeof (window as any).requestIdleCallback === 'function'
+            ? (cb) => (window as any).requestIdleCallback(cb, { timeout: 2000 })
+            : (cb) => window.setTimeout(cb, 100);
+        ric(async () => {
+          try {
+            const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+            if (cancelled || tajweedMap.size === 0) return;
+            setAyahs(prev => prev.map((ayah, i) => {
+              const tajweedHtml = tajweedMap.get(i + 1);
+              if (!tajweedHtml) return ayah;
+              return { ...ayah, tajweedHtml, hasTajweed: true };
+            }));
+          } catch {}
+        });
+      }
     };
 
     loadSurah();
@@ -913,65 +1022,38 @@ const SurahPage: React.FC = () => {
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
               const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
-
               return (
-                <div key={index} style={{ marginBottom: 16 }}>
-                  <AyahWrapper
-                    index={ayahNum}
-                    ayahRefs={ayahRefs}
-                    wordByWordMode={wordByWordMode}
-                    onEnterFocusMode={enterFocusMode}
-                    onMeasure={onMeasure}
-                  >
-                    {wordByWordMode ? (
-                      <AyahWordByWord
-                        surahNumber={surahNum}
-                        ayahNumber={ayahNum}
-                        index={index}
-                        isCurrentlyPlaying={isAyahPlaying}
-                        skipAnimation={skipAnimation}
-                        memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
-                        showTransliteration={showTransliteration}
-                        showTranslation={showTranslation}
-                        isThisPlaying={isPlaying && !!trackMatch}
-                        isThisLoading={isLoading && !!trackMatch}
-                        onPlayAyah={playAyah}
-                        onStopAudio={stopAudio}
-                        onUpdateProgress={updateProgress}
-                      />
-                    ) : (
-                      <AyahCard
-                        surahNumber={surahNum}
-                        ayahNumber={ayahNum}
-                        arabicText={useTajweed && ayah.hasTajweed ? ayah.tajweedHtml : ayah.plainArabic}
-                        translation={ayah.translation}
-                        transliteration={ayah.transliteration}
-                        isTajweed={useTajweed && ayah.hasTajweed}
-                        index={index}
-                        isCurrentlyPlaying={isAyahPlaying}
-                        isRangePlaybackActive={rangePlaybackActive}
-                        isPinned={pinnedAyahs.has(ayahNum)}
-                        onTogglePin={togglePinnedAyah}
-                        skipAnimation={skipAnimation}
-                        solidWhiteCard={solidWhiteCard}
-                        solidBeigeCard={solidBeigeCard}
-                        ayahCardOpacity={ayahCardOpacity}
-                        memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
-                        showTransliteration={showTransliteration}
-                        showTranslation={showTranslation}
-                        useTajweed={useTajweed}
-                        arabicFontSize={arabicFontSize}
-                        tajweedFontSize={tajweedFontSize}
-                        onUpdateProgress={updateProgress}
-                        isThisPlaying={isPlaying && !!trackMatch}
-                        isThisLoading={isLoading && !!trackMatch}
-                        isCurrentAyah={!!trackMatch}
-                        onPlayAyah={playAyah}
-                        onStopAudio={stopAudio}
-                      />
-                    )}
-                  </AyahWrapper>
-                </div>
+                <AyahRow
+                  key={index}
+                  ayah={ayah}
+                  index={index}
+                  ayahNum={ayahNum}
+                  surahNum={surahNum}
+                  wordByWordMode={wordByWordMode}
+                  isAyahPlaying={isAyahPlaying}
+                  isThisPlaying={isPlaying && !!trackMatch}
+                  isThisLoading={isLoading && !!trackMatch}
+                  isCurrentAyah={!!trackMatch}
+                  rangePlaybackActive={rangePlaybackActive}
+                  isPinned={pinnedAyahs.has(ayahNum)}
+                  skipAnimation={skipAnimation}
+                  solidWhiteCard={solidWhiteCard}
+                  solidBeigeCard={solidBeigeCard}
+                  ayahCardOpacity={ayahCardOpacity}
+                  memorizedLevel={progressMap.get(`${surahNum}:${ayahNum}`) ?? 0}
+                  showTransliteration={showTransliteration}
+                  showTranslation={showTranslation}
+                  useTajweed={useTajweed}
+                  arabicFontSize={arabicFontSize}
+                  tajweedFontSize={tajweedFontSize}
+                  ayahRefs={ayahRefs}
+                  onEnterFocusMode={enterFocusMode}
+                  onMeasure={onMeasure}
+                  onTogglePin={togglePinnedAyah}
+                  onUpdateProgress={updateProgress}
+                  onPlayAyah={playAyah}
+                  onStopAudio={stopAudio}
+                />
               );
             })}
             {bottomSpacerH > 0 && <div aria-hidden style={{ height: bottomSpacerH }} />}
