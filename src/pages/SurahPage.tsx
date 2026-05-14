@@ -642,7 +642,80 @@ const SurahPage: React.FC = () => {
 
     loadSurah();
     return () => { cancelled = true; };
-  }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition, useTajweed]);
+    // Note: `useTajweed` is intentionally NOT in deps. Toggling tajweed is
+    // handled by the dedicated effect below which swaps the overlay in
+    // place with scroll-anchor preservation, instead of refetching the
+    // whole surah and resetting scroll.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [surahNumber, surahNum, fetchSurah, selectedEdition?.languageCode, selectedEdition]);
+
+  // Smooth tajweed toggle: when `useTajweed` flips after the surah is
+  // already on screen, build (or strip) the overlay and merge it into the
+  // existing ayah array WITHOUT remounting / clearing scroll. We capture
+  // the topmost on-screen ayah's viewport offset before the swap, then
+  // after layout settles we scroll by the delta so the same ayah stays
+  // pinned to the same screen position — no jumps.
+  const prevUseTajweedRef = useRef(useTajweed);
+  useEffect(() => {
+    if (prevUseTajweedRef.current === useTajweed) return;
+    prevUseTajweedRef.current = useTajweed;
+    if (!surahReady || ayahs.length === 0) return;
+
+    let cancelled = false;
+
+    // 1. Capture anchor: topmost ayah whose bottom is below viewport top.
+    let anchor: { num: number; offset: number } | null = null;
+    for (let n = 1; n <= ayahs.length; n++) {
+      const el = ayahRefs.current.get(n);
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (r.bottom > 0) { anchor = { num: n, offset: r.top }; break; }
+    }
+
+    const restoreAnchor = () => {
+      if (!anchor) return;
+      const el = ayahRefs.current.get(anchor.num);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const delta = r.top - anchor.offset;
+      if (Math.abs(delta) > 0.5) window.scrollBy(0, delta);
+    };
+
+    const applyNext = (next: typeof ayahs) => {
+      if (cancelled) return;
+      setAyahs(next);
+      // Run the anchor restore on each frame for ~400ms so it survives
+      // ResizeObserver-driven height updates and spacer recomputations.
+      let frames = 0;
+      const tick = () => {
+        if (cancelled) return;
+        restoreAnchor();
+        if (frames++ < 24) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    if (useTajweed) {
+      // Tajweed ON — fetch (cached) overlay and merge.
+      const kfgqpcAyahs = ayahs.map((a, i) => ({ verse: i + 1, text: a.plainArabic }));
+      buildTajweedForSurah(surahNum, kfgqpcAyahs).then((tajweedMap) => {
+        if (cancelled) return;
+        if (tajweedMap.size === 0) return;
+        const next = ayahs.map((ayah, i) => {
+          const html = tajweedMap.get(i + 1);
+          return html ? { ...ayah, tajweedHtml: html, hasTajweed: true } : ayah;
+        });
+        applyNext(next);
+      }).catch(() => {});
+    } else {
+      // Tajweed OFF — strip overlay back to plain.
+      const next = ayahs.map((a) => ({ ...a, hasTajweed: false, tajweedHtml: a.plainArabic }));
+      applyNext(next);
+    }
+
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [useTajweed, surahReady, surahNum]);
 
   // Phase 1: Measured windowed virtualization. Compute the visible window
   // from scroll position + measured per-ayah heights. Only ayahs in
