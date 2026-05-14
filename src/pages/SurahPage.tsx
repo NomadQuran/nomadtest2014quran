@@ -79,6 +79,111 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
 });
 AyahWrapper.displayName = 'AyahWrapper';
 
+// Phase 6: dedicated memoized row to keep React reconciliation cheap during
+// scroll. The inline map closure used to recreate every prop object on each
+// scroll-driven setWindowRange, defeating React.memo on AyahCard. Stable
+// props + React.memo means only rows whose inputs actually changed re-render.
+type AyahData = { plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean };
+
+interface AyahRowProps {
+  ayah: AyahData;
+  index: number;
+  ayahNum: number;
+  surahNum: number;
+  wordByWordMode: boolean;
+  isAyahPlaying: boolean;
+  isThisPlaying: boolean;
+  isThisLoading: boolean;
+  isCurrentAyah: boolean;
+  rangePlaybackActive: boolean;
+  isPinned: boolean;
+  skipAnimation: boolean;
+  solidWhiteCard: boolean;
+  solidBeigeCard: boolean;
+  ayahCardOpacity: number;
+  memorizedLevel: number;
+  showTransliteration: boolean;
+  showTranslation: boolean;
+  useTajweed: boolean;
+  arabicFontSize: number;
+  tajweedFontSize: number;
+  ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
+  onEnterFocusMode: (i: number) => void;
+  onMeasure: (index: number, height: number) => void;
+  onTogglePin: (n: number) => void;
+  onUpdateProgress: (s: number, a: number, l: number) => void;
+  onPlayAyah: (s: number, a: number) => Promise<void>;
+  onStopAudio: () => void;
+}
+
+const AyahRow = React.memo(({
+  ayah, index, ayahNum, surahNum, wordByWordMode, isAyahPlaying,
+  isThisPlaying, isThisLoading, isCurrentAyah, rangePlaybackActive,
+  isPinned, skipAnimation, solidWhiteCard, solidBeigeCard, ayahCardOpacity,
+  memorizedLevel, showTransliteration, showTranslation, useTajweed,
+  arabicFontSize, tajweedFontSize, ayahRefs, onEnterFocusMode, onMeasure,
+  onTogglePin, onUpdateProgress, onPlayAyah, onStopAudio,
+}: AyahRowProps) => (
+  <div style={{ marginBottom: 16 }}>
+    <AyahWrapper
+      index={ayahNum}
+      ayahRefs={ayahRefs}
+      wordByWordMode={wordByWordMode}
+      onEnterFocusMode={onEnterFocusMode}
+      onMeasure={onMeasure}
+    >
+      {wordByWordMode ? (
+        <AyahWordByWord
+          surahNumber={surahNum}
+          ayahNumber={ayahNum}
+          index={index}
+          isCurrentlyPlaying={isAyahPlaying}
+          skipAnimation={skipAnimation}
+          memorizedLevel={memorizedLevel}
+          showTransliteration={showTransliteration}
+          showTranslation={showTranslation}
+          isThisPlaying={isThisPlaying}
+          isThisLoading={isThisLoading}
+          onPlayAyah={onPlayAyah}
+          onStopAudio={onStopAudio}
+          onUpdateProgress={onUpdateProgress}
+        />
+      ) : (
+        <AyahCard
+          surahNumber={surahNum}
+          ayahNumber={ayahNum}
+          arabicText={useTajweed && ayah.hasTajweed ? ayah.tajweedHtml : ayah.plainArabic}
+          translation={ayah.translation}
+          transliteration={ayah.transliteration}
+          isTajweed={useTajweed && ayah.hasTajweed}
+          index={index}
+          isCurrentlyPlaying={isAyahPlaying}
+          isRangePlaybackActive={rangePlaybackActive}
+          isPinned={isPinned}
+          onTogglePin={onTogglePin}
+          skipAnimation={skipAnimation}
+          solidWhiteCard={solidWhiteCard}
+          solidBeigeCard={solidBeigeCard}
+          ayahCardOpacity={ayahCardOpacity}
+          memorizedLevel={memorizedLevel}
+          showTransliteration={showTransliteration}
+          showTranslation={showTranslation}
+          useTajweed={useTajweed}
+          arabicFontSize={arabicFontSize}
+          tajweedFontSize={tajweedFontSize}
+          onUpdateProgress={onUpdateProgress}
+          isThisPlaying={isThisPlaying}
+          isThisLoading={isThisLoading}
+          isCurrentAyah={isCurrentAyah}
+          onPlayAyah={onPlayAyah}
+          onStopAudio={onStopAudio}
+        />
+      )}
+    </AyahWrapper>
+  </div>
+));
+AyahRow.displayName = 'AyahRow';
+
 
 const SurahPage: React.FC = () => {
   const { surahNumber } = useParams<{ surahNumber: string }>();
