@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
 import NomadMenu, { recordSurahVisit, toggleAyahBookmark } from '@/components/home/NomadMenu';
+import SurahDisplayToggles from '@/components/surah/SurahDisplayToggles';
 
 // Phase 1: Measured windowed virtualization. Each AyahWrapper reports its
 // rendered height to a shared heights map via ResizeObserver. The page only
