@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
 import NomadMenu, { recordSurahVisit, toggleAyahBookmark } from '@/components/home/NomadMenu';
+import SurahDisplayToggles from '@/components/surah/SurahDisplayToggles';
 
 // Phase 1: Measured windowed virtualization. Each AyahWrapper reports its
 // rendered height to a shared heights map via ResizeObserver. The page only
@@ -284,7 +285,32 @@ const SurahPage: React.FC = () => {
 
   const virtualContainerRef = useRef<HTMLDivElement>(null);
 
-  const { useTajweed, selectedEdition, progress, updateProgress, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
+  const { useTajweed, setUseTajweed, selectedEdition, progress, updateProgress, showTranslation, setShowTranslation, showTransliteration, setShowTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
+
+  // Persist + broadcast solid card toggles. Mirrors logic in
+  // ExtendedThemeSelector so the in-surah popover stays in sync with the
+  // settings page and ThemeInitializer.
+  const applySolidWhite = useCallback((v: boolean) => {
+    setSolidWhiteCard(v);
+    localStorage.setItem('ayah-card-solid-white', v ? 'true' : 'false');
+    document.documentElement.dataset.solidWhiteCard = v ? '1' : '0';
+    if (v) {
+      // Mutually exclusive with beige
+      setSolidBeigeCard(false);
+      localStorage.setItem('ayah-card-solid-beige', 'false');
+      document.documentElement.dataset.solidBeigeCard = '0';
+    }
+  }, []);
+  const applySolidBeige = useCallback((v: boolean) => {
+    setSolidBeigeCard(v);
+    localStorage.setItem('ayah-card-solid-beige', v ? 'true' : 'false');
+    document.documentElement.dataset.solidBeigeCard = v ? '1' : '0';
+    if (v) {
+      setSolidWhiteCard(false);
+      localStorage.setItem('ayah-card-solid-white', 'false');
+      document.documentElement.dataset.solidWhiteCard = '0';
+    }
+  }, []);
   const { isAuthenticated, updateSettings } = useProfile();
   const showTransliterationRef = useRef(showTransliteration);
   showTransliterationRef.current = showTransliteration;
@@ -974,14 +1000,28 @@ const SurahPage: React.FC = () => {
       <main className="max-w-lg mx-auto px-4 py-4">
         {/* Surah Header Card */}
         <div className="rounded-2xl p-6 mb-6" style={{ background: `linear-gradient(135deg, hsl(var(--custom-surah-header, var(--primary))), hsl(var(--custom-surah-header, var(--primary)) / 0.85))` }}>
-          <div className="text-center">
-            <p className="font-arabic text-4xl mb-2" style={{ color: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)))' }}>
-              {surah.name}
-            </p>
-            <p className="text-sm" style={{ color: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)) / 0.8)' }}>
-              {surah.summary}
-            </p>
-          </div>
+          <SurahDisplayToggles
+            showTranslation={showTranslation}
+            showTransliteration={showTransliteration}
+            useTajweed={useTajweed}
+            solidWhiteCard={solidWhiteCard}
+            solidBeigeCard={solidBeigeCard}
+            onToggleTranslation={setShowTranslation}
+            onToggleTransliteration={setShowTransliteration}
+            onToggleTajweed={setUseTajweed}
+            onToggleSolidWhite={applySolidWhite}
+            onToggleSolidBeige={applySolidBeige}
+            trigger={
+              <button type="button" className="block w-full text-center rounded-xl -m-2 p-2 transition-colors hover:bg-white/5 active:bg-white/10 cursor-pointer">
+                <p className="font-arabic text-4xl mb-2" style={{ color: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)))' }}>
+                  {surah.name}
+                </p>
+                <p className="text-sm" style={{ color: 'hsl(var(--custom-surah-header-text, var(--primary-foreground)) / 0.8)' }}>
+                  {surah.summary}
+                </p>
+              </button>
+            }
+          />
 
           <RangePlayerControls
             surahNumber={surahNum}
