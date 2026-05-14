@@ -611,33 +611,33 @@ const SurahPage: React.FC = () => {
         hasTajweed: false,
       }));
 
-      // Phase 4: paint plain Arabic immediately so cards appear without
-      // blocking on QCF data fetch / IndexedDB read / font decode. The
-      // tajweed overlay is then applied asynchronously in idle time and
-      // swapped in via setAyahs once ready — the swap is a cheap text-node
-      // change inside already-mounted cards, not a remount.
-      setAyahs(initialAyahs);
-      setSurahReady(true);
-      recordSurahVisit(num);
-
+      // When tajweed is OFF, plain text is final — paint immediately.
+      // When tajweed is ON, build the overlay BEFORE first paint so row
+      // heights are stable from the first frame. Swapping plain → tajweed
+      // mid-scroll caused every measured height to change at once, which
+      // shifted the virtual top spacer and made the page jump.
       if (useTajweed) {
         const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-        const ric: (cb: () => void) => void =
-          typeof (window as any).requestIdleCallback === 'function'
-            ? (cb) => (window as any).requestIdleCallback(cb, { timeout: 2000 })
-            : (cb) => window.setTimeout(cb, 100);
-        ric(async () => {
-          try {
-            const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
-            if (cancelled || tajweedMap.size === 0) return;
-            setAyahs(prev => prev.map((ayah, i) => {
+        try {
+          const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+          if (cancelled) return;
+          if (tajweedMap.size > 0) {
+            const withTajweed = initialAyahs.map((ayah, i) => {
               const tajweedHtml = tajweedMap.get(i + 1);
-              if (!tajweedHtml) return ayah;
-              return { ...ayah, tajweedHtml, hasTajweed: true };
-            }));
-          } catch {}
-        });
+              return tajweedHtml ? { ...ayah, tajweedHtml, hasTajweed: true } : ayah;
+            });
+            setAyahs(withTajweed);
+          } else {
+            setAyahs(initialAyahs);
+          }
+        } catch {
+          setAyahs(initialAyahs);
+        }
+      } else {
+        setAyahs(initialAyahs);
       }
+      setSurahReady(true);
+      recordSurahVisit(num);
     };
 
     loadSurah();
