@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Switch } from '@/components/ui/switch';
-import { Languages, Type, Sparkles, Square, Mic, Check, ChevronDown } from 'lucide-react';
+import { Languages, Type, Sparkles, Square, Mic, Check, ChevronDown, X } from 'lucide-react';
 import { useQuran } from '@/context/QuranContext';
 import { cn } from '@/lib/utils';
 
@@ -123,58 +123,68 @@ const SurahDisplayToggles: React.FC<SurahDisplayTogglesProps> = ({
   onToggleSolidBeige,
 }) => {
   return (
-    <Popover>
-      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      <PopoverContent
-        align="center"
-        sideOffset={8}
-        className="w-72 p-2 rounded-2xl border-border/50 bg-popover/95 backdrop-blur-md max-h-[80vh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <SectionHeader>Display</SectionHeader>
-        <ToggleRow
-          icon={<Languages className="w-4 h-4" />}
-          label="Translation"
-          checked={showTranslation}
-          onCheckedChange={onToggleTranslation}
-        />
-        <ToggleRow
-          icon={<Type className="w-4 h-4" />}
-          label="Transliteration"
-          checked={showTransliteration}
-          onCheckedChange={onToggleTransliteration}
-        />
-        <ToggleRow
-          icon={<Sparkles className="w-4 h-4" />}
-          label="Tajweed"
-          checked={useTajweed}
-          onCheckedChange={onToggleTajweed}
-        />
-        <div className="my-1 h-px bg-border/40" />
-        <SectionHeader>Card style</SectionHeader>
-        <ToggleRow
-          icon={<Square className="w-4 h-4 fill-white stroke-muted-foreground" />}
-          label="Solid white card"
-          checked={solidWhiteCard}
-          onCheckedChange={(v) => {
-            onToggleSolidWhite(v);
-            if (v) onToggleSolidBeige(false);
-          }}
-        />
-        <ToggleRow
-          icon={<Square className="w-4 h-4" style={{ fill: '#e8dcc8', stroke: 'hsl(var(--muted-foreground))' }} />}
-          label="Solid beige card"
-          checked={solidBeigeCard}
-          onCheckedChange={(v) => {
-            onToggleSolidBeige(v);
-            if (v) onToggleSolidWhite(false);
-          }}
-        />
-        <div className="my-1 h-px bg-border/40" />
-        <SectionHeader>Audio</SectionHeader>
-        <ReciterPicker />
-      </PopoverContent>
-    </Popover>
+    <DialogPrimitive.Root>
+      <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+        <DialogPrimitive.Content
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          className="fixed left-1/2 top-[12vh] z-50 w-[88vw] max-w-sm -translate-x-1/2 rounded-2xl border border-border/50 bg-popover/95 p-2 shadow-xl backdrop-blur-md max-h-[80vh] overflow-y-auto data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
+        >
+          <DialogPrimitive.Title className="sr-only">Display options</DialogPrimitive.Title>
+          <div className="flex items-center justify-between px-2 pt-1 pb-1">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Display</p>
+            <DialogPrimitive.Close
+              className="rounded-full p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </DialogPrimitive.Close>
+          </div>
+          <ToggleRow
+            icon={<Languages className="w-4 h-4" />}
+            label="Translation"
+            checked={showTranslation}
+            onCheckedChange={onToggleTranslation}
+          />
+          <ToggleRow
+            icon={<Type className="w-4 h-4" />}
+            label="Transliteration"
+            checked={showTransliteration}
+            onCheckedChange={onToggleTransliteration}
+          />
+          <ToggleRow
+            icon={<Sparkles className="w-4 h-4" />}
+            label="Tajweed"
+            checked={useTajweed}
+            onCheckedChange={onToggleTajweed}
+          />
+          <div className="my-1 h-px bg-border/40" />
+          <SectionHeader>Card style</SectionHeader>
+          <ToggleRow
+            icon={<Square className="w-4 h-4 fill-white stroke-muted-foreground" />}
+            label="Solid white card"
+            checked={solidWhiteCard}
+            onCheckedChange={(v) => {
+              onToggleSolidWhite(v);
+              if (v) onToggleSolidBeige(false);
+            }}
+          />
+          <ToggleRow
+            icon={<Square className="w-4 h-4" style={{ fill: '#e8dcc8', stroke: 'hsl(var(--muted-foreground))' }} />}
+            label="Solid beige card"
+            checked={solidBeigeCard}
+            onCheckedChange={(v) => {
+              onToggleSolidBeige(v);
+              if (v) onToggleSolidWhite(false);
+            }}
+          />
+          <div className="my-1 h-px bg-border/40" />
+          <SectionHeader>Audio</SectionHeader>
+          <ReciterPicker />
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 };
 
