@@ -80,7 +80,7 @@ const ReciterPicker: React.FC = () => {
         <ChevronDown className={cn('w-4 h-4 text-muted-foreground transition-transform', open && 'rotate-180')} />
       </button>
       {open && (
-        <div className="max-h-64 overflow-y-auto mt-1 space-y-2 pr-1">
+        <div className="max-h-64 overflow-y-auto scrollbar-none mt-1 space-y-2 pr-1">
           {grouped.map(([style, list]) => (
             <div key={style} className="space-y-0.5">
               <p className="px-3 pt-1 text-[10px] font-semibold text-primary uppercase tracking-wider">{style}</p>
