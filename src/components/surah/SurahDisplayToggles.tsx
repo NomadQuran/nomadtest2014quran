@@ -80,7 +80,7 @@ const ReciterPicker: React.FC = () => {
         <ChevronDown className={cn('w-4 h-4 text-muted-foreground transition-transform', open && 'rotate-180')} />
       </button>
       {open && (
-        <div className="max-h-64 overflow-y-auto mt-1 space-y-2 pr-1">
+        <div className="max-h-64 overflow-y-auto scrollbar-none mt-1 space-y-2 pr-1">
           {grouped.map(([style, list]) => (
             <div key={style} className="space-y-0.5">
               <p className="px-3 pt-1 text-[10px] font-semibold text-primary uppercase tracking-wider">{style}</p>
@@ -129,7 +129,7 @@ const SurahDisplayToggles: React.FC<SurahDisplayTogglesProps> = ({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
           onOpenAutoFocus={(e) => e.preventDefault()}
-          className="fixed left-1/2 top-[12vh] z-50 w-[88vw] max-w-sm -translate-x-1/2 rounded-2xl border border-border/50 bg-popover/95 p-2 shadow-xl backdrop-blur-md max-h-[80vh] overflow-y-auto data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
+          className="fixed left-1/2 top-[12vh] z-50 w-[88vw] max-w-sm -translate-x-1/2 rounded-2xl border border-border/50 bg-popover/95 p-2 shadow-xl backdrop-blur-md max-h-[80vh] overflow-y-auto scrollbar-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
         >
           <DialogPrimitive.Title className="sr-only">Display options</DialogPrimitive.Title>
           <div className="flex items-center justify-between px-2 pt-1 pb-1">
