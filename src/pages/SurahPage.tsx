@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { Info, ChevronLeft, ChevronRight, Maximize2, Play, ArrowUp } from 'lucide-react';
 import Header from '@/components/layout/Header';
 
@@ -960,6 +961,27 @@ const SurahPage: React.FC = () => {
 
   return (
     <>
+      <Helmet>
+        <title>{`Surah ${surah.englishName} (${surah.name}) - Nomad Quran`}</title>
+        <meta name="description" content={`Read, listen and memorize Surah ${surah.englishName} — ${surah.englishNameTranslation}. ${surah.numberOfAyahs} verses with audio recitation, tajweed and translations on Nomad Quran.`} />
+        <link rel="canonical" href={`https://nomadquran.com/surah/${surah.number}`} />
+        <meta property="og:title" content={`Surah ${surah.englishName} (${surah.name}) - Nomad Quran`} />
+        <meta property="og:description" content={`Surah ${surah.englishName} — ${surah.englishNameTranslation}. ${surah.numberOfAyahs} verses with audio, tajweed and translations.`} />
+        <meta property="og:url" content={`https://nomadquran.com/surah/${surah.number}`} />
+        <meta property="og:type" content="article" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Article",
+          "headline": `Surah ${surah.englishName} (${surah.name})`,
+          "name": `Surah ${surah.englishName}`,
+          "description": `${surah.englishNameTranslation}. ${surah.numberOfAyahs} verses. ${surah.revelationType} revelation.`,
+          "inLanguage": ["ar", "en"],
+          "isPartOf": { "@type": "Book", "name": "The Noble Quran" },
+          "author": { "@type": "Organization", "name": "Nomad Quran" },
+          "publisher": { "@type": "Organization", "name": "Nomad Quran" },
+          "url": `https://nomadquran.com/surah/${surah.number}`
+        })}</script>
+      </Helmet>
       <div className={cn("min-h-screen", !showRangeHeader && "pb-4")}>
       {showRangeHeader ? (
         <RangePlaybackHeader
