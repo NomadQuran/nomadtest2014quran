@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { Info, ChevronLeft, ChevronRight, Maximize2, Play, ArrowUp } from 'lucide-react';
 import Header from '@/components/layout/Header';
 
