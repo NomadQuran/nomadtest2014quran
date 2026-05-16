@@ -73,6 +73,7 @@ const App = () => (
       </ProfileProvider>
     </QueryClientProvider>
   </ThemeProvider>
+  </HelmetProvider>
 );
 
 export default App;
