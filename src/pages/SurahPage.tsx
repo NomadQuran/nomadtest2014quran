@@ -202,6 +202,10 @@ const SurahPage: React.FC = () => {
   const OVERSCAN_PX = 1500; // ~3 cards above & below viewport
   const heightsRef = useRef<Map<number, number>>(new Map());
   const [heightsVersion, setHeightsVersion] = useState(0);
+  // Coalesce many ResizeObserver fires (e.g. 6-12 cards mounting in one frame)
+  // into a single state bump per animation frame.
+  const heightsBumpRafRef = useRef<number | null>(null);
+  const computeWindowRef = useRef<(() => void) | null>(null);
   const [windowRange, setWindowRange] = useState<{ start: number; end: number }>({ start: 0, end: 12 });
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
@@ -754,7 +758,15 @@ const SurahPage: React.FC = () => {
     const next = Math.round(height);
     if (prev && Math.abs(prev - next) < 2) return;
     heightsRef.current.set(idx, next);
-    setHeightsVersion((v) => v + 1);
+    // Recompute the visible window directly (no listener teardown).
+    computeWindowRef.current?.();
+    // Coalesce spacer-re-render bumps so 6-12 cards mounting at once
+    // produce a single state update per frame instead of a cascade.
+    if (heightsBumpRafRef.current !== null) return;
+    heightsBumpRafRef.current = requestAnimationFrame(() => {
+      heightsBumpRafRef.current = null;
+      setHeightsVersion((v) => v + 1);
+    });
   }, []);
 
   // Force the window to include a target index (used for deep-link scroll,
@@ -816,14 +828,16 @@ const SurahPage: React.FC = () => {
     };
 
     compute();
+    computeWindowRef.current = compute;
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (rafId !== null) cancelAnimationFrame(rafId);
+      if (computeWindowRef.current === compute) computeWindowRef.current = null;
     };
-  }, [surahReady, ayahs.length, heightsVersion]);
+  }, [surahReady, ayahs.length]);
 
   // Scroll to specific ayah from query param (?ayah=N)
   useEffect(() => {
