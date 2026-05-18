@@ -758,7 +758,15 @@ const SurahPage: React.FC = () => {
     const next = Math.round(height);
     if (prev && Math.abs(prev - next) < 2) return;
     heightsRef.current.set(idx, next);
-    setHeightsVersion((v) => v + 1);
+    // Recompute the visible window directly (no listener teardown).
+    computeWindowRef.current?.();
+    // Coalesce spacer-re-render bumps so 6-12 cards mounting at once
+    // produce a single state update per frame instead of a cascade.
+    if (heightsBumpRafRef.current !== null) return;
+    heightsBumpRafRef.current = requestAnimationFrame(() => {
+      heightsBumpRafRef.current = null;
+      setHeightsVersion((v) => v + 1);
+    });
   }, []);
 
   // Force the window to include a target index (used for deep-link scroll,
