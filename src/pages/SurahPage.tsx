@@ -828,14 +828,16 @@ const SurahPage: React.FC = () => {
     };
 
     compute();
+    computeWindowRef.current = compute;
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (rafId !== null) cancelAnimationFrame(rafId);
+      if (computeWindowRef.current === compute) computeWindowRef.current = null;
     };
-  }, [surahReady, ayahs.length, heightsVersion]);
+  }, [surahReady, ayahs.length]);
 
   // Scroll to specific ayah from query param (?ayah=N)
   useEffect(() => {
