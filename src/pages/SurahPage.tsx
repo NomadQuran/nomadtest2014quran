@@ -703,14 +703,7 @@ const SurahPage: React.FC = () => {
       if (r.bottom > 0) { anchor = { num: n, offset: r.top }; break; }
     }
 
-    const restoreAnchor = () => {
-      if (!anchor) return;
-      const el = ayahRefs.current.get(anchor.num);
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const delta = r.top - anchor.offset;
-      if (Math.abs(delta) > 0.5) window.scrollBy(0, delta);
-    };
+    // (restore happens inline inside applyNext's tick loop below)
 
     const applyNext = (next: typeof ayahs) => {
       if (cancelled) return;
