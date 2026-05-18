@@ -202,6 +202,10 @@ const SurahPage: React.FC = () => {
   const OVERSCAN_PX = 1500; // ~3 cards above & below viewport
   const heightsRef = useRef<Map<number, number>>(new Map());
   const [heightsVersion, setHeightsVersion] = useState(0);
+  // Coalesce many ResizeObserver fires (e.g. 6-12 cards mounting in one frame)
+  // into a single state bump per animation frame.
+  const heightsBumpRafRef = useRef<number | null>(null);
+  const computeWindowRef = useRef<(() => void) | null>(null);
   const [windowRange, setWindowRange] = useState<{ start: number; end: number }>({ start: 0, end: 12 });
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
