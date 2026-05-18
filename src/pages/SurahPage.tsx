@@ -703,44 +703,65 @@ const SurahPage: React.FC = () => {
       if (r.bottom > 0) { anchor = { num: n, offset: r.top }; break; }
     }
 
-    const restoreAnchor = () => {
-      if (!anchor) return;
-      const el = ayahRefs.current.get(anchor.num);
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const delta = r.top - anchor.offset;
-      if (Math.abs(delta) > 0.5) window.scrollBy(0, delta);
-    };
+    // (restore happens inline inside applyNext's tick loop below)
 
     const applyNext = (next: typeof ayahs) => {
       if (cancelled) return;
       setAyahs(next);
-      // Run the anchor restore on each frame for ~400ms so it survives
-      // ResizeObserver-driven height updates and spacer recomputations.
+      // Restore anchor on subsequent frames, but bail as soon as layout is
+      // stable (two frames with sub-pixel delta). The old 24-frame
+      // unconditional loop locked the main thread for ~400ms whenever
+      // tajweed toggled and fought every ResizeObserver fire.
       let frames = 0;
+      let stable = 0;
       const tick = () => {
         if (cancelled) return;
-        restoreAnchor();
-        if (frames++ < 24) requestAnimationFrame(tick);
+        if (!anchor) return;
+        const el = ayahRefs.current.get(anchor.num);
+        if (el) {
+          const r = el.getBoundingClientRect();
+          const delta = r.top - anchor.offset;
+          if (Math.abs(delta) > 0.5) {
+            window.scrollBy(0, delta);
+            stable = 0;
+          } else {
+            stable++;
+          }
+        }
+        if (stable < 2 && frames++ < 8) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     };
 
     if (useTajweed) {
-      // Tajweed ON — fetch (cached) overlay and merge.
+      // Tajweed ON — fetch (cached) overlay and merge. Only spawn new ayah
+      // objects for rows whose overlay actually changes; reuse identical
+      // references for the rest so React.memo on AyahRow short-circuits.
       const kfgqpcAyahs = ayahs.map((a, i) => ({ verse: i + 1, text: a.plainArabic }));
       buildTajweedForSurah(surahNum, kfgqpcAyahs).then((tajweedMap) => {
         if (cancelled) return;
         if (tajweedMap.size === 0) return;
+        let changed = false;
         const next = ayahs.map((ayah, i) => {
           const html = tajweedMap.get(i + 1);
-          return html ? { ...ayah, tajweedHtml: html, hasTajweed: true } : ayah;
+          if (!html) return ayah;
+          if (ayah.hasTajweed && ayah.tajweedHtml === html) return ayah;
+          changed = true;
+          return { ...ayah, tajweedHtml: html, hasTajweed: true };
         });
+        if (!changed) return;
         applyNext(next);
       }).catch(() => {});
     } else {
-      // Tajweed OFF — strip overlay back to plain.
-      const next = ayahs.map((a) => ({ ...a, hasTajweed: false, tajweedHtml: a.plainArabic }));
+      // Tajweed OFF — strip overlay back to plain. Skip rows that are
+      // already plain so their object identity is preserved.
+      let changed = false;
+      const next = ayahs.map((a) => {
+        if (!a.hasTajweed && a.tajweedHtml === a.plainArabic) return a;
+        changed = true;
+        return { ...a, hasTajweed: false, tajweedHtml: a.plainArabic };
+      });
+      if (!changed) return;
       applyNext(next);
     }
 
