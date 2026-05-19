@@ -1084,7 +1084,20 @@ const handleReviewAnswer = (answer: string) => {
   // Main View
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto scrollbar-none">
-      {/* Soft legibility veil over the global app background */}
+      {/* Re-paint the app background inside the overlay so the underlying
+          Learn page content is fully covered, while the background image
+          itself stays visible (the global BackgroundLayer sits at z-index
+          -10 and is hidden by intermediate page content). */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10 bg-center"
+        style={{
+          backgroundImage: 'var(--app-background-image)',
+          backgroundColor: 'hsl(var(--custom-background))',
+          backgroundSize: 'var(--app-background-size, cover)',
+          backgroundRepeat: 'var(--app-background-repeat, no-repeat)',
+        }}
+      />
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 -z-10"
@@ -1093,6 +1106,7 @@ const handleReviewAnswer = (answer: string) => {
             'linear-gradient(180deg, hsl(var(--background) / 0.55) 0%, hsl(var(--background) / 0.78) 60%, hsl(var(--background) / 0.88) 100%)',
         }}
       />
+
 
       <div className="max-w-lg mx-auto px-4 pt-6 pb-10">
         {/* Header — back button on its own line, then centered hero */}
