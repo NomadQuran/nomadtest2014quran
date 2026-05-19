@@ -1083,36 +1083,63 @@ const handleReviewAnswer = (answer: string) => {
 
   // Main View
   return (
-    <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
-      <div className="max-w-lg mx-auto px-4 py-6 pb-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={onClose} className="shrink-0">
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-              <BookOpen className="w-5 h-5 text-primary" />
-            </div>
-            <div>
-              <h2 className="text-xl font-bold">Learn Arabic for Quran</h2>
-              <p className="text-sm text-muted-foreground">Master the alphabet to read the Quran</p>
+    <div className="fixed inset-0 z-50 overflow-y-auto scrollbar-none">
+      {/* Soft legibility veil over the global app background */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10"
+        style={{
+          background:
+            'linear-gradient(180deg, hsl(var(--background) / 0.55) 0%, hsl(var(--background) / 0.78) 60%, hsl(var(--background) / 0.88) 100%)',
+        }}
+      />
+
+      <div className="max-w-lg mx-auto px-4 pt-6 pb-10">
+        {/* Header — back button on its own line, then centered hero */}
+        <div className="mb-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            className="shrink-0 -ml-2 hover:bg-card/40"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+        </div>
+
+        <div className="flex flex-col items-center text-center mb-6">
+          <div className="relative mb-3">
+            <div className="absolute inset-0 rounded-2xl bg-primary/20 blur-xl" />
+            <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40 flex items-center justify-center shadow-soft">
+              <BookOpen className="w-6 h-6 text-primary" />
             </div>
           </div>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">
+            Learn Arabic for Quran
+          </h2>
+          <p className="text-sm text-muted-foreground mt-1 max-w-xs">
+            Master the alphabet to read the Quran
+          </p>
         </div>
 
         {/* Review Alert */}
         {reviewCount > 0 && (
           <button
             onClick={startReview}
-            className="w-full bg-gradient-to-r from-gold/20 to-gold/10 rounded-xl p-4 mb-4 border border-gold/30 flex items-center justify-between hover:from-gold/30 hover:to-gold/20 transition-all"
+            className="w-full rounded-2xl p-4 mb-4 border border-gold/30 flex items-center justify-between transition-all hover:border-gold/60"
+            style={{
+              background:
+                'linear-gradient(135deg, hsl(var(--gold) / 0.18), hsl(var(--gold) / 0.06))',
+              backdropFilter: 'blur(10px)',
+              WebkitBackdropFilter: 'blur(10px)',
+            }}
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center">
                 <Clock className="w-5 h-5 text-gold" />
               </div>
               <div className="text-left">
-                <p className="font-semibold text-gold">Review Due!</p>
+                <p className="font-semibold text-gold">Review Due</p>
                 <p className="text-sm text-muted-foreground">
                   {reviewCount} letter{reviewCount > 1 ? 's' : ''} ready for review
                 </p>
@@ -1122,27 +1149,66 @@ const handleReviewAnswer = (answer: string) => {
           </button>
         )}
 
-        {/* Progress Overview */}
-        <div className="bg-card rounded-xl p-4 mb-6 border border-border">
-          <div className="flex items-center justify-between mb-3">
+        {/* Progress Overview — frosted glass */}
+        <div
+          className="rounded-2xl p-5 mb-6 border border-border/60 shadow-soft"
+          style={{
+            backgroundColor: 'hsl(var(--card) / 0.55)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+          }}
+        >
+          <div className="grid grid-cols-2 gap-3 mb-4">
             <div>
-              <p className="text-sm text-muted-foreground">Letters Learned</p>
-              <p className="text-2xl font-bold">{learnedCount} / {arabicAlphabet.length}</p>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-1">
+                Letters Learned
+              </p>
+              <p className="text-2xl font-bold tabular-nums">
+                {learnedCount}
+                <span className="text-muted-foreground/60 font-medium text-lg">
+                  {' / '}
+                  {arabicAlphabet.length}
+                </span>
+              </p>
             </div>
-            <div className="text-right">
-              <p className="text-sm text-muted-foreground">Lessons Complete</p>
-              <p className="text-2xl font-bold">{completedLessons} / {lessons.length}</p>
+            <div className="text-right border-l border-border/40 pl-3">
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-1">
+                Lessons Complete
+              </p>
+              <p className="text-2xl font-bold tabular-nums">
+                {completedLessons}
+                <span className="text-muted-foreground/60 font-medium text-lg">
+                  {' / '}
+                  {lessons.length}
+                </span>
+              </p>
             </div>
           </div>
-          <Progress value={progressPercent} className="h-2" />
+          <div className="relative h-1.5 w-full rounded-full bg-muted/40 overflow-hidden">
+            <div
+              className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-primary to-gold transition-all duration-500"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+          <div className="flex justify-between mt-2 text-[11px] text-muted-foreground/70">
+            <span>Progress</span>
+            <span className="tabular-nums">{Math.round(progressPercent)}%</span>
+          </div>
         </div>
 
         {/* Navigation Tabs */}
         <Tabs defaultValue="lessons" className="w-full" onValueChange={(v) => setMode(v as any)}>
-          <TabsList className="w-full mb-4">
-            <TabsTrigger value="lessons" className="flex-1">Lessons</TabsTrigger>
-            <TabsTrigger value="all" className="flex-1">All Letters</TabsTrigger>
-            <TabsTrigger value="stats" className="flex-1">
+          <TabsList
+            className="w-full mb-5 h-11 rounded-xl border border-border/50"
+            style={{
+              backgroundColor: 'hsl(var(--card) / 0.5)',
+              backdropFilter: 'blur(10px)',
+              WebkitBackdropFilter: 'blur(10px)',
+            }}
+          >
+            <TabsTrigger value="lessons" className="flex-1 rounded-lg">Lessons</TabsTrigger>
+            <TabsTrigger value="all" className="flex-1 rounded-lg">All Letters</TabsTrigger>
+            <TabsTrigger value="stats" className="flex-1 rounded-lg">
               <BarChart3 className="w-4 h-4 mr-1" />
               Stats
             </TabsTrigger>
@@ -1150,99 +1216,131 @@ const handleReviewAnswer = (answer: string) => {
 
           <TabsContent value="lessons">
             {/* Practice Options */}
-            <div className="grid grid-cols-4 gap-2 mb-6">
-              <button
-                onClick={() => startQuiz('name')}
-                className="flex flex-col items-center gap-1.5 rounded-xl border-2 border-primary/30 hover:border-primary/60 bg-transparent p-3 transition-all"
-              >
-                <Eye className="w-7 h-7 text-primary" />
-                <span className="font-semibold text-xs text-foreground">Quiz</span>
-              </button>
-              <button
-                onClick={() => startQuiz('form')}
-                className="flex flex-col items-center gap-1.5 rounded-xl border-2 border-primary/30 hover:border-primary/60 bg-transparent p-3 transition-all"
-              >
-                <PenTool className="w-7 h-7 text-primary" />
-                <span className="font-semibold text-xs text-foreground">Name</span>
-              </button>
-              <button
-                onClick={startPractice}
-                className="flex flex-col items-center gap-1.5 rounded-xl border-2 border-gold/30 hover:border-gold/60 bg-transparent p-3 transition-all"
-              >
-                <Pencil className="w-7 h-7 text-gold" />
-                <span className="font-semibold text-xs text-foreground">Write</span>
-              </button>
-              <button
-                onClick={startReview}
-                className={cn(
-                  "flex flex-col items-center gap-1.5 rounded-xl border-2 bg-transparent p-3 transition-all relative",
-                  reviewCount > 0 
-                    ? "border-gold/50 hover:border-gold" 
-                    : "border-border hover:border-primary/50"
-                )}
-              >
-                <RotateCcw className={cn("w-7 h-7", reviewCount > 0 ? "text-gold" : "text-muted-foreground")} />
-                <span className="font-semibold text-xs text-foreground">Review</span>
-                {reviewCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-gold text-secondary-foreground text-xs rounded-full flex items-center justify-center font-bold">
-                    {reviewCount}
-                  </span>
-                )}
-              </button>
+            <div className="mb-6">
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-2 px-1">
+                Practice
+              </p>
+              <div className="grid grid-cols-4 gap-2">
+                {[
+                  { key: 'quiz', icon: Eye, label: 'Quiz', accent: 'primary', onClick: () => startQuiz('name') },
+                  { key: 'name', icon: PenTool, label: 'Name', accent: 'primary', onClick: () => startQuiz('form') },
+                  { key: 'write', icon: Pencil, label: 'Write', accent: 'gold', onClick: startPractice },
+                  {
+                    key: 'review',
+                    icon: RotateCcw,
+                    label: 'Review',
+                    accent: reviewCount > 0 ? 'gold' : 'muted',
+                    onClick: startReview,
+                    badge: reviewCount > 0 ? reviewCount : undefined,
+                  },
+                ].map(({ key, icon: Icon, label, accent, onClick, badge }) => (
+                  <button
+                    key={key}
+                    onClick={onClick}
+                    className={cn(
+                      'relative flex flex-col items-center justify-center gap-1.5 rounded-xl p-3 aspect-square border transition-all hover:-translate-y-0.5',
+                      accent === 'gold'
+                        ? 'border-gold/40 hover:border-gold/70'
+                        : accent === 'muted'
+                          ? 'border-border/60 hover:border-primary/40'
+                          : 'border-primary/30 hover:border-primary/60'
+                    )}
+                    style={{
+                      backgroundColor: 'hsl(var(--card) / 0.45)',
+                      backdropFilter: 'blur(10px)',
+                      WebkitBackdropFilter: 'blur(10px)',
+                    }}
+                  >
+                    <Icon
+                      className={cn(
+                        'w-6 h-6',
+                        accent === 'gold'
+                          ? 'text-gold'
+                          : accent === 'muted'
+                            ? 'text-muted-foreground'
+                            : 'text-primary'
+                      )}
+                    />
+                    <span className="font-semibold text-xs text-foreground">{label}</span>
+                    {badge !== undefined && (
+                      <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-gold text-secondary-foreground text-[10px] rounded-full flex items-center justify-center font-bold shadow-soft">
+                        {badge}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Lessons List */}
-            <div className="space-y-3">
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-2 px-1">
+              Lessons
+            </p>
+            <div className="space-y-2.5">
               {lessons.map((lesson, index) => {
                 const isCompleted = courseProgress.completedLessons.includes(lesson.id);
                 const isLocked = index > 0 && !courseProgress.completedLessons.includes(lessons[index - 1].id);
-                
+
                 return (
                   <button
                     key={lesson.id}
                     onClick={() => !isLocked && setCurrentLesson(lesson)}
                     disabled={isLocked}
                     className={cn(
-                      "w-full p-4 rounded-xl border-2 text-left transition-all",
-                      isCompleted 
-                        ? "bg-primary/5 border-primary/30" 
-                        : isLocked 
-                          ? "bg-muted/50 border-border opacity-60"
-                          : "bg-card border-border hover:border-primary/50"
+                      'w-full p-4 rounded-2xl border text-left transition-all',
+                      isCompleted
+                        ? 'border-primary/40 hover:border-primary/60'
+                        : isLocked
+                          ? 'border-border/40 opacity-50'
+                          : 'border-border/60 hover:border-primary/50 hover:-translate-y-0.5'
                     )}
+                    style={{
+                      backgroundColor: isCompleted
+                        ? 'hsl(var(--primary) / 0.08)'
+                        : 'hsl(var(--card) / 0.55)',
+                      backdropFilter: 'blur(12px)',
+                      WebkitBackdropFilter: 'blur(12px)',
+                    }}
                   >
                     <div className="flex items-center gap-4">
-                      <div className={cn(
-                        "w-10 h-10 rounded-full flex items-center justify-center shrink-0",
-                        isCompleted ? "bg-primary/20" : isLocked ? "bg-muted" : "bg-primary/10"
-                      )}>
+                      <div
+                        className={cn(
+                          'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border',
+                          isCompleted
+                            ? 'bg-primary/15 border-primary/30'
+                            : isLocked
+                              ? 'bg-muted/30 border-border/40'
+                              : 'bg-primary/10 border-primary/20'
+                        )}
+                      >
                         {isCompleted ? (
                           <CheckCircle2 className="w-5 h-5 text-primary" />
                         ) : (
-                          <span className={cn(
-                            "font-bold",
-                            isLocked ? "text-muted-foreground" : "text-primary"
-                          )}>
+                          <span
+                            className={cn(
+                              'font-bold tabular-nums',
+                              isLocked ? 'text-muted-foreground' : 'text-primary'
+                            )}
+                          >
                             {index + 1}
                           </span>
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold truncate">{lesson.title}</p>
+                        <p className="font-semibold text-foreground truncate">{lesson.title}</p>
                         <p className="text-sm text-muted-foreground truncate">{lesson.description}</p>
                       </div>
                       {lesson.letters.length > 0 && (
-                        <div className="flex -space-x-1">
-                          {lesson.letters.slice(0, 3).map(id => {
-                            const letter = arabicAlphabet.find(l => l.id === id);
-                            return letter ? (
-                              <span key={id} className="font-arabic text-lg text-primary">
-                                {letter.letter}
-                              </span>
-                            ) : null;
-                          })}
+                        <div className="flex items-baseline gap-1 shrink-0">
+                          <span className="font-arabic text-xl text-primary leading-none">
+                            {arabicAlphabet
+                              .filter(l => lesson.letters.includes(l.id))
+                              .slice(0, 3)
+                              .map(l => l.letter)
+                              .join('')}
+                          </span>
                           {lesson.letters.length > 3 && (
-                            <span className="text-xs text-muted-foreground ml-1">
+                            <span className="text-[10px] text-muted-foreground">
                               +{lesson.letters.length - 3}
                             </span>
                           )}
@@ -1269,7 +1367,7 @@ const handleReviewAnswer = (answer: string) => {
           </TabsContent>
 
           <TabsContent value="stats">
-            <ArabicCourseStats 
+            <ArabicCourseStats
               courseProgress={courseProgress}
               totalLetters={arabicAlphabet.length}
             />
