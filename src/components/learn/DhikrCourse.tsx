@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { ArrowLeft, CheckCircle2, RotateCcw, Heart, Sparkles, ChevronRight } from 'lucide-react';
+import CourseShell from './CourseShell';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { hisnAlMuslim, HisnChapter, HisnDua } from '@/data/hisnAlMuslim';
@@ -312,69 +313,73 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
   const totalCount = Object.values(dhikrProgress).reduce((sum, p) => sum + (p.totalCount || 0), 0);
 
   return (
-    <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
-      <div className="max-w-lg mx-auto px-4 py-6 pb-8">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-6">
-          <Button variant="ghost" size="icon" onClick={onClose} className="shrink-0">
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-            <Sparkles className="w-5 h-5 text-primary" />
-          </div>
+    <CourseShell
+      icon={Sparkles}
+      title="Dhikr & Adhkar"
+      subtitle="Remembrance of Allah"
+      onClose={onClose}
+    >
+      {/* Stats */}
+      <div
+        className="rounded-2xl p-5 mb-6 border border-border/60 shadow-soft"
+        style={{
+          backgroundColor: 'hsl(var(--card) / 0.55)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+        }}
+      >
+        <div className="grid grid-cols-2 gap-3">
           <div>
-            <h2 className="text-xl font-bold">Dhikr & Adhkar</h2>
-            <p className="text-sm text-muted-foreground">Remembrance of Allah</p>
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-1">
+              Total Dhikr
+            </p>
+            <p className="text-2xl font-bold tabular-nums">{totalCount}</p>
           </div>
-        </div>
-
-        {/* Stats */}
-        <div className="bg-card rounded-xl p-4 mb-6 border border-border">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="text-center">
-              <p className="text-2xl font-bold text-primary">{totalCount}</p>
-              <p className="text-xs text-muted-foreground">Total Dhikr</p>
-            </div>
-            <div className="text-center">
-              <p className="text-2xl font-bold text-primary">{totalCompleted}</p>
-              <p className="text-xs text-muted-foreground">Completed</p>
-            </div>
+          <div className="text-right border-l border-border/40 pl-3">
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-1">
+              Completed
+            </p>
+            <p className="text-2xl font-bold tabular-nums">{totalCompleted}</p>
           </div>
-        </div>
-
-        {/* Categories */}
-        <div className="space-y-3">
-          {DHIKR_CATEGORIES.map(cat => {
-            const chapters = cat.chapterIds.map(id => hisnChapterMap.get(id)).filter(Boolean) as HisnChapter[];
-            const totalDuas = chapters.reduce((sum, ch) => sum + ch.duas.length, 0);
-
-            return (
-              <button
-                key={cat.id}
-                onClick={() => {
-                  triggerHaptic('light');
-                  // If only one chapter in category, skip to it directly
-                  if (chapters.length === 1) {
-                    setSelectedCategory(cat.id);
-                    setSelectedChapter(chapters[0]);
-                  } else {
-                    setSelectedCategory(cat.id);
-                  }
-                }}
-                className="w-full bg-card rounded-xl p-4 border border-border hover:border-primary/50 transition-all text-left flex items-center justify-between"
-              >
-                <div>
-                  <p className="font-dua text-lg text-primary mb-1" dir="rtl">{cat.arabicName}</p>
-                  <p className="font-semibold text-foreground text-sm">{cat.name}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{totalDuas} adhkar</p>
-                </div>
-                <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0" />
-              </button>
-            );
-          })}
         </div>
       </div>
-    </div>
+
+      {/* Categories */}
+      <div className="space-y-3">
+        {DHIKR_CATEGORIES.map(cat => {
+          const chapters = cat.chapterIds.map(id => hisnChapterMap.get(id)).filter(Boolean) as HisnChapter[];
+          const totalDuas = chapters.reduce((sum, ch) => sum + ch.duas.length, 0);
+
+          return (
+            <button
+              key={cat.id}
+              onClick={() => {
+                triggerHaptic('light');
+                if (chapters.length === 1) {
+                  setSelectedCategory(cat.id);
+                  setSelectedChapter(chapters[0]);
+                } else {
+                  setSelectedCategory(cat.id);
+                }
+              }}
+              className="w-full rounded-2xl p-4 border border-border/60 hover:border-primary/40 hover:-translate-y-0.5 transition-all text-left flex items-center justify-between"
+              style={{
+                backgroundColor: 'hsl(var(--card) / 0.55)',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+              }}
+            >
+              <div>
+                <p className="font-dua text-lg text-primary mb-1" dir="rtl">{cat.arabicName}</p>
+                <p className="font-semibold text-foreground text-sm">{cat.name}</p>
+                <p className="text-xs text-muted-foreground mt-1">{totalDuas} adhkar</p>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0" />
+            </button>
+          );
+        })}
+      </div>
+    </CourseShell>
   );
 };
 

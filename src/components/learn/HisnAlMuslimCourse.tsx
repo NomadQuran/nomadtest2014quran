@@ -300,16 +300,46 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
   const totalDuas = getTotalDuaCount();
 
   return (
-    <div className="fixed inset-0 bg-background z-50 flex flex-col">
+    <div className="fixed inset-0 z-50 flex flex-col">
+      {/* Background image + veil */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10 bg-center"
+        style={{
+          backgroundImage: 'var(--app-background-image)',
+          backgroundColor: 'hsl(var(--custom-background))',
+          backgroundSize: 'var(--app-background-size, cover)',
+          backgroundRepeat: 'var(--app-background-repeat, no-repeat)',
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10"
+        style={{
+          background:
+            'linear-gradient(180deg, hsl(var(--background) / 0.6) 0%, hsl(var(--background) / 0.8) 60%, hsl(var(--background) / 0.9) 100%)',
+        }}
+      />
+
       {/* Header */}
-      <div className="flex-shrink-0 border-b border-border bg-background">
+      <div
+        className="flex-shrink-0 border-b border-border/40"
+        style={{
+          backgroundColor: 'hsl(var(--background) / 0.55)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+        }}
+      >
         <div className="flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={onClose} className="shrink-0">
+            <Button variant="ghost" size="icon" onClick={onClose} className="shrink-0 hover:bg-card/40">
               <ArrowLeft className="w-5 h-5" />
             </Button>
-            <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center">
-              <Book className="w-5 h-5 text-amber-500" />
+            <div className="relative">
+              <div className="absolute inset-0 rounded-2xl bg-primary/20 blur-xl" />
+              <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40 flex items-center justify-center">
+                <Book className="w-5 h-5 text-primary" />
+              </div>
             </div>
             <div>
               <h2 className="text-lg font-bold">Hisn al-Muslim</h2>

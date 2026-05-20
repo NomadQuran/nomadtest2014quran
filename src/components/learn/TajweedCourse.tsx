@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
+import CourseShell from './CourseShell';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -408,74 +409,88 @@ export const TajweedCourse = ({ onClose }: TajweedCourseProps) => {
 
   // Main List View
   return (
-    <div className="fixed inset-0 bg-background z-50 flex flex-col">
-      <div className="p-4 border-b flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={onClose}>
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <div className="flex-1">
-          <h2 className="font-semibold">Tajweed Rules</h2>
-          <p className="text-sm text-muted-foreground">Master Quranic recitation</p>
-        </div>
+    <CourseShell
+      icon={GraduationCap}
+      title="Tajweed Rules"
+      subtitle="Master Quranic recitation"
+      onClose={onClose}
+      topRight={
         <Button onClick={startQuiz} size="sm" className="gap-2">
           <GraduationCap className="h-4 w-4" />
           Quiz
         </Button>
-      </div>
-
+      }
+    >
       {/* Progress */}
-      <div className="p-4 border-b bg-muted/30">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-medium">Progress</span>
-          <span className="text-sm text-muted-foreground">
-            {learnedCount}/{tajweedRules.length} rules learned
+      <div
+        className="rounded-2xl p-5 mb-6 border border-border/60 shadow-soft"
+        style={{
+          backgroundColor: 'hsl(var(--card) / 0.55)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+        }}
+      >
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-[11px] uppercase tracking-wider text-muted-foreground/80">Progress</span>
+          <span className="text-sm tabular-nums text-muted-foreground">
+            {learnedCount}/{tajweedRules.length} rules
           </span>
         </div>
-        <Progress value={progressPercent} className="h-2" />
+        <div className="relative h-1.5 w-full rounded-full bg-muted/40 overflow-hidden">
+          <div
+            className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-primary to-gold transition-all duration-500"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
       </div>
 
       {/* Category Tabs */}
-      <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="flex-1 flex flex-col min-h-0 overflow-hidden">
-        <div className="border-b px-4 overflow-x-auto scrollbar-none shrink-0">
-          <TabsList className="h-12 bg-transparent w-max inline-flex">
-            <TabsTrigger value="all" className="text-xs shrink-0">All</TabsTrigger>
+      <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
+        <div className="overflow-x-auto scrollbar-none -mx-1 px-1 mb-5">
+          <TabsList
+            className="h-11 rounded-xl border border-border/50 inline-flex w-max"
+            style={{
+              backgroundColor: 'hsl(var(--card) / 0.5)',
+              backdropFilter: 'blur(10px)',
+              WebkitBackdropFilter: 'blur(10px)',
+            }}
+          >
+            <TabsTrigger value="all" className="rounded-lg text-xs shrink-0">All</TabsTrigger>
             {tajweedCategories.map(cat => (
-              <TabsTrigger key={cat.id} value={cat.id} className="text-xs whitespace-nowrap shrink-0">
+              <TabsTrigger key={cat.id} value={cat.id} className="rounded-lg text-xs whitespace-nowrap shrink-0">
                 {cat.name}
               </TabsTrigger>
             ))}
           </TabsList>
         </div>
 
-        <div className="flex-1 overflow-y-auto scrollbar-none">
-          <TabsContent value={selectedCategory} className="p-4 m-0 pb-8">
-            {selectedCategory !== 'all' && (
-              <div className="mb-4">
-                <h3 className="font-semibold">
-                  {tajweedCategories.find(c => c.id === selectedCategory)?.name}
-                </h3>
-                <p className="text-sm text-muted-foreground font-arabic">
-                  {tajweedCategories.find(c => c.id === selectedCategory)?.arabicName}
-                </p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {tajweedCategories.find(c => c.id === selectedCategory)?.description}
-                </p>
-              </div>
-            )}
-            
-            <div className="grid gap-3">
-              {filteredRules.map((rule) => (
-                <RuleCard
-                  key={rule.id}
-                  rule={rule}
-                  isLearned={progress[rule.id]?.learned || false}
-                  onClick={() => setSelectedRule(rule)}
-                />
-              ))}
+        <TabsContent value={selectedCategory} className="m-0">
+          {selectedCategory !== 'all' && (
+            <div className="mb-4 px-1">
+              <h3 className="font-semibold text-foreground">
+                {tajweedCategories.find(c => c.id === selectedCategory)?.name}
+              </h3>
+              <p className="text-sm text-muted-foreground font-arabic">
+                {tajweedCategories.find(c => c.id === selectedCategory)?.arabicName}
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">
+                {tajweedCategories.find(c => c.id === selectedCategory)?.description}
+              </p>
             </div>
-          </TabsContent>
-        </div>
+          )}
+
+          <div className="grid gap-3">
+            {filteredRules.map((rule) => (
+              <RuleCard
+                key={rule.id}
+                rule={rule}
+                isLearned={progress[rule.id]?.learned || false}
+                onClick={() => setSelectedRule(rule)}
+              />
+            ))}
+          </div>
+        </TabsContent>
       </Tabs>
-    </div>
+    </CourseShell>
   );
 };

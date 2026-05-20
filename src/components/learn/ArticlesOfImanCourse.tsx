@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
-import { ArrowLeft, CheckCircle, XCircle, ChevronRight } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, ChevronRight, Heart } from 'lucide-react';
+import CourseShell from './CourseShell';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -206,29 +207,30 @@ const ArticlesOfImanCourse: React.FC<ArticlesOfImanCourseProps> = ({ onClose }) 
 
   // List view
   return (
-    <div className="fixed inset-0 bg-background z-50 overflow-auto">
-      <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/50 px-4 py-3">
-        <div className="flex items-center gap-3 max-w-lg mx-auto">
-          <Button size="icon" variant="ghost" onClick={onClose}>
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <div className="flex-1">
-            <p className="font-semibold">6 Articles of Iman</p>
-            <p className="text-xs text-muted-foreground">The pillars of faith</p>
-          </div>
-          <Button size="sm" onClick={startQuiz}>Quiz</Button>
-        </div>
-      </div>
-      <div className="max-w-lg mx-auto px-4 py-4 space-y-3 pb-20">
+    <CourseShell
+      icon={Heart}
+      title="6 Articles of Iman"
+      subtitle="The pillars of faith"
+      onClose={onClose}
+      topRight={<Button size="sm" onClick={startQuiz}>Quiz</Button>}
+    >
+      <div className="space-y-3">
         {articlesOfIman.map(article => (
           <button
             key={article.id}
             onClick={() => { setSelectedArticle(article); setView('detail'); scrollToTopAll(); }}
             className="w-full text-left"
           >
-            <Card className="p-4 hover:border-primary/30 transition-colors">
+            <Card
+              className="p-4 border-border/60 hover:border-primary/40 hover:-translate-y-0.5 transition-all"
+              style={{
+                backgroundColor: 'hsl(var(--card) / 0.55)',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+              }}
+            >
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">
+                <div className="w-10 h-10 bg-primary/15 rounded-full flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">
                   {article.id}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -244,7 +246,7 @@ const ArticlesOfImanCourse: React.FC<ArticlesOfImanCourseProps> = ({ onClose }) 
           </button>
         ))}
       </div>
-    </div>
+    </CourseShell>
   );
 };
 
