@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, CheckCircle2, Star, Sparkles, BookOpen } from 'lucide-react';
+import CourseShell from './CourseShell';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { popularVerses, PopularVerse } from '@/data/popularVerses';
@@ -213,52 +214,49 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
 
   // Verse List View
   if (!selectedVerse) {
-    return (
-      <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
-        <div className="max-w-lg mx-auto px-4 py-6 pb-8">
-          {/* Header */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" onClick={onClose} className="shrink-0">
-                <ArrowLeft className="w-5 h-5" />
-              </Button>
-              <div className="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-gold" />
-              </div>
-              <div>
-                <h2 className="text-xl font-bold">Popular Verses</h2>
-                <p className="text-sm text-muted-foreground">Essential verses every Muslim should know</p>
-              </div>
-            </div>
+      <CourseShell
+        icon={Sparkles}
+        title="Popular Verses"
+        subtitle="Essential verses every Muslim should know"
+        onClose={onClose}
+      >
+        {/* Progress Overview */}
+        <div
+          className="rounded-2xl p-5 mb-6 border border-border/60 shadow-soft"
+          style={{
+            backgroundColor: 'hsl(var(--card) / 0.55)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+          }}
+        >
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[11px] uppercase tracking-wider text-muted-foreground/80">
+              Course Progress
+            </span>
+            <span className="text-sm tabular-nums text-muted-foreground">
+              {Object.values(versesProgress).filter(p => p.completed).length} / {popularVerses.length}
+            </span>
           </div>
-
-          {/* Progress Overview */}
-          <div className="bg-card rounded-xl p-4 mb-6 border border-border">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium">Course Progress</span>
-              <span className="text-sm text-muted-foreground">
-                {Object.values(versesProgress).filter(p => p.completed).length} / {popularVerses.length} completed
-              </span>
-            </div>
-            <Progress 
-              value={(Object.values(versesProgress).filter(p => p.completed).length / popularVerses.length) * 100} 
-              className="h-2" 
+          <div className="relative h-1.5 w-full rounded-full bg-muted/40 overflow-hidden">
+            <div
+              className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-primary to-gold transition-all duration-500"
+              style={{ width: `${(Object.values(versesProgress).filter(p => p.completed).length / popularVerses.length) * 100}%` }}
             />
           </div>
-
-          {/* Verse List */}
-          <div className="space-y-3">
-            {popularVerses.map(verse => (
-              <VerseCard
-                key={verse.id}
-                verse={verse}
-                onSelect={() => selectVerse(verse)}
-                progress={versesProgress[verse.id]}
-              />
-            ))}
-          </div>
         </div>
-      </div>
+
+        {/* Verse List */}
+        <div className="space-y-3">
+          {popularVerses.map(verse => (
+            <VerseCard
+              key={verse.id}
+              verse={verse}
+              onSelect={() => selectVerse(verse)}
+              progress={versesProgress[verse.id]}
+            />
+          ))}
+        </div>
+      </CourseShell>
     );
   }
 

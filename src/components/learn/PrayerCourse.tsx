@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { ArrowLeft, ChevronLeft, ChevronRight, CheckCircle2, Info, Clock, Volume2, VolumeX, Trophy, RotateCcw, Loader2 } from 'lucide-react';
+import CourseShell from './CourseShell';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { prayerTypes, PrayerType, generatePrayerSequence } from '@/data/prayerSteps';
@@ -441,61 +442,65 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
   // Prayer type selection screen
   if (!selectedPrayer) {
     return (
-      <div className="fixed inset-0 bg-background z-50 flex flex-col">
-        <div className="flex items-center justify-between p-4 border-b border-border">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={onClose}>
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-            <div>
-              <p className="font-semibold text-foreground">Learn to Pray</p>
-              <p className="text-sm text-muted-foreground">Choose a prayer to learn</p>
-            </div>
-          </div>
+      <CourseShell
+        icon={Clock}
+        title="Learn to Pray"
+        subtitle="Choose a prayer to learn"
+        onClose={onClose}
+      >
+        <div
+          className="rounded-2xl p-5 mb-4 text-center border border-primary/30"
+          style={{
+            background: 'linear-gradient(135deg, hsl(var(--primary) / 0.25), hsl(var(--primary) / 0.08))',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+          }}
+        >
+          <p className="font-arabic text-2xl text-foreground mb-2">الصَّلَاة</p>
+          <p className="text-foreground font-medium">The Five Daily Prayers</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Select a prayer to see step-by-step instructions
+          </p>
         </div>
 
-        <div className="flex-1 overflow-y-auto scrollbar-none p-4 pb-8">
-          <div className="max-w-lg mx-auto space-y-3 pb-8">
-            <div className="bg-islamic rounded-2xl p-5 mb-4 text-center">
-              <p className="font-arabic text-2xl text-primary-foreground mb-2">الصَّلَاة</p>
-              <p className="text-primary-foreground font-medium">The Five Daily Prayers</p>
-              <p className="text-sm text-primary-foreground/70 mt-1">
-                Select a prayer to see step-by-step instructions
+        {/* Progress summary */}
+        {completedCount > 0 && (
+          <div
+            className="rounded-2xl p-4 mb-4 flex items-center gap-3 border border-gold/30"
+            style={{
+              background: 'linear-gradient(135deg, hsl(var(--gold) / 0.18), hsl(var(--gold) / 0.06))',
+              backdropFilter: 'blur(10px)',
+              WebkitBackdropFilter: 'blur(10px)',
+            }}
+          >
+            <Trophy className="w-8 h-8 text-gold" />
+            <div>
+              <p className="font-semibold text-foreground">
+                {completedCount} of 5 prayers learned
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {completedCount === 5 ? "Mashaallah! All prayers complete!" : "Keep learning!"}
               </p>
             </div>
-
-            {/* Progress summary */}
-            {completedCount > 0 && (
-              <div className="bg-gold/10 border border-gold/30 rounded-xl p-4 flex items-center gap-3">
-                <Trophy className="w-8 h-8 text-gold" />
-                <div>
-                  <p className="font-semibold text-foreground">
-                    {completedCount} of 5 prayers learned
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {completedCount === 5 ? "Mashaallah! All prayers complete!" : "Keep learning!"}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {prayerTypes.map(prayer => (
-              <PrayerTypeCard
-                key={prayer.id}
-                prayer={prayer}
-                progress={prayerProgress[prayer.id]}
-                onSelect={() => {
-                  triggerHaptic('medium');
-                  setSelectedPrayer(prayer);
-                  // Resume from last step if available
-                  const saved = prayerProgress[prayer.id];
-                  setCurrentStep(saved?.completed ? 0 : (saved?.lastStep || 0));
-                }}
-              />
-            ))}
           </div>
+        )}
+
+        <div className="space-y-3">
+          {prayerTypes.map(prayer => (
+            <PrayerTypeCard
+              key={prayer.id}
+              prayer={prayer}
+              progress={prayerProgress[prayer.id]}
+              onSelect={() => {
+                triggerHaptic('medium');
+                setSelectedPrayer(prayer);
+                const saved = prayerProgress[prayer.id];
+                setCurrentStep(saved?.completed ? 0 : (saved?.lastStep || 0));
+              }}
+            />
+          ))}
         </div>
-      </div>
+      </CourseShell>
     );
   }
 
