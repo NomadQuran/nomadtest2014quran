@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
+import CourseShell from './CourseShell';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
