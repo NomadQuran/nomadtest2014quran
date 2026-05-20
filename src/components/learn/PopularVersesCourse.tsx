@@ -214,6 +214,7 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
 
   // Verse List View
   if (!selectedVerse) {
+    return (
       <CourseShell
         icon={Sparkles}
         title="Popular Verses"
