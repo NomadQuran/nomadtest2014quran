@@ -425,50 +425,149 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
 
   // Main List View
   return (
-    <div className="fixed inset-0 bg-background z-50 flex flex-col">
-      <div className="p-4 border-b flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={onClose}>
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <div className="flex-1">
-          <h2 className="font-semibold">Harakat & Vowels</h2>
-          <p className="text-sm text-muted-foreground">Learn Quranic Arabic vowels</p>
-        </div>
-        <Button onClick={startQuiz} size="sm" className="gap-2">
-          <GraduationCap className="h-4 w-4" />
-          Quiz
-        </Button>
-      </div>
+    <div className="fixed inset-0 z-50 overflow-y-auto scrollbar-none">
+      {/* Re-paint the app background inside the overlay so underlying page
+          content is fully covered while the background image stays visible. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10 bg-center"
+        style={{
+          backgroundImage: 'var(--app-background-image)',
+          backgroundColor: 'hsl(var(--custom-background))',
+          backgroundSize: 'var(--app-background-size, cover)',
+          backgroundRepeat: 'var(--app-background-repeat, no-repeat)',
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10"
+        style={{
+          background:
+            'linear-gradient(180deg, hsl(var(--background) / 0.55) 0%, hsl(var(--background) / 0.78) 60%, hsl(var(--background) / 0.88) 100%)',
+        }}
+      />
 
-      {/* Progress */}
-      <div className="p-4 border-b bg-muted/30">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-medium">Progress</span>
-          <span className="text-sm text-muted-foreground">
-            {learnedCount}/{harakat.length} learned
-          </span>
-        </div>
-        <Progress value={progressPercent} className="h-2" />
-      </div>
-
-      {/* Category Tabs */}
-      <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="flex-1 flex flex-col min-h-0 overflow-hidden">
-        <div className="border-b px-4 overflow-x-auto scrollbar-none shrink-0">
-          <TabsList className="h-12 bg-transparent w-max inline-flex">
-            <TabsTrigger value="all" className="text-xs shrink-0">All</TabsTrigger>
-            {harakatCategories.map(cat => (
-              <TabsTrigger key={cat.id} value={cat.id} className="text-xs shrink-0">
-                {cat.name}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+      <div className="max-w-lg mx-auto px-4 pt-6 pb-10">
+        {/* Back button */}
+        <div className="mb-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            className="shrink-0 -ml-2 hover:bg-card/40"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
         </div>
 
-        <div className="flex-1 overflow-y-auto scrollbar-none">
-          <TabsContent value={selectedCategory} className="p-4 m-0 pb-8">
+        {/* Hero */}
+        <div className="flex flex-col items-center text-center mb-6">
+          <div className="relative mb-3">
+            <div className="absolute inset-0 rounded-2xl bg-primary/20 blur-xl" />
+            <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40 flex items-center justify-center shadow-soft">
+              <Sparkles className="w-6 h-6 text-primary" />
+            </div>
+          </div>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">
+            Harakat & Vowels
+          </h2>
+          <p className="text-sm text-muted-foreground mt-1 max-w-xs">
+            Learn the vowel marks of Quranic Arabic
+          </p>
+        </div>
+
+        {/* Progress Card */}
+        <div
+          className="rounded-2xl p-5 mb-6 border border-border/60 shadow-soft"
+          style={{
+            backgroundColor: 'hsl(var(--card) / 0.55)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+          }}
+        >
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-1">
+                Marks Learned
+              </p>
+              <p className="text-2xl font-bold tabular-nums">
+                {learnedCount}
+                <span className="text-muted-foreground/60 font-medium text-lg">
+                  {' / '}
+                  {harakat.length}
+                </span>
+              </p>
+            </div>
+            <div className="text-right border-l border-border/40 pl-3">
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-1">
+                Categories
+              </p>
+              <p className="text-2xl font-bold tabular-nums">
+                {harakatCategories.length}
+              </p>
+            </div>
+          </div>
+          <div className="relative h-1.5 w-full rounded-full bg-muted/40 overflow-hidden">
+            <div
+              className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-primary to-gold transition-all duration-500"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+          <div className="flex justify-between mt-2 text-[11px] text-muted-foreground/70">
+            <span>Progress</span>
+            <span className="tabular-nums">{Math.round(progressPercent)}%</span>
+          </div>
+        </div>
+
+        {/* Quiz CTA */}
+        <button
+          onClick={startQuiz}
+          className="w-full rounded-2xl p-4 mb-6 border border-primary/30 flex items-center justify-between transition-all hover:border-primary/60 hover:-translate-y-0.5"
+          style={{
+            background:
+              'linear-gradient(135deg, hsl(var(--primary) / 0.18), hsl(var(--primary) / 0.06))',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)',
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+              <GraduationCap className="w-5 h-5 text-primary" />
+            </div>
+            <div className="text-left">
+              <p className="font-semibold text-foreground">Start Quiz</p>
+              <p className="text-sm text-muted-foreground">
+                Test what you've learned
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-5 h-5 text-primary" />
+        </button>
+
+        {/* Category Tabs */}
+        <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
+          <div className="overflow-x-auto scrollbar-none -mx-1 px-1 mb-5">
+            <TabsList
+              className="h-11 rounded-xl border border-border/50 inline-flex w-max"
+              style={{
+                backgroundColor: 'hsl(var(--card) / 0.5)',
+                backdropFilter: 'blur(10px)',
+                WebkitBackdropFilter: 'blur(10px)',
+              }}
+            >
+              <TabsTrigger value="all" className="rounded-lg text-xs shrink-0">All</TabsTrigger>
+              {harakatCategories.map(cat => (
+                <TabsTrigger key={cat.id} value={cat.id} className="rounded-lg text-xs shrink-0">
+                  {cat.name}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+
+          <TabsContent value={selectedCategory} className="m-0">
             {selectedCategory !== 'all' && (
-              <div className="mb-4">
-                <h3 className="font-semibold">
+              <div className="mb-4 px-1">
+                <h3 className="font-semibold text-foreground">
                   {harakatCategories.find(c => c.id === selectedCategory)?.name}
                 </h3>
                 <p className="text-sm text-muted-foreground">
@@ -476,7 +575,7 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
                 </p>
               </div>
             )}
-            
+
             <div className="grid grid-cols-3 gap-3">
               {filteredHarakat.map((haraka) => (
                 <HarakaCard
@@ -488,8 +587,8 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
               ))}
             </div>
           </TabsContent>
-        </div>
-      </Tabs>
+        </Tabs>
+      </div>
     </div>
   );
 };
