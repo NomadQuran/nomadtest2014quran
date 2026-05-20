@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
-import { ArrowLeft, CheckCircle, XCircle, ChevronRight } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, ChevronRight, Heart } from 'lucide-react';
+import CourseShell from './CourseShell';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
