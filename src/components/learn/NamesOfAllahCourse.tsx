@@ -381,7 +381,7 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
           })}
         </div>
       </div>
-    </div>
+    </CourseShell>
   );
 };
 
