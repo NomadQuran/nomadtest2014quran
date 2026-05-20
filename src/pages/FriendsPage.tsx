@@ -891,6 +891,17 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
   const firstUnreadRef = React.useRef<HTMLDivElement>(null);
   const hasScrolledToUnread = React.useRef(false);
 
+  // Hide the global bottom nav while the chat view is open so it doesn't
+  // overlap the message input on mobile.
+  useEffect(() => {
+    const prev = document.body.dataset.hideBottomNav;
+    document.body.dataset.hideBottomNav = '1';
+    return () => {
+      if (prev) document.body.dataset.hideBottomNav = prev;
+      else delete document.body.dataset.hideBottomNav;
+    };
+  }, []);
+
   useEffect(() => {
     if (loading || messages.length === 0) return;
     // On first load, scroll to the first unread message; afterwards scroll to bottom for new messages
