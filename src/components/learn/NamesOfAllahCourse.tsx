@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { ArrowLeft, CheckCircle, XCircle, GraduationCap, RotateCcw, Search } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, GraduationCap, RotateCcw, Search, Sparkles } from 'lucide-react';
+import CourseShell from './CourseShell';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -284,23 +285,18 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
 
   // ── List View ──
   return (
-    <div className="fixed inset-0 bg-background z-50 overflow-auto">
-      <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/50 px-4 py-3">
-        <div className="flex items-center gap-3 max-w-lg mx-auto">
-          <Button size="icon" variant="ghost" onClick={onClose}>
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <div className="flex-1">
-            <p className="font-semibold text-sm">99 Names of Allah</p>
-            <p className="text-xs text-muted-foreground">{progress.learned.length}/99 learned</p>
-          </div>
-          <Button size="sm" variant="outline" onClick={() => startQuiz('meaning')} disabled={progress.learned.length < 4}>
-            <GraduationCap className="w-4 h-4 mr-1" /> Quiz
-          </Button>
-        </div>
-      </div>
-
-      <div className="max-w-lg mx-auto px-4 py-4 space-y-4">
+    <CourseShell
+      icon={Sparkles}
+      title="99 Names of Allah"
+      subtitle={`${progress.learned.length}/99 learned`}
+      onClose={onClose}
+      topRight={
+        <Button size="sm" variant="outline" onClick={() => startQuiz('meaning')} disabled={progress.learned.length < 4}>
+          <GraduationCap className="w-4 h-4 mr-1" /> Quiz
+        </Button>
+      }
+    >
+      <div className="space-y-4">
         <Progress value={(progress.learned.length / 99) * 100} className="h-2" />
 
         {/* Quiz section */}
