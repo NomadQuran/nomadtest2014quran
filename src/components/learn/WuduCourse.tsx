@@ -134,9 +134,21 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
           <div className="px-4 py-6 pb-32 flex flex-col items-center gap-6">
             <div className="text-center w-full max-w-md">
               <p className="text-muted-foreground mb-4">What is step #{quizStep + 1} of Wudu?</p>
-              <p className="text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
-                Hint: {currentQuizStep.description}
-              </p>
+              {!showHint ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowHint(true)}
+                  className="gap-2"
+                >
+                  <Lightbulb className="w-4 h-4" />
+                  Show hint
+                </Button>
+              ) : (
+                <p className="text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
+                  Hint: {currentQuizStep.description}
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 gap-3 w-full max-w-md">
