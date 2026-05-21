@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer utilities {
+  /* App background painter used by course subviews so the global
+     BackgroundLayer image + legibility veil show through any
+     fullscreen overlay (replaces opaque `bg-background`). */
+  .bg-app {
+    background-color: hsl(var(--custom-background));
+    background-image:
+      linear-gradient(180deg,
+        hsl(var(--background) / 0.55) 0%,
+        hsl(var(--background) / 0.78) 60%,
+        hsl(var(--background) / 0.88) 100%),
+      var(--app-background-image);
+    background-size: cover, var(--app-background-size, cover);
+    background-repeat: no-repeat, var(--app-background-repeat, no-repeat);
+    background-position: center, center;
+  }
+}
+
 /* Outfit font loaded via preload in index.html */
 
 @font-face {
