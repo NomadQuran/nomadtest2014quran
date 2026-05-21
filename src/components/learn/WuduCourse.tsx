@@ -11,7 +11,8 @@ import {
   Droplets, 
   RefreshCw,
   Star,
-  CheckCircle2
+  CheckCircle2,
+  Lightbulb
 } from "lucide-react";
 import { wuduSteps } from "@/data/wuduSteps";
 
