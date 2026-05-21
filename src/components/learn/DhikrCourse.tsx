@@ -143,7 +143,7 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
   if (selectedDua) {
     const isCompleted = count >= recommendedCount;
     return (
-      <div className="fixed inset-0 bg-background z-50 flex flex-col">
+      <div className="fixed inset-0 bg-app z-50 flex flex-col">
         <div className="flex items-center justify-between p-4 border-b border-border">
           <Button variant="ghost" size="icon" onClick={goBack}>
             <ArrowLeft className="w-5 h-5" />
@@ -221,7 +221,7 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
   // ─── Chapter Duas List ───
   if (selectedChapter) {
     return (
-      <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
+      <div className="fixed inset-0 bg-app z-50 overflow-y-auto scrollbar-none">
         <div className="max-w-lg mx-auto px-4 py-6 pb-8">
           <div className="flex items-center gap-3 mb-6">
             <Button variant="ghost" size="icon" onClick={goBack} className="shrink-0">
@@ -275,7 +275,7 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
     const chapters = category ? category.chapterIds.map(id => hisnChapterMap.get(id)).filter(Boolean) as HisnChapter[] : [];
 
     return (
-      <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
+      <div className="fixed inset-0 bg-app z-50 overflow-y-auto scrollbar-none">
         <div className="max-w-lg mx-auto px-4 py-6 pb-8">
           <div className="flex items-center gap-3 mb-6">
             <Button variant="ghost" size="icon" onClick={goBack} className="shrink-0">

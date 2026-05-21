@@ -142,7 +142,7 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
   // ── Detail View ──
   if (view === 'detail' && selectedName) {
     return (
-      <div className="fixed inset-0 bg-background z-50 overflow-auto">
+      <div className="fixed inset-0 bg-app z-50 overflow-auto">
         <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/50 px-4 py-3">
           <div className="flex items-center gap-3 max-w-lg mx-auto">
             <Button size="icon" variant="ghost" onClick={() => { setView('list'); setSelectedName(null); }}>
@@ -185,7 +185,7 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
     if (quiz.complete) {
       const pct = Math.round((quiz.score / quiz.questions.length) * 100);
       return (
-        <div className="fixed inset-0 bg-background z-50 overflow-auto flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-app z-50 overflow-auto flex items-center justify-center px-4">
           <Card className="p-6 max-w-sm w-full text-center space-y-4">
             <GraduationCap className="w-12 h-12 text-primary mx-auto" />
             <h2 className="text-xl font-bold">Quiz Complete!</h2>
@@ -213,7 +213,7 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
       : 'Which name matches this meaning?';
 
     return (
-      <div className="fixed inset-0 bg-background z-50 overflow-auto">
+      <div className="fixed inset-0 bg-app z-50 overflow-auto">
         <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/50 px-4 py-3">
           <div className="flex items-center gap-3 max-w-lg mx-auto">
             <Button size="icon" variant="ghost" onClick={() => setView('list')}>

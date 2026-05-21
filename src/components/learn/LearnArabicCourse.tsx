@@ -632,7 +632,7 @@ const handleReviewAnswer = (answer: string) => {
     const choices = reviewState.currentChoices;
 
     return (
-      <div className="fixed inset-0 bg-background z-50 flex flex-col">
+      <div className="fixed inset-0 bg-app z-50 flex flex-col">
         <div className="flex items-center justify-between p-4 border-b border-border">
           <Button variant="ghost" size="icon" onClick={() => { setReviewState(null); setMode('lessons'); }}>
             <ArrowLeft className="w-5 h-5" />
@@ -712,7 +712,7 @@ const handleReviewAnswer = (answer: string) => {
     const currentLetter = arabicAlphabet[practiceLetterIndex];
 
     return (
-      <div className="fixed inset-0 bg-background z-50 flex flex-col">
+      <div className="fixed inset-0 bg-app z-50 flex flex-col">
         <div className="flex items-center justify-between p-4 border-b border-border">
           <Button variant="ghost" size="icon" onClick={() => setMode('lessons')}>
             <ArrowLeft className="w-5 h-5" />
@@ -764,7 +764,7 @@ const handleReviewAnswer = (answer: string) => {
     const choices = quizState.currentChoices;
 
     return (
-      <div className="fixed inset-0 bg-background z-50 flex flex-col">
+      <div className="fixed inset-0 bg-app z-50 flex flex-col">
         <div className="flex items-center justify-between p-4 border-b border-border">
           <Button variant="ghost" size="icon" onClick={() => { setQuizState(null); setMode('lessons'); }}>
             <ArrowLeft className="w-5 h-5" />
@@ -854,7 +854,7 @@ const handleReviewAnswer = (answer: string) => {
     const isLearned = courseProgress.letters[selectedLetter.id]?.learned;
 
     return (
-      <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
+      <div className="fixed inset-0 bg-app z-50 overflow-y-auto scrollbar-none">
         <div className="max-w-lg mx-auto px-4 py-6 pb-8">
           <div className="flex items-center justify-between mb-6">
             <Button variant="ghost" size="icon" onClick={() => setSelectedLetter(null)}>
@@ -982,7 +982,7 @@ const handleReviewAnswer = (answer: string) => {
     const isCompleted = courseProgress.completedLessons.includes(currentLesson.id);
 
     return (
-      <div className="fixed inset-0 bg-background z-50 overflow-y-auto scrollbar-none">
+      <div className="fixed inset-0 bg-app z-50 overflow-y-auto scrollbar-none">
         <div className="max-w-lg mx-auto px-4 py-6 pb-8">
           <div className="flex items-center justify-between mb-6">
             <Button variant="ghost" size="icon" onClick={() => setCurrentLesson(null)}>

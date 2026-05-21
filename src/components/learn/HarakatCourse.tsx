@@ -224,7 +224,7 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
     const currentQuestion = quizState.questions[quizState.currentIndex];
 
     return (
-      <div className="fixed inset-0 bg-background z-50 flex flex-col overflow-hidden">
+      <div className="fixed inset-0 bg-app z-50 flex flex-col overflow-hidden">
         <div className="p-4 border-b flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => setMode('learn')}>
             <ArrowLeft className="h-5 w-5" />
@@ -293,7 +293,7 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
     const categoryInfo = harakatCategories.find(c => c.id === selectedHaraka.category);
     
     return (
-      <div className="fixed inset-0 bg-background z-50 flex flex-col overflow-hidden">
+      <div className="fixed inset-0 bg-app z-50 flex flex-col overflow-hidden">
         <div className="p-4 border-b flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => setSelectedHaraka(null)}>
             <ArrowLeft className="h-5 w-5" />
