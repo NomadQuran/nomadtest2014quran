@@ -30,7 +30,26 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  const touchStartX = useState<{ x: number }>({ x: 0 })[0];
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const dy = e.changedTouches[0].clientY - touchStartY.current;
+    touchStartX.current = null;
+    touchStartY.current = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+    if (dx < 0 && currentStep < wuduSteps.length - 1) {
+      setCurrentStep(currentStep + 1);
+    } else if (dx > 0 && currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
 
   const step = wuduSteps[currentStep];
   const progress = (completedSteps.length / wuduSteps.length) * 100;
