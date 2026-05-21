@@ -105,6 +105,7 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
       setQuizOptions(generateQuizOptions(wuduSteps[nextStep]));
       setSelectedAnswer(null);
       setShowResult(false);
+      setShowHint(false);
     } else {
       const earnedXP = quizScore * 15;
       onComplete?.(earnedXP);
