@@ -92,7 +92,7 @@ const PillarsCourse: React.FC<PillarsCourseProps> = ({ onClose }) => {
   // Detail view
   if (view === 'detail' && selectedPillar) {
     return (
-      <div className="fixed inset-0 bg-background z-50 overflow-auto">
+      <div className="fixed inset-0 bg-app z-50 overflow-auto">
         <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/50 px-4 py-3">
           <div className="flex items-center gap-3 max-w-lg mx-auto">
             <Button size="icon" variant="ghost" onClick={() => { setView('list'); setSelectedPillar(null); }}>
@@ -124,7 +124,7 @@ const PillarsCourse: React.FC<PillarsCourseProps> = ({ onClose }) => {
   if (view === 'quiz' && quiz) {
     if (quiz.complete) {
       return (
-        <div className="fixed inset-0 bg-background z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-app z-50 flex items-center justify-center px-4">
           <Card className="p-6 max-w-sm w-full text-center space-y-4">
             <CheckCircle className="w-12 h-12 text-primary mx-auto" />
             <h2 className="text-xl font-bold">Quiz Complete!</h2>
@@ -141,7 +141,7 @@ const PillarsCourse: React.FC<PillarsCourseProps> = ({ onClose }) => {
 
     const current = quiz.questions[quiz.currentIndex];
     return (
-      <div className="fixed inset-0 bg-background z-50 overflow-auto">
+      <div className="fixed inset-0 bg-app z-50 overflow-auto">
         <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/50 px-4 py-3">
           <div className="flex items-center gap-3 max-w-lg mx-auto">
             <Button size="icon" variant="ghost" onClick={() => { setView('list'); setQuiz(null); }}>

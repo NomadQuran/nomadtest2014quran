@@ -204,7 +204,7 @@ export const TajweedCourse = ({ onClose }: TajweedCourseProps) => {
     const currentQuestion = quizState.questions[quizState.currentIndex];
 
     return (
-      <div className="fixed inset-0 bg-background z-50 flex flex-col overflow-hidden">
+      <div className="fixed inset-0 bg-app z-50 flex flex-col overflow-hidden">
         <div className="p-4 border-b flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => setMode('learn')}>
             <ArrowLeft className="h-5 w-5" />
@@ -284,7 +284,7 @@ export const TajweedCourse = ({ onClose }: TajweedCourseProps) => {
     const categoryInfo = tajweedCategories.find(c => c.id === selectedRule.category);
     
     return (
-      <div className="fixed inset-0 bg-background z-50 flex flex-col overflow-hidden">
+      <div className="fixed inset-0 bg-app z-50 flex flex-col overflow-hidden">
         <div className="p-4 border-b flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => setSelectedRule(null)}>
             <ArrowLeft className="h-5 w-5" />

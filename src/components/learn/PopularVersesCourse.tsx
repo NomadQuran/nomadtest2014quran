@@ -263,7 +263,7 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
 
   // Verse Learning View
   return (
-    <div className="fixed inset-0 bg-background z-50 flex flex-col">
+    <div className="fixed inset-0 bg-app z-50 flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-border">
         <Button variant="ghost" size="icon" onClick={backToList}>

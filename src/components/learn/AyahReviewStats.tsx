@@ -267,7 +267,7 @@ const AyahReviewStatsDashboard: React.FC<AyahReviewStatsDashboardProps> = ({ onC
   };
 
   return (
-    <div className="fixed inset-0 bg-background z-50 overflow-auto">
+    <div className="fixed inset-0 bg-app z-50 overflow-auto">
       <div className="max-w-lg mx-auto p-4 pb-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">

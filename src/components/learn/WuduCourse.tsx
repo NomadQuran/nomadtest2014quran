@@ -94,7 +94,7 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
   if (quizMode) {
     const currentQuizStep = wuduSteps[quizStep];
     return (
-      <div className="fixed inset-0 bg-background z-50 flex flex-col overflow-hidden">
+      <div className="fixed inset-0 bg-app z-50 flex flex-col overflow-hidden">
         <div className="p-4 border-b flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => setQuizMode(false)}>
             <ArrowLeft className="h-5 w-5" />
@@ -167,7 +167,7 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
 
   // Main Learn View
   return (
-    <div className="fixed inset-0 bg-background z-50 flex flex-col">
+    <div className="fixed inset-0 bg-app z-50 flex flex-col">
       <div className="p-4 border-b flex items-center gap-4">
         <Button variant="ghost" size="icon" onClick={onBack}>
           <ArrowLeft className="h-5 w-5" />
