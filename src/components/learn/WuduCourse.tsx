@@ -29,6 +29,8 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
   const [quizScore, setQuizScore] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const touchStartX = useState<{ x: number }>({ x: 0 })[0];
 
   const step = wuduSteps[currentStep];
   const progress = (completedSteps.length / wuduSteps.length) * 100;
