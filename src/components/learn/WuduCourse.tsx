@@ -230,7 +230,7 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto scrollbar-none">
+      <div className="flex-1 overflow-y-auto scrollbar-none" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className="p-4 pb-8 max-w-lg mx-auto space-y-4">
           <Card className="overflow-hidden">
             <CardHeader className="bg-gradient-to-r from-primary/20 to-primary/10 pb-6">
