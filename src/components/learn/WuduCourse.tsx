@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,8 @@ import {
   Droplets, 
   RefreshCw,
   Star,
-  CheckCircle2
+  CheckCircle2,
+  Lightbulb
 } from "lucide-react";
 import { wuduSteps } from "@/data/wuduSteps";
 
@@ -28,6 +29,27 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
   const [quizScore, setQuizScore] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const dy = e.changedTouches[0].clientY - touchStartY.current;
+    touchStartX.current = null;
+    touchStartY.current = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+    if (dx < 0 && currentStep < wuduSteps.length - 1) {
+      setCurrentStep(currentStep + 1);
+    } else if (dx > 0 && currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
 
   const step = wuduSteps[currentStep];
   const progress = (completedSteps.length / wuduSteps.length) * 100;
@@ -83,6 +105,7 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
       setQuizOptions(generateQuizOptions(wuduSteps[nextStep]));
       setSelectedAnswer(null);
       setShowResult(false);
+      setShowHint(false);
     } else {
       const earnedXP = quizScore * 15;
       onComplete?.(earnedXP);
@@ -111,9 +134,21 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
           <div className="px-4 py-6 pb-32 flex flex-col items-center gap-6">
             <div className="text-center w-full max-w-md">
               <p className="text-muted-foreground mb-4">What is step #{quizStep + 1} of Wudu?</p>
-              <p className="text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
-                Hint: {currentQuizStep.description}
-              </p>
+              {!showHint ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowHint(true)}
+                  className="gap-2"
+                >
+                  <Lightbulb className="w-4 h-4" />
+                  Show hint
+                </Button>
+              ) : (
+                <p className="text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
+                  Hint: {currentQuizStep.description}
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 gap-3 w-full max-w-md">
@@ -195,7 +230,7 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto scrollbar-none">
+      <div className="flex-1 overflow-y-auto scrollbar-none" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className="p-4 pb-8 max-w-lg mx-auto space-y-4">
           <Card className="overflow-hidden">
             <CardHeader className="bg-gradient-to-r from-primary/20 to-primary/10 pb-6">
