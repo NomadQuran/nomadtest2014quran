@@ -480,8 +480,12 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
               </div>
             ) : dailyAyah ? (
               <div
-                className="rounded-2xl border border-border/50 p-6 cursor-pointer hover:border-primary/30 transition-colors max-w-sm mx-auto"
-                style={{ backgroundColor: 'hsl(var(--card) / 0.8)' }}
+                className="rounded-2xl border border-border/60 p-6 cursor-pointer hover:border-primary/30 transition-all max-w-sm mx-auto shadow-soft"
+                style={{
+                  backgroundColor: 'hsl(var(--card) / 0.55)',
+                  backdropFilter: 'blur(14px)',
+                  WebkitBackdropFilter: 'blur(14px)',
+                }}
                 onClick={() => navigateToSurah(dailyAyah.surahNumber, dailyAyah.ayahNumber)}
               >
                 <div className="flex items-center justify-between mb-4">
@@ -493,7 +497,10 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                   </div>
                   <button
                     onClick={(e) => { e.stopPropagation(); loadDailyAyah(true); }}
-                    className="p-2 rounded-lg bg-muted/50 hover:bg-muted transition-colors text-muted-foreground"
+                    className="p-2 rounded-xl border border-border/50 hover:bg-primary/10 hover:border-primary/30 transition-all text-muted-foreground"
+                    style={{
+                      backgroundColor: 'hsl(var(--card) / 1)',
+                    }}
                   >
                     <RefreshCw className="w-4 h-4" />
                   </button>
