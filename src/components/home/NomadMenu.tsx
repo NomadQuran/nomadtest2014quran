@@ -376,14 +376,18 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     <button
       key={`${type}-${surahNumber}-${ayahNumber ?? 0}`}
       onClick={() => navigateToSurah(surahNumber, ayahNumber)}
-      className="w-full flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 transition-colors text-left"
-      style={{ backgroundColor: 'hsl(var(--card) / 0.7)' }}
+      className="w-full flex items-center gap-3 p-3 rounded-2xl border border-border/60 hover:border-primary/30 transition-all text-left shadow-soft"
+      style={{
+        backgroundColor: 'hsl(var(--card) / 0.55)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+      }}
     >
-      <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
-        <div className="absolute inset-0 rounded-lg rotate-45 bg-gold-gradient" />
-        <span className="relative text-primary-foreground font-semibold text-xs">{surahNumber}</span>
+      <div className="relative flex items-center justify-center w-9 h-9 shrink-0">
+        <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40" />
+        <span className="relative text-primary font-semibold text-xs">{surahNumber}</span>
       </div>
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-1">
         <p className="text-sm font-medium text-foreground">
           {surahData.englishName}
           {type === 'ayah' && <span className="text-muted-foreground"> :{ayahNumber}</span>}
@@ -391,11 +395,11 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
         <p className="text-xs text-muted-foreground">{surahData.englishNameTranslation}</p>
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
-        <Bookmark className="w-4 h-4 fill-gold text-gold" />
+        <Bookmark className="w-4 h-4 fill-primary text-primary" />
         {inFolder ? (
           <span
             onClick={(e) => { e.stopPropagation(); handleRemoveFromFolder(type, surahNumber, ayahNumber); }}
-            className="p-1 rounded-lg text-muted-foreground hover:text-destructive transition-colors"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
             title="Remove from folder"
           >
             <X className="w-3.5 h-3.5" />
@@ -412,7 +416,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                 setMoveItem({ type, surahNumber, ayahNumber });
               }
             }}
-            className="p-1 rounded-lg text-muted-foreground hover:text-primary transition-colors"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
             title="Move to folder"
           >
             <FolderPlus className="w-3.5 h-3.5" />
