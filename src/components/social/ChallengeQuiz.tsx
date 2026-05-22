@@ -48,6 +48,11 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
 
   const surah = surahMap.get(surahNumber);
 
+  useEffect(() => {
+    document.body.dataset.hideBottomNav = '1';
+    return () => { delete document.body.dataset.hideBottomNav; };
+  }, []);
+
   // Load ayahs
   useEffect(() => {
     if (hasLoaded.current) return;
