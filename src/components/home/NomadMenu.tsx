@@ -437,7 +437,12 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
         <div className="flex justify-end p-4">
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-card/80 border border-border/50 text-foreground hover:bg-card transition-colors"
+            className="p-2 rounded-2xl border border-border/60 text-foreground hover:bg-card/60 transition-all shadow-soft"
+            style={{
+              backgroundColor: 'hsl(var(--card) / 0.55)',
+              backdropFilter: 'blur(14px)',
+              WebkitBackdropFilter: 'blur(14px)',
+            }}
           >
             <X className="w-5 h-5" />
           </button>
