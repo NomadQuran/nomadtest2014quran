@@ -588,10 +588,18 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                   const itemCount = contents.surahs.length + contents.ayahs.length;
 
                   return (
-                    <div key={folder.id} className="rounded-xl border border-border/50 overflow-hidden" style={{ backgroundColor: 'hsl(var(--card) / 0.5)' }}>
+                    <div
+                      key={folder.id}
+                      className="rounded-2xl border border-border/60 overflow-hidden shadow-soft"
+                      style={{
+                        backgroundColor: 'hsl(var(--card) / 0.55)',
+                        backdropFilter: 'blur(14px)',
+                        WebkitBackdropFilter: 'blur(14px)',
+                      }}
+                    >
                       <button
                         onClick={() => toggleFolder(folder.id)}
-                        className="w-full flex items-center gap-3 p-3 text-left hover:bg-muted/30 transition-colors"
+                        className="w-full flex items-center gap-3 p-3 text-left hover:bg-primary/5 transition-colors"
                       >
                         {isOpen ? (
                           <FolderOpen className="w-4.5 h-4.5 text-primary shrink-0" />
@@ -608,7 +616,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                               e.stopPropagation();
                               setFolderMenuId(folderMenuId === folder.id ? null : folder.id);
                             }}
-                            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 transition-colors"
                           >
                             <MoreVertical className="w-3.5 h-3.5" />
                           </button>
@@ -625,7 +633,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                               setEditFolderName(folder.name);
                               setFolderMenuId(null);
                             }}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-muted/50 hover:bg-muted text-foreground transition-colors"
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-primary/10 hover:bg-primary/20 text-foreground transition-colors"
                           >
                             <Pencil className="w-3 h-3" /> Rename
                           </button>
