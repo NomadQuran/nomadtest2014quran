@@ -450,16 +450,23 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
 
         {/* Tabs */}
         <Tabs defaultValue="daily" className="flex-1 flex flex-col px-4 overflow-hidden">
-          <TabsList className="w-full bg-card/80 border border-border/50 h-12 p-1 rounded-xl mb-4">
-            <TabsTrigger value="daily" className="flex-1 gap-1.5 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs">
+          <TabsList
+            className="w-full h-12 p-1 rounded-2xl border border-border/60 mb-4 shadow-soft"
+            style={{
+              backgroundColor: 'hsl(var(--card) / 0.55)',
+              backdropFilter: 'blur(14px)',
+              WebkitBackdropFilter: 'blur(14px)',
+            }}
+          >
+            <TabsTrigger value="daily" className="flex-1 gap-1.5 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs">
               <BookOpen className="w-3.5 h-3.5" />
               Daily Ayah
             </TabsTrigger>
-            <TabsTrigger value="history" className="flex-1 gap-1.5 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs">
+            <TabsTrigger value="history" className="flex-1 gap-1.5 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs">
               <History className="w-3.5 h-3.5" />
               History
             </TabsTrigger>
-            <TabsTrigger value="bookmarks" className="flex-1 gap-1.5 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs">
+            <TabsTrigger value="bookmarks" className="flex-1 gap-1.5 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs">
               <Bookmark className="w-3.5 h-3.5" />
               Bookmarks
             </TabsTrigger>
