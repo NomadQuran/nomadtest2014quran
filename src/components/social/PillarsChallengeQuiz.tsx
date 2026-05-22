@@ -30,6 +30,11 @@ const PillarsChallengeQuiz: React.FC<PillarsChallengeQuizProps> = ({
   const hasSetup = useRef(false);
 
   React.useEffect(() => {
+    document.body.dataset.hideBottomNav = '1';
+    return () => { delete document.body.dataset.hideBottomNav; };
+  }, []);
+
+  React.useEffect(() => {
     if (hasSetup.current) return;
     hasSetup.current = true;
     const count = Math.min(sessionLimit, pillarsOfIslam.length);
