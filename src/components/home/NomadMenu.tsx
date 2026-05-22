@@ -538,12 +538,16 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                   <button
                     key={`${h.surahNumber}-${i}`}
                     onClick={() => navigateToSurah(h.surahNumber)}
-                    className="w-full flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 transition-colors text-left"
-                    style={{ backgroundColor: 'hsl(var(--card) / 0.7)' }}
+                    className="w-full flex items-center gap-3 p-3 rounded-2xl border border-border/60 hover:border-primary/30 transition-all text-left shadow-soft"
+                    style={{
+                      backgroundColor: 'hsl(var(--card) / 1)',
+                      backdropFilter: 'blur(14px)',
+                      WebkitBackdropFilter: 'blur(14px)',
+                    }}
                   >
-                    <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
-                      <div className="absolute inset-0 rounded-lg rotate-45 bg-islamic" />
-                      <span className="relative text-primary-foreground font-semibold text-xs">{h.surahNumber}</span>
+                    <div className="relative flex items-center justify-center w-9 h-9 shrink-0">
+                      <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40" />
+                      <span className="relative text-primary font-semibold text-xs">{h.surahNumber}</span>
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-foreground">{h.surah!.englishName}</p>
