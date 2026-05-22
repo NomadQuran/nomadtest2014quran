@@ -29,6 +29,11 @@ const NamesOfAllahChallengeQuiz: React.FC<NamesOfAllahChallengeQuizProps> = ({
   const hasSetup = useRef(false);
 
   useEffect(() => {
+    document.body.dataset.hideBottomNav = '1';
+    return () => { delete document.body.dataset.hideBottomNav; };
+  }, []);
+
+  useEffect(() => {
     if (hasSetup.current) return;
     hasSetup.current = true;
 
