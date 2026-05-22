@@ -749,9 +749,17 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
               <button
                 key={folder.id}
                 onClick={() => handleMoveToFolder(folder.id)}
-                className="w-full flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 hover:bg-muted/30 transition-colors text-left"
+                className="w-full flex items-center gap-3 p-3 rounded-2xl border border-border/60 hover:border-primary/30 hover:bg-primary/5 transition-all text-left shadow-soft"
+                style={{
+                  backgroundColor: 'hsl(var(--card) / 0.55)',
+                  backdropFilter: 'blur(14px)',
+                  WebkitBackdropFilter: 'blur(14px)',
+                }}
               >
-                <Folder className="w-4 h-4 text-primary" />
+                <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
+                  <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40" />
+                  <Folder className="relative w-3.5 h-3.5 text-primary" />
+                </div>
                 <span className="text-sm font-medium text-foreground">{folder.name}</span>
               </button>
             ))}
