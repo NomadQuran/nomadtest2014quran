@@ -376,14 +376,18 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     <button
       key={`${type}-${surahNumber}-${ayahNumber ?? 0}`}
       onClick={() => navigateToSurah(surahNumber, ayahNumber)}
-      className="w-full flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 transition-colors text-left"
-      style={{ backgroundColor: 'hsl(var(--card) / 0.7)' }}
+      className="w-full flex items-center gap-3 p-3 rounded-2xl border border-border/60 hover:border-primary/30 transition-all text-left shadow-soft"
+      style={{
+        backgroundColor: 'hsl(var(--card) / 0.55)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+      }}
     >
-      <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
-        <div className="absolute inset-0 rounded-lg rotate-45 bg-gold-gradient" />
-        <span className="relative text-primary-foreground font-semibold text-xs">{surahNumber}</span>
+      <div className="relative flex items-center justify-center w-9 h-9 shrink-0">
+        <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40" />
+        <span className="relative text-primary font-semibold text-xs">{surahNumber}</span>
       </div>
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-1">
         <p className="text-sm font-medium text-foreground">
           {surahData.englishName}
           {type === 'ayah' && <span className="text-muted-foreground"> :{ayahNumber}</span>}
@@ -391,11 +395,11 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
         <p className="text-xs text-muted-foreground">{surahData.englishNameTranslation}</p>
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
-        <Bookmark className="w-4 h-4 fill-gold text-gold" />
+        <Bookmark className="w-4 h-4 fill-primary text-primary" />
         {inFolder ? (
           <span
             onClick={(e) => { e.stopPropagation(); handleRemoveFromFolder(type, surahNumber, ayahNumber); }}
-            className="p-1 rounded-lg text-muted-foreground hover:text-destructive transition-colors"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
             title="Remove from folder"
           >
             <X className="w-3.5 h-3.5" />
@@ -412,7 +416,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                 setMoveItem({ type, surahNumber, ayahNumber });
               }
             }}
-            className="p-1 rounded-lg text-muted-foreground hover:text-primary transition-colors"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
             title="Move to folder"
           >
             <FolderPlus className="w-3.5 h-3.5" />
@@ -433,7 +437,12 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
         <div className="flex justify-end p-4">
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-card/80 border border-border/50 text-foreground hover:bg-card transition-colors"
+            className="p-2 rounded-2xl border border-border/60 text-foreground hover:bg-card/60 transition-all shadow-soft"
+            style={{
+              backgroundColor: 'hsl(var(--card) / 0.55)',
+              backdropFilter: 'blur(14px)',
+              WebkitBackdropFilter: 'blur(14px)',
+            }}
           >
             <X className="w-5 h-5" />
           </button>
@@ -441,16 +450,23 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
 
         {/* Tabs */}
         <Tabs defaultValue="daily" className="flex-1 flex flex-col px-4 overflow-hidden">
-          <TabsList className="w-full bg-card/80 border border-border/50 h-12 p-1 rounded-xl mb-4">
-            <TabsTrigger value="daily" className="flex-1 gap-1.5 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs">
+          <TabsList
+            className="w-full h-12 p-1 rounded-2xl border border-border/60 mb-4 shadow-soft"
+            style={{
+              backgroundColor: 'hsl(var(--card) / 0.55)',
+              backdropFilter: 'blur(14px)',
+              WebkitBackdropFilter: 'blur(14px)',
+            }}
+          >
+            <TabsTrigger value="daily" className="flex-1 gap-1.5 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs">
               <BookOpen className="w-3.5 h-3.5" />
               Daily Ayah
             </TabsTrigger>
-            <TabsTrigger value="history" className="flex-1 gap-1.5 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs">
+            <TabsTrigger value="history" className="flex-1 gap-1.5 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs">
               <History className="w-3.5 h-3.5" />
               History
             </TabsTrigger>
-            <TabsTrigger value="bookmarks" className="flex-1 gap-1.5 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs">
+            <TabsTrigger value="bookmarks" className="flex-1 gap-1.5 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs">
               <Bookmark className="w-3.5 h-3.5" />
               Bookmarks
             </TabsTrigger>
@@ -464,8 +480,12 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
               </div>
             ) : dailyAyah ? (
               <div
-                className="rounded-2xl border border-border/50 p-6 cursor-pointer hover:border-primary/30 transition-colors max-w-sm mx-auto"
-                style={{ backgroundColor: 'hsl(var(--card) / 0.8)' }}
+                className="rounded-2xl border border-border/60 p-6 cursor-pointer hover:border-primary/30 transition-all max-w-sm mx-auto shadow-soft"
+                style={{
+                  backgroundColor: 'hsl(var(--card) / 0.55)',
+                  backdropFilter: 'blur(14px)',
+                  WebkitBackdropFilter: 'blur(14px)',
+                }}
                 onClick={() => navigateToSurah(dailyAyah.surahNumber, dailyAyah.ayahNumber)}
               >
                 <div className="flex items-center justify-between mb-4">
@@ -477,7 +497,10 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                   </div>
                   <button
                     onClick={(e) => { e.stopPropagation(); loadDailyAyah(true); }}
-                    className="p-2 rounded-lg bg-muted/50 hover:bg-muted transition-colors text-muted-foreground"
+                    className="p-2 rounded-xl border border-border/50 hover:bg-primary/10 hover:border-primary/30 transition-all text-muted-foreground"
+                    style={{
+                      backgroundColor: 'hsl(var(--card) / 1)',
+                    }}
                   >
                     <RefreshCw className="w-4 h-4" />
                   </button>
@@ -515,12 +538,16 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                   <button
                     key={`${h.surahNumber}-${i}`}
                     onClick={() => navigateToSurah(h.surahNumber)}
-                    className="w-full flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 transition-colors text-left"
-                    style={{ backgroundColor: 'hsl(var(--card) / 0.7)' }}
+                    className="w-full flex items-center gap-3 p-3 rounded-2xl border border-border/60 hover:border-primary/30 transition-all text-left shadow-soft"
+                    style={{
+                      backgroundColor: 'hsl(var(--card) / 1)',
+                      backdropFilter: 'blur(14px)',
+                      WebkitBackdropFilter: 'blur(14px)',
+                    }}
                   >
-                    <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
-                      <div className="absolute inset-0 rounded-lg rotate-45 bg-islamic" />
-                      <span className="relative text-primary-foreground font-semibold text-xs">{h.surahNumber}</span>
+                    <div className="relative flex items-center justify-center w-9 h-9 shrink-0">
+                      <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40" />
+                      <span className="relative text-primary font-semibold text-xs">{h.surahNumber}</span>
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-foreground">{h.surah!.englishName}</p>
@@ -548,7 +575,12 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                 {/* Create folder button */}
                 <button
                   onClick={() => setShowCreateFolder(true)}
-                  className="w-full flex items-center gap-2 p-3 rounded-xl border border-dashed border-border/60 hover:border-primary/40 transition-colors text-muted-foreground hover:text-foreground"
+                  className="w-full flex items-center gap-2 p-3 rounded-2xl border border-dashed border-border/60 hover:border-primary/40 transition-all text-muted-foreground hover:text-foreground shadow-soft"
+                  style={{
+                    backgroundColor: 'hsl(var(--card) / 0.55)',
+                    backdropFilter: 'blur(14px)',
+                    WebkitBackdropFilter: 'blur(14px)',
+                  }}
                 >
                   <FolderPlus className="w-4 h-4" />
                   <span className="text-sm">New Folder</span>
@@ -561,10 +593,18 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                   const itemCount = contents.surahs.length + contents.ayahs.length;
 
                   return (
-                    <div key={folder.id} className="rounded-xl border border-border/50 overflow-hidden" style={{ backgroundColor: 'hsl(var(--card) / 0.5)' }}>
+                    <div
+                      key={folder.id}
+                      className="rounded-2xl border border-border/60 overflow-hidden shadow-soft"
+                      style={{
+                        backgroundColor: 'hsl(var(--card) / 0.55)',
+                        backdropFilter: 'blur(14px)',
+                        WebkitBackdropFilter: 'blur(14px)',
+                      }}
+                    >
                       <button
                         onClick={() => toggleFolder(folder.id)}
-                        className="w-full flex items-center gap-3 p-3 text-left hover:bg-muted/30 transition-colors"
+                        className="w-full flex items-center gap-3 p-3 text-left hover:bg-primary/5 transition-colors"
                       >
                         {isOpen ? (
                           <FolderOpen className="w-4.5 h-4.5 text-primary shrink-0" />
@@ -581,7 +621,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                               e.stopPropagation();
                               setFolderMenuId(folderMenuId === folder.id ? null : folder.id);
                             }}
-                            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 transition-colors"
                           >
                             <MoreVertical className="w-3.5 h-3.5" />
                           </button>
@@ -598,7 +638,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                               setEditFolderName(folder.name);
                               setFolderMenuId(null);
                             }}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-muted/50 hover:bg-muted text-foreground transition-colors"
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-primary/10 hover:bg-primary/20 text-foreground transition-colors"
                           >
                             <Pencil className="w-3 h-3" /> Rename
                           </button>
@@ -709,9 +749,17 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
               <button
                 key={folder.id}
                 onClick={() => handleMoveToFolder(folder.id)}
-                className="w-full flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-primary/30 hover:bg-muted/30 transition-colors text-left"
+                className="w-full flex items-center gap-3 p-3 rounded-2xl border border-border/60 hover:border-primary/30 hover:bg-primary/5 transition-all text-left shadow-soft"
+                style={{
+                  backgroundColor: 'hsl(var(--card) / 0.55)',
+                  backdropFilter: 'blur(14px)',
+                  WebkitBackdropFilter: 'blur(14px)',
+                }}
               >
-                <Folder className="w-4 h-4 text-primary" />
+                <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
+                  <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40" />
+                  <Folder className="relative w-3.5 h-3.5 text-primary" />
+                </div>
                 <span className="text-sm font-medium text-foreground">{folder.name}</span>
               </button>
             ))}
