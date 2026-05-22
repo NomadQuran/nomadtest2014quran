@@ -575,7 +575,12 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                 {/* Create folder button */}
                 <button
                   onClick={() => setShowCreateFolder(true)}
-                  className="w-full flex items-center gap-2 p-3 rounded-xl border border-dashed border-border/60 hover:border-primary/40 transition-colors text-muted-foreground hover:text-foreground"
+                  className="w-full flex items-center gap-2 p-3 rounded-2xl border border-dashed border-border/60 hover:border-primary/40 transition-all text-muted-foreground hover:text-foreground shadow-soft"
+                  style={{
+                    backgroundColor: 'hsl(var(--card) / 0.55)',
+                    backdropFilter: 'blur(14px)',
+                    WebkitBackdropFilter: 'blur(14px)',
+                  }}
                 >
                   <FolderPlus className="w-4 h-4" />
                   <span className="text-sm">New Folder</span>
