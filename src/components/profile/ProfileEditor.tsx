@@ -96,7 +96,8 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto bg-app border-border/40">
+      <DialogContent className="max-w-none w-screen h-[100dvh] sm:rounded-none border-0 p-4 sm:p-6 overflow-y-auto scrollbar-none bg-app translate-x-[-50%] translate-y-[-50%]">
+
         <DialogHeader>
           <DialogTitle>Edit Profile</DialogTitle>
         </DialogHeader>
