@@ -22,6 +22,14 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
   const [selectedAvatar, setSelectedAvatar] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // Hide global bottom nav while editor is open
+  React.useEffect(() => {
+    if (!open) return;
+    document.body.dataset.hideBottomNav = '1';
+    return () => { delete document.body.dataset.hideBottomNav; };
+  }, [open]);
+
+
   // Sync username when profile loads/changes
   React.useEffect(() => {
     if (profile?.username) {
@@ -88,7 +96,7 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto bg-app border-border/40">
         <DialogHeader>
           <DialogTitle>Edit Profile</DialogTitle>
         </DialogHeader>
