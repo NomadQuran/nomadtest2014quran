@@ -18,6 +18,16 @@
     background-repeat: no-repeat, var(--app-background-repeat, no-repeat);
     background-position: center, center;
   }
+
+  /* Frosted card surface — translucent card colour with blur, used
+     app-wide so every Card visually matches the CourseShell hero pills
+     and frosted course list cards. */
+  .card-frosted {
+    background-color: hsl(var(--card) / 0.55) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid hsl(var(--border) / 0.4);
+  }
 }
 
 /* Outfit font loaded via preload in index.html */
