@@ -37,10 +37,16 @@ const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className={cn(
-      "sticky top-0 z-40 bg-background/95 backdrop-blur-lg border-b border-border/50",
-      className
-    )}>
+    <header
+      className={cn(
+        "sticky top-0 z-40 backdrop-blur-lg",
+        className
+      )}
+      style={{
+        background:
+          'linear-gradient(180deg, hsl(var(--background) / 0.78) 0%, hsl(var(--background) / 0.55) 70%, hsl(var(--background) / 0) 100%)',
+      }}
+    >
       <div className="flex items-center justify-between h-16 px-4 max-w-lg mx-auto">
         <div className="flex items-center gap-3">
           {showBack && (
