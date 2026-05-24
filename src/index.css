@@ -21,12 +21,18 @@
 
   /* Frosted card surface — translucent card colour with blur, used
      app-wide so every Card visually matches the CourseShell hero pills
-     and frosted course list cards. */
-  .card-frosted {
+     and frosted course list cards. Applied globally to `.bg-card` so
+     Settings, Progress, dialogs, and list rows all share the look. */
+  .card-frosted,
+  .bg-card {
     background-color: hsl(var(--card) / 0.55) !important;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid hsl(var(--border) / 0.4);
+  }
+
+  .bg-card.border,
+  .bg-card[class*="border-border"] {
+    border-color: hsl(var(--border) / 0.4) !important;
   }
 }
 
