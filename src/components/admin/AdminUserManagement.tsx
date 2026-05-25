@@ -404,12 +404,22 @@ const AdminUserManagement: React.FC = () => {
       </Dialog>
 
       {/* Edit avatar dialog */}
-      <Dialog open={!!editAvatarUser} onOpenChange={() => setEditAvatarUser(null)}>
-        <DialogContent className="sm:max-w-sm max-h-[85vh] flex flex-col">
-          <DialogHeader>
+      <Dialog
+        open={!!editAvatarUser}
+        onOpenChange={(open) => {
+          setEditAvatarUser(open ? editAvatarUser : null);
+          if (open) {
+            document.body.dataset.hideBottomNav = '1';
+          } else {
+            delete document.body.dataset.hideBottomNav;
+          }
+        }}
+      >
+        <DialogContent className="max-w-none w-screen h-[100dvh] sm:rounded-none border-0 p-0 translate-x-[-50%] translate-y-[-50%] flex flex-col gap-0">
+          <DialogHeader className="px-5 pt-5 pb-3 shrink-0">
             <DialogTitle className="text-base">Change Avatar</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 overflow-y-auto flex-1 -mx-1 px-1">
+          <div className="flex-1 overflow-y-auto scrollbar-hide px-5 pb-8 space-y-4">
             {/* Current avatar */}
             <div className="flex items-center gap-3">
               <Avatar className="w-12 h-12 border-2 border-border shrink-0">
@@ -485,6 +495,7 @@ const AdminUserManagement: React.FC = () => {
           </div>
         </DialogContent>
       </Dialog>
+
     </div>
   );
 };
