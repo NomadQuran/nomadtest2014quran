@@ -896,54 +896,23 @@ const LearnPage: React.FC = () => {
             )}
 
             {/* Mode Selection Sheet */}
-            {showModeSelector && (
-              <div className="fixed inset-0 bg-black/50 z-50 flex items-end">
-                <div className="bg-background rounded-t-3xl w-full p-6 pb-8 animate-slide-in-up">
-                  <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-lg font-semibold">Choose Practice Mode</h3>
-                    <Button variant="ghost" size="sm" onClick={() => setShowModeSelector(false)}>
-                      Cancel
-                    </Button>
-                  </div>
-                  <ModeSelector selected={gameMode} onChange={setGameMode} />
-                  
-                  {/* Session size slider */}
-                  <div className="mt-5 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <label className="text-sm font-medium">Ayahs per session</label>
-                      <span className="text-sm font-bold text-primary">
-                        {memorizedSessionSize >= memorizedAyahs.length ? 'All' : memorizedSessionSize}
-                      </span>
-                    </div>
-                    <Slider
-                      value={[memorizedSessionSize]}
-                      onValueChange={([v]) => setMemorizedSessionSize(v)}
-                      min={5}
-                      max={Math.max(memorizedAyahs.length, 5)}
-                      step={5}
-                      className="w-full"
-                    />
-                    <div className="flex justify-between text-xs text-muted-foreground">
-                      <span>5</span>
-                      <span>{memorizedAyahs.length} total</span>
-                    </div>
-                  </div>
+            <QuizModeSelectionDialog
+              isOpen={showModeSelector}
+              onClose={() => setShowModeSelector(false)}
+              onStart={(mode, size) => {
+                setGameMode(mode);
+                setShowModeSelector(false);
+                startMemorizedSession(
+                  size && size < memorizedAyahs.length ? size : undefined
+                );
+              }}
+              title="Choose Practice Mode"
+              showSessionSlider
+              totalAyahs={memorizedAyahs.length}
+              sessionSize={memorizedSessionSize}
+              onSessionSizeChange={setMemorizedSessionSize}
+            />
 
-                  <Button 
-                    variant="gold" 
-                    size="lg" 
-                    className="w-full mt-6 h-14 text-base"
-                    onClick={() => {
-                      setShowModeSelector(false);
-                      startMemorizedSession(memorizedSessionSize >= memorizedAyahs.length ? undefined : memorizedSessionSize);
-                    }}
-                  >
-                    <Play className="w-5 h-5 mr-2" />
-                    Start Practice
-                  </Button>
-                </div>
-              </div>
-            )}
 
             {/* Surah Mode Selection Dialog */}
             <QuizModeSelectionDialog
