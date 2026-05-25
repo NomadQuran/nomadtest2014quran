@@ -34,8 +34,8 @@ const QuizModeSelectionDialog: React.FC<QuizModeSelectionDialogProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-[60] flex items-end sm:items-center sm:justify-center">
-      <div className="bg-background rounded-t-3xl sm:rounded-3xl w-full sm:max-w-lg p-6 pb-8 animate-slide-in-up sm:animate-scale-in">
+    <div className="fixed inset-0 bg-black/40 z-[60] flex items-end sm:items-center sm:justify-center">
+      <div className="bg-card/70 backdrop-blur-2xl border border-border/40 rounded-t-3xl sm:rounded-3xl w-full sm:max-w-lg p-6 pb-8 shadow-2xl animate-slide-in-up sm:animate-scale-in">
         <div className="flex items-center justify-between mb-2">
           <div>
             <h3 className="text-lg font-semibold">{title}</h3>
