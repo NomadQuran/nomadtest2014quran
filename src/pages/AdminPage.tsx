@@ -27,7 +27,7 @@ const AdminPage: React.FC = () => {
   if (!isAuthenticated || loading) {
     return (
       <>
-        <div className="fixed inset-0 bg-background -z-10" />
+        
         <div className="min-h-screen pb-20">
           <Header title="Admin" subtitle="Moderation panel" />
           <main className="max-w-lg mx-auto px-4 py-8 text-center">
@@ -45,7 +45,7 @@ const AdminPage: React.FC = () => {
   if (!isAdmin) {
     return (
       <>
-        <div className="fixed inset-0 bg-background -z-10" />
+        
         <div className="min-h-screen pb-20">
           <Header title="Admin" subtitle="Moderation panel" />
           <main className="max-w-lg mx-auto px-4 py-8 text-center">
@@ -64,7 +64,7 @@ const AdminPage: React.FC = () => {
 
   return (
     <>
-      <div className="fixed inset-0 bg-background -z-10" />
+      
       <div className="min-h-screen pb-20">
         <Header title="Admin Panel" subtitle={`${flaggedCount + pendingReports} pending review`} />
 
