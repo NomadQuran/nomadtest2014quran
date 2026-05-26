@@ -37,7 +37,11 @@ const PageTransition: React.FC<{ children: React.ReactNode }> = ({ children }) =
     lastIdxRef.current = currentIdx;
     setAnimKey(location.key);
     setAnimating(true);
-    const t = setTimeout(() => setAnimating(false), ANIM_MS + 20);
+    document.body.dataset.pageAnimating = "1";
+    const t = setTimeout(() => {
+      setAnimating(false);
+      delete document.body.dataset.pageAnimating;
+    }, ANIM_MS + 20);
     return () => clearTimeout(t);
   }, [location.key]);
 
