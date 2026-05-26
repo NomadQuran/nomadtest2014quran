@@ -1278,61 +1278,29 @@ html, body {
   animation: ring-expand 0.6s ease-out forwards;
 }
 
-/* ===== iOS-style page transitions =====
-   Note: the wrapper only exists during the animation. After it finishes
-   the wrapper switches to `display: contents` (see PageTransition.tsx) so
-   it does NOT create a containing block — keeping fixed-position children
-   (background layer, bottom nav) anchored to the viewport. */
-@keyframes page-slide-in-from-right {
-  from { transform: translate3d(100%, 0, 0); }
-  to   { transform: translate3d(0, 0, 0); }
-}
-@keyframes page-slide-in-from-left {
-  from { transform: translate3d(-20%, 0, 0); opacity: 0.85; }
-  to   { transform: translate3d(0, 0, 0); opacity: 1; }
+/* ===== Page transitions =====
+   We deliberately avoid `transform` here. A transformed wrapper creates a
+   new stacking context, which isolates descendant `backdrop-filter` (used
+   by all frosted cards) from the real page background — making cards look
+   transparent during the slide and "pop" frosted when the wrapper finishes
+   and switches to `display: contents`. A pure opacity fade has no such
+   side effect: cards stay continuously frosted. */
+@keyframes page-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 .page-transition {
-  animation-duration: 320ms;
-  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-  animation-fill-mode: both;
-  will-change: transform, opacity;
+  animation: page-fade-in 220ms ease-out both;
+  will-change: opacity;
 }
-.page-transition.enter-forward { animation-name: page-slide-in-from-right; }
-.page-transition.enter-back    { animation-name: page-slide-in-from-left; }
-
-/* While a page is sliding, the wrapper's `transform` creates a stacking
-   context that isolates `backdrop-filter` from the real page background.
-   That makes frosted cards look transparent during the slide and then
-   "pop" frosted when the wrapper switches to `display: contents`.
-   To keep the look continuous, fall back to a more opaque card surface
-   (no blur dependency) only while animating. */
-body[data-page-animating="1"] .page-transition [class*="bg-card/"],
-body[data-page-animating="1"] .page-transition .bg-card\/55,
-body[data-page-animating="1"] .page-transition .bg-card\/60,
-body[data-page-animating="1"] .page-transition .bg-card\/70 {
-  background-color: hsl(var(--card) / 0.92) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+.page-transition.enter-forward,
+.page-transition.enter-back {
+  animation-name: page-fade-in;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .page-transition { animation: none !important; }
-}
-
-/* Hide scrollbar utility */
-.scrollbar-none {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
-}
-
-/* Hide scrollbar on fixed full-screen overlays */
-.fixed.inset-0 {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }
 .fixed.inset-0::-webkit-scrollbar {
   display: none;
