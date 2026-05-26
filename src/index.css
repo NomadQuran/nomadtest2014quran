@@ -1297,16 +1297,24 @@ html, body {
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
   animation-fill-mode: both;
   will-change: transform, opacity;
-  /* The wrapper's `transform` creates a stacking context, which isolates
-     descendant `backdrop-filter` from the real page background — making
-     frosted cards look transparent until the animation ends and the
-     wrapper switches to `display: contents`. Pre-applying the same blur
-     here keeps the frosted look continuous across the transition. */
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 .page-transition.enter-forward { animation-name: page-slide-in-from-right; }
 .page-transition.enter-back    { animation-name: page-slide-in-from-left; }
+
+/* While a page is sliding, the wrapper's `transform` creates a stacking
+   context that isolates `backdrop-filter` from the real page background.
+   That makes frosted cards look transparent during the slide and then
+   "pop" frosted when the wrapper switches to `display: contents`.
+   To keep the look continuous, fall back to a more opaque card surface
+   (no blur dependency) only while animating. */
+body[data-page-animating="1"] .page-transition [class*="bg-card/"],
+body[data-page-animating="1"] .page-transition .bg-card\/55,
+body[data-page-animating="1"] .page-transition .bg-card\/60,
+body[data-page-animating="1"] .page-transition .bg-card\/70 {
+  background-color: hsl(var(--card) / 0.92) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .page-transition { animation: none !important; }
