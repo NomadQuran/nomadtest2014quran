@@ -1302,6 +1302,21 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .page-transition { animation: none !important; }
 }
+
+/* Hide scrollbar utility */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar on fixed full-screen overlays */
+.fixed.inset-0 {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 .fixed.inset-0::-webkit-scrollbar {
   display: none;
 }
