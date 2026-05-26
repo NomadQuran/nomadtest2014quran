@@ -1296,6 +1296,14 @@ html, body {
   animation-duration: 320ms;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
   animation-fill-mode: both;
+  will-change: transform, opacity;
+  /* The wrapper's `transform` creates a stacking context, which isolates
+     descendant `backdrop-filter` from the real page background — making
+     frosted cards look transparent until the animation ends and the
+     wrapper switches to `display: contents`. Pre-applying the same blur
+     here keeps the frosted look continuous across the transition. */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 .page-transition.enter-forward { animation-name: page-slide-in-from-right; }
 .page-transition.enter-back    { animation-name: page-slide-in-from-left; }
