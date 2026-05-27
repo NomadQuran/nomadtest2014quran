@@ -323,23 +323,20 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
       {/* Arabic text */}
       {(isTajweed && useTajweed) ? (
-        <div className={cn("mb-4 rounded-xl text-center overflow-hidden", !hideBorders && !(isRangePlaybackActive && !isCurrentlyPlaying) && "border border-border/30")} style={{ backgroundColor: (isRangePlaybackActive && !isCurrentlyPlaying) ? 'transparent' : (solidWhiteCard ? '#ffffff' : '#e8dcc8') }}>
-          <p 
-            className="tajweed-text text-center inline-block"
-            style={{
-              fontSize: isFatihaBismillah
-                ? `min(${effectiveTajweedFontSizeRem}, 8vw)`
-                : effectiveTajweedFontSizeRem,
-              lineHeight: isFatihaBismillah ? '2.4' : '2.8',
-              padding: '1rem',
-              maxWidth: '100%',
-              whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal',
-              overflow: 'visible',
-            }}
-            dir="rtl"
-            dangerouslySetInnerHTML={{ __html: arabicText }}
-          />
-        </div>
+        <p
+          className="tajweed-text text-center mb-4"
+          style={{
+            fontSize: isFatihaBismillah
+              ? `min(${effectiveTajweedFontSizeRem}, 8vw)`
+              : effectiveTajweedFontSizeRem,
+            lineHeight: isFatihaBismillah ? '2.4' : '2.8',
+            maxWidth: '100%',
+            whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal',
+            overflow: 'visible',
+          }}
+          dir="rtl"
+          dangerouslySetInnerHTML={{ __html: tajweedHtml }}
+        />
       ) : (
         <p 
           className="arabic-text leading-loose mb-4 text-right"
