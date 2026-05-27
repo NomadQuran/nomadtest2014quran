@@ -123,7 +123,7 @@ const AyahRow = React.memo(({
   ayah, index, ayahNum, surahNum, wordByWordMode, isAyahPlaying,
   isThisPlaying, isThisLoading, isCurrentAyah, rangePlaybackActive,
   isPinned, skipAnimation, solidWhiteCard, solidBeigeCard, ayahCardOpacity,
-  memorizedLevel, showTransliteration, showTranslation, useTajweed,
+  memorizedLevel, showTransliteration, showTranslation, useTajweed, tajweedColorMode,
   arabicFontSize, tajweedFontSize, ayahRefs, onEnterFocusMode, onMeasure,
   onTogglePin, onUpdateProgress, onPlayAyah, onStopAudio,
 }: AyahRowProps) => (
