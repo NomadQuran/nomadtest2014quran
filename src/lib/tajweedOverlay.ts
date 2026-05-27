@@ -243,6 +243,38 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
 }
 
 /**
+ * Ensure the OT-SVG "light" variant fonts are registered + loaded for every
+ * page used by a surah. Called when a light-themed card needs tajweed colors
+ * tuned for a light background.
+ */
+export async function ensureLightTajweedForSurah(surahNumber: number): Promise<void> {
+  const verses = await fetchQcfV4Data(surahNumber);
+  if (!verses) return;
+  const pageNumbers = new Set<number>();
+  for (const verse of verses) {
+    for (const word of verse.words) {
+      if (word.page_number) pageNumbers.add(word.page_number);
+    }
+  }
+  for (const p of pageNumbers) ensurePageFontFaceStyle(p, 'light');
+  const ric: (cb: () => void) => void =
+    typeof (window as any).requestIdleCallback === 'function'
+      ? (cb) => (window as any).requestIdleCallback(cb, { timeout: 1500 })
+      : (cb) => window.setTimeout(cb, 50);
+  ric(() => {
+    [...pageNumbers].forEach((p) => loadPageFont(p, 'light').catch(() => {}));
+  });
+}
+
+/**
+ * Rewrite tajweed HTML to use light-variant font names. Cheap regex swap of
+ * the `pX-v4` font-family tokens emitted by buildTajweedForSurah.
+ */
+export function toLightTajweedHtml(html: string): string {
+  return html.replace(/p(\d+)-v4/g, 'p$1-v4-light');
+}
+
+/**
  * Build tajweed HTML for an entire surah using QCF V4 per-page color fonts.
  * Each word is rendered as a span with the per-page font-family.
  * Returns a Map of verseNumber → HTML string.
