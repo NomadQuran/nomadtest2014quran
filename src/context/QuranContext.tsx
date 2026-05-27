@@ -403,6 +403,11 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   }, [isAuthenticated, updateSettings]);
 
+  const setTajweedColorMode = useCallback((mode: 'dark' | 'light') => {
+    setTajweedColorModeState(mode);
+    localStorage.setItem('quran-tajweed-color-mode', mode);
+  }, []);
+
   // Handle tajweed theme change
   const setTajweedTheme = useCallback((theme: TajweedTheme) => {
     setTajweedThemeState(theme);
