@@ -107,6 +107,7 @@ interface AyahRowProps {
   showTransliteration: boolean;
   showTranslation: boolean;
   useTajweed: boolean;
+  tajweedColorMode: 'dark' | 'light';
   arabicFontSize: number;
   tajweedFontSize: number;
   ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
