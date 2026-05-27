@@ -539,6 +539,8 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setShowTranslation,
     useTajweed,
     setUseTajweed,
+    tajweedColorMode,
+    setTajweedColorMode,
     tajweedTheme,
     setTajweedTheme,
     arabicFontSize,
