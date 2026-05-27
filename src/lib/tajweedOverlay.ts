@@ -15,22 +15,30 @@ const fontLoadPromises = new Map<string, Promise<string>>();
 const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
 
 /**
- * Get the font URL for a specific page, handling browser compatibility.
- * COLRv1 for Chrome/Safari/Edge, OT-SVG for Firefox.
+ * Get the font URL for a specific page and theme.
+ * - dark: COLRv1 (Chrome/Safari/Edge), OT-SVG dark (Firefox).
+ * - light: OT-SVG light variant (works on Firefox/Safari; Chrome falls back
+ *   to default glyph rendering).
  */
-function getFontUrl(pageNumber: number): string {
+function getFontUrl(pageNumber: number, mode: 'dark' | 'light' = 'dark'): string {
+  if (mode === 'light') {
+    return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/light/woff2/p${pageNumber}.woff2`;
+  }
   if (isFirefox) {
-    // Firefox doesn't support COLRv1; use OT-SVG dark variant
     return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/dark/woff2/p${pageNumber}.woff2`;
   }
   return `${CDN_BASE}/fonts/quran/hafs/v4/colrv1/woff2/p${pageNumber}.woff2`;
 }
 
-function ensurePageFontFaceStyle(pageNumber: number): string {
-  const fontName = `p${pageNumber}-v4`;
+function fontFamilyName(pageNumber: number, mode: 'dark' | 'light' = 'dark'): string {
+  return mode === 'light' ? `p${pageNumber}-v4-light` : `p${pageNumber}-v4`;
+}
+
+function ensurePageFontFaceStyle(pageNumber: number, mode: 'dark' | 'light' = 'dark'): string {
+  const fontName = fontFamilyName(pageNumber, mode);
   if (registeredFontFaces.has(fontName) || typeof document === 'undefined') return fontName;
 
-  const fontUrl = getFontUrl(pageNumber);
+  const fontUrl = getFontUrl(pageNumber, mode);
   let styleEl = document.getElementById('qcf-font-styles');
   if (!styleEl) {
     styleEl = document.createElement('style');
@@ -45,16 +53,16 @@ function ensurePageFontFaceStyle(pageNumber: number): string {
 /**
  * Dynamically load a QCF V4 per-page font.
  */
-async function loadPageFont(pageNumber: number): Promise<string> {
-  const fontName = `p${pageNumber}-v4`;
+async function loadPageFont(pageNumber: number, mode: 'dark' | 'light' = 'dark'): Promise<string> {
+  const fontName = fontFamilyName(pageNumber, mode);
   if (loadedFonts.has(fontName)) return fontName;
   const existing = fontLoadPromises.get(fontName);
   if (existing) return existing;
 
-  ensurePageFontFaceStyle(pageNumber);
+  ensurePageFontFaceStyle(pageNumber, mode);
 
   const promise = (async () => { try {
-    const fontUrl = getFontUrl(pageNumber);
+    const fontUrl = getFontUrl(pageNumber, mode);
     const fontFace = new FontFace(fontName, `url('${fontUrl}')`);
     fontFace.display = 'block';
     await fontFace.load();
@@ -62,7 +70,7 @@ async function loadPageFont(pageNumber: number): Promise<string> {
 
     loadedFonts.add(fontName);
   } catch (err) {
-    console.error(`Failed to load QCF V4 font for page ${pageNumber}:`, err);
+    console.error(`Failed to load QCF V4 font for page ${pageNumber} (${mode}):`, err);
   } finally {
     fontLoadPromises.delete(fontName);
   }
