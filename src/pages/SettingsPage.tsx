@@ -27,7 +27,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 const SettingsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { showTransliteration, setShowTransliteration, showTranslation, setShowTranslation, useTajweed, setUseTajweed, selectedEdition, setSelectedEdition, clearAllProgress } = useQuran();
+  const { showTransliteration, setShowTransliteration, showTranslation, setShowTranslation, useTajweed, setUseTajweed, tajweedColorMode, setTajweedColorMode, selectedEdition, setSelectedEdition, clearAllProgress } = useQuran();
   const { user, profile, signOut, isAuthenticated } = useProfile();
   const [showProfileEditor, setShowProfileEditor] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
