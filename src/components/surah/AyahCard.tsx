@@ -186,10 +186,20 @@ const AyahCard: React.FC<AyahCardProps> = ({
   // Use props instead of DOM reads (lifted to parent)
   const isSolidOverride = solidWhiteCard || solidBeigeCard;
   const solidColor = solidWhiteCard ? '#ffffff' : solidBeigeCard ? '#e8dcc8' : undefined;
-  const hideBorders = isSolidOverride && isTajweed && useTajweed;
   const effectivePlainArabicFontSize = useTajweed && !isTajweed ? tajweedFontSize : arabicFontSize;
   const effectiveTajweedFontSizeRem = `${2.1 * tajweedFontSize}rem`;
   const isFatihaBismillah = surahNumber === 1 && ayahNumber === 1;
+
+  // When the card surface is light (solid white/beige override), swap the
+  // tajweed font to the OT-SVG "light" color variant so colors stay legible.
+  const useLightTajweed = isSolidOverride && isTajweed && useTajweed;
+  useEffect(() => {
+    if (useLightTajweed) ensureLightTajweedForSurah(surahNumber).catch(() => {});
+  }, [useLightTajweed, surahNumber]);
+  const tajweedHtml = useMemo(
+    () => (useLightTajweed ? toLightTajweedHtml(arabicText) : arabicText),
+    [useLightTajweed, arabicText],
+  );
 
   // Staggered fade-in caused visible "cards popping in" stutter on surah open,
   // especially with content-visibility reflow + backdrop-blur. Disable it.
