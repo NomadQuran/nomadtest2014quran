@@ -132,6 +132,11 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const saved = initialSettings['quran-tajweed'];
     return saved ? JSON.parse(saved) : false;
   });
+
+  const [tajweedColorMode, setTajweedColorModeState] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('quran-tajweed-color-mode');
+    return saved === 'light' ? 'light' : 'dark';
+  });
   
   const [tajweedTheme, setTajweedThemeState] = useState<TajweedTheme>(() => {
     const saved = initialSettings['quran-tajweed-theme'];
