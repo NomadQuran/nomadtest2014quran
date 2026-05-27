@@ -1,10 +1,11 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Pause, Bookmark, CheckCircle2, Share2 } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
+import { ensureLightTajweedForSurah, toLightTajweedHtml } from '@/lib/tajweedOverlay';
 import ShareAyahDialog from './ShareAyahDialog';
 
 interface AyahCardProps {
@@ -185,10 +186,20 @@ const AyahCard: React.FC<AyahCardProps> = ({
   // Use props instead of DOM reads (lifted to parent)
   const isSolidOverride = solidWhiteCard || solidBeigeCard;
   const solidColor = solidWhiteCard ? '#ffffff' : solidBeigeCard ? '#e8dcc8' : undefined;
-  const hideBorders = isSolidOverride && isTajweed && useTajweed;
   const effectivePlainArabicFontSize = useTajweed && !isTajweed ? tajweedFontSize : arabicFontSize;
   const effectiveTajweedFontSizeRem = `${2.1 * tajweedFontSize}rem`;
   const isFatihaBismillah = surahNumber === 1 && ayahNumber === 1;
+
+  // When the card surface is light (solid white/beige override), swap the
+  // tajweed font to the OT-SVG "light" color variant so colors stay legible.
+  const useLightTajweed = isSolidOverride && isTajweed && useTajweed;
+  useEffect(() => {
+    if (useLightTajweed) ensureLightTajweedForSurah(surahNumber).catch(() => {});
+  }, [useLightTajweed, surahNumber]);
+  const tajweedHtml = useMemo(
+    () => (useLightTajweed ? toLightTajweedHtml(arabicText) : arabicText),
+    [useLightTajweed, arabicText],
+  );
 
   // Staggered fade-in caused visible "cards popping in" stutter on surah open,
   // especially with content-visibility reflow + backdrop-blur. Disable it.
@@ -201,11 +212,9 @@ const AyahCard: React.FC<AyahCardProps> = ({
       className={cn(
         "rounded-2xl p-5 shadow-soft border-2 transition-[border-color,box-shadow] duration-300 backdrop-blur-md",
         shouldAnimate && "animate-fade-in-up",
-        hideBorders
-          ? "border-transparent shadow-none"
-          : isCurrentlyPlaying 
-            ? "border-primary shadow-lg" 
-            : "border-border/50"
+        isCurrentlyPlaying
+          ? "border-primary shadow-lg"
+          : "border-border/50"
       )}
       style={{ 
         animationDelay,
@@ -314,23 +323,20 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
       {/* Arabic text */}
       {(isTajweed && useTajweed) ? (
-        <div className={cn("mb-4 rounded-xl text-center overflow-hidden", !hideBorders && !(isRangePlaybackActive && !isCurrentlyPlaying) && "border border-border/30")} style={{ backgroundColor: (isRangePlaybackActive && !isCurrentlyPlaying) ? 'transparent' : (solidWhiteCard ? '#ffffff' : '#e8dcc8') }}>
-          <p 
-            className="tajweed-text text-center inline-block"
-            style={{
-              fontSize: isFatihaBismillah
-                ? `min(${effectiveTajweedFontSizeRem}, 8vw)`
-                : effectiveTajweedFontSizeRem,
-              lineHeight: isFatihaBismillah ? '2.4' : '2.8',
-              padding: '1rem',
-              maxWidth: '100%',
-              whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal',
-              overflow: 'visible',
-            }}
-            dir="rtl"
-            dangerouslySetInnerHTML={{ __html: arabicText }}
-          />
-        </div>
+        <p
+          className="tajweed-text text-center mb-4"
+          style={{
+            fontSize: isFatihaBismillah
+              ? `min(${effectiveTajweedFontSizeRem}, 8vw)`
+              : effectiveTajweedFontSizeRem,
+            lineHeight: isFatihaBismillah ? '2.4' : '2.8',
+            maxWidth: '100%',
+            whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal',
+            overflow: 'visible',
+          }}
+          dir="rtl"
+          dangerouslySetInnerHTML={{ __html: tajweedHtml }}
+        />
       ) : (
         <p 
           className="arabic-text leading-loose mb-4 text-right"

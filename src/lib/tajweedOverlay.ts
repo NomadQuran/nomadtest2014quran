@@ -15,22 +15,30 @@ const fontLoadPromises = new Map<string, Promise<string>>();
 const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
 
 /**
- * Get the font URL for a specific page, handling browser compatibility.
- * COLRv1 for Chrome/Safari/Edge, OT-SVG for Firefox.
+ * Get the font URL for a specific page and theme.
+ * - dark: COLRv1 (Chrome/Safari/Edge), OT-SVG dark (Firefox).
+ * - light: OT-SVG light variant (works on Firefox/Safari; Chrome falls back
+ *   to default glyph rendering).
  */
-function getFontUrl(pageNumber: number): string {
+function getFontUrl(pageNumber: number, mode: 'dark' | 'light' = 'dark'): string {
+  if (mode === 'light') {
+    return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/light/woff2/p${pageNumber}.woff2`;
+  }
   if (isFirefox) {
-    // Firefox doesn't support COLRv1; use OT-SVG dark variant
     return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/dark/woff2/p${pageNumber}.woff2`;
   }
   return `${CDN_BASE}/fonts/quran/hafs/v4/colrv1/woff2/p${pageNumber}.woff2`;
 }
 
-function ensurePageFontFaceStyle(pageNumber: number): string {
-  const fontName = `p${pageNumber}-v4`;
+function fontFamilyName(pageNumber: number, mode: 'dark' | 'light' = 'dark'): string {
+  return mode === 'light' ? `p${pageNumber}-v4-light` : `p${pageNumber}-v4`;
+}
+
+function ensurePageFontFaceStyle(pageNumber: number, mode: 'dark' | 'light' = 'dark'): string {
+  const fontName = fontFamilyName(pageNumber, mode);
   if (registeredFontFaces.has(fontName) || typeof document === 'undefined') return fontName;
 
-  const fontUrl = getFontUrl(pageNumber);
+  const fontUrl = getFontUrl(pageNumber, mode);
   let styleEl = document.getElementById('qcf-font-styles');
   if (!styleEl) {
     styleEl = document.createElement('style');
@@ -45,16 +53,16 @@ function ensurePageFontFaceStyle(pageNumber: number): string {
 /**
  * Dynamically load a QCF V4 per-page font.
  */
-async function loadPageFont(pageNumber: number): Promise<string> {
-  const fontName = `p${pageNumber}-v4`;
+async function loadPageFont(pageNumber: number, mode: 'dark' | 'light' = 'dark'): Promise<string> {
+  const fontName = fontFamilyName(pageNumber, mode);
   if (loadedFonts.has(fontName)) return fontName;
   const existing = fontLoadPromises.get(fontName);
   if (existing) return existing;
 
-  ensurePageFontFaceStyle(pageNumber);
+  ensurePageFontFaceStyle(pageNumber, mode);
 
   const promise = (async () => { try {
-    const fontUrl = getFontUrl(pageNumber);
+    const fontUrl = getFontUrl(pageNumber, mode);
     const fontFace = new FontFace(fontName, `url('${fontUrl}')`);
     fontFace.display = 'block';
     await fontFace.load();
@@ -62,7 +70,7 @@ async function loadPageFont(pageNumber: number): Promise<string> {
 
     loadedFonts.add(fontName);
   } catch (err) {
-    console.error(`Failed to load QCF V4 font for page ${pageNumber}:`, err);
+    console.error(`Failed to load QCF V4 font for page ${pageNumber} (${mode}):`, err);
   } finally {
     fontLoadPromises.delete(fontName);
   }
@@ -235,6 +243,38 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
 }
 
 /**
+ * Ensure the OT-SVG "light" variant fonts are registered + loaded for every
+ * page used by a surah. Called when a light-themed card needs tajweed colors
+ * tuned for a light background.
+ */
+export async function ensureLightTajweedForSurah(surahNumber: number): Promise<void> {
+  const verses = await fetchQcfV4Data(surahNumber);
+  if (!verses) return;
+  const pageNumbers = new Set<number>();
+  for (const verse of verses) {
+    for (const word of verse.words) {
+      if (word.page_number) pageNumbers.add(word.page_number);
+    }
+  }
+  for (const p of pageNumbers) ensurePageFontFaceStyle(p, 'light');
+  const ric: (cb: () => void) => void =
+    typeof (window as any).requestIdleCallback === 'function'
+      ? (cb) => (window as any).requestIdleCallback(cb, { timeout: 1500 })
+      : (cb) => window.setTimeout(cb, 50);
+  ric(() => {
+    [...pageNumbers].forEach((p) => loadPageFont(p, 'light').catch(() => {}));
+  });
+}
+
+/**
+ * Rewrite tajweed HTML to use light-variant font names. Cheap regex swap of
+ * the `pX-v4` font-family tokens emitted by buildTajweedForSurah.
+ */
+export function toLightTajweedHtml(html: string): string {
+  return html.replace(/p(\d+)-v4/g, 'p$1-v4-light');
+}
+
+/**
  * Build tajweed HTML for an entire surah using QCF V4 per-page color fonts.
  * Each word is rendered as a span with the per-page font-family.
  * Returns a Map of verseNumber → HTML string.
@@ -337,7 +377,7 @@ export async function downloadAllTajweedData(
     // Load in batches to avoid hammering the CDN
     const BATCH = 20;
     for (let i = 0; i < pageNumbers.length; i += BATCH) {
-      await Promise.all(pageNumbers.slice(i, i + BATCH).map(loadPageFont));
+      await Promise.all(pageNumbers.slice(i, i + BATCH).map((p) => loadPageFont(p)));
     }
   } catch (err) {
     console.warn('Tajweed font pre-warm failed:', err);
