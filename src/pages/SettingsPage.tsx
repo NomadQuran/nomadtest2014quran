@@ -212,10 +212,38 @@ const SettingsPage: React.FC = () => {
                       <p className="text-sm text-muted-foreground">Color-coded pronunciation rules</p>
                     </div>
                   </div>
-                  <Switch
-                    checked={useTajweed}
-                    onCheckedChange={setUseTajweed}
-                  />
+                  <div className="flex items-center gap-2">
+                    {useTajweed && (
+                      <div className="flex items-center rounded-full bg-muted p-0.5 text-xs font-medium">
+                        <button
+                          type="button"
+                          onClick={() => setTajweedColorMode('dark')}
+                          className={cn(
+                            'px-2.5 py-1 rounded-full transition-colors',
+                            tajweedColorMode === 'dark' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground',
+                          )}
+                          aria-pressed={tajweedColorMode === 'dark'}
+                        >
+                          Dark
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTajweedColorMode('light')}
+                          className={cn(
+                            'px-2.5 py-1 rounded-full transition-colors',
+                            tajweedColorMode === 'light' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground',
+                          )}
+                          aria-pressed={tajweedColorMode === 'light'}
+                        >
+                          Light
+                        </button>
+                      </div>
+                    )}
+                    <Switch
+                      checked={useTajweed}
+                      onCheckedChange={setUseTajweed}
+                    />
+                  </div>
                 </div>
               </div>
 
