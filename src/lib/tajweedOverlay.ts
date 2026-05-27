@@ -345,7 +345,7 @@ export async function downloadAllTajweedData(
     // Load in batches to avoid hammering the CDN
     const BATCH = 20;
     for (let i = 0; i < pageNumbers.length; i += BATCH) {
-      await Promise.all(pageNumbers.slice(i, i + BATCH).map(loadPageFont));
+      await Promise.all(pageNumbers.slice(i, i + BATCH).map((p) => loadPageFont(p)));
     }
   } catch (err) {
     console.warn('Tajweed font pre-warm failed:', err);
