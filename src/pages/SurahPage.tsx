@@ -292,7 +292,7 @@ const SurahPage: React.FC = () => {
 
   const virtualContainerRef = useRef<HTMLDivElement>(null);
 
-  const { useTajweed, setUseTajweed, selectedEdition, progress, updateProgress, showTranslation, setShowTranslation, showTransliteration, setShowTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
+  const { useTajweed, setUseTajweed, tajweedColorMode, selectedEdition, progress, updateProgress, showTranslation, setShowTranslation, showTransliteration, setShowTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
 
   // Persist + broadcast solid card toggles. Mirrors logic in
   // ExtendedThemeSelector so the in-surah popover stays in sync with the
