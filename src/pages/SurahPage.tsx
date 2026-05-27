@@ -1220,6 +1220,7 @@ const SurahPage: React.FC = () => {
                   showTransliteration={showTransliteration}
                   showTranslation={showTranslation}
                   useTajweed={useTajweed}
+                  tajweedColorMode={tajweedColorMode}
                   arabicFontSize={arabicFontSize}
                   tajweedFontSize={tajweedFontSize}
                   ayahRefs={ayahRefs}
