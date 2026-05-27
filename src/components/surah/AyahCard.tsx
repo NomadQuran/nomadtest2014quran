@@ -32,6 +32,8 @@ interface AyahCardProps {
   showTransliteration: boolean;
   showTranslation: boolean;
   useTajweed: boolean;
+  /** 'dark' uses COLRv1/OT-SVG dark color font; 'light' uses OT-SVG light. */
+  tajweedColorMode?: 'dark' | 'light';
   arabicFontSize: number;
   tajweedFontSize: number;
   onUpdateProgress: (surahNumber: number, ayahNumber: number, level: number) => void;
