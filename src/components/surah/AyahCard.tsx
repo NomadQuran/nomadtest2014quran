@@ -1,10 +1,11 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Pause, Bookmark, CheckCircle2, Share2 } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
+import { ensureLightTajweedForSurah, toLightTajweedHtml } from '@/lib/tajweedOverlay';
 import ShareAyahDialog from './ShareAyahDialog';
 
 interface AyahCardProps {
