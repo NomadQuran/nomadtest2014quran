@@ -107,6 +107,7 @@ interface AyahRowProps {
   showTransliteration: boolean;
   showTranslation: boolean;
   useTajweed: boolean;
+  tajweedColorMode: 'dark' | 'light';
   arabicFontSize: number;
   tajweedFontSize: number;
   ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
@@ -122,7 +123,7 @@ const AyahRow = React.memo(({
   ayah, index, ayahNum, surahNum, wordByWordMode, isAyahPlaying,
   isThisPlaying, isThisLoading, isCurrentAyah, rangePlaybackActive,
   isPinned, skipAnimation, solidWhiteCard, solidBeigeCard, ayahCardOpacity,
-  memorizedLevel, showTransliteration, showTranslation, useTajweed,
+  memorizedLevel, showTransliteration, showTranslation, useTajweed, tajweedColorMode,
   arabicFontSize, tajweedFontSize, ayahRefs, onEnterFocusMode, onMeasure,
   onTogglePin, onUpdateProgress, onPlayAyah, onStopAudio,
 }: AyahRowProps) => (
@@ -171,6 +172,7 @@ const AyahRow = React.memo(({
           showTransliteration={showTransliteration}
           showTranslation={showTranslation}
           useTajweed={useTajweed}
+          tajweedColorMode={tajweedColorMode}
           arabicFontSize={arabicFontSize}
           tajweedFontSize={tajweedFontSize}
           onUpdateProgress={onUpdateProgress}
@@ -290,7 +292,7 @@ const SurahPage: React.FC = () => {
 
   const virtualContainerRef = useRef<HTMLDivElement>(null);
 
-  const { useTajweed, setUseTajweed, selectedEdition, progress, updateProgress, showTranslation, setShowTranslation, showTransliteration, setShowTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
+  const { useTajweed, setUseTajweed, tajweedColorMode, selectedEdition, progress, updateProgress, showTranslation, setShowTranslation, showTransliteration, setShowTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
 
   // Persist + broadcast solid card toggles. Mirrors logic in
   // ExtendedThemeSelector so the in-surah popover stays in sync with the
@@ -1218,6 +1220,7 @@ const SurahPage: React.FC = () => {
                   showTransliteration={showTransliteration}
                   showTranslation={showTranslation}
                   useTajweed={useTajweed}
+                  tajweedColorMode={tajweedColorMode}
                   arabicFontSize={arabicFontSize}
                   tajweedFontSize={tajweedFontSize}
                   ayahRefs={ayahRefs}

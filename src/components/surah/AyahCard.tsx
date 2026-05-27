@@ -32,6 +32,8 @@ interface AyahCardProps {
   showTransliteration: boolean;
   showTranslation: boolean;
   useTajweed: boolean;
+  /** 'dark' uses COLRv1/OT-SVG dark color font; 'light' uses OT-SVG light. */
+  tajweedColorMode?: 'dark' | 'light';
   arabicFontSize: number;
   tajweedFontSize: number;
   onUpdateProgress: (surahNumber: number, ayahNumber: number, level: number) => void;
@@ -62,6 +64,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   showTransliteration,
   showTranslation,
   useTajweed,
+  tajweedColorMode = 'dark',
   arabicFontSize,
   tajweedFontSize,
   onUpdateProgress,
@@ -192,7 +195,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
   // When the card surface is light (solid white/beige override), swap the
   // tajweed font to the OT-SVG "light" color variant so colors stay legible.
-  const useLightTajweed = isSolidOverride && isTajweed && useTajweed;
+  const useLightTajweed = isTajweed && useTajweed && (tajweedColorMode === 'light' || isSolidOverride);
   useEffect(() => {
     if (useLightTajweed) ensureLightTajweedForSurah(surahNumber).catch(() => {});
   }, [useLightTajweed, surahNumber]);

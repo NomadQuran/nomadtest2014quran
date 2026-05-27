@@ -27,7 +27,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 const SettingsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { showTransliteration, setShowTransliteration, showTranslation, setShowTranslation, useTajweed, setUseTajweed, selectedEdition, setSelectedEdition, clearAllProgress } = useQuran();
+  const { showTransliteration, setShowTransliteration, showTranslation, setShowTranslation, useTajweed, setUseTajweed, tajweedColorMode, setTajweedColorMode, selectedEdition, setSelectedEdition, clearAllProgress } = useQuran();
   const { user, profile, signOut, isAuthenticated } = useProfile();
   const [showProfileEditor, setShowProfileEditor] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -212,10 +212,38 @@ const SettingsPage: React.FC = () => {
                       <p className="text-sm text-muted-foreground">Color-coded pronunciation rules</p>
                     </div>
                   </div>
-                  <Switch
-                    checked={useTajweed}
-                    onCheckedChange={setUseTajweed}
-                  />
+                  <div className="flex items-center gap-2">
+                    {useTajweed && (
+                      <div className="flex items-center rounded-full bg-muted p-0.5 text-xs font-medium">
+                        <button
+                          type="button"
+                          onClick={() => setTajweedColorMode('dark')}
+                          className={cn(
+                            'px-2.5 py-1 rounded-full transition-colors',
+                            tajweedColorMode === 'dark' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground',
+                          )}
+                          aria-pressed={tajweedColorMode === 'dark'}
+                        >
+                          Dark
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTajweedColorMode('light')}
+                          className={cn(
+                            'px-2.5 py-1 rounded-full transition-colors',
+                            tajweedColorMode === 'light' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground',
+                          )}
+                          aria-pressed={tajweedColorMode === 'light'}
+                        >
+                          Light
+                        </button>
+                      </div>
+                    )}
+                    <Switch
+                      checked={useTajweed}
+                      onCheckedChange={setUseTajweed}
+                    />
+                  </div>
                 </div>
               </div>
 

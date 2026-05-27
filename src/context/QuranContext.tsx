@@ -60,6 +60,8 @@ interface QuranContextType {
   setShowTranslation: (show: boolean) => void;
   useTajweed: boolean;
   setUseTajweed: (use: boolean) => void;
+  tajweedColorMode: 'dark' | 'light';
+  setTajweedColorMode: (mode: 'dark' | 'light') => void;
   tajweedTheme: TajweedTheme;
   setTajweedTheme: (theme: TajweedTheme) => void;
   arabicFontSize: number;
@@ -129,6 +131,11 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [useTajweed, setUseTajweedState] = useState<boolean>(() => {
     const saved = initialSettings['quran-tajweed'];
     return saved ? JSON.parse(saved) : false;
+  });
+
+  const [tajweedColorMode, setTajweedColorModeState] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('quran-tajweed-color-mode');
+    return saved === 'light' ? 'light' : 'dark';
   });
   
   const [tajweedTheme, setTajweedThemeState] = useState<TajweedTheme>(() => {
@@ -396,6 +403,11 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   }, [isAuthenticated, updateSettings]);
 
+  const setTajweedColorMode = useCallback((mode: 'dark' | 'light') => {
+    setTajweedColorModeState(mode);
+    localStorage.setItem('quran-tajweed-color-mode', mode);
+  }, []);
+
   // Handle tajweed theme change
   const setTajweedTheme = useCallback((theme: TajweedTheme) => {
     setTajweedThemeState(theme);
@@ -527,6 +539,8 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setShowTranslation,
     useTajweed,
     setUseTajweed,
+    tajweedColorMode,
+    setTajweedColorMode,
     tajweedTheme,
     setTajweedTheme,
     arabicFontSize,
@@ -544,6 +558,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     showTransliteration, setShowTransliteration,
     showTranslation, setShowTranslation,
     useTajweed, setUseTajweed,
+    tajweedColorMode, setTajweedColorMode,
     tajweedTheme, setTajweedTheme,
     arabicFontSize, setArabicFontSize,
     tajweedFontSize, setTajweedFontSize,
