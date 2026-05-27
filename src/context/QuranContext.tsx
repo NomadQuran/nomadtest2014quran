@@ -60,6 +60,8 @@ interface QuranContextType {
   setShowTranslation: (show: boolean) => void;
   useTajweed: boolean;
   setUseTajweed: (use: boolean) => void;
+  tajweedColorMode: 'dark' | 'light';
+  setTajweedColorMode: (mode: 'dark' | 'light') => void;
   tajweedTheme: TajweedTheme;
   setTajweedTheme: (theme: TajweedTheme) => void;
   arabicFontSize: number;
