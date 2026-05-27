@@ -195,7 +195,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
   // When the card surface is light (solid white/beige override), swap the
   // tajweed font to the OT-SVG "light" color variant so colors stay legible.
-  const useLightTajweed = isSolidOverride && isTajweed && useTajweed;
+  const useLightTajweed = isTajweed && useTajweed && (tajweedColorMode === 'light' || isSolidOverride);
   useEffect(() => {
     if (useLightTajweed) ensureLightTajweedForSurah(surahNumber).catch(() => {});
   }, [useLightTajweed, surahNumber]);
