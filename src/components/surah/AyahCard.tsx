@@ -64,6 +64,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   showTransliteration,
   showTranslation,
   useTajweed,
+  tajweedColorMode = 'dark',
   arabicFontSize,
   tajweedFontSize,
   onUpdateProgress,
