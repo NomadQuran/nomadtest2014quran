@@ -172,6 +172,7 @@ const AyahRow = React.memo(({
           showTransliteration={showTransliteration}
           showTranslation={showTranslation}
           useTajweed={useTajweed}
+          tajweedColorMode={tajweedColorMode}
           arabicFontSize={arabicFontSize}
           tajweedFontSize={tajweedFontSize}
           onUpdateProgress={onUpdateProgress}
