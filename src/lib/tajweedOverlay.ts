@@ -46,7 +46,7 @@ function fontFamilyName(pageNumber: number, mode: TajweedVariant = 'colrv1'): st
   return `p${pageNumber}-v4`;
 }
 
-function ensurePageFontFaceStyle(pageNumber: number, mode: 'dark' | 'light' = 'dark'): string {
+function ensurePageFontFaceStyle(pageNumber: number, mode: TajweedVariant = 'colrv1'): string {
   const fontName = fontFamilyName(pageNumber, mode);
   if (registeredFontFaces.has(fontName) || typeof document === 'undefined') return fontName;
 
@@ -65,7 +65,7 @@ function ensurePageFontFaceStyle(pageNumber: number, mode: 'dark' | 'light' = 'd
 /**
  * Dynamically load a QCF V4 per-page font.
  */
-async function loadPageFont(pageNumber: number, mode: 'dark' | 'light' = 'dark'): Promise<string> {
+async function loadPageFont(pageNumber: number, mode: TajweedVariant = 'colrv1'): Promise<string> {
   const fontName = fontFamilyName(pageNumber, mode);
   if (loadedFonts.has(fontName)) return fontName;
   const existing = fontLoadPromises.get(fontName);
