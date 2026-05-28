@@ -255,11 +255,14 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
 }
 
 /**
- * Ensure the OT-SVG "light" variant fonts are registered + loaded for every
- * page used by a surah. Called when a light-themed card needs tajweed colors
- * tuned for a light background.
+ * Ensure a non-default tajweed font variant is registered + loaded for every
+ * page used by a surah. Used when the UI wants the OT-SVG dark palette
+ * (colrv2) or the legacy OT-SVG light palette.
  */
-export async function ensureLightTajweedForSurah(surahNumber: number): Promise<void> {
+async function ensureVariantTajweedForSurah(
+  surahNumber: number,
+  variant: TajweedVariant,
+): Promise<void> {
   const verses = await fetchQcfV4Data(surahNumber);
   if (!verses) return;
   const pageNumbers = new Set<number>();
@@ -268,22 +271,34 @@ export async function ensureLightTajweedForSurah(surahNumber: number): Promise<v
       if (word.page_number) pageNumbers.add(word.page_number);
     }
   }
-  for (const p of pageNumbers) ensurePageFontFaceStyle(p, 'light');
+  for (const p of pageNumbers) ensurePageFontFaceStyle(p, variant);
   const ric: (cb: () => void) => void =
     typeof (window as any).requestIdleCallback === 'function'
       ? (cb) => (window as any).requestIdleCallback(cb, { timeout: 1500 })
       : (cb) => window.setTimeout(cb, 50);
   ric(() => {
-    [...pageNumbers].forEach((p) => loadPageFont(p, 'light').catch(() => {}));
+    [...pageNumbers].forEach((p) => loadPageFont(p, variant).catch(() => {}));
   });
 }
 
+export function ensureLightTajweedForSurah(surahNumber: number): Promise<void> {
+  return ensureVariantTajweedForSurah(surahNumber, 'light');
+}
+
+export function ensureColrv2TajweedForSurah(surahNumber: number): Promise<void> {
+  return ensureVariantTajweedForSurah(surahNumber, 'colrv2');
+}
+
 /**
- * Rewrite tajweed HTML to use light-variant font names. Cheap regex swap of
- * the `pX-v4` font-family tokens emitted by buildTajweedForSurah.
+ * Rewrite tajweed HTML to use a non-default font-family suffix. Cheap regex
+ * swap of the `pX-v4` font-family tokens emitted by buildTajweedForSurah.
  */
 export function toLightTajweedHtml(html: string): string {
   return html.replace(/p(\d+)-v4/g, 'p$1-v4-light');
+}
+
+export function toColrv2TajweedHtml(html: string): string {
+  return html.replace(/p(\d+)-v4(?!-)/g, 'p$1-v4-colrv2');
 }
 
 /**
