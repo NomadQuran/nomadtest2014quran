@@ -15,23 +15,35 @@ const fontLoadPromises = new Map<string, Promise<string>>();
 const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
 
 /**
- * Get the font URL for a specific page and theme.
- * - dark: COLRv1 (Chrome/Safari/Edge), OT-SVG dark (Firefox).
- * - light: OT-SVG light variant (works on Firefox/Safari; Chrome falls back
- *   to default glyph rendering).
+ * Font variant identifier:
+ * - 'colrv1' (default): COLRv1 from /colrv1/ — quran.com light-theme palette
+ *   (mustard normal madd, red connected madd, sky-blue qalqala, indigo
+ *   tafkhim). Firefox falls back to OT-SVG dark since it can't render COLRv1.
+ * - 'colrv2': OT-SVG dark variant from /ot-svg/dark/ — quran.com dark-theme
+ *   palette (pink normal madd, pink connected madd, cyan qalqala, blue
+ *   tafkhim). Supported on Chrome 124+, Safari, Firefox.
+ * - 'light' (legacy): OT-SVG light variant. No longer used by the UI.
  */
-function getFontUrl(pageNumber: number, mode: 'dark' | 'light' = 'dark'): string {
-  // Both modes use the same vivid palette (pink normal madd, pink connected
-  // madd, cyan qalqala, etc.) — the one quran.com ships in its dark theme.
-  // COLRv1 on Chrome/Safari/Edge, OT-SVG dark on Firefox.
+type TajweedVariant = 'colrv1' | 'colrv2' | 'light';
+
+function getFontUrl(pageNumber: number, mode: TajweedVariant = 'colrv1'): string {
+  if (mode === 'light') {
+    return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/light/woff2/p${pageNumber}.woff2`;
+  }
+  if (mode === 'colrv2') {
+    return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/dark/woff2/p${pageNumber}.woff2`;
+  }
+  // colrv1 (default): COLRv1 for Chromium/Safari, OT-SVG dark fallback for Firefox.
   if (isFirefox) {
     return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/dark/woff2/p${pageNumber}.woff2`;
   }
   return `${CDN_BASE}/fonts/quran/hafs/v4/colrv1/woff2/p${pageNumber}.woff2`;
 }
 
-function fontFamilyName(pageNumber: number, mode: 'dark' | 'light' = 'dark'): string {
-  return mode === 'light' ? `p${pageNumber}-v4-light` : `p${pageNumber}-v4`;
+function fontFamilyName(pageNumber: number, mode: TajweedVariant = 'colrv1'): string {
+  if (mode === 'light') return `p${pageNumber}-v4-light`;
+  if (mode === 'colrv2') return `p${pageNumber}-v4-colrv2`;
+  return `p${pageNumber}-v4`;
 }
 
 function ensurePageFontFaceStyle(pageNumber: number, mode: 'dark' | 'light' = 'dark'): string {
