@@ -21,12 +21,13 @@ const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includ
  *   to default glyph rendering).
  */
 function getFontUrl(pageNumber: number, mode: 'dark' | 'light' = 'dark'): string {
-  // Use OT-SVG variants from quran.com for both modes so colors exactly
-  // match quran.com (lighter, dark-bg-tuned palette in dark mode; darker,
-  // light-bg-tuned palette in light mode). OT-SVG is supported by all
-  // major browsers (Chrome 98+, Safari, Firefox).
-  const variant = mode === 'light' ? 'light' : 'dark';
-  return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/${variant}/woff2/p${pageNumber}.woff2`;
+  if (mode === 'light') {
+    return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/light/woff2/p${pageNumber}.woff2`;
+  }
+  if (isFirefox) {
+    return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/dark/woff2/p${pageNumber}.woff2`;
+  }
+  return `${CDN_BASE}/fonts/quran/hafs/v4/colrv1/woff2/p${pageNumber}.woff2`;
 }
 
 function fontFamilyName(pageNumber: number, mode: 'dark' | 'light' = 'dark'): string {
