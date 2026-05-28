@@ -21,9 +21,9 @@ const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includ
  *   to default glyph rendering).
  */
 function getFontUrl(pageNumber: number, mode: 'dark' | 'light' = 'dark'): string {
-  if (mode === 'light') {
-    return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/light/woff2/p${pageNumber}.woff2`;
-  }
+  // Both modes use the same vivid palette (pink normal madd, pink connected
+  // madd, cyan qalqala, etc.) — the one quran.com ships in its dark theme.
+  // COLRv1 on Chrome/Safari/Edge, OT-SVG dark on Firefox.
   if (isFirefox) {
     return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/dark/woff2/p${pageNumber}.woff2`;
   }
