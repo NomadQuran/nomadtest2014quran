@@ -55,13 +55,17 @@ function ensurePageFontFaceStyle(pageNumber: number, mode: TajweedVariant = 'col
   if (registeredFontFaces.has(fontName) || typeof document === 'undefined') return fontName;
 
   const fontUrl = getFontUrl(pageNumber, mode);
+  const paletteName = mode === 'colrv2' && !isFirefox ? `--${fontName}-dark` : '';
   let styleEl = document.getElementById('qcf-font-styles');
   if (!styleEl) {
     styleEl = document.createElement('style');
     styleEl.id = 'qcf-font-styles';
     document.head.appendChild(styleEl);
   }
-  styleEl.textContent += `\n@font-face { font-family: '${fontName}'; src: url('${fontUrl}'); font-display: block; }`;
+  styleEl.textContent += `\n@font-face { font-family: '${fontName}'; src: url('${fontUrl}') format('woff2'); font-display: block; }`;
+  if (paletteName) {
+    styleEl.textContent += `\n@font-palette-values ${paletteName} { font-family: '${fontName}'; base-palette: 1; }`;
+  }
   registeredFontFaces.add(fontName);
   return fontName;
 }
