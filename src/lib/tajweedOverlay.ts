@@ -264,8 +264,8 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
 
 /**
  * Ensure a non-default tajweed font variant is registered + loaded for every
- * page used by a surah. Used when the UI wants the OT-SVG dark palette
- * (colrv2) or the legacy OT-SVG light palette.
+ * page used by a surah. Used when the UI wants the COLRv1 dark palette
+ * (colrv2, with Firefox OT-SVG fallback) or the legacy OT-SVG light palette.
  */
 async function ensureVariantTajweedForSurah(
   surahNumber: number,
