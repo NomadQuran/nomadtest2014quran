@@ -306,7 +306,11 @@ export function toLightTajweedHtml(html: string): string {
 }
 
 export function toColrv2TajweedHtml(html: string): string {
-  return html.replace(/p(\d+)-v4(?!-)/g, 'p$1-v4-colrv2');
+  if (isFirefox) return html.replace(/p(\d+)-v4(?!-)/g, 'p$1-v4-colrv2');
+  return html.replace(
+    /font-family:'p(\d+)-v4',serif/g,
+    "font-family:'p$1-v4-colrv2',serif;font-palette:--p$1-v4-colrv2-dark",
+  );
 }
 
 /**
