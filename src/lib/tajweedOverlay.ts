@@ -19,9 +19,10 @@ const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includ
  * - 'colrv1' (default): COLRv1 from /colrv1/ — quran.com light-theme palette
  *   (mustard normal madd, red connected madd, sky-blue qalqala, indigo
  *   tafkhim). Firefox falls back to OT-SVG dark since it can't render COLRv1.
- * - 'colrv2': OT-SVG dark variant from /ot-svg/dark/ — quran.com dark-theme
- *   palette (pink normal madd, pink connected madd, cyan qalqala, blue
- *   tafkhim). Supported on Chrome 124+, Safari, Firefox.
+ * - 'colrv2': COLRv1 with CSS font-palette base-palette 1 — quran.com
+ *   dark-theme palette (pink normal madd, pink connected madd, cyan qalqala,
+ *   blue tafkhim). Firefox falls back to OT-SVG dark because COLRv1 palettes
+ *   are not fully supported there.
  * - 'light' (legacy): OT-SVG light variant. No longer used by the UI.
  */
 type TajweedVariant = 'colrv1' | 'colrv2' | 'light';
@@ -31,7 +32,10 @@ function getFontUrl(pageNumber: number, mode: TajweedVariant = 'colrv1'): string
     return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/light/woff2/p${pageNumber}.woff2`;
   }
   if (mode === 'colrv2') {
-    return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/dark/woff2/p${pageNumber}.woff2`;
+    if (isFirefox) {
+      return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/dark/woff2/p${pageNumber}.woff2`;
+    }
+    return `${CDN_BASE}/fonts/quran/hafs/v4/colrv1/woff2/p${pageNumber}.woff2`;
   }
   // colrv1 (default): COLRv1 for Chromium/Safari, OT-SVG dark fallback for Firefox.
   if (isFirefox) {
@@ -51,13 +55,17 @@ function ensurePageFontFaceStyle(pageNumber: number, mode: TajweedVariant = 'col
   if (registeredFontFaces.has(fontName) || typeof document === 'undefined') return fontName;
 
   const fontUrl = getFontUrl(pageNumber, mode);
+  const paletteName = mode === 'colrv2' && !isFirefox ? `--${fontName}-dark` : '';
   let styleEl = document.getElementById('qcf-font-styles');
   if (!styleEl) {
     styleEl = document.createElement('style');
     styleEl.id = 'qcf-font-styles';
     document.head.appendChild(styleEl);
   }
-  styleEl.textContent += `\n@font-face { font-family: '${fontName}'; src: url('${fontUrl}'); font-display: block; }`;
+  styleEl.textContent += `\n@font-face { font-family: '${fontName}'; src: url('${fontUrl}') format('woff2'); font-display: block; }`;
+  if (paletteName) {
+    styleEl.textContent += `\n@font-palette-values ${paletteName} { font-family: '${fontName}'; base-palette: 1; }`;
+  }
   registeredFontFaces.add(fontName);
   return fontName;
 }
@@ -256,8 +264,8 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
 
 /**
  * Ensure a non-default tajweed font variant is registered + loaded for every
- * page used by a surah. Used when the UI wants the OT-SVG dark palette
- * (colrv2) or the legacy OT-SVG light palette.
+ * page used by a surah. Used when the UI wants the COLRv1 dark palette
+ * (colrv2, with Firefox OT-SVG fallback) or the legacy OT-SVG light palette.
  */
 async function ensureVariantTajweedForSurah(
   surahNumber: number,
@@ -298,7 +306,11 @@ export function toLightTajweedHtml(html: string): string {
 }
 
 export function toColrv2TajweedHtml(html: string): string {
-  return html.replace(/p(\d+)-v4(?!-)/g, 'p$1-v4-colrv2');
+  if (isFirefox) return html.replace(/p(\d+)-v4(?!-)/g, 'p$1-v4-colrv2');
+  return html.replace(
+    /font-family:'p(\d+)-v4',serif/g,
+    "font-family:'p$1-v4-colrv2',serif;font-palette:--p$1-v4-colrv2-dark",
+  );
 }
 
 /**
