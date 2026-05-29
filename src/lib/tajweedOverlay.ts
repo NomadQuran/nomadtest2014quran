@@ -19,9 +19,10 @@ const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includ
  * - 'colrv1' (default): COLRv1 from /colrv1/ — quran.com light-theme palette
  *   (mustard normal madd, red connected madd, sky-blue qalqala, indigo
  *   tafkhim). Firefox falls back to OT-SVG dark since it can't render COLRv1.
- * - 'colrv2': OT-SVG dark variant from /ot-svg/dark/ — quran.com dark-theme
- *   palette (pink normal madd, pink connected madd, cyan qalqala, blue
- *   tafkhim). Supported on Chrome 124+, Safari, Firefox.
+ * - 'colrv2': COLRv1 with CSS font-palette base-palette 1 — quran.com
+ *   dark-theme palette (pink normal madd, pink connected madd, cyan qalqala,
+ *   blue tafkhim). Firefox falls back to OT-SVG dark because COLRv1 palettes
+ *   are not fully supported there.
  * - 'light' (legacy): OT-SVG light variant. No longer used by the UI.
  */
 type TajweedVariant = 'colrv1' | 'colrv2' | 'light';
@@ -31,7 +32,10 @@ function getFontUrl(pageNumber: number, mode: TajweedVariant = 'colrv1'): string
     return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/light/woff2/p${pageNumber}.woff2`;
   }
   if (mode === 'colrv2') {
-    return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/dark/woff2/p${pageNumber}.woff2`;
+    if (isFirefox) {
+      return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/dark/woff2/p${pageNumber}.woff2`;
+    }
+    return `${CDN_BASE}/fonts/quran/hafs/v4/colrv1/woff2/p${pageNumber}.woff2`;
   }
   // colrv1 (default): COLRv1 for Chromium/Safari, OT-SVG dark fallback for Firefox.
   if (isFirefox) {
