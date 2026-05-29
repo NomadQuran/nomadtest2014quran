@@ -32,7 +32,7 @@ interface AyahCardProps {
   showTransliteration: boolean;
   showTranslation: boolean;
   useTajweed: boolean;
-  /** 'dark' uses COLRv1/OT-SVG dark color font; 'light' uses OT-SVG light. */
+  /** 'dark' uses COLRv1 palette 1 in Chrome/Safari/Edge; 'light' uses COLRv1 default. */
   tajweedColorMode?: 'dark' | 'light';
   arabicFontSize: number;
   tajweedFontSize: number;
@@ -195,7 +195,8 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
   // Tajweed font variant selection:
   // - Light toggle (default) → COLRv1 from quran.com (mustard/red/blue palette).
-  // - Dark toggle → "COLRv2" = OT-SVG dark variant (pink/cyan palette).
+  // - Dark toggle → "COLRv2" = COLRv1 dark palette in Chrome/Safari/Edge,
+  //   OT-SVG dark only as the Firefox fallback.
   // - When the card surface is forced light (solid override), use the OT-SVG
   //   light variant so colors stay legible on a bright background.
   const useLightTajweed = isTajweed && useTajweed && isSolidOverride;
