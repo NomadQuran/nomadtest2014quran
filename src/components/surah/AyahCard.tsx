@@ -197,19 +197,17 @@ const AyahCard: React.FC<AyahCardProps> = ({
   // - Light toggle (default) → COLRv1 from quran.com (mustard/red/blue palette).
   // - Dark toggle → "COLRv2" = COLRv1 dark palette in Chrome/Safari/Edge,
   //   OT-SVG dark only as the Firefox fallback.
-  // - When the card surface is forced light (solid override), use the OT-SVG
-  //   light variant so colors stay legible on a bright background.
-  const useLightTajweed = isTajweed && useTajweed && isSolidOverride;
+  // - Solid white/beige cards always force the Light (COLRv1) palette
+  //   regardless of the tajweedColorMode setting, so colors stay legible on a
+  //   bright background.
   const useColrv2Tajweed = isTajweed && useTajweed && !isSolidOverride && tajweedColorMode === 'dark';
   useEffect(() => {
-    if (useLightTajweed) ensureLightTajweedForSurah(surahNumber).catch(() => {});
     if (useColrv2Tajweed) ensureColrv2TajweedForSurah(surahNumber).catch(() => {});
-  }, [useLightTajweed, useColrv2Tajweed, surahNumber]);
+  }, [useColrv2Tajweed, surahNumber]);
   const tajweedHtml = useMemo(() => {
-    if (useLightTajweed) return toLightTajweedHtml(arabicText);
     if (useColrv2Tajweed) return toColrv2TajweedHtml(arabicText);
     return arabicText;
-  }, [useLightTajweed, useColrv2Tajweed, arabicText]);
+  }, [useColrv2Tajweed, arabicText]);
 
   // Staggered fade-in caused visible "cards popping in" stutter on surah open,
   // especially with content-visibility reflow + backdrop-blur. Disable it.
