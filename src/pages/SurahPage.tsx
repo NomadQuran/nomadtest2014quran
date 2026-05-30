@@ -952,6 +952,21 @@ const SurahPage: React.FC = () => {
     }
   }, [rangePlaybackActive, stopAudio]);
 
+  // Phase 1+2: compute window bounds and accurate top/bottom spacer sizes
+  // from measured heights. These replace the giant shrinking spacer.
+  // NOTE: must be declared before any early return so hook order stays stable
+  // when focus mode or the "Surah not found" guard is active.
+  const totalAyahs = ayahs.length;
+  const winStart = surahReady ? Math.min(windowRange.start, Math.max(0, totalAyahs - 1)) : 0;
+  const winEnd = surahReady ? Math.min(windowRange.end, totalAyahs) : 0;
+  const { topSpacerH, bottomSpacerH } = useMemo(() => {
+    let top = 0;
+    for (let i = 0; i < winStart; i++) top += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
+    let bottom = 0;
+    for (let i = winEnd; i < totalAyahs; i++) bottom += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
+    return { topSpacerH: top, bottomSpacerH: bottom };
+  }, [winStart, winEnd, totalAyahs, heightsVersion]);
+
   if (!surah) {
     return <div>Surah not found</div>;
   }
@@ -983,22 +998,6 @@ const SurahPage: React.FC = () => {
     );
   }
 
-
-  // Phase 1+2: compute window bounds and accurate top/bottom spacer sizes
-  // from measured heights. These replace the giant shrinking spacer.
-  // Memoized so the O(n) walk only runs when the window slides or a height
-  // changes — not on every unrelated render (progress, audio tick, etc.).
-  const totalAyahs = ayahs.length;
-  const winStart = surahReady ? Math.min(windowRange.start, Math.max(0, totalAyahs - 1)) : 0;
-  const winEnd = surahReady ? Math.min(windowRange.end, totalAyahs) : 0;
-  const { topSpacerH, bottomSpacerH } = useMemo(() => {
-    let top = 0;
-    for (let i = 0; i < winStart; i++) top += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
-    let bottom = 0;
-    for (let i = winEnd; i < totalAyahs; i++) bottom += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
-    return { topSpacerH: top, bottomSpacerH: bottom };
-    // heightsVersion ensures recompute when measured heights change.
-  }, [winStart, winEnd, totalAyahs, heightsVersion]);
 
   return (
     <>
