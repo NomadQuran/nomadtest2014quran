@@ -190,14 +190,12 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
       <div ref={focusScrollRef} className="flex-1 overflow-y-auto scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
         <div className="min-h-full p-6 flex flex-col justify-center">
           {(currentAyah.hasTajweed && useTajweed) ? (
-            <div className={cn("mb-6 rounded-2xl border border-border overflow-hidden text-center")} style={{ backgroundColor: '#e8dcc8' }}>
-              <p 
-                className="tajweed-text text-center inline-block"
-                style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: isFatihaBismillah ? '2.5' : '3', padding: '1.5rem', maxWidth: '100%', whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal', overflow: 'visible' }}
-                dir="rtl"
-                dangerouslySetInnerHTML={{ __html: focusTajweedHtml }}
-              />
-            </div>
+            <p 
+              className="tajweed-text text-center inline-block mb-6"
+              style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: isFatihaBismillah ? '2.5' : '3', maxWidth: '100%', whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal', overflow: 'visible' }}
+              dir="rtl"
+              dangerouslySetInnerHTML={{ __html: focusTajweedHtml }}
+            />
           ) : (
             <p className="arabic-text text-foreground leading-loose mb-6 text-center" style={{ fontSize: `${1.875 * arabicFontSize}rem` }}>
               {currentAyah.plainArabic}
