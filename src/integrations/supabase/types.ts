@@ -463,6 +463,8 @@ export type Database = {
           ayah_bookmarks: Json | null
           background_image: string | null
           background_opacity: number | null
+          bookmark_folder_items: Json
+          bookmark_folders: Json
           color_scheme: string | null
           created_at: string
           custom_theme_colors: Json | null
@@ -478,6 +480,7 @@ export type Database = {
           show_translation: boolean | null
           show_transliteration: boolean | null
           streak: number
+          surah_bookmarks: Json
           tajweed_font_size: number | null
           tajweed_theme_id: string | null
           theme_mode: string | null
@@ -495,6 +498,8 @@ export type Database = {
           ayah_bookmarks?: Json | null
           background_image?: string | null
           background_opacity?: number | null
+          bookmark_folder_items?: Json
+          bookmark_folders?: Json
           color_scheme?: string | null
           created_at?: string
           custom_theme_colors?: Json | null
@@ -510,6 +515,7 @@ export type Database = {
           show_translation?: boolean | null
           show_transliteration?: boolean | null
           streak?: number
+          surah_bookmarks?: Json
           tajweed_font_size?: number | null
           tajweed_theme_id?: string | null
           theme_mode?: string | null
@@ -527,6 +533,8 @@ export type Database = {
           ayah_bookmarks?: Json | null
           background_image?: string | null
           background_opacity?: number | null
+          bookmark_folder_items?: Json
+          bookmark_folders?: Json
           color_scheme?: string | null
           created_at?: string
           custom_theme_colors?: Json | null
@@ -542,6 +550,7 @@ export type Database = {
           show_translation?: boolean | null
           show_transliteration?: boolean | null
           streak?: number
+          surah_bookmarks?: Json
           tajweed_font_size?: number | null
           tajweed_theme_id?: string | null
           theme_mode?: string | null
