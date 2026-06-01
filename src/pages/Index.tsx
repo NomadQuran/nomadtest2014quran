@@ -9,6 +9,7 @@ import { surahList } from '@/data/surahs';
 import { useQuran } from '@/context/QuranContext';
 import { useVirtualizedList } from '@/hooks/useVirtualizedList';
 import NomadMenu from '@/components/home/NomadMenu';
+import { syncBookmarkField } from '@/lib/bookmarkCloudSync';
 
 const BOOKMARKS_KEY = 'surah-bookmarks';
 
@@ -49,10 +50,23 @@ const Index: React.FC = () => {
       } else {
         next.add(surahNumber);
       }
-      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify([...next]));
+      const arr = [...next];
+      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(arr));
+      syncBookmarkField('surah_bookmarks', arr);
       return next;
     });
   }, []);
+
+  // Re-read after cloud hydration
+  useEffect(() => {
+    const onHydrate = () => {
+      const stored = localStorage.getItem(BOOKMARKS_KEY);
+      if (stored) setBookmarkedSurahs(new Set(JSON.parse(stored) as number[]));
+    };
+    window.addEventListener('bookmarks-hydrated', onHydrate);
+    return () => window.removeEventListener('bookmarks-hydrated', onHydrate);
+  }, []);
+
 
   const filteredSurahs = useMemo(() => {
     if (!searchQuery.trim()) return surahList;

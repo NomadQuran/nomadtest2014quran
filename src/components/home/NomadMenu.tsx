@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { syncBookmarkField } from '@/lib/bookmarkCloudSync';
 
 const HISTORY_KEY = 'surah-view-history';
 const BOOKMARKS_KEY = 'surah-bookmarks';
@@ -54,6 +55,7 @@ function getFolders(): BookmarkFolder[] {
 
 function saveFolders(folders: BookmarkFolder[]) {
   localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders));
+  syncBookmarkField('bookmark_folders', folders);
 }
 
 function getFolderItems(): FolderItem[] {
@@ -65,6 +67,7 @@ function getFolderItems(): FolderItem[] {
 
 function saveFolderItems(items: FolderItem[]) {
   localStorage.setItem(FOLDER_ITEMS_KEY, JSON.stringify(items));
+  syncBookmarkField('bookmark_folder_items', items);
 }
 
 /** Save surah visit to history */
@@ -85,15 +88,17 @@ export function toggleAyahBookmark(surahNumber: number, ayahNumber: number): boo
     const raw = localStorage.getItem(AYAH_BOOKMARKS_KEY);
     let bookmarks: AyahBookmark[] = raw ? JSON.parse(raw) : [];
     const idx = bookmarks.findIndex(b => b.surahNumber === surahNumber && b.ayahNumber === ayahNumber);
+    let added: boolean;
     if (idx >= 0) {
       bookmarks.splice(idx, 1);
-      localStorage.setItem(AYAH_BOOKMARKS_KEY, JSON.stringify(bookmarks));
-      return false;
+      added = false;
     } else {
       bookmarks.unshift({ surahNumber, ayahNumber, timestamp: Date.now() });
-      localStorage.setItem(AYAH_BOOKMARKS_KEY, JSON.stringify(bookmarks));
-      return true;
+      added = true;
     }
+    localStorage.setItem(AYAH_BOOKMARKS_KEY, JSON.stringify(bookmarks));
+    syncBookmarkField('ayah_bookmarks', bookmarks);
+    return added;
   } catch {
     return false;
   }
