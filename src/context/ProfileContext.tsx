@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { User } from '@supabase/supabase-js';
 import { Json } from '@/integrations/supabase/types';
 import { applyLearnTheme, parseLearnThemeFromJson, saveLearnTheme } from '@/lib/learnTheme';
+import { hydrateBookmarksFromProfile } from '@/lib/bookmarkCloudSync';
 
 export interface UserSettings {
   reciter_id: string;
