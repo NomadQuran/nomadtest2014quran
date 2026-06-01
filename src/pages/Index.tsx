@@ -9,6 +9,7 @@ import { surahList } from '@/data/surahs';
 import { useQuran } from '@/context/QuranContext';
 import { useVirtualizedList } from '@/hooks/useVirtualizedList';
 import NomadMenu from '@/components/home/NomadMenu';
+import { syncBookmarkField } from '@/lib/bookmarkCloudSync';
 
 const BOOKMARKS_KEY = 'surah-bookmarks';
 
