@@ -875,7 +875,7 @@ const SurahPage: React.FC = () => {
     let attempts = 0;
     const maxAttempts = 5;
     const scrollToAyah = () => {
-      const el = ayahRefs.current.get(ayahNum);
+      const el = ayahRefs.current.get(ayahNum - 1);
       if (el) {
         el.scrollIntoView({ behavior: attempts === 0 ? 'instant' : 'smooth', block: 'center' });
         // Re-scroll after layout settles (content-visibility recalculates heights)
