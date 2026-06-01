@@ -67,9 +67,6 @@ const Index: React.FC = () => {
     return () => window.removeEventListener('bookmarks-hydrated', onHydrate);
   }, []);
 
-  const _unused = () => {
-    });
-  }, []);
 
   const filteredSurahs = useMemo(() => {
     if (!searchQuery.trim()) return surahList;
