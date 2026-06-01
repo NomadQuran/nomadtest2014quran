@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { syncBookmarkField } from '@/lib/bookmarkCloudSync';
 
 const HISTORY_KEY = 'surah-view-history';
 const BOOKMARKS_KEY = 'surah-bookmarks';
