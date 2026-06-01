@@ -55,6 +55,7 @@ function getFolders(): BookmarkFolder[] {
 
 function saveFolders(folders: BookmarkFolder[]) {
   localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders));
+  syncBookmarkField('bookmark_folders', folders);
 }
 
 function getFolderItems(): FolderItem[] {
@@ -66,6 +67,7 @@ function getFolderItems(): FolderItem[] {
 
 function saveFolderItems(items: FolderItem[]) {
   localStorage.setItem(FOLDER_ITEMS_KEY, JSON.stringify(items));
+  syncBookmarkField('bookmark_folder_items', items);
 }
 
 /** Save surah visit to history */
