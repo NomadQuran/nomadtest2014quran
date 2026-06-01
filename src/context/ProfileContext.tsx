@@ -232,6 +232,8 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
         });
       }
       
+      hydrateBookmarksFromProfile(data);
+
       setProfile(profileData);
       setSettingsLoaded(true);
     } catch (error) {
