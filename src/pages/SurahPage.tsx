@@ -369,7 +369,7 @@ const SurahPage: React.FC = () => {
       ensureMounted(currentRangeAyah - 1);
       // Small delay to ensure DOM is ready, especially on loop restart
       const timer = setTimeout(() => {
-        const ayahElement = ayahRefs.current.get(currentRangeAyah);
+        const ayahElement = ayahRefs.current.get(currentRangeAyah - 1);
         if (ayahElement) {
           ayahElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
@@ -699,7 +699,7 @@ const SurahPage: React.FC = () => {
 
     // 1. Capture anchor: topmost ayah whose bottom is below viewport top.
     let anchor: { num: number; offset: number } | null = null;
-    for (let n = 1; n <= ayahs.length; n++) {
+    for (let n = 0; n < ayahs.length; n++) {
       const el = ayahRefs.current.get(n);
       if (!el) continue;
       const r = el.getBoundingClientRect();
@@ -965,9 +965,8 @@ const SurahPage: React.FC = () => {
 
   const exitFocusMode = useCallback(() => {
     setFocusedAyahIndex(prev => {
-      const ayahToScrollTo = prev + 1;
       requestAnimationFrame(() => {
-        const ayahElement = ayahRefs.current.get(ayahToScrollTo);
+        const ayahElement = ayahRefs.current.get(prev);
         if (ayahElement) {
           ayahElement.scrollIntoView({ behavior: 'instant', block: 'center' });
         }
