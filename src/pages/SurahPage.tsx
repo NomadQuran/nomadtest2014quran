@@ -46,6 +46,7 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
   const refCb = useCallback((el: HTMLDivElement | null) => {
     innerRef.current = el;
     if (el) ayahRefs.current.set(index, el);
+    else ayahRefs.current.delete(index);
   }, [index, ayahRefs]);
 
   // Observe own size and report up. ResizeObserver fires once on mount with
@@ -62,7 +63,7 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
   }, [index, onMeasure]);
 
   const handleClick = useCallback(() => {
-    if (!wordByWordMode) onEnterFocusMode(index - 1);
+    if (!wordByWordMode) onEnterFocusMode(index);
   }, [wordByWordMode, onEnterFocusMode, index]);
 
   return (
@@ -129,7 +130,7 @@ const AyahRow = React.memo(({
 }: AyahRowProps) => (
   <div style={{ marginBottom: 16 }}>
     <AyahWrapper
-      index={ayahNum}
+      index={index}
       ayahRefs={ayahRefs}
       wordByWordMode={wordByWordMode}
       onEnterFocusMode={onEnterFocusMode}
