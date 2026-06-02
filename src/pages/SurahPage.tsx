@@ -863,31 +863,57 @@ const SurahPage: React.FC = () => {
   }, [surahReady, ayahs.length]);
 
   // Scroll to specific ayah from query param (?ayah=N)
+  const scrolledToAyahRef = useRef<string | null>(null);
   useEffect(() => {
     if (!surahReady || ayahs.length === 0) return;
     const ayahParam = searchParams.get('ayah');
     if (!ayahParam) return;
     const ayahNum = parseInt(ayahParam, 10);
     if (!Number.isFinite(ayahNum) || ayahNum < 1 || ayahNum > ayahs.length) return;
-    // Force-expand the progressive render window so the target ayah is mounted
-    ensureMounted(ayahNum - 1);
-    // Scroll with retries to handle content-visibility layout estimation
+    const key = `${surahNum}:${ayahNum}`;
+    if (scrolledToAyahRef.current === key) return;
+    scrolledToAyahRef.current = key;
+
+    const targetIdx = ayahNum - 1;
+    // Force-expand the progressive render window so the target ayah is mounted.
+    ensureMounted(targetIdx);
+
+    // Estimate scroll position from accumulated row heights so we can jump even
+    // when the target row isn't mounted yet. Once it mounts, refine to center.
+    const estimateTop = () => {
+      const container = virtualContainerRef.current;
+      if (!container) return null;
+      const containerTop = container.getBoundingClientRect().top + window.scrollY;
+      let acc = 0;
+      for (let i = 0; i < targetIdx; i++) {
+        acc += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
+      }
+      const rowH = heightsRef.current.get(targetIdx) ?? DEFAULT_ROW_HEIGHT;
+      return containerTop + acc - Math.max(0, (window.innerHeight - rowH) / 2);
+    };
+
     let attempts = 0;
-    const maxAttempts = 5;
-    const scrollToAyah = () => {
-      const el = ayahRefs.current.get(ayahNum - 1);
+    const maxAttempts = 12;
+    let cancelled = false;
+    const tick = () => {
+      if (cancelled) return;
+      ensureMounted(targetIdx);
+      const el = ayahRefs.current.get(targetIdx);
       if (el) {
-        el.scrollIntoView({ behavior: attempts === 0 ? 'instant' : 'smooth', block: 'center' });
-        // Re-scroll after layout settles (content-visibility recalculates heights)
-        if (attempts < maxAttempts) {
-          attempts++;
-          setTimeout(scrollToAyah, 300);
-        }
+        el.scrollIntoView({ behavior: 'instant', block: 'center' });
+      } else {
+        const y = estimateTop();
+        if (y != null) window.scrollTo({ top: Math.max(0, y), left: 0, behavior: 'instant' });
+      }
+      attempts++;
+      if (attempts < maxAttempts) {
+        setTimeout(tick, attempts < 3 ? 80 : 200);
       }
     };
-    const timer = setTimeout(scrollToAyah, 300);
-    return () => clearTimeout(timer);
-  }, [surahReady, ayahs.length, searchParams]);
+    // Defer past ScrollToTop's initial scroll-to-0.
+    const timer = setTimeout(() => requestAnimationFrame(tick), 50);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [surahReady, ayahs.length, searchParams, surahNum, ensureMounted]);
 
   // Auto-play all ayahs when navigating from "continue to next surah"
   const autoPlayTriggered = useRef<string | null>(null);
