@@ -46,6 +46,7 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
   const refCb = useCallback((el: HTMLDivElement | null) => {
     innerRef.current = el;
     if (el) ayahRefs.current.set(index, el);
+    else ayahRefs.current.delete(index);
   }, [index, ayahRefs]);
 
   // Observe own size and report up. ResizeObserver fires once on mount with
@@ -62,7 +63,7 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
   }, [index, onMeasure]);
 
   const handleClick = useCallback(() => {
-    if (!wordByWordMode) onEnterFocusMode(index - 1);
+    if (!wordByWordMode) onEnterFocusMode(index);
   }, [wordByWordMode, onEnterFocusMode, index]);
 
   return (
@@ -129,7 +130,7 @@ const AyahRow = React.memo(({
 }: AyahRowProps) => (
   <div style={{ marginBottom: 16 }}>
     <AyahWrapper
-      index={ayahNum}
+      index={index}
       ayahRefs={ayahRefs}
       wordByWordMode={wordByWordMode}
       onEnterFocusMode={onEnterFocusMode}
@@ -368,7 +369,7 @@ const SurahPage: React.FC = () => {
       ensureMounted(currentRangeAyah - 1);
       // Small delay to ensure DOM is ready, especially on loop restart
       const timer = setTimeout(() => {
-        const ayahElement = ayahRefs.current.get(currentRangeAyah);
+        const ayahElement = ayahRefs.current.get(currentRangeAyah - 1);
         if (ayahElement) {
           ayahElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
@@ -698,7 +699,7 @@ const SurahPage: React.FC = () => {
 
     // 1. Capture anchor: topmost ayah whose bottom is below viewport top.
     let anchor: { num: number; offset: number } | null = null;
-    for (let n = 1; n <= ayahs.length; n++) {
+    for (let n = 0; n < ayahs.length; n++) {
       const el = ayahRefs.current.get(n);
       if (!el) continue;
       const r = el.getBoundingClientRect();
@@ -964,9 +965,8 @@ const SurahPage: React.FC = () => {
 
   const exitFocusMode = useCallback(() => {
     setFocusedAyahIndex(prev => {
-      const ayahToScrollTo = prev + 1;
       requestAnimationFrame(() => {
-        const ayahElement = ayahRefs.current.get(ayahToScrollTo);
+        const ayahElement = ayahRefs.current.get(prev);
         if (ayahElement) {
           ayahElement.scrollIntoView({ behavior: 'instant', block: 'center' });
         }
