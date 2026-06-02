@@ -879,7 +879,10 @@ const SurahPage: React.FC = () => {
     ensureMounted(targetIdx);
 
     // Estimate scroll position from accumulated row heights so we can jump even
-    // when the target row isn't mounted yet. Once it mounts, refine to center.
+    // when the target row isn't mounted yet. Once it mounts, refine alignment
+    // so the target ayah sits just below the sticky header (not centered, to
+    // avoid the previous ayah occupying the top of the viewport).
+    const HEADER_OFFSET = 96;
     const estimateTop = () => {
       const container = virtualContainerRef.current;
       if (!container) return null;
@@ -888,8 +891,7 @@ const SurahPage: React.FC = () => {
       for (let i = 0; i < targetIdx; i++) {
         acc += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
       }
-      const rowH = heightsRef.current.get(targetIdx) ?? DEFAULT_ROW_HEIGHT;
-      return containerTop + acc - Math.max(0, (window.innerHeight - rowH) / 2);
+      return containerTop + acc - HEADER_OFFSET;
     };
 
     let attempts = 0;
@@ -900,7 +902,8 @@ const SurahPage: React.FC = () => {
       ensureMounted(targetIdx);
       const el = ayahRefs.current.get(targetIdx);
       if (el) {
-        el.scrollIntoView({ behavior: 'instant', block: 'center' });
+        const y = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
+        window.scrollTo({ top: Math.max(0, y), left: 0, behavior: 'instant' });
       } else {
         const y = estimateTop();
         if (y != null) window.scrollTo({ top: Math.max(0, y), left: 0, behavior: 'instant' });
