@@ -31,12 +31,11 @@ import SurahDisplayToggles from '@/components/surah/SurahDisplayToggles';
 // This keeps the document height stable on iPhone, avoiding JS spacer
 // corrections that can fight natural scroll and deep-link alignment.
 
-const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusMode, onMeasure, children }: {
+const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusMode, children }: {
   index: number;
   ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
   wordByWordMode: boolean;
   onEnterFocusMode: (i: number) => void;
-  onMeasure: (index: number, height: number) => void;
   children: React.ReactNode;
 }) => {
   const innerRef = useRef<HTMLDivElement | null>(null);
@@ -101,7 +100,6 @@ interface AyahRowProps {
   tajweedFontSize: number;
   ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
   onEnterFocusMode: (i: number) => void;
-  onMeasure: (index: number, height: number) => void;
   onTogglePin: (n: number) => void;
   onUpdateProgress: (s: number, a: number, l: number) => void;
   onPlayAyah: (s: number, a: number) => Promise<void>;
@@ -113,7 +111,7 @@ const AyahRow = React.memo(({
   isThisPlaying, isThisLoading, isCurrentAyah, rangePlaybackActive,
   isPinned, skipAnimation, solidWhiteCard, solidBeigeCard, ayahCardOpacity,
   memorizedLevel, showTransliteration, showTranslation, useTajweed, tajweedColorMode,
-  arabicFontSize, tajweedFontSize, ayahRefs, onEnterFocusMode, onMeasure,
+  arabicFontSize, tajweedFontSize, ayahRefs, onEnterFocusMode,
   onTogglePin, onUpdateProgress, onPlayAyah, onStopAudio,
 }: AyahRowProps) => (
   <div>
@@ -122,7 +120,6 @@ const AyahRow = React.memo(({
       ayahRefs={ayahRefs}
       wordByWordMode={wordByWordMode}
       onEnterFocusMode={onEnterFocusMode}
-      onMeasure={onMeasure}
     >
       {wordByWordMode ? (
         <AyahWordByWord
