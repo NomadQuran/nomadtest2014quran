@@ -769,7 +769,10 @@ const SurahPage: React.FC = () => {
       if (cancelled) return;
       const el = ayahRefs.current.get(targetIdx);
       if (el) {
-        el.scrollIntoView({ behavior: 'instant', block: 'start' });
+        const currentTop = el.getBoundingClientRect().top;
+        if (Math.abs(currentTop - HEADER_OFFSET) > 1) {
+          el.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
         const delta = el.getBoundingClientRect().top - HEADER_OFFSET;
         if (Math.abs(delta) > 1) {
           window.scrollBy({ top: delta, left: 0, behavior: 'instant' });
