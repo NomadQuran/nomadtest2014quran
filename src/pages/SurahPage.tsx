@@ -759,24 +759,38 @@ const SurahPage: React.FC = () => {
 
     const targetIdx = ayahNum - 1;
     let attempts = 0;
+    let stableFrames = 0;
     const maxAttempts = 10;
     let cancelled = false;
+    const cancelForUserScroll = () => { cancelled = true; };
+    window.addEventListener('touchstart', cancelForUserScroll, { passive: true, once: true });
+    window.addEventListener('wheel', cancelForUserScroll, { passive: true, once: true });
     const tick = () => {
       if (cancelled) return;
       const el = ayahRefs.current.get(targetIdx);
       if (el) {
         el.scrollIntoView({ behavior: 'instant', block: 'start' });
         const delta = el.getBoundingClientRect().top - HEADER_OFFSET;
-        if (Math.abs(delta) > 1) window.scrollBy({ top: delta, left: 0, behavior: 'instant' });
+        if (Math.abs(delta) > 1) {
+          window.scrollBy({ top: delta, left: 0, behavior: 'instant' });
+          stableFrames = 0;
+        } else {
+          stableFrames++;
+        }
       }
       attempts++;
-      if (attempts < maxAttempts) {
+      if (stableFrames < 2 && attempts < maxAttempts) {
         setTimeout(() => requestAnimationFrame(tick), attempts < 4 ? 80 : 160);
       }
     };
     // Defer past ScrollToTop's initial scroll-to-0.
     const timer = setTimeout(() => requestAnimationFrame(tick), 50);
-    return () => { cancelled = true; clearTimeout(timer); };
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      window.removeEventListener('touchstart', cancelForUserScroll);
+      window.removeEventListener('wheel', cancelForUserScroll);
+    };
   }, [surahReady, ayahs.length, searchParams, surahNum]);
 
   // Auto-play all ayahs when navigating from "continue to next surah"
