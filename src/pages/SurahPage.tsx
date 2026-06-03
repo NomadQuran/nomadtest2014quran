@@ -759,18 +759,19 @@ const SurahPage: React.FC = () => {
 
     const targetIdx = ayahNum - 1;
     let attempts = 0;
-    const maxAttempts = 6;
+    const maxAttempts = 10;
     let cancelled = false;
     const tick = () => {
       if (cancelled) return;
       const el = ayahRefs.current.get(targetIdx);
       if (el) {
-        const y = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
-        window.scrollTo({ top: Math.max(0, y), left: 0, behavior: 'instant' });
+        el.scrollIntoView({ behavior: 'instant', block: 'start' });
+        const delta = el.getBoundingClientRect().top - HEADER_OFFSET;
+        if (Math.abs(delta) > 1) window.scrollBy({ top: delta, left: 0, behavior: 'instant' });
       }
       attempts++;
-      if (!el && attempts < maxAttempts) {
-        setTimeout(tick, 80);
+      if (attempts < maxAttempts) {
+        setTimeout(() => requestAnimationFrame(tick), attempts < 4 ? 80 : 160);
       }
     };
     // Defer past ScrollToTop's initial scroll-to-0.
