@@ -59,7 +59,7 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
       style={{
         contain: 'layout paint style',
         contentVisibility: 'auto',
-        containIntrinsicSize: '560px',
+        containIntrinsicSize: 'auto 560px',
         scrollMarginTop: '96px',
         overflowAnchor: 'none',
       }}
@@ -340,9 +340,6 @@ const SurahPage: React.FC = () => {
   // Auto-scroll to current ayah during range playback
   useEffect(() => {
     if (rangePlaybackActive && currentRangeAyah && !focusMode) {
-      // Make sure the target ayah is mounted (progressive render may not
-      // have reached it yet on long surahs).
-      ensureMounted(currentRangeAyah - 1);
       // Small delay to ensure DOM is ready, especially on loop restart
       const timer = setTimeout(() => {
         const ayahElement = ayahRefs.current.get(currentRangeAyah - 1);
