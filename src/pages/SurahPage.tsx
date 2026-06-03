@@ -740,8 +740,6 @@ const SurahPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [useTajweed, surahReady, surahNum]);
 
-  const onMeasure = useCallback(() => {}, []);
-
   // Scroll to specific ayah from query param (?ayah=N)
   const scrolledToAyahRef = useRef<string | null>(null);
   useEffect(() => {
@@ -1110,7 +1108,6 @@ const SurahPage: React.FC = () => {
                   tajweedFontSize={tajweedFontSize}
                   ayahRefs={ayahRefs}
                   onEnterFocusMode={enterFocusMode}
-                  onMeasure={onMeasure}
                   onTogglePin={togglePinnedAyah}
                   onUpdateProgress={updateProgress}
                   onPlayAyah={playAyah}
