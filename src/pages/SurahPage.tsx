@@ -840,21 +840,6 @@ const SurahPage: React.FC = () => {
     }
   }, [rangePlaybackActive, stopAudio]);
 
-  // Phase 1+2: compute window bounds and accurate top/bottom spacer sizes
-  // from measured heights. These replace the giant shrinking spacer.
-  // NOTE: must be declared before any early return so hook order stays stable
-  // when focus mode or the "Surah not found" guard is active.
-  const totalAyahs = ayahs.length;
-  const winStart = surahReady ? Math.min(windowRange.start, Math.max(0, totalAyahs - 1)) : 0;
-  const winEnd = surahReady ? Math.min(windowRange.end, totalAyahs) : 0;
-  const { topSpacerH, bottomSpacerH } = useMemo(() => {
-    let top = 0;
-    for (let i = 0; i < winStart; i++) top += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
-    let bottom = 0;
-    for (let i = winEnd; i < totalAyahs; i++) bottom += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
-    return { topSpacerH: top, bottomSpacerH: bottom };
-  }, [winStart, winEnd, totalAyahs, heightsVersion]);
-
   if (!surah) {
     return <div>Surah not found</div>;
   }
@@ -1078,10 +1063,8 @@ const SurahPage: React.FC = () => {
             </Button>
           </div>
         ) : (
-          <div ref={virtualContainerRef}>
-            {topSpacerH > 0 && <div aria-hidden style={{ height: topSpacerH }} />}
-            {ayahs.slice(winStart, winEnd).map((ayah, sliceIdx) => {
-              const index = winStart + sliceIdx;
+          <div ref={virtualContainerRef} className="space-y-4" style={{ overflowAnchor: 'none' }}>
+            {ayahs.map((ayah, index) => {
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
               const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
@@ -1120,7 +1103,6 @@ const SurahPage: React.FC = () => {
                 />
               );
             })}
-            {bottomSpacerH > 0 && <div aria-hidden style={{ height: bottomSpacerH }} />}
           </div>
         )}
       </main>
