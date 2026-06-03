@@ -185,19 +185,7 @@ const SurahPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [ayahs, setAyahs] = useState<{ plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean }[]>([]);
   const [surahReady, setSurahReady] = useState(false);
-  // Phase 1 windowed virtualization state. heightsRef holds measured per-row
-  // heights; heightsVersion bumps to trigger spacer recompute when sizes
-  // change. windowRange is the slice of indices currently mounted.
-  const DEFAULT_ROW_HEIGHT = 560;
-  const ROW_GAP = 16; // matches marginBottom on each rendered row
-  const OVERSCAN_PX = 1500; // ~3 cards above & below viewport
-  const heightsRef = useRef<Map<number, number>>(new Map());
-  const [heightsVersion, setHeightsVersion] = useState(0);
-  // Coalesce many ResizeObserver fires (e.g. 6-12 cards mounting in one frame)
-  // into a single state bump per animation frame.
-  const heightsBumpRafRef = useRef<number | null>(null);
-  const computeWindowRef = useRef<(() => void) | null>(null);
-  const [windowRange, setWindowRange] = useState<{ start: number; end: number }>({ start: 0, end: 12 });
+  const HEADER_OFFSET = 96;
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
   const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
