@@ -594,8 +594,6 @@ const SurahPage: React.FC = () => {
     // Immediately hide previous surah content — show skeletons until new data is ready
     setAyahs([]);
     setSurahReady(false);
-    heightsRef.current.clear();
-    setWindowRange({ start: 0, end: 12 });
     setFocusedAyahIndex(0);
 
     const loadSurah = async () => {
@@ -748,96 +746,7 @@ const SurahPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [useTajweed, surahReady, surahNum]);
 
-  // Phase 1: Measured windowed virtualization. Compute the visible window
-  // from scroll position + measured per-ayah heights. Only ayahs in
-  // [windowRange.start, windowRange.end) are rendered; everything else is
-  // replaced by accurately-sized top/bottom spacer divs.
-  const onMeasure = useCallback((idx: number, height: number) => {
-    const prev = heightsRef.current.get(idx);
-    // Snap to whole pixels and require >2px change to avoid feedback loops.
-    const next = Math.round(height);
-    if (prev && Math.abs(prev - next) < 2) return;
-    heightsRef.current.set(idx, next);
-    // Recompute the visible window directly (no listener teardown).
-    computeWindowRef.current?.();
-    // Coalesce spacer-re-render bumps so 6-12 cards mounting at once
-    // produce a single state update per frame instead of a cascade.
-    if (heightsBumpRafRef.current !== null) return;
-    heightsBumpRafRef.current = requestAnimationFrame(() => {
-      heightsBumpRafRef.current = null;
-      setHeightsVersion((v) => v + 1);
-    });
-  }, []);
-
-  // Force the window to include a target index (used for deep-link scroll,
-  // range-playback auto-scroll, etc.).
-  const ensureMounted = useCallback((targetIdx0Based: number) => {
-    setWindowRange((r) => {
-      if (targetIdx0Based >= r.start && targetIdx0Based < r.end) return r;
-      const start = Math.max(0, targetIdx0Based - 4);
-      const end = targetIdx0Based + 6;
-      return { start, end };
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!surahReady || ayahs.length === 0) return;
-    const total = ayahs.length;
-
-    let rafId: number | null = null;
-
-    const compute = () => {
-      const container = virtualContainerRef.current;
-      if (!container) return;
-      const containerTop = container.getBoundingClientRect().top + window.scrollY;
-      const scrollTop = window.scrollY;
-      const viewportH = window.innerHeight;
-      const topBound = Math.max(0, scrollTop - containerTop - OVERSCAN_PX);
-      const bottomBound = scrollTop - containerTop + viewportH + OVERSCAN_PX;
-
-      let acc = 0;
-      let start = 0;
-      for (let i = 0; i < total; i++) {
-        const h = (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
-        if (acc + h > topBound) { start = i; break; }
-        acc += h;
-        start = i + 1;
-      }
-      let end = start;
-      let acc2 = acc;
-      for (let i = start; i < total; i++) {
-        if (acc2 > bottomBound) break;
-        acc2 += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
-        end = i + 1;
-      }
-      // Ensure at least 6 cards rendered (small surahs / very fast scroll).
-      end = Math.max(end, Math.min(total, start + 6));
-
-      setWindowRange((r) => {
-        if (r.start === start && r.end === end) return r;
-        return { start, end };
-      });
-    };
-
-    const onScroll = () => {
-      if (rafId !== null) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = null;
-        compute();
-      });
-    };
-
-    compute();
-    computeWindowRef.current = compute;
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      if (computeWindowRef.current === compute) computeWindowRef.current = null;
-    };
-  }, [surahReady, ayahs.length]);
+  const onMeasure = useCallback(() => {}, []);
 
   // Scroll to specific ayah from query param (?ayah=N)
   const scrolledToAyahRef = useRef<string | null>(null);
