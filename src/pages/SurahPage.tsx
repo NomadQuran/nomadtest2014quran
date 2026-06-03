@@ -116,7 +116,7 @@ const AyahRow = React.memo(({
   arabicFontSize, tajweedFontSize, ayahRefs, onEnterFocusMode, onMeasure,
   onTogglePin, onUpdateProgress, onPlayAyah, onStopAudio,
 }: AyahRowProps) => (
-  <div style={{ marginBottom: 16 }}>
+  <div>
     <AyahWrapper
       index={index}
       ayahRefs={ayahRefs}
