@@ -27,11 +27,9 @@ import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay'
 import NomadMenu, { recordSurahVisit, toggleAyahBookmark } from '@/components/home/NomadMenu';
 import SurahDisplayToggles from '@/components/surah/SurahDisplayToggles';
 
-// Phase 1: Measured windowed virtualization. Each AyahWrapper reports its
-// rendered height to a shared heights map via ResizeObserver. The page only
-// mounts cards inside [windowStart, windowEnd]; everything else is replaced
-// by accurately-sized top/bottom spacers, eliminating the giant shrinking
-// spacer that caused mid-scroll layout corrections.
+// Surah rows are all mounted and rely on browser-native CSS virtualization.
+// This keeps the document height stable on iPhone, avoiding JS spacer
+// corrections that can fight natural scroll and deep-link alignment.
 
 const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusMode, onMeasure, children }: {
   index: number;
@@ -49,19 +47,6 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
     else ayahRefs.current.delete(index);
   }, [index, ayahRefs]);
 
-  // Observe own size and report up. ResizeObserver fires once on mount with
-  // the final layout height, so we get accurate measurements without polling.
-  useEffect(() => {
-    const el = innerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver((entries) => {
-      const h = entries[0]?.contentRect.height;
-      if (h && h > 0) onMeasure(index, h);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [index, onMeasure]);
-
   const handleClick = useCallback(() => {
     if (!wordByWordMode) onEnterFocusMode(index);
   }, [wordByWordMode, onEnterFocusMode, index]);
@@ -71,10 +56,13 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
       ref={refCb}
       onClick={handleClick}
       className={cn(!wordByWordMode && "cursor-pointer")}
-      // contain: layout style — keep layout effects scoped per row but skip
-      // content-visibility (the JS window already prevents off-screen mounts,
-      // and c-v's intrinsic-size estimation was the source of jitter).
-      style={{ contain: 'layout style' }}
+      style={{
+        contain: 'layout paint style',
+        contentVisibility: 'auto',
+        containIntrinsicSize: '560px',
+        scrollMarginTop: '96px',
+        overflowAnchor: 'none',
+      }}
     >
       {children}
     </div>
