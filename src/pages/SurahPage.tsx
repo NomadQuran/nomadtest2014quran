@@ -27,18 +27,15 @@ import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay'
 import NomadMenu, { recordSurahVisit, toggleAyahBookmark } from '@/components/home/NomadMenu';
 import SurahDisplayToggles from '@/components/surah/SurahDisplayToggles';
 
-// Phase 1: Measured windowed virtualization. Each AyahWrapper reports its
-// rendered height to a shared heights map via ResizeObserver. The page only
-// mounts cards inside [windowStart, windowEnd]; everything else is replaced
-// by accurately-sized top/bottom spacers, eliminating the giant shrinking
-// spacer that caused mid-scroll layout corrections.
+// Surah rows are all mounted and rely on browser-native CSS virtualization.
+// This keeps the document height stable on iPhone, avoiding JS spacer
+// corrections that can fight natural scroll and deep-link alignment.
 
-const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusMode, onMeasure, children }: {
+const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusMode, children }: {
   index: number;
   ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
   wordByWordMode: boolean;
   onEnterFocusMode: (i: number) => void;
-  onMeasure: (index: number, height: number) => void;
   children: React.ReactNode;
 }) => {
   const innerRef = useRef<HTMLDivElement | null>(null);
@@ -49,19 +46,6 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
     else ayahRefs.current.delete(index);
   }, [index, ayahRefs]);
 
-  // Observe own size and report up. ResizeObserver fires once on mount with
-  // the final layout height, so we get accurate measurements without polling.
-  useEffect(() => {
-    const el = innerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver((entries) => {
-      const h = entries[0]?.contentRect.height;
-      if (h && h > 0) onMeasure(index, h);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [index, onMeasure]);
-
   const handleClick = useCallback(() => {
     if (!wordByWordMode) onEnterFocusMode(index);
   }, [wordByWordMode, onEnterFocusMode, index]);
@@ -71,10 +55,13 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
       ref={refCb}
       onClick={handleClick}
       className={cn(!wordByWordMode && "cursor-pointer")}
-      // contain: layout style — keep layout effects scoped per row but skip
-      // content-visibility (the JS window already prevents off-screen mounts,
-      // and c-v's intrinsic-size estimation was the source of jitter).
-      style={{ contain: 'layout style' }}
+      style={{
+        contain: 'layout paint style',
+        contentVisibility: 'auto',
+        containIntrinsicSize: 'auto 560px',
+        scrollMarginTop: '96px',
+        overflowAnchor: 'none',
+      }}
     >
       {children}
     </div>
@@ -113,7 +100,6 @@ interface AyahRowProps {
   tajweedFontSize: number;
   ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
   onEnterFocusMode: (i: number) => void;
-  onMeasure: (index: number, height: number) => void;
   onTogglePin: (n: number) => void;
   onUpdateProgress: (s: number, a: number, l: number) => void;
   onPlayAyah: (s: number, a: number) => Promise<void>;
@@ -125,16 +111,15 @@ const AyahRow = React.memo(({
   isThisPlaying, isThisLoading, isCurrentAyah, rangePlaybackActive,
   isPinned, skipAnimation, solidWhiteCard, solidBeigeCard, ayahCardOpacity,
   memorizedLevel, showTransliteration, showTranslation, useTajweed, tajweedColorMode,
-  arabicFontSize, tajweedFontSize, ayahRefs, onEnterFocusMode, onMeasure,
+  arabicFontSize, tajweedFontSize, ayahRefs, onEnterFocusMode,
   onTogglePin, onUpdateProgress, onPlayAyah, onStopAudio,
 }: AyahRowProps) => (
-  <div style={{ marginBottom: 16 }}>
+  <div>
     <AyahWrapper
       index={index}
       ayahRefs={ayahRefs}
       wordByWordMode={wordByWordMode}
       onEnterFocusMode={onEnterFocusMode}
-      onMeasure={onMeasure}
     >
       {wordByWordMode ? (
         <AyahWordByWord
@@ -197,19 +182,7 @@ const SurahPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [ayahs, setAyahs] = useState<{ plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean }[]>([]);
   const [surahReady, setSurahReady] = useState(false);
-  // Phase 1 windowed virtualization state. heightsRef holds measured per-row
-  // heights; heightsVersion bumps to trigger spacer recompute when sizes
-  // change. windowRange is the slice of indices currently mounted.
-  const DEFAULT_ROW_HEIGHT = 560;
-  const ROW_GAP = 16; // matches marginBottom on each rendered row
-  const OVERSCAN_PX = 1500; // ~3 cards above & below viewport
-  const heightsRef = useRef<Map<number, number>>(new Map());
-  const [heightsVersion, setHeightsVersion] = useState(0);
-  // Coalesce many ResizeObserver fires (e.g. 6-12 cards mounting in one frame)
-  // into a single state bump per animation frame.
-  const heightsBumpRafRef = useRef<number | null>(null);
-  const computeWindowRef = useRef<(() => void) | null>(null);
-  const [windowRange, setWindowRange] = useState<{ start: number; end: number }>({ start: 0, end: 12 });
+  const HEADER_OFFSET = 96;
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
   const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
@@ -364,9 +337,6 @@ const SurahPage: React.FC = () => {
   // Auto-scroll to current ayah during range playback
   useEffect(() => {
     if (rangePlaybackActive && currentRangeAyah && !focusMode) {
-      // Make sure the target ayah is mounted (progressive render may not
-      // have reached it yet on long surahs).
-      ensureMounted(currentRangeAyah - 1);
       // Small delay to ensure DOM is ready, especially on loop restart
       const timer = setTimeout(() => {
         const ayahElement = ayahRefs.current.get(currentRangeAyah - 1);
@@ -618,8 +588,6 @@ const SurahPage: React.FC = () => {
     // Immediately hide previous surah content — show skeletons until new data is ready
     setAyahs([]);
     setSurahReady(false);
-    heightsRef.current.clear();
-    setWindowRange({ start: 0, end: 12 });
     setFocusedAyahIndex(0);
 
     const loadSurah = async () => {
@@ -772,97 +740,6 @@ const SurahPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [useTajweed, surahReady, surahNum]);
 
-  // Phase 1: Measured windowed virtualization. Compute the visible window
-  // from scroll position + measured per-ayah heights. Only ayahs in
-  // [windowRange.start, windowRange.end) are rendered; everything else is
-  // replaced by accurately-sized top/bottom spacer divs.
-  const onMeasure = useCallback((idx: number, height: number) => {
-    const prev = heightsRef.current.get(idx);
-    // Snap to whole pixels and require >2px change to avoid feedback loops.
-    const next = Math.round(height);
-    if (prev && Math.abs(prev - next) < 2) return;
-    heightsRef.current.set(idx, next);
-    // Recompute the visible window directly (no listener teardown).
-    computeWindowRef.current?.();
-    // Coalesce spacer-re-render bumps so 6-12 cards mounting at once
-    // produce a single state update per frame instead of a cascade.
-    if (heightsBumpRafRef.current !== null) return;
-    heightsBumpRafRef.current = requestAnimationFrame(() => {
-      heightsBumpRafRef.current = null;
-      setHeightsVersion((v) => v + 1);
-    });
-  }, []);
-
-  // Force the window to include a target index (used for deep-link scroll,
-  // range-playback auto-scroll, etc.).
-  const ensureMounted = useCallback((targetIdx0Based: number) => {
-    setWindowRange((r) => {
-      if (targetIdx0Based >= r.start && targetIdx0Based < r.end) return r;
-      const start = Math.max(0, targetIdx0Based - 4);
-      const end = targetIdx0Based + 6;
-      return { start, end };
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!surahReady || ayahs.length === 0) return;
-    const total = ayahs.length;
-
-    let rafId: number | null = null;
-
-    const compute = () => {
-      const container = virtualContainerRef.current;
-      if (!container) return;
-      const containerTop = container.getBoundingClientRect().top + window.scrollY;
-      const scrollTop = window.scrollY;
-      const viewportH = window.innerHeight;
-      const topBound = Math.max(0, scrollTop - containerTop - OVERSCAN_PX);
-      const bottomBound = scrollTop - containerTop + viewportH + OVERSCAN_PX;
-
-      let acc = 0;
-      let start = 0;
-      for (let i = 0; i < total; i++) {
-        const h = (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
-        if (acc + h > topBound) { start = i; break; }
-        acc += h;
-        start = i + 1;
-      }
-      let end = start;
-      let acc2 = acc;
-      for (let i = start; i < total; i++) {
-        if (acc2 > bottomBound) break;
-        acc2 += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
-        end = i + 1;
-      }
-      // Ensure at least 6 cards rendered (small surahs / very fast scroll).
-      end = Math.max(end, Math.min(total, start + 6));
-
-      setWindowRange((r) => {
-        if (r.start === start && r.end === end) return r;
-        return { start, end };
-      });
-    };
-
-    const onScroll = () => {
-      if (rafId !== null) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = null;
-        compute();
-      });
-    };
-
-    compute();
-    computeWindowRef.current = compute;
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      if (computeWindowRef.current === compute) computeWindowRef.current = null;
-    };
-  }, [surahReady, ayahs.length]);
-
   // Scroll to specific ayah from query param (?ayah=N)
   const scrolledToAyahRef = useRef<string | null>(null);
   useEffect(() => {
@@ -876,48 +753,43 @@ const SurahPage: React.FC = () => {
     scrolledToAyahRef.current = key;
 
     const targetIdx = ayahNum - 1;
-    // Force-expand the progressive render window so the target ayah is mounted.
-    ensureMounted(targetIdx);
-
-    // Estimate scroll position from accumulated row heights so we can jump even
-    // when the target row isn't mounted yet. Once it mounts, refine alignment
-    // so the target ayah sits just below the sticky header (not centered, to
-    // avoid the previous ayah occupying the top of the viewport).
-    const HEADER_OFFSET = 96;
-    const estimateTop = () => {
-      const container = virtualContainerRef.current;
-      if (!container) return null;
-      const containerTop = container.getBoundingClientRect().top + window.scrollY;
-      let acc = 0;
-      for (let i = 0; i < targetIdx; i++) {
-        acc += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
-      }
-      return containerTop + acc - HEADER_OFFSET;
-    };
-
     let attempts = 0;
-    const maxAttempts = 12;
+    let stableFrames = 0;
+    const maxAttempts = 10;
     let cancelled = false;
+    const cancelForUserScroll = () => { cancelled = true; };
+    window.addEventListener('touchstart', cancelForUserScroll, { passive: true, once: true });
+    window.addEventListener('wheel', cancelForUserScroll, { passive: true, once: true });
     const tick = () => {
       if (cancelled) return;
-      ensureMounted(targetIdx);
       const el = ayahRefs.current.get(targetIdx);
       if (el) {
-        const y = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
-        window.scrollTo({ top: Math.max(0, y), left: 0, behavior: 'instant' });
-      } else {
-        const y = estimateTop();
-        if (y != null) window.scrollTo({ top: Math.max(0, y), left: 0, behavior: 'instant' });
+        const currentTop = el.getBoundingClientRect().top;
+        if (Math.abs(currentTop - HEADER_OFFSET) > 1) {
+          el.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
+        const delta = el.getBoundingClientRect().top - HEADER_OFFSET;
+        if (Math.abs(delta) > 1) {
+          window.scrollBy({ top: delta, left: 0, behavior: 'instant' });
+          stableFrames = 0;
+        } else {
+          stableFrames++;
+        }
       }
       attempts++;
-      if (attempts < maxAttempts) {
-        setTimeout(tick, attempts < 3 ? 80 : 200);
+      if (stableFrames < 2 && attempts < maxAttempts) {
+        setTimeout(() => requestAnimationFrame(tick), attempts < 4 ? 80 : 160);
       }
     };
     // Defer past ScrollToTop's initial scroll-to-0.
     const timer = setTimeout(() => requestAnimationFrame(tick), 50);
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [surahReady, ayahs.length, searchParams, surahNum, ensureMounted]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      window.removeEventListener('touchstart', cancelForUserScroll);
+      window.removeEventListener('wheel', cancelForUserScroll);
+    };
+  }, [surahReady, ayahs.length, searchParams, surahNum]);
 
   // Auto-play all ayahs when navigating from "continue to next surah"
   const autoPlayTriggered = useRef<string | null>(null);
@@ -980,21 +852,6 @@ const SurahPage: React.FC = () => {
       stopAudio();
     }
   }, [rangePlaybackActive, stopAudio]);
-
-  // Phase 1+2: compute window bounds and accurate top/bottom spacer sizes
-  // from measured heights. These replace the giant shrinking spacer.
-  // NOTE: must be declared before any early return so hook order stays stable
-  // when focus mode or the "Surah not found" guard is active.
-  const totalAyahs = ayahs.length;
-  const winStart = surahReady ? Math.min(windowRange.start, Math.max(0, totalAyahs - 1)) : 0;
-  const winEnd = surahReady ? Math.min(windowRange.end, totalAyahs) : 0;
-  const { topSpacerH, bottomSpacerH } = useMemo(() => {
-    let top = 0;
-    for (let i = 0; i < winStart; i++) top += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
-    let bottom = 0;
-    for (let i = winEnd; i < totalAyahs; i++) bottom += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
-    return { topSpacerH: top, bottomSpacerH: bottom };
-  }, [winStart, winEnd, totalAyahs, heightsVersion]);
 
   if (!surah) {
     return <div>Surah not found</div>;
@@ -1219,10 +1076,8 @@ const SurahPage: React.FC = () => {
             </Button>
           </div>
         ) : (
-          <div ref={virtualContainerRef}>
-            {topSpacerH > 0 && <div aria-hidden style={{ height: topSpacerH }} />}
-            {ayahs.slice(winStart, winEnd).map((ayah, sliceIdx) => {
-              const index = winStart + sliceIdx;
+          <div ref={virtualContainerRef} className="space-y-4" style={{ overflowAnchor: 'none' }}>
+            {ayahs.map((ayah, index) => {
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
               const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
@@ -1253,7 +1108,6 @@ const SurahPage: React.FC = () => {
                   tajweedFontSize={tajweedFontSize}
                   ayahRefs={ayahRefs}
                   onEnterFocusMode={enterFocusMode}
-                  onMeasure={onMeasure}
                   onTogglePin={togglePinnedAyah}
                   onUpdateProgress={updateProgress}
                   onPlayAyah={playAyah}
@@ -1261,7 +1115,6 @@ const SurahPage: React.FC = () => {
                 />
               );
             })}
-            {bottomSpacerH > 0 && <div aria-hidden style={{ height: bottomSpacerH }} />}
           </div>
         )}
       </main>

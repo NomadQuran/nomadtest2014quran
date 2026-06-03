@@ -85,9 +85,9 @@ const AyahWordByWord: React.FC<AyahWordByWordProps> = ({
     }
   }, [isMemorized, onUpdateProgress, surahNumber, ayahNumber]);
 
-  // Cap staggered animations like AyahCard
-  const shouldAnimate = !skipAnimation && index < 8;
-  const animationDelay = shouldAnimate ? `${index * 50}ms` : undefined;
+  // Disable staggered row animations on Surah pages to avoid iPhone scroll flashes.
+  const shouldAnimate = false;
+  const animationDelay = undefined;
 
   return (
     <div

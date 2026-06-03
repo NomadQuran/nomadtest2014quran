@@ -218,7 +218,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
     <div 
       ref={cardRef}
       className={cn(
-        "rounded-2xl p-5 shadow-soft border-2 transition-[border-color,box-shadow] duration-300 backdrop-blur-md",
+        "rounded-2xl p-5 shadow-soft border-2 transition-[border-color,box-shadow] duration-300",
         shouldAnimate && "animate-fade-in-up",
         isCurrentlyPlaying
           ? "border-primary shadow-lg"
@@ -233,10 +233,6 @@ const AyahCard: React.FC<AyahCardProps> = ({
             : isRangePlaybackActive && !isCurrentlyPlaying
               ? 'hsl(var(--primary) / 0.15)'
               : `hsl(var(--custom-ayah-card) / ${ayahCardOpacity})`,
-        // Phase 3: isolate the backdrop-blur compositing layer so it doesn't
-        // re-composite the entire page on scroll. `contain: paint` clips the
-        // blur to this card's box and `isolation: isolate` creates its own
-        // stacking context so the GPU treats it as a self-contained layer.
         contain: 'paint',
         isolation: 'isolate',
         ...(isSolidOverride && { color: '#1a1a1a' }),
