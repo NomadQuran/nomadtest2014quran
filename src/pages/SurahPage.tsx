@@ -758,48 +758,25 @@ const SurahPage: React.FC = () => {
     scrolledToAyahRef.current = key;
 
     const targetIdx = ayahNum - 1;
-    // Force-expand the progressive render window so the target ayah is mounted.
-    ensureMounted(targetIdx);
-
-    // Estimate scroll position from accumulated row heights so we can jump even
-    // when the target row isn't mounted yet. Once it mounts, refine alignment
-    // so the target ayah sits just below the sticky header (not centered, to
-    // avoid the previous ayah occupying the top of the viewport).
-    const HEADER_OFFSET = 96;
-    const estimateTop = () => {
-      const container = virtualContainerRef.current;
-      if (!container) return null;
-      const containerTop = container.getBoundingClientRect().top + window.scrollY;
-      let acc = 0;
-      for (let i = 0; i < targetIdx; i++) {
-        acc += (heightsRef.current.get(i) ?? DEFAULT_ROW_HEIGHT) + ROW_GAP;
-      }
-      return containerTop + acc - HEADER_OFFSET;
-    };
-
     let attempts = 0;
-    const maxAttempts = 12;
+    const maxAttempts = 6;
     let cancelled = false;
     const tick = () => {
       if (cancelled) return;
-      ensureMounted(targetIdx);
       const el = ayahRefs.current.get(targetIdx);
       if (el) {
         const y = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
         window.scrollTo({ top: Math.max(0, y), left: 0, behavior: 'instant' });
-      } else {
-        const y = estimateTop();
-        if (y != null) window.scrollTo({ top: Math.max(0, y), left: 0, behavior: 'instant' });
       }
       attempts++;
-      if (attempts < maxAttempts) {
-        setTimeout(tick, attempts < 3 ? 80 : 200);
+      if (!el && attempts < maxAttempts) {
+        setTimeout(tick, 80);
       }
     };
     // Defer past ScrollToTop's initial scroll-to-0.
     const timer = setTimeout(() => requestAnimationFrame(tick), 50);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [surahReady, ayahs.length, searchParams, surahNum, ensureMounted]);
+  }, [surahReady, ayahs.length, searchParams, surahNum]);
 
   // Auto-play all ayahs when navigating from "continue to next surah"
   const autoPlayTriggered = useRef<string | null>(null);
