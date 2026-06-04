@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Switch } from '@/components/ui/switch';
-import { Languages, Type, Sparkles, Square, Mic, Check, ChevronDown, X } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Languages, Type, Sparkles, Square, Mic, Check, BookOpen, Volume2, X } from 'lucide-react';
 import { useQuran } from '@/context/QuranContext';
 import { cn } from '@/lib/utils';
 
@@ -30,25 +30,27 @@ const ToggleRow: React.FC<RowProps> = ({ icon, label, checked, onCheckedChange }
   <button
     type="button"
     onClick={() => onCheckedChange(!checked)}
-    className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg hover:bg-muted/60 transition-colors text-left"
+    className="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl border border-border/60 shadow-soft transition-colors text-left"
+    style={{
+      backgroundColor: 'hsl(var(--card) / 0.55)',
+      backdropFilter: 'blur(14px)',
+      WebkitBackdropFilter: 'blur(14px)',
+    }}
   >
     <span className="flex items-center gap-3 min-w-0">
       <span className="text-muted-foreground shrink-0">{icon}</span>
-      <span className="text-sm font-medium truncate">{label}</span>
+      <span className="text-sm font-medium truncate text-foreground">{label}</span>
     </span>
     <Switch checked={checked} onCheckedChange={onCheckedChange} onClick={(e) => e.stopPropagation()} />
   </button>
 );
 
 const SectionHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="px-2 py-1.5">
-    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{children}</p>
-  </div>
+  <p className="px-1 pt-2 pb-1 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{children}</p>
 );
 
-const ReciterPicker: React.FC = () => {
+const ReciterList: React.FC = () => {
   const { reciters, selectedReciter, setSelectedReciter } = useQuran();
-  const [open, setOpen] = useState(false);
 
   const grouped = useMemo(() => {
     const groups: Record<string, typeof reciters> = {};
@@ -64,47 +66,45 @@ const ReciterPicker: React.FC = () => {
   }, [reciters]);
 
   return (
-    <div>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg hover:bg-muted/60 transition-colors text-left"
-      >
-        <span className="flex items-center gap-3 min-w-0">
-          <Mic className="w-4 h-4 text-muted-foreground shrink-0" />
-          <span className="flex flex-col min-w-0">
-            <span className="text-sm font-medium truncate">Reciter</span>
-            <span className="text-xs text-muted-foreground truncate">{selectedReciter.name}</span>
-          </span>
-        </span>
-        <ChevronDown className={cn('w-4 h-4 text-muted-foreground transition-transform', open && 'rotate-180')} />
-      </button>
-      {open && (
-        <div className="max-h-64 overflow-y-auto scrollbar-none mt-1 space-y-2 pr-1">
-          {grouped.map(([style, list]) => (
-            <div key={style} className="space-y-0.5">
-              <p className="px-3 pt-1 text-[10px] font-semibold text-primary uppercase tracking-wider">{style}</p>
-              {list.map((r) => {
-                const active = r.id === selectedReciter.id;
-                return (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => { setSelectedReciter(r); setOpen(false); }}
-                    className={cn(
-                      'w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left transition-colors',
-                      active ? 'bg-primary/10 text-foreground' : 'hover:bg-muted/60'
-                    )}
-                  >
-                    <span className="text-sm truncate">{r.name}</span>
-                    {active && <Check className="w-4 h-4 text-primary shrink-0" />}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+    <div className="space-y-4">
+      {grouped.map(([style, list]) => (
+        <div key={style} className="space-y-1">
+          <p className="px-1 text-[11px] font-semibold text-primary uppercase tracking-wider">{style}</p>
+          <div className="space-y-1.5">
+            {list.map((r) => {
+              const active = r.id === selectedReciter.id;
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => setSelectedReciter(r)}
+                  className={cn(
+                    'w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border text-left transition-colors shadow-soft',
+                    active
+                      ? 'border-primary/60 bg-primary/15 text-foreground'
+                      : 'border-border/60 text-foreground'
+                  )}
+                  style={
+                    active
+                      ? undefined
+                      : {
+                          backgroundColor: 'hsl(var(--card) / 0.55)',
+                          backdropFilter: 'blur(14px)',
+                          WebkitBackdropFilter: 'blur(14px)',
+                        }
+                  }
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <Mic className="w-4 h-4 text-muted-foreground shrink-0" />
+                    <span className="text-sm font-medium truncate">{r.name}</span>
+                  </span>
+                  {active && <Check className="w-4 h-4 text-primary shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      )}
+      ))}
     </div>
   );
 };
@@ -122,69 +122,126 @@ const SurahDisplayToggles: React.FC<SurahDisplayTogglesProps> = ({
   onToggleSolidWhite,
   onToggleSolidBeige,
 }) => {
+  const [open, setOpen] = useState(false);
+
+  // Clone the trigger to attach onClick (matches the asChild pattern previously used)
+  const triggerEl = React.isValidElement(trigger)
+    ? React.cloneElement(trigger as React.ReactElement<any>, {
+        onClick: (e: React.MouseEvent) => {
+          (trigger as any).props?.onClick?.(e);
+          if (!e.defaultPrevented) setOpen(true);
+        },
+      })
+    : trigger;
+
   return (
-    <DialogPrimitive.Root>
-      <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-        <DialogPrimitive.Content
-          onOpenAutoFocus={(e) => e.preventDefault()}
-          className="fixed left-1/2 top-[12vh] z-50 w-[88vw] max-w-sm -translate-x-1/2 rounded-2xl border border-border/50 bg-popover/95 p-2 shadow-xl backdrop-blur-md max-h-[80vh] overflow-y-auto scrollbar-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
-        >
-          <DialogPrimitive.Title className="sr-only">Display options</DialogPrimitive.Title>
-          <div className="flex items-center justify-between px-2 pt-1 pb-1">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Display</p>
-            <DialogPrimitive.Close
-              className="rounded-full p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors"
-              aria-label="Close"
-            >
-              <X className="w-4 h-4" />
-            </DialogPrimitive.Close>
+    <>
+      {triggerEl}
+      {open && (
+        <div className="fixed inset-0 z-[200] flex flex-col animate-in fade-in duration-200">
+          {/* Backdrop */}
+          <div className="absolute inset-0 bg-app" onClick={() => setOpen(false)} />
+
+          {/* Content */}
+          <div className="relative flex flex-col h-full max-w-lg mx-auto w-full">
+            {/* Close button */}
+            <div className="flex justify-end p-4">
+              <button
+                onClick={() => setOpen(false)}
+                className="p-2 rounded-2xl border border-border/60 text-foreground hover:bg-card/60 transition-all shadow-soft"
+                style={{
+                  backgroundColor: 'hsl(var(--card) / 0.55)',
+                  backdropFilter: 'blur(14px)',
+                  WebkitBackdropFilter: 'blur(14px)',
+                }}
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <Tabs defaultValue="reading" className="flex-1 flex flex-col px-4 overflow-hidden">
+              <TabsList
+                className="w-full h-12 p-1 rounded-2xl border border-border/60 mb-4 shadow-soft"
+                style={{
+                  backgroundColor: 'hsl(var(--card) / 0.55)',
+                  backdropFilter: 'blur(14px)',
+                  WebkitBackdropFilter: 'blur(14px)',
+                }}
+              >
+                <TabsTrigger
+                  value="reading"
+                  className="flex-1 gap-1.5 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  Reading
+                </TabsTrigger>
+                <TabsTrigger
+                  value="audio"
+                  className="flex-1 gap-1.5 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs"
+                >
+                  <Volume2 className="w-3.5 h-3.5" />
+                  Audio
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent
+                value="reading"
+                className="flex-1 overflow-y-auto scrollbar-hide pb-8 mt-0 space-y-3"
+              >
+                <SectionHeader>Display</SectionHeader>
+                <ToggleRow
+                  icon={<Languages className="w-4 h-4" />}
+                  label="Translation"
+                  checked={showTranslation}
+                  onCheckedChange={onToggleTranslation}
+                />
+                <ToggleRow
+                  icon={<Type className="w-4 h-4" />}
+                  label="Transliteration"
+                  checked={showTransliteration}
+                  onCheckedChange={onToggleTransliteration}
+                />
+                <ToggleRow
+                  icon={<Sparkles className="w-4 h-4" />}
+                  label="Tajweed"
+                  checked={useTajweed}
+                  onCheckedChange={onToggleTajweed}
+                />
+
+                <SectionHeader>Card style</SectionHeader>
+                <ToggleRow
+                  icon={<Square className="w-4 h-4 fill-white stroke-muted-foreground" />}
+                  label="Solid white card"
+                  checked={solidWhiteCard}
+                  onCheckedChange={(v) => {
+                    onToggleSolidWhite(v);
+                    if (v) onToggleSolidBeige(false);
+                  }}
+                />
+                <ToggleRow
+                  icon={<Square className="w-4 h-4" style={{ fill: '#e8dcc8', stroke: 'hsl(var(--muted-foreground))' }} />}
+                  label="Solid beige card"
+                  checked={solidBeigeCard}
+                  onCheckedChange={(v) => {
+                    onToggleSolidBeige(v);
+                    if (v) onToggleSolidWhite(false);
+                  }}
+                />
+              </TabsContent>
+
+              <TabsContent
+                value="audio"
+                className="flex-1 overflow-y-auto scrollbar-hide pb-8 mt-0"
+              >
+                <SectionHeader>Reciter</SectionHeader>
+                <ReciterList />
+              </TabsContent>
+            </Tabs>
           </div>
-          <ToggleRow
-            icon={<Languages className="w-4 h-4" />}
-            label="Translation"
-            checked={showTranslation}
-            onCheckedChange={onToggleTranslation}
-          />
-          <ToggleRow
-            icon={<Type className="w-4 h-4" />}
-            label="Transliteration"
-            checked={showTransliteration}
-            onCheckedChange={onToggleTransliteration}
-          />
-          <ToggleRow
-            icon={<Sparkles className="w-4 h-4" />}
-            label="Tajweed"
-            checked={useTajweed}
-            onCheckedChange={onToggleTajweed}
-          />
-          <div className="my-1 h-px bg-border/40" />
-          <SectionHeader>Card style</SectionHeader>
-          <ToggleRow
-            icon={<Square className="w-4 h-4 fill-white stroke-muted-foreground" />}
-            label="Solid white card"
-            checked={solidWhiteCard}
-            onCheckedChange={(v) => {
-              onToggleSolidWhite(v);
-              if (v) onToggleSolidBeige(false);
-            }}
-          />
-          <ToggleRow
-            icon={<Square className="w-4 h-4" style={{ fill: '#e8dcc8', stroke: 'hsl(var(--muted-foreground))' }} />}
-            label="Solid beige card"
-            checked={solidBeigeCard}
-            onCheckedChange={(v) => {
-              onToggleSolidBeige(v);
-              if (v) onToggleSolidWhite(false);
-            }}
-          />
-          <div className="my-1 h-px bg-border/40" />
-          <SectionHeader>Audio</SectionHeader>
-          <ReciterPicker />
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+        </div>
+      )}
+    </>
   );
 };
 
