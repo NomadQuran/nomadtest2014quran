@@ -595,6 +595,7 @@ const SurahPage: React.FC = () => {
     // Immediately hide previous surah content — show skeletons until new data is ready
     setAyahs([]);
     setSurahReady(false);
+    setRenderLimit(INITIAL_RENDER_COUNT);
     setFocusedAyahIndex(0);
 
     const loadSurah = async () => {
