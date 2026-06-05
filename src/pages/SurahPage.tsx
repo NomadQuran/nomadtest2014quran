@@ -624,8 +624,11 @@ const SurahPage: React.FC = () => {
       if (useTajweed) {
         const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
         try {
-          const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs, { loadFonts: 'await' });
-          if (!solidWhiteCard && !solidBeigeCard && tajweedColorMode === 'dark') {
+          const needsDarkTajweedFont = !solidWhiteCard && !solidBeigeCard && tajweedColorMode === 'dark';
+          const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs, {
+            loadFonts: needsDarkTajweedFont ? 'none' : 'await',
+          });
+          if (needsDarkTajweedFont) {
             await ensureColrv2TajweedForSurah(num, { loadFonts: 'await' });
           }
           if (cancelled) return;
