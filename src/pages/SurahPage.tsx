@@ -39,6 +39,7 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
   children: React.ReactNode;
 }) => {
   const innerRef = useRef<HTMLDivElement | null>(null);
+  const useCssVirtualization = index >= 12;
 
   const refCb = useCallback((el: HTMLDivElement | null) => {
     innerRef.current = el;
@@ -57,8 +58,10 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
       className={cn(!wordByWordMode && "cursor-pointer")}
       style={{
         contain: 'layout paint style',
-        contentVisibility: 'auto',
-        containIntrinsicSize: 'auto 560px',
+        ...(useCssVirtualization ? {
+          contentVisibility: 'auto',
+          containIntrinsicSize: 'auto 560px',
+        } : {}),
         scrollMarginTop: '96px',
         overflowAnchor: 'none',
       }}
