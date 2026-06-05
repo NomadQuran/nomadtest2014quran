@@ -270,6 +270,7 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
 async function ensureVariantTajweedForSurah(
   surahNumber: number,
   variant: TajweedVariant,
+  options: { loadFonts?: 'idle' | 'await' } = {},
 ): Promise<void> {
   const verses = await fetchQcfV4Data(surahNumber);
   if (!verses) return;
@@ -280,6 +281,10 @@ async function ensureVariantTajweedForSurah(
     }
   }
   for (const p of pageNumbers) ensurePageFontFaceStyle(p, variant);
+  if (options.loadFonts === 'await') {
+    await Promise.all([...pageNumbers].map((p) => loadPageFont(p, variant).catch(() => fontFamilyName(p, variant))));
+    return;
+  }
   const ric: (cb: () => void) => void =
     typeof (window as any).requestIdleCallback === 'function'
       ? (cb) => (window as any).requestIdleCallback(cb, { timeout: 1500 })
@@ -293,8 +298,11 @@ export function ensureLightTajweedForSurah(surahNumber: number): Promise<void> {
   return ensureVariantTajweedForSurah(surahNumber, 'light');
 }
 
-export function ensureColrv2TajweedForSurah(surahNumber: number): Promise<void> {
-  return ensureVariantTajweedForSurah(surahNumber, 'colrv2');
+export function ensureColrv2TajweedForSurah(
+  surahNumber: number,
+  options?: { loadFonts?: 'idle' | 'await' },
+): Promise<void> {
+  return ensureVariantTajweedForSurah(surahNumber, 'colrv2', options);
 }
 
 /**
@@ -320,7 +328,8 @@ export function toColrv2TajweedHtml(html: string): string {
  */
 export async function buildTajweedForSurah(
   surahNumber: number,
-  _kfgqpcAyahs: { verse: number; text: string }[]  // kept for API compat, unused
+  _kfgqpcAyahs: { verse: number; text: string }[],  // kept for API compat, unused
+  options: { loadFonts?: 'idle' | 'await' | 'none' } = {},
 ): Promise<Map<number, string>> {
   const result = new Map<number, string>();
   const verses = await fetchQcfV4Data(surahNumber);
@@ -334,19 +343,23 @@ export async function buildTajweedForSurah(
     }
   }
 
-  // Phase 5: register font-face declarations synchronously (cheap) so the
-  // browser knows the font names exist, but defer the actual woff2 decode
-  // work to idle time so it doesn't compete with the surah's first paint.
+  // Register font-face declarations synchronously (cheap). On first Surah
+  // mount we can also await cached font activation before painting Tajweed,
+  // preventing the post-paint glyph swap that caused visible stutter.
   for (const pageNumber of pageNumbers) ensurePageFontFaceStyle(pageNumber);
-  const ric: (cb: () => void) => void =
-    typeof (window as any).requestIdleCallback === 'function'
-      ? (cb) => (window as any).requestIdleCallback(cb, { timeout: 1500 })
-      : (cb) => window.setTimeout(cb, 50);
-  ric(() => {
-    [...pageNumbers].forEach((pageNumber) => {
-      loadPageFont(pageNumber).catch(() => {});
+  if (options.loadFonts === 'await') {
+    await Promise.all([...pageNumbers].map((pageNumber) => loadPageFont(pageNumber).catch(() => fontFamilyName(pageNumber))));
+  } else if (options.loadFonts !== 'none') {
+    const ric: (cb: () => void) => void =
+      typeof (window as any).requestIdleCallback === 'function'
+        ? (cb) => (window as any).requestIdleCallback(cb, { timeout: 1500 })
+        : (cb) => window.setTimeout(cb, 50);
+    ric(() => {
+      [...pageNumbers].forEach((pageNumber) => {
+        loadPageFont(pageNumber).catch(() => {});
+      });
     });
-  });
+  }
 
   // Build HTML for each verse
   for (const verse of verses) {

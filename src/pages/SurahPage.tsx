@@ -23,7 +23,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
-import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
+import { buildTajweedForSurah, ensureColrv2TajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
 import NomadMenu, { recordSurahVisit, toggleAyahBookmark } from '@/components/home/NomadMenu';
 import SurahDisplayToggles from '@/components/surah/SurahDisplayToggles';
 
@@ -39,6 +39,7 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
   children: React.ReactNode;
 }) => {
   const innerRef = useRef<HTMLDivElement | null>(null);
+  const useCssVirtualization = index >= 12;
 
   const refCb = useCallback((el: HTMLDivElement | null) => {
     innerRef.current = el;
@@ -57,8 +58,10 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
       className={cn(!wordByWordMode && "cursor-pointer")}
       style={{
         contain: 'layout paint style',
-        contentVisibility: 'auto',
-        containIntrinsicSize: 'auto 560px',
+        ...(useCssVirtualization ? {
+          contentVisibility: 'auto',
+          containIntrinsicSize: 'auto 560px',
+        } : {}),
         scrollMarginTop: '96px',
         overflowAnchor: 'none',
       }}
@@ -74,6 +77,9 @@ AyahWrapper.displayName = 'AyahWrapper';
 // scroll-driven setWindowRange, defeating React.memo on AyahCard. Stable
 // props + React.memo means only rows whose inputs actually changed re-render.
 type AyahData = { plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean };
+
+const INITIAL_RENDER_COUNT = 10;
+const RENDER_BATCH_SIZE = 24;
 
 interface AyahRowProps {
   ayah: AyahData;
@@ -182,6 +188,7 @@ const SurahPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [ayahs, setAyahs] = useState<{ plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean }[]>([]);
   const [surahReady, setSurahReady] = useState(false);
+  const [renderLimit, setRenderLimit] = useState(INITIAL_RENDER_COUNT);
   const HEADER_OFFSET = 96;
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
@@ -588,6 +595,7 @@ const SurahPage: React.FC = () => {
     // Immediately hide previous surah content — show skeletons until new data is ready
     setAyahs([]);
     setSurahReady(false);
+    setRenderLimit(INITIAL_RENDER_COUNT);
     setFocusedAyahIndex(0);
 
     const loadSurah = async () => {
@@ -621,7 +629,13 @@ const SurahPage: React.FC = () => {
       if (useTajweed) {
         const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
         try {
-          const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+          const needsDarkTajweedFont = !solidWhiteCard && !solidBeigeCard && tajweedColorMode === 'dark';
+          const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs, {
+            loadFonts: needsDarkTajweedFont ? 'none' : 'await',
+          });
+          if (needsDarkTajweedFont) {
+            await ensureColrv2TajweedForSurah(num, { loadFonts: 'await' });
+          }
           if (cancelled) return;
           if (tajweedMap.size > 0) {
             const withTajweed = initialAyahs.map((ayah, i) => {
@@ -740,6 +754,29 @@ const SurahPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [useTajweed, surahReady, surahNum]);
 
+  useEffect(() => {
+    if (!surahReady || ayahs.length === 0) return;
+    if (renderLimit >= ayahs.length) return;
+    let cancelled = false;
+    const scheduleNext = () => {
+      const run = () => {
+        if (cancelled) return;
+        setRenderLimit((current) => {
+          if (current >= ayahs.length) return current;
+          return Math.min(ayahs.length, current + RENDER_BATCH_SIZE);
+        });
+      };
+      const ric = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback;
+      if (typeof ric === 'function') {
+        ric(run, { timeout: 250 });
+      } else {
+        window.setTimeout(run, 50);
+      }
+    };
+    scheduleNext();
+    return () => { cancelled = true; };
+  }, [surahReady, ayahs.length, renderLimit]);
+
   // Scroll to specific ayah from query param (?ayah=N)
   const scrolledToAyahRef = useRef<string | null>(null);
   useEffect(() => {
@@ -748,6 +785,10 @@ const SurahPage: React.FC = () => {
     if (!ayahParam) return;
     const ayahNum = parseInt(ayahParam, 10);
     if (!Number.isFinite(ayahNum) || ayahNum < 1 || ayahNum > ayahs.length) return;
+    if (renderLimit < ayahNum) {
+      setRenderLimit(Math.min(ayahs.length, ayahNum + 4));
+      return;
+    }
     const key = `${surahNum}:${ayahNum}`;
     if (scrolledToAyahRef.current === key) return;
     scrolledToAyahRef.current = key;
@@ -789,7 +830,7 @@ const SurahPage: React.FC = () => {
       window.removeEventListener('touchstart', cancelForUserScroll);
       window.removeEventListener('wheel', cancelForUserScroll);
     };
-  }, [surahReady, ayahs.length, searchParams, surahNum]);
+  }, [surahReady, ayahs.length, searchParams, surahNum, renderLimit]);
 
   // Auto-play all ayahs when navigating from "continue to next surah"
   const autoPlayTriggered = useRef<string | null>(null);
@@ -1077,7 +1118,7 @@ const SurahPage: React.FC = () => {
           </div>
         ) : (
           <div ref={virtualContainerRef} className="space-y-4" style={{ overflowAnchor: 'none' }}>
-            {ayahs.map((ayah, index) => {
+            {ayahs.slice(0, renderLimit).map((ayah, index) => {
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
               const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
