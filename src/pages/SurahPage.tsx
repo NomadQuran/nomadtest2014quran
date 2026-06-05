@@ -785,6 +785,10 @@ const SurahPage: React.FC = () => {
     if (!ayahParam) return;
     const ayahNum = parseInt(ayahParam, 10);
     if (!Number.isFinite(ayahNum) || ayahNum < 1 || ayahNum > ayahs.length) return;
+    if (renderLimit < ayahNum) {
+      setRenderLimit(Math.min(ayahs.length, ayahNum + 4));
+      return;
+    }
     const key = `${surahNum}:${ayahNum}`;
     if (scrolledToAyahRef.current === key) return;
     scrolledToAyahRef.current = key;
@@ -826,7 +830,7 @@ const SurahPage: React.FC = () => {
       window.removeEventListener('touchstart', cancelForUserScroll);
       window.removeEventListener('wheel', cancelForUserScroll);
     };
-  }, [surahReady, ayahs.length, searchParams, surahNum]);
+  }, [surahReady, ayahs.length, searchParams, surahNum, renderLimit]);
 
   // Auto-play all ayahs when navigating from "continue to next surah"
   const autoPlayTriggered = useRef<string | null>(null);
@@ -1114,7 +1118,7 @@ const SurahPage: React.FC = () => {
           </div>
         ) : (
           <div ref={virtualContainerRef} className="space-y-4" style={{ overflowAnchor: 'none' }}>
-            {ayahs.map((ayah, index) => {
+            {ayahs.slice(0, renderLimit).map((ayah, index) => {
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
               const trackMatch = currentTrack?.surahNumber === surahNum && currentTrack?.ayahNumber === ayahNum;
