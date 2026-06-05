@@ -754,6 +754,27 @@ const SurahPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [useTajweed, surahReady, surahNum]);
 
+  useEffect(() => {
+    if (!surahReady || ayahs.length === 0) return;
+    let cancelled = false;
+    const scheduleNext = () => {
+      const run = () => {
+        if (cancelled) return;
+        setRenderLimit((current) => {
+          if (current >= ayahs.length) return current;
+          return Math.min(ayahs.length, current + RENDER_BATCH_SIZE);
+        });
+      };
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(run, { timeout: 250 });
+      } else {
+        window.setTimeout(run, 50);
+      }
+    };
+    scheduleNext();
+    return () => { cancelled = true; };
+  }, [surahReady, ayahs.length, renderLimit]);
+
   // Scroll to specific ayah from query param (?ayah=N)
   const scrolledToAyahRef = useRef<string | null>(null);
   useEffect(() => {
