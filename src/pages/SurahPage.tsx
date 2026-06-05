@@ -78,6 +78,9 @@ AyahWrapper.displayName = 'AyahWrapper';
 // props + React.memo means only rows whose inputs actually changed re-render.
 type AyahData = { plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean };
 
+const INITIAL_RENDER_COUNT = 10;
+const RENDER_BATCH_SIZE = 24;
+
 interface AyahRowProps {
   ayah: AyahData;
   index: number;
@@ -185,6 +188,7 @@ const SurahPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [ayahs, setAyahs] = useState<{ plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean }[]>([]);
   const [surahReady, setSurahReady] = useState(false);
+  const [renderLimit, setRenderLimit] = useState(INITIAL_RENDER_COUNT);
   const HEADER_OFFSET = 96;
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
