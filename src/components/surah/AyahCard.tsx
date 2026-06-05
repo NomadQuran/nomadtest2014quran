@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Play, Pause, Bookmark, CheckCircle2, Share2 } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
-import { ensureLightTajweedForSurah, toLightTajweedHtml, ensureColrv2TajweedForSurah, toColrv2TajweedHtml } from '@/lib/tajweedOverlay';
+import { toColrv2TajweedHtml } from '@/lib/tajweedOverlay';
 import ShareAyahDialog from './ShareAyahDialog';
 
 interface AyahCardProps {
@@ -201,9 +201,6 @@ const AyahCard: React.FC<AyahCardProps> = ({
   //   regardless of the tajweedColorMode setting, so colors stay legible on a
   //   bright background.
   const useColrv2Tajweed = isTajweed && useTajweed && !isSolidOverride && tajweedColorMode === 'dark';
-  useEffect(() => {
-    if (useColrv2Tajweed) ensureColrv2TajweedForSurah(surahNumber).catch(() => {});
-  }, [useColrv2Tajweed, surahNumber]);
   const tajweedHtml = useMemo(() => {
     if (useColrv2Tajweed) return toColrv2TajweedHtml(arabicText);
     return arabicText;
