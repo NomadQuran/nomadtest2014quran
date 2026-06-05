@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { Surah } from '@/types/quran';
 import { FawazEdition } from '@/hooks/useEditions';
-import { getCachedTranslation, setCachedTranslation, CachedSurahData } from '@/lib/translationCache';
+import { getCachedTranslation, hydrateTranslationCache, setCachedTranslation, CachedSurahData } from '@/lib/translationCache';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
 
 const QURAN_API = 'https://quranapi.pages.dev/api';
@@ -123,6 +123,7 @@ export const useQuranData = () => {
     setLoading(true);
     setError(null);
     setIsOffline(false);
+    await hydrateTranslationCache();
     
     // Use edition id for caching if available, otherwise use language code
     const cacheKey = edition ? `${languageCode}_${edition.id}` : languageCode;
