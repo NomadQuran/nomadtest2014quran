@@ -23,7 +23,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
-import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
+import { buildTajweedForSurah, ensureColrv2TajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
 import NomadMenu, { recordSurahVisit, toggleAyahBookmark } from '@/components/home/NomadMenu';
 import SurahDisplayToggles from '@/components/surah/SurahDisplayToggles';
 
@@ -621,7 +621,10 @@ const SurahPage: React.FC = () => {
       if (useTajweed) {
         const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
         try {
-          const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+          const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs, { loadFonts: 'await' });
+          if (!solidWhiteCard && !solidBeigeCard && tajweedColorMode === 'dark') {
+            await ensureColrv2TajweedForSurah(num, { loadFonts: 'await' });
+          }
           if (cancelled) return;
           if (tajweedMap.size > 0) {
             const withTajweed = initialAyahs.map((ayah, i) => {
