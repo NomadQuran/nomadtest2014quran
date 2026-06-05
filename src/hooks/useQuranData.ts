@@ -120,7 +120,6 @@ export const useQuranData = () => {
     edition?: FawazEdition,
     options?: { skipTransliteration?: boolean }
   ): Promise<CachedSurahData | null> => {
-    setLoading(true);
     setError(null);
     setIsOffline(false);
     await hydrateTranslationCache();
@@ -135,9 +134,9 @@ export const useQuranData = () => {
     const cachedHasTranslation = !!cached && Array.isArray(cached.translation) && cached.translation.length > 0;
     if (cached && (cachedHasTranslation || !navigator.onLine)) {
       console.log(`Using cached translation for Surah ${surahNumber} in ${cacheKey}`);
-      setLoading(false);
       return cached;
     }
+    setLoading(true);
 
     // In-flight dedup: if an identical request is already running, wait on it
     // instead of starting a parallel network waterfall.
