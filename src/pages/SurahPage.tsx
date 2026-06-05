@@ -756,6 +756,7 @@ const SurahPage: React.FC = () => {
 
   useEffect(() => {
     if (!surahReady || ayahs.length === 0) return;
+    if (renderLimit >= ayahs.length) return;
     let cancelled = false;
     const scheduleNext = () => {
       const run = () => {
@@ -765,8 +766,9 @@ const SurahPage: React.FC = () => {
           return Math.min(ayahs.length, current + RENDER_BATCH_SIZE);
         });
       };
-      if (typeof window.requestIdleCallback === 'function') {
-        window.requestIdleCallback(run, { timeout: 250 });
+      const ric = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback;
+      if (typeof ric === 'function') {
+        ric(run, { timeout: 250 });
       } else {
         window.setTimeout(run, 50);
       }
