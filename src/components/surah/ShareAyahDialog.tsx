@@ -144,6 +144,8 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
   cardRef,
   solidColor,
 }) => {
+  const { useTajweed, tajweedColorMode } = useQuran();
+  const darkTajweedSurah = useTajweed && tajweedColorMode === 'dark' ? surahNumber : undefined;
   const [friends, setFriends] = useState<Friend[]>([]);
   const [loading, setLoading] = useState(true);
   const [sentTo, setSentTo] = useState<Set<string>>(new Set());
