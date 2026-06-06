@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Pause, Bookmark, CheckCircle2, Share2 } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { Button } from '@/components/ui/button';
@@ -216,6 +216,10 @@ const AyahCard: React.FC<AyahCardProps> = ({
     if (!liveTajweedActive) return arabicText;
     return tajweedRenderer.applyLive(arabicText);
   }, [liveTajweedActive, tajweedRenderer, arabicText]);
+
+  useEffect(() => {
+    if (liveTajweedActive) tajweedRenderer.ensureLive(surahNumber, { loadFonts: 'await' }).catch(() => {});
+  }, [liveTajweedActive, surahNumber, tajweedRenderer]);
 
   // Staggered fade-in caused visible "cards popping in" stutter on surah open,
   // especially with content-visibility reflow + backdrop-blur. Disable it.
