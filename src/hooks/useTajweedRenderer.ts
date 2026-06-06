@@ -30,9 +30,10 @@ export interface TajweedRenderer {
    * `buildTajweedForSurah`, so it is a noop; dark needs the COLRv1
    * dark-palette font (with Firefox OT-SVG fallback).
    */
-  ensureLive: (surahNumber: number) => Promise<void>;
-  /** Rewrite tajweed HTML for live on-screen rendering in the active mode. */
-  applyLive: (html: string) => string;
+  ensureLive: (
+    surahNumber: number,
+    options?: { loadFonts?: 'idle' | 'await' },
+  ) => Promise<void>;
   /** Build a per-ayah tajweed HTML map for a surah in the active mode. */
   buildForSurah: (
     surahNumber: number,
