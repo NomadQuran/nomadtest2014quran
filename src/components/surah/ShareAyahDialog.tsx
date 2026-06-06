@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { toPng } from 'html-to-image';
 import { useQuran } from '@/context/QuranContext';
-import { ensureColrv2OtSvgTajweedForSurah, swapTajweedToOtSvgDarkInDom } from '@/lib/tajweedOverlay';
+import { ensureCaptureSafeTajweedForSurah, swapTajweedToCaptureSafeInDom } from '@/lib/tajweedOverlay';
 
 interface Friend {
   id: string;
@@ -42,17 +42,17 @@ const getThemeColors = () => {
 const captureCardImage = async (
   cardEl: HTMLDivElement,
   solidColor?: string,
-  darkTajweedSurah?: number,
+  tajweedCapture?: { surahNumber: number; mode: 'dark' | 'light' },
 ): Promise<string | null> => {
   try {
     const { themeBg, themeCard } = getThemeColors();
 
     let restore: (() => void) | null = null;
-    if (darkTajweedSurah) {
+    if (tajweedCapture) {
       try {
-        await ensureColrv2OtSvgTajweedForSurah(darkTajweedSurah, { loadFonts: 'await' });
+        await ensureCaptureSafeTajweedForSurah(tajweedCapture.surahNumber, tajweedCapture.mode, { loadFonts: 'await' });
       } catch { /* ignore */ }
-      restore = swapTajweedToOtSvgDarkInDom(cardEl);
+      restore = swapTajweedToCaptureSafeInDom(cardEl, tajweedCapture.mode);
       // Let the browser apply the font swap before snapshotting.
       await new Promise((r) => requestAnimationFrame(() => r(null)));
     }
@@ -113,7 +113,7 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
   solidColor,
 }) => {
   const { useTajweed, tajweedColorMode } = useQuran();
-  const darkTajweedSurah = useTajweed && tajweedColorMode === 'dark' ? surahNumber : undefined;
+  const tajweedCapture = useTajweed ? { surahNumber, mode: tajweedColorMode } : undefined;
   const [friends, setFriends] = useState<Friend[]>([]);
   const [loading, setLoading] = useState(true);
   const [sentTo, setSentTo] = useState<Set<string>>(new Set());
@@ -163,7 +163,7 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
     // Capture and upload the card image
     let imageUrl: string | null = null;
     if (cardRef.current) {
-      const dataUrl = await captureCardImage(cardRef.current, solidColor, darkTajweedSurah);
+      const dataUrl = await captureCardImage(cardRef.current, solidColor, tajweedCapture);
       if (dataUrl) {
         imageUrl = await uploadCardImage(dataUrl, surahNumber, ayahNumber);
       }
