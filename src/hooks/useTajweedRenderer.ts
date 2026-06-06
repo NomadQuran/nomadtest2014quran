@@ -64,8 +64,8 @@ export function createTajweedRenderer(
     mode,
     useTajweed,
     isDark,
-    ensureLive: (surahNumber) =>
-      isDark ? ensureColrv2TajweedForSurah(surahNumber) : Promise.resolve(),
+    ensureLive: (surahNumber, options) =>
+      isDark ? ensureColrv2TajweedForSurah(surahNumber, options) : Promise.resolve(),
     applyLive: (html) => (isDark ? toColrv2TajweedHtml(html) : html),
     buildForSurah: (surahNumber, kfgqpcAyahs, options) =>
       buildTajweedForSurahWithMode(surahNumber, kfgqpcAyahs, mode, options),
