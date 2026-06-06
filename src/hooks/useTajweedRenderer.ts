@@ -34,6 +34,8 @@ export interface TajweedRenderer {
     surahNumber: number,
     options?: { loadFonts?: 'idle' | 'await' },
   ) => Promise<void>;
+  /** Rewrite tajweed HTML for live on-screen rendering in the active mode. */
+  applyLive: (html: string) => string;
   /** Build a per-ayah tajweed HTML map for a surah in the active mode. */
   buildForSurah: (
     surahNumber: number,
