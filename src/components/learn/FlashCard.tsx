@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { RotateCcw, Volume2, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import TajweedText from '@/components/quran/TajweedText';
 
 interface FlashCardProps {
   arabicText: string;
@@ -57,11 +57,11 @@ const FlashCard: React.FC<FlashCardProps> = ({
           
           <div className="flex-1 flex items-center justify-center overflow-y-auto">
             {useTajweed ? (
-              <p 
+              <TajweedText
+                html={arabicText}
                 className="text-center break-words"
                 style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.8', color: 'hsl(var(--learn-quiz-arabic))' }}
                 dir="rtl"
-                dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
               />
             ) : (
               <p

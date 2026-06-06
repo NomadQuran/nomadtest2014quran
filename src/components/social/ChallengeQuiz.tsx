@@ -8,7 +8,7 @@ import { useQuran } from '@/context/QuranContext';
 import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
 import { useTajweedRenderer } from '@/hooks/useTajweedRenderer';
-import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import TajweedText from '@/components/quran/TajweedText';
 
 interface AyahData {
   ayahNumber: number;
@@ -185,11 +185,11 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
         <Card className="p-6">
           <p className="text-xs text-muted-foreground mb-2">Ayah {current.ayahNumber}</p>
           {useTajweed && current.tajweedHtml ? (
-            <p 
+            <TajweedText
+              html={current.tajweedHtml}
               className="text-center"
               style={{ fontSize: '1.5rem', lineHeight: '2.8' }}
               dir="rtl"
-              dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(current.tajweedHtml) }}
             />
           ) : (
             <p className="arabic-text text-right" dir="rtl">

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useQuran } from '@/context/QuranContext';
 import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { cn } from '@/lib/utils';
-import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import TajweedText from '@/components/quran/TajweedText';
 
 interface RecitationTestProps {
   arabicText: string;
@@ -91,10 +91,10 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
         style={{ backgroundColor: 'hsl(var(--learn-quiz-card))' }}
       >
         {useTajweed ? (
-          <p 
+          <TajweedText
+            html={arabicText}
             className="tajweed-text text-center"
             style={{ fontSize: '1.85rem', lineHeight: '2.8', color: 'hsl(var(--learn-quiz-arabic))' }}
-            dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
           />
         ) : (
           <p

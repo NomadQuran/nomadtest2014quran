@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useQuran } from '@/context/QuranContext';
 import { useQuranAudio } from '@/hooks/useQuranAudio';
-import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import TajweedText from '@/components/quran/TajweedText';
 
 type QuizMode = 'flashcard' | 'audio' | 'fillblank' | 'choice';
 
@@ -154,10 +154,10 @@ const QuizCard: React.FC<QuizCardProps> = ({
             
             <div className="flex-1 min-h-0 overflow-y-auto flex items-center justify-center px-1">
               {useTajweed ? (
-                <p 
+                <TajweedText
+                  html={displayedContent.arabicText}
                   className="tajweed-text text-center break-words"
                   style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.4', color: 'hsl(var(--learn-quiz-arabic))' }}
-                  dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(displayedContent.arabicText) }}
                 />
               ) : (
                 <p
@@ -276,7 +276,8 @@ const QuizCard: React.FC<QuizCardProps> = ({
                 }}
               >
                 {isTajweedChoice ? (
-                  <p
+                  <TajweedText
+                    html={choice}
                     className="tajweed-text text-center w-full break-words"
                     style={{
                       fontSize: 'clamp(1.45rem, 5.5vw, 1.85rem)',
@@ -284,7 +285,6 @@ const QuizCard: React.FC<QuizCardProps> = ({
                       color: 'hsl(var(--learn-quiz-arabic))',
                     }}
                     dir="rtl"
-                    dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(choice) }}
                   />
                 ) : (
                   <p
@@ -339,10 +339,10 @@ const QuizCard: React.FC<QuizCardProps> = ({
         <div className="text-center mb-6">
           <span className="text-sm text-muted-foreground">{surahName} : {ayahNumber}</span>
           {useTajweed ? (
-            <p 
+            <TajweedText
+              html={arabicText}
               className="tajweed-text text-center mt-4 mb-6"
               style={{ fontSize: '1.5rem', lineHeight: '2.4', color: 'hsl(var(--learn-quiz-arabic))' }}
-              dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
             />
           ) : (
             <p className="arabic-text text-2xl leading-loose mt-4 mb-6" style={{ color: 'hsl(var(--learn-quiz-arabic))' }}>
@@ -413,11 +413,11 @@ const QuizCard: React.FC<QuizCardProps> = ({
       <div className="my-6">
         <p className="text-muted-foreground text-center mb-4">Complete the verse:</p>
         {useTajweed ? (
-          <p 
+          <TajweedText
+            html={displayText}
             className="tajweed-text leading-loose text-center"
             style={{ fontSize: '1.5rem', lineHeight: '2.5', color: 'hsl(var(--learn-quiz-arabic))' }}
             dir="rtl"
-            dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(displayText) }}
           />
         ) : (
           <p className="arabic-text text-2xl leading-loose text-center" dir="rtl" style={{ color: 'hsl(var(--learn-quiz-arabic))' }}>

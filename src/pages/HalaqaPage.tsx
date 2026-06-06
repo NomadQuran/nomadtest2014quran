@@ -35,7 +35,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { prefetchTajweedData } from '@/lib/tajweedOverlay';
 import { useTajweedRenderer } from '@/hooks/useTajweedRenderer';
-import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import TajweedText from '@/components/quran/TajweedText';
 
 interface ParticipantProfile {
   id: string;
@@ -580,11 +580,10 @@ const HalaqaPage: React.FC = () => {
                         : `${2.1 * arabicFontSize}rem`;
                       return isTajweed ? (
                         <div className="rounded-xl text-center overflow-hidden border border-border/30 mb-4" style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}>
-                          <div
+                          <TajweedText
+                            html={arabicText || '...'}
                             className="tajweed-text text-center inline-block"
                             style={{ fontSize: fontSizeRem, direction: 'rtl', padding: '1rem', maxWidth: '100%' }}
-                            lang="ar"
-                            dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText || '...') }}
                           />
                         </div>
                       ) : (
