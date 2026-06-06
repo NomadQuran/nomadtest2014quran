@@ -92,7 +92,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
       setLoading(false);
     };
     load();
-  }, [surahNumber, sessionLimit, selectedEdition, useTajweed, tajweedRenderer]);
+  }, [surahNumber, sessionLimit, selectedEdition, useTajweed, tajweedRenderer, fetchSurah]);
 
   const setupQuestion = (queue: AyahData[], index: number, all: AyahData[]) => {
     const correct = queue[index].translation;
