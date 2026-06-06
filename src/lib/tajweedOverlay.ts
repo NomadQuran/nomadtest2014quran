@@ -311,6 +311,29 @@ export function ensureColrv2TajweedForSurah(
 }
 
 /**
+ * Ensure the OT-SVG dark variant is loaded — used by share-image capture
+ * where html-to-image cannot serialize CSS `font-palette`. The OT-SVG font
+ * has colors baked into the glyph outlines, so it renders correctly inside
+ * the foreignObject → PNG pipeline.
+ */
+export function ensureColrv2OtSvgTajweedForSurah(
+  surahNumber: number,
+  options?: { loadFonts?: 'idle' | 'await' },
+): Promise<void> {
+  return ensureVariantTajweedForSurah(surahNumber, 'colrv2-otsvg', options);
+}
+
+/**
+ * Rewrite tajweed HTML to use the OT-SVG dark variant. Strips any
+ * `font-palette` declaration (the OT-SVG font bakes colors into glyphs).
+ */
+export function toColrv2OtSvgTajweedHtml(html: string): string {
+  return html
+    .replace(/font-family:'p(\d+)-v4(?:-colrv2)?',serif/g, "font-family:'p$1-v4-colrv2-otsvg',serif")
+    .replace(/;font-palette:[^;"']+/g, '');
+}
+
+/**
  * Rewrite tajweed HTML to use a non-default font-family suffix. Cheap regex
  * swap of the `pX-v4` font-family tokens emitted by buildTajweedForSurah.
  */
