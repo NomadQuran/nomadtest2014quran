@@ -154,9 +154,9 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
             const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
             tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
             if (tajweedColorMode === 'dark' && tajweedMap) {
-              await ensureColrv2TajweedForSurah(num, { loadFonts: 'await' }).catch(() => {});
+              await ensureColrv2OtSvgTajweedForSurah(num, { loadFonts: 'await' }).catch(() => {});
               tajweedMap = new Map(
-                Array.from(tajweedMap.entries()).map(([k, v]) => [k, toColrv2TajweedHtml(v)])
+                Array.from(tajweedMap.entries()).map(([k, v]) => [k, toColrv2OtSvgTajweedHtml(v)])
               );
             }
           }
