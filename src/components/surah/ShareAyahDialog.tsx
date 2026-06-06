@@ -8,7 +8,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { toPng } from 'html-to-image';
-import { useQuran } from '@/context/QuranContext';
 import { createTajweedRenderer, useTajweedRenderer } from '@/hooks/useTajweedRenderer';
 import type { TajweedRenderer } from '@/hooks/useTajweedRenderer';
 
