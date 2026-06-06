@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X, Swords } from 'lucide-react';
-import { buildTajweedForSurahWithMode } from '@/lib/tajweedOverlay';
+import { useTajweedRenderer } from '@/hooks/useTajweedRenderer';
 import Header from '@/components/layout/Header';
 import QuizCard from '@/components/learn/QuizCard';
 import FillInBlankCard from '@/components/learn/FillInBlankCard';
@@ -64,7 +64,8 @@ interface GameState {
 }
 
 const LearnPage: React.FC = () => {
-  const { showTransliteration, progress, updateProgress, selectedEdition, useTajweed, tajweedColorMode } = useQuran();
+  const { showTransliteration, progress, updateProgress, selectedEdition, useTajweed } = useQuran();
+  const tajweedRenderer = useTajweedRenderer();
   const { fetchSurah, loading } = useQuranData();
   const { fetchSurahWords } = useWordByWord();
   const { profile, syncXP, addWeeklyXP, isAuthenticated } = useProfile();
@@ -323,7 +324,7 @@ const LearnPage: React.FC = () => {
         let tajweedMap: Map<number, string> | null = null;
         if (useTajweed) {
           const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-          tajweedMap = await buildTajweedForSurahWithMode(surahNumber, kfgqpcAyahs, tajweedColorMode, { loadFonts: 'await' });
+          tajweedMap = await tajweedRenderer.buildForSurah(surahNumber, kfgqpcAyahs, { loadFonts: 'await' });
         }
 
         const sessionData = shuffleArray(data.arabic.map((arabic, index) => ({
@@ -373,7 +374,7 @@ const LearnPage: React.FC = () => {
           let tajweedMap: Map<number, string> | null = null;
           if (useTajweed) {
             const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-            tajweedMap = await buildTajweedForSurahWithMode(num, kfgqpcAyahs, tajweedColorMode, { loadFonts: 'await' });
+            tajweedMap = await tajweedRenderer.buildForSurah(num, kfgqpcAyahs, { loadFonts: 'await' });
           }
 
           for (const ayahNum of ayahNums) {
