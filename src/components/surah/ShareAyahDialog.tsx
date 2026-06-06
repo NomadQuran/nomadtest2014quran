@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { toPng } from 'html-to-image';
 import { useQuran } from '@/context/QuranContext';
-import { useTajweedRenderer } from '@/hooks/useTajweedRenderer';
+import { createTajweedRenderer, useTajweedRenderer } from '@/hooks/useTajweedRenderer';
 import type { TajweedRenderer } from '@/hooks/useTajweedRenderer';
 
 interface Friend {
@@ -114,7 +114,11 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
   solidColor,
 }) => {
   const tajweedRenderer = useTajweedRenderer();
-  const tajweedCapture = tajweedRenderer.useTajweed ? { surahNumber, renderer: tajweedRenderer } : undefined;
+  const captureRenderer = useMemo(
+    () => createTajweedRenderer(solidColor ? 'light' : tajweedRenderer.mode, tajweedRenderer.useTajweed),
+    [solidColor, tajweedRenderer.mode, tajweedRenderer.useTajweed],
+  );
+  const tajweedCapture = captureRenderer.useTajweed ? { surahNumber, renderer: captureRenderer } : undefined;
   const [friends, setFriends] = useState<Friend[]>([]);
   const [loading, setLoading] = useState(true);
   const [sentTo, setSentTo] = useState<Set<string>>(new Set());
