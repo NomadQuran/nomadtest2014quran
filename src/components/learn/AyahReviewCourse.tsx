@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { ArrowLeft, Clock, Flame, Trophy, Brain, CheckCircle, XCircle } from 'lucide-react';
 import { debouncedSaveLearningData } from '@/hooks/useCloudSync';
 import { supabase } from '@/integrations/supabase/client';
-import { buildTajweedForSurah, ensureColrv2OtSvgTajweedForSurah, toColrv2OtSvgTajweedHtml } from '@/lib/tajweedOverlay';
+import { buildTajweedForSurahWithMode } from '@/lib/tajweedOverlay';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -118,15 +118,18 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     });
   }, [progress]);
 
-  // Prevent loading effect from re-firing mid-session
-  const hasLoadedRef = useRef(false);
+  // Reload if persisted Tajweed settings hydrate after a full app reload.
+  const loadedSettingsKeyRef = useRef<string | null>(null);
 
   // Load ayah data for review (runs once)
   useEffect(() => {
-    if (hasLoadedRef.current) return;
+    const settingsKey = `${useTajweed}:${tajweedColorMode}:${selectedEdition?.id || 'default'}:${gameMode}:${sessionLimit}`;
+    if (loadedSettingsKeyRef.current === settingsKey) return;
+    loadedSettingsKeyRef.current = settingsKey;
 
     const loadAyahData = async () => {
       setIsLoading(true);
+      setReviewQueue([]);
       
       // Group by surah for efficient fetching
       const surahGroups = ayahsDueForReview.reduce((acc, p) => {
@@ -152,13 +155,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
           let tajweedMap: Map<number, string> | null = null;
           if (useTajweed) {
             const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-            tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
-            if (tajweedColorMode === 'dark' && tajweedMap) {
-              await ensureColrv2OtSvgTajweedForSurah(num, { loadFonts: 'await' }).catch(() => {});
-              tajweedMap = new Map(
-                Array.from(tajweedMap.entries()).map(([k, v]) => [k, toColrv2OtSvgTajweedHtml(v)])
-              );
-            }
+            tajweedMap = await buildTajweedForSurahWithMode(num, kfgqpcAyahs, tajweedColorMode, { loadFonts: 'await' });
           }
 
           const translationByAyah = new Map(data.translation.map(a => [a.numberInSurah, a.text] as const));
@@ -187,7 +184,6 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       // Shuffle the queue and limit session size
       const shuffled = [...allAyahData].sort(() => Math.random() - 0.5);
       const limitedQueue = shuffled.slice(0, sessionLimit);
-      hasLoadedRef.current = true;
       setReviewQueue(limitedQueue);
       // Setup the first question immediately with the queue data
       if (limitedQueue.length > 0) {
@@ -198,7 +194,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
 
     loadAyahData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ayahsDueForReview]);
+  }, [ayahsDueForReview, useTajweed, tajweedColorMode, selectedEdition?.id, gameMode, sessionLimit]);
 
   const currentAyah = reviewQueue[currentIndex];
 

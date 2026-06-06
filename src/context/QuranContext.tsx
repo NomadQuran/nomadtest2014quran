@@ -205,6 +205,18 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       localStorage.setItem('quran-translation', JSON.stringify(profile.show_translation));
       setUseTajweedState(profile.use_tajweed);
       localStorage.setItem('quran-tajweed', JSON.stringify(profile.use_tajweed));
+      const localTajweedColorMode = localStorage.getItem('quran-tajweed-color-mode');
+      const localModeIsValid = localTajweedColorMode === 'light' || localTajweedColorMode === 'dark';
+      const hasSyncedTajweedColorMode = localStorage.getItem('quran-tajweed-color-mode-cloud-synced') === 'true';
+      if (localModeIsValid && !hasSyncedTajweedColorMode) {
+        setTajweedColorModeState(localTajweedColorMode);
+        updateSettings({ tajweed_color_mode: localTajweedColorMode });
+        localStorage.setItem('quran-tajweed-color-mode-cloud-synced', 'true');
+      } else if (profile.tajweed_color_mode === 'light' || profile.tajweed_color_mode === 'dark') {
+        setTajweedColorModeState(profile.tajweed_color_mode);
+        localStorage.setItem('quran-tajweed-color-mode', profile.tajweed_color_mode);
+        localStorage.setItem('quran-tajweed-color-mode-cloud-synced', 'true');
+      }
       
       // Load tajweed theme
       if (profile.tajweed_theme_id) {
@@ -406,7 +418,11 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const setTajweedColorMode = useCallback((mode: 'dark' | 'light') => {
     setTajweedColorModeState(mode);
     localStorage.setItem('quran-tajweed-color-mode', mode);
-  }, []);
+    if (isAuthenticated) {
+      updateSettings({ tajweed_color_mode: mode });
+      localStorage.setItem('quran-tajweed-color-mode-cloud-synced', 'true');
+    }
+  }, [isAuthenticated, updateSettings]);
 
   // Handle tajweed theme change
   const setTajweedTheme = useCallback((theme: TajweedTheme) => {

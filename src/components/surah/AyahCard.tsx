@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
-import { toColrv2TajweedHtml, ensureColrv2OtSvgTajweedForSurah, swapTajweedToOtSvgDarkInDom } from '@/lib/tajweedOverlay';
+import { toColrv2TajweedHtml, ensureCaptureSafeTajweedForSurah, swapTajweedToCaptureSafeInDom } from '@/lib/tajweedOverlay';
 import ShareAyahDialog from './ShareAyahDialog';
 
 interface AyahCardProps {
@@ -142,11 +142,11 @@ const AyahCard: React.FC<AyahCardProps> = ({
     if (cardRef.current) {
       let restore: (() => void) | null = null;
       try {
-        if (useColrv2Tajweed) {
+        if (isTajweed && useTajweed) {
           try {
-            await ensureColrv2OtSvgTajweedForSurah(surahNumber, { loadFonts: 'await' });
+            await ensureCaptureSafeTajweedForSurah(surahNumber, tajweedColorMode, { loadFonts: 'await' });
           } catch { /* ignore */ }
-          restore = swapTajweedToOtSvgDarkInDom(cardRef.current);
+          restore = swapTajweedToCaptureSafeInDom(cardRef.current, tajweedColorMode);
           await new Promise((r) => requestAnimationFrame(() => r(null)));
         }
         const dataUrl = await toPng(cardRef.current, {
