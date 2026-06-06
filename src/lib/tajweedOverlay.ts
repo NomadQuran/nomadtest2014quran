@@ -299,8 +299,11 @@ async function ensureVariantTajweedForSurah(
   });
 }
 
-export function ensureLightTajweedForSurah(surahNumber: number): Promise<void> {
-  return ensureVariantTajweedForSurah(surahNumber, 'light');
+export function ensureLightTajweedForSurah(
+  surahNumber: number,
+  options?: { loadFonts?: 'idle' | 'await' },
+): Promise<void> {
+  return ensureVariantTajweedForSurah(surahNumber, 'light', options);
 }
 
 export function ensureColrv2TajweedForSurah(
@@ -337,7 +340,7 @@ export function ensureCaptureSafeTajweedForSurah(
  */
 export function toColrv2OtSvgTajweedHtml(html: string): string {
   return html
-    .replace(/font-family:'p(\d+)-v4(?:-colrv2)?',serif/g, "font-family:'p$1-v4-colrv2-otsvg',serif")
+    .replace(/font-family:\s*'p(\d+)-v4(?:-colrv2-otsvg|-colrv2|-light)?'\s*,\s*serif/g, "font-family:'p$1-v4-colrv2-otsvg',serif")
     .replace(/;font-palette:[^;"']+/g, '');
 }
 
@@ -379,7 +382,13 @@ export function swapTajweedToCaptureSafeInDom(root: HTMLElement, mode: 'dark' | 
  */
 export function toLightTajweedHtml(html: string): string {
   return html
-    .replace(/font-family:'p(\d+)-v4(?:-colrv2|-colrv2-otsvg)?',serif/g, "font-family:'p$1-v4-light',serif")
+    .replace(/font-family:\s*'p(\d+)-v4(?:-colrv2-otsvg|-colrv2|-light)?'\s*,\s*serif/g, "font-family:'p$1-v4-light',serif")
+    .replace(/;font-palette:[^;"']+/g, '');
+}
+
+export function toBaseTajweedHtml(html: string): string {
+  return html
+    .replace(/font-family:\s*'p(\d+)-v4(?:-colrv2-otsvg|-colrv2|-light)?'\s*,\s*serif/g, "font-family:'p$1-v4',serif")
     .replace(/;font-palette:[^;"']+/g, '');
 }
 
@@ -388,9 +397,9 @@ export function toCaptureSafeTajweedHtml(html: string, mode: 'dark' | 'light'): 
 }
 
 export function toColrv2TajweedHtml(html: string): string {
-  if (isFirefox) return html.replace(/p(\d+)-v4(?!-)/g, 'p$1-v4-colrv2');
+  if (isFirefox) return html.replace(/p(\d+)-v4(?:-colrv2-otsvg|-colrv2|-light)?/g, 'p$1-v4-colrv2');
   return html.replace(
-    /font-family:'p(\d+)-v4',serif/g,
+    /font-family:\s*'p(\d+)-v4(?:-colrv2-otsvg|-colrv2|-light)?'\s*,\s*serif/g,
     "font-family:'p$1-v4-colrv2',serif;font-palette:--p$1-v4-colrv2-dark",
   );
 }
@@ -462,14 +471,18 @@ export async function buildTajweedForSurahWithMode(
   mode: 'dark' | 'light',
   options: { loadFonts?: 'idle' | 'await' | 'none' } = {},
 ): Promise<Map<number, string>> {
-  const shouldUseCaptureSafeDark = mode === 'dark';
+  const useVariantFont = mode === 'dark' || mode === 'light';
   const baseMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs, {
     ...options,
-    loadFonts: shouldUseCaptureSafeDark ? 'none' : options.loadFonts,
+    loadFonts: useVariantFont ? 'none' : options.loadFonts,
   });
-  if (!shouldUseCaptureSafeDark || baseMap.size === 0) return baseMap;
-  await ensureColrv2OtSvgTajweedForSurah(surahNumber, { loadFonts: options.loadFonts === 'none' ? 'idle' : 'await' }).catch(() => {});
-  return new Map(Array.from(baseMap.entries()).map(([k, v]) => [k, toColrv2OtSvgTajweedHtml(v)]));
+  if (baseMap.size === 0) return baseMap;
+  if (mode === 'dark') {
+    await ensureColrv2OtSvgTajweedForSurah(surahNumber, { loadFonts: options.loadFonts === 'none' ? 'idle' : 'await' }).catch(() => {});
+    return new Map(Array.from(baseMap.entries()).map(([k, v]) => [k, toColrv2OtSvgTajweedHtml(v)]));
+  }
+  await ensureVariantTajweedForSurah(surahNumber, 'light', { loadFonts: options.loadFonts === 'none' ? 'idle' : 'await' }).catch(() => {});
+  return new Map(Array.from(baseMap.entries()).map(([k, v]) => [k, toLightTajweedHtml(v)]));
 }
 
 /**

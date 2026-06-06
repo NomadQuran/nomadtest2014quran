@@ -11,9 +11,11 @@ import { useQuran } from '@/context/QuranContext';
 import {
   buildTajweedForSurahWithMode,
   ensureCaptureSafeTajweedForSurah,
-  ensureColrv2TajweedForSurah,
+  ensureColrv2OtSvgTajweedForSurah,
+  ensureLightTajweedForSurah,
   swapTajweedToCaptureSafeInDom,
-  toColrv2TajweedHtml,
+  toLightTajweedHtml,
+  toColrv2OtSvgTajweedHtml,
 } from '@/lib/tajweedOverlay';
 
 export type TajweedColorMode = 'dark' | 'light';
@@ -67,8 +69,8 @@ export function createTajweedRenderer(
     useTajweed,
     isDark,
     ensureLive: (surahNumber, options) =>
-      isDark ? ensureColrv2TajweedForSurah(surahNumber, options) : Promise.resolve(),
-    applyLive: (html) => (isDark ? toColrv2TajweedHtml(html) : html),
+      isDark ? ensureColrv2OtSvgTajweedForSurah(surahNumber, options) : ensureLightTajweedForSurah(surahNumber, options),
+    applyLive: (html) => (isDark ? toColrv2OtSvgTajweedHtml(html) : toLightTajweedHtml(html)),
     buildForSurah: (surahNumber, kfgqpcAyahs, options) =>
       buildTajweedForSurahWithMode(surahNumber, kfgqpcAyahs, mode, options),
     ensureCaptureSafe: (surahNumber, options) =>

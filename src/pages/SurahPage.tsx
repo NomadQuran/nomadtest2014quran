@@ -23,7 +23,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
-import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
+import { prefetchTajweedData } from '@/lib/tajweedOverlay';
 import { useTajweedRenderer } from '@/hooks/useTajweedRenderer';
 import NomadMenu, { recordSurahVisit, toggleAyahBookmark } from '@/components/home/NomadMenu';
 import SurahDisplayToggles from '@/components/surah/SurahDisplayToggles';
@@ -631,13 +631,7 @@ const SurahPage: React.FC = () => {
       if (useTajweed) {
         const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
         try {
-          const needsDarkTajweedFont = !solidWhiteCard && !solidBeigeCard && tajweedRenderer.isDark;
-          const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs, {
-            loadFonts: needsDarkTajweedFont ? 'none' : 'await',
-          });
-          if (needsDarkTajweedFont) {
-            await tajweedRenderer.ensureLive(num, { loadFonts: 'await' });
-          }
+          const tajweedMap = await tajweedRenderer.buildForSurah(num, kfgqpcAyahs, { loadFonts: 'await' });
           if (cancelled) return;
           if (tajweedMap.size > 0) {
             const withTajweed = initialAyahs.map((ayah, i) => {
@@ -725,7 +719,7 @@ const SurahPage: React.FC = () => {
       // objects for rows whose overlay actually changes; reuse identical
       // references for the rest so React.memo on AyahRow short-circuits.
       const kfgqpcAyahs = ayahs.map((a, i) => ({ verse: i + 1, text: a.plainArabic }));
-      buildTajweedForSurah(surahNum, kfgqpcAyahs).then((tajweedMap) => {
+      tajweedRenderer.buildForSurah(surahNum, kfgqpcAyahs, { loadFonts: 'await' }).then((tajweedMap) => {
         if (cancelled) return;
         if (tajweedMap.size === 0) return;
         let changed = false;

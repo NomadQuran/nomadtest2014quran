@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Pause, Bookmark, CheckCircle2, Share2 } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { Button } from '@/components/ui/button';
@@ -203,10 +203,9 @@ const AyahCard: React.FC<AyahCardProps> = ({
   const effectiveTajweedFontSizeRem = `${2.1 * tajweedFontSize}rem`;
   const isFatihaBismillah = surahNumber === 1 && ayahNumber === 1;
 
-  // Mode-aware tajweed renderer built from the prop-lifted color mode. Solid
-  // white/beige cards always force the Light (COLRv1) palette so colors stay
-  // legible on a bright background regardless of the user's tajweedColorMode.
-  const effectiveColorMode = isSolidOverride ? 'light' : tajweedColorMode;
+  // Mode-aware tajweed renderer built from the prop-lifted color mode. The
+  // persisted setting must win globally, including solid-card share previews.
+  const effectiveColorMode = tajweedColorMode;
   const tajweedRenderer = useMemo(
     () => createTajweedRenderer(effectiveColorMode, useTajweed),
     [effectiveColorMode, useTajweed],
@@ -216,6 +215,10 @@ const AyahCard: React.FC<AyahCardProps> = ({
     if (!liveTajweedActive) return arabicText;
     return tajweedRenderer.applyLive(arabicText);
   }, [liveTajweedActive, tajweedRenderer, arabicText]);
+
+  useEffect(() => {
+    if (liveTajweedActive) tajweedRenderer.ensureLive(surahNumber, { loadFonts: 'await' }).catch(() => {});
+  }, [liveTajweedActive, surahNumber, tajweedRenderer]);
 
   // Staggered fade-in caused visible "cards popping in" stutter on surah open,
   // especially with content-visibility reflow + backdrop-blur. Disable it.
