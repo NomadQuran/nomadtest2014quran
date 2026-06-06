@@ -140,7 +140,15 @@ const AyahCard: React.FC<AyahCardProps> = ({
     // Capture the card as an image
     let imageFile: File | undefined;
     if (cardRef.current) {
+      let restore: (() => void) | null = null;
       try {
+        if (useColrv2Tajweed) {
+          try {
+            await ensureColrv2OtSvgTajweedForSurah(surahNumber, { loadFonts: 'await' });
+          } catch { /* ignore */ }
+          restore = swapTajweedToOtSvgDarkInDom(cardRef.current);
+          await new Promise((r) => requestAnimationFrame(() => r(null)));
+        }
         const dataUrl = await toPng(cardRef.current, {
           backgroundColor: themeBg,
           pixelRatio: 2,
@@ -156,6 +164,8 @@ const AyahCard: React.FC<AyahCardProps> = ({
         imageFile = new File([blob], `quran-${surahNumber}-${ayahNumber}.png`, { type: 'image/png' });
       } catch {
         // Fall through to link-only
+      } finally {
+        restore?.();
       }
     }
 
