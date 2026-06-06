@@ -356,15 +356,13 @@ export function swapTajweedToCaptureSafeInDom(root: HTMLElement, mode: 'dark' | 
   const targetSuffix = mode === 'dark' ? '-colrv2-otsvg' : '-light';
   nodes.forEach((el) => {
     const original = el.getAttribute('style');
-    if (!original || !/p\d+-v4/.test(original)) return;
-    let next = original.replace(
-      /font-family:'p(\d+)-v4(?:-colrv2|-colrv2-otsvg|-light)?',serif/g,
-      `font-family:'p$1-v4${targetSuffix}',serif`
-    );
-    next = next.replace(/;?\s*font-palette:[^;"']+/g, '');
-    if (next !== original) {
+    const pageMatch = (el.style.fontFamily || original || '').match(/p(\d+)-v4(?:-colrv2|-colrv2-otsvg|-light)?/);
+    if (!original || !pageMatch) return;
+    const nextFamily = `'p${pageMatch[1]}-v4${targetSuffix}', serif`;
+    if (el.style.fontFamily !== nextFamily || el.style.getPropertyValue('font-palette')) {
       touched.push({ el, original });
-      el.setAttribute('style', next);
+      el.style.fontFamily = nextFamily;
+      el.style.removeProperty('font-palette');
     }
   });
   return () => {
