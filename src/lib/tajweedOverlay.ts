@@ -323,6 +323,14 @@ export function ensureColrv2OtSvgTajweedForSurah(
   return ensureVariantTajweedForSurah(surahNumber, 'colrv2-otsvg', options);
 }
 
+export function ensureCaptureSafeTajweedForSurah(
+  surahNumber: number,
+  mode: 'dark' | 'light',
+  options?: { loadFonts?: 'idle' | 'await' },
+): Promise<void> {
+  return ensureVariantTajweedForSurah(surahNumber, mode === 'dark' ? 'colrv2-otsvg' : 'light', options);
+}
+
 /**
  * Rewrite tajweed HTML to use the OT-SVG dark variant. Strips any
  * `font-palette` declaration (the OT-SVG font bakes colors into glyphs).
@@ -339,14 +347,19 @@ export function toColrv2OtSvgTajweedHtml(html: string): string {
  * Used by html-to-image capture flows that need the dark palette baked in.
  */
 export function swapTajweedToOtSvgDarkInDom(root: HTMLElement): () => void {
+  return swapTajweedToCaptureSafeInDom(root, 'dark');
+}
+
+export function swapTajweedToCaptureSafeInDom(root: HTMLElement, mode: 'dark' | 'light'): () => void {
   const touched: Array<{ el: HTMLElement; original: string | null }> = [];
   const nodes = root.querySelectorAll<HTMLElement>('[style*="-v4"]');
+  const targetSuffix = mode === 'dark' ? '-colrv2-otsvg' : '-light';
   nodes.forEach((el) => {
     const original = el.getAttribute('style');
     if (!original || !/p\d+-v4/.test(original)) return;
     let next = original.replace(
-      /font-family:'p(\d+)-v4(?:-colrv2)?',serif/g,
-      "font-family:'p$1-v4-colrv2-otsvg',serif"
+      /font-family:'p(\d+)-v4(?:-colrv2|-colrv2-otsvg|-light)?',serif/g,
+      `font-family:'p$1-v4${targetSuffix}',serif`
     );
     next = next.replace(/;?\s*font-palette:[^;"']+/g, '');
     if (next !== original) {
@@ -367,7 +380,13 @@ export function swapTajweedToOtSvgDarkInDom(root: HTMLElement): () => void {
  * swap of the `pX-v4` font-family tokens emitted by buildTajweedForSurah.
  */
 export function toLightTajweedHtml(html: string): string {
-  return html.replace(/p(\d+)-v4/g, 'p$1-v4-light');
+  return html
+    .replace(/font-family:'p(\d+)-v4(?:-colrv2|-colrv2-otsvg)?',serif/g, "font-family:'p$1-v4-light',serif")
+    .replace(/;font-palette:[^;"']+/g, '');
+}
+
+export function toCaptureSafeTajweedHtml(html: string, mode: 'dark' | 'light'): string {
+  return mode === 'dark' ? toColrv2OtSvgTajweedHtml(html) : toLightTajweedHtml(html);
 }
 
 export function toColrv2TajweedHtml(html: string): string {
