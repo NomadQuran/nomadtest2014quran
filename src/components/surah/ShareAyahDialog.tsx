@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { toPng } from 'html-to-image';
 import { useQuran } from '@/context/QuranContext';
-import { ensureColrv2OtSvgTajweedForSurah } from '@/lib/tajweedOverlay';
+import { ensureColrv2OtSvgTajweedForSurah, swapTajweedToOtSvgDarkInDom } from '@/lib/tajweedOverlay';
 
 interface Friend {
   id: string;
