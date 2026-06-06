@@ -458,6 +458,22 @@ export async function buildTajweedForSurah(
   return result;
 }
 
+export async function buildTajweedForSurahWithMode(
+  surahNumber: number,
+  kfgqpcAyahs: { verse: number; text: string }[],
+  mode: 'dark' | 'light',
+  options: { loadFonts?: 'idle' | 'await' | 'none' } = {},
+): Promise<Map<number, string>> {
+  const shouldUseCaptureSafeDark = mode === 'dark';
+  const baseMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs, {
+    ...options,
+    loadFonts: shouldUseCaptureSafeDark ? 'none' : options.loadFonts,
+  });
+  if (!shouldUseCaptureSafeDark || baseMap.size === 0) return baseMap;
+  await ensureColrv2OtSvgTajweedForSurah(surahNumber, { loadFonts: options.loadFonts === 'none' ? 'idle' : 'await' }).catch(() => {});
+  return new Map(Array.from(baseMap.entries()).map(([k, v]) => [k, toColrv2OtSvgTajweedHtml(v)]));
+}
+
 /**
  * Pre-fetch QCF V4 data for a surah (call early for faster rendering).
  */
