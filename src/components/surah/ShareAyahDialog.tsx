@@ -38,24 +38,71 @@ const getThemeColors = () => {
   return { themeBg, themeCard };
 };
 
+/**
+ * Swap any tajweed font-family in inline styles to the OT-SVG dark variant
+ * and strip font-palette declarations. The OT-SVG font bakes colors into
+ * glyph outlines, which html-to-image can serialize correctly (CSS
+ * `font-palette` is not preserved through foreignObject → PNG).
+ *
+ * Mutates the passed element. Returns a restore function.
+ */
+const swapTajweedToOtSvgDark = (root: HTMLElement): (() => void) => {
+  const touched: Array<{ el: HTMLElement; original: string | null }> = [];
+  const nodes = root.querySelectorAll<HTMLElement>('[style*="-v4"]');
+  nodes.forEach((el) => {
+    const original = el.getAttribute('style');
+    if (!original || !/p\d+-v4/.test(original)) return;
+    let next = original.replace(
+      /font-family:'p(\d+)-v4(?:-colrv2)?',serif/g,
+      "font-family:'p$1-v4-colrv2-otsvg',serif"
+    );
+    next = next.replace(/;?\s*font-palette:[^;"']+/g, '');
+    if (next !== original) {
+      touched.push({ el, original });
+      el.setAttribute('style', next);
+    }
+  });
+  return () => {
+    touched.forEach(({ el, original }) => {
+      if (original === null) el.removeAttribute('style');
+      else el.setAttribute('style', original);
+    });
+  };
+};
+
 /** Capture the ayah card as a PNG data URL */
 const captureCardImage = async (
   cardEl: HTMLDivElement,
-  solidColor?: string
+  solidColor?: string,
+  darkTajweedSurah?: number,
 ): Promise<string | null> => {
   try {
     const { themeBg, themeCard } = getThemeColors();
 
-    return await toPng(cardEl, {
-      backgroundColor: themeBg,
-      pixelRatio: 2,
-      style: {
-        borderColor: 'transparent',
-        backgroundColor: solidColor || themeCard,
-        backdropFilter: 'none',
-        opacity: '1',
-      } as Partial<CSSStyleDeclaration>,
-    });
+    let restore: (() => void) | null = null;
+    if (darkTajweedSurah) {
+      try {
+        await ensureColrv2OtSvgTajweedForSurah(darkTajweedSurah, { loadFonts: 'await' });
+      } catch { /* ignore */ }
+      restore = swapTajweedToOtSvgDark(cardEl);
+      // Let the browser apply the font swap before snapshotting.
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+    }
+
+    try {
+      return await toPng(cardEl, {
+        backgroundColor: themeBg,
+        pixelRatio: 2,
+        style: {
+          borderColor: 'transparent',
+          backgroundColor: solidColor || themeCard,
+          backdropFilter: 'none',
+          opacity: '1',
+        } as Partial<CSSStyleDeclaration>,
+      });
+    } finally {
+      restore?.();
+    }
   } catch {
     return null;
   }
