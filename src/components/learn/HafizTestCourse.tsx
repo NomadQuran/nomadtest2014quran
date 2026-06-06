@@ -79,7 +79,7 @@ const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose,
       setIsLoading(false);
     };
     loadAyahs();
-  }, [surahNumber, fetchSurah, selectedEdition, useTajweed]);
+  }, [surahNumber, fetchSurah, selectedEdition, useTajweed, tajweedColorMode]);
 
   const currentAyah = ayahs[currentIndex];
   const progressPercent = ayahs.length > 0 ? ((currentIndex + (isComplete ? 1 : 0)) / ayahs.length) * 100 : 0;
