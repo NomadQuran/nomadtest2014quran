@@ -337,7 +337,7 @@ export function ensureCaptureSafeTajweedForSurah(
  */
 export function toColrv2OtSvgTajweedHtml(html: string): string {
   return html
-    .replace(/font-family:'p(\d+)-v4(?:-colrv2)?',serif/g, "font-family:'p$1-v4-colrv2-otsvg',serif")
+    .replace(/font-family:\s*'p(\d+)-v4(?:-colrv2-otsvg|-colrv2|-light)?'\s*,\s*serif/g, "font-family:'p$1-v4-colrv2-otsvg',serif")
     .replace(/;font-palette:[^;"']+/g, '');
 }
 
@@ -379,7 +379,13 @@ export function swapTajweedToCaptureSafeInDom(root: HTMLElement, mode: 'dark' | 
  */
 export function toLightTajweedHtml(html: string): string {
   return html
-    .replace(/font-family:'p(\d+)-v4(?:-colrv2|-colrv2-otsvg)?',serif/g, "font-family:'p$1-v4-light',serif")
+    .replace(/font-family:\s*'p(\d+)-v4(?:-colrv2-otsvg|-colrv2|-light)?'\s*,\s*serif/g, "font-family:'p$1-v4-light',serif")
+    .replace(/;font-palette:[^;"']+/g, '');
+}
+
+export function toBaseTajweedHtml(html: string): string {
+  return html
+    .replace(/font-family:\s*'p(\d+)-v4(?:-colrv2-otsvg|-colrv2|-light)?'\s*,\s*serif/g, "font-family:'p$1-v4',serif")
     .replace(/;font-palette:[^;"']+/g, '');
 }
 
@@ -388,9 +394,9 @@ export function toCaptureSafeTajweedHtml(html: string, mode: 'dark' | 'light'): 
 }
 
 export function toColrv2TajweedHtml(html: string): string {
-  if (isFirefox) return html.replace(/p(\d+)-v4(?!-)/g, 'p$1-v4-colrv2');
+  if (isFirefox) return html.replace(/p(\d+)-v4(?:-colrv2-otsvg|-colrv2|-light)?/g, 'p$1-v4-colrv2');
   return html.replace(
-    /font-family:'p(\d+)-v4',serif/g,
+    /font-family:\s*'p(\d+)-v4(?:-colrv2-otsvg|-colrv2|-light)?'\s*,\s*serif/g,
     "font-family:'p$1-v4-colrv2',serif;font-palette:--p$1-v4-colrv2-dark",
   );
 }
