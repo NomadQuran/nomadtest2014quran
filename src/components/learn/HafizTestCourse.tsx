@@ -27,7 +27,7 @@ interface AyahData {
 }
 
 const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose, onPass, onFail }) => {
-  const { showTransliteration, useTajweed, selectedEdition, updateProgress, progress } = useQuran();
+  const { showTransliteration, useTajweed, tajweedColorMode, selectedEdition, updateProgress, progress } = useQuran();
   const { fetchSurah } = useQuranData();
   
   const [ayahs, setAyahs] = useState<AyahData[]>([]);
