@@ -11,6 +11,7 @@ export interface UserSettings {
   show_transliteration: boolean;
   show_translation: boolean;
   use_tajweed: boolean;
+  tajweed_color_mode: 'dark' | 'light';
   tajweed_theme_id: string;
   color_scheme: string;
   theme_mode: string;
@@ -43,6 +44,7 @@ export interface Profile {
   show_transliteration: boolean;
   show_translation: boolean;
   use_tajweed: boolean;
+  tajweed_color_mode: 'dark' | 'light';
   tajweed_theme_id: string;
   color_scheme: string;
   theme_mode: string;
