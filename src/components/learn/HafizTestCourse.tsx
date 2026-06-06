@@ -9,7 +9,7 @@ import { surahMap } from '@/data/surahs';
 import FlashCard from './FlashCard';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { toast } from 'sonner';
-import { buildTajweedForSurah, ensureColrv2OtSvgTajweedForSurah, toColrv2OtSvgTajweedHtml } from '@/lib/tajweedOverlay';
+import { buildTajweedForSurahWithMode } from '@/lib/tajweedOverlay';
 
 interface HafizTestCourseProps {
   surahNumber: number;
@@ -54,13 +54,7 @@ const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose,
         let tajweedMap: Map<number, string> | null = null;
         if (useTajweed) {
           const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-          tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
-          if (tajweedColorMode === 'dark' && tajweedMap) {
-            await ensureColrv2OtSvgTajweedForSurah(surahNumber, { loadFonts: 'await' }).catch(() => {});
-            tajweedMap = new Map(
-              Array.from(tajweedMap.entries()).map(([k, v]) => [k, toColrv2OtSvgTajweedHtml(v)])
-            );
-          }
+          tajweedMap = await buildTajweedForSurahWithMode(surahNumber, kfgqpcAyahs, tajweedColorMode, { loadFonts: 'await' });
         }
 
         const translationMap = new Map(data.translation.map(a => [a.numberInSurah, a.text]));
