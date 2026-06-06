@@ -8,6 +8,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { toPng } from 'html-to-image';
+import { useQuran } from '@/context/QuranContext';
+import { ensureColrv2OtSvgTajweedForSurah, swapTajweedToOtSvgDarkInDom } from '@/lib/tajweedOverlay';
 
 interface Friend {
   id: string;
@@ -39,21 +41,36 @@ const getThemeColors = () => {
 /** Capture the ayah card as a PNG data URL */
 const captureCardImage = async (
   cardEl: HTMLDivElement,
-  solidColor?: string
+  solidColor?: string,
+  darkTajweedSurah?: number,
 ): Promise<string | null> => {
   try {
     const { themeBg, themeCard } = getThemeColors();
 
-    return await toPng(cardEl, {
-      backgroundColor: themeBg,
-      pixelRatio: 2,
-      style: {
-        borderColor: 'transparent',
-        backgroundColor: solidColor || themeCard,
-        backdropFilter: 'none',
-        opacity: '1',
-      } as Partial<CSSStyleDeclaration>,
-    });
+    let restore: (() => void) | null = null;
+    if (darkTajweedSurah) {
+      try {
+        await ensureColrv2OtSvgTajweedForSurah(darkTajweedSurah, { loadFonts: 'await' });
+      } catch { /* ignore */ }
+      restore = swapTajweedToOtSvgDarkInDom(cardEl);
+      // Let the browser apply the font swap before snapshotting.
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+    }
+
+    try {
+      return await toPng(cardEl, {
+        backgroundColor: themeBg,
+        pixelRatio: 2,
+        style: {
+          borderColor: 'transparent',
+          backgroundColor: solidColor || themeCard,
+          backdropFilter: 'none',
+          opacity: '1',
+        } as Partial<CSSStyleDeclaration>,
+      });
+    } finally {
+      restore?.();
+    }
   } catch {
     return null;
   }
@@ -95,6 +112,8 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
   cardRef,
   solidColor,
 }) => {
+  const { useTajweed, tajweedColorMode } = useQuran();
+  const darkTajweedSurah = useTajweed && tajweedColorMode === 'dark' ? surahNumber : undefined;
   const [friends, setFriends] = useState<Friend[]>([]);
   const [loading, setLoading] = useState(true);
   const [sentTo, setSentTo] = useState<Set<string>>(new Set());
@@ -144,7 +163,7 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
     // Capture and upload the card image
     let imageUrl: string | null = null;
     if (cardRef.current) {
-      const dataUrl = await captureCardImage(cardRef.current, solidColor);
+      const dataUrl = await captureCardImage(cardRef.current, solidColor, darkTajweedSurah);
       if (dataUrl) {
         imageUrl = await uploadCardImage(dataUrl, surahNumber, ayahNumber);
       }

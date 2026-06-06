@@ -25,11 +25,15 @@ const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includ
  *   are not fully supported there.
  * - 'light' (legacy): OT-SVG light variant. No longer used by the UI.
  */
-type TajweedVariant = 'colrv1' | 'colrv2' | 'light';
+type TajweedVariant = 'colrv1' | 'colrv2' | 'colrv2-otsvg' | 'light';
 
 function getFontUrl(pageNumber: number, mode: TajweedVariant = 'colrv1'): string {
   if (mode === 'light') {
     return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/light/woff2/p${pageNumber}.woff2`;
+  }
+  if (mode === 'colrv2-otsvg') {
+    // OT-SVG dark — colors baked into the font, safe for html-to-image capture.
+    return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/dark/woff2/p${pageNumber}.woff2`;
   }
   if (mode === 'colrv2') {
     if (isFirefox) {
@@ -46,6 +50,7 @@ function getFontUrl(pageNumber: number, mode: TajweedVariant = 'colrv1'): string
 
 function fontFamilyName(pageNumber: number, mode: TajweedVariant = 'colrv1'): string {
   if (mode === 'light') return `p${pageNumber}-v4-light`;
+  if (mode === 'colrv2-otsvg') return `p${pageNumber}-v4-colrv2-otsvg`;
   if (mode === 'colrv2') return `p${pageNumber}-v4-colrv2`;
   return `p${pageNumber}-v4`;
 }
@@ -303,6 +308,58 @@ export function ensureColrv2TajweedForSurah(
   options?: { loadFonts?: 'idle' | 'await' },
 ): Promise<void> {
   return ensureVariantTajweedForSurah(surahNumber, 'colrv2', options);
+}
+
+/**
+ * Ensure the OT-SVG dark variant is loaded — used by share-image capture
+ * where html-to-image cannot serialize CSS `font-palette`. The OT-SVG font
+ * has colors baked into the glyph outlines, so it renders correctly inside
+ * the foreignObject → PNG pipeline.
+ */
+export function ensureColrv2OtSvgTajweedForSurah(
+  surahNumber: number,
+  options?: { loadFonts?: 'idle' | 'await' },
+): Promise<void> {
+  return ensureVariantTajweedForSurah(surahNumber, 'colrv2-otsvg', options);
+}
+
+/**
+ * Rewrite tajweed HTML to use the OT-SVG dark variant. Strips any
+ * `font-palette` declaration (the OT-SVG font bakes colors into glyphs).
+ */
+export function toColrv2OtSvgTajweedHtml(html: string): string {
+  return html
+    .replace(/font-family:'p(\d+)-v4(?:-colrv2)?',serif/g, "font-family:'p$1-v4-colrv2-otsvg',serif")
+    .replace(/;font-palette:[^;"']+/g, '');
+}
+
+/**
+ * Walk a DOM subtree and swap any tajweed inline-style font-family to the
+ * OT-SVG dark variant, stripping `font-palette`. Returns a restore fn.
+ * Used by html-to-image capture flows that need the dark palette baked in.
+ */
+export function swapTajweedToOtSvgDarkInDom(root: HTMLElement): () => void {
+  const touched: Array<{ el: HTMLElement; original: string | null }> = [];
+  const nodes = root.querySelectorAll<HTMLElement>('[style*="-v4"]');
+  nodes.forEach((el) => {
+    const original = el.getAttribute('style');
+    if (!original || !/p\d+-v4/.test(original)) return;
+    let next = original.replace(
+      /font-family:'p(\d+)-v4(?:-colrv2)?',serif/g,
+      "font-family:'p$1-v4-colrv2-otsvg',serif"
+    );
+    next = next.replace(/;?\s*font-palette:[^;"']+/g, '');
+    if (next !== original) {
+      touched.push({ el, original });
+      el.setAttribute('style', next);
+    }
+  });
+  return () => {
+    touched.forEach(({ el, original }) => {
+      if (original === null) el.removeAttribute('style');
+      else el.setAttribute('style', original);
+    });
+  };
 }
 
 /**

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { ArrowLeft, Clock, Flame, Trophy, Brain, CheckCircle, XCircle } from 'lucide-react';
 import { debouncedSaveLearningData } from '@/hooks/useCloudSync';
 import { supabase } from '@/integrations/supabase/client';
-import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
+import { buildTajweedForSurah, ensureColrv2TajweedForSurah, toColrv2TajweedHtml } from '@/lib/tajweedOverlay';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -74,7 +74,7 @@ interface AyahReviewCourseProps {
 }
 
 const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, gameMode = 'mixed', sessionLimit = 5 }) => {
-  const { progress, updateProgress, showTransliteration, useTajweed, selectedEdition } = useQuran();
+  const { progress, updateProgress, showTransliteration, useTajweed, tajweedColorMode, selectedEdition } = useQuran();
   const { fetchSurah } = useQuranData();
   const { fetchSurahWords } = useWordByWord();
 
@@ -153,6 +153,12 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
           if (useTajweed) {
             const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
             tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+            if (tajweedColorMode === 'dark' && tajweedMap) {
+              await ensureColrv2TajweedForSurah(num, { loadFonts: 'await' }).catch(() => {});
+              tajweedMap = new Map(
+                Array.from(tajweedMap.entries()).map(([k, v]) => [k, toColrv2TajweedHtml(v)])
+              );
+            }
           }
 
           const translationByAyah = new Map(data.translation.map(a => [a.numberInSurah, a.text] as const));

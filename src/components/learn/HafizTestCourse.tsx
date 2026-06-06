@@ -9,7 +9,7 @@ import { surahMap } from '@/data/surahs';
 import FlashCard from './FlashCard';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { toast } from 'sonner';
-import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
+import { buildTajweedForSurah, ensureColrv2TajweedForSurah, toColrv2TajweedHtml } from '@/lib/tajweedOverlay';
 
 interface HafizTestCourseProps {
   surahNumber: number;
@@ -27,7 +27,7 @@ interface AyahData {
 }
 
 const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose, onPass, onFail }) => {
-  const { showTransliteration, useTajweed, selectedEdition, updateProgress, progress } = useQuran();
+  const { showTransliteration, useTajweed, tajweedColorMode, selectedEdition, updateProgress, progress } = useQuran();
   const { fetchSurah } = useQuranData();
   
   const [ayahs, setAyahs] = useState<AyahData[]>([]);
@@ -55,6 +55,12 @@ const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose,
         if (useTajweed) {
           const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
           tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
+          if (tajweedColorMode === 'dark' && tajweedMap) {
+            await ensureColrv2TajweedForSurah(surahNumber, { loadFonts: 'await' }).catch(() => {});
+            tajweedMap = new Map(
+              Array.from(tajweedMap.entries()).map(([k, v]) => [k, toColrv2TajweedHtml(v)])
+            );
+          }
         }
 
         const translationMap = new Map(data.translation.map(a => [a.numberInSurah, a.text]));
@@ -73,7 +79,7 @@ const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose,
       setIsLoading(false);
     };
     loadAyahs();
-  }, [surahNumber, fetchSurah, selectedEdition, useTajweed]);
+  }, [surahNumber, fetchSurah, selectedEdition, useTajweed, tajweedColorMode]);
 
   const currentAyah = ayahs[currentIndex];
   const progressPercent = ayahs.length > 0 ? ((currentIndex + (isComplete ? 1 : 0)) / ayahs.length) * 100 : 0;
