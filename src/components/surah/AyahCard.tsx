@@ -203,10 +203,9 @@ const AyahCard: React.FC<AyahCardProps> = ({
   const effectiveTajweedFontSizeRem = `${2.1 * tajweedFontSize}rem`;
   const isFatihaBismillah = surahNumber === 1 && ayahNumber === 1;
 
-  // Mode-aware tajweed renderer built from the prop-lifted color mode. Solid
-  // white/beige cards always force the Light (COLRv1) palette so colors stay
-  // legible on a bright background regardless of the user's tajweedColorMode.
-  const effectiveColorMode = isSolidOverride ? 'light' : tajweedColorMode;
+  // Mode-aware tajweed renderer built from the prop-lifted color mode. The
+  // persisted setting must win globally, including solid-card share previews.
+  const effectiveColorMode = tajweedColorMode;
   const tajweedRenderer = useMemo(
     () => createTajweedRenderer(effectiveColorMode, useTajweed),
     [effectiveColorMode, useTajweed],

@@ -114,8 +114,8 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
 }) => {
   const tajweedRenderer = useTajweedRenderer();
   const captureRenderer = useMemo(
-    () => createTajweedRenderer(solidColor ? 'light' : tajweedRenderer.mode, tajweedRenderer.useTajweed),
-    [solidColor, tajweedRenderer.mode, tajweedRenderer.useTajweed],
+    () => createTajweedRenderer(tajweedRenderer.mode, tajweedRenderer.useTajweed),
+    [tajweedRenderer.mode, tajweedRenderer.useTajweed],
   );
   const tajweedCapture = captureRenderer.useTajweed ? { surahNumber, renderer: captureRenderer } : undefined;
   const [friends, setFriends] = useState<Friend[]>([]);
