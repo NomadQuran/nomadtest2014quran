@@ -74,7 +74,7 @@ interface AyahReviewCourseProps {
 }
 
 const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, gameMode = 'mixed', sessionLimit = 5 }) => {
-  const { progress, updateProgress, showTransliteration, useTajweed, selectedEdition } = useQuran();
+  const { progress, updateProgress, showTransliteration, useTajweed, tajweedColorMode, selectedEdition } = useQuran();
   const { fetchSurah } = useQuranData();
   const { fetchSurahWords } = useWordByWord();
 
