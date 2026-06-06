@@ -7,7 +7,7 @@ import { useAudio } from '@/context/AudioContext';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { cn } from '@/lib/utils';
 import { RangePlaybackState } from '@/context/AudioContext';
-import { ensureColrv2TajweedForSurah, toColrv2TajweedHtml } from '@/lib/tajweedOverlay';
+import { useTajweedRenderer } from '@/hooks/useTajweedRenderer';
 
 interface AyahData {
   plainArabic: string;
@@ -61,22 +61,23 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
   onRangePlay,
   onExit,
 }) => {
-  const { useTajweed, showTransliteration, showTranslation, tajweedColorMode, arabicFontSize, tajweedFontSize } = useQuran();
+  const { useTajweed, showTransliteration, showTranslation, arabicFontSize, tajweedFontSize } = useQuran();
+  const tajweedRenderer = useTajweedRenderer();
   const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio } = useAudio();
   const focusScrollRef = useRef<HTMLDivElement>(null);
 
   const currentAyahNumber = focusedAyahIndex + 1;
   const currentAyah = ayahs[focusedAyahIndex];
   const isFatihaBismillah = surahNumber === 1 && currentAyahNumber === 1;
-  const useDarkTajweedPalette = !!currentAyah?.hasTajweed && useTajweed && tajweedColorMode === 'dark';
+  const tajweedActive = !!currentAyah?.hasTajweed && useTajweed;
   const focusTajweedHtml = useMemo(() => {
     if (!currentAyah?.tajweedHtml) return '';
-    return useDarkTajweedPalette ? toColrv2TajweedHtml(currentAyah.tajweedHtml) : currentAyah.tajweedHtml;
-  }, [currentAyah?.tajweedHtml, useDarkTajweedPalette]);
+    return tajweedActive ? tajweedRenderer.applyLive(currentAyah.tajweedHtml) : currentAyah.tajweedHtml;
+  }, [currentAyah?.tajweedHtml, tajweedActive, tajweedRenderer]);
 
   useEffect(() => {
-    if (useDarkTajweedPalette) ensureColrv2TajweedForSurah(surahNumber).catch(() => {});
-  }, [surahNumber, useDarkTajweedPalette]);
+    if (tajweedActive) tajweedRenderer.ensureLive(surahNumber).catch(() => {});
+  }, [surahNumber, tajweedActive, tajweedRenderer]);
 
   const swipeHandlers = useSwipeGesture({
     onSwipeLeft: onGoNext,

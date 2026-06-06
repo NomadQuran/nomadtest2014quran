@@ -23,7 +23,8 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
-import { buildTajweedForSurah, ensureColrv2TajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
+import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
+import { useTajweedRenderer } from '@/hooks/useTajweedRenderer';
 import NomadMenu, { recordSurahVisit, toggleAyahBookmark } from '@/components/home/NomadMenu';
 import SurahDisplayToggles from '@/components/surah/SurahDisplayToggles';
 
@@ -274,6 +275,7 @@ const SurahPage: React.FC = () => {
   const virtualContainerRef = useRef<HTMLDivElement>(null);
 
   const { useTajweed, setUseTajweed, tajweedColorMode, selectedEdition, progress, updateProgress, showTranslation, setShowTranslation, showTransliteration, setShowTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
+  const tajweedRenderer = useTajweedRenderer();
 
   // Persist + broadcast solid card toggles. Mirrors logic in
   // ExtendedThemeSelector so the in-surah popover stays in sync with the
@@ -629,12 +631,12 @@ const SurahPage: React.FC = () => {
       if (useTajweed) {
         const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
         try {
-          const needsDarkTajweedFont = !solidWhiteCard && !solidBeigeCard && tajweedColorMode === 'dark';
+          const needsDarkTajweedFont = !solidWhiteCard && !solidBeigeCard && tajweedRenderer.isDark;
           const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs, {
             loadFonts: needsDarkTajweedFont ? 'none' : 'await',
           });
           if (needsDarkTajweedFont) {
-            await ensureColrv2TajweedForSurah(num, { loadFonts: 'await' });
+            await tajweedRenderer.ensureLive(num, { loadFonts: 'await' });
           }
           if (cancelled) return;
           if (tajweedMap.size > 0) {
