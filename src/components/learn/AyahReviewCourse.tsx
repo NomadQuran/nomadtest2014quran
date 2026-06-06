@@ -118,15 +118,18 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     });
   }, [progress]);
 
-  // Prevent loading effect from re-firing mid-session
-  const hasLoadedRef = useRef(false);
+  // Reload if persisted Tajweed settings hydrate after a full app reload.
+  const loadedSettingsKeyRef = useRef<string | null>(null);
 
   // Load ayah data for review (runs once)
   useEffect(() => {
-    if (hasLoadedRef.current) return;
+    const settingsKey = `${useTajweed}:${tajweedColorMode}:${selectedEdition?.id || 'default'}:${gameMode}:${sessionLimit}`;
+    if (loadedSettingsKeyRef.current === settingsKey) return;
+    loadedSettingsKeyRef.current = settingsKey;
 
     const loadAyahData = async () => {
       setIsLoading(true);
+      setReviewQueue([]);
       
       // Group by surah for efficient fetching
       const surahGroups = ayahsDueForReview.reduce((acc, p) => {
@@ -181,7 +184,6 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       // Shuffle the queue and limit session size
       const shuffled = [...allAyahData].sort(() => Math.random() - 0.5);
       const limitedQueue = shuffled.slice(0, sessionLimit);
-      hasLoadedRef.current = true;
       setReviewQueue(limitedQueue);
       // Setup the first question immediately with the queue data
       if (limitedQueue.length > 0) {
@@ -192,7 +194,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
 
     loadAyahData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ayahsDueForReview]);
+  }, [ayahsDueForReview, useTajweed, tajweedColorMode, selectedEdition?.id, gameMode, sessionLimit]);
 
   const currentAyah = reviewQueue[currentIndex];
 
