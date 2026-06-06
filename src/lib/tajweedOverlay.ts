@@ -25,11 +25,15 @@ const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includ
  *   are not fully supported there.
  * - 'light' (legacy): OT-SVG light variant. No longer used by the UI.
  */
-type TajweedVariant = 'colrv1' | 'colrv2' | 'light';
+type TajweedVariant = 'colrv1' | 'colrv2' | 'colrv2-otsvg' | 'light';
 
 function getFontUrl(pageNumber: number, mode: TajweedVariant = 'colrv1'): string {
   if (mode === 'light') {
     return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/light/woff2/p${pageNumber}.woff2`;
+  }
+  if (mode === 'colrv2-otsvg') {
+    // OT-SVG dark — colors baked into the font, safe for html-to-image capture.
+    return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/dark/woff2/p${pageNumber}.woff2`;
   }
   if (mode === 'colrv2') {
     if (isFirefox) {
@@ -46,6 +50,7 @@ function getFontUrl(pageNumber: number, mode: TajweedVariant = 'colrv1'): string
 
 function fontFamilyName(pageNumber: number, mode: TajweedVariant = 'colrv1'): string {
   if (mode === 'light') return `p${pageNumber}-v4-light`;
+  if (mode === 'colrv2-otsvg') return `p${pageNumber}-v4-colrv2-otsvg`;
   if (mode === 'colrv2') return `p${pageNumber}-v4-colrv2`;
   return `p${pageNumber}-v4`;
 }
