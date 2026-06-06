@@ -12,7 +12,9 @@ import {
   buildTajweedForSurahWithMode,
   ensureCaptureSafeTajweedForSurah,
   ensureColrv2TajweedForSurah,
+  ensureLightTajweedForSurah,
   swapTajweedToCaptureSafeInDom,
+  toLightTajweedHtml,
   toColrv2TajweedHtml,
 } from '@/lib/tajweedOverlay';
 
@@ -67,8 +69,8 @@ export function createTajweedRenderer(
     useTajweed,
     isDark,
     ensureLive: (surahNumber, options) =>
-      isDark ? ensureColrv2TajweedForSurah(surahNumber, options) : Promise.resolve(),
-    applyLive: (html) => (isDark ? toColrv2TajweedHtml(html) : html),
+      isDark ? ensureColrv2TajweedForSurah(surahNumber, options) : ensureLightTajweedForSurah(surahNumber),
+    applyLive: (html) => (isDark ? toColrv2TajweedHtml(html) : toLightTajweedHtml(html)),
     buildForSurah: (surahNumber, kfgqpcAyahs, options) =>
       buildTajweedForSurahWithMode(surahNumber, kfgqpcAyahs, mode, options),
     ensureCaptureSafe: (surahNumber, options) =>
