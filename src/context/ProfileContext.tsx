@@ -11,7 +11,7 @@ export interface UserSettings {
   show_transliteration: boolean;
   show_translation: boolean;
   use_tajweed: boolean;
-  tajweed_color_mode: 'dark' | 'light';
+  tajweed_color_mode: string;
   tajweed_theme_id: string;
   color_scheme: string;
   theme_mode: string;
@@ -44,7 +44,7 @@ export interface Profile {
   show_transliteration: boolean;
   show_translation: boolean;
   use_tajweed: boolean;
-  tajweed_color_mode: 'dark' | 'light';
+  tajweed_color_mode: string;
   tajweed_theme_id: string;
   color_scheme: string;
   theme_mode: string;
@@ -165,6 +165,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
           show_transliteration: newProfile.show_transliteration ?? true,
           show_translation: newProfile.show_translation ?? true,
           use_tajweed: newProfile.use_tajweed ?? false,
+          tajweed_color_mode: (newProfile as any).tajweed_color_mode || 'dark',
           tajweed_theme_id: newProfile.tajweed_theme_id || 'classic',
           color_scheme: newProfile.color_scheme || 'nude-green',
           theme_mode: newProfile.theme_mode || 'system',
@@ -204,6 +205,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
         show_transliteration: data.show_transliteration ?? true,
         show_translation: data.show_translation ?? true,
         use_tajweed: data.use_tajweed ?? false,
+        tajweed_color_mode: (data as any).tajweed_color_mode || 'dark',
         background_image: (data as any).background_image || 'mosque',
         background_opacity: (data as any).background_opacity ?? 0.6,
         frame_variant: (data as any).frame_variant || 'classic',
