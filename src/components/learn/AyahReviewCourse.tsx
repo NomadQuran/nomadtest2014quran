@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { ArrowLeft, Clock, Flame, Trophy, Brain, CheckCircle, XCircle } from 'lucide-react';
 import { debouncedSaveLearningData } from '@/hooks/useCloudSync';
 import { supabase } from '@/integrations/supabase/client';
-import { buildTajweedForSurah, ensureColrv2TajweedForSurah, toColrv2TajweedHtml } from '@/lib/tajweedOverlay';
+import { buildTajweedForSurah, ensureColrv2OtSvgTajweedForSurah, toColrv2OtSvgTajweedHtml } from '@/lib/tajweedOverlay';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -154,9 +154,9 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
             const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
             tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
             if (tajweedColorMode === 'dark' && tajweedMap) {
-              await ensureColrv2TajweedForSurah(num, { loadFonts: 'await' }).catch(() => {});
+              await ensureColrv2OtSvgTajweedForSurah(num, { loadFonts: 'await' }).catch(() => {});
               tajweedMap = new Map(
-                Array.from(tajweedMap.entries()).map(([k, v]) => [k, toColrv2TajweedHtml(v)])
+                Array.from(tajweedMap.entries()).map(([k, v]) => [k, toColrv2OtSvgTajweedHtml(v)])
               );
             }
           }
