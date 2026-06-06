@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
-import { toColrv2TajweedHtml, ensureCaptureSafeTajweedForSurah, swapTajweedToCaptureSafeInDom } from '@/lib/tajweedOverlay';
+import { createTajweedRenderer } from '@/hooks/useTajweedRenderer';
 import ShareAyahDialog from './ShareAyahDialog';
 
 interface AyahCardProps {
@@ -144,9 +144,9 @@ const AyahCard: React.FC<AyahCardProps> = ({
       try {
         if (isTajweed && useTajweed) {
           try {
-            await ensureCaptureSafeTajweedForSurah(surahNumber, tajweedColorMode, { loadFonts: 'await' });
+            await tajweedRenderer.ensureCaptureSafe(surahNumber, { loadFonts: 'await' });
           } catch { /* ignore */ }
-          restore = swapTajweedToCaptureSafeInDom(cardRef.current, tajweedColorMode);
+          restore = tajweedRenderer.swapCaptureSafeInDom(cardRef.current);
           await new Promise((r) => requestAnimationFrame(() => r(null)));
         }
         const dataUrl = await toPng(cardRef.current, {
@@ -203,18 +203,19 @@ const AyahCard: React.FC<AyahCardProps> = ({
   const effectiveTajweedFontSizeRem = `${2.1 * tajweedFontSize}rem`;
   const isFatihaBismillah = surahNumber === 1 && ayahNumber === 1;
 
-  // Tajweed font variant selection:
-  // - Light toggle (default) → COLRv1 from quran.com (mustard/red/blue palette).
-  // - Dark toggle → "COLRv2" = COLRv1 dark palette in Chrome/Safari/Edge,
-  //   OT-SVG dark only as the Firefox fallback.
-  // - Solid white/beige cards always force the Light (COLRv1) palette
-  //   regardless of the tajweedColorMode setting, so colors stay legible on a
-  //   bright background.
-  const useColrv2Tajweed = isTajweed && useTajweed && !isSolidOverride && tajweedColorMode === 'dark';
+  // Mode-aware tajweed renderer built from the prop-lifted color mode. Solid
+  // white/beige cards always force the Light (COLRv1) palette so colors stay
+  // legible on a bright background regardless of the user's tajweedColorMode.
+  const effectiveColorMode = isSolidOverride ? 'light' : tajweedColorMode;
+  const tajweedRenderer = useMemo(
+    () => createTajweedRenderer(effectiveColorMode, useTajweed),
+    [effectiveColorMode, useTajweed],
+  );
+  const liveTajweedActive = isTajweed && useTajweed;
   const tajweedHtml = useMemo(() => {
-    if (useColrv2Tajweed) return toColrv2TajweedHtml(arabicText);
-    return arabicText;
-  }, [useColrv2Tajweed, arabicText]);
+    if (!liveTajweedActive) return arabicText;
+    return tajweedRenderer.applyLive(arabicText);
+  }, [liveTajweedActive, tajweedRenderer, arabicText]);
 
   // Staggered fade-in caused visible "cards popping in" stutter on surah open,
   // especially with content-visibility reflow + backdrop-blur. Disable it.

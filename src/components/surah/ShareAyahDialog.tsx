@@ -9,7 +9,8 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { toPng } from 'html-to-image';
 import { useQuran } from '@/context/QuranContext';
-import { ensureCaptureSafeTajweedForSurah, swapTajweedToCaptureSafeInDom } from '@/lib/tajweedOverlay';
+import { useTajweedRenderer } from '@/hooks/useTajweedRenderer';
+import type { TajweedRenderer } from '@/hooks/useTajweedRenderer';
 
 interface Friend {
   id: string;
@@ -42,7 +43,7 @@ const getThemeColors = () => {
 const captureCardImage = async (
   cardEl: HTMLDivElement,
   solidColor?: string,
-  tajweedCapture?: { surahNumber: number; mode: 'dark' | 'light' },
+  tajweedCapture?: { surahNumber: number; renderer: TajweedRenderer },
 ): Promise<string | null> => {
   try {
     const { themeBg, themeCard } = getThemeColors();
@@ -50,9 +51,9 @@ const captureCardImage = async (
     let restore: (() => void) | null = null;
     if (tajweedCapture) {
       try {
-        await ensureCaptureSafeTajweedForSurah(tajweedCapture.surahNumber, tajweedCapture.mode, { loadFonts: 'await' });
+        await tajweedCapture.renderer.ensureCaptureSafe(tajweedCapture.surahNumber, { loadFonts: 'await' });
       } catch { /* ignore */ }
-      restore = swapTajweedToCaptureSafeInDom(cardEl, tajweedCapture.mode);
+      restore = tajweedCapture.renderer.swapCaptureSafeInDom(cardEl);
       // Let the browser apply the font swap before snapshotting.
       await new Promise((r) => requestAnimationFrame(() => r(null)));
     }
@@ -112,8 +113,8 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
   cardRef,
   solidColor,
 }) => {
-  const { useTajweed, tajweedColorMode } = useQuran();
-  const tajweedCapture = useTajweed ? { surahNumber, mode: tajweedColorMode } : undefined;
+  const tajweedRenderer = useTajweedRenderer();
+  const tajweedCapture = tajweedRenderer.useTajweed ? { surahNumber, renderer: tajweedRenderer } : undefined;
   const [friends, setFriends] = useState<Friend[]>([]);
   const [loading, setLoading] = useState(true);
   const [sentTo, setSentTo] = useState<Set<string>>(new Set());
