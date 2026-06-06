@@ -68,6 +68,12 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
         if (useTajweed) {
           const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
           tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
+          if (tajweedColorMode === 'dark' && tajweedMap) {
+            await ensureColrv2TajweedForSurah(surahNumber, { loadFonts: 'await' }).catch(() => {});
+            tajweedMap = new Map(
+              Array.from(tajweedMap.entries()).map(([k, v]) => [k, toColrv2TajweedHtml(v)])
+            );
+          }
         }
 
         const combined: AyahData[] = data.arabic.map((a, i) => ({
