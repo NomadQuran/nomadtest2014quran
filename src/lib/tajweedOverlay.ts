@@ -334,6 +334,35 @@ export function toColrv2OtSvgTajweedHtml(html: string): string {
 }
 
 /**
+ * Walk a DOM subtree and swap any tajweed inline-style font-family to the
+ * OT-SVG dark variant, stripping `font-palette`. Returns a restore fn.
+ * Used by html-to-image capture flows that need the dark palette baked in.
+ */
+export function swapTajweedToOtSvgDarkInDom(root: HTMLElement): () => void {
+  const touched: Array<{ el: HTMLElement; original: string | null }> = [];
+  const nodes = root.querySelectorAll<HTMLElement>('[style*="-v4"]');
+  nodes.forEach((el) => {
+    const original = el.getAttribute('style');
+    if (!original || !/p\d+-v4/.test(original)) return;
+    let next = original.replace(
+      /font-family:'p(\d+)-v4(?:-colrv2)?',serif/g,
+      "font-family:'p$1-v4-colrv2-otsvg',serif"
+    );
+    next = next.replace(/;?\s*font-palette:[^;"']+/g, '');
+    if (next !== original) {
+      touched.push({ el, original });
+      el.setAttribute('style', next);
+    }
+  });
+  return () => {
+    touched.forEach(({ el, original }) => {
+      if (original === null) el.removeAttribute('style');
+      else el.setAttribute('style', original);
+    });
+  };
+}
+
+/**
  * Rewrite tajweed HTML to use a non-default font-family suffix. Cheap regex
  * swap of the `pX-v4` font-family tokens emitted by buildTajweedForSurah.
  */
