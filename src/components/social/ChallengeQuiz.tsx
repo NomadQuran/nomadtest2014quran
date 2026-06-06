@@ -44,7 +44,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
   const [correctChoice, setCorrectChoice] = useState(0);
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
-  const hasLoaded = useRef(false);
+  const loadedSettingsKeyRef = useRef<string | null>(null);
   const allAyahsRef = useRef<AyahData[]>([]);
 
   const surah = surahMap.get(surahNumber);
@@ -56,8 +56,9 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
 
   // Load ayahs
   useEffect(() => {
-    if (hasLoaded.current) return;
-    hasLoaded.current = true;
+    const settingsKey = `${surahNumber}:${sessionLimit}:${selectedEdition?.id || selectedEdition?.languageCode || 'default'}:${useTajweed}:${tajweedRenderer.mode}`;
+    if (loadedSettingsKeyRef.current === settingsKey) return;
+    loadedSettingsKeyRef.current = settingsKey;
 
     const load = async () => {
       setLoading(true);
@@ -91,7 +92,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
       setLoading(false);
     };
     load();
-  }, [surahNumber]);
+  }, [surahNumber, sessionLimit, selectedEdition, useTajweed, tajweedRenderer]);
 
   const setupQuestion = (queue: AyahData[], index: number, all: AyahData[]) => {
     const correct = queue[index].translation;
