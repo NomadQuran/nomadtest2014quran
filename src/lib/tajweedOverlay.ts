@@ -299,8 +299,11 @@ async function ensureVariantTajweedForSurah(
   });
 }
 
-export function ensureLightTajweedForSurah(surahNumber: number): Promise<void> {
-  return ensureVariantTajweedForSurah(surahNumber, 'light');
+export function ensureLightTajweedForSurah(
+  surahNumber: number,
+  options?: { loadFonts?: 'idle' | 'await' },
+): Promise<void> {
+  return ensureVariantTajweedForSurah(surahNumber, 'light', options);
 }
 
 export function ensureColrv2TajweedForSurah(
