@@ -29,6 +29,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
   useTajweed = false,
 }) => {
   const { showTransliteration } = useQuran();
+  const { render: renderTajweed } = useTajweedRender();
   const [hasListened, setHasListened] = useState(false);
   const [showGrading, setShowGrading] = useState(false);
 
