@@ -378,8 +378,6 @@ const AyahCard: React.FC<AyahCardProps> = ({
           surahNumber={surahNumber}
           ayahNumber={ayahNumber}
           onShareExternal={handleShareExternal}
-          cardRef={cardRef}
-          solidColor={solidColor}
         />
       </div>
     </div>
