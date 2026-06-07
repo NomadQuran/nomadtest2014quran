@@ -59,6 +59,45 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
     return () => { delete document.body.dataset.hideBottomNav; };
   }, []);
 
+  // Stop audio on unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.src = '';
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  // Stop audio when question changes
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setIsPlaying(false);
+  }, [currentIndex]);
+
+  const toggleAudio = useCallback(() => {
+    const current = ayahs[currentIndex];
+    if (!current) return;
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+      return;
+    }
+    if (!audioRef.current) {
+      const url = getAudioUrl(selectedReciter.id, surahNumber, current.ayahNumber);
+      const a = new Audio(url);
+      a.onended = () => setIsPlaying(false);
+      a.onerror = () => setIsPlaying(false);
+      audioRef.current = a;
+    }
+    audioRef.current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+  }, [ayahs, currentIndex, selectedReciter, surahNumber]);
+
+
   // Load ayahs
   useEffect(() => {
     if (hasLoaded.current) return;
