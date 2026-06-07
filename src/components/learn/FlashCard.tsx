@@ -23,6 +23,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
   translation,
   transliteration,
   surahName,
+  surahNumber,
   ayahNumber,
   onCorrect,
   onIncorrect,
@@ -30,6 +31,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
   useTajweed = false,
 }) => {
   const [isFlipped, setIsFlipped] = useState(false);
+  const { render: renderTajweed } = useTajweedRender();
 
   const handleFlip = () => setIsFlipped(!isFlipped);
 
