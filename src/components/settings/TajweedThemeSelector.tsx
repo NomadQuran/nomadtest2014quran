@@ -3,7 +3,7 @@ import { Palette } from 'lucide-react';
 import { useQuran } from '@/context/QuranContext';
 
 const TajweedThemeSelector: React.FC = () => {
-  const { tajweedTheme, useTajweed } = useQuran();
+  const { tajweedTheme, useTajweed, tajweedColorMode } = useQuran();
 
   if (!useTajweed) {
     return (
@@ -12,6 +12,9 @@ const TajweedThemeSelector: React.FC = () => {
       </div>
     );
   }
+
+  const isDark = tajweedColorMode === 'dark';
+  const palette = isDark ? tajweedTheme.darkColors : tajweedTheme.colors;
 
   return (
     <div className="space-y-4">
@@ -22,21 +25,21 @@ const TajweedThemeSelector: React.FC = () => {
         <div>
           <p className="font-medium">Tajweed Color Legend</p>
           <p className="text-sm text-muted-foreground">
-            Dar Al-Marefa color scheme
+            Dar Al-Marefa · {isDark ? 'Dark' : 'Light'} palette
           </p>
         </div>
       </div>
 
       <div className="p-4 bg-muted/30 rounded-xl">
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <LegendItem color={tajweedTheme.colors.silent} label="Silent Letter" />
-          <LegendItem color={tajweedTheme.colors.maddNormal} label="Normal Madd (2)" />
-          <LegendItem color={tajweedTheme.colors.maddPermissible} label="Separated Madd (2/4/6)" />
-          <LegendItem color={tajweedTheme.colors.maddObligatory} label="Connected Madd (4/5)" />
-          <LegendItem color={tajweedTheme.colors.maddNecessary} label="Necessary Madd (6)" />
-          <LegendItem color={tajweedTheme.colors.ghunnah} label="Ghunna / Ikhfa'" />
-          <LegendItem color={tajweedTheme.colors.qalqalah} label="Qalqala (Echo)" />
-          <LegendItem color={tajweedTheme.colors.tafkhim} label="Tafkhim (Heavy)" />
+          <LegendItem color={palette.silent} label="Silent Letter" />
+          <LegendItem color={palette.maddNormal} label="Normal Madd (2)" />
+          <LegendItem color={palette.maddPermissible} label="Separated Madd (2/4/6)" />
+          <LegendItem color={palette.maddObligatory} label="Connected Madd (4/5)" />
+          <LegendItem color={palette.maddNecessary} label="Necessary Madd (6)" />
+          <LegendItem color={palette.ghunnah} label="Ghunna / Ikhfa'" />
+          <LegendItem color={palette.qalqalah} label="Qalqala (Echo)" />
+          <LegendItem color={palette.tafkhim} label="Tafkhim (Heavy)" />
         </div>
       </div>
     </div>
