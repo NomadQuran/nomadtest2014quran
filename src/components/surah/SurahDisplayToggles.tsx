@@ -123,6 +123,7 @@ const SurahDisplayToggles: React.FC<SurahDisplayTogglesProps> = ({
   onToggleSolidBeige,
 }) => {
   const [open, setOpen] = useState(false);
+  const { tajweedColorMode, setTajweedColorMode } = useQuran();
 
   // Clone the trigger to attach onClick (matches the asChild pattern previously used)
   const triggerEl = React.isValidElement(trigger)
