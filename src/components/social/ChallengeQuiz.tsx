@@ -9,6 +9,7 @@ import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
 import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import { useTajweedRender } from '@/hooks/useTajweedRender';
 
 interface AyahData {
   ayahNumber: number;
@@ -34,6 +35,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
 }) => {
   const { fetchSurah } = useQuranData();
   const { useTajweed, selectedEdition } = useQuran();
+  const { render: renderTajweed } = useTajweedRender();
   const [ayahs, setAyahs] = useState<AyahData[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -185,10 +187,10 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
           <p className="text-xs text-muted-foreground mb-2">Ayah {current.ayahNumber}</p>
           {useTajweed && current.tajweedHtml ? (
             <p 
-              className="text-center"
+              className="tajweed-text text-center"
               style={{ fontSize: '1.5rem', lineHeight: '2.8' }}
               dir="rtl"
-              dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(current.tajweedHtml) }}
+              dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(current.tajweedHtml), surahNumber) }}
             />
           ) : (
             <p className="arabic-text text-right" dir="rtl">

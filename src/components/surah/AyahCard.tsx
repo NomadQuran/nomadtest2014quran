@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
-import { toColrv2TajweedHtml } from '@/lib/tajweedOverlay';
+import { applyTajweedMode } from '@/lib/tajweedRender';
 import ShareAyahDialog from './ShareAyahDialog';
 
 interface AyahCardProps {
@@ -195,16 +195,16 @@ const AyahCard: React.FC<AyahCardProps> = ({
 
   // Tajweed font variant selection:
   // - Light toggle (default) → COLRv1 from quran.com (mustard/red/blue palette).
-  // - Dark toggle → "COLRv2" = COLRv1 dark palette in Chrome/Safari/Edge,
-  //   OT-SVG dark only as the Firefox fallback.
+  // - Dark toggle → COLRv2 dark palette.
   // - Solid white/beige cards always force the Light (COLRv1) palette
   //   regardless of the tajweedColorMode setting, so colors stay legible on a
   //   bright background.
-  const useColrv2Tajweed = isTajweed && useTajweed && !isSolidOverride && tajweedColorMode === 'dark';
+  // Routed through the centralized applyTajweedMode helper so every Quranic
+  // ayah in the app uses the same render pipeline.
   const tajweedHtml = useMemo(() => {
-    if (useColrv2Tajweed) return toColrv2TajweedHtml(arabicText);
-    return arabicText;
-  }, [useColrv2Tajweed, arabicText]);
+    if (!isTajweed || !useTajweed) return arabicText;
+    return applyTajweedMode(arabicText, surahNumber, tajweedColorMode, { forceLight: isSolidOverride });
+  }, [isTajweed, useTajweed, arabicText, surahNumber, tajweedColorMode, isSolidOverride]);
 
   // Staggered fade-in caused visible "cards popping in" stutter on surah open,
   // especially with content-visibility reflow + backdrop-blur. Disable it.

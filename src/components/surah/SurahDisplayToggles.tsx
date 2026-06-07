@@ -123,6 +123,7 @@ const SurahDisplayToggles: React.FC<SurahDisplayTogglesProps> = ({
   onToggleSolidBeige,
 }) => {
   const [open, setOpen] = useState(false);
+  const { tajweedColorMode, setTajweedColorMode } = useQuran();
 
   // Clone the trigger to attach onClick (matches the asChild pattern previously used)
   const triggerEl = React.isValidElement(trigger)
@@ -208,6 +209,43 @@ const SurahDisplayToggles: React.FC<SurahDisplayTogglesProps> = ({
                   checked={useTajweed}
                   onCheckedChange={onToggleTajweed}
                 />
+
+                {useTajweed && (
+                  <div
+                    className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-border/60 shadow-soft"
+                    style={{
+                      backgroundColor: 'hsl(var(--card) / 0.55)',
+                      backdropFilter: 'blur(14px)',
+                      WebkitBackdropFilter: 'blur(14px)',
+                    }}
+                  >
+                    <span className="text-sm font-medium text-foreground">Tajweed color</span>
+                    <div className="inline-flex items-center rounded-xl bg-muted/60 p-1">
+                      <button
+                        type="button"
+                        onClick={() => setTajweedColorMode('dark')}
+                        className={cn(
+                          'px-3 py-1.5 text-xs font-medium rounded-lg transition-colors',
+                          tajweedColorMode === 'dark' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground',
+                        )}
+                        aria-pressed={tajweedColorMode === 'dark'}
+                      >
+                        Dark
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTajweedColorMode('light')}
+                        className={cn(
+                          'px-3 py-1.5 text-xs font-medium rounded-lg transition-colors',
+                          tajweedColorMode === 'light' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground',
+                        )}
+                        aria-pressed={tajweedColorMode === 'light'}
+                      >
+                        Light
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 <SectionHeader>Card style</SectionHeader>
                 <ToggleRow

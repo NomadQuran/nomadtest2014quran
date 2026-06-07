@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { ChevronLeft, ChevronRight, X, Minimize2, Play, Pause, CheckCircle2 } from 'lucide-react';
 import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import { Button } from '@/components/ui/button';
@@ -7,7 +7,7 @@ import { useAudio } from '@/context/AudioContext';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { cn } from '@/lib/utils';
 import { RangePlaybackState } from '@/context/AudioContext';
-import { ensureColrv2TajweedForSurah, toColrv2TajweedHtml } from '@/lib/tajweedOverlay';
+import { applyTajweedMode } from '@/lib/tajweedRender';
 
 interface AyahData {
   plainArabic: string;
@@ -68,15 +68,11 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
   const currentAyahNumber = focusedAyahIndex + 1;
   const currentAyah = ayahs[focusedAyahIndex];
   const isFatihaBismillah = surahNumber === 1 && currentAyahNumber === 1;
-  const useDarkTajweedPalette = !!currentAyah?.hasTajweed && useTajweed && tajweedColorMode === 'dark';
   const focusTajweedHtml = useMemo(() => {
     if (!currentAyah?.tajweedHtml) return '';
-    return useDarkTajweedPalette ? toColrv2TajweedHtml(currentAyah.tajweedHtml) : currentAyah.tajweedHtml;
-  }, [currentAyah?.tajweedHtml, useDarkTajweedPalette]);
-
-  useEffect(() => {
-    if (useDarkTajweedPalette) ensureColrv2TajweedForSurah(surahNumber).catch(() => {});
-  }, [surahNumber, useDarkTajweedPalette]);
+    if (!currentAyah.hasTajweed || !useTajweed) return currentAyah.tajweedHtml;
+    return applyTajweedMode(currentAyah.tajweedHtml, surahNumber, tajweedColorMode);
+  }, [currentAyah?.tajweedHtml, currentAyah?.hasTajweed, useTajweed, surahNumber, tajweedColorMode]);
 
   const swipeHandlers = useSwipeGesture({
     onSwipeLeft: onGoNext,

@@ -5,6 +5,7 @@ import { useQuran } from '@/context/QuranContext';
 import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { cn } from '@/lib/utils';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import { useTajweedRender } from '@/hooks/useTajweedRender';
 
 interface RecitationTestProps {
   arabicText: string;
@@ -28,6 +29,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
   useTajweed = false,
 }) => {
   const { showTransliteration } = useQuran();
+  const { render: renderTajweed } = useTajweedRender();
   const [hasListened, setHasListened] = useState(false);
   const [showGrading, setShowGrading] = useState(false);
 
@@ -94,7 +96,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
           <p 
             className="tajweed-text text-center"
             style={{ fontSize: '1.85rem', lineHeight: '2.8', color: 'hsl(var(--learn-quiz-arabic))' }}
-            dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
+            dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(arabicText), surahNumber) }}
           />
         ) : (
           <p

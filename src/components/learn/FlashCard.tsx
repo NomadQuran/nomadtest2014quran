@@ -3,12 +3,14 @@ import { RotateCcw, Volume2, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import { useTajweedRender } from '@/hooks/useTajweedRender';
 
 interface FlashCardProps {
   arabicText: string;
   translation: string;
   transliteration?: string;
   surahName: string;
+  surahNumber?: number;
   ayahNumber: number;
   onCorrect: () => void;
   onIncorrect: () => void;
@@ -21,6 +23,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
   translation,
   transliteration,
   surahName,
+  surahNumber,
   ayahNumber,
   onCorrect,
   onIncorrect,
@@ -28,6 +31,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
   useTajweed = false,
 }) => {
   const [isFlipped, setIsFlipped] = useState(false);
+  const { render: renderTajweed } = useTajweedRender();
 
   const handleFlip = () => setIsFlipped(!isFlipped);
 
@@ -58,10 +62,10 @@ const FlashCard: React.FC<FlashCardProps> = ({
           <div className="flex-1 flex items-center justify-center overflow-y-auto">
             {useTajweed ? (
               <p 
-                className="text-center break-words"
+                className="tajweed-text text-center break-words"
                 style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.8', color: 'hsl(var(--learn-quiz-arabic))' }}
                 dir="rtl"
-                dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
+                dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(arabicText), surahNumber) }}
               />
             ) : (
               <p

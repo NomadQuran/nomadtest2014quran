@@ -34,6 +34,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
+import { useTajweedRender } from '@/hooks/useTajweedRender';
 
 interface ParticipantProfile {
   id: string;
@@ -53,6 +54,7 @@ const HalaqaPage: React.FC = () => {
     arabicFontSize,
     tajweedFontSize,
   } = useQuran();
+  const { render: renderTajweed } = useTajweedRender();
 
   const {
     session,
@@ -580,7 +582,7 @@ const HalaqaPage: React.FC = () => {
                           className="tajweed-text text-center block"
                           style={{ fontSize: fontSizeRem, direction: 'rtl', maxWidth: '100%' }}
                           lang="ar"
-                          dangerouslySetInnerHTML={{ __html: arabicText || '...' }}
+                          dangerouslySetInnerHTML={{ __html: renderTajweed(arabicText, session?.surah_number) || '...' }}
                         />
                       ) : (
                         <p

@@ -225,6 +225,7 @@ const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose,
             translation={currentAyah.translation}
             transliteration={currentAyah.transliteration}
             surahName={surahInfo?.englishName || ''}
+            surahNumber={surahNumber}
             ayahNumber={currentAyah.ayahNumber}
             onCorrect={handleCorrect}
             onIncorrect={handleIncorrect}
