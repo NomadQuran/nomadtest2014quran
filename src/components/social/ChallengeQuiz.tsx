@@ -187,10 +187,10 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
           <p className="text-xs text-muted-foreground mb-2">Ayah {current.ayahNumber}</p>
           {useTajweed && current.tajweedHtml ? (
             <p 
-              className="text-center"
+              className="tajweed-text text-center"
               style={{ fontSize: '1.5rem', lineHeight: '2.8' }}
               dir="rtl"
-              dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(current.tajweedHtml) }}
+              dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(current.tajweedHtml), surahNumber) }}
             />
           ) : (
             <p className="arabic-text text-right" dir="rtl">
