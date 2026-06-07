@@ -138,13 +138,22 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
 
   const today = new Date().toISOString().slice(0, 10);
 
-  // Load folders
+  // Load folders + re-load when cloud hydration repopulates localStorage
   useEffect(() => {
     if (open) {
       setFolders(getFolders());
       setFolderItems(getFolderItems());
     }
   }, [open]);
+
+  useEffect(() => {
+    const onHydrate = () => {
+      setFolders(getFolders());
+      setFolderItems(getFolderItems());
+    };
+    window.addEventListener('bookmarks-hydrated', onHydrate);
+    return () => window.removeEventListener('bookmarks-hydrated', onHydrate);
+  }, []);
 
   // Load daily ayah
   const loadDailyAyah = useCallback(async (forceNew = false) => {
