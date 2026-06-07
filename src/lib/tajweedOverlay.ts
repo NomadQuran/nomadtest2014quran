@@ -310,6 +310,18 @@ export function ensureColrv2TajweedForSurah(
 }
 
 /**
+ * OT-SVG dark variant — colors baked into the glyphs, no font-palette
+ * required. Used when capturing a tajweed ayah to PNG (html-to-image's
+ * foreignObject pipeline does not honor `font-palette`).
+ */
+export function ensureOtSvgDarkTajweedForSurah(
+  surahNumber: number,
+  options?: { loadFonts?: 'idle' | 'await' },
+): Promise<void> {
+  return ensureVariantTajweedForSurah(surahNumber, 'otsvg-dark', options);
+}
+
+/**
  * Rewrite tajweed HTML to use a non-default font-family suffix. Cheap regex
  * swap of the `pX-v4` font-family tokens emitted by buildTajweedForSurah.
  */
@@ -324,6 +336,19 @@ export function toColrv2TajweedHtml(html: string): string {
     "font-family:'p$1-v4-colrv2',serif;font-palette:--p$1-v4-colrv2-dark",
   );
 }
+
+/**
+ * Rewrite any tajweed font-family (default, colrv2, or font-palette form)
+ * to the OT-SVG dark variant and strip the now-unused font-palette token.
+ * Intended for HTML / cloned DOM snapshots used in PNG captures.
+ */
+export function toOtSvgDarkTajweedHtml(html: string): string {
+  return html
+    .replace(/font-family:'p(\d+)-v4-colrv2',serif;font-palette:--p\1-v4-colrv2-dark/g, "font-family:'p$1-v4-otsvg-dark',serif")
+    .replace(/p(\d+)-v4-colrv2/g, 'p$1-v4-otsvg-dark')
+    .replace(/p(\d+)-v4(?!-)/g, 'p$1-v4-otsvg-dark');
+}
+
 
 /**
  * Build tajweed HTML for an entire surah using QCF V4 per-page color fonts.
