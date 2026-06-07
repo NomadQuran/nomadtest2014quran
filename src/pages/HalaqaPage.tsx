@@ -54,6 +54,7 @@ const HalaqaPage: React.FC = () => {
     arabicFontSize,
     tajweedFontSize,
   } = useQuran();
+  const { render: renderTajweed } = useTajweedRender();
 
   const {
     session,
