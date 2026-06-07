@@ -225,6 +225,25 @@ const LearnPage: React.FC = () => {
     return { choices: shuffledChoices, correctIndex };
   }, []);
 
+  const generateAyahChoices = useCallback((sessionData: LearnSession[], index: number, useTajweedChoices: boolean): { choices: QuizChoice[], correctIndex: number } => {
+    const correctAyah = sessionData[index];
+    const otherAyahs = sessionData.filter((ayah, i) =>
+      i !== index && `${ayah.surahNumber}:${ayah.ayahNumber}` !== `${correctAyah.surahNumber}:${correctAyah.ayahNumber}`
+    );
+    const taggedChoices = [
+      ...shuffleArray(otherAyahs).slice(0, 3).map(ayah => ({ ayah, isCorrect: false })),
+      { ayah: correctAyah, isCorrect: true },
+    ];
+    const shuffledChoices = shuffleArray(taggedChoices);
+    const choices = shuffledChoices.map(({ ayah }) => ({
+      text: useTajweedChoices && ayah.tajweedHtml ? ayah.tajweedHtml : ayah.arabic,
+      surahNumber: ayah.surahNumber,
+      ayahNumber: ayah.ayahNumber,
+      isTajweed: useTajweedChoices && !!ayah.tajweedHtml,
+    }));
+    return { choices, correctIndex: shuffledChoices.findIndex(choice => choice.isCorrect) };
+  }, []);
+
   // Setup next question
   const setupQuestion = useCallback((sessionData: LearnSession[], index: number, overrideGameMode?: GameMode) => {
     if (index >= sessionData.length) return;
@@ -265,27 +284,12 @@ const LearnPage: React.FC = () => {
         setCorrectChoice(correctIndex);
       }
     } else if (mode === 'audio') {
-      // Respect the user's Tajweed preference: when enabled and every session
-      // item has prebuilt tajweedHtml, render the colorized script in choices.
-      // buildTajweedForSurah (called per source surah when the session is
-      // assembled) registers + loads the required QCF V4 per-page fonts, so
-      // cross-surah decoys render correctly.
       const useTajweedChoices = useTajweed && sessionData.every(s => !!s.tajweedHtml);
-      const sourceTexts = useTajweedChoices
-        ? sessionData.map(s => s.tajweedHtml as string)
-        : sessionData.map(s => s.arabic);
-      const correctText = useTajweedChoices
-        ? (sessionData[index].tajweedHtml as string)
-        : sessionData[index].arabic;
-      const { choices: newChoices, correctIndex } = generateChoices(
-        correctText,
-        sourceTexts,
-        'arabic'
-      );
+      const { choices: newChoices, correctIndex } = generateAyahChoices(sessionData, index, useTajweedChoices);
       setChoices(newChoices);
       setCorrectChoice(correctIndex);
     }
-  }, [gameMode, generateChoices, useTajweed]);
+  }, [gameMode, generateChoices, generateAyahChoices, useTajweed]);
 
   // Handle surah card click - show mode selector first
   const handleSurahClick = (surahNumber: number) => {
