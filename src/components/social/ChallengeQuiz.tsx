@@ -16,6 +16,7 @@ interface AyahData {
   arabic: string;
   tajweedHtml?: string;
   translation: string;
+  transliteration: string;
 }
 
 interface ChallengeQuizProps {
@@ -34,7 +35,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
   onClose,
 }) => {
   const { fetchSurah } = useQuranData();
-  const { useTajweed, selectedEdition } = useQuran();
+  const { useTajweed, selectedEdition, showTransliteration } = useQuran();
   const { render: renderTajweed } = useTajweedRender();
   const [ayahs, setAyahs] = useState<AyahData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -72,11 +73,13 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
           tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
         }
 
+        const translitByAyah = new Map((data.transliteration || []).map(a => [a.numberInSurah, a.text] as const));
         const combined: AyahData[] = data.arabic.map((a, i) => ({
           ayahNumber: a.numberInSurah,
           arabic: a.text,
           tajweedHtml: tajweedMap?.get(a.numberInSurah) || undefined,
           translation: data.translation[i]?.text || '',
+          transliteration: translitByAyah.get(a.numberInSurah) || '',
         }));
         allAyahsRef.current = combined;
         // Shuffle and limit
@@ -197,11 +200,17 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
               {current.arabic}
             </p>
           )}
+          {showTransliteration && current.transliteration && (
+            <p className="text-sm italic text-center text-muted-foreground mt-4 px-2">
+              {current.transliteration}
+            </p>
+          )}
         </Card>
 
         <p className="text-sm font-medium text-center text-muted-foreground">
           Choose the correct translation:
         </p>
+
 
         <div className="space-y-3">
           {choices.map((choice, i) => {
