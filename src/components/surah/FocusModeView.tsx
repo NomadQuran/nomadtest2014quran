@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { ChevronLeft, ChevronRight, X, Minimize2, Play, Pause, CheckCircle2 } from 'lucide-react';
 import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import { Button } from '@/components/ui/button';
