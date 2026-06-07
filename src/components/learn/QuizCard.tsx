@@ -286,7 +286,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                       color: 'hsl(var(--learn-quiz-arabic))',
                     }}
                     dir="rtl"
-                    dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(choice) }}
+                    dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(choice), surahNumber) }}
                   />
                 ) : (
                   <p
