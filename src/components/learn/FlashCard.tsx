@@ -3,12 +3,14 @@ import { RotateCcw, Volume2, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import { useTajweedRender } from '@/hooks/useTajweedRender';
 
 interface FlashCardProps {
   arabicText: string;
   translation: string;
   transliteration?: string;
   surahName: string;
+  surahNumber?: number;
   ayahNumber: number;
   onCorrect: () => void;
   onIncorrect: () => void;
