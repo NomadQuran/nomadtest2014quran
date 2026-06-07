@@ -561,18 +561,14 @@ export async function buildTajweedForSurahWithMode(
   mode: 'dark' | 'light',
   options: { loadFonts?: 'idle' | 'await' | 'none' } = {},
 ): Promise<Map<number, string>> {
-  const useVariantFont = mode === 'dark' || mode === 'light';
-  const baseMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs, {
-    ...options,
-    loadFonts: useVariantFont ? 'none' : options.loadFonts,
-  });
-  if (baseMap.size === 0) return baseMap;
-  if (mode === 'dark') {
-    await ensureColrv2OtSvgTajweedForSurah(surahNumber, { loadFonts: options.loadFonts === 'none' ? 'idle' : 'await' }).catch(() => {});
-    return new Map(Array.from(baseMap.entries()).map(([k, v]) => [k, toColrv2OtSvgTajweedHtml(v)]));
+  const markup = await fetchUthmaniTajweedMarkup(surahNumber);
+  if (markup?.length) {
+    return new Map(markup.map((v) => [v.verse_number, applyTajweedRuleColors(v.html, mode)]));
   }
-  await ensureVariantTajweedForSurah(surahNumber, 'light', { loadFonts: options.loadFonts === 'none' ? 'idle' : 'await' }).catch(() => {});
-  return new Map(Array.from(baseMap.entries()).map(([k, v]) => [k, toLightTajweedHtml(v)]));
+
+  const baseMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs, options);
+  if (baseMap.size === 0) return baseMap;
+  return new Map(Array.from(baseMap.entries()).map(([k, v]) => [k, mode === 'dark' ? toColrv2OtSvgTajweedHtml(v) : toLightTajweedHtml(v)]));
 }
 
 /**
