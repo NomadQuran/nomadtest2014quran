@@ -359,9 +359,10 @@ const LearnPage: React.FC = () => {
   };
 
   // Start session from all memorized ayahs
-  const startMemorizedSession = async (limit?: number) => {
+  const startMemorizedSession = async (limit?: number, mode?: GameMode) => {
     setPracticeMode('memorized');
     setSessionPreparing(true);
+    if (mode) setGameMode(mode);
 
     try {
       // Group memorized ayahs by surah for efficient fetching
@@ -413,7 +414,7 @@ const LearnPage: React.FC = () => {
       setSession(limitedSession);
       setCurrentIndex(0);
       setGameState(prev => ({ ...prev, streak: 0, maxStreak: 0, correct: 0, total: 0 }));
-      setupQuestion(limitedSession, 0);
+      setupQuestion(limitedSession, 0, mode);
       startSessionTracking();
     } finally {
       setSessionPreparing(false);
@@ -919,7 +920,8 @@ const LearnPage: React.FC = () => {
                 setGameMode(mode);
                 setShowModeSelector(false);
                 startMemorizedSession(
-                  size && size < memorizedAyahs.length ? size : undefined
+                  size && size < memorizedAyahs.length ? size : undefined,
+                  mode
                 );
               }}
               title="Choose Practice Mode"
