@@ -253,12 +253,14 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
         setCorrectChoice(correctIndex);
       }
     } else if (mode === 'audio') {
-      // Use tajweedHtml for each choice when available; per-choice detection in QuizCard handles mixed content
-      const getDisplayText = (s: AyahData) => useTajweed && s.tajweedHtml ? s.tajweedHtml : s.arabic;
-      setChoicesAreTajweed(useTajweed);
-      const allArabicTexts = queueData.map(s => getDisplayText(s));
+      // Always use plain Arabic for choices: decoys come from other surahs whose
+      // QCF V4 tajweed page-font may not be loaded, which would render the
+      // tajweed HTML as garbled page-specific glyphs. Plain KFGQPC text renders
+      // correctly regardless of which surah a decoy is sourced from.
+      setChoicesAreTajweed(false);
+      const allArabicTexts = queueData.map(s => s.arabic);
       const { choices: newChoices, correctIndex } = generateChoices(
-        getDisplayText(queueData[index]),
+        queueData[index].arabic,
         allArabicTexts
       );
       setChoices(newChoices);
