@@ -51,6 +51,7 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         navigateFallbackDenylist: [/^\/~oauth/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,jpg}"],
+        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         // First-install fix: when a brand-new user installs the app, the
         // freshly-registered SW would normally activate but NOT control the
         // already-loaded page until the next full reload. That left
