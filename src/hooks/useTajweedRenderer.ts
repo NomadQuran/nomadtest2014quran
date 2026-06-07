@@ -9,13 +9,10 @@
 import { useMemo } from 'react';
 import { useQuran } from '@/context/QuranContext';
 import {
+  applyTajweedDisplayMode,
   buildTajweedForSurahWithMode,
   ensureCaptureSafeTajweedForSurah,
-  ensureColrv2OtSvgTajweedForSurah,
-  ensureLightTajweedForSurah,
   swapTajweedToCaptureSafeInDom,
-  toLightTajweedHtml,
-  toColrv2OtSvgTajweedHtml,
 } from '@/lib/tajweedOverlay';
 
 export type TajweedColorMode = 'dark' | 'light';
@@ -68,9 +65,8 @@ export function createTajweedRenderer(
     mode,
     useTajweed,
     isDark,
-    ensureLive: (surahNumber, options) =>
-      isDark ? ensureColrv2OtSvgTajweedForSurah(surahNumber, options) : ensureLightTajweedForSurah(surahNumber, options),
-    applyLive: (html) => (isDark ? toColrv2OtSvgTajweedHtml(html) : toLightTajweedHtml(html)),
+    ensureLive: async () => {},
+    applyLive: (html) => applyTajweedDisplayMode(html, mode),
     buildForSurah: (surahNumber, kfgqpcAyahs, options) =>
       buildTajweedForSurahWithMode(surahNumber, kfgqpcAyahs, mode, options),
     ensureCaptureSafe: (surahNumber, options) =>
