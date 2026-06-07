@@ -847,6 +847,17 @@ const renderMessageContent = (text: string) => {
     ] : [];
   }
 
+  const legacySharedAyah = text.match(/\/surah\/(\d+)[^\s]*[?&]ayah=(\d+)/);
+  if (legacySharedAyah && text.includes('[ayah-image]')) {
+    return [
+      <AyahMessageCard
+        key="legacy-shared-ayah"
+        surahNumber={Number(legacySharedAyah[1])}
+        ayahNumber={Number(legacySharedAyah[2])}
+      />,
+    ];
+  }
+
   const elements: React.ReactNode[] = [];
   
   // Extract [ayah-image]...[/ayah-image] blocks first
