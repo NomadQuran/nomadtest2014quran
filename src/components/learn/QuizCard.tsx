@@ -47,6 +47,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
   const [showResult, setShowResult] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const { render: renderTajweed } = useTajweedRender();
   
   // Store displayed content to prevent it changing mid-animation
   const [displayedContent, setDisplayedContent] = useState({
