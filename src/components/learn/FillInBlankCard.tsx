@@ -103,7 +103,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   if (failedToGenerate) {
     return (
       <div
-        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border backdrop-blur-md"
         style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
       >
         <div className="flex flex-col items-center justify-center h-48 gap-3">
@@ -121,7 +121,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   if (questionLoading || !question) {
     return (
       <div
-        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border backdrop-blur-md"
         style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
       >
         <div className="flex flex-col items-center justify-center h-48 gap-3">
@@ -141,7 +141,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
 
   return (
     <div
-      className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+      className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border backdrop-blur-md"
       style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
     >
       <div className="flex items-center justify-between mb-4">

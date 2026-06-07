@@ -47,7 +47,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
       >
         {/* Front - Arabic */}
         <div
-          className="w-full rounded-3xl p-6 shadow-card border border-border flex flex-col min-h-[420px]"
+          className="w-full rounded-3xl p-6 shadow-card border border-border backdrop-blur-md flex flex-col min-h-[420px]"
           style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
         >
           <div className="flex items-center justify-between mb-4">
