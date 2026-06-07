@@ -210,7 +210,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
         <p className="text-sm font-medium text-center text-muted-foreground">
           Choose the correct translation:
         </p>
-        </p>
+
 
         <div className="space-y-3">
           {choices.map((choice, i) => {
