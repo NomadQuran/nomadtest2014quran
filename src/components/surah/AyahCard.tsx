@@ -171,17 +171,20 @@ const AyahCard: React.FC<AyahCardProps> = ({
       }
     }
 
+    // Prevent messaging apps from generating a rich link preview by inserting
+    // zero-width spaces into the URL. The URL still looks normal to readers,
+    // but auto-link detectors (iMessage, WhatsApp, etc.) skip it.
+    const noPreviewUrl = appUrl
+      .replace('https://', 'https://\u200B')
+      .replace(/\./g, '.\u200B');
+
     if (navigator.share) {
       try {
         if (imageFile && navigator.canShare?.({ files: [imageFile] })) {
-          // When sharing a file via iMessage, a URL-only `text` gets converted into
-          // a rich link preview bubble that hides the URL itself. Prefix with
-          // descriptive text so the link stays visible as plain text on iOS,
-          // while still appearing correctly on Android.
           await navigator.share({
             files: [imageFile],
             title: `Quran ${surahNumber}:${ayahNumber}`,
-            text: `📖 Quran ${surahNumber}:${ayahNumber}\nOpen in Nomad Quran: ${appUrl}`,
+            text: noPreviewUrl,
           });
         } else {
           await navigator.share({
