@@ -49,6 +49,8 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
   const [showResult, setShowResult] = useState(false);
   const hasLoaded = useRef(false);
   const allAyahsRef = useRef<AyahData[]>([]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   const surah = surahMap.get(surahNumber);
 
