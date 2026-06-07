@@ -62,10 +62,10 @@ const FlashCard: React.FC<FlashCardProps> = ({
           <div className="flex-1 flex items-center justify-center overflow-y-auto">
             {useTajweed ? (
               <p 
-                className="text-center break-words"
+                className="tajweed-text text-center break-words"
                 style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.8', color: 'hsl(var(--learn-quiz-arabic))' }}
                 dir="rtl"
-                dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
+                dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(arabicText), surahNumber) }}
               />
             ) : (
               <p
