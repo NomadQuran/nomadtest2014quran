@@ -41,21 +41,58 @@ const getThemeColors = () => {
 /** Capture the ayah card as a PNG data URL */
 const captureCardImage = async (
   cardEl: HTMLDivElement,
-  solidColor?: string
+  solidColor?: string,
+  opts?: { darkTajweed?: boolean; surahNumber?: number }
 ): Promise<string | null> => {
   try {
     const { themeBg, themeCard } = getThemeColors();
 
-    return await toPng(cardEl, {
-      backgroundColor: themeBg,
-      pixelRatio: 2,
-      style: {
-        borderColor: 'transparent',
-        backgroundColor: solidColor || themeCard,
-        backdropFilter: 'none',
-        opacity: '1',
-      } as Partial<CSSStyleDeclaration>,
-    });
+    let targetEl: HTMLElement = cardEl;
+    let cleanup: (() => void) | null = null;
+
+    // html-to-image's foreignObject pipeline does not honor `font-palette`,
+    // so a COLRv1 + font-palette dark tajweed glyph would fall back to the
+    // light palette in the PNG. Swap to the OT-SVG dark font (colors baked
+    // into the glyphs) on a cloned subtree before capture.
+    if (opts?.darkTajweed && opts.surahNumber && !solidColor) {
+      await ensureOtSvgDarkTajweedForSurah(opts.surahNumber, { loadFonts: 'await' });
+
+      const clone = cardEl.cloneNode(true) as HTMLElement;
+      const swap = (el: HTMLElement) => {
+        const style = el.getAttribute('style');
+        if (style && style.includes('-v4')) {
+          const next = style
+            .replace(/font-family:'p(\d+)-v4-colrv2',serif;\s*font-palette:--p\1-v4-colrv2-dark/g, "font-family:'p$1-v4-otsvg-dark',serif")
+            .replace(/p(\d+)-v4-colrv2/g, 'p$1-v4-otsvg-dark')
+            .replace(/p(\d+)-v4(?!-)/g, 'p$1-v4-otsvg-dark');
+          el.setAttribute('style', next);
+        }
+      };
+      swap(clone);
+      clone.querySelectorAll<HTMLElement>('[style*="-v4"]').forEach(swap);
+
+      const wrap = document.createElement('div');
+      wrap.style.cssText = `position:fixed;left:-99999px;top:0;width:${cardEl.offsetWidth}px;pointer-events:none;`;
+      wrap.appendChild(clone);
+      document.body.appendChild(wrap);
+      targetEl = clone;
+      cleanup = () => { document.body.removeChild(wrap); };
+    }
+
+    try {
+      return await toPng(targetEl, {
+        backgroundColor: themeBg,
+        pixelRatio: 2,
+        style: {
+          borderColor: 'transparent',
+          backgroundColor: solidColor || themeCard,
+          backdropFilter: 'none',
+          opacity: '1',
+        } as Partial<CSSStyleDeclaration>,
+      });
+    } finally {
+      cleanup?.();
+    }
   } catch {
     return null;
   }
