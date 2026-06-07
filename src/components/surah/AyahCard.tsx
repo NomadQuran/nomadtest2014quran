@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
-import { toColrv2TajweedHtml } from '@/lib/tajweedOverlay';
+import { applyTajweedMode } from '@/lib/tajweedRender';
 import ShareAyahDialog from './ShareAyahDialog';
 
 interface AyahCardProps {
