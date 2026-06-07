@@ -88,6 +88,24 @@ html, body {
     --learn-practice-arabic: 25 45% 22%;
     --learn-practice-translation: 25 30% 32%;
 
+    /* Explicit Tajweed rule colors — used instead of relying on browser color-font palettes. */
+    --tajweed-silent: hsl(0 0% 67%);
+    --tajweed-end: hsl(0 0% 67%);
+    --tajweed-madd-normal: hsl(47 66% 46%);
+    --tajweed-madd-permissible: hsl(33 89% 48%);
+    --tajweed-madd-obligatory: hsl(4 69% 50%);
+    --tajweed-madd-necessary: hsl(0 74% 41%);
+    --tajweed-ghunnah: hsl(122 46% 34%);
+    --tajweed-qalqalah: hsl(206 87% 61%);
+    --tajweed-dark-silent: hsl(0 0% 76%);
+    --tajweed-dark-end: hsl(0 0% 76%);
+    --tajweed-dark-madd-normal: hsl(346 100% 74%);
+    --tajweed-dark-madd-permissible: hsl(29 100% 66%);
+    --tajweed-dark-madd-obligatory: hsl(356 92% 68%);
+    --tajweed-dark-madd-necessary: hsl(0 84% 60%);
+    --tajweed-dark-ghunnah: hsl(146 67% 56%);
+    --tajweed-dark-qalqalah: hsl(188 94% 58%);
+
     /* Review tokens drive the home "Review Due" CTA card */
     --learn-review-card: 35 50% 82%;
     --learn-review-arabic: 25 45% 22%;
