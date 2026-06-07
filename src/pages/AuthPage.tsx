@@ -210,7 +210,7 @@ const AuthPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Logo/Branding */}
         <div className="text-center mb-8">
@@ -224,7 +224,7 @@ const AuthPage: React.FC = () => {
         </div>
 
         {/* Auth Form */}
-        <div className="bg-card rounded-2xl p-6 shadow-card border border-border/50">
+        <div className="bg-card/55 backdrop-blur-md rounded-2xl p-6 shadow-card border border-border/40">
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
               <>
