@@ -200,10 +200,16 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
               {current.arabic}
             </p>
           )}
+          {showTransliteration && current.transliteration && (
+            <p className="text-sm italic text-center text-muted-foreground mt-4 px-2">
+              {current.transliteration}
+            </p>
+          )}
         </Card>
 
         <p className="text-sm font-medium text-center text-muted-foreground">
           Choose the correct translation:
+        </p>
         </p>
 
         <div className="space-y-3">
