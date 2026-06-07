@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X, Swords } from 'lucide-react';
-import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
+import { buildTajweedForSurah, ensureColrv2TajweedForSurah } from '@/lib/tajweedOverlay';
 import Header from '@/components/layout/Header';
-import QuizCard from '@/components/learn/QuizCard';
+import QuizCard, { type QuizChoice, type QuizChoiceValue } from '@/components/learn/QuizCard';
 import FillInBlankCard from '@/components/learn/FillInBlankCard';
 import GameStats from '@/components/learn/GameStats';
 import ModeSelector from '@/components/learn/ModeSelector';
@@ -64,7 +64,7 @@ interface GameState {
 }
 
 const LearnPage: React.FC = () => {
-  const { showTransliteration, progress, updateProgress, selectedEdition, useTajweed } = useQuran();
+  const { showTransliteration, progress, updateProgress, selectedEdition, useTajweed, tajweedColorMode } = useQuran();
   const { fetchSurah, loading } = useQuranData();
   const { fetchSurahWords } = useWordByWord();
   const { profile, syncXP, addWeeklyXP, isAuthenticated } = useProfile();
@@ -100,7 +100,7 @@ const LearnPage: React.FC = () => {
   const [sessionPreparing, setSessionPreparing] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentQuizMode, setCurrentQuizMode] = useState<QuizMode>('flashcard');
-  const [choices, setChoices] = useState<string[]>([]);
+  const [choices, setChoices] = useState<QuizChoiceValue[]>([]);
   const [correctChoice, setCorrectChoice] = useState(0);
   
   // Game state
@@ -225,6 +225,25 @@ const LearnPage: React.FC = () => {
     return { choices: shuffledChoices, correctIndex };
   }, []);
 
+  const generateAyahChoices = useCallback((sessionData: LearnSession[], index: number, useTajweedChoices: boolean): { choices: QuizChoice[], correctIndex: number } => {
+    const correctAyah = sessionData[index];
+    const otherAyahs = sessionData.filter((ayah, i) =>
+      i !== index && `${ayah.surahNumber}:${ayah.ayahNumber}` !== `${correctAyah.surahNumber}:${correctAyah.ayahNumber}`
+    );
+    const taggedChoices = [
+      ...shuffleArray(otherAyahs).slice(0, 3).map(ayah => ({ ayah, isCorrect: false })),
+      { ayah: correctAyah, isCorrect: true },
+    ];
+    const shuffledChoices = shuffleArray(taggedChoices);
+    const choices = shuffledChoices.map(({ ayah }) => ({
+      text: useTajweedChoices && ayah.tajweedHtml ? ayah.tajweedHtml : ayah.arabic,
+      surahNumber: ayah.surahNumber,
+      ayahNumber: ayah.ayahNumber,
+      isTajweed: useTajweedChoices && !!ayah.tajweedHtml,
+    }));
+    return { choices, correctIndex: shuffledChoices.findIndex(choice => choice.isCorrect) };
+  }, []);
+
   // Setup next question
   const setupQuestion = useCallback((sessionData: LearnSession[], index: number, overrideGameMode?: GameMode) => {
     if (index >= sessionData.length) return;
@@ -265,27 +284,12 @@ const LearnPage: React.FC = () => {
         setCorrectChoice(correctIndex);
       }
     } else if (mode === 'audio') {
-      // Respect the user's Tajweed preference: when enabled and every session
-      // item has prebuilt tajweedHtml, render the colorized script in choices.
-      // buildTajweedForSurah (called per source surah when the session is
-      // assembled) registers + loads the required QCF V4 per-page fonts, so
-      // cross-surah decoys render correctly.
       const useTajweedChoices = useTajweed && sessionData.every(s => !!s.tajweedHtml);
-      const sourceTexts = useTajweedChoices
-        ? sessionData.map(s => s.tajweedHtml as string)
-        : sessionData.map(s => s.arabic);
-      const correctText = useTajweedChoices
-        ? (sessionData[index].tajweedHtml as string)
-        : sessionData[index].arabic;
-      const { choices: newChoices, correctIndex } = generateChoices(
-        correctText,
-        sourceTexts,
-        'arabic'
-      );
+      const { choices: newChoices, correctIndex } = generateAyahChoices(sessionData, index, useTajweedChoices);
       setChoices(newChoices);
       setCorrectChoice(correctIndex);
     }
-  }, [gameMode, generateChoices, useTajweed]);
+  }, [gameMode, generateChoices, generateAyahChoices, useTajweed]);
 
   // Handle surah card click - show mode selector first
   const handleSurahClick = (surahNumber: number) => {
@@ -329,7 +333,10 @@ const LearnPage: React.FC = () => {
         let tajweedMap: Map<number, string> | null = null;
         if (useTajweed) {
           const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-          tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
+          tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs, { loadFonts: 'await' });
+          if (tajweedColorMode === 'dark') {
+            await ensureColrv2TajweedForSurah(surahNumber, { loadFonts: 'await' });
+          }
         }
 
         const sessionData = shuffleArray(data.arabic.map((arabic, index) => ({
@@ -379,7 +386,10 @@ const LearnPage: React.FC = () => {
           let tajweedMap: Map<number, string> | null = null;
           if (useTajweed) {
             const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-            tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+            tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs, { loadFonts: 'await' });
+            if (tajweedColorMode === 'dark') {
+              await ensureColrv2TajweedForSurah(num, { loadFonts: 'await' });
+            }
           }
 
           for (const ayahNum of ayahNums) {

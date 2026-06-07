@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { ArrowLeft, Clock, Flame, Trophy, Brain, CheckCircle, XCircle } from 'lucide-react';
 import { debouncedSaveLearningData } from '@/hooks/useCloudSync';
 import { supabase } from '@/integrations/supabase/client';
-import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
+import { buildTajweedForSurah, ensureColrv2TajweedForSurah } from '@/lib/tajweedOverlay';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -14,7 +14,7 @@ import { surahMap } from '@/data/surahs';
 import { MemorizationProgress } from '@/types/quran';
 import { updateDailyStats } from './AyahReviewStats';
 import { computeCurrentStreak, computeBestStreak } from '@/lib/streakCalc';
-import QuizCard from './QuizCard';
+import QuizCard, { type QuizChoice, type QuizChoiceValue } from './QuizCard';
 import RecitationTest from './RecitationTest';
 import FillInBlankCard from './FillInBlankCard';
 
@@ -74,7 +74,7 @@ interface AyahReviewCourseProps {
 }
 
 const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, gameMode = 'mixed', sessionLimit = 5 }) => {
-  const { progress, updateProgress, showTransliteration, useTajweed, selectedEdition } = useQuran();
+  const { progress, updateProgress, showTransliteration, useTajweed, selectedEdition, tajweedColorMode } = useQuran();
   const { fetchSurah } = useQuranData();
   const { fetchSurahWords } = useWordByWord();
 
@@ -99,7 +99,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     if (gameMode === 'recitation') return 'flashcard';
     return gameMode as QuizMode;
   });
-  const [choices, setChoices] = useState<string[]>([]);
+  const [choices, setChoices] = useState<QuizChoiceValue[]>([]);
   const [correctChoice, setCorrectChoice] = useState(0);
   const [choicesAreTajweed, setChoicesAreTajweed] = useState(false);
 
@@ -152,7 +152,10 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
           let tajweedMap: Map<number, string> | null = null;
           if (useTajweed) {
             const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-            tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+            tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs, { loadFonts: 'await' });
+            if (tajweedColorMode === 'dark') {
+              await ensureColrv2TajweedForSurah(num, { loadFonts: 'await' });
+            }
           }
 
           const translationByAyah = new Map(data.translation.map(a => [a.numberInSurah, a.text] as const));
@@ -218,6 +221,25 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     return { choices: shuffled.map(c => c.text), correctIndex };
   };
 
+  const generateAyahChoices = (queueData: AyahData[], index: number, useTajweedChoices: boolean): { choices: QuizChoice[], correctIndex: number } => {
+    const correctAyah = queueData[index];
+    const otherAyahs = queueData.filter((ayah, i) =>
+      i !== index && `${ayah.surahNumber}:${ayah.ayahNumber}` !== `${correctAyah.surahNumber}:${correctAyah.ayahNumber}`
+    );
+    const tagged = [
+      ...shuffleArray(otherAyahs).slice(0, 3).map(ayah => ({ ayah, isCorrect: false })),
+      { ayah: correctAyah, isCorrect: true },
+    ];
+    const shuffled = shuffleArray(tagged);
+    const choices = shuffled.map(({ ayah }) => ({
+      text: useTajweedChoices && ayah.tajweedHtml ? ayah.tajweedHtml : ayah.arabic,
+      surahNumber: ayah.surahNumber,
+      ayahNumber: ayah.ayahNumber,
+      isTajweed: useTajweedChoices && !!ayah.tajweedHtml,
+    }));
+    return { choices, correctIndex: shuffled.findIndex(choice => choice.isCorrect) };
+  };
+
   // Setup question for a given index - called imperatively, NOT from useEffect
   const setupQuestionImperative = (queueData: AyahData[], index: number) => {
     if (index >= queueData.length) return;
@@ -253,20 +275,9 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
         setCorrectChoice(correctIndex);
       }
     } else if (mode === 'audio') {
-      // When tajweed is enabled and every queue item has tajweedHtml, use it
-      // so the user sees the same colorized script they're learning with. The
-      // queue builder calls buildTajweedForSurah for every source surah, which
-      // registers + loads the required QCF V4 per-page fonts, so cross-surah
-      // decoys render correctly. Fall back to plain KFGQPC text otherwise.
       const useTajweedChoices = useTajweed && queueData.every(s => !!s.tajweedHtml);
       setChoicesAreTajweed(useTajweedChoices);
-      const sourceTexts = useTajweedChoices
-        ? queueData.map(s => s.tajweedHtml as string)
-        : queueData.map(s => s.arabic);
-      const correctText = useTajweedChoices
-        ? (queueData[index].tajweedHtml as string)
-        : queueData[index].arabic;
-      const { choices: newChoices, correctIndex } = generateChoices(correctText, sourceTexts);
+      const { choices: newChoices, correctIndex } = generateAyahChoices(queueData, index, useTajweedChoices);
       setChoices(newChoices);
       setCorrectChoice(correctIndex);
     }
@@ -277,7 +288,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     if (!currentAyah) return;
 
     const isCorrect = quality >= 3;
-    console.log(`[AyahReview] handleAnswer: quality=${quality}, isCorrect=${isCorrect}, ayah=${currentAyah.surahNumber}:${currentAyah.ayahNumber}, correctChoice=${correctChoice}, choices=${JSON.stringify(choices.map(c => c.slice(0,30)))}`);
+    console.log(`[AyahReview] handleAnswer: quality=${quality}, isCorrect=${isCorrect}, ayah=${currentAyah.surahNumber}:${currentAyah.ayahNumber}, correctChoice=${correctChoice}, choices=${JSON.stringify(choices.map(c => (typeof c === 'string' ? c : c.text).slice(0,30)))}`);
     const currentProgress = currentAyah.progress;
     
     // Calculate new interval using 10-level spaced repetition

@@ -282,7 +282,11 @@ export function ensureColrv2TajweedForSurah(
 export function toColrv2TajweedHtml(html: string): string {
   return html.replace(
     /font-family:'p(\d+)-v4',serif/g,
-    "font-family:'p$1-v4-colrv2',serif;font-palette:--p$1-v4-colrv2-dark",
+    (match, pageNumber) => {
+      const darkFontName = fontFamilyName(Number(pageNumber), 'colrv2');
+      if (!loadedFonts.has(darkFontName)) return match;
+      return `font-family:'${darkFontName}',serif;font-palette:--${darkFontName}-dark`;
+    },
   );
 }
 
@@ -293,12 +297,13 @@ export function toColrv2TajweedHtml(html: string): string {
  */
 export async function buildTajweedForSurah(
   surahNumber: number,
-  _kfgqpcAyahs: { verse: number; text: string }[],  // kept for API compat, unused
+  kfgqpcAyahs: { verse: number; text: string }[],
   options: { loadFonts?: 'idle' | 'await' | 'none' } = {},
 ): Promise<Map<number, string>> {
   const result = new Map<number, string>();
   const verses = await fetchQcfV4Data(surahNumber);
   if (!verses) return result;
+  const plainAyahByVerse = new Map(kfgqpcAyahs.map(ayah => [ayah.verse, ayah.text] as const));
 
   // Collect all unique page numbers and load fonts in parallel
   const pageNumbers = new Set<number>();
@@ -328,6 +333,17 @@ export async function buildTajweedForSurah(
 
   // Build HTML for each verse
   for (const verse of verses) {
+    const hasUnloadedFont = options.loadFonts === 'await' && verse.words.some(w =>
+      w.page_number && !loadedFonts.has(fontFamilyName(w.page_number))
+    );
+    if (hasUnloadedFont) {
+      const plainAyah = plainAyahByVerse.get(verse.verse_number);
+      if (plainAyah) {
+        result.set(verse.verse_number, plainAyah);
+        continue;
+      }
+    }
+
     const wordSpans = verse.words
       .filter(w => w.char_type_name === 'word')
       .map(w =>
