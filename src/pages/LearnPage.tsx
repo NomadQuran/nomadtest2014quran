@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X, Swords } from 'lucide-react';
-import { buildTajweedForSurah, ensureColrv2TajweedForSurah } from '@/lib/tajweedOverlay';
+import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
 import Header from '@/components/layout/Header';
 import QuizCard, { type QuizChoice, type QuizChoiceValue } from '@/components/learn/QuizCard';
 import FillInBlankCard from '@/components/learn/FillInBlankCard';
@@ -64,7 +64,7 @@ interface GameState {
 }
 
 const LearnPage: React.FC = () => {
-  const { showTransliteration, progress, updateProgress, selectedEdition, useTajweed, tajweedColorMode } = useQuran();
+  const { showTransliteration, progress, updateProgress, selectedEdition, useTajweed } = useQuran();
   const { fetchSurah, loading } = useQuranData();
   const { fetchSurahWords } = useWordByWord();
   const { profile, syncXP, addWeeklyXP, isAuthenticated } = useProfile();
