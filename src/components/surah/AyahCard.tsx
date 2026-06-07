@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { createTajweedRenderer } from '@/hooks/useTajweedRenderer';
+import { sanitizeTajweedHTML } from '@/lib/sanitize';
 import ShareAyahDialog from './ShareAyahDialog';
 
 interface AyahCardProps {
@@ -213,7 +214,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   const liveTajweedActive = isTajweed && useTajweed;
   const tajweedHtml = useMemo(() => {
     if (!liveTajweedActive) return arabicText;
-    return tajweedRenderer.applyLive(arabicText);
+    return sanitizeTajweedHTML(tajweedRenderer.applyLive(arabicText));
   }, [liveTajweedActive, tajweedRenderer, arabicText]);
 
   useEffect(() => {
