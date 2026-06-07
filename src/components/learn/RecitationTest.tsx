@@ -5,6 +5,7 @@ import { useQuran } from '@/context/QuranContext';
 import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { cn } from '@/lib/utils';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import { useTajweedRender } from '@/hooks/useTajweedRender';
 
 interface RecitationTestProps {
   arabicText: string;
