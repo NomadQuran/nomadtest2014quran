@@ -16,7 +16,7 @@ const fontLoadPromises = new Map<string, Promise<string>>();
  * Font variant identifier:
  * - 'colrv1' (default): COLRv1 from /colrv1/ — quran.com light-theme palette.
  * - 'colrv2': the same COLRv1 font with CSS font-palette base-palette 1 —
- *   quran.com dark-theme palette. No OT-SVG fallback.
+ *   quran.com dark-theme palette.
  */
 type TajweedVariant = 'colrv1' | 'colrv2';
 
