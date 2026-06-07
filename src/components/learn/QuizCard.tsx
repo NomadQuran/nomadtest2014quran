@@ -272,7 +272,9 @@ const QuizCard: React.FC<QuizCardProps> = ({
         {/* Choice list */}
         <div className="flex flex-col gap-3">
           {choices.map((choice, index) => {
-            const isTajweedChoice = useTajweed && choice.includes('qcf-word');
+            const choiceText = getChoiceText(choice);
+            const choiceSurahNumber = getChoiceSurahNumber(choice, surahNumber);
+            const isTajweedChoice = getChoiceIsTajweed(choice, choiceText, useTajweed);
             const isCorrect = showResult && index === correctChoice;
             const isWrong = showResult && index === selectedChoice && index !== correctChoice;
             return (
@@ -304,7 +306,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                       color: 'hsl(var(--learn-quiz-arabic))',
                     }}
                     dir="rtl"
-                    dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(choice), surahNumber) }}
+                    dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(choiceText), choiceSurahNumber) }}
                   />
                 ) : (
                   <p
@@ -316,7 +318,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                     }}
                     dir="rtl"
                   >
-                    {choice}
+                    {choiceText}
                   </p>
                 )}
               </button>
@@ -386,7 +388,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
               )}
               style={{ color: 'hsl(var(--learn-quiz-translation))' }}
             >
-              {choice}
+              {getChoiceText(choice)}
             </button>
           ))}
         </div>
@@ -448,7 +450,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
       
       <div className="grid grid-cols-2 gap-3">
         {choices.map((choice, index) => {
-          const cleanChoice = choice.replace(/<[^>]*>/g, '');
+          const cleanChoice = getChoiceText(choice).replace(/<[^>]*>/g, '');
           return (
             <button
               key={index}
