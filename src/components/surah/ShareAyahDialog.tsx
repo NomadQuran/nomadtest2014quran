@@ -184,7 +184,10 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
     // Capture and upload the card image
     let imageUrl: string | null = null;
     if (cardRef.current) {
-      const dataUrl = await captureCardImage(cardRef.current, solidColor);
+      const dataUrl = await captureCardImage(cardRef.current, solidColor, {
+        darkTajweed: useTajweed && tajweedColorMode === 'dark',
+        surahNumber,
+      });
       if (dataUrl) {
         imageUrl = await uploadCardImage(dataUrl, surahNumber, ayahNumber);
       }
