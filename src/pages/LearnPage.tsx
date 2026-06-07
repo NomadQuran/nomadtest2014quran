@@ -920,7 +920,8 @@ const LearnPage: React.FC = () => {
                 setGameMode(mode);
                 setShowModeSelector(false);
                 startMemorizedSession(
-                  size && size < memorizedAyahs.length ? size : undefined
+                  size && size < memorizedAyahs.length ? size : undefined,
+                  mode
                 );
               }}
               title="Choose Practice Mode"
