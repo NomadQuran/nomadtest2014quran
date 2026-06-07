@@ -57,6 +57,9 @@ import courtyardFountain from '@/assets/backgrounds/courtyard-fountain.jpg';
 import mihrabGolden from '@/assets/backgrounds/mihrab-golden.jpg';
 import archesCorridor from '@/assets/backgrounds/arches-corridor.jpg';
 import geometricCeiling from '@/assets/backgrounds/geometric-ceiling.jpg';
+import moroccanGreenDoor from '@/assets/backgrounds/moroccan-green-door.jpg';
+import marrakechArches from '@/assets/backgrounds/marrakech-arches.jpg';
+import pinkKasbahPalm from '@/assets/backgrounds/pink-kasbah-palm.jpg';
 import ShareThemeDialog from '@/components/social/ShareThemeDialog';
 
 const backgroundImageOptions = [
@@ -83,6 +86,9 @@ const backgroundImageOptions = [
   { id: 'mihrab-golden', name: 'Golden Mihrab', src: mihrabGolden, isPattern: false },
   { id: 'arches-corridor', name: 'Arches Corridor', src: archesCorridor, isPattern: false },
   { id: 'geometric-ceiling', name: 'Geometric Ceiling', src: geometricCeiling, isPattern: false },
+  { id: 'moroccan-green-door', name: 'Moroccan Green Door', src: moroccanGreenDoor, isPattern: false },
+  { id: 'marrakech-arches', name: 'Marrakech Arches', src: marrakechArches, isPattern: false },
+  { id: 'pink-kasbah-palm', name: 'Pink Kasbah Palm', src: pinkKasbahPalm, isPattern: false },
 ];
 
 const patternOptions = backgroundImageOptions.filter(bg => bg.isPattern);
