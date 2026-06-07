@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, type ComponentType } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -19,17 +19,38 @@ import TabSwipeNavigator from "@/components/TabSwipeNavigator";
 import BackgroundLayer from "@/components/layout/BackgroundLayer";
 import GlobalBottomNav from "@/components/layout/GlobalBottomNav";
 
+const lazyWithReload = <T extends ComponentType<unknown>>(loader: () => Promise<{ default: T }>) =>
+  lazy(async () => {
+    try {
+      const mod = await loader();
+      sessionStorage.removeItem('nomad-lazy-import-reload');
+      return mod;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (
+        typeof window !== 'undefined' &&
+        message.includes('Failed to fetch dynamically imported module') &&
+        sessionStorage.getItem('nomad-lazy-import-reload') !== '1'
+      ) {
+        sessionStorage.setItem('nomad-lazy-import-reload', '1');
+        window.location.reload();
+        return new Promise<never>(() => undefined);
+      }
+      throw error;
+    }
+  });
+
 // Lazy-loaded pages
-const Index = lazy(() => import("./pages/Index"));
-const SurahPage = lazy(() => import("./pages/SurahPage"));
-const LearnPage = lazy(() => import("./pages/LearnPage"));
-const ProgressPage = lazy(() => import("./pages/ProgressPage"));
-const SettingsPage = lazy(() => import("./pages/SettingsPage"));
-const FriendsPage = lazy(() => import("./pages/FriendsPage"));
-const AuthPage = lazy(() => import("./pages/AuthPage"));
-const AdminPage = lazy(() => import("./pages/AdminPage"));
-const HalaqaPage = lazy(() => import("./pages/HalaqaPage"));
-const NotFound = lazy(() => import("./pages/NotFound"));
+const Index = lazyWithReload(() => import("./pages/Index"));
+const SurahPage = lazyWithReload(() => import("./pages/SurahPage"));
+const LearnPage = lazyWithReload(() => import("./pages/LearnPage"));
+const ProgressPage = lazyWithReload(() => import("./pages/ProgressPage"));
+const SettingsPage = lazyWithReload(() => import("./pages/SettingsPage"));
+const FriendsPage = lazyWithReload(() => import("./pages/FriendsPage"));
+const AuthPage = lazyWithReload(() => import("./pages/AuthPage"));
+const AdminPage = lazyWithReload(() => import("./pages/AdminPage"));
+const HalaqaPage = lazyWithReload(() => import("./pages/HalaqaPage"));
+const NotFound = lazyWithReload(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
