@@ -34,6 +34,8 @@ import DOMPurify from 'dompurify';
 import ReportUserDialog from '@/components/social/ReportUserDialog';
 import ThemeMessageCard from '@/components/social/ThemeMessageCard';
 import { isThemeMessage } from '@/lib/themeShare';
+import AyahMessageCard from '@/components/social/AyahMessageCard';
+import { decodeAyahMessage, isAyahMessage } from '@/lib/ayahShare';
 
 const FriendsPage: React.FC = () => {
   const { user, profile, isAuthenticated } = useProfile();
@@ -834,6 +836,17 @@ interface ChatViewProps {
   onClose: () => void;
 }
 const renderMessageContent = (text: string) => {
+  if (isAyahMessage(text)) {
+    const ayah = decodeAyahMessage(text);
+    return ayah ? [
+      <AyahMessageCard
+        key="shared-ayah"
+        surahNumber={ayah.surahNumber}
+        ayahNumber={ayah.ayahNumber}
+      />,
+    ] : [];
+  }
+
   const elements: React.ReactNode[] = [];
   
   // Extract [ayah-image]...[/ayah-image] blocks first
