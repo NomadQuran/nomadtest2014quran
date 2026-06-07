@@ -12,8 +12,6 @@ const API_BASE = 'https://api.quran.com/api/v4';
 const loadedFonts = new Set<string>();
 const registeredFontFaces = new Set<string>();
 const fontLoadPromises = new Map<string, Promise<string>>();
-const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
-
 /**
  * Font variant identifier:
  * - 'colrv1' (default): COLRv1 from /colrv1/ — quran.com light-theme palette.
@@ -244,9 +242,8 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
 }
 
 /**
- * Ensure a non-default tajweed font variant is registered + loaded for every
- * page used by a surah. Used when the UI wants the COLRv1 dark palette
- * (colrv2, with Firefox OT-SVG fallback) or the legacy OT-SVG light palette.
+ * Ensure the dark COLRv1 tajweed font variant is registered + loaded for every
+ * page used by a surah.
  */
 async function ensureVariantTajweedForSurah(
   surahNumber: number,
@@ -275,10 +272,6 @@ async function ensureVariantTajweedForSurah(
   });
 }
 
-export function ensureLightTajweedForSurah(surahNumber: number): Promise<void> {
-  return ensureVariantTajweedForSurah(surahNumber, 'light');
-}
-
 export function ensureColrv2TajweedForSurah(
   surahNumber: number,
   options?: { loadFonts?: 'idle' | 'await' },
@@ -286,16 +279,7 @@ export function ensureColrv2TajweedForSurah(
   return ensureVariantTajweedForSurah(surahNumber, 'colrv2', options);
 }
 
-/**
- * Rewrite tajweed HTML to use a non-default font-family suffix. Cheap regex
- * swap of the `pX-v4` font-family tokens emitted by buildTajweedForSurah.
- */
-export function toLightTajweedHtml(html: string): string {
-  return html.replace(/p(\d+)-v4/g, 'p$1-v4-light');
-}
-
 export function toColrv2TajweedHtml(html: string): string {
-  if (isFirefox) return html.replace(/p(\d+)-v4(?!-)/g, 'p$1-v4-colrv2');
   return html.replace(
     /font-family:'p(\d+)-v4',serif/g,
     "font-family:'p$1-v4-colrv2',serif;font-palette:--p$1-v4-colrv2-dark",
