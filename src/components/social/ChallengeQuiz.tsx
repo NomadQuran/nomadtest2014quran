@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { ArrowLeft, Trophy, CheckCircle, XCircle } from 'lucide-react';
+import { ArrowLeft, Trophy, CheckCircle, XCircle, Play, Pause } from 'lucide-react';
+import { getAudioUrl } from '@/data/reciters';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
