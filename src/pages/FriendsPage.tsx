@@ -995,7 +995,7 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
                       !isSharedAyah && (isMine ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-card border border-border rounded-bl-sm")
                     )}>
                       <div>{renderMessageContent(msg.content)}</div>
-                      <p className={cn("text-[10px] mt-1", isMine ? "text-primary-foreground/60" : "text-muted-foreground")}>
+                      <p className={cn("text-[10px] mt-1", isSharedAyah ? "text-muted-foreground" : isMine ? "text-primary-foreground/60" : "text-muted-foreground")}>
                         {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
