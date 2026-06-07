@@ -1,23 +1,28 @@
+export interface TajweedPalette {
+  ghunnah: string;
+  ikhfa: string;
+  idghamGhunnah: string;
+  idghamNoGhunnah: string;
+  iqlab: string;
+  qalqalah: string;
+  maddNormal: string;
+  maddPermissible: string;
+  maddObligatory: string;
+  maddNecessary: string;
+  laamShamsiyah: string;
+  silent: string;
+  hamzaWasl: string;
+  tafkhim: string;
+}
+
 export interface TajweedTheme {
   id: string;
   name: string;
   description: string;
-  colors: {
-    ghunnah: string;
-    ikhfa: string;
-    idghamGhunnah: string;
-    idghamNoGhunnah: string;
-    iqlab: string;
-    qalqalah: string;
-    maddNormal: string;
-    maddPermissible: string;
-    maddObligatory: string;
-    maddNecessary: string;
-    laamShamsiyah: string;
-    silent: string;
-    hamzaWasl: string;
-    tafkhim: string;
-  };
+  /** Light palette (QCF V4 COLRv1 default — quran.com light theme). */
+  colors: TajweedPalette;
+  /** Dark palette (QCF V4 COLRv2 base-palette 1 — quran.com dark theme). */
+  darkColors: TajweedPalette;
 }
 
 export const tajweedThemes: TajweedTheme[] = [
@@ -40,6 +45,22 @@ export const tajweedThemes: TajweedTheme[] = [
       silent: '#AAAAAA',
       hamzaWasl: '#AAAAAA',
       tafkhim: '#3949AB',
+    },
+    darkColors: {
+      ghunnah: '#7BD389',
+      ikhfa: '#7BD389',
+      idghamGhunnah: '#7BD389',
+      idghamNoGhunnah: '#CFCFCF',
+      iqlab: '#7BD389',
+      qalqalah: '#5EE4F0',
+      maddNormal: '#F472B6',
+      maddPermissible: '#FB923C',
+      maddObligatory: '#F87171',
+      maddNecessary: '#FB7185',
+      laamShamsiyah: '#CFCFCF',
+      silent: '#CFCFCF',
+      hamzaWasl: '#CFCFCF',
+      tafkhim: '#93A8FF',
     },
   },
 ];
