@@ -70,7 +70,7 @@ const AyahMessageCard: React.FC<AyahMessageCardProps> = ({ surahNumber, ayahNumb
     return () => {
       cancelled = true;
     };
-  }, [surahNumber, ayahNumber, selectedEdition?.id, selectedEdition?.languageCode]);
+  }, [fetchSurah, surahNumber, ayahNumber, selectedEdition]);
 
   if (loading) {
     return (

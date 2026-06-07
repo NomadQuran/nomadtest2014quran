@@ -21,8 +21,6 @@ interface ShareAyahDialogProps {
   surahNumber: number;
   ayahNumber: number;
   onShareExternal: () => void;
-  cardRef: React.RefObject<HTMLDivElement>;
-  solidColor?: string;
 }
 
 const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
