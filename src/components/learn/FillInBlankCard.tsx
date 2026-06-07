@@ -5,11 +5,13 @@ import { cn } from '@/lib/utils';
 import { useFillInBlankQuiz, FillInBlankQuestion } from '@/hooks/useFillInBlankQuiz';
 import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
+import { useQuran } from '@/context/QuranContext';
 
 interface FillInBlankCardProps {
   surahNumber: number;
   ayahNumber: number;
   surahName: string;
+  transliteration?: string;
   onCorrect: () => void;
   onIncorrect: () => void;
 }
@@ -18,9 +20,11 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   surahNumber,
   ayahNumber,
   surahName,
+  transliteration,
   onCorrect,
   onIncorrect,
 }) => {
+  const { showTransliteration } = useQuran();
   const { generateQuestion, loading: questionLoading, error: questionError } = useFillInBlankQuiz();
   const { isPlaying, isLoading: audioLoading, play } = useQuranAudio();
   
