@@ -45,6 +45,9 @@ const backgroundImportMap: Record<string, () => Promise<{ default: string }>> = 
   'mihrab-golden': () => import('@/assets/backgrounds/mihrab-golden.jpg'),
   'arches-corridor': () => import('@/assets/backgrounds/arches-corridor.jpg'),
   'geometric-ceiling': () => import('@/assets/backgrounds/geometric-ceiling.jpg'),
+  'moroccan-green-door': () => import('@/assets/backgrounds/moroccan-green-door.jpg'),
+  'marrakech-arches': () => import('@/assets/backgrounds/marrakech-arches.jpg'),
+  'pink-kasbah-palm': () => import('@/assets/backgrounds/pink-kasbah-palm.jpg'),
 };
 
 // Cache loaded images to avoid re-importing
