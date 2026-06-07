@@ -68,15 +68,11 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
   const currentAyahNumber = focusedAyahIndex + 1;
   const currentAyah = ayahs[focusedAyahIndex];
   const isFatihaBismillah = surahNumber === 1 && currentAyahNumber === 1;
-  const useDarkTajweedPalette = !!currentAyah?.hasTajweed && useTajweed && tajweedColorMode === 'dark';
   const focusTajweedHtml = useMemo(() => {
     if (!currentAyah?.tajweedHtml) return '';
-    return useDarkTajweedPalette ? toColrv2TajweedHtml(currentAyah.tajweedHtml) : currentAyah.tajweedHtml;
-  }, [currentAyah?.tajweedHtml, useDarkTajweedPalette]);
-
-  useEffect(() => {
-    if (useDarkTajweedPalette) ensureColrv2TajweedForSurah(surahNumber).catch(() => {});
-  }, [surahNumber, useDarkTajweedPalette]);
+    if (!currentAyah.hasTajweed || !useTajweed) return currentAyah.tajweedHtml;
+    return applyTajweedMode(currentAyah.tajweedHtml, surahNumber, tajweedColorMode);
+  }, [currentAyah?.tajweedHtml, currentAyah?.hasTajweed, useTajweed, surahNumber, tajweedColorMode]);
 
   const swipeHandlers = useSwipeGesture({
     onSwipeLeft: onGoNext,
