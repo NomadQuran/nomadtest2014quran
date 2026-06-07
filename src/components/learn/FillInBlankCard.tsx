@@ -199,8 +199,15 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
         })}
       </div>
 
+      {showTransliteration && transliteration && (
+        <p className="text-sm italic text-center text-muted-foreground mb-4 px-2">
+          {transliteration}
+        </p>
+      )}
+
       {/* Choices - Arabic only */}
       <div className="grid grid-cols-2 gap-3">
+
         {question.choices.map((choice, index) => {
           const isCorrect = index === question.correctChoiceIndex;
           const isSelected = index === selectedChoice;
