@@ -344,7 +344,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
             <p 
               className="tajweed-text text-center mt-4 mb-6"
               style={{ fontSize: '1.5rem', lineHeight: '2.4', color: 'hsl(var(--learn-quiz-arabic))' }}
-              dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(arabicText) }}
+              dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(arabicText), surahNumber) }}
             />
           ) : (
             <p className="arabic-text text-2xl leading-loose mt-4 mb-6" style={{ color: 'hsl(var(--learn-quiz-arabic))' }}>
