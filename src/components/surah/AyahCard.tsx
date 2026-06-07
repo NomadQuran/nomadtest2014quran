@@ -141,18 +141,21 @@ const AyahCard: React.FC<AyahCardProps> = ({
     let imageFile: File | undefined;
     if (cardRef.current) {
       try {
-        // html-to-image inlines computed styles but does NOT carry over
-        // `@font-palette-values` at-rules from the document. Without them,
-        // QCF V4 COLRv1 fonts always render with their default (light)
-        // palette in the captured PNG, ignoring the dark tajweed toggle.
-        // Inject the registered @font-face + @font-palette-values rules
-        // (registered by tajweedOverlay.ts in #qcf-font-styles) so the
-        // dark palette is preserved in the exported image.
-        const qcfStyles = document.getElementById('qcf-font-styles')?.textContent || '';
+        // Let html-to-image fetch + inline the QCF font binaries as data URLs,
+        // then append our @font-palette-values rules so the dark tajweed
+        // palette is preserved in the captured PNG. Without the palette rules,
+        // the font always renders with its default (light) palette inside the
+        // SVG sandbox used by html-to-image.
+        const embeddedFontCss = await getFontEmbedCSS(cardRef.current);
+        const paletteRules =
+          (document.getElementById('qcf-font-styles')?.textContent || '')
+            .split('\n')
+            .filter((line) => line.includes('@font-palette-values'))
+            .join('\n');
         const dataUrl = await toPng(cardRef.current, {
           backgroundColor: themeBg,
           pixelRatio: 2,
-          fontEmbedCSS: qcfStyles,
+          fontEmbedCSS: `${embeddedFontCss}\n${paletteRules}`,
           style: { 
             borderColor: 'transparent',
             backgroundColor: solidColor || themeCard,
