@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Type } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { useQuran } from '@/context/QuranContext';
-import { useTajweedRenderer } from '@/hooks/useTajweedRenderer';
+import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
 import AyahCard from '@/components/surah/AyahCard';
 
@@ -12,15 +12,14 @@ const PREVIEW_TRANSLATION = 'Alif-Lam-Meem.';
 const PREVIEW_TRANSLITERATION = 'Alif-Laaam-Meeem';
 
 const FontSizeSelector: React.FC = () => {
-  const { arabicFontSize, setArabicFontSize, tajweedFontSize, setTajweedFontSize, tajweedColorMode } = useQuran();
-  const tajweedRenderer = useTajweedRenderer();
+  const { arabicFontSize, setArabicFontSize, tajweedFontSize, setTajweedFontSize } = useQuran();
   const [tajweedHtml, setTajweedHtml] = useState<string>('');
   const [plainArabic, setPlainArabic] = useState<string>(SURAH_2_AYAH_1_FALLBACK);
 
   // Load Surah 2, Ayah 1 — both plain and tajweed.
   useEffect(() => {
     let cancelled = false;
-    tajweedRenderer.buildForSurah(2, [], { loadFonts: 'await' })
+    buildTajweedForSurah(2, [])
       .then((map) => {
         if (cancelled) return;
         const html = map.get(1);
@@ -37,7 +36,7 @@ const FontSizeSelector: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [tajweedRenderer]);
+  }, []);
 
   // No-op handlers — preview cards are non-interactive.
   const noopAsync = async () => {};
@@ -67,7 +66,6 @@ const FontSizeSelector: React.FC = () => {
     onPlayAyah: noopAsync,
     onStopAudio: noop,
     onTogglePin: noop,
-    tajweedColorMode,
   };
 
   return (

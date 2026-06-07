@@ -7,8 +7,7 @@ import { useAudio } from '@/context/AudioContext';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { cn } from '@/lib/utils';
 import { RangePlaybackState } from '@/context/AudioContext';
-import { useTajweedRenderer } from '@/hooks/useTajweedRenderer';
-import TajweedText from '@/components/quran/TajweedText';
+import { ensureColrv2TajweedForSurah, toColrv2TajweedHtml } from '@/lib/tajweedOverlay';
 
 interface AyahData {
   plainArabic: string;
@@ -62,23 +61,22 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
   onRangePlay,
   onExit,
 }) => {
-  const { useTajweed, showTransliteration, showTranslation, arabicFontSize, tajweedFontSize } = useQuran();
-  const tajweedRenderer = useTajweedRenderer();
+  const { useTajweed, showTransliteration, showTranslation, tajweedColorMode, arabicFontSize, tajweedFontSize } = useQuran();
   const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio } = useAudio();
   const focusScrollRef = useRef<HTMLDivElement>(null);
 
   const currentAyahNumber = focusedAyahIndex + 1;
   const currentAyah = ayahs[focusedAyahIndex];
   const isFatihaBismillah = surahNumber === 1 && currentAyahNumber === 1;
-  const tajweedActive = !!currentAyah?.hasTajweed && useTajweed;
+  const useDarkTajweedPalette = !!currentAyah?.hasTajweed && useTajweed && tajweedColorMode === 'dark';
   const focusTajweedHtml = useMemo(() => {
     if (!currentAyah?.tajweedHtml) return '';
-    return tajweedActive ? tajweedRenderer.applyLive(currentAyah.tajweedHtml) : currentAyah.tajweedHtml;
-  }, [currentAyah?.tajweedHtml, tajweedActive, tajweedRenderer]);
+    return useDarkTajweedPalette ? toColrv2TajweedHtml(currentAyah.tajweedHtml) : currentAyah.tajweedHtml;
+  }, [currentAyah?.tajweedHtml, useDarkTajweedPalette]);
 
   useEffect(() => {
-    if (tajweedActive) tajweedRenderer.ensureLive(surahNumber).catch(() => {});
-  }, [surahNumber, tajweedActive, tajweedRenderer]);
+    if (useDarkTajweedPalette) ensureColrv2TajweedForSurah(surahNumber).catch(() => {});
+  }, [surahNumber, useDarkTajweedPalette]);
 
   const swipeHandlers = useSwipeGesture({
     onSwipeLeft: onGoNext,
@@ -192,11 +190,11 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
       <div ref={focusScrollRef} className="flex-1 overflow-y-auto scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
         <div className="min-h-full p-6 flex flex-col justify-center">
           {(currentAyah.hasTajweed && useTajweed) ? (
-            <TajweedText
-              html={focusTajweedHtml}
+            <p 
               className="tajweed-text text-center inline-block mb-6"
               style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: isFatihaBismillah ? '2.5' : '3', maxWidth: '100%', whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal', overflow: 'visible' }}
               dir="rtl"
+              dangerouslySetInnerHTML={{ __html: focusTajweedHtml }}
             />
           ) : (
             <p className="arabic-text text-foreground leading-loose mb-6 text-center" style={{ fontSize: `${1.875 * arabicFontSize}rem` }}>

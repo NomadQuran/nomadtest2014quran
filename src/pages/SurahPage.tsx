@@ -23,8 +23,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
-import { prefetchTajweedData } from '@/lib/tajweedOverlay';
-import { useTajweedRenderer } from '@/hooks/useTajweedRenderer';
+import { buildTajweedForSurah, ensureColrv2TajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
 import NomadMenu, { recordSurahVisit, toggleAyahBookmark } from '@/components/home/NomadMenu';
 import SurahDisplayToggles from '@/components/surah/SurahDisplayToggles';
 
@@ -275,7 +274,6 @@ const SurahPage: React.FC = () => {
   const virtualContainerRef = useRef<HTMLDivElement>(null);
 
   const { useTajweed, setUseTajweed, tajweedColorMode, selectedEdition, progress, updateProgress, showTranslation, setShowTranslation, showTransliteration, setShowTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
-  const tajweedRenderer = useTajweedRenderer();
 
   // Persist + broadcast solid card toggles. Mirrors logic in
   // ExtendedThemeSelector so the in-surah popover stays in sync with the
@@ -631,7 +629,13 @@ const SurahPage: React.FC = () => {
       if (useTajweed) {
         const kfgqpcAyahs = plainData.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
         try {
-          const tajweedMap = await tajweedRenderer.buildForSurah(num, kfgqpcAyahs, { loadFonts: 'await' });
+          const needsDarkTajweedFont = !solidWhiteCard && !solidBeigeCard && tajweedColorMode === 'dark';
+          const tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs, {
+            loadFonts: needsDarkTajweedFont ? 'none' : 'await',
+          });
+          if (needsDarkTajweedFont) {
+            await ensureColrv2TajweedForSurah(num, { loadFonts: 'await' });
+          }
           if (cancelled) return;
           if (tajweedMap.size > 0) {
             const withTajweed = initialAyahs.map((ayah, i) => {
@@ -667,11 +671,10 @@ const SurahPage: React.FC = () => {
   // the topmost on-screen ayah's viewport offset before the swap, then
   // after layout settles we scroll by the delta so the same ayah stays
   // pinned to the same screen position — no jumps.
-  const prevTajweedSettingsRef = useRef(`${useTajweed}:${tajweedRenderer.mode}`);
+  const prevUseTajweedRef = useRef(useTajweed);
   useEffect(() => {
-    const settingsKey = `${useTajweed}:${tajweedRenderer.mode}`;
-    if (prevTajweedSettingsRef.current === settingsKey) return;
-    prevTajweedSettingsRef.current = settingsKey;
+    if (prevUseTajweedRef.current === useTajweed) return;
+    prevUseTajweedRef.current = useTajweed;
     if (!surahReady || ayahs.length === 0) return;
 
     let cancelled = false;
@@ -716,11 +719,11 @@ const SurahPage: React.FC = () => {
     };
 
     if (useTajweed) {
-      // Tajweed ON or color mode changed — fetch (cached) overlay and merge. Only spawn new ayah
+      // Tajweed ON — fetch (cached) overlay and merge. Only spawn new ayah
       // objects for rows whose overlay actually changes; reuse identical
       // references for the rest so React.memo on AyahRow short-circuits.
       const kfgqpcAyahs = ayahs.map((a, i) => ({ verse: i + 1, text: a.plainArabic }));
-      tajweedRenderer.buildForSurah(surahNum, kfgqpcAyahs, { loadFonts: 'await' }).then((tajweedMap) => {
+      buildTajweedForSurah(surahNum, kfgqpcAyahs).then((tajweedMap) => {
         if (cancelled) return;
         if (tajweedMap.size === 0) return;
         let changed = false;
@@ -749,7 +752,7 @@ const SurahPage: React.FC = () => {
 
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [useTajweed, tajweedRenderer.mode, surahReady, surahNum]);
+  }, [useTajweed, surahReady, surahNum]);
 
   useEffect(() => {
     if (!surahReady || ayahs.length === 0) return;

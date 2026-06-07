@@ -9,7 +9,7 @@ import { surahMap } from '@/data/surahs';
 import FlashCard from './FlashCard';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { toast } from 'sonner';
-import { useTajweedRenderer } from '@/hooks/useTajweedRenderer';
+import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
 
 interface HafizTestCourseProps {
   surahNumber: number;
@@ -28,7 +28,6 @@ interface AyahData {
 
 const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose, onPass, onFail }) => {
   const { showTransliteration, useTajweed, selectedEdition, updateProgress, progress } = useQuran();
-  const tajweedRenderer = useTajweedRenderer();
   const { fetchSurah } = useQuranData();
   
   const [ayahs, setAyahs] = useState<AyahData[]>([]);
@@ -55,7 +54,7 @@ const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose,
         let tajweedMap: Map<number, string> | null = null;
         if (useTajweed) {
           const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-          tajweedMap = await tajweedRenderer.buildForSurah(surahNumber, kfgqpcAyahs, { loadFonts: 'await' });
+          tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
         }
 
         const translationMap = new Map(data.translation.map(a => [a.numberInSurah, a.text]));
@@ -74,7 +73,7 @@ const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose,
       setIsLoading(false);
     };
     loadAyahs();
-  }, [surahNumber, fetchSurah, selectedEdition, useTajweed, tajweedRenderer]);
+  }, [surahNumber, fetchSurah, selectedEdition, useTajweed]);
 
   const currentAyah = ayahs[currentIndex];
   const progressPercent = ayahs.length > 0 ? ((currentIndex + (isComplete ? 1 : 0)) / ayahs.length) * 100 : 0;

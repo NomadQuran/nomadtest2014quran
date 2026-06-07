@@ -481,7 +481,6 @@ export type Database = {
           show_transliteration: boolean | null
           streak: number
           surah_bookmarks: Json
-          tajweed_color_mode: string
           tajweed_font_size: number | null
           tajweed_theme_id: string | null
           theme_mode: string | null
@@ -517,7 +516,6 @@ export type Database = {
           show_transliteration?: boolean | null
           streak?: number
           surah_bookmarks?: Json
-          tajweed_color_mode?: string
           tajweed_font_size?: number | null
           tajweed_theme_id?: string | null
           theme_mode?: string | null
@@ -553,7 +551,6 @@ export type Database = {
           show_transliteration?: boolean | null
           streak?: number
           surah_bookmarks?: Json
-          tajweed_color_mode?: string
           tajweed_font_size?: number | null
           tajweed_theme_id?: string | null
           theme_mode?: string | null

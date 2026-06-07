@@ -1,12 +1,11 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Play, Pause, Bookmark, CheckCircle2, Share2 } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
-import { createTajweedRenderer } from '@/hooks/useTajweedRenderer';
-import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import { toColrv2TajweedHtml } from '@/lib/tajweedOverlay';
 import ShareAyahDialog from './ShareAyahDialog';
 
 interface AyahCardProps {
@@ -141,15 +140,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
     // Capture the card as an image
     let imageFile: File | undefined;
     if (cardRef.current) {
-      let restore: (() => void) | null = null;
       try {
-        if (isTajweed && useTajweed) {
-          try {
-            await tajweedRenderer.ensureCaptureSafe(surahNumber, { loadFonts: 'await' });
-          } catch { /* ignore */ }
-          restore = tajweedRenderer.swapCaptureSafeInDom(cardRef.current);
-          await new Promise((r) => requestAnimationFrame(() => r(null)));
-        }
         const dataUrl = await toPng(cardRef.current, {
           backgroundColor: themeBg,
           pixelRatio: 2,
@@ -165,8 +156,6 @@ const AyahCard: React.FC<AyahCardProps> = ({
         imageFile = new File([blob], `quran-${surahNumber}-${ayahNumber}.png`, { type: 'image/png' });
       } catch {
         // Fall through to link-only
-      } finally {
-        restore?.();
       }
     }
 
@@ -204,22 +193,18 @@ const AyahCard: React.FC<AyahCardProps> = ({
   const effectiveTajweedFontSizeRem = `${2.1 * tajweedFontSize}rem`;
   const isFatihaBismillah = surahNumber === 1 && ayahNumber === 1;
 
-  // Mode-aware tajweed renderer built from the prop-lifted color mode. The
-  // persisted setting must win globally, including solid-card share previews.
-  const effectiveColorMode = tajweedColorMode;
-  const tajweedRenderer = useMemo(
-    () => createTajweedRenderer(effectiveColorMode, useTajweed),
-    [effectiveColorMode, useTajweed],
-  );
-  const liveTajweedActive = isTajweed && useTajweed;
+  // Tajweed font variant selection:
+  // - Light toggle (default) → COLRv1 from quran.com (mustard/red/blue palette).
+  // - Dark toggle → "COLRv2" = COLRv1 dark palette in Chrome/Safari/Edge,
+  //   OT-SVG dark only as the Firefox fallback.
+  // - Solid white/beige cards always force the Light (COLRv1) palette
+  //   regardless of the tajweedColorMode setting, so colors stay legible on a
+  //   bright background.
+  const useColrv2Tajweed = isTajweed && useTajweed && !isSolidOverride && tajweedColorMode === 'dark';
   const tajweedHtml = useMemo(() => {
-    if (!liveTajweedActive) return arabicText;
-    return sanitizeTajweedHTML(tajweedRenderer.applyLive(arabicText));
-  }, [liveTajweedActive, tajweedRenderer, arabicText]);
-
-  useEffect(() => {
-    if (liveTajweedActive) tajweedRenderer.ensureLive(surahNumber, { loadFonts: 'await' }).catch(() => {});
-  }, [liveTajweedActive, surahNumber, tajweedRenderer]);
+    if (useColrv2Tajweed) return toColrv2TajweedHtml(arabicText);
+    return arabicText;
+  }, [useColrv2Tajweed, arabicText]);
 
   // Staggered fade-in caused visible "cards popping in" stutter on surah open,
   // especially with content-visibility reflow + backdrop-blur. Disable it.

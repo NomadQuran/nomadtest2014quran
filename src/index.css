@@ -88,24 +88,6 @@ html, body {
     --learn-practice-arabic: 25 45% 22%;
     --learn-practice-translation: 25 30% 32%;
 
-    /* Explicit Tajweed rule colors — used instead of relying on browser color-font palettes. */
-    --tajweed-silent: hsl(0 0% 67%);
-    --tajweed-end: hsl(0 0% 67%);
-    --tajweed-madd-normal: hsl(47 66% 46%);
-    --tajweed-madd-permissible: hsl(33 89% 48%);
-    --tajweed-madd-obligatory: hsl(4 69% 50%);
-    --tajweed-madd-necessary: hsl(0 74% 41%);
-    --tajweed-ghunnah: hsl(122 46% 34%);
-    --tajweed-qalqalah: hsl(206 87% 61%);
-    --tajweed-dark-silent: hsl(0 0% 76%);
-    --tajweed-dark-end: hsl(0 0% 76%);
-    --tajweed-dark-madd-normal: hsl(346 100% 74%);
-    --tajweed-dark-madd-permissible: hsl(29 100% 66%);
-    --tajweed-dark-madd-obligatory: hsl(356 92% 68%);
-    --tajweed-dark-madd-necessary: hsl(0 84% 60%);
-    --tajweed-dark-ghunnah: hsl(146 67% 56%);
-    --tajweed-dark-qalqalah: hsl(188 94% 58%);
-
     /* Review tokens drive the home "Review Due" CTA card */
     --learn-review-card: 35 50% 82%;
     --learn-review-arabic: 25 45% 22%;
@@ -1051,14 +1033,6 @@ html, body {
 @layer components {
   /* Tajweed container — used by QCF V4 per-page color fonts */
   .tajweed-text {
-    --tajweed-current-silent: var(--tajweed-silent);
-    --tajweed-current-end: var(--tajweed-end);
-    --tajweed-current-madd-normal: var(--tajweed-madd-normal);
-    --tajweed-current-madd-permissible: var(--tajweed-madd-permissible);
-    --tajweed-current-madd-obligatory: var(--tajweed-madd-obligatory);
-    --tajweed-current-madd-necessary: var(--tajweed-madd-necessary);
-    --tajweed-current-ghunnah: var(--tajweed-ghunnah);
-    --tajweed-current-qalqalah: var(--tajweed-qalqalah);
     direction: rtl;
     line-height: 2.8;
     letter-spacing: 0;
@@ -1067,49 +1041,6 @@ html, body {
     -webkit-font-smoothing: antialiased;
     color: hsl(var(--foreground));
   }
-
-  .tajweed-text:has(.tajweed-dark),
-  .tajweed-text .tajweed-dark {
-    --tajweed-current-silent: var(--tajweed-dark-silent);
-    --tajweed-current-end: var(--tajweed-dark-end);
-    --tajweed-current-madd-normal: var(--tajweed-dark-madd-normal);
-    --tajweed-current-madd-permissible: var(--tajweed-dark-madd-permissible);
-    --tajweed-current-madd-obligatory: var(--tajweed-dark-madd-obligatory);
-    --tajweed-current-madd-necessary: var(--tajweed-dark-madd-necessary);
-    --tajweed-current-ghunnah: var(--tajweed-dark-ghunnah);
-    --tajweed-current-qalqalah: var(--tajweed-dark-qalqalah);
-  }
-
-  .tajweed-rule,
-  .tajweed-end {
-    color: var(--tajweed-rule-color, currentColor);
-  }
-
-  .tajweed-ham_wasl,
-  .tajweed-slnt,
-  .tajweed-laam_shamsiyah,
-  .tajweed-idgham_wo_ghunnah,
-  .tajweed-idgham_mutajanisayn,
-  .tajweed-idgham_mutaqaribayn {
-    --tajweed-rule-color: var(--tajweed-current-silent);
-  }
-
-  .tajweed-madda_normal { --tajweed-rule-color: var(--tajweed-current-madd-normal); }
-  .tajweed-madda_permissible { --tajweed-rule-color: var(--tajweed-current-madd-permissible); }
-  .tajweed-madda_obligatory { --tajweed-rule-color: var(--tajweed-current-madd-obligatory); }
-  .tajweed-madda_necessary { --tajweed-rule-color: var(--tajweed-current-madd-necessary); }
-
-  .tajweed-ghunnah,
-  .tajweed-ikhafa,
-  .tajweed-ikhafa_shafawi,
-  .tajweed-idgham_ghunnah,
-  .tajweed-idgham_shafawi,
-  .tajweed-iqlab {
-    --tajweed-rule-color: var(--tajweed-current-ghunnah);
-  }
-
-  .tajweed-qalaqah { --tajweed-rule-color: var(--tajweed-current-qalqalah); }
-  .tajweed-end { --tajweed-rule-color: var(--tajweed-current-end); }
 
   /* QCF V4 per-page color font words */
   .qcf-word {

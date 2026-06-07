@@ -7,8 +7,8 @@ import { useQuranData } from '@/hooks/useQuranData';
 import { useQuran } from '@/context/QuranContext';
 import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
-import { useTajweedRenderer } from '@/hooks/useTajweedRenderer';
-import TajweedText from '@/components/quran/TajweedText';
+import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
+import { sanitizeTajweedHTML } from '@/lib/sanitize';
 
 interface AyahData {
   ayahNumber: number;
@@ -34,7 +34,6 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
 }) => {
   const { fetchSurah } = useQuranData();
   const { useTajweed, selectedEdition } = useQuran();
-  const tajweedRenderer = useTajweedRenderer();
   const [ayahs, setAyahs] = useState<AyahData[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -44,7 +43,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
   const [correctChoice, setCorrectChoice] = useState(0);
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
-  const loadedSettingsKeyRef = useRef<string | null>(null);
+  const hasLoaded = useRef(false);
   const allAyahsRef = useRef<AyahData[]>([]);
 
   const surah = surahMap.get(surahNumber);
@@ -56,9 +55,8 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
 
   // Load ayahs
   useEffect(() => {
-    const settingsKey = `${surahNumber}:${sessionLimit}:${selectedEdition?.id || selectedEdition?.languageCode || 'default'}:${useTajweed}:${tajweedRenderer.mode}`;
-    if (loadedSettingsKeyRef.current === settingsKey) return;
-    loadedSettingsKeyRef.current = settingsKey;
+    if (hasLoaded.current) return;
+    hasLoaded.current = true;
 
     const load = async () => {
       setLoading(true);
@@ -69,7 +67,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
         let tajweedMap: Map<number, string> | null = null;
         if (useTajweed) {
           const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
-          tajweedMap = await tajweedRenderer.buildForSurah(surahNumber, kfgqpcAyahs, { loadFonts: 'await' });
+          tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
         }
 
         const combined: AyahData[] = data.arabic.map((a, i) => ({
@@ -92,7 +90,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
       setLoading(false);
     };
     load();
-  }, [surahNumber, sessionLimit, selectedEdition, useTajweed, tajweedRenderer, fetchSurah]);
+  }, [surahNumber]);
 
   const setupQuestion = (queue: AyahData[], index: number, all: AyahData[]) => {
     const correct = queue[index].translation;
@@ -186,11 +184,11 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
         <Card className="p-6">
           <p className="text-xs text-muted-foreground mb-2">Ayah {current.ayahNumber}</p>
           {useTajweed && current.tajweedHtml ? (
-            <TajweedText
-              html={current.tajweedHtml}
+            <p 
               className="text-center"
               style={{ fontSize: '1.5rem', lineHeight: '2.8' }}
               dir="rtl"
+              dangerouslySetInnerHTML={{ __html: sanitizeTajweedHTML(current.tajweedHtml) }}
             />
           ) : (
             <p className="arabic-text text-right" dir="rtl">

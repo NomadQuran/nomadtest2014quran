@@ -33,9 +33,7 @@ import { hisnAlMuslim } from '@/data/hisnAlMuslim';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { prefetchTajweedData } from '@/lib/tajweedOverlay';
-import { useTajweedRenderer } from '@/hooks/useTajweedRenderer';
-import TajweedText from '@/components/quran/TajweedText';
+import { buildTajweedForSurah, prefetchTajweedData } from '@/lib/tajweedOverlay';
 
 interface ParticipantProfile {
   id: string;
@@ -55,7 +53,6 @@ const HalaqaPage: React.FC = () => {
     arabicFontSize,
     tajweedFontSize,
   } = useQuran();
-  const tajweedRenderer = useTajweedRenderer();
 
   const {
     session,
@@ -154,7 +151,7 @@ const HalaqaPage: React.FC = () => {
         // Build tajweed overlay if enabled
         if (useTajweed) {
           const kfgqpcAyahs = data.arabic.map((a) => ({ verse: a.numberInSurah, text: a.text }));
-          const tajweedMap = await tajweedRenderer.buildForSurah(session.surah_number, kfgqpcAyahs, { loadFonts: 'await' });
+          const tajweedMap = await buildTajweedForSurah(session.surah_number, kfgqpcAyahs);
           if (cancelled || tajweedMap.size === 0) return;
           setAyahsData((prev) =>
             prev.map((ayah) => {
@@ -171,7 +168,7 @@ const HalaqaPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [session?.surah_number, selectedEdition, fetchSurah, useTajweed, tajweedRenderer, session, isHisn, hisnChapter]);
+  }, [session?.surah_number, selectedEdition, fetchSurah, useTajweed, session, isHisn, hisnChapter]);
 
   // ── Soft follow: track if user has drifted from leader's ayah ────────
   // Followers can scroll their own ayah; we show a pill to re-sync when
@@ -579,11 +576,12 @@ const HalaqaPage: React.FC = () => {
                         ? `${2.1 * tajweedFontSize}rem`
                         : `${2.1 * arabicFontSize}rem`;
                       return isTajweed ? (
-                        <div className="rounded-xl text-center overflow-hidden border border-border/30 mb-4" style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}>
-                          <TajweedText
-                            html={arabicText || '...'}
+                        <div className="rounded-xl text-center overflow-hidden border border-border/30 mb-4" style={{ backgroundColor: '#e8dcc8' }}>
+                          <div
                             className="tajweed-text text-center inline-block"
                             style={{ fontSize: fontSizeRem, direction: 'rtl', padding: '1rem', maxWidth: '100%' }}
+                            lang="ar"
+                            dangerouslySetInnerHTML={{ __html: arabicText || '...' }}
                           />
                         </div>
                       ) : (
