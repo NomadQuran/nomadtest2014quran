@@ -443,12 +443,22 @@ export function toColrv2TajweedHtml(html: string): string {
 }
 
 export function applyTajweedRuleColors(html: string, mode: 'dark' | 'light'): string {
+  const prefix = mode === 'dark' ? '--tajweed-dark' : '--tajweed';
+  const colorForRule = (rule: string) => {
+    if (rule === 'madda_normal') return `var(${prefix}-madd-normal)`;
+    if (rule === 'madda_permissible') return `var(${prefix}-madd-permissible)`;
+    if (rule === 'madda_obligatory') return `var(${prefix}-madd-obligatory)`;
+    if (rule === 'madda_necessary') return `var(${prefix}-madd-necessary)`;
+    if (rule === 'qalaqah') return `var(${prefix}-qalqalah)`;
+    if (['ghunnah', 'ikhafa', 'ikhafa_shafawi', 'idgham_ghunnah', 'idgham_shafawi', 'iqlab'].includes(rule)) return `var(${prefix}-ghunnah)`;
+    return `var(${prefix}-silent)`;
+  };
   return html
     .replace(/<tajweed\s+class=(['"]?)([\w_-]+)\1>/g, (_match, _quote, rule) => {
-      return `<span class="tajweed-rule tajweed-${rule} tajweed-${mode}">`;
+      return `<span class="tajweed-rule tajweed-${rule} tajweed-${mode}" style="color:${colorForRule(rule)}">`;
     })
     .replace(/<\/tajweed>/g, '</span>')
-    .replace(/<span\s+class=end>/g, `<span class="qcf-end tajweed-end tajweed-${mode}">`);
+    .replace(/<span\s+class=end>/g, `<span class="qcf-end tajweed-end tajweed-${mode}" style="color:var(${prefix}-end)">`);
 }
 
 export function applyTajweedDisplayMode(html: string, mode: 'dark' | 'light'): string {
