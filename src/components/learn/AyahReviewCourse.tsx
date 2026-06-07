@@ -517,6 +517,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
               surahNumber={currentAyah.surahNumber}
               ayahNumber={currentAyah.ayahNumber}
               surahName={surahInfo?.englishName || ''}
+              transliteration={currentAyah.transliteration}
               onCorrect={() => handleAnswer(5)}
               onIncorrect={() => handleAnswer(1)}
             />
