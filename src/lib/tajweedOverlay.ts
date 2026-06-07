@@ -464,7 +464,10 @@ export function applyTajweedRuleColors(html: string, mode: 'dark' | 'light'): st
 export function applyTajweedDisplayMode(html: string, mode: 'dark' | 'light'): string {
   if (/<tajweed\s/i.test(html)) return applyTajweedRuleColors(html, mode);
   const opposite = mode === 'dark' ? 'light' : 'dark';
-  const next = html.replace(new RegExp(`tajweed-${opposite}`, 'g'), `tajweed-${mode}`);
+  const nextPrefix = mode === 'dark' ? '--tajweed-dark' : '--tajweed';
+  const next = html
+    .replace(new RegExp(`tajweed-${opposite}`, 'g'), `tajweed-${mode}`)
+    .replace(/--tajweed(?:-dark)?-(silent|end|madd-normal|madd-permissible|madd-obligatory|madd-necessary|ghunnah|qalqalah)/g, `${nextPrefix}-$1`);
   if (next !== html || /tajweed-(dark|light)/.test(html)) return next;
   return mode === 'dark' ? toColrv2OtSvgTajweedHtml(html) : toLightTajweedHtml(html);
 }
