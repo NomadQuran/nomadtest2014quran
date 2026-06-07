@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X, Swords } from 'lucide-react';
-import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
+import { buildTajweedForSurah, ensureColrv2TajweedForSurah } from '@/lib/tajweedOverlay';
 import Header from '@/components/layout/Header';
 import QuizCard, { type QuizChoice, type QuizChoiceValue } from '@/components/learn/QuizCard';
 import FillInBlankCard from '@/components/learn/FillInBlankCard';
@@ -64,7 +64,7 @@ interface GameState {
 }
 
 const LearnPage: React.FC = () => {
-  const { showTransliteration, progress, updateProgress, selectedEdition, useTajweed } = useQuran();
+  const { showTransliteration, progress, updateProgress, selectedEdition, useTajweed, tajweedColorMode } = useQuran();
   const { fetchSurah, loading } = useQuranData();
   const { fetchSurahWords } = useWordByWord();
   const { profile, syncXP, addWeeklyXP, isAuthenticated } = useProfile();
@@ -334,6 +334,9 @@ const LearnPage: React.FC = () => {
         if (useTajweed) {
           const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
           tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
+          if (tajweedColorMode === 'dark') {
+            await ensureColrv2TajweedForSurah(surahNumber, { loadFonts: 'await' });
+          }
         }
 
         const sessionData = shuffleArray(data.arabic.map((arabic, index) => ({
@@ -384,6 +387,9 @@ const LearnPage: React.FC = () => {
           if (useTajweed) {
             const kfgqpcAyahs = data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text }));
             tajweedMap = await buildTajweedForSurah(num, kfgqpcAyahs);
+            if (tajweedColorMode === 'dark') {
+              await ensureColrv2TajweedForSurah(num, { loadFonts: 'await' });
+            }
           }
 
           for (const ayahNum of ayahNums) {
