@@ -265,14 +265,21 @@ const LearnPage: React.FC = () => {
         setCorrectChoice(correctIndex);
       }
     } else if (mode === 'audio') {
-      // Always use plain Arabic for audio quiz choices. In cross-surah practice
-      // (memorized/mixed), decoys can come from surahs whose QCF V4 tajweed
-      // page-font isn't loaded, which renders the tajweed HTML as garbled
-      // page-specific glyphs. Plain KFGQPC text renders correctly everywhere.
-      const allArabicTexts = sessionData.map(s => s.arabic);
+      // Respect the user's Tajweed preference: when enabled and every session
+      // item has prebuilt tajweedHtml, render the colorized script in choices.
+      // buildTajweedForSurah (called per source surah when the session is
+      // assembled) registers + loads the required QCF V4 per-page fonts, so
+      // cross-surah decoys render correctly.
+      const useTajweedChoices = useTajweed && sessionData.every(s => !!s.tajweedHtml);
+      const sourceTexts = useTajweedChoices
+        ? sessionData.map(s => s.tajweedHtml as string)
+        : sessionData.map(s => s.arabic);
+      const correctText = useTajweedChoices
+        ? (sessionData[index].tajweedHtml as string)
+        : sessionData[index].arabic;
       const { choices: newChoices, correctIndex } = generateChoices(
-        sessionData[index].arabic,
-        allArabicTexts,
+        correctText,
+        sourceTexts,
         'arabic'
       );
       setChoices(newChoices);

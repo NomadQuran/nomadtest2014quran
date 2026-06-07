@@ -253,16 +253,20 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
         setCorrectChoice(correctIndex);
       }
     } else if (mode === 'audio') {
-      // Always use plain Arabic for choices: decoys come from other surahs whose
-      // QCF V4 tajweed page-font may not be loaded, which would render the
-      // tajweed HTML as garbled page-specific glyphs. Plain KFGQPC text renders
-      // correctly regardless of which surah a decoy is sourced from.
-      setChoicesAreTajweed(false);
-      const allArabicTexts = queueData.map(s => s.arabic);
-      const { choices: newChoices, correctIndex } = generateChoices(
-        queueData[index].arabic,
-        allArabicTexts
-      );
+      // When tajweed is enabled and every queue item has tajweedHtml, use it
+      // so the user sees the same colorized script they're learning with. The
+      // queue builder calls buildTajweedForSurah for every source surah, which
+      // registers + loads the required QCF V4 per-page fonts, so cross-surah
+      // decoys render correctly. Fall back to plain KFGQPC text otherwise.
+      const useTajweedChoices = useTajweed && queueData.every(s => !!s.tajweedHtml);
+      setChoicesAreTajweed(useTajweedChoices);
+      const sourceTexts = useTajweedChoices
+        ? queueData.map(s => s.tajweedHtml as string)
+        : queueData.map(s => s.arabic);
+      const correctText = useTajweedChoices
+        ? (queueData[index].tajweedHtml as string)
+        : queueData[index].arabic;
+      const { choices: newChoices, correctIndex } = generateChoices(correctText, sourceTexts);
       setChoices(newChoices);
       setCorrectChoice(correctIndex);
     }
