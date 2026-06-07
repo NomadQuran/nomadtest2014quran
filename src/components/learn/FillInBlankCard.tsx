@@ -5,11 +5,13 @@ import { cn } from '@/lib/utils';
 import { useFillInBlankQuiz, FillInBlankQuestion } from '@/hooks/useFillInBlankQuiz';
 import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
+import { useQuran } from '@/context/QuranContext';
 
 interface FillInBlankCardProps {
   surahNumber: number;
   ayahNumber: number;
   surahName: string;
+  transliteration?: string;
   onCorrect: () => void;
   onIncorrect: () => void;
 }
@@ -18,9 +20,11 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   surahNumber,
   ayahNumber,
   surahName,
+  transliteration,
   onCorrect,
   onIncorrect,
 }) => {
+  const { showTransliteration } = useQuran();
   const { generateQuestion, loading: questionLoading, error: questionError } = useFillInBlankQuiz();
   const { isPlaying, isLoading: audioLoading, play } = useQuranAudio();
   
@@ -195,8 +199,15 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
         })}
       </div>
 
+      {showTransliteration && transliteration && (
+        <p className="text-sm italic text-center text-muted-foreground mb-4 px-2">
+          {transliteration}
+        </p>
+      )}
+
       {/* Choices - Arabic only */}
       <div className="grid grid-cols-2 gap-3">
+
         {question.choices.map((choice, index) => {
           const isCorrect = index === question.correctChoiceIndex;
           const isSelected = index === selectedChoice;
