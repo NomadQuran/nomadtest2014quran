@@ -442,6 +442,58 @@ export function toColrv2TajweedHtml(html: string): string {
   );
 }
 
+const tajweedRuleColorVars: Record<'dark' | 'light', Record<string, string>> = {
+  light: {
+    ham_wasl: 'var(--tajweed-silent)',
+    slnt: 'var(--tajweed-silent)',
+    laam_shamsiyah: 'var(--tajweed-silent)',
+    madda_normal: 'var(--tajweed-madd-normal)',
+    madda_permissible: 'var(--tajweed-madd-permissible)',
+    madda_obligatory: 'var(--tajweed-madd-obligatory)',
+    madda_necessary: 'var(--tajweed-madd-necessary)',
+    ghunnah: 'var(--tajweed-ghunnah)',
+    ikhafa: 'var(--tajweed-ghunnah)',
+    ikhafa_shafawi: 'var(--tajweed-ghunnah)',
+    idgham_ghunnah: 'var(--tajweed-ghunnah)',
+    idgham_shafawi: 'var(--tajweed-ghunnah)',
+    iqlab: 'var(--tajweed-ghunnah)',
+    qalaqah: 'var(--tajweed-qalqalah)',
+    idgham_wo_ghunnah: 'var(--tajweed-silent)',
+    idgham_mutajanisayn: 'var(--tajweed-silent)',
+    idgham_mutaqaribayn: 'var(--tajweed-silent)',
+  },
+  dark: {
+    ham_wasl: 'var(--tajweed-dark-silent)',
+    slnt: 'var(--tajweed-dark-silent)',
+    laam_shamsiyah: 'var(--tajweed-dark-silent)',
+    madda_normal: 'var(--tajweed-dark-madd-normal)',
+    madda_permissible: 'var(--tajweed-dark-madd-permissible)',
+    madda_obligatory: 'var(--tajweed-dark-madd-obligatory)',
+    madda_necessary: 'var(--tajweed-dark-madd-necessary)',
+    ghunnah: 'var(--tajweed-dark-ghunnah)',
+    ikhafa: 'var(--tajweed-dark-ghunnah)',
+    ikhafa_shafawi: 'var(--tajweed-dark-ghunnah)',
+    idgham_ghunnah: 'var(--tajweed-dark-ghunnah)',
+    idgham_shafawi: 'var(--tajweed-dark-ghunnah)',
+    iqlab: 'var(--tajweed-dark-ghunnah)',
+    qalaqah: 'var(--tajweed-dark-qalqalah)',
+    idgham_wo_ghunnah: 'var(--tajweed-dark-silent)',
+    idgham_mutajanisayn: 'var(--tajweed-dark-silent)',
+    idgham_mutaqaribayn: 'var(--tajweed-dark-silent)',
+  },
+};
+
+export function applyTajweedRuleColors(html: string, mode: 'dark' | 'light'): string {
+  const colors = tajweedRuleColorVars[mode];
+  return html
+    .replace(/<tajweed\s+class=(['"]?)([\w_-]+)\1>/g, (_match, _quote, rule) => {
+      const color = colors[rule] || (mode === 'dark' ? 'var(--tajweed-dark-ghunnah)' : 'var(--tajweed-ghunnah)');
+      return `<span class="tajweed-rule tajweed-${rule} tajweed-${mode}" style="color:${color}">`;
+    })
+    .replace(/<\/tajweed>/g, '</span>')
+    .replace(/<span\s+class=end>/g, `<span class="qcf-end tajweed-end" style="color:${mode === 'dark' ? 'var(--tajweed-dark-end)' : 'var(--tajweed-end)'}">`);
+}
+
 /**
  * Build tajweed HTML for an entire surah using QCF V4 per-page color fonts.
  * Each word is rendered as a span with the per-page font-family.
