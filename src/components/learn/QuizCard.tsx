@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { useQuran } from '@/context/QuranContext';
 import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import { useTajweedRender } from '@/hooks/useTajweedRender';
 
 type QuizMode = 'flashcard' | 'audio' | 'fillblank' | 'choice';
 
