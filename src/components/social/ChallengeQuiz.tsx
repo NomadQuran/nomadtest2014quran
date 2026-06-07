@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { ArrowLeft, Trophy, CheckCircle, XCircle } from 'lucide-react';
+import { ArrowLeft, Trophy, CheckCircle, XCircle, Play, Pause } from 'lucide-react';
+import { getAudioUrl } from '@/data/reciters';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -35,7 +36,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
   onClose,
 }) => {
   const { fetchSurah } = useQuranData();
-  const { useTajweed, selectedEdition, showTransliteration } = useQuran();
+  const { useTajweed, selectedEdition, showTransliteration, selectedReciter } = useQuran();
   const { render: renderTajweed } = useTajweedRender();
   const [ayahs, setAyahs] = useState<AyahData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,6 +49,8 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
   const [showResult, setShowResult] = useState(false);
   const hasLoaded = useRef(false);
   const allAyahsRef = useRef<AyahData[]>([]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   const surah = surahMap.get(surahNumber);
 
@@ -55,6 +58,45 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
     document.body.dataset.hideBottomNav = '1';
     return () => { delete document.body.dataset.hideBottomNav; };
   }, []);
+
+  // Stop audio on unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.src = '';
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  // Stop audio when question changes
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setIsPlaying(false);
+  }, [currentIndex]);
+
+  const toggleAudio = useCallback(() => {
+    const current = ayahs[currentIndex];
+    if (!current) return;
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+      return;
+    }
+    if (!audioRef.current) {
+      const url = getAudioUrl(selectedReciter.id, surahNumber, current.ayahNumber);
+      const a = new Audio(url);
+      a.onended = () => setIsPlaying(false);
+      a.onerror = () => setIsPlaying(false);
+      audioRef.current = a;
+    }
+    audioRef.current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+  }, [ayahs, currentIndex, selectedReciter, surahNumber]);
+
 
   // Load ayahs
   useEffect(() => {
@@ -187,7 +229,18 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
       {/* Question */}
       <div className="max-w-lg mx-auto px-4 py-6 space-y-6">
         <Card className="p-6">
-          <p className="text-xs text-muted-foreground mb-2">Ayah {current.ayahNumber}</p>
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs text-muted-foreground">Ayah {current.ayahNumber}</p>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-8 w-8 rounded-full"
+              onClick={toggleAudio}
+              aria-label={isPlaying ? 'Pause ayah audio' : 'Play ayah audio'}
+            >
+              {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            </Button>
+          </div>
           {useTajweed && current.tajweedHtml ? (
             <p 
               className="tajweed-text text-center"
