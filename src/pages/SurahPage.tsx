@@ -667,10 +667,11 @@ const SurahPage: React.FC = () => {
   // the topmost on-screen ayah's viewport offset before the swap, then
   // after layout settles we scroll by the delta so the same ayah stays
   // pinned to the same screen position — no jumps.
-  const prevUseTajweedRef = useRef(useTajweed);
+  const prevTajweedSettingsRef = useRef(`${useTajweed}:${tajweedRenderer.mode}`);
   useEffect(() => {
-    if (prevUseTajweedRef.current === useTajweed) return;
-    prevUseTajweedRef.current = useTajweed;
+    const settingsKey = `${useTajweed}:${tajweedRenderer.mode}`;
+    if (prevTajweedSettingsRef.current === settingsKey) return;
+    prevTajweedSettingsRef.current = settingsKey;
     if (!surahReady || ayahs.length === 0) return;
 
     let cancelled = false;
@@ -715,7 +716,7 @@ const SurahPage: React.FC = () => {
     };
 
     if (useTajweed) {
-      // Tajweed ON — fetch (cached) overlay and merge. Only spawn new ayah
+      // Tajweed ON or color mode changed — fetch (cached) overlay and merge. Only spawn new ayah
       // objects for rows whose overlay actually changes; reuse identical
       // references for the rest so React.memo on AyahRow short-circuits.
       const kfgqpcAyahs = ayahs.map((a, i) => ({ verse: i + 1, text: a.plainArabic }));
