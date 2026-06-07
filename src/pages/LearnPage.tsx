@@ -359,9 +359,10 @@ const LearnPage: React.FC = () => {
   };
 
   // Start session from all memorized ayahs
-  const startMemorizedSession = async (limit?: number) => {
+  const startMemorizedSession = async (limit?: number, mode?: GameMode) => {
     setPracticeMode('memorized');
     setSessionPreparing(true);
+    if (mode) setGameMode(mode);
 
     try {
       // Group memorized ayahs by surah for efficient fetching
