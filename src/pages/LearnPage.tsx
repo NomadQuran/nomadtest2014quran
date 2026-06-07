@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X, Swords } from 'lucide-react';
-import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
+import { buildTajweedForSurah, ensureColrv2TajweedForSurah } from '@/lib/tajweedOverlay';
 import Header from '@/components/layout/Header';
-import QuizCard from '@/components/learn/QuizCard';
+import QuizCard, { type QuizChoice, type QuizChoiceValue } from '@/components/learn/QuizCard';
 import FillInBlankCard from '@/components/learn/FillInBlankCard';
 import GameStats from '@/components/learn/GameStats';
 import ModeSelector from '@/components/learn/ModeSelector';
@@ -64,7 +64,7 @@ interface GameState {
 }
 
 const LearnPage: React.FC = () => {
-  const { showTransliteration, progress, updateProgress, selectedEdition, useTajweed } = useQuran();
+  const { showTransliteration, progress, updateProgress, selectedEdition, useTajweed, tajweedColorMode } = useQuran();
   const { fetchSurah, loading } = useQuranData();
   const { fetchSurahWords } = useWordByWord();
   const { profile, syncXP, addWeeklyXP, isAuthenticated } = useProfile();
@@ -100,7 +100,7 @@ const LearnPage: React.FC = () => {
   const [sessionPreparing, setSessionPreparing] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentQuizMode, setCurrentQuizMode] = useState<QuizMode>('flashcard');
-  const [choices, setChoices] = useState<string[]>([]);
+  const [choices, setChoices] = useState<QuizChoiceValue[]>([]);
   const [correctChoice, setCorrectChoice] = useState(0);
   
   // Game state
