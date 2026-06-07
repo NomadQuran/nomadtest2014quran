@@ -9,6 +9,24 @@ import { useTajweedRender } from '@/hooks/useTajweedRender';
 
 type QuizMode = 'flashcard' | 'audio' | 'fillblank' | 'choice';
 
+export interface QuizChoice {
+  text: string;
+  surahNumber?: number;
+  ayahNumber?: number;
+  isTajweed?: boolean;
+}
+
+export type QuizChoiceValue = string | QuizChoice;
+
+const getChoiceText = (choice: QuizChoiceValue): string =>
+  typeof choice === 'string' ? choice : choice.text;
+
+const getChoiceSurahNumber = (choice: QuizChoiceValue, fallback: number): number =>
+  typeof choice === 'string' ? fallback : choice.surahNumber ?? fallback;
+
+const getChoiceIsTajweed = (choice: QuizChoiceValue, text: string, useTajweed: boolean): boolean =>
+  typeof choice === 'string' ? useTajweed && text.includes('qcf-word') : !!choice.isTajweed;
+
 interface QuizCardProps {
   mode: QuizMode;
   arabicText: string;
@@ -17,7 +35,7 @@ interface QuizCardProps {
   surahName: string;
   surahNumber: number;
   ayahNumber: number;
-  choices?: string[];
+  choices?: QuizChoiceValue[];
   correctChoice?: number;
   hiddenWord?: string;
   onCorrect: () => void;
@@ -90,7 +108,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
     
     // Capture correctChoice at click time to detect stale closures
     const capturedCorrectChoice = correctChoice;
-    console.log(`[QuizCard] handleChoice: selected=${index}, correctChoice=${capturedCorrectChoice}, mode=${mode}, choices=${JSON.stringify(choices?.map(c => c.slice(0,30)))}`);
+      console.log(`[QuizCard] handleChoice: selected=${index}, correctChoice=${capturedCorrectChoice}, mode=${mode}, choices=${JSON.stringify(choices?.map(c => getChoiceText(c).slice(0,30)))}`);
     
     setTimeout(() => {
       const isRight = index === capturedCorrectChoice;
