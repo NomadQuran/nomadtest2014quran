@@ -749,7 +749,7 @@ const SurahPage: React.FC = () => {
 
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [useTajweed, surahReady, surahNum]);
+  }, [useTajweed, tajweedRenderer.mode, surahReady, surahNum]);
 
   useEffect(() => {
     if (!surahReady || ayahs.length === 0) return;
