@@ -451,6 +451,14 @@ export function applyTajweedRuleColors(html: string, mode: 'dark' | 'light'): st
     .replace(/<span\s+class=end>/g, `<span class="qcf-end tajweed-end tajweed-${mode}">`);
 }
 
+export function applyTajweedDisplayMode(html: string, mode: 'dark' | 'light'): string {
+  if (/<tajweed\s/i.test(html)) return applyTajweedRuleColors(html, mode);
+  const opposite = mode === 'dark' ? 'light' : 'dark';
+  const next = html.replace(new RegExp(`tajweed-${opposite}`, 'g'), `tajweed-${mode}`);
+  if (next !== html || /tajweed-(dark|light)/.test(html)) return next;
+  return mode === 'dark' ? toColrv2OtSvgTajweedHtml(html) : toLightTajweedHtml(html);
+}
+
 /**
  * Build tajweed HTML for an entire surah using QCF V4 per-page color fonts.
  * Each word is rendered as a span with the per-page font-family.
