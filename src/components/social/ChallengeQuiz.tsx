@@ -229,7 +229,18 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
       {/* Question */}
       <div className="max-w-lg mx-auto px-4 py-6 space-y-6">
         <Card className="p-6">
-          <p className="text-xs text-muted-foreground mb-2">Ayah {current.ayahNumber}</p>
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs text-muted-foreground">Ayah {current.ayahNumber}</p>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-8 w-8 rounded-full"
+              onClick={toggleAudio}
+              aria-label={isPlaying ? 'Pause ayah audio' : 'Play ayah audio'}
+            >
+              {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            </Button>
+          </div>
           {useTajweed && current.tajweedHtml ? (
             <p 
               className="tajweed-text text-center"
