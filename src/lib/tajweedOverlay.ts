@@ -122,6 +122,9 @@ interface QcfVerse {
 
 const qcfCache = new Map<number, QcfVerse[]>();
 const qcfFetchPromises = new Map<number, Promise<QcfVerse[] | null>>();
+type TajweedMarkupVerse = { verse_number: number; html: string };
+const tajweedMarkupCache = new Map<number, TajweedMarkupVerse[]>();
+const tajweedMarkupFetchPromises = new Map<number, Promise<TajweedMarkupVerse[] | null>>();
 
 // Persistent cache key prefix (legacy localStorage)
 const TAJWEED_CACHE_PREFIX = 'tajweed-qcf-v4-';
@@ -267,6 +270,41 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
   return promise;
 }
 
+async function fetchUthmaniTajweedMarkup(surahNumber: number): Promise<TajweedMarkupVerse[] | null> {
+  if (tajweedMarkupCache.has(surahNumber)) return tajweedMarkupCache.get(surahNumber)!;
+  if (tajweedMarkupFetchPromises.has(surahNumber)) return tajweedMarkupFetchPromises.get(surahNumber)!;
+
+  const promise = (async () => {
+    try {
+      const res = await fetch(`${API_BASE}/quran/verses/uthmani_tajweed?chapter_number=${surahNumber}`);
+      if (!res.ok) throw new Error(`Quran.com Tajweed markup API error: ${res.status}`);
+      const data = await res.json();
+      const verses = Array.isArray(data?.verses) ? data.verses : [];
+      const mapped = verses
+        .map((v: any) => {
+          const verseKey = typeof v.verse_key === 'string' ? v.verse_key : '';
+          const verseNumber = Number.parseInt(verseKey.split(':')[1], 10);
+          return {
+            verse_number: verseNumber,
+            html: typeof v.text_uthmani_tajweed === 'string' ? v.text_uthmani_tajweed : '',
+          };
+        })
+        .filter((v: TajweedMarkupVerse) => Number.isFinite(v.verse_number) && v.verse_number > 0 && v.html.length > 0);
+
+      tajweedMarkupCache.set(surahNumber, mapped);
+      return mapped;
+    } catch (err) {
+      console.error('Uthmani Tajweed markup fetch failed:', err);
+      return null;
+    } finally {
+      tajweedMarkupFetchPromises.delete(surahNumber);
+    }
+  })();
+
+  tajweedMarkupFetchPromises.set(surahNumber, promise);
+  return promise;
+}
+
 /**
  * Ensure a non-default tajweed font variant is registered + loaded for every
  * page used by a surah. Used when the UI wants the COLRv1 dark palette
@@ -404,6 +442,36 @@ export function toColrv2TajweedHtml(html: string): string {
   );
 }
 
+export function applyTajweedRuleColors(html: string, mode: 'dark' | 'light'): string {
+  const prefix = mode === 'dark' ? '--tajweed-dark' : '--tajweed';
+  const colorForRule = (rule: string) => {
+    if (rule === 'madda_normal') return `var(${prefix}-madd-normal)`;
+    if (rule === 'madda_permissible') return `var(${prefix}-madd-permissible)`;
+    if (rule === 'madda_obligatory') return `var(${prefix}-madd-obligatory)`;
+    if (rule === 'madda_necessary') return `var(${prefix}-madd-necessary)`;
+    if (rule === 'qalaqah') return `var(${prefix}-qalqalah)`;
+    if (['ghunnah', 'ikhafa', 'ikhafa_shafawi', 'idgham_ghunnah', 'idgham_shafawi', 'iqlab'].includes(rule)) return `var(${prefix}-ghunnah)`;
+    return `var(${prefix}-silent)`;
+  };
+  return html
+    .replace(/<tajweed\s+class=(['"]?)([\w_-]+)\1>/g, (_match, _quote, rule) => {
+      return `<span class="tajweed-rule tajweed-${rule} tajweed-${mode}" style="color:${colorForRule(rule)}">`;
+    })
+    .replace(/<\/tajweed>/g, '</span>')
+    .replace(/<span\s+class=end>/g, `<span class="qcf-end tajweed-end tajweed-${mode}" style="color:var(${prefix}-end)">`);
+}
+
+export function applyTajweedDisplayMode(html: string, mode: 'dark' | 'light'): string {
+  if (/<tajweed\s/i.test(html)) return applyTajweedRuleColors(html, mode);
+  const opposite = mode === 'dark' ? 'light' : 'dark';
+  const nextPrefix = mode === 'dark' ? '--tajweed-dark' : '--tajweed';
+  const next = html
+    .replace(new RegExp(`tajweed-${opposite}`, 'g'), `tajweed-${mode}`)
+    .replace(/--tajweed(?:-dark)?-(silent|end|madd-normal|madd-permissible|madd-obligatory|madd-necessary|ghunnah|qalqalah)/g, `${nextPrefix}-$1`);
+  if (next !== html || /tajweed-(dark|light)/.test(html)) return next;
+  return mode === 'dark' ? toColrv2OtSvgTajweedHtml(html) : toLightTajweedHtml(html);
+}
+
 /**
  * Build tajweed HTML for an entire surah using QCF V4 per-page color fonts.
  * Each word is rendered as a span with the per-page font-family.
@@ -471,18 +539,14 @@ export async function buildTajweedForSurahWithMode(
   mode: 'dark' | 'light',
   options: { loadFonts?: 'idle' | 'await' | 'none' } = {},
 ): Promise<Map<number, string>> {
-  const useVariantFont = mode === 'dark' || mode === 'light';
-  const baseMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs, {
-    ...options,
-    loadFonts: useVariantFont ? 'none' : options.loadFonts,
-  });
-  if (baseMap.size === 0) return baseMap;
-  if (mode === 'dark') {
-    await ensureColrv2OtSvgTajweedForSurah(surahNumber, { loadFonts: options.loadFonts === 'none' ? 'idle' : 'await' }).catch(() => {});
-    return new Map(Array.from(baseMap.entries()).map(([k, v]) => [k, toColrv2OtSvgTajweedHtml(v)]));
+  const markup = await fetchUthmaniTajweedMarkup(surahNumber);
+  if (markup?.length) {
+    return new Map(markup.map((v) => [v.verse_number, applyTajweedRuleColors(v.html, mode)]));
   }
-  await ensureVariantTajweedForSurah(surahNumber, 'light', { loadFonts: options.loadFonts === 'none' ? 'idle' : 'await' }).catch(() => {});
-  return new Map(Array.from(baseMap.entries()).map(([k, v]) => [k, toLightTajweedHtml(v)]));
+
+  const baseMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs, options);
+  if (baseMap.size === 0) return baseMap;
+  return new Map(Array.from(baseMap.entries()).map(([k, v]) => [k, mode === 'dark' ? toColrv2OtSvgTajweedHtml(v) : toLightTajweedHtml(v)]));
 }
 
 /**
