@@ -7,7 +7,7 @@ import { Send, ExternalLink, Check, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { toPng } from 'html-to-image';
+import { encodeAyahMessage } from '@/lib/ayahShare';
 
 interface Friend {
   id: string;
@@ -21,70 +21,7 @@ interface ShareAyahDialogProps {
   surahNumber: number;
   ayahNumber: number;
   onShareExternal: () => void;
-  cardRef: React.RefObject<HTMLDivElement>;
-  solidColor?: string;
 }
-
-/** Read the current theme's background & card colors from CSS variables */
-const getThemeColors = () => {
-  const rootStyles = getComputedStyle(document.documentElement);
-  const bgHsl = rootStyles.getPropertyValue('--background').trim();
-  const cardHsl = rootStyles.getPropertyValue('--card').trim();
-  const ayahCardHsl = rootStyles.getPropertyValue('--custom-ayah-card').trim();
-  const themeBg = bgHsl ? `hsl(${bgHsl})` : `hsl(${cardHsl || '0 0% 10%'})`;
-  const themeCard = ayahCardHsl ? `hsl(${ayahCardHsl})` : (cardHsl ? `hsl(${cardHsl})` : themeBg);
-  return { themeBg, themeCard };
-};
-
-/** Capture the ayah card as a PNG data URL */
-const captureCardImage = async (
-  cardEl: HTMLDivElement,
-  solidColor?: string
-): Promise<string | null> => {
-  try {
-    const { themeBg, themeCard } = getThemeColors();
-
-    return await toPng(cardEl, {
-      backgroundColor: themeBg,
-      pixelRatio: 2,
-      style: {
-        borderColor: 'transparent',
-        backgroundColor: solidColor || themeCard,
-        backdropFilter: 'none',
-        opacity: '1',
-      } as Partial<CSSStyleDeclaration>,
-    });
-  } catch {
-    return null;
-  }
-};
-
-/** Upload a data URL image to Supabase storage and return the public URL */
-const uploadCardImage = async (
-  dataUrl: string,
-  surahNumber: number,
-  ayahNumber: number
-): Promise<string | null> => {
-  try {
-    const res = await fetch(dataUrl);
-    const blob = await res.blob();
-    const fileName = `${Date.now()}-${surahNumber}-${ayahNumber}.png`;
-    
-    const { error } = await supabase.storage
-      .from('shared-ayahs')
-      .upload(fileName, blob, { contentType: 'image/png' });
-    
-    if (error) return null;
-    
-    const { data: urlData } = supabase.storage
-      .from('shared-ayahs')
-      .getPublicUrl(fileName);
-    
-    return urlData.publicUrl;
-  } catch {
-    return null;
-  }
-};
 
 const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
   open,
@@ -92,8 +29,6 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
   surahNumber,
   ayahNumber,
   onShareExternal,
-  cardRef,
-  solidColor,
 }) => {
   const [friends, setFriends] = useState<Friend[]>([]);
   const [loading, setLoading] = useState(true);
@@ -139,21 +74,7 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
 
     setSendingTo(friendId);
 
-    const appUrl = `${window.location.origin}/surah/${surahNumber}?ayah=${ayahNumber}`;
-
-    // Capture and upload the card image
-    let imageUrl: string | null = null;
-    if (cardRef.current) {
-      const dataUrl = await captureCardImage(cardRef.current, solidColor);
-      if (dataUrl) {
-        imageUrl = await uploadCardImage(dataUrl, surahNumber, ayahNumber);
-      }
-    }
-
-    // Build message: image URL on first line (if available), then deep link
-    const content = imageUrl
-      ? `[ayah-image]${imageUrl}[/ayah-image]\n${appUrl}`
-      : `📖 Shared Quran ${surahNumber}:${ayahNumber}\n${appUrl}`;
+    const content = encodeAyahMessage({ surahNumber, ayahNumber });
 
     const { error } = await supabase.from('messages').insert({
       sender_id: user.id,

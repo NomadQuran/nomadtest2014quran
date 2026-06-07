@@ -1,7 +1,7 @@
 /**
  * QCF V4 Tajweed Engine
  *
- * Uses per-page color fonts (COLRv1/OT-SVG) from verses.quran.foundation
+ * Uses per-page COLRv1 color fonts from verses.quran.foundation
  * with glyph codes from the Quran.com API v4 (mushaf=19).
  * Tajweed colors are baked into the font — no CSS coloring needed.
  */
@@ -12,40 +12,19 @@ const API_BASE = 'https://api.quran.com/api/v4';
 const loadedFonts = new Set<string>();
 const registeredFontFaces = new Set<string>();
 const fontLoadPromises = new Map<string, Promise<string>>();
-const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
-
 /**
  * Font variant identifier:
- * - 'colrv1' (default): COLRv1 from /colrv1/ — quran.com light-theme palette
- *   (mustard normal madd, red connected madd, sky-blue qalqala, indigo
- *   tafkhim). Firefox falls back to OT-SVG dark since it can't render COLRv1.
- * - 'colrv2': COLRv1 with CSS font-palette base-palette 1 — quran.com
- *   dark-theme palette (pink normal madd, pink connected madd, cyan qalqala,
- *   blue tafkhim). Firefox falls back to OT-SVG dark because COLRv1 palettes
- *   are not fully supported there.
- * - 'light' (legacy): OT-SVG light variant. No longer used by the UI.
+ * - 'colrv1' (default): COLRv1 from /colrv1/ — quran.com light-theme palette.
+ * - 'colrv2': the same COLRv1 font with CSS font-palette base-palette 1 —
+ *   quran.com dark-theme palette.
  */
-type TajweedVariant = 'colrv1' | 'colrv2' | 'light';
+type TajweedVariant = 'colrv1' | 'colrv2';
 
 function getFontUrl(pageNumber: number, mode: TajweedVariant = 'colrv1'): string {
-  if (mode === 'light') {
-    return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/light/woff2/p${pageNumber}.woff2`;
-  }
-  if (mode === 'colrv2') {
-    if (isFirefox) {
-      return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/dark/woff2/p${pageNumber}.woff2`;
-    }
-    return `${CDN_BASE}/fonts/quran/hafs/v4/colrv1/woff2/p${pageNumber}.woff2`;
-  }
-  // colrv1 (default): COLRv1 for Chromium/Safari, OT-SVG dark fallback for Firefox.
-  if (isFirefox) {
-    return `${CDN_BASE}/fonts/quran/hafs/v4/ot-svg/dark/woff2/p${pageNumber}.woff2`;
-  }
   return `${CDN_BASE}/fonts/quran/hafs/v4/colrv1/woff2/p${pageNumber}.woff2`;
 }
 
 function fontFamilyName(pageNumber: number, mode: TajweedVariant = 'colrv1'): string {
-  if (mode === 'light') return `p${pageNumber}-v4-light`;
   if (mode === 'colrv2') return `p${pageNumber}-v4-colrv2`;
   return `p${pageNumber}-v4`;
 }
@@ -55,7 +34,7 @@ function ensurePageFontFaceStyle(pageNumber: number, mode: TajweedVariant = 'col
   if (registeredFontFaces.has(fontName) || typeof document === 'undefined') return fontName;
 
   const fontUrl = getFontUrl(pageNumber, mode);
-  const paletteName = mode === 'colrv2' && !isFirefox ? `--${fontName}-dark` : '';
+  const paletteName = mode === 'colrv2' ? `--${fontName}-dark` : '';
   let styleEl = document.getElementById('qcf-font-styles');
   if (!styleEl) {
     styleEl = document.createElement('style');
@@ -263,9 +242,8 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
 }
 
 /**
- * Ensure a non-default tajweed font variant is registered + loaded for every
- * page used by a surah. Used when the UI wants the COLRv1 dark palette
- * (colrv2, with Firefox OT-SVG fallback) or the legacy OT-SVG light palette.
+ * Ensure the dark COLRv1 tajweed font variant is registered + loaded for every
+ * page used by a surah.
  */
 async function ensureVariantTajweedForSurah(
   surahNumber: number,
@@ -294,10 +272,6 @@ async function ensureVariantTajweedForSurah(
   });
 }
 
-export function ensureLightTajweedForSurah(surahNumber: number): Promise<void> {
-  return ensureVariantTajweedForSurah(surahNumber, 'light');
-}
-
 export function ensureColrv2TajweedForSurah(
   surahNumber: number,
   options?: { loadFonts?: 'idle' | 'await' },
@@ -305,16 +279,7 @@ export function ensureColrv2TajweedForSurah(
   return ensureVariantTajweedForSurah(surahNumber, 'colrv2', options);
 }
 
-/**
- * Rewrite tajweed HTML to use a non-default font-family suffix. Cheap regex
- * swap of the `pX-v4` font-family tokens emitted by buildTajweedForSurah.
- */
-export function toLightTajweedHtml(html: string): string {
-  return html.replace(/p(\d+)-v4/g, 'p$1-v4-light');
-}
-
 export function toColrv2TajweedHtml(html: string): string {
-  if (isFirefox) return html.replace(/p(\d+)-v4(?!-)/g, 'p$1-v4-colrv2');
   return html.replace(
     /font-family:'p(\d+)-v4',serif/g,
     "font-family:'p$1-v4-colrv2',serif;font-palette:--p$1-v4-colrv2-dark",

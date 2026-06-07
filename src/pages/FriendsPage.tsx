@@ -34,6 +34,8 @@ import DOMPurify from 'dompurify';
 import ReportUserDialog from '@/components/social/ReportUserDialog';
 import ThemeMessageCard from '@/components/social/ThemeMessageCard';
 import { isThemeMessage } from '@/lib/themeShare';
+import AyahMessageCard from '@/components/social/AyahMessageCard';
+import { decodeAyahMessage, isAyahMessage } from '@/lib/ayahShare';
 
 const FriendsPage: React.FC = () => {
   const { user, profile, isAuthenticated } = useProfile();
@@ -834,6 +836,28 @@ interface ChatViewProps {
   onClose: () => void;
 }
 const renderMessageContent = (text: string) => {
+  if (isAyahMessage(text)) {
+    const ayah = decodeAyahMessage(text);
+    return ayah ? [
+      <AyahMessageCard
+        key="shared-ayah"
+        surahNumber={ayah.surahNumber}
+        ayahNumber={ayah.ayahNumber}
+      />,
+    ] : [];
+  }
+
+  const legacySharedAyah = text.match(/\/surah\/(\d+)[^\s]*[?&]ayah=(\d+)/);
+  if (legacySharedAyah && text.includes('[ayah-image]')) {
+    return [
+      <AyahMessageCard
+        key="legacy-shared-ayah"
+        surahNumber={Number(legacySharedAyah[1])}
+        ayahNumber={Number(legacySharedAyah[2])}
+      />,
+    ];
+  }
+
   const elements: React.ReactNode[] = [];
   
   // Extract [ayah-image]...[/ayah-image] blocks first
@@ -866,6 +890,9 @@ const renderMessageContent = (text: string) => {
   
   return elements;
 };
+
+const isSharedAyahContent = (text: string) =>
+  isAyahMessage(text) || (text.includes('[ayah-image]') && /\/surah\/(\d+)[^\s]*[?&]ayah=(\d+)/.test(text));
 
 const linkifyText = (text: string, keyOffset: number): React.ReactNode[] => {
   const urlRegex = /(https?:\/\/[^\s]+)/g;
@@ -955,17 +982,20 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
             messages.map((msg, idx) => {
               const isMine = msg.sender_id === userId;
               const isTheme = isThemeMessage(msg.content);
+              const isSharedAyah = isSharedAyahContent(msg.content);
               return (
                 <div key={msg.id} ref={idx === firstUnreadIndex ? firstUnreadRef : undefined} className={cn("flex", isMine ? "justify-end" : "justify-start")}>
                   {isTheme ? (
                     <ThemeMessageCard content={msg.content} isMine={isMine} timestamp={msg.created_at} />
                   ) : (
                     <div className={cn(
-                      "max-w-[75%] rounded-2xl px-4 py-2 text-sm",
-                      isMine ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-card border border-border rounded-bl-sm"
+                      isSharedAyah
+                        ? "max-w-[88%] text-sm"
+                        : "max-w-[75%] rounded-2xl px-4 py-2 text-sm",
+                      !isSharedAyah && (isMine ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-card border border-border rounded-bl-sm")
                     )}>
                       <div>{renderMessageContent(msg.content)}</div>
-                      <p className={cn("text-[10px] mt-1", isMine ? "text-primary-foreground/60" : "text-muted-foreground")}>
+                      <p className={cn("text-[10px] mt-1", isSharedAyah ? "text-muted-foreground" : isMine ? "text-primary-foreground/60" : "text-muted-foreground")}>
                         {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
