@@ -73,11 +73,13 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
           tajweedMap = await buildTajweedForSurah(surahNumber, kfgqpcAyahs);
         }
 
+        const translitByAyah = new Map((data.transliteration || []).map(a => [a.numberInSurah, a.text] as const));
         const combined: AyahData[] = data.arabic.map((a, i) => ({
           ayahNumber: a.numberInSurah,
           arabic: a.text,
           tajweedHtml: tajweedMap?.get(a.numberInSurah) || undefined,
           translation: data.translation[i]?.text || '',
+          transliteration: translitByAyah.get(a.numberInSurah) || '',
         }));
         allAyahsRef.current = combined;
         // Shuffle and limit
