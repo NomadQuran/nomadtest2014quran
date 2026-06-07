@@ -16,6 +16,7 @@ interface AyahData {
   arabic: string;
   tajweedHtml?: string;
   translation: string;
+  transliteration: string;
 }
 
 interface ChallengeQuizProps {
