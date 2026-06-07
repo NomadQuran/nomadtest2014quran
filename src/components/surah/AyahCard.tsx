@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Play, Pause, Bookmark, CheckCircle2, Share2 } from 'lucide-react';
-import { toPng } from 'html-to-image';
+import { toPng, getFontEmbedCSS } from 'html-to-image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
