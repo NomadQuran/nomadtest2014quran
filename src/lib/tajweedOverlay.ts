@@ -484,14 +484,12 @@ const tajweedRuleColorVars: Record<'dark' | 'light', Record<string, string>> = {
 };
 
 export function applyTajweedRuleColors(html: string, mode: 'dark' | 'light'): string {
-  const colors = tajweedRuleColorVars[mode];
   return html
     .replace(/<tajweed\s+class=(['"]?)([\w_-]+)\1>/g, (_match, _quote, rule) => {
-      const color = colors[rule] || (mode === 'dark' ? 'var(--tajweed-dark-ghunnah)' : 'var(--tajweed-ghunnah)');
-      return `<span class="tajweed-rule tajweed-${rule} tajweed-${mode}" style="color:${color};--tajweed-rule-color:${color}">`;
+      return `<span class="tajweed-rule tajweed-${rule} tajweed-${mode}">`;
     })
     .replace(/<\/tajweed>/g, '</span>')
-    .replace(/<span\s+class=end>/g, `<span class="qcf-end tajweed-end" style="color:${mode === 'dark' ? 'var(--tajweed-dark-end)' : 'var(--tajweed-end)'};--tajweed-rule-color:${mode === 'dark' ? 'var(--tajweed-dark-end)' : 'var(--tajweed-end)'}">`);
+    .replace(/<span\s+class=end>/g, `<span class="qcf-end tajweed-end tajweed-${mode}">`);
 }
 
 /**
