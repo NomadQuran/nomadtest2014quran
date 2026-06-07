@@ -122,6 +122,9 @@ interface QcfVerse {
 
 const qcfCache = new Map<number, QcfVerse[]>();
 const qcfFetchPromises = new Map<number, Promise<QcfVerse[] | null>>();
+type TajweedMarkupVerse = { verse_number: number; html: string };
+const tajweedMarkupCache = new Map<number, TajweedMarkupVerse[]>();
+const tajweedMarkupFetchPromises = new Map<number, Promise<TajweedMarkupVerse[] | null>>();
 
 // Persistent cache key prefix (legacy localStorage)
 const TAJWEED_CACHE_PREFIX = 'tajweed-qcf-v4-';
@@ -264,6 +267,41 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
   })();
 
   qcfFetchPromises.set(surahNumber, promise);
+  return promise;
+}
+
+async function fetchUthmaniTajweedMarkup(surahNumber: number): Promise<TajweedMarkupVerse[] | null> {
+  if (tajweedMarkupCache.has(surahNumber)) return tajweedMarkupCache.get(surahNumber)!;
+  if (tajweedMarkupFetchPromises.has(surahNumber)) return tajweedMarkupFetchPromises.get(surahNumber)!;
+
+  const promise = (async () => {
+    try {
+      const res = await fetch(`${API_BASE}/quran/verses/uthmani_tajweed?chapter_number=${surahNumber}`);
+      if (!res.ok) throw new Error(`Quran.com Tajweed markup API error: ${res.status}`);
+      const data = await res.json();
+      const verses = Array.isArray(data?.verses) ? data.verses : [];
+      const mapped = verses
+        .map((v: any) => {
+          const verseKey = typeof v.verse_key === 'string' ? v.verse_key : '';
+          const verseNumber = Number.parseInt(verseKey.split(':')[1], 10);
+          return {
+            verse_number: verseNumber,
+            html: typeof v.text_uthmani_tajweed === 'string' ? v.text_uthmani_tajweed : '',
+          };
+        })
+        .filter((v: TajweedMarkupVerse) => Number.isFinite(v.verse_number) && v.verse_number > 0 && v.html.length > 0);
+
+      tajweedMarkupCache.set(surahNumber, mapped);
+      return mapped;
+    } catch (err) {
+      console.error('Uthmani Tajweed markup fetch failed:', err);
+      return null;
+    } finally {
+      tajweedMarkupFetchPromises.delete(surahNumber);
+    }
+  })();
+
+  tajweedMarkupFetchPromises.set(surahNumber, promise);
   return promise;
 }
 
