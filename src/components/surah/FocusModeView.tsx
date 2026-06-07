@@ -7,7 +7,7 @@ import { useAudio } from '@/context/AudioContext';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { cn } from '@/lib/utils';
 import { RangePlaybackState } from '@/context/AudioContext';
-import { ensureColrv2TajweedForSurah, toColrv2TajweedHtml } from '@/lib/tajweedOverlay';
+import { applyTajweedMode } from '@/lib/tajweedRender';
 
 interface AyahData {
   plainArabic: string;
