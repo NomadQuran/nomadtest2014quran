@@ -35,7 +35,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
   onClose,
 }) => {
   const { fetchSurah } = useQuranData();
-  const { useTajweed, selectedEdition } = useQuran();
+  const { useTajweed, selectedEdition, showTransliteration } = useQuran();
   const { render: renderTajweed } = useTajweedRender();
   const [ayahs, setAyahs] = useState<AyahData[]>([]);
   const [loading, setLoading] = useState(true);
