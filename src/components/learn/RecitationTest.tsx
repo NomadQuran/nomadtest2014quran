@@ -89,7 +89,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
 
       {/* Arabic Text Card */}
       <div
-        className="w-full rounded-2xl p-6 shadow-soft border border-border"
+        className="w-full rounded-2xl p-6 shadow-soft border border-border backdrop-blur-md"
         style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
       >
         {useTajweed ? (

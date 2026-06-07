@@ -134,7 +134,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
         >
           {/* Front */}
           <div
-            className="col-start-1 row-start-1 w-full min-h-[420px] rounded-3xl p-5 sm:p-6 shadow-card border border-border flex flex-col"
+            className="col-start-1 row-start-1 w-full min-h-[420px] rounded-3xl p-5 sm:p-6 shadow-card border border-border backdrop-blur-md flex flex-col"
             style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
           >
           <div className="flex items-center justify-between gap-3 mb-4 shrink-0">
@@ -217,7 +217,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
   if (mode === 'audio') {
     return (
       <div
-        className="w-full max-w-md mx-auto rounded-3xl p-5 sm:p-7 shadow-card border border-border flex flex-col"
+        className="w-full max-w-md mx-auto rounded-3xl p-5 sm:p-7 shadow-card border border-border backdrop-blur-md flex flex-col"
         style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
       >
         {/* Hero: prompt + play button */}
@@ -335,7 +335,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
   if (mode === 'choice') {
     return (
       <div
-        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border backdrop-blur-md"
         style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
       >
         <div className="text-center mb-6">
@@ -407,7 +407,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
   
   return (
     <div
-      className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
+      className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border backdrop-blur-md"
       style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
     >
       <span className="text-sm text-muted-foreground">{surahName} : {ayahNumber}</span>
