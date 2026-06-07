@@ -135,7 +135,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
           {/* Front */}
           <div
             className="col-start-1 row-start-1 w-full min-h-[420px] rounded-3xl p-5 sm:p-6 shadow-card border border-border flex flex-col"
-            style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--learn-quiz-card))' }}
+            style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
           >
           <div className="flex items-center justify-between gap-3 mb-4 shrink-0">
               <span className="text-sm text-muted-foreground">{displayedContent.surahName} : {displayedContent.ayahNumber}</span>
@@ -218,7 +218,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
     return (
       <div
         className="w-full max-w-md mx-auto rounded-3xl p-5 sm:p-7 shadow-card border border-border flex flex-col"
-        style={{ backgroundColor: 'hsl(var(--learn-quiz-card))' }}
+        style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
       >
         {/* Hero: prompt + play button */}
         <div className="flex flex-col items-center text-center mb-6">
@@ -274,7 +274,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                     ? 'hsl(var(--primary) / 0.18)'
                     : isWrong
                     ? 'hsl(var(--destructive) / 0.18)'
-                    : 'hsl(var(--learn-quiz-card))',
+                    : 'hsl(var(--custom-ayah-card) / 0.85)',
                 }}
               >
                 {isTajweedChoice ? (
@@ -336,7 +336,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
     return (
       <div
         className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
-        style={{ backgroundColor: 'hsl(var(--learn-quiz-card))' }}
+        style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
       >
         <div className="text-center mb-6">
           <span className="text-sm text-muted-foreground">{surahName} : {ayahNumber}</span>
@@ -408,7 +408,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
   return (
     <div
       className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border"
-      style={{ backgroundColor: 'hsl(var(--learn-quiz-card))' }}
+      style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
     >
       <span className="text-sm text-muted-foreground">{surahName} : {ayahNumber}</span>
       
