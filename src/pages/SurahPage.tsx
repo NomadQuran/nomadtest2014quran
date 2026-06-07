@@ -785,41 +785,48 @@ const SurahPage: React.FC = () => {
     if (!ayahParam) return;
     const ayahNum = parseInt(ayahParam, 10);
     if (!Number.isFinite(ayahNum) || ayahNum < 1 || ayahNum > ayahs.length) return;
-    if (renderLimit < ayahNum) {
-      setRenderLimit(Math.min(ayahs.length, ayahNum + 4));
+    // Make sure every ayah up to (and a small buffer past) the target is mounted,
+    // so content-visibility placeholders above the target don't shift layout
+    // mid-scroll and miss the card.
+    if (renderLimit < ayahNum + 2) {
+      setRenderLimit(Math.min(ayahs.length, ayahNum + 6));
       return;
     }
     const key = `${surahNum}:${ayahNum}`;
     if (scrolledToAyahRef.current === key) return;
-    scrolledToAyahRef.current = key;
 
     const targetIdx = ayahNum - 1;
-    let attempts = 0;
-    let stableFrames = 0;
-    const maxAttempts = 10;
     let cancelled = false;
+    let lastTarget = Number.NaN;
+    let stableFrames = 0;
+    let attempts = 0;
+    const maxAttempts = 40; // ~4s of retries to absorb font + tajweed layout shifts
     const cancelForUserScroll = () => { cancelled = true; };
     window.addEventListener('touchstart', cancelForUserScroll, { passive: true, once: true });
     window.addEventListener('wheel', cancelForUserScroll, { passive: true, once: true });
+
     const tick = () => {
       if (cancelled) return;
       const el = ayahRefs.current.get(targetIdx);
       if (el) {
-        const currentTop = el.getBoundingClientRect().top;
-        if (Math.abs(currentTop - HEADER_OFFSET) > 1) {
-          el.scrollIntoView({ behavior: 'instant', block: 'start' });
-        }
-        const delta = el.getBoundingClientRect().top - HEADER_OFFSET;
-        if (Math.abs(delta) > 1) {
-          window.scrollBy({ top: delta, left: 0, behavior: 'instant' });
+        const rect = el.getBoundingClientRect();
+        const targetY = Math.max(0, window.scrollY + rect.top - HEADER_OFFSET);
+        if (!Number.isFinite(lastTarget) || Math.abs(targetY - lastTarget) > 1) {
+          // 'instant' bypasses CSS scroll-behavior: smooth so deep links snap.
+          window.scrollTo({ top: targetY, left: 0, behavior: 'instant' as ScrollBehavior });
+          lastTarget = targetY;
           stableFrames = 0;
         } else {
           stableFrames++;
         }
+        if (stableFrames >= 4) {
+          scrolledToAyahRef.current = key;
+          return;
+        }
       }
       attempts++;
-      if (stableFrames < 2 && attempts < maxAttempts) {
-        setTimeout(() => requestAnimationFrame(tick), attempts < 4 ? 80 : 160);
+      if (attempts < maxAttempts) {
+        setTimeout(() => requestAnimationFrame(tick), attempts < 6 ? 60 : 120);
       }
     };
     // Defer past ScrollToTop's initial scroll-to-0.

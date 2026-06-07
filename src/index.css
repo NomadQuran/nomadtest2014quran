@@ -65,9 +65,15 @@
 }
 
 /* Smooth scrolling & iOS overscroll jitter fix */
+html {
+  scroll-behavior: smooth;
+}
 html, body {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 
