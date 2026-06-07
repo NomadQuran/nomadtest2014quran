@@ -9,6 +9,7 @@ import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
 import { buildTajweedForSurah } from '@/lib/tajweedOverlay';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
+import { useTajweedRender } from '@/hooks/useTajweedRender';
 
 interface AyahData {
   ayahNumber: number;
