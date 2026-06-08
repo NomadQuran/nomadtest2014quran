@@ -59,7 +59,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
             </Button>
           </div>
           
-          <div className="flex-1 flex items-center justify-center overflow-y-auto">
+          <div className="flex-1 flex flex-col items-center justify-center gap-4 overflow-y-auto">
             {useTajweed ? (
               <p 
                 className="tajweed-text text-center break-words"
@@ -73,6 +73,11 @@ const FlashCard: React.FC<FlashCardProps> = ({
                 style={{ color: 'hsl(var(--learn-quiz-arabic))' }}
               >
                 {arabicText}
+              </p>
+            )}
+            {showTransliteration && transliteration && (
+              <p className="text-sm italic text-center break-words text-muted-foreground px-2">
+                {transliteration}
               </p>
             )}
           </div>
