@@ -289,7 +289,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                 onClick={() => handleChoice(index)}
                 disabled={showResult}
                 className={cn(
-                  "w-full px-4 py-5 rounded-2xl border-2 transition-all flex items-center justify-center min-h-[78px]",
+                  "w-full px-4 py-5 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-2 min-h-[78px]",
                   isCorrect && "border-primary",
                   isWrong && "border-destructive",
                   !showResult && "border-border/60 hover:border-primary/60 active:scale-[0.99]",
@@ -325,6 +325,11 @@ const QuizCard: React.FC<QuizCardProps> = ({
                     dir="rtl"
                   >
                     {choiceText}
+                  </p>
+                )}
+                {showTransliteration && typeof choice !== 'string' && choice.transliteration && (
+                  <p className="text-xs italic text-center break-words text-muted-foreground px-2">
+                    {choice.transliteration}
                   </p>
                 )}
               </button>
