@@ -172,7 +172,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
               </Button>
             </div>
             
-            <div className="flex-1 min-h-0 overflow-y-auto flex items-center justify-center px-1">
+            <div className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center gap-4 px-1">
               {useTajweed ? (
                 <p 
                   className="tajweed-text text-center break-words"
@@ -185,6 +185,11 @@ const QuizCard: React.FC<QuizCardProps> = ({
                   style={{ color: 'hsl(var(--learn-quiz-arabic))' }}
                 >
                   {displayedContent.arabicText}
+                </p>
+              )}
+              {showTransliteration && displayedContent.transliteration && (
+                <p className="text-sm italic text-center break-words text-muted-foreground px-2">
+                  {displayedContent.transliteration}
                 </p>
               )}
             </div>
