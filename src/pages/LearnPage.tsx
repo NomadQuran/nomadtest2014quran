@@ -240,6 +240,7 @@ const LearnPage: React.FC = () => {
       surahNumber: ayah.surahNumber,
       ayahNumber: ayah.ayahNumber,
       isTajweed: useTajweedChoices && !!ayah.tajweedHtml,
+      transliteration: ayah.transliteration,
     }));
     return { choices, correctIndex: shuffledChoices.findIndex(choice => choice.isCorrect) };
   }, []);
