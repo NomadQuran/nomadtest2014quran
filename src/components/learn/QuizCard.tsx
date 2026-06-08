@@ -14,6 +14,7 @@ export interface QuizChoice {
   surahNumber?: number;
   ayahNumber?: number;
   isTajweed?: boolean;
+  transliteration?: string;
 }
 
 export type QuizChoiceValue = string | QuizChoice;
