@@ -511,7 +511,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       <Progress value={progressPercent} className="h-1 rounded-none" />
 
       {/* Content */}
-      <div className="flex-1 overflow-auto p-4">
+      <div className="flex-1 overflow-auto scrollbar-none p-4">
         <div key={`review-${currentIndex}`} className="max-w-lg mx-auto animate-fade-in">
           {/* Surah info */}
           <div className="text-center mb-4">
