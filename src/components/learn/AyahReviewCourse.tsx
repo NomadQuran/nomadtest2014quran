@@ -236,6 +236,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       surahNumber: ayah.surahNumber,
       ayahNumber: ayah.ayahNumber,
       isTajweed: useTajweedChoices && !!ayah.tajweedHtml,
+      transliteration: ayah.transliteration,
     }));
     return { choices, correctIndex: shuffled.findIndex(choice => choice.isCorrect) };
   };
