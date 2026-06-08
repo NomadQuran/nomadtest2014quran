@@ -1072,9 +1072,11 @@ const LearnPage: React.FC = () => {
                   surahNumber={session[currentIndex].surahNumber}
                   ayahNumber={session[currentIndex].ayahNumber}
                   surahName={surahMap.get(session[currentIndex].surahNumber)?.englishName || ''}
+                  transliteration={session[currentIndex].transliteration}
                   onCorrect={handleCorrect}
                   onIncorrect={handleIncorrect}
                 />
+
               ) : (
                 <QuizCard
                   mode={currentQuizMode as 'flashcard' | 'audio' | 'choice' | 'fillblank'}
