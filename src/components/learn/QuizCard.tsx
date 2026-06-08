@@ -376,6 +376,11 @@ const QuizCard: React.FC<QuizCardProps> = ({
               {arabicText}
             </p>
           )}
+          {showTransliteration && transliteration && (
+            <p className="text-sm italic text-center break-words text-muted-foreground mb-4 px-2">
+              {transliteration}
+            </p>
+          )}
           <p className="text-sm text-muted-foreground">Select the correct translation:</p>
         </div>
         
