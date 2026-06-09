@@ -61,6 +61,34 @@ import moroccanGreenDoor from '@/assets/backgrounds/moroccan-green-door.jpg';
 import marrakechArches from '@/assets/backgrounds/marrakech-arches.jpg';
 import pinkKasbahPalm from '@/assets/backgrounds/pink-kasbah-palm.jpg';
 import ShareThemeDialog from '@/components/social/ShareThemeDialog';
+import SurahThemeEditor from '@/components/settings/SurahThemeEditor';
+
+// Inline launcher button + overlay state — defined here so it sits at the top
+// of the existing ExtendedThemeSelector without needing prop plumbing.
+const ThemeStudioLauncher: React.FC = () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="w-full flex items-center gap-3 p-4 rounded-2xl border border-primary/40 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent hover:from-primary/15 hover:via-primary/8 transition-all text-left"
+      >
+        <div className="w-11 h-11 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
+          <Sparkles className="w-5 h-5 text-primary" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-foreground">Open Theme Studio</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Color every element on the Surah page individually with a live preview
+          </p>
+        </div>
+        <ChevronDown className="w-4 h-4 text-muted-foreground -rotate-90" />
+      </button>
+      <SurahThemeEditor open={open} onClose={() => setOpen(false)} />
+    </>
+  );
+};
 
 const backgroundImageOptions = [
   { id: 'none', name: 'None', src: null, isPattern: false },
@@ -1050,6 +1078,10 @@ const ExtendedThemeSelector: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      {/* Theme Studio entry — opens full-screen granular editor */}
+      <ThemeStudioLauncher />
+
+
 
       {/* Background Selector */}
       <div>

@@ -232,19 +232,20 @@ const AyahCard: React.FC<AyahCardProps> = ({
       className={cn(
         "rounded-2xl p-5 shadow-soft border-2 transition-[border-color,box-shadow] duration-300",
         shouldAnimate && "animate-fade-in-up",
-        isCurrentlyPlaying
-          ? "border-primary shadow-lg"
-          : "border-border/50"
+        isCurrentlyPlaying && "shadow-lg"
       )}
       style={{ 
         animationDelay,
+        borderColor: isCurrentlyPlaying
+          ? 'hsl(var(--primary))'
+          : `hsl(var(--surah-theme-ayah-border, var(--border)) / 0.6)`,
         backgroundColor: solidColor
             ? (isRangePlaybackActive && !isCurrentlyPlaying
               ? (solidWhiteCard ? 'rgba(255,255,255,0.15)' : 'rgba(232,220,200,0.2)')
               : solidColor)
             : isRangePlaybackActive && !isCurrentlyPlaying
               ? 'hsl(var(--primary) / 0.15)'
-              : `hsl(var(--custom-ayah-card) / ${ayahCardOpacity})`,
+              : `hsl(var(--surah-theme-ayah-bg, var(--custom-ayah-card)) / ${ayahCardOpacity})`,
         contain: 'paint',
         isolation: 'isolate',
         ...(isSolidOverride && { color: '#1a1a1a' }),
@@ -254,24 +255,35 @@ const AyahCard: React.FC<AyahCardProps> = ({
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <span 
-            className={cn(
-              "flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium",
-              !isSolidOverride && (isPinned ? "bg-gold text-primary-foreground" : isMemorized ? "bg-gold/20 text-gold" : "bg-primary/10 text-primary")
-            )}
+            className="flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium"
             style={isSolidOverride ? {
               backgroundColor: solidWhiteCard ? 'rgba(0,0,0,0.1)' : 'rgba(74,55,40,0.15)',
               color: solidWhiteCard ? '#1a1a1a' : '#4a3728',
-            } : undefined}
+            } : {
+              backgroundColor: isPinned
+                ? 'hsl(var(--surah-theme-ayah-num-bg-pin, var(--gold)))'
+                : isMemorized
+                  ? 'hsl(var(--surah-theme-ayah-num-bg-mem, var(--gold)) / 0.2)'
+                  : 'hsl(var(--surah-theme-ayah-num-bg, var(--primary)) / 0.15)',
+              color: isPinned
+                ? 'hsl(var(--surah-theme-ayah-num-text-pin, var(--primary-foreground)))'
+                : isMemorized
+                  ? 'hsl(var(--surah-theme-ayah-num-text-mem, var(--gold)))'
+                  : 'hsl(var(--surah-theme-ayah-num-text, var(--primary)))',
+            }}
           >
             {ayahNumber}
           </span>
           {isMastered && (
-            <CheckCircle2 className="w-5 h-5" style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : { color: 'hsl(var(--gold))' }} />
+            <CheckCircle2 className="w-5 h-5" style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : { color: 'hsl(var(--surah-theme-ayah-mastered, var(--gold)))' }} />
           )}
           {isMemorized && !isMastered && (
             <span 
-              className={cn("text-xs px-2 py-0.5 rounded-full", !isSolidOverride && "text-gold bg-gold/10")}
-              style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728', backgroundColor: solidWhiteCard ? 'rgba(0,0,0,0.08)' : 'rgba(74,55,40,0.12)' } : undefined}
+              className="text-xs px-2 py-0.5 rounded-full"
+              style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728', backgroundColor: solidWhiteCard ? 'rgba(0,0,0,0.08)' : 'rgba(74,55,40,0.12)' } : {
+                color: 'hsl(var(--surah-theme-ayah-mem-badge-text, var(--gold)))',
+                backgroundColor: 'hsl(var(--surah-theme-ayah-mem-badge-bg, var(--gold)) / 0.18)',
+              }}
             >
               Memorized
             </span>
@@ -283,23 +295,25 @@ const AyahCard: React.FC<AyahCardProps> = ({
             variant="ghost"
             size="icon"
             onClick={handleToggleMemorized}
-            className={cn(
-              "h-8 w-8 hover:bg-transparent",
-              !isSolidOverride && (isMemorized ? "text-emerald-500 hover:text-emerald-400" : "text-muted-foreground")
-            )}
-            style={isSolidOverride ? { color: isMemorized ? '#16a34a' : (solidWhiteCard ? '#1a1a1a' : '#4a3728') } : undefined}
+            className="h-8 w-8 hover:bg-transparent"
+            style={isSolidOverride ? { color: isMemorized ? '#16a34a' : (solidWhiteCard ? '#1a1a1a' : '#4a3728') } : {
+              color: isMemorized
+                ? 'hsl(var(--surah-theme-ayah-icon-memorize-active, 142 71% 45%))'
+                : 'hsl(var(--surah-theme-ayah-icon-memorize, var(--muted-foreground)))',
+            }}
           >
-            <CheckCircle2 className={cn("w-5 h-5", isMemorized && "fill-emerald-500/20 stroke-emerald-500")} />
+            <CheckCircle2 className={cn("w-5 h-5", isMemorized && "fill-current/20")} />
           </Button>
           <Button
             variant="ghost"
             size="icon"
             onClick={handleTogglePin}
-            className={cn(
-              "h-8 w-8 hover:bg-transparent",
-              !isSolidOverride && (isPinned ? "text-gold hover:text-gold" : "text-muted-foreground hover:text-gold")
-            )}
-            style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
+            className="h-8 w-8 hover:bg-transparent"
+            style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : {
+              color: isPinned
+                ? 'hsl(var(--surah-theme-ayah-icon-pin-active, var(--gold)))'
+                : 'hsl(var(--surah-theme-ayah-icon-pin, var(--muted-foreground)))',
+            }}
           >
             <Bookmark className={cn("w-4 h-4", isPinned && "fill-current")} />
           </Button>
@@ -307,11 +321,10 @@ const AyahCard: React.FC<AyahCardProps> = ({
             variant="ghost"
             size="icon"
             onClick={handleShare}
-            className={cn(
-              "h-8 w-8 hover:bg-transparent",
-              !isSolidOverride && "text-muted-foreground hover:text-primary"
-            )}
-            style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
+            className="h-8 w-8 hover:bg-transparent"
+            style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : {
+              color: 'hsl(var(--surah-theme-ayah-icon-share, var(--muted-foreground)))',
+            }}
           >
             <Share2 className="w-4 h-4" />
           </Button>
@@ -320,11 +333,12 @@ const AyahCard: React.FC<AyahCardProps> = ({
             size="icon"
             onClick={handlePlayPause}
             disabled={isThisLoading}
-            className={cn(
-              "h-8 w-8 hover:bg-transparent",
-              !isSolidOverride && (isThisPlaying ? "text-gold animate-pulse-gold" : "text-muted-foreground hover:text-primary")
-            )}
-            style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : undefined}
+            className={cn("h-8 w-8 hover:bg-transparent", isThisPlaying && !isSolidOverride && "animate-pulse-gold")}
+            style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : {
+              color: isThisPlaying
+                ? 'hsl(var(--surah-theme-ayah-icon-play-active, var(--gold)))'
+                : 'hsl(var(--surah-theme-ayah-icon-play, var(--muted-foreground)))',
+            }}
           >
             {isThisLoading ? (
               <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -357,7 +371,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
         <p 
           className="arabic-text leading-loose mb-4 text-right"
           style={{ 
-            color: isSolidOverride ? '#1a1a1a' : 'hsl(var(--custom-arabic-text))',
+            color: isSolidOverride ? '#1a1a1a' : 'hsl(var(--surah-theme-ayah-arabic, var(--custom-arabic-text)))',
             fontSize: `${2 * effectivePlainArabicFontSize}rem`,
           }}
         >
@@ -369,7 +383,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       {showTransliteration && transliteration && (
         <p 
           className="text-sm italic mb-3 leading-relaxed"
-          style={{ color: isSolidOverride ? '#444444' : 'hsl(var(--custom-transliteration-text))' }}
+          style={{ color: isSolidOverride ? '#444444' : 'hsl(var(--surah-theme-ayah-transliteration, var(--custom-transliteration-text)))' }}
         >
           {transliteration}
         </p>
@@ -379,7 +393,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       {showTranslation && (
         <p 
           className="leading-relaxed"
-          style={{ color: isSolidOverride ? '#333333' : 'hsl(var(--custom-translation-text))' }}
+          style={{ color: isSolidOverride ? '#333333' : 'hsl(var(--surah-theme-ayah-translation, var(--custom-translation-text)))' }}
         >
           {translation}
         </p>
