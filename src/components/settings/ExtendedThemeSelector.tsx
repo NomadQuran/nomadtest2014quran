@@ -1050,6 +1050,10 @@ const ExtendedThemeSelector: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      {/* Theme Studio entry — opens full-screen granular editor */}
+      <ThemeStudioLauncher />
+
+
 
       {/* Background Selector */}
       <div>
