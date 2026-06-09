@@ -371,7 +371,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
         <p 
           className="arabic-text leading-loose mb-4 text-right"
           style={{ 
-            color: isSolidOverride ? '#1a1a1a' : 'hsl(var(--custom-arabic-text))',
+            color: isSolidOverride ? '#1a1a1a' : 'hsl(var(--surah-theme-ayah-arabic, var(--custom-arabic-text)))',
             fontSize: `${2 * effectivePlainArabicFontSize}rem`,
           }}
         >
@@ -383,7 +383,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       {showTransliteration && transliteration && (
         <p 
           className="text-sm italic mb-3 leading-relaxed"
-          style={{ color: isSolidOverride ? '#444444' : 'hsl(var(--custom-transliteration-text))' }}
+          style={{ color: isSolidOverride ? '#444444' : 'hsl(var(--surah-theme-ayah-transliteration, var(--custom-transliteration-text)))' }}
         >
           {transliteration}
         </p>
@@ -393,7 +393,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       {showTranslation && (
         <p 
           className="leading-relaxed"
-          style={{ color: isSolidOverride ? '#333333' : 'hsl(var(--custom-translation-text))' }}
+          style={{ color: isSolidOverride ? '#333333' : 'hsl(var(--surah-theme-ayah-translation, var(--custom-translation-text)))' }}
         >
           {translation}
         </p>
