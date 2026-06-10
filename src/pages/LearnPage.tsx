@@ -703,7 +703,7 @@ const LearnPage: React.FC = () => {
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
                     <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>Learn Arabic for Quran</p>
-                    <p className="text-sm" style={{ color: \'hsl(var(--learn-studio-course-subtitle))\' }}">Master the alphabet with lessons & quizzes</p>
+                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle))' }}>Master the alphabet with lessons & quizzes</p>
                   </div>
                   <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow))' }} />
                 </div>
