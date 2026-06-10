@@ -342,7 +342,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
           </div>
           <FieldList
             fields={surahFields}
-            theme={surahTheme}
+            theme={surahTheme as unknown as Record<string, string>}
             onChange={updateSurah as any}
             onResetSection={resetCurrent}
           />
@@ -374,8 +374,8 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
             <LearnPreview surface={learnSubTab} />
           </div>
           <FieldList
-            fields={LEARN_FIELDS[learnSubTab]}
-            theme={learnTheme}
+            fields={LEARN_FIELDS[learnSubTab] as any}
+            theme={learnTheme as unknown as Record<string, string>}
             onChange={updateLearn as any}
             onResetSection={resetCurrent}
           />
