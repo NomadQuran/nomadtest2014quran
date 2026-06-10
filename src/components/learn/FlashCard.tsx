@@ -48,10 +48,10 @@ const FlashCard: React.FC<FlashCardProps> = ({
         {/* Front - Arabic */}
         <div
           className="w-full rounded-3xl p-6 shadow-card border border-border backdrop-blur-md flex flex-col min-h-[420px]"
-          style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
+          style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--learn-studio-ff-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-ff-border) / 0.6)' }}
         >
           <div className="flex items-center justify-between mb-4">
-            <span className="text-sm text-muted-foreground">
+            <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-ff-header))' }}>
               {surahName} : {ayahNumber}
             </span>
             <Button variant="ghost" size="icon">
@@ -63,40 +63,41 @@ const FlashCard: React.FC<FlashCardProps> = ({
             {useTajweed ? (
               <p 
                 className="tajweed-text text-center break-words"
-                style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.8', color: 'hsl(var(--learn-quiz-arabic))' }}
+                style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.8', color: 'hsl(var(--learn-studio-ff-arabic))' }}
                 dir="rtl"
                 dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(arabicText), surahNumber) }}
               />
             ) : (
               <p
                 className="arabic-text text-3xl leading-loose text-center"
-                style={{ color: 'hsl(var(--learn-quiz-arabic))' }}
+                style={{ color: 'hsl(var(--learn-studio-ff-arabic))' }}
               >
                 {arabicText}
               </p>
             )}
             {showTransliteration && transliteration && (
-              <p className="text-sm italic text-center break-words text-muted-foreground px-2">
+              <p className="text-sm italic text-center break-words px-2" style={{ color: 'hsl(var(--learn-studio-ff-transliteration))' }}>
                 {transliteration}
               </p>
             )}
           </div>
           
           <div className="text-center mt-4">
-            <p className="text-sm text-muted-foreground">Tap to reveal</p>
+            <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-ff-hint))' }}>Tap to reveal</p>
           </div>
         </div>
 
         {/* Back - Translation */}
         <div
-          className="absolute inset-0 bg-islamic rounded-3xl p-6 shadow-card flex flex-col min-h-[420px]"
+          className="absolute inset-0 rounded-3xl p-6 shadow-card flex flex-col min-h-[420px]"
           style={{ 
             backfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
+            backgroundColor: 'hsl(var(--learn-studio-fb-bg))',
           }}
         >
           <div className="flex items-center justify-between mb-4">
-            <span className="text-sm text-primary-foreground/70">
+            <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-fb-header))' }}>
               {surahName} : {ayahNumber}
             </span>
             <Button 
@@ -111,39 +112,40 @@ const FlashCard: React.FC<FlashCardProps> = ({
           
           <div className="flex-1 flex flex-col items-center justify-center gap-4 overflow-y-auto">
             {showTransliteration && transliteration && (
-              <p className="text-sm italic text-center text-white/90">
+              <p className="text-sm italic text-center" style={{ color: 'hsl(var(--learn-studio-fb-transliteration))' }}>
                 {transliteration}
               </p>
             )}
-            <p className="text-lg leading-relaxed text-center text-white">
+            <p className="text-lg leading-relaxed text-center" style={{ color: 'hsl(var(--learn-studio-fb-translation))' }}>
               {translation}
             </p>
           </div>
           
           <div className="flex items-center justify-center gap-4 mt-4">
-            <Button
-              variant="outline"
+            <button
               onClick={(e) => { 
                 e.stopPropagation(); 
                 setIsFlipped(false);
                 setTimeout(() => onIncorrect(), 500);
               }}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="inline-flex items-center justify-center px-4 py-2 rounded-md text-sm font-medium transition-colors"
+              style={{ backgroundColor: 'hsl(var(--learn-studio-fb-again-bg))', color: 'hsl(var(--learn-studio-fb-again-text))' }}
             >
               <XCircle className="w-5 h-5 mr-2" />
               Again
-            </Button>
-            <Button
-              variant="gold"
+            </button>
+            <button
               onClick={(e) => { 
                 e.stopPropagation(); 
                 setIsFlipped(false);
                 setTimeout(() => onCorrect(), 500);
               }}
+              className="inline-flex items-center justify-center px-4 py-2 rounded-md text-sm font-medium transition-colors"
+              style={{ backgroundColor: 'hsl(var(--learn-studio-fb-gotit-bg))', color: 'hsl(var(--learn-studio-fb-gotit-text))' }}
             >
               <CheckCircle className="w-5 h-5 mr-2" />
               Got it!
-            </Button>
+            </button>
           </div>
         </div>
       </div>

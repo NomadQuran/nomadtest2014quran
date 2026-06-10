@@ -2,8 +2,9 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 import { preloadKfgqpcData } from "./lib/kfgqpcData";
-// Eagerly apply persisted Surah theme variables before first paint
+// Eagerly apply persisted Surah + Learn theme variables before first paint
 import "./lib/surahTheme";
+import "./lib/learnStudioTheme";
 
 // Pre-load KFGQPC Arabic text dataset for faster first surah load
 preloadKfgqpcData();
