@@ -107,8 +107,8 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   if (failedToGenerate) {
     return (
       <div
-        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border backdrop-blur-md"
-        style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
+        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
+        style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-fill-border) / 0.6)' }}
       >
         <div className="flex flex-col items-center justify-center h-48 gap-3">
           <p className="text-muted-foreground text-sm text-center">
@@ -125,8 +125,8 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   if (questionLoading || !question) {
     return (
       <div
-        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border backdrop-blur-md"
-        style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
+        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
+        style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-fill-border) / 0.6)' }}
       >
         <div className="flex flex-col items-center justify-center h-48 gap-3">
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -145,17 +145,18 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
 
   return (
     <div
-      className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border border-border backdrop-blur-md"
-      style={{ backgroundColor: 'hsl(var(--custom-ayah-card) / 0.85)' }}
+      className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
+      style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-fill-border) / 0.6)' }}
     >
       <div className="flex items-center justify-between mb-4">
-        <span className="text-sm text-muted-foreground">{surahName} : {ayahNumber}</span>
+        <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-fill-header))' }}>{surahName} : {ayahNumber}</span>
         <Button 
           variant="ghost" 
           size="icon"
           onClick={playAudio}
           disabled={audioLoading}
           className={cn(isPlaying && "text-primary")}
+          style={{ color: !isPlaying ? 'hsl(var(--learn-studio-fill-icon))' : undefined }}
         >
           {audioLoading ? (
             <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -165,7 +166,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
         </Button>
       </div>
 
-      <p className="text-muted-foreground text-center mb-4 text-sm">Complete the verse:</p>
+      <p className="text-center mb-4 text-sm" style={{ color: 'hsl(var(--learn-studio-fill-prompt))' }}>Complete the verse:</p>
 
       {/* Word-by-word display with hidden word - Arabic only */}
       <div className="flex flex-wrap gap-2 justify-center py-4 mb-6" dir="rtl">
@@ -190,7 +191,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
                   isHidden && !isRevealed && "opacity-0 select-none",
                   isRevealed && "text-primary font-semibold"
                 )}
-                style={!isRevealed && !isHidden ? { color: 'hsl(var(--learn-quiz-arabic))' } : undefined}
+                style={!isRevealed && !isHidden ? { color: 'hsl(var(--learn-studio-fill-word-text))' } : undefined}
               >
                 {isHidden && !isRevealed ? '؟' : word.text}
               </span>
@@ -200,7 +201,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
       </div>
 
       {showTransliteration && transliteration && (
-        <p className="text-sm italic text-center text-muted-foreground mb-4 px-2">
+        <p className="text-sm italic text-center mb-4 px-2" style={{ color: 'hsl(var(--learn-studio-fill-transliteration))' }}>
           {transliteration}
         </p>
       )}
@@ -223,7 +224,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
                 showResult && isSelected && !isCorrect && "border-destructive bg-destructive/10 text-destructive",
                 !showResult && "border-border hover:border-primary/50 active:scale-95"
               )}
-              style={!showResult ? { color: 'hsl(var(--learn-quiz-arabic))' } : undefined}
+              style={!showResult ? { color: 'hsl(var(--learn-studio-fill-choice-text))', backgroundColor: 'hsl(var(--learn-studio-fill-choice-bg) / 0.5)', borderColor: 'hsl(var(--learn-studio-fill-choice-border) / 0.6)' } : undefined}
             >
               {choice}
             </button>
