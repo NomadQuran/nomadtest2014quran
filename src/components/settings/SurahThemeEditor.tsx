@@ -773,7 +773,7 @@ const RecitationPreview: React.FC = () => (
       <div className="px-2.5 py-1 rounded-lg text-[10px] text-white" style={{ backgroundColor: 'hsl(var(--learn-studio-rec-again-bg))' }}>Try Again</div>
       <div className="px-2.5 py-1 rounded-lg text-[10px]" style={{ backgroundColor: 'hsl(var(--learn-studio-rec-gotit-bg))', color: 'hsl(var(--learn-studio-rec-listen-text))' }}>Got It!</div>
     </div>
-    <p className="text-center text-[9px]" style={{ color: 'hsl(var(--learn-studio-rec-footer-text))' }}>Reset · Skip</p>
+    <p className="text-center text-[9px]" style={{ color: 'hsl(var(--learn-studio-rec-footer))' }}>Reset · Skip</p>
   </div>
 );
 
