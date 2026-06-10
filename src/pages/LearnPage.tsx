@@ -642,26 +642,27 @@ const LearnPage: React.FC = () => {
               <div className="mb-4">
                 <Button
                   onClick={() => setShowReviewModeSelector(true)}
-                  className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border border-border backdrop-blur-md"
+                  className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border backdrop-blur-md"
                   style={{
-                    backgroundColor: 'hsl(var(--learn-review-card) / 0.85)',
-                    color: 'hsl(var(--learn-review-translation))',
+                    backgroundColor: 'hsl(var(--learn-studio-review-bg) / 0.95)',
+                    borderColor: 'hsl(var(--learn-studio-review-border) / 0.6)',
+                    color: 'hsl(var(--learn-studio-review-subtitle))',
                   }}
                 >
                   <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMSkiLz48L3N2Zz4=')] opacity-30" />
                   <div className="flex items-center gap-4 w-full relative z-10">
                     <div className="text-left flex-1">
                       <div className="flex items-center gap-2">
-                        <p className="text-lg font-semibold" style={{ color: 'hsl(var(--learn-review-arabic))' }}>Review Due!</p>
-                        <span className="text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: 'hsl(var(--learn-review-arabic) / 0.18)', color: 'hsl(var(--learn-review-arabic))' }}>
+                        <p className="text-lg font-semibold" style={{ color: 'hsl(var(--learn-studio-review-title))' }}>Review Due!</p>
+                        <span className="text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: 'hsl(var(--learn-studio-review-badge-bg) / 0.18)', color: 'hsl(var(--learn-studio-review-badge-text))' }}>
                           {ayahsDueForReview.length}
                         </span>
                       </div>
-                      <p className="text-sm opacity-90">
+                      <p className="text-sm opacity-90" style={{ color: 'hsl(var(--learn-studio-review-subtitle))' }}>
                         {ayahsDueForReview.length} ayah{ayahsDueForReview.length !== 1 ? 's' : ''} ready for spaced review
                       </p>
                     </div>
-                    <RotateCcw className="w-6 h-6" style={{ color: 'hsl(var(--learn-review-arabic))' }} />
+                    <RotateCcw className="w-6 h-6" style={{ color: 'hsl(var(--learn-studio-review-icon))' }} />
                   </div>
                 </Button>
               </div>
@@ -672,18 +673,19 @@ const LearnPage: React.FC = () => {
               <div className="mb-4">
                 <Button
                   onClick={() => setShowModeSelector(true)}
-                  className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border border-border backdrop-blur-md"
+                  className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border backdrop-blur-md"
                   style={{
-                    backgroundColor: 'hsl(var(--learn-practice-card) / 0.85)',
-                    color: 'hsl(var(--learn-practice-translation))',
+                    backgroundColor: 'hsl(var(--learn-studio-practice-bg) / 0.95)',
+                    borderColor: 'hsl(var(--learn-studio-practice-border) / 0.6)',
+                    color: 'hsl(var(--learn-studio-practice-subtitle))',
                   }}
                 >
                   <div className="flex items-center gap-4 w-full relative z-10">
                     <div className="text-left flex-1">
-                      <p className="text-lg font-semibold" style={{ color: 'hsl(var(--learn-practice-arabic))' }}>Practice All Memorized</p>
-                      <p className="text-sm opacity-80">{memorizedAyahs.length} verses</p>
+                      <p className="text-lg font-semibold" style={{ color: 'hsl(var(--learn-studio-practice-title))' }}>Practice All Memorized</p>
+                      <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-practice-subtitle))' }}>{memorizedAyahs.length} verses</p>
                     </div>
-                    <Play className="w-6 h-6" style={{ color: 'hsl(var(--learn-practice-arabic))' }} />
+                    <Play className="w-6 h-6" style={{ color: 'hsl(var(--learn-studio-practice-icon))' }} />
                   </div>
                 </Button>
               </div>
