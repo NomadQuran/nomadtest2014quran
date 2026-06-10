@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, RotateCcw, Bookmark, Pin, Share2, Play, CheckCircle2, Sparkles, BookOpen, Users, Layers } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Bookmark, Pin, Share2, Play, CheckCircle2, Sparkles, BookOpen, Users, Layers, Volume2, ArrowRight, RotateCcw as RotateCcwIcon, X, Check, Mic, GraduationCap, Lightbulb } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,14 @@ import {
   DEFAULT_SURAH_THEME,
   type SurahThemeColors,
 } from '@/lib/surahTheme';
+import {
+  loadLearnStudioTheme,
+  saveLearnStudioTheme,
+  applyLearnStudioThemeToDom,
+  resetLearnStudioTheme,
+  DEFAULT_LEARN_STUDIO_THEME,
+  type LearnStudioTheme,
+} from '@/lib/learnStudioTheme';
 import { toast } from 'sonner';
 
 interface SurahThemeEditorProps {
@@ -22,13 +30,14 @@ interface SurahThemeEditorProps {
 
 type MainTab = 'surah' | 'learn' | 'friends' | 'main';
 type SurahSubTab = 'card' | 'ayah' | 'header';
+type LearnSubTab =
+  | 'practice' | 'review' | 'surahCard' | 'courseCard'
+  | 'quiz' | 'flashFront' | 'flashBack' | 'fill' | 'recitation';
 
-interface FieldDef {
-  key: keyof SurahThemeColors;
-  label: string;
-}
+interface FieldDef<K extends string> { key: K; label: string }
 
-const SURAH_CARD_FIELDS: FieldDef[] = [
+// ── Surah field definitions ────────────────────────────────────────
+const SURAH_CARD_FIELDS: FieldDef<keyof SurahThemeColors>[] = [
   { key: 'cardBg', label: 'Card Background' },
   { key: 'cardBorder', label: 'Card Border' },
   { key: 'cardBadge', label: 'Number Badge' },
@@ -44,7 +53,7 @@ const SURAH_CARD_FIELDS: FieldDef[] = [
   { key: 'cardBookmarkIconActive', label: 'Bookmark Icon (Active)' },
 ];
 
-const AYAH_CARD_FIELDS: FieldDef[] = [
+const AYAH_CARD_FIELDS: FieldDef<keyof SurahThemeColors>[] = [
   { key: 'ayahBg', label: 'Card Background' },
   { key: 'ayahBorder', label: 'Card Border' },
   { key: 'ayahNumberBg', label: 'Number Badge' },
@@ -68,62 +77,180 @@ const AYAH_CARD_FIELDS: FieldDef[] = [
   { key: 'ayahIconPlayActive', label: 'Icon — Play (Active)' },
 ];
 
-const HEADER_FIELDS: FieldDef[] = [
+const HEADER_FIELDS: FieldDef<keyof SurahThemeColors>[] = [
   { key: 'headerBg', label: 'Header Background' },
   { key: 'headerArabicName', label: 'Arabic Surah Name' },
   { key: 'headerSummary', label: 'Summary / Subtitle' },
 ];
 
-const colorIcon = <div className="w-4 h-4 rounded border border-border" />;
+// ── Learn field definitions ────────────────────────────────────────
+const LEARN_FIELDS: Record<LearnSubTab, FieldDef<keyof LearnStudioTheme>[]> = {
+  practice: [
+    { key: 'practiceBg', label: 'Card Background' },
+    { key: 'practiceBorder', label: 'Card Border' },
+    { key: 'practiceTitle', label: 'Title Text' },
+    { key: 'practiceSubtitle', label: 'Subtitle Text' },
+    { key: 'practiceIcon', label: 'Play Icon' },
+  ],
+  review: [
+    { key: 'reviewBg', label: 'Card Background' },
+    { key: 'reviewBorder', label: 'Card Border' },
+    { key: 'reviewTitle', label: 'Title Text' },
+    { key: 'reviewSubtitle', label: 'Subtitle Text' },
+    { key: 'reviewIcon', label: 'Refresh Icon' },
+    { key: 'reviewBadgeBg', label: 'Count Badge Background' },
+    { key: 'reviewBadgeText', label: 'Count Badge Text' },
+  ],
+  surahCard: [
+    { key: 'surahCardBg', label: 'Card Background' },
+    { key: 'surahCardBorder', label: 'Card Border' },
+    { key: 'surahCardArabic', label: 'Arabic Name' },
+    { key: 'surahCardEnglish', label: 'English Name' },
+    { key: 'surahCardVerses', label: 'Verses Count' },
+    { key: 'surahCardArrow', label: 'Arrow Icon' },
+    { key: 'surahCardProgress', label: 'Progress Bar' },
+  ],
+  courseCard: [
+    { key: 'courseCardBg', label: 'Card Background' },
+    { key: 'courseCardBorder', label: 'Card Border' },
+    { key: 'courseCardTitle', label: 'Title Text' },
+    { key: 'courseCardSubtitle', label: 'Subtitle Text' },
+    { key: 'courseCardArrow', label: 'Arrow Icon' },
+  ],
+  quiz: [
+    { key: 'quizBg', label: 'Card Background' },
+    { key: 'quizBorder', label: 'Card Border' },
+    { key: 'quizHeader', label: 'Header / Reference Text' },
+    { key: 'quizPrompt', label: 'Prompt Text' },
+    { key: 'quizArabic', label: 'Arabic Text' },
+    { key: 'quizTranslation', label: 'Translation Text' },
+    { key: 'quizTransliteration', label: 'Transliteration Text' },
+    { key: 'quizChoiceBg', label: 'Choice Background' },
+    { key: 'quizChoiceBorder', label: 'Choice Border' },
+    { key: 'quizChoiceText', label: 'Choice Text' },
+    { key: 'quizPlayBg', label: 'Play Button Background' },
+    { key: 'quizPlayIcon', label: 'Play Button Icon' },
+    { key: 'quizHint', label: 'Hint Text' },
+  ],
+  flashFront: [
+    { key: 'flashFrontBg', label: 'Card Background' },
+    { key: 'flashFrontBorder', label: 'Card Border' },
+    { key: 'flashFrontHeader', label: 'Header / Reference' },
+    { key: 'flashFrontArabic', label: 'Arabic Text' },
+    { key: 'flashFrontTransliteration', label: 'Transliteration Text' },
+    { key: 'flashFrontIcon', label: 'Audio Icon' },
+    { key: 'flashFrontHint', label: '"Tap to reveal" Hint' },
+  ],
+  flashBack: [
+    { key: 'flashBackBg', label: 'Card Background' },
+    { key: 'flashBackHeader', label: 'Header / Reference' },
+    { key: 'flashBackTransliteration', label: 'Transliteration Text' },
+    { key: 'flashBackTranslation', label: 'Translation Text' },
+    { key: 'flashBackAgainBg', label: 'Again Button Background' },
+    { key: 'flashBackAgainText', label: 'Again Button Text' },
+    { key: 'flashBackGotItBg', label: 'Got It Button Background' },
+    { key: 'flashBackGotItText', label: 'Got It Button Text' },
+  ],
+  fill: [
+    { key: 'fillBg', label: 'Card Background' },
+    { key: 'fillBorder', label: 'Card Border' },
+    { key: 'fillHeader', label: 'Header / Reference' },
+    { key: 'fillPrompt', label: 'Prompt Text' },
+    { key: 'fillWordBg', label: 'Word Background' },
+    { key: 'fillWordBorder', label: 'Word Border' },
+    { key: 'fillWordText', label: 'Word Text' },
+    { key: 'fillHiddenBg', label: 'Hidden Word Background' },
+    { key: 'fillHiddenBorder', label: 'Hidden Word Border' },
+    { key: 'fillTransliteration', label: 'Transliteration Text' },
+    { key: 'fillChoiceBg', label: 'Choice Background' },
+    { key: 'fillChoiceBorder', label: 'Choice Border' },
+    { key: 'fillChoiceText', label: 'Choice Text' },
+    { key: 'fillIcon', label: 'Audio Icon' },
+  ],
+  recitation: [
+    { key: 'recitationBg', label: 'Card Background' },
+    { key: 'recitationBorder', label: 'Card Border' },
+    { key: 'recitationInstructionBg', label: 'Instructions Background' },
+    { key: 'recitationInstructionText', label: 'Instructions Text' },
+    { key: 'recitationArabic', label: 'Arabic Text' },
+    { key: 'recitationTransliteration', label: 'Transliteration Text' },
+    { key: 'recitationListenBg', label: 'Listen Button Background' },
+    { key: 'recitationListenText', label: 'Listen Button Text' },
+    { key: 'recitationAgainBg', label: 'Try Again Button' },
+    { key: 'recitationGotItBg', label: 'Got It Button' },
+    { key: 'recitationFooterText', label: 'Footer Text' },
+  ],
+};
 
 const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) => {
   const { isAuthenticated, updateSettings } = useProfile();
-  const [theme, setTheme] = useState<SurahThemeColors>(() => loadSurahTheme());
+  const [surahTheme, setSurahTheme] = useState<SurahThemeColors>(() => loadSurahTheme());
+  const [learnTheme, setLearnTheme] = useState<LearnStudioTheme>(() => loadLearnStudioTheme());
   const [mainTab, setMainTab] = useState<MainTab>('surah');
-  const [subTab, setSubTab] = useState<SurahSubTab>('card');
+  const [surahSubTab, setSurahSubTab] = useState<SurahSubTab>('card');
+  const [learnSubTab, setLearnSubTab] = useState<LearnSubTab>('quiz');
 
-  // Apply + persist on every change
+  // Apply + persist surah
   useEffect(() => {
-    applySurahThemeToDom(theme);
-    saveSurahTheme(theme);
-  }, [theme]);
+    applySurahThemeToDom(surahTheme);
+    saveSurahTheme(surahTheme);
+  }, [surahTheme]);
 
-  // Debounced cloud sync — writes to `surah_theme` column (no-op until migration)
+  // Apply + persist learn
+  useEffect(() => {
+    applyLearnStudioThemeToDom(learnTheme);
+    saveLearnStudioTheme(learnTheme);
+  }, [learnTheme]);
+
+  // Debounced cloud sync
   useEffect(() => {
     if (!isAuthenticated) return;
     const t = setTimeout(() => {
-      updateSettings({ surah_theme: theme as any } as any);
+      updateSettings({ surah_theme: surahTheme as any, learn_studio_theme: learnTheme as any } as any);
     }, 600);
     return () => clearTimeout(t);
-  }, [theme, isAuthenticated, updateSettings]);
+  }, [surahTheme, learnTheme, isAuthenticated, updateSettings]);
 
-  const update = (key: keyof SurahThemeColors, value: string) => {
-    setTheme((prev) => ({ ...prev, [key]: value }));
-  };
+  const updateSurah = (key: keyof SurahThemeColors, value: string) =>
+    setSurahTheme((p) => ({ ...p, [key]: value }));
+  const updateLearn = (key: keyof LearnStudioTheme, value: string) =>
+    setLearnTheme((p) => ({ ...p, [key]: value }));
 
-  const resetCurrentSurface = () => {
-    const fields =
-      subTab === 'card' ? SURAH_CARD_FIELDS
-      : subTab === 'ayah' ? AYAH_CARD_FIELDS
-      : HEADER_FIELDS;
-    setTheme((prev) => {
-      const next = { ...prev };
-      fields.forEach((f) => { (next as any)[f.key] = DEFAULT_SURAH_THEME[f.key]; });
-      return next;
-    });
+  const resetCurrent = () => {
+    if (mainTab === 'surah') {
+      const fields = surahSubTab === 'card' ? SURAH_CARD_FIELDS
+        : surahSubTab === 'ayah' ? AYAH_CARD_FIELDS : HEADER_FIELDS;
+      setSurahTheme((prev) => {
+        const next = { ...prev };
+        fields.forEach((f) => { (next as any)[f.key] = DEFAULT_SURAH_THEME[f.key]; });
+        return next;
+      });
+    } else if (mainTab === 'learn') {
+      const fields = LEARN_FIELDS[learnSubTab];
+      setLearnTheme((prev) => {
+        const next = { ...prev };
+        fields.forEach((f) => { (next as any)[f.key] = DEFAULT_LEARN_STUDIO_THEME[f.key]; });
+        return next;
+      });
+    }
     toast.success('Reset section colors');
   };
 
   const resetAll = () => {
-    setTheme(resetSurahTheme());
-    toast.success('Reset all Surah colors');
+    if (mainTab === 'learn') {
+      setLearnTheme(resetLearnStudioTheme());
+      toast.success('Reset all Learn colors');
+    } else {
+      setSurahTheme(resetSurahTheme());
+      toast.success('Reset all Surah colors');
+    }
   };
 
-  const fields = useMemo(() => {
-    if (subTab === 'card') return SURAH_CARD_FIELDS;
-    if (subTab === 'ayah') return AYAH_CARD_FIELDS;
+  const surahFields = useMemo(() => {
+    if (surahSubTab === 'card') return SURAH_CARD_FIELDS;
+    if (surahSubTab === 'ayah') return AYAH_CARD_FIELDS;
     return HEADER_FIELDS;
-  }, [subTab]);
+  }, [surahSubTab]);
 
   if (!open) return null;
 
@@ -134,10 +261,22 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     { id: 'main', label: 'Main', icon: <Layers className="w-3.5 h-3.5" /> },
   ];
 
-  const subTabs: { id: SurahSubTab; label: string }[] = [
+  const surahSubTabs: { id: SurahSubTab; label: string }[] = [
     { id: 'card', label: 'Surah Card' },
     { id: 'ayah', label: 'Ayah Card' },
     { id: 'header', label: 'Header' },
+  ];
+
+  const learnSubTabs: { id: LearnSubTab; label: string }[] = [
+    { id: 'practice', label: 'Practice Card' },
+    { id: 'review', label: 'Review Card' },
+    { id: 'surahCard', label: 'Surah Cards' },
+    { id: 'courseCard', label: 'Course Cards' },
+    { id: 'quiz', label: 'Quiz Card' },
+    { id: 'flashFront', label: 'Flashcard Front' },
+    { id: 'flashBack', label: 'Flashcard Back' },
+    { id: 'fill', label: 'Fill in Blank' },
+    { id: 'recitation', label: 'Recitation' },
   ];
 
   return createPortal(
@@ -147,11 +286,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     >
       {/* Top bar */}
       <div className="flex items-center gap-2 px-3 py-3 border-b border-border/60 bg-background/95 backdrop-blur">
-        <button
-          onClick={onClose}
-          className="p-2 -ml-1 rounded-lg hover:bg-muted/60 transition-colors"
-          aria-label="Back"
-        >
+        <button onClick={onClose} className="p-2 -ml-1 rounded-lg hover:bg-muted/60 transition-colors" aria-label="Back">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <h2 className="text-base font-semibold flex-1">Theme Studio</h2>
@@ -183,28 +318,16 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
         ))}
       </div>
 
-      {mainTab !== 'surah' ? (
-        <div className="flex-1 flex items-center justify-center p-8 text-center">
-          <div className="space-y-2">
-            <p className="text-sm font-medium">Coming next</p>
-            <p className="text-xs text-muted-foreground max-w-xs">
-              {mainTab === 'learn' && 'Granular colors for quiz cards, flashcards, fill-in-the-blank.'}
-              {mainTab === 'friends' && 'Activity feed, friend cards, league colors.'}
-              {mainTab === 'main' && 'Global app tokens — background, primary, borders.'}
-            </p>
-          </div>
-        </div>
-      ) : (
+      {mainTab === 'surah' && (
         <>
-          {/* Sub tabs */}
           <div className="grid grid-cols-3 gap-1 px-2 pt-2 bg-background/95">
-            {subTabs.map((t) => (
+            {surahSubTabs.map((t) => (
               <button
                 key={t.id}
-                onClick={() => setSubTab(t.id)}
+                onClick={() => setSurahSubTab(t.id)}
                 className={cn(
                   'py-1.5 rounded-md text-[11px] font-medium transition-all border',
-                  subTab === t.id
+                  surahSubTab === t.id
                     ? 'border-primary bg-primary/10 text-primary'
                     : 'border-border text-muted-foreground hover:text-foreground'
                 )}
@@ -213,58 +336,114 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
               </button>
             ))}
           </div>
-
-          {/* Sticky preview */}
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
-            <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              Live preview
-            </p>
-            <PreviewSurface surface={subTab} />
+            <PreviewHeading />
+            <SurahPreview surface={surahSubTab} />
           </div>
-
-          {/* Color list */}
-          <div className="flex-1 overflow-y-auto scrollbar-none px-3 py-3 space-y-2 pb-24">
-            <div className="flex items-center justify-between mb-1">
-              <p className="text-xs font-medium text-muted-foreground">
-                {fields.length} colors
-              </p>
-              <button
-                onClick={resetCurrentSurface}
-                className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1"
-              >
-                <RotateCcw className="w-3 h-3" />
-                Reset section
-              </button>
-            </div>
-            {fields.map((f) => (
-              <HSLColorPicker
-                key={f.key}
-                label={f.label}
-                icon={
-                  <div
-                    className="w-4 h-4 rounded border border-border"
-                    style={{ backgroundColor: `hsl(${theme[f.key]})` }}
-                  />
-                }
-                value={theme[f.key]}
-                onChange={(v) => update(f.key, v)}
-              />
-            ))}
-          </div>
+          <FieldList
+            fields={surahFields}
+            theme={surahTheme}
+            onChange={updateSurah as any}
+            onResetSection={resetCurrent}
+          />
         </>
+      )}
+
+      {mainTab === 'learn' && (
+        <>
+          <div className="overflow-x-auto scrollbar-none px-2 pt-2 bg-background/95">
+            <div className="flex gap-1 min-w-max pb-1">
+              {learnSubTabs.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setLearnSubTab(t.id)}
+                  className={cn(
+                    'px-3 py-1.5 rounded-md text-[11px] font-medium transition-all border whitespace-nowrap',
+                    learnSubTab === t.id
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
+            <PreviewHeading />
+            <LearnPreview surface={learnSubTab} />
+          </div>
+          <FieldList
+            fields={LEARN_FIELDS[learnSubTab]}
+            theme={learnTheme}
+            onChange={updateLearn as any}
+            onResetSection={resetCurrent}
+          />
+        </>
+      )}
+
+      {(mainTab === 'friends' || mainTab === 'main') && (
+        <div className="flex-1 flex items-center justify-center p-8 text-center">
+          <div className="space-y-2">
+            <p className="text-sm font-medium">Coming next</p>
+            <p className="text-xs text-muted-foreground max-w-xs">
+              {mainTab === 'friends' && 'Activity feed, friend cards, league colors.'}
+              {mainTab === 'main' && 'Global app tokens — background, primary, borders.'}
+            </p>
+          </div>
+        </div>
       )}
     </div>,
     document.body
   );
 };
 
-// ──────────────────────────────────────────────────────────────────
-// Mini previews — mirror the real components but render statically
-// so changes to CSS vars repaint instantly without prop plumbing.
-// ──────────────────────────────────────────────────────────────────
+const PreviewHeading: React.FC = () => (
+  <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1.5">
+    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+    Live preview
+  </p>
+);
 
-const PreviewSurface: React.FC<{ surface: SurahSubTab }> = ({ surface }) => {
+interface FieldListProps<T> {
+  fields: FieldDef<keyof T & string>[];
+  theme: T;
+  onChange: (key: keyof T, value: string) => void;
+  onResetSection: () => void;
+}
+function FieldList<T extends Record<string, string>>({ fields, theme, onChange, onResetSection }: FieldListProps<T>) {
+  return (
+    <div className="flex-1 overflow-y-auto scrollbar-none px-3 py-3 space-y-2 pb-24">
+      <div className="flex items-center justify-between mb-1">
+        <p className="text-xs font-medium text-muted-foreground">{fields.length} colors</p>
+        <button
+          onClick={onResetSection}
+          className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1"
+        >
+          <RotateCcw className="w-3 h-3" />
+          Reset section
+        </button>
+      </div>
+      {fields.map((f) => (
+        <HSLColorPicker
+          key={String(f.key)}
+          label={f.label}
+          icon={
+            <div
+              className="w-4 h-4 rounded border border-border"
+              style={{ backgroundColor: `hsl(${theme[f.key]})` }}
+            />
+          }
+          value={theme[f.key] as string}
+          onChange={(v) => onChange(f.key, v)}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ── Surah previews (unchanged) ─────────────────────────────────────
+const SurahPreview: React.FC<{ surface: SurahSubTab }> = ({ surface }) => {
   if (surface === 'card') return <PreviewSurahCards />;
   if (surface === 'ayah') return <PreviewAyahCards />;
   return <PreviewHeader />;
@@ -278,69 +457,40 @@ const PreviewSurahCards: React.FC = () => {
   return (
     <div className="space-y-2">
       {samples.map((s) => (
-        <div
-          key={s.num}
-          className="rounded-xl p-3 border"
-          style={{
-            backgroundColor: 'hsl(var(--surah-theme-card-bg) / 0.95)',
-            borderColor: 'hsl(var(--surah-theme-card-border) / 0.6)',
-          }}
-        >
+        <div key={s.num} className="rounded-xl p-3 border" style={{
+          backgroundColor: 'hsl(var(--surah-theme-card-bg) / 0.95)',
+          borderColor: 'hsl(var(--surah-theme-card-border) / 0.6)',
+        }}>
           <div className="flex items-center gap-3">
             <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
-              <div
-                className="absolute inset-0 rounded-lg rotate-45"
-                style={{
-                  backgroundColor: s.bookmarked
-                    ? 'hsl(var(--surah-theme-card-badge-bm))'
-                    : 'hsl(var(--surah-theme-card-badge))',
-                }}
-              />
-              <span
-                className="relative font-semibold text-xs"
-                style={{ color: 'hsl(var(--surah-theme-card-badge-text))' }}
-              >
-                {s.num}
-              </span>
+              <div className="absolute inset-0 rounded-lg rotate-45" style={{
+                backgroundColor: s.bookmarked
+                  ? 'hsl(var(--surah-theme-card-badge-bm))'
+                  : 'hsl(var(--surah-theme-card-badge))',
+              }} />
+              <span className="relative font-semibold text-xs" style={{ color: 'hsl(var(--surah-theme-card-badge-text))' }}>{s.num}</span>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm leading-tight" style={{ color: 'hsl(var(--surah-theme-card-title))' }}>
-                {s.name}
-              </p>
-              <p className="text-xs leading-snug" style={{ color: 'hsl(var(--surah-theme-card-subtitle))' }}>
-                {s.tr} • {s.verses} verses
-              </p>
+              <p className="font-semibold text-sm leading-tight" style={{ color: 'hsl(var(--surah-theme-card-title))' }}>{s.name}</p>
+              <p className="text-xs leading-snug" style={{ color: 'hsl(var(--surah-theme-card-subtitle))' }}>{s.tr} • {s.verses} verses</p>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <div className="flex flex-col items-end gap-0.5">
-                <p
-                  className="font-arabic text-lg leading-tight"
-                  style={{
-                    color: s.bookmarked
-                      ? 'hsl(var(--surah-theme-card-arabic-bm))'
-                      : 'hsl(var(--surah-theme-card-arabic))',
-                  }}
-                >
-                  {s.arabic}
-                </p>
-                <span
-                  className="text-[9px] px-1.5 py-0 h-3.5 rounded inline-flex items-center"
-                  style={{
-                    backgroundColor: 'hsl(var(--surah-theme-card-rev-bg) / 0.18)',
-                    color: 'hsl(var(--surah-theme-card-rev-text))',
-                  }}
-                >
-                  Meccan
-                </span>
-              </div>
-              <Bookmark
-                className={cn('w-4 h-4', s.bookmarked && 'fill-current')}
-                style={{
+                <p className="font-arabic text-lg leading-tight" style={{
                   color: s.bookmarked
-                    ? 'hsl(var(--surah-theme-card-bookmark-active))'
-                    : 'hsl(var(--surah-theme-card-bookmark))',
-                }}
-              />
+                    ? 'hsl(var(--surah-theme-card-arabic-bm))'
+                    : 'hsl(var(--surah-theme-card-arabic))',
+                }}>{s.arabic}</p>
+                <span className="text-[9px] px-1.5 py-0 h-3.5 rounded inline-flex items-center" style={{
+                  backgroundColor: 'hsl(var(--surah-theme-card-rev-bg) / 0.18)',
+                  color: 'hsl(var(--surah-theme-card-rev-text))',
+                }}>Meccan</span>
+              </div>
+              <Bookmark className={cn('w-4 h-4', s.bookmarked && 'fill-current')} style={{
+                color: s.bookmarked
+                  ? 'hsl(var(--surah-theme-card-bookmark-active))'
+                  : 'hsl(var(--surah-theme-card-bookmark))',
+              }} />
             </div>
           </div>
         </div>
@@ -360,42 +510,26 @@ const PreviewAyahCards: React.FC = () => {
         const isMem = s.state === 'memorized' || s.state === 'mastered';
         const isMastered = s.state === 'mastered';
         return (
-          <div
-            key={s.num}
-            className="rounded-xl p-3 border-2"
-            style={{
-              backgroundColor: 'hsl(var(--surah-theme-ayah-bg) / 0.95)',
-              borderColor: 'hsl(var(--surah-theme-ayah-border) / 0.6)',
-            }}
-          >
+          <div key={s.num} className="rounded-xl p-3 border-2" style={{
+            backgroundColor: 'hsl(var(--surah-theme-ayah-bg) / 0.95)',
+            borderColor: 'hsl(var(--surah-theme-ayah-border) / 0.6)',
+          }}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-1.5">
-                <span
-                  className="flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-medium"
-                  style={{
-                    backgroundColor: isMem
-                      ? 'hsl(var(--surah-theme-ayah-num-bg-mem) / 0.2)'
-                      : 'hsl(var(--surah-theme-ayah-num-bg) / 0.15)',
-                    color: isMem
-                      ? 'hsl(var(--surah-theme-ayah-num-text-mem))'
-                      : 'hsl(var(--surah-theme-ayah-num-text))',
-                  }}
-                >
-                  {s.num}
-                </span>
-                {isMastered && (
-                  <CheckCircle2 className="w-4 h-4" style={{ color: 'hsl(var(--surah-theme-ayah-mastered))' }} />
-                )}
+                <span className="flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-medium" style={{
+                  backgroundColor: isMem
+                    ? 'hsl(var(--surah-theme-ayah-num-bg-mem) / 0.2)'
+                    : 'hsl(var(--surah-theme-ayah-num-bg) / 0.15)',
+                  color: isMem
+                    ? 'hsl(var(--surah-theme-ayah-num-text-mem))'
+                    : 'hsl(var(--surah-theme-ayah-num-text))',
+                }}>{s.num}</span>
+                {isMastered && <CheckCircle2 className="w-4 h-4" style={{ color: 'hsl(var(--surah-theme-ayah-mastered))' }} />}
                 {isMem && !isMastered && (
-                  <span
-                    className="text-[9px] px-1.5 py-0.5 rounded-full"
-                    style={{
-                      color: 'hsl(var(--surah-theme-ayah-mem-badge-text))',
-                      backgroundColor: 'hsl(var(--surah-theme-ayah-mem-badge-bg) / 0.18)',
-                    }}
-                  >
-                    Memorized
-                  </span>
+                  <span className="text-[9px] px-1.5 py-0.5 rounded-full" style={{
+                    color: 'hsl(var(--surah-theme-ayah-mem-badge-text))',
+                    backgroundColor: 'hsl(var(--surah-theme-ayah-mem-badge-bg) / 0.18)',
+                  }}>Memorized</span>
                 )}
               </div>
               <div className="flex items-center gap-0.5">
@@ -405,24 +539,9 @@ const PreviewAyahCards: React.FC = () => {
                 <Play className="w-3.5 h-3.5" style={{ color: 'hsl(var(--surah-theme-ayah-icon-play))' }} />
               </div>
             </div>
-            <p
-              className="font-arabic text-base text-right leading-loose mb-1.5"
-              style={{ color: 'hsl(var(--surah-theme-ayah-arabic))' }}
-            >
-              {s.arabic}
-            </p>
-            <p
-              className="text-[10px] italic mb-1 leading-snug"
-              style={{ color: 'hsl(var(--surah-theme-ayah-transliteration))' }}
-            >
-              {s.tl}
-            </p>
-            <p
-              className="text-[11px] leading-snug"
-              style={{ color: 'hsl(var(--surah-theme-ayah-translation))' }}
-            >
-              {s.tr}
-            </p>
+            <p className="font-arabic text-base text-right leading-loose mb-1.5" style={{ color: 'hsl(var(--surah-theme-ayah-arabic))' }}>{s.arabic}</p>
+            <p className="text-[10px] italic mb-1 leading-snug" style={{ color: 'hsl(var(--surah-theme-ayah-transliteration))' }}>{s.tl}</p>
+            <p className="text-[11px] leading-snug" style={{ color: 'hsl(var(--surah-theme-ayah-translation))' }}>{s.tr}</p>
           </div>
         );
       })}
@@ -431,28 +550,230 @@ const PreviewAyahCards: React.FC = () => {
 };
 
 const PreviewHeader: React.FC = () => (
-  <div
-    className="rounded-2xl p-4 text-center"
-    style={{
-      background:
-        'linear-gradient(135deg, hsl(var(--surah-theme-header-bg)), hsl(var(--surah-theme-header-bg) / 0.85))',
-    }}
-  >
-    <p className="font-arabic text-3xl mb-1" style={{ color: 'hsl(var(--surah-theme-header-arabic))' }}>
-      الفاتحة
-    </p>
-    <p className="text-xs" style={{ color: 'hsl(var(--surah-theme-header-summary))' }}>
-      The Opening • 7 verses, Meccan
-    </p>
-    <div
-      className="mt-3 pt-2 border-t flex items-center justify-center gap-1.5"
-      style={{ borderColor: 'hsl(var(--surah-theme-header-summary) / 0.25)' }}
-    >
+  <div className="rounded-2xl p-4 text-center" style={{
+    background: 'linear-gradient(135deg, hsl(var(--surah-theme-header-bg)), hsl(var(--surah-theme-header-bg) / 0.85))',
+  }}>
+    <p className="font-arabic text-3xl mb-1" style={{ color: 'hsl(var(--surah-theme-header-arabic))' }}>الفاتحة</p>
+    <p className="text-xs" style={{ color: 'hsl(var(--surah-theme-header-summary))' }}>The Opening • 7 verses, Meccan</p>
+    <div className="mt-3 pt-2 border-t flex items-center justify-center gap-1.5" style={{ borderColor: 'hsl(var(--surah-theme-header-summary) / 0.25)' }}>
       <Play className="w-3 h-3" style={{ color: 'hsl(var(--surah-theme-header-summary))' }} />
-      <span className="text-[10px]" style={{ color: 'hsl(var(--surah-theme-header-summary))' }}>
-        Range Player: 1 → 7
-      </span>
+      <span className="text-[10px]" style={{ color: 'hsl(var(--surah-theme-header-summary))' }}>Range Player: 1 → 7</span>
     </div>
+  </div>
+);
+
+// ── Learn previews ─────────────────────────────────────────────────
+const LearnPreview: React.FC<{ surface: LearnSubTab }> = ({ surface }) => {
+  switch (surface) {
+    case 'practice': return <PracticeCardPreview />;
+    case 'review': return <ReviewCardPreview />;
+    case 'surahCard': return <SurahGridPreview />;
+    case 'courseCard': return <CourseCardPreview />;
+    case 'quiz': return <QuizPreview />;
+    case 'flashFront': return <FlashFrontPreview />;
+    case 'flashBack': return <FlashBackPreview />;
+    case 'fill': return <FillPreview />;
+    case 'recitation': return <RecitationPreview />;
+  }
+};
+
+const PracticeCardPreview: React.FC = () => (
+  <div className="rounded-2xl p-4 border flex items-center gap-3" style={{
+    backgroundColor: 'hsl(var(--learn-studio-practice-bg) / 0.95)',
+    borderColor: 'hsl(var(--learn-studio-practice-border) / 0.6)',
+  }}>
+    <div className="flex-1 text-left">
+      <p className="text-sm font-semibold" style={{ color: 'hsl(var(--learn-studio-practice-title))' }}>Practice All Memorized</p>
+      <p className="text-xs" style={{ color: 'hsl(var(--learn-studio-practice-subtitle))' }}>12 verses</p>
+    </div>
+    <Play className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-practice-icon))' }} />
+  </div>
+);
+
+const ReviewCardPreview: React.FC = () => (
+  <div className="rounded-2xl p-4 border flex items-center gap-3" style={{
+    backgroundColor: 'hsl(var(--learn-studio-review-bg) / 0.95)',
+    borderColor: 'hsl(var(--learn-studio-review-border) / 0.6)',
+  }}>
+    <div className="flex-1 text-left">
+      <div className="flex items-center gap-1.5">
+        <p className="text-sm font-semibold" style={{ color: 'hsl(var(--learn-studio-review-title))' }}>Review Due!</p>
+        <span className="text-[10px] px-1.5 py-0.5 rounded-full" style={{
+          backgroundColor: 'hsl(var(--learn-studio-review-badge-bg) / 0.18)',
+          color: 'hsl(var(--learn-studio-review-badge-text))',
+        }}>5</span>
+      </div>
+      <p className="text-xs" style={{ color: 'hsl(var(--learn-studio-review-subtitle))' }}>5 ayahs ready for spaced review</p>
+    </div>
+    <RotateCcwIcon className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-review-icon))' }} />
+  </div>
+);
+
+const SurahGridPreview: React.FC = () => (
+  <div className="grid grid-cols-2 gap-2">
+    {[
+      { ar: 'الفاتحة', en: 'Al-Fatihah', v: 7, p: 100 },
+      { ar: 'الإخلاص', en: 'Al-Ikhlas', v: 4, p: 50 },
+    ].map((s) => (
+      <div key={s.en} className="relative rounded-xl p-3 border overflow-hidden" style={{
+        backgroundColor: 'hsl(var(--learn-studio-surah-bg) / 0.95)',
+        borderColor: 'hsl(var(--learn-studio-surah-border) / 0.6)',
+      }}>
+        <div className="absolute bottom-0 left-0 h-1" style={{
+          width: `${s.p}%`,
+          backgroundColor: 'hsl(var(--learn-studio-surah-progress))',
+        }} />
+        <p className="font-arabic text-base mb-0.5" style={{ color: 'hsl(var(--learn-studio-surah-arabic))' }}>{s.ar}</p>
+        <p className="text-xs font-medium" style={{ color: 'hsl(var(--learn-studio-surah-english))' }}>{s.en}</p>
+        <p className="text-[10px]" style={{ color: 'hsl(var(--learn-studio-surah-verses))' }}>{s.v} verses</p>
+        <ArrowRight className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3" style={{ color: 'hsl(var(--learn-studio-surah-arrow))' }} />
+      </div>
+    ))}
+  </div>
+);
+
+const CourseCardPreview: React.FC = () => (
+  <div className="space-y-2">
+    {[
+      { t: 'Learn Arabic for Quran', s: 'Master the alphabet with quizzes' },
+      { t: 'Dhikr & Adhkar', s: 'Daily remembrance with counter' },
+    ].map((c) => (
+      <div key={c.t} className="flex items-center gap-3 rounded-xl p-3 border" style={{
+        backgroundColor: 'hsl(var(--learn-studio-course-bg) / 0.95)',
+        borderColor: 'hsl(var(--learn-studio-course-border) / 0.6)',
+      }}>
+        <div className="flex-1">
+          <p className="text-sm font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>{c.t}</p>
+          <p className="text-xs" style={{ color: 'hsl(var(--learn-studio-course-subtitle))' }}>{c.s}</p>
+        </div>
+        <ArrowRight className="w-4 h-4" style={{ color: 'hsl(var(--learn-studio-course-arrow))' }} />
+      </div>
+    ))}
+  </div>
+);
+
+const QuizPreview: React.FC = () => (
+  <div className="rounded-2xl p-3 border" style={{
+    backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / 0.95)',
+    borderColor: 'hsl(var(--learn-studio-quiz-border) / 0.6)',
+  }}>
+    <div className="flex items-center justify-between mb-2">
+      <span className="text-[10px]" style={{ color: 'hsl(var(--learn-studio-quiz-header))' }}>Al-Fatihah : 1</span>
+      <div className="w-6 h-6 rounded-full flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-play-bg))' }}>
+        <Volume2 className="w-3 h-3" style={{ color: 'hsl(var(--learn-studio-quiz-play-icon))' }} />
+      </div>
+    </div>
+    <p className="text-center font-arabic text-base mb-1" style={{ color: 'hsl(var(--learn-studio-quiz-arabic))' }} dir="rtl">بِسْمِ ٱللَّهِ</p>
+    <p className="text-center text-[10px] italic mb-1.5" style={{ color: 'hsl(var(--learn-studio-quiz-transliteration))' }}>Bismillāh</p>
+    <p className="text-center text-[10px] mb-2" style={{ color: 'hsl(var(--learn-studio-quiz-prompt))' }}>Select the correct translation</p>
+    <div className="space-y-1">
+      {['In the name of Allah', 'All praise is for Allah'].map((c) => (
+        <div key={c} className="px-2 py-1.5 rounded-lg border text-[10px]" style={{
+          backgroundColor: 'hsl(var(--learn-studio-quiz-choice-bg) / 0.6)',
+          borderColor: 'hsl(var(--learn-studio-quiz-choice-border) / 0.6)',
+          color: 'hsl(var(--learn-studio-quiz-choice-text))',
+        }}>{c}</div>
+      ))}
+    </div>
+    <div className="flex items-center gap-1 justify-center mt-2">
+      <Lightbulb className="w-3 h-3" style={{ color: 'hsl(var(--learn-studio-quiz-hint))' }} />
+      <span className="text-[9px]" style={{ color: 'hsl(var(--learn-studio-quiz-hint))' }}>Show Hint</span>
+    </div>
+  </div>
+);
+
+const FlashFrontPreview: React.FC = () => (
+  <div className="rounded-2xl p-4 border" style={{
+    backgroundColor: 'hsl(var(--learn-studio-ff-bg) / 0.95)',
+    borderColor: 'hsl(var(--learn-studio-ff-border) / 0.6)',
+  }}>
+    <div className="flex items-center justify-between mb-2">
+      <span className="text-[10px]" style={{ color: 'hsl(var(--learn-studio-ff-header))' }}>Al-Fatihah : 1</span>
+      <Volume2 className="w-4 h-4" style={{ color: 'hsl(var(--learn-studio-ff-icon))' }} />
+    </div>
+    <p className="text-center font-arabic text-lg my-3" style={{ color: 'hsl(var(--learn-studio-ff-arabic))' }} dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
+    <p className="text-center text-[10px] italic mb-2" style={{ color: 'hsl(var(--learn-studio-ff-transliteration))' }}>Bismillāhi r-raḥmāni r-raḥīm</p>
+    <p className="text-center text-[10px]" style={{ color: 'hsl(var(--learn-studio-ff-hint))' }}>Tap to reveal</p>
+  </div>
+);
+
+const FlashBackPreview: React.FC = () => (
+  <div className="rounded-2xl p-4" style={{ backgroundColor: 'hsl(var(--learn-studio-fb-bg))' }}>
+    <p className="text-[10px] mb-2" style={{ color: 'hsl(var(--learn-studio-fb-header))' }}>Al-Fatihah : 1</p>
+    <p className="text-center text-[10px] italic mb-2" style={{ color: 'hsl(var(--learn-studio-fb-transliteration))' }}>Bismillāhi r-raḥmāni r-raḥīm</p>
+    <p className="text-center text-xs mb-3" style={{ color: 'hsl(var(--learn-studio-fb-translation))' }}>In the name of Allah, the Most Gracious, the Most Merciful.</p>
+    <div className="flex items-center justify-center gap-2">
+      <div className="px-3 py-1.5 rounded-lg text-[10px] font-medium flex items-center gap-1" style={{
+        backgroundColor: 'hsl(var(--learn-studio-fb-again-bg))',
+        color: 'hsl(var(--learn-studio-fb-again-text))',
+      }}><X className="w-3 h-3" />Again</div>
+      <div className="px-3 py-1.5 rounded-lg text-[10px] font-medium flex items-center gap-1" style={{
+        backgroundColor: 'hsl(var(--learn-studio-fb-gotit-bg))',
+        color: 'hsl(var(--learn-studio-fb-gotit-text))',
+      }}><Check className="w-3 h-3" />Got it!</div>
+    </div>
+  </div>
+);
+
+const FillPreview: React.FC = () => (
+  <div className="rounded-2xl p-3 border" style={{
+    backgroundColor: 'hsl(var(--learn-studio-fill-bg) / 0.95)',
+    borderColor: 'hsl(var(--learn-studio-fill-border) / 0.6)',
+  }}>
+    <div className="flex items-center justify-between mb-2">
+      <span className="text-[10px]" style={{ color: 'hsl(var(--learn-studio-fill-header))' }}>Al-Fatihah : 1</span>
+      <Volume2 className="w-4 h-4" style={{ color: 'hsl(var(--learn-studio-fill-icon))' }} />
+    </div>
+    <p className="text-center text-[10px] mb-2" style={{ color: 'hsl(var(--learn-studio-fill-prompt))' }}>Complete the verse:</p>
+    <div className="flex flex-wrap gap-1 justify-center mb-2" dir="rtl">
+      {['بِسْمِ', 'ٱللَّهِ'].map((w) => (
+        <span key={w} className="font-arabic text-sm px-2 py-1 rounded border" style={{
+          backgroundColor: 'hsl(var(--learn-studio-fill-word-bg) / 0.6)',
+          borderColor: 'hsl(var(--learn-studio-fill-word-border) / 0.6)',
+          color: 'hsl(var(--learn-studio-fill-word-text))',
+        }}>{w}</span>
+      ))}
+      <span className="font-arabic text-sm px-2 py-1 rounded border-2 border-dashed" style={{
+        backgroundColor: 'hsl(var(--learn-studio-fill-hidden-bg) / 0.2)',
+        borderColor: 'hsl(var(--learn-studio-fill-hidden-border))',
+        color: 'hsl(var(--learn-studio-fill-word-text))',
+      }}>؟</span>
+    </div>
+    <p className="text-center text-[9px] italic mb-2" style={{ color: 'hsl(var(--learn-studio-fill-transliteration))' }}>Bismillāhi r-raḥmān…</p>
+    <div className="grid grid-cols-2 gap-1">
+      {['ٱلرَّحِيمِ', 'ٱلْعَالَمِينَ'].map((c) => (
+        <div key={c} className="px-2 py-1 rounded-lg border-2 text-center font-arabic text-sm" style={{
+          backgroundColor: 'hsl(var(--learn-studio-fill-choice-bg) / 0.6)',
+          borderColor: 'hsl(var(--learn-studio-fill-choice-border) / 0.6)',
+          color: 'hsl(var(--learn-studio-fill-choice-text))',
+        }}>{c}</div>
+      ))}
+    </div>
+  </div>
+);
+
+const RecitationPreview: React.FC = () => (
+  <div className="rounded-2xl p-3 border space-y-2" style={{
+    backgroundColor: 'hsl(var(--learn-studio-rec-bg) / 0.95)',
+    borderColor: 'hsl(var(--learn-studio-rec-border) / 0.6)',
+  }}>
+    <div className="rounded-lg p-2 text-center text-[10px]" style={{
+      backgroundColor: 'hsl(var(--learn-studio-rec-instr-bg))',
+      color: 'hsl(var(--learn-studio-rec-instr-text))',
+    }}>Read aloud, then listen to check your recitation</div>
+    <p className="text-center font-arabic text-base" style={{ color: 'hsl(var(--learn-studio-rec-arabic))' }} dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
+    <p className="text-center text-[10px] italic" style={{ color: 'hsl(var(--learn-studio-rec-transliteration))' }}>Bismillāhi r-raḥmāni r-raḥīm</p>
+    <div className="flex justify-center">
+      <div className="px-3 py-1.5 rounded-lg text-[10px] font-medium flex items-center gap-1" style={{
+        backgroundColor: 'hsl(var(--learn-studio-rec-listen-bg))',
+        color: 'hsl(var(--learn-studio-rec-listen-text))',
+      }}><Volume2 className="w-3 h-3" />Listen to Audio</div>
+    </div>
+    <div className="flex items-center justify-center gap-2">
+      <div className="px-2.5 py-1 rounded-lg text-[10px] text-white" style={{ backgroundColor: 'hsl(var(--learn-studio-rec-again-bg))' }}>Try Again</div>
+      <div className="px-2.5 py-1 rounded-lg text-[10px]" style={{ backgroundColor: 'hsl(var(--learn-studio-rec-gotit-bg))', color: 'hsl(var(--learn-studio-rec-listen-text))' }}>Got It!</div>
+    </div>
+    <p className="text-center text-[9px]" style={{ color: 'hsl(var(--learn-studio-rec-footer-text))' }}>Reset · Skip</p>
   </div>
 );
 
