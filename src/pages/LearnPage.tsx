@@ -1015,16 +1015,20 @@ const LearnPage: React.FC = () => {
                   <div key={surah.number} className="flex flex-col gap-1.5">
                     <button
                       onClick={() => handleSurahClick(surah.number)}
-                      className="relative bg-card rounded-xl p-4 border border-border hover:border-primary transition-all text-left overflow-hidden group"
+                      className="relative rounded-xl p-4 border transition-all text-left overflow-hidden group"
+                      style={{
+                        backgroundColor: 'hsl(var(--learn-studio-surah-bg) / 0.95)',
+                        borderColor: 'hsl(var(--learn-studio-surah-border) / 0.6)',
+                      }}
                     >
-                      <div 
-                        className="absolute bottom-0 left-0 h-1 bg-gold-gradient"
-                        style={{ width: `${progressPercent}%` }}
+                      <div
+                        className="absolute bottom-0 left-0 h-1"
+                        style={{ width: `${progressPercent}%`, backgroundColor: 'hsl(var(--learn-studio-surah-progress))' }}
                       />
-                      <p className="font-arabic text-lg text-primary mb-1">{surah.name}</p>
-                      <p className="text-sm text-foreground font-medium">{surah.englishName}</p>
-                      <p className="text-xs text-muted-foreground">{surah.numberOfAyahs} verses</p>
-                      <ArrowRight className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <p className="font-arabic text-lg mb-1" style={{ color: 'hsl(var(--learn-studio-surah-arabic))' }}>{surah.name}</p>
+                      <p className="text-sm font-medium" style={{ color: 'hsl(var(--learn-studio-surah-english))' }}>{surah.englishName}</p>
+                      <p className="text-xs" style={{ color: 'hsl(var(--learn-studio-surah-verses))' }}>{surah.numberOfAyahs} verses</p>
+                      <ArrowRight className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: 'hsl(var(--learn-studio-surah-arrow))' }} />
                     </button>
                     {activeChallenge && (
                       <button
