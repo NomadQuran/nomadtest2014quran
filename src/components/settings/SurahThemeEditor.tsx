@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, RotateCcw, Bookmark, Pin, Share2, Play, CheckCircle2, Sparkles, BookOpen, Users, Layers, Volume2, ArrowRight, RotateCcw as RotateCcwIcon, X, Check, Mic, GraduationCap, Lightbulb } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Bookmark, Pin, Share2, Play, CheckCircle2, Sparkles, BookOpen, Users, Layers, Volume2, ArrowRight, RotateCcw as RotateCcwIcon, X, Check, Mic, GraduationCap, Lightbulb, MessageCircle, Swords, Flag, Flame, Trophy, ChevronRight, Send, UserPlus, Clock, Activity } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,14 @@ import {
   DEFAULT_LEARN_STUDIO_THEME,
   type LearnStudioTheme,
 } from '@/lib/learnStudioTheme';
+import {
+  loadFriendsStudioTheme,
+  saveFriendsStudioTheme,
+  applyFriendsStudioThemeToDom,
+  resetFriendsStudioTheme,
+  DEFAULT_FRIENDS_STUDIO_THEME,
+  type FriendsStudioTheme,
+} from '@/lib/friendsStudioTheme';
 import { toast } from 'sonner';
 
 interface SurahThemeEditorProps {
@@ -33,6 +41,8 @@ type SurahSubTab = 'card' | 'ayah' | 'header';
 type LearnSubTab =
   | 'practice' | 'review' | 'surahCard' | 'courseCard'
   | 'quiz' | 'flashFront' | 'flashBack' | 'fill' | 'recitation';
+type FriendsSubTab =
+  | 'friend' | 'request' | 'activity' | 'challenge' | 'league' | 'chat';
 
 interface FieldDef<K extends string> { key: K; label: string }
 
