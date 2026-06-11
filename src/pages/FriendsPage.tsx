@@ -489,29 +489,35 @@ const FriendsPage: React.FC = () => {
                 ) : (
                   <div className="space-y-2">
                     {friends.map(friend => (
-                      <Card key={friend.id} className="p-3 flex items-center gap-3">
+                      <Card key={friend.id} className="p-3 flex items-center gap-3 border" style={{
+                        backgroundColor: 'hsl(var(--friends-studio-friend-bg) / 0.95)',
+                        borderColor: 'hsl(var(--friends-studio-friend-border) / 0.6)',
+                      }}>
                         <Avatar className="w-10 h-10">
                           <AvatarImage src={resolveAvatarUrl(friend.avatar_url)} />
-                          <AvatarFallback className="bg-primary/10 text-primary">{friend.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
+                          <AvatarFallback style={{
+                            backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
+                            color: 'hsl(var(--friends-studio-friend-avatar-text))',
+                          }}>{friend.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm truncate">{friend.username || 'Anonymous'}</p>
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <p className="font-medium text-sm truncate" style={{ color: 'hsl(var(--friends-studio-friend-username))' }}>{friend.username || 'Anonymous'}</p>
+                          <div className="flex items-center gap-2 text-xs" style={{ color: 'hsl(var(--friends-studio-friend-meta))' }}>
                             <span>Lvl {friend.level}</span>
                             <span>•</span>
                             <span>{friend.xp} XP</span>
                             <span>•</span>
-                            <span className="flex items-center gap-0.5"><Flame className="w-3 h-3 text-orange-500" />{friend.streak}</span>
+                            <span className="flex items-center gap-0.5"><Flame className="w-3 h-3" style={{ color: 'hsl(var(--friends-studio-friend-streak))' }} />{friend.streak}</span>
                           </div>
                         </div>
                         <div className="flex gap-1">
-                          <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setChatFriendId(friend.id)}>
+                          <Button size="icon" variant="ghost" className="h-8 w-8" style={{ color: 'hsl(var(--friends-studio-friend-icon-msg))' }} onClick={() => setChatFriendId(friend.id)}>
                             <MessageCircle className="w-4 h-4" />
                           </Button>
-                          <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setChallengeTarget(friend.id); setShowChallengeDialog(true); }}>
+                          <Button size="icon" variant="ghost" className="h-8 w-8" style={{ color: 'hsl(var(--friends-studio-friend-icon-challenge))' }} onClick={() => { setChallengeTarget(friend.id); setShowChallengeDialog(true); }}>
                             <Swords className="w-4 h-4" />
                           </Button>
-                          <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground" onClick={() => setReportTarget({ id: friend.id, username: friend.username })}>
+                          <Button size="icon" variant="ghost" className="h-8 w-8" style={{ color: 'hsl(var(--friends-studio-friend-icon-report))' }} onClick={() => setReportTarget({ id: friend.id, username: friend.username })}>
                             <Flag className="w-3.5 h-3.5" />
                           </Button>
                         </div>
@@ -563,21 +569,27 @@ const FriendsPage: React.FC = () => {
                 </Card>
               ) : (
                 activities.map(a => (
-                  <Card key={a.id} className="p-3 flex items-start gap-3">
+                  <Card key={a.id} className="p-3 flex items-start gap-3 border" style={{
+                    backgroundColor: 'hsl(var(--friends-studio-act-bg) / 0.95)',
+                    borderColor: 'hsl(var(--friends-studio-act-border) / 0.6)',
+                  }}>
                     <Avatar className="w-8 h-8 mt-0.5">
                       <AvatarImage src={resolveAvatarUrl(a.profile?.avatar_url)} />
-                      <AvatarFallback className="bg-primary/10 text-primary text-xs">{a.profile?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
+                      <AvatarFallback className="text-xs" style={{
+                        backgroundColor: 'hsl(var(--friends-studio-act-avatar-bg) / 0.25)',
+                        color: 'hsl(var(--friends-studio-friend-avatar-text))',
+                      }}>{a.profile?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm">
-                        <span className="font-medium">{a.profile?.username || 'User'}</span>{' '}
+                      <p className="text-sm" style={{ color: 'hsl(var(--friends-studio-act-text))' }}>
+                        <span className="font-medium" style={{ color: 'hsl(var(--friends-studio-act-username))' }}>{a.profile?.username || 'User'}</span>{' '}
                         {getEventText(a.event_type, a.event_data)}
                       </p>
-                      <p className="text-[10px] text-muted-foreground mt-1">
+                      <p className="text-[10px] mt-1" style={{ color: 'hsl(var(--friends-studio-act-timestamp))' }}>
                         {formatDistanceToNow(new Date(a.created_at), { addSuffix: true })}
                       </p>
                     </div>
-                    {getEventIcon(a.event_type)}
+                    <span style={{ color: 'hsl(var(--friends-studio-act-icon))' }}>{getEventIcon(a.event_type)}</span>
                   </Card>
                 ))
               )}
