@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, RotateCcw, Bookmark, Pin, Share2, Play, CheckCircle2, Sparkles, BookOpen, Users, Layers, Volume2, ArrowRight, RotateCcw as RotateCcwIcon, X, Check, Mic, GraduationCap, Lightbulb } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Bookmark, Pin, Share2, Play, CheckCircle2, Sparkles, BookOpen, Users, Layers, Volume2, ArrowRight, RotateCcw as RotateCcwIcon, X, Check, Mic, GraduationCap, Lightbulb, MessageCircle, Swords, Flag, Flame, Trophy, ChevronRight, Send, UserPlus, Clock, Activity } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,14 @@ import {
   DEFAULT_LEARN_STUDIO_THEME,
   type LearnStudioTheme,
 } from '@/lib/learnStudioTheme';
+import {
+  loadFriendsStudioTheme,
+  saveFriendsStudioTheme,
+  applyFriendsStudioThemeToDom,
+  resetFriendsStudioTheme,
+  DEFAULT_FRIENDS_STUDIO_THEME,
+  type FriendsStudioTheme,
+} from '@/lib/friendsStudioTheme';
 import { toast } from 'sonner';
 
 interface SurahThemeEditorProps {
@@ -33,6 +41,8 @@ type SurahSubTab = 'card' | 'ayah' | 'header';
 type LearnSubTab =
   | 'practice' | 'review' | 'surahCard' | 'courseCard'
   | 'quiz' | 'flashFront' | 'flashBack' | 'fill' | 'recitation';
+type FriendsSubTab =
+  | 'friend' | 'request' | 'activity' | 'challenge' | 'league' | 'chat';
 
 interface FieldDef<K extends string> { key: K; label: string }
 
@@ -182,13 +192,92 @@ const LEARN_FIELDS: Record<LearnSubTab, FieldDef<keyof LearnStudioTheme>[]> = {
   ],
 };
 
+// ── Friends field definitions ──────────────────────────────────────
+const FRIENDS_FIELDS: Record<FriendsSubTab, FieldDef<keyof FriendsStudioTheme>[]> = {
+  friend: [
+    { key: 'friendBg', label: 'Card Background' },
+    { key: 'friendBorder', label: 'Card Border' },
+    { key: 'friendAvatarBg', label: 'Avatar Background' },
+    { key: 'friendAvatarText', label: 'Avatar Initial' },
+    { key: 'friendUsername', label: 'Username' },
+    { key: 'friendMeta', label: 'Meta (Lvl / XP)' },
+    { key: 'friendStreakIcon', label: 'Streak Flame' },
+    { key: 'friendIconMessage', label: 'Message Icon' },
+    { key: 'friendIconChallenge', label: 'Challenge Icon' },
+    { key: 'friendIconReport', label: 'Report Icon' },
+    { key: 'friendAddBg', label: 'Add Friend Button' },
+    { key: 'friendAddText', label: 'Add Friend Text' },
+  ],
+  request: [
+    { key: 'requestBg', label: 'Card Background' },
+    { key: 'requestBorder', label: 'Card Border' },
+    { key: 'requestUsername', label: 'Username' },
+    { key: 'requestSubtitle', label: 'Subtitle' },
+    { key: 'requestAcceptBg', label: 'Accept Button Bg' },
+    { key: 'requestAcceptIcon', label: 'Accept Icon' },
+    { key: 'requestDeclineBg', label: 'Decline Button Bg' },
+    { key: 'requestDeclineIcon', label: 'Decline Icon' },
+    { key: 'requestPendingBadgeBg', label: 'Pending Badge Bg' },
+    { key: 'requestPendingBadgeText', label: 'Pending Badge Text' },
+  ],
+  activity: [
+    { key: 'activityBg', label: 'Card Background' },
+    { key: 'activityBorder', label: 'Card Border' },
+    { key: 'activityAvatarBg', label: 'Avatar Background' },
+    { key: 'activityUsername', label: 'Username' },
+    { key: 'activityText', label: 'Event Text' },
+    { key: 'activityTimestamp', label: 'Timestamp' },
+    { key: 'activityIcon', label: 'Event Icon' },
+  ],
+  challenge: [
+    { key: 'challengeBg', label: 'Card Background' },
+    { key: 'challengeBorder', label: 'Card Border' },
+    { key: 'challengeUsername', label: 'Opponent Username' },
+    { key: 'challengeSubtitle', label: 'Subtitle (Surah / Qs)' },
+    { key: 'challengeBadgeBg', label: 'Status Badge Bg' },
+    { key: 'challengeBadgeText', label: 'Status Badge Text' },
+    { key: 'challengeScoreBg', label: 'Score Box Bg' },
+    { key: 'challengeScoreText', label: 'Score Value' },
+    { key: 'challengeScoreLabel', label: 'Score Label' },
+    { key: 'challengeCtaBg', label: 'Play CTA Bg' },
+    { key: 'challengeCtaText', label: 'Play CTA Text' },
+  ],
+  league: [
+    { key: 'leagueBg', label: 'Card Background' },
+    { key: 'leagueBorder', label: 'Card Border' },
+    { key: 'leagueIconBg', label: 'Trophy Tile Bg' },
+    { key: 'leagueIcon', label: 'Trophy Icon' },
+    { key: 'leagueName', label: 'League Name' },
+    { key: 'leagueMeta', label: 'Creator / Members' },
+    { key: 'leagueBadgeBg', label: 'Count Badge Bg' },
+    { key: 'leagueBadgeText', label: 'Count Badge Text' },
+  ],
+  chat: [
+    { key: 'chatHeaderBg', label: 'Header Background' },
+    { key: 'chatHeaderText', label: 'Header Text' },
+    { key: 'chatMineBg', label: 'My Bubble Bg' },
+    { key: 'chatMineText', label: 'My Bubble Text' },
+    { key: 'chatMineTimestamp', label: 'My Timestamp' },
+    { key: 'chatTheirsBg', label: 'Their Bubble Bg' },
+    { key: 'chatTheirsBorder', label: 'Their Bubble Border' },
+    { key: 'chatTheirsText', label: 'Their Bubble Text' },
+    { key: 'chatTheirsTimestamp', label: 'Their Timestamp' },
+    { key: 'chatInputBg', label: 'Input Background' },
+    { key: 'chatInputText', label: 'Input Text' },
+    { key: 'chatSendBg', label: 'Send Button Bg' },
+    { key: 'chatSendIcon', label: 'Send Icon' },
+  ],
+};
+
 const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) => {
   const { isAuthenticated, updateSettings } = useProfile();
   const [surahTheme, setSurahTheme] = useState<SurahThemeColors>(() => loadSurahTheme());
   const [learnTheme, setLearnTheme] = useState<LearnStudioTheme>(() => loadLearnStudioTheme());
+  const [friendsTheme, setFriendsTheme] = useState<FriendsStudioTheme>(() => loadFriendsStudioTheme());
   const [mainTab, setMainTab] = useState<MainTab>('surah');
   const [surahSubTab, setSurahSubTab] = useState<SurahSubTab>('card');
   const [learnSubTab, setLearnSubTab] = useState<LearnSubTab>('quiz');
+  const [friendsSubTab, setFriendsSubTab] = useState<FriendsSubTab>('friend');
 
   // Apply + persist surah
   useEffect(() => {
@@ -202,19 +291,31 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     saveLearnStudioTheme(learnTheme);
   }, [learnTheme]);
 
+  // Apply + persist friends
+  useEffect(() => {
+    applyFriendsStudioThemeToDom(friendsTheme);
+    saveFriendsStudioTheme(friendsTheme);
+  }, [friendsTheme]);
+
   // Debounced cloud sync
   useEffect(() => {
     if (!isAuthenticated) return;
     const t = setTimeout(() => {
-      updateSettings({ surah_theme: surahTheme as any, learn_studio_theme: learnTheme as any } as any);
+      updateSettings({
+        surah_theme: surahTheme as any,
+        learn_studio_theme: learnTheme as any,
+        friends_studio_theme: friendsTheme as any,
+      } as any);
     }, 600);
     return () => clearTimeout(t);
-  }, [surahTheme, learnTheme, isAuthenticated, updateSettings]);
+  }, [surahTheme, learnTheme, friendsTheme, isAuthenticated, updateSettings]);
 
   const updateSurah = (key: keyof SurahThemeColors, value: string) =>
     setSurahTheme((p) => ({ ...p, [key]: value }));
   const updateLearn = (key: keyof LearnStudioTheme, value: string) =>
     setLearnTheme((p) => ({ ...p, [key]: value }));
+  const updateFriends = (key: keyof FriendsStudioTheme, value: string) =>
+    setFriendsTheme((p) => ({ ...p, [key]: value }));
 
   const resetCurrent = () => {
     if (mainTab === 'surah') {
@@ -232,6 +333,13 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
         fields.forEach((f) => { (next as any)[f.key] = DEFAULT_LEARN_STUDIO_THEME[f.key]; });
         return next;
       });
+    } else if (mainTab === 'friends') {
+      const fields = FRIENDS_FIELDS[friendsSubTab];
+      setFriendsTheme((prev) => {
+        const next = { ...prev };
+        fields.forEach((f) => { (next as any)[f.key] = DEFAULT_FRIENDS_STUDIO_THEME[f.key]; });
+        return next;
+      });
     }
     toast.success('Reset section colors');
   };
@@ -240,6 +348,9 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     if (mainTab === 'learn') {
       setLearnTheme(resetLearnStudioTheme());
       toast.success('Reset all Learn colors');
+    } else if (mainTab === 'friends') {
+      setFriendsTheme(resetFriendsStudioTheme());
+      toast.success('Reset all Friends colors');
     } else {
       setSurahTheme(resetSurahTheme());
       toast.success('Reset all Surah colors');
@@ -277,6 +388,15 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     { id: 'flashBack', label: 'Flashcard Back' },
     { id: 'fill', label: 'Fill in Blank' },
     { id: 'recitation', label: 'Recitation' },
+  ];
+
+  const friendsSubTabs: { id: FriendsSubTab; label: string }[] = [
+    { id: 'friend', label: 'Friend Card' },
+    { id: 'request', label: 'Request Card' },
+    { id: 'activity', label: 'Activity' },
+    { id: 'challenge', label: 'Battle Card' },
+    { id: 'league', label: 'League Card' },
+    { id: 'chat', label: 'Chat Bubble' },
   ];
 
   return createPortal(
@@ -382,13 +502,45 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
         </>
       )}
 
-      {(mainTab === 'friends' || mainTab === 'main') && (
+      {mainTab === 'friends' && (
+        <>
+          <div className="overflow-x-auto scrollbar-none px-2 pt-2 bg-background/95">
+            <div className="flex gap-1 min-w-max pb-1">
+              {friendsSubTabs.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setFriendsSubTab(t.id)}
+                  className={cn(
+                    'px-3 py-1.5 rounded-md text-[11px] font-medium transition-all border whitespace-nowrap',
+                    friendsSubTab === t.id
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
+            <PreviewHeading />
+            <FriendsPreview surface={friendsSubTab} />
+          </div>
+          <FieldList
+            fields={FRIENDS_FIELDS[friendsSubTab] as any}
+            theme={friendsTheme as unknown as Record<string, string>}
+            onChange={updateFriends as any}
+            onResetSection={resetCurrent}
+          />
+        </>
+      )}
+
+      {mainTab === 'main' && (
         <div className="flex-1 flex items-center justify-center p-8 text-center">
           <div className="space-y-2">
             <p className="text-sm font-medium">Coming next</p>
             <p className="text-xs text-muted-foreground max-w-xs">
-              {mainTab === 'friends' && 'Activity feed, friend cards, league colors.'}
-              {mainTab === 'main' && 'Global app tokens — background, primary, borders.'}
+              Global app tokens — background, primary, borders.
             </p>
           </div>
         </div>
@@ -774,6 +926,186 @@ const RecitationPreview: React.FC = () => (
       <div className="px-2.5 py-1 rounded-lg text-[10px]" style={{ backgroundColor: 'hsl(var(--learn-studio-rec-gotit-bg))', color: 'hsl(var(--learn-studio-rec-listen-text))' }}>Got It!</div>
     </div>
     <p className="text-center text-[9px]" style={{ color: 'hsl(var(--learn-studio-rec-footer))' }}>Reset · Skip</p>
+  </div>
+);
+
+// ── Friends previews ───────────────────────────────────────────────
+const FriendsPreview: React.FC<{ surface: FriendsSubTab }> = ({ surface }) => {
+  switch (surface) {
+    case 'friend': return <FriendCardPreview />;
+    case 'request': return <RequestCardPreview />;
+    case 'activity': return <ActivityCardPreview />;
+    case 'challenge': return <ChallengeCardPreview />;
+    case 'league': return <LeagueCardPreview />;
+    case 'chat': return <ChatBubblePreview />;
+  }
+};
+
+const FriendCardPreview: React.FC = () => (
+  <div className="rounded-xl p-3 border flex items-center gap-3" style={{
+    backgroundColor: 'hsl(var(--friends-studio-friend-bg) / 0.95)',
+    borderColor: 'hsl(var(--friends-studio-friend-border) / 0.6)',
+  }}>
+    <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold shrink-0" style={{
+      backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
+      color: 'hsl(var(--friends-studio-friend-avatar-text))',
+    }}>A</div>
+    <div className="flex-1 min-w-0">
+      <p className="text-sm font-medium" style={{ color: 'hsl(var(--friends-studio-friend-username))' }}>Ahmad</p>
+      <div className="flex items-center gap-1.5 text-[10px]" style={{ color: 'hsl(var(--friends-studio-friend-meta))' }}>
+        <span>Lvl 12</span><span>•</span><span>2340 XP</span><span>•</span>
+        <span className="flex items-center gap-0.5"><Flame className="w-3 h-3" style={{ color: 'hsl(var(--friends-studio-friend-streak))' }} />7</span>
+      </div>
+    </div>
+    <div className="flex gap-1">
+      <MessageCircle className="w-4 h-4" style={{ color: 'hsl(var(--friends-studio-friend-icon-msg))' }} />
+      <Swords className="w-4 h-4" style={{ color: 'hsl(var(--friends-studio-friend-icon-challenge))' }} />
+      <Flag className="w-3.5 h-3.5" style={{ color: 'hsl(var(--friends-studio-friend-icon-report))' }} />
+    </div>
+  </div>
+);
+
+const RequestCardPreview: React.FC = () => (
+  <div className="rounded-xl p-3 border flex items-center gap-3" style={{
+    backgroundColor: 'hsl(var(--friends-studio-req-bg) / 0.95)',
+    borderColor: 'hsl(var(--friends-studio-req-border) / 0.6)',
+  }}>
+    <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold shrink-0" style={{
+      backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
+      color: 'hsl(var(--friends-studio-friend-avatar-text))',
+    }}>F</div>
+    <div className="flex-1 min-w-0">
+      <p className="text-sm font-medium" style={{ color: 'hsl(var(--friends-studio-req-username))' }}>Fatimah</p>
+      <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-req-subtitle))' }}>Wants to be your friend</p>
+    </div>
+    <div className="flex gap-1">
+      <div className="h-7 w-7 rounded-md flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--friends-studio-req-accept-bg))' }}>
+        <Check className="w-3.5 h-3.5" style={{ color: 'hsl(var(--friends-studio-req-accept-icon))' }} />
+      </div>
+      <div className="h-7 w-7 rounded-md flex items-center justify-center border" style={{
+        backgroundColor: 'hsl(var(--friends-studio-req-decline-bg) / 0.4)',
+        borderColor: 'hsl(var(--friends-studio-req-decline-bg))',
+      }}>
+        <X className="w-3.5 h-3.5" style={{ color: 'hsl(var(--friends-studio-req-decline-icon))' }} />
+      </div>
+      <span className="text-[9px] px-1.5 rounded-full flex items-center gap-0.5" style={{
+        backgroundColor: 'hsl(var(--friends-studio-req-pending-bg) / 0.5)',
+        color: 'hsl(var(--friends-studio-req-pending-text))',
+      }}><Clock className="w-2.5 h-2.5" />Pending</span>
+    </div>
+  </div>
+);
+
+const ActivityCardPreview: React.FC = () => (
+  <div className="rounded-xl p-3 border flex items-start gap-3" style={{
+    backgroundColor: 'hsl(var(--friends-studio-act-bg) / 0.95)',
+    borderColor: 'hsl(var(--friends-studio-act-border) / 0.6)',
+  }}>
+    <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 mt-0.5" style={{
+      backgroundColor: 'hsl(var(--friends-studio-act-avatar-bg) / 0.25)',
+      color: 'hsl(var(--friends-studio-friend-avatar-text))',
+    }}>M</div>
+    <div className="flex-1 min-w-0">
+      <p className="text-[11px]">
+        <span className="font-medium" style={{ color: 'hsl(var(--friends-studio-act-username))' }}>Maryam</span>{' '}
+        <span style={{ color: 'hsl(var(--friends-studio-act-text))' }}>memorized 5 new ayahs from Al-Mulk</span>
+      </p>
+      <p className="text-[10px] mt-0.5" style={{ color: 'hsl(var(--friends-studio-act-timestamp))' }}>2 minutes ago</p>
+    </div>
+    <Activity className="w-4 h-4 shrink-0" style={{ color: 'hsl(var(--friends-studio-act-icon))' }} />
+  </div>
+);
+
+const ChallengeCardPreview: React.FC = () => (
+  <div className="rounded-xl p-3 border" style={{
+    backgroundColor: 'hsl(var(--friends-studio-ch-bg) / 0.95)',
+    borderColor: 'hsl(var(--friends-studio-ch-border) / 0.6)',
+  }}>
+    <div className="flex items-center gap-2 mb-2">
+      <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold" style={{
+        backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
+        color: 'hsl(var(--friends-studio-friend-avatar-text))',
+      }}>Y</div>
+      <div className="flex-1">
+        <p className="text-xs font-medium" style={{ color: 'hsl(var(--friends-studio-ch-username))' }}>Yusuf</p>
+        <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-ch-subtitle))' }}>Al-Fatihah • 10 questions</p>
+      </div>
+      <span className="text-[9px] px-2 py-0.5 rounded-full" style={{
+        backgroundColor: 'hsl(var(--friends-studio-ch-badge-bg) / 0.25)',
+        color: 'hsl(var(--friends-studio-ch-badge-text))',
+      }}>Active</span>
+    </div>
+    <div className="rounded-md p-2 text-center mb-2" style={{ backgroundColor: 'hsl(var(--friends-studio-ch-score-bg) / 0.5)' }}>
+      <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-ch-score-label))' }}>
+        Your score: <span className="font-bold" style={{ color: 'hsl(var(--friends-studio-ch-score-text))' }}>8</span>
+      </p>
+    </div>
+    <div className="rounded-md text-center text-[10px] py-1.5 font-medium" style={{
+      backgroundColor: 'hsl(var(--friends-studio-ch-cta-bg))',
+      color: 'hsl(var(--friends-studio-ch-cta-text))',
+    }}>⚔ Play Now</div>
+  </div>
+);
+
+const LeagueCardPreview: React.FC = () => (
+  <div className="rounded-xl p-3 border flex items-center gap-3" style={{
+    backgroundColor: 'hsl(var(--friends-studio-lg-bg) / 0.95)',
+    borderColor: 'hsl(var(--friends-studio-lg-border) / 0.6)',
+  }}>
+    <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{
+      backgroundColor: 'hsl(var(--friends-studio-lg-icon-bg) / 0.25)',
+    }}>
+      <Trophy className="w-5 h-5" style={{ color: 'hsl(var(--friends-studio-lg-icon))' }} />
+    </div>
+    <div className="flex-1 min-w-0">
+      <p className="text-sm font-semibold truncate" style={{ color: 'hsl(var(--friends-studio-lg-name))' }}>Morning Hifz</p>
+      <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-lg-meta))' }}>by Ahmad</p>
+    </div>
+    <span className="text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1" style={{
+      backgroundColor: 'hsl(var(--friends-studio-lg-badge-bg) / 0.5)',
+      color: 'hsl(var(--friends-studio-lg-badge-text))',
+    }}>
+      <Users className="w-3 h-3" /> 8
+    </span>
+    <ChevronRight className="w-4 h-4" style={{ color: 'hsl(var(--friends-studio-lg-meta))' }} />
+  </div>
+);
+
+const ChatBubblePreview: React.FC = () => (
+  <div className="rounded-xl overflow-hidden border" style={{ borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)' }}>
+    <div className="flex items-center gap-2 p-2.5" style={{ backgroundColor: 'hsl(var(--friends-studio-chat-header-bg))' }}>
+      <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold" style={{
+        backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.3)',
+        color: 'hsl(var(--friends-studio-friend-avatar-text))',
+      }}>A</div>
+      <p className="text-xs font-medium" style={{ color: 'hsl(var(--friends-studio-chat-header-text))' }}>Ahmad</p>
+    </div>
+    <div className="p-3 space-y-2" style={{ backgroundColor: 'hsl(var(--background))' }}>
+      <div className="flex justify-start">
+        <div className="max-w-[75%] rounded-2xl rounded-bl-sm px-3 py-1.5 border" style={{
+          backgroundColor: 'hsl(var(--friends-studio-chat-theirs-bg))',
+          borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)',
+        }}>
+          <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-chat-theirs-text))' }}>Assalamu alaikum!</p>
+          <p className="text-[9px] mt-0.5" style={{ color: 'hsl(var(--friends-studio-chat-theirs-ts))' }}>10:24 AM</p>
+        </div>
+      </div>
+      <div className="flex justify-end">
+        <div className="max-w-[75%] rounded-2xl rounded-br-sm px-3 py-1.5" style={{ backgroundColor: 'hsl(var(--friends-studio-chat-mine-bg))' }}>
+          <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-chat-mine-text))' }}>Wa alaikum assalam 🌙</p>
+          <p className="text-[9px] mt-0.5" style={{ color: 'hsl(var(--friends-studio-chat-mine-ts))' }}>10:25 AM</p>
+        </div>
+      </div>
+    </div>
+    <div className="flex gap-2 p-2 border-t" style={{ borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)' }}>
+      <div className="flex-1 rounded-md px-2 py-1 text-[10px]" style={{
+        backgroundColor: 'hsl(var(--friends-studio-chat-input-bg))',
+        color: 'hsl(var(--friends-studio-chat-input-text) / 0.6)',
+      }}>Type a message…</div>
+      <div className="h-7 w-7 rounded-md flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--friends-studio-chat-send-bg))' }}>
+        <Send className="w-3 h-3" style={{ color: 'hsl(var(--friends-studio-chat-send-icon))' }} />
+      </div>
+    </div>
   </div>
 );
 

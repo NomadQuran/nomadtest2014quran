@@ -5,6 +5,7 @@ import { preloadKfgqpcData } from "./lib/kfgqpcData";
 // Eagerly apply persisted Surah + Learn theme variables before first paint
 import "./lib/surahTheme";
 import "./lib/learnStudioTheme";
+import "./lib/friendsStudioTheme";
 
 // Pre-load KFGQPC Arabic text dataset for faster first surah load
 preloadKfgqpcData();
