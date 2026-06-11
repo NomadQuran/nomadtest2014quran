@@ -291,19 +291,31 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     saveLearnStudioTheme(learnTheme);
   }, [learnTheme]);
 
+  // Apply + persist friends
+  useEffect(() => {
+    applyFriendsStudioThemeToDom(friendsTheme);
+    saveFriendsStudioTheme(friendsTheme);
+  }, [friendsTheme]);
+
   // Debounced cloud sync
   useEffect(() => {
     if (!isAuthenticated) return;
     const t = setTimeout(() => {
-      updateSettings({ surah_theme: surahTheme as any, learn_studio_theme: learnTheme as any } as any);
+      updateSettings({
+        surah_theme: surahTheme as any,
+        learn_studio_theme: learnTheme as any,
+        friends_studio_theme: friendsTheme as any,
+      } as any);
     }, 600);
     return () => clearTimeout(t);
-  }, [surahTheme, learnTheme, isAuthenticated, updateSettings]);
+  }, [surahTheme, learnTheme, friendsTheme, isAuthenticated, updateSettings]);
 
   const updateSurah = (key: keyof SurahThemeColors, value: string) =>
     setSurahTheme((p) => ({ ...p, [key]: value }));
   const updateLearn = (key: keyof LearnStudioTheme, value: string) =>
     setLearnTheme((p) => ({ ...p, [key]: value }));
+  const updateFriends = (key: keyof FriendsStudioTheme, value: string) =>
+    setFriendsTheme((p) => ({ ...p, [key]: value }));
 
   const resetCurrent = () => {
     if (mainTab === 'surah') {
@@ -321,6 +333,13 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
         fields.forEach((f) => { (next as any)[f.key] = DEFAULT_LEARN_STUDIO_THEME[f.key]; });
         return next;
       });
+    } else if (mainTab === 'friends') {
+      const fields = FRIENDS_FIELDS[friendsSubTab];
+      setFriendsTheme((prev) => {
+        const next = { ...prev };
+        fields.forEach((f) => { (next as any)[f.key] = DEFAULT_FRIENDS_STUDIO_THEME[f.key]; });
+        return next;
+      });
     }
     toast.success('Reset section colors');
   };
@@ -329,6 +348,9 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     if (mainTab === 'learn') {
       setLearnTheme(resetLearnStudioTheme());
       toast.success('Reset all Learn colors');
+    } else if (mainTab === 'friends') {
+      setFriendsTheme(resetFriendsStudioTheme());
+      toast.success('Reset all Friends colors');
     } else {
       setSurahTheme(resetSurahTheme());
       toast.success('Reset all Surah colors');
