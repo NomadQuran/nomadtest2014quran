@@ -1006,15 +1006,21 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
   return (
     <>
       <div className="min-h-screen flex flex-col">
-        <div className="flex items-center gap-3 p-4 border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-10">
-          <Button variant="ghost" size="icon" onClick={onClose}>
+        <div className="flex items-center gap-3 p-4 border-b backdrop-blur-md sticky top-0 z-10" style={{
+          backgroundColor: 'hsl(var(--friends-studio-chat-header-bg) / 0.9)',
+          borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)',
+        }}>
+          <Button variant="ghost" size="icon" onClick={onClose} style={{ color: 'hsl(var(--friends-studio-chat-header-text))' }}>
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <Avatar className="w-8 h-8">
             <AvatarImage src={resolveAvatarUrl(friend.avatar_url)} />
-            <AvatarFallback className="bg-primary/10 text-primary text-xs">{friend.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
+            <AvatarFallback className="text-xs" style={{
+              backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
+              color: 'hsl(var(--friends-studio-friend-avatar-text))',
+            }}>{friend.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
           </Avatar>
-          <p className="font-medium">{friend.username || 'Anonymous'}</p>
+          <p className="font-medium" style={{ color: 'hsl(var(--friends-studio-chat-header-text))' }}>{friend.username || 'Anonymous'}</p>
         </div>
 
         <div className="flex-1 overflow-auto p-4 space-y-2">
@@ -1036,14 +1042,31 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
                   {isTheme ? (
                     <ThemeMessageCard content={msg.content} isMine={isMine} timestamp={msg.created_at} />
                   ) : (
-                    <div className={cn(
-                      isSharedAyah
-                        ? "max-w-[88%] text-sm"
-                        : "max-w-[75%] rounded-2xl px-4 py-2 text-sm",
-                      !isSharedAyah && (isMine ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-card border border-border rounded-bl-sm")
-                    )}>
+                    <div
+                      className={cn(
+                        isSharedAyah
+                          ? "max-w-[88%] text-sm"
+                          : "max-w-[75%] rounded-2xl px-4 py-2 text-sm",
+                        !isSharedAyah && (isMine ? "rounded-br-sm" : "border rounded-bl-sm")
+                      )}
+                      style={isSharedAyah ? undefined : (isMine ? {
+                        backgroundColor: 'hsl(var(--friends-studio-chat-mine-bg))',
+                        color: 'hsl(var(--friends-studio-chat-mine-text))',
+                      } : {
+                        backgroundColor: 'hsl(var(--friends-studio-chat-theirs-bg))',
+                        color: 'hsl(var(--friends-studio-chat-theirs-text))',
+                        borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)',
+                      })}
+                    >
                       <div>{renderMessageContent(msg.content)}</div>
-                      <p className={cn("text-[10px] mt-1", isSharedAyah ? "text-muted-foreground" : isMine ? "text-primary-foreground/60" : "text-muted-foreground")}>
+                      <p
+                        className="text-[10px] mt-1"
+                        style={isSharedAyah ? { color: 'hsl(var(--muted-foreground))' } : {
+                          color: isMine
+                            ? 'hsl(var(--friends-studio-chat-mine-ts))'
+                            : 'hsl(var(--friends-studio-chat-theirs-ts))',
+                        }}
+                      >
                         {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
