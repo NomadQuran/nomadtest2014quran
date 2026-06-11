@@ -390,6 +390,15 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     { id: 'recitation', label: 'Recitation' },
   ];
 
+  const friendsSubTabs: { id: FriendsSubTab; label: string }[] = [
+    { id: 'friend', label: 'Friend Card' },
+    { id: 'request', label: 'Request Card' },
+    { id: 'activity', label: 'Activity' },
+    { id: 'challenge', label: 'Battle Card' },
+    { id: 'league', label: 'League Card' },
+    { id: 'chat', label: 'Chat Bubble' },
+  ];
+
   return createPortal(
     <div
       className="fixed inset-0 z-[300] bg-background flex flex-col scrollbar-none"
@@ -493,13 +502,45 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
         </>
       )}
 
-      {(mainTab === 'friends' || mainTab === 'main') && (
+      {mainTab === 'friends' && (
+        <>
+          <div className="overflow-x-auto scrollbar-none px-2 pt-2 bg-background/95">
+            <div className="flex gap-1 min-w-max pb-1">
+              {friendsSubTabs.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setFriendsSubTab(t.id)}
+                  className={cn(
+                    'px-3 py-1.5 rounded-md text-[11px] font-medium transition-all border whitespace-nowrap',
+                    friendsSubTab === t.id
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
+            <PreviewHeading />
+            <FriendsPreview surface={friendsSubTab} />
+          </div>
+          <FieldList
+            fields={FRIENDS_FIELDS[friendsSubTab] as any}
+            theme={friendsTheme as unknown as Record<string, string>}
+            onChange={updateFriends as any}
+            onResetSection={resetCurrent}
+          />
+        </>
+      )}
+
+      {mainTab === 'main' && (
         <div className="flex-1 flex items-center justify-center p-8 text-center">
           <div className="space-y-2">
             <p className="text-sm font-medium">Coming next</p>
             <p className="text-xs text-muted-foreground max-w-xs">
-              {mainTab === 'friends' && 'Activity feed, friend cards, league colors.'}
-              {mainTab === 'main' && 'Global app tokens — background, primary, borders.'}
+              Global app tokens — background, primary, borders.
             </p>
           </div>
         </div>
