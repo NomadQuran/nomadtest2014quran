@@ -929,4 +929,184 @@ const RecitationPreview: React.FC = () => (
   </div>
 );
 
+// ── Friends previews ───────────────────────────────────────────────
+const FriendsPreview: React.FC<{ surface: FriendsSubTab }> = ({ surface }) => {
+  switch (surface) {
+    case 'friend': return <FriendCardPreview />;
+    case 'request': return <RequestCardPreview />;
+    case 'activity': return <ActivityCardPreview />;
+    case 'challenge': return <ChallengeCardPreview />;
+    case 'league': return <LeagueCardPreview />;
+    case 'chat': return <ChatBubblePreview />;
+  }
+};
+
+const FriendCardPreview: React.FC = () => (
+  <div className="rounded-xl p-3 border flex items-center gap-3" style={{
+    backgroundColor: 'hsl(var(--friends-studio-friend-bg) / 0.95)',
+    borderColor: 'hsl(var(--friends-studio-friend-border) / 0.6)',
+  }}>
+    <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold shrink-0" style={{
+      backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
+      color: 'hsl(var(--friends-studio-friend-avatar-text))',
+    }}>A</div>
+    <div className="flex-1 min-w-0">
+      <p className="text-sm font-medium" style={{ color: 'hsl(var(--friends-studio-friend-username))' }}>Ahmad</p>
+      <div className="flex items-center gap-1.5 text-[10px]" style={{ color: 'hsl(var(--friends-studio-friend-meta))' }}>
+        <span>Lvl 12</span><span>•</span><span>2340 XP</span><span>•</span>
+        <span className="flex items-center gap-0.5"><Flame className="w-3 h-3" style={{ color: 'hsl(var(--friends-studio-friend-streak))' }} />7</span>
+      </div>
+    </div>
+    <div className="flex gap-1">
+      <MessageCircle className="w-4 h-4" style={{ color: 'hsl(var(--friends-studio-friend-icon-msg))' }} />
+      <Swords className="w-4 h-4" style={{ color: 'hsl(var(--friends-studio-friend-icon-challenge))' }} />
+      <Flag className="w-3.5 h-3.5" style={{ color: 'hsl(var(--friends-studio-friend-icon-report))' }} />
+    </div>
+  </div>
+);
+
+const RequestCardPreview: React.FC = () => (
+  <div className="rounded-xl p-3 border flex items-center gap-3" style={{
+    backgroundColor: 'hsl(var(--friends-studio-req-bg) / 0.95)',
+    borderColor: 'hsl(var(--friends-studio-req-border) / 0.6)',
+  }}>
+    <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold shrink-0" style={{
+      backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
+      color: 'hsl(var(--friends-studio-friend-avatar-text))',
+    }}>F</div>
+    <div className="flex-1 min-w-0">
+      <p className="text-sm font-medium" style={{ color: 'hsl(var(--friends-studio-req-username))' }}>Fatimah</p>
+      <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-req-subtitle))' }}>Wants to be your friend</p>
+    </div>
+    <div className="flex gap-1">
+      <div className="h-7 w-7 rounded-md flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--friends-studio-req-accept-bg))' }}>
+        <Check className="w-3.5 h-3.5" style={{ color: 'hsl(var(--friends-studio-req-accept-icon))' }} />
+      </div>
+      <div className="h-7 w-7 rounded-md flex items-center justify-center border" style={{
+        backgroundColor: 'hsl(var(--friends-studio-req-decline-bg) / 0.4)',
+        borderColor: 'hsl(var(--friends-studio-req-decline-bg))',
+      }}>
+        <X className="w-3.5 h-3.5" style={{ color: 'hsl(var(--friends-studio-req-decline-icon))' }} />
+      </div>
+      <span className="text-[9px] px-1.5 rounded-full flex items-center gap-0.5" style={{
+        backgroundColor: 'hsl(var(--friends-studio-req-pending-bg) / 0.5)',
+        color: 'hsl(var(--friends-studio-req-pending-text))',
+      }}><Clock className="w-2.5 h-2.5" />Pending</span>
+    </div>
+  </div>
+);
+
+const ActivityCardPreview: React.FC = () => (
+  <div className="rounded-xl p-3 border flex items-start gap-3" style={{
+    backgroundColor: 'hsl(var(--friends-studio-act-bg) / 0.95)',
+    borderColor: 'hsl(var(--friends-studio-act-border) / 0.6)',
+  }}>
+    <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 mt-0.5" style={{
+      backgroundColor: 'hsl(var(--friends-studio-act-avatar-bg) / 0.25)',
+      color: 'hsl(var(--friends-studio-friend-avatar-text))',
+    }}>M</div>
+    <div className="flex-1 min-w-0">
+      <p className="text-[11px]">
+        <span className="font-medium" style={{ color: 'hsl(var(--friends-studio-act-username))' }}>Maryam</span>{' '}
+        <span style={{ color: 'hsl(var(--friends-studio-act-text))' }}>memorized 5 new ayahs from Al-Mulk</span>
+      </p>
+      <p className="text-[10px] mt-0.5" style={{ color: 'hsl(var(--friends-studio-act-timestamp))' }}>2 minutes ago</p>
+    </div>
+    <Activity className="w-4 h-4 shrink-0" style={{ color: 'hsl(var(--friends-studio-act-icon))' }} />
+  </div>
+);
+
+const ChallengeCardPreview: React.FC = () => (
+  <div className="rounded-xl p-3 border" style={{
+    backgroundColor: 'hsl(var(--friends-studio-ch-bg) / 0.95)',
+    borderColor: 'hsl(var(--friends-studio-ch-border) / 0.6)',
+  }}>
+    <div className="flex items-center gap-2 mb-2">
+      <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold" style={{
+        backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
+        color: 'hsl(var(--friends-studio-friend-avatar-text))',
+      }}>Y</div>
+      <div className="flex-1">
+        <p className="text-xs font-medium" style={{ color: 'hsl(var(--friends-studio-ch-username))' }}>Yusuf</p>
+        <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-ch-subtitle))' }}>Al-Fatihah • 10 questions</p>
+      </div>
+      <span className="text-[9px] px-2 py-0.5 rounded-full" style={{
+        backgroundColor: 'hsl(var(--friends-studio-ch-badge-bg) / 0.25)',
+        color: 'hsl(var(--friends-studio-ch-badge-text))',
+      }}>Active</span>
+    </div>
+    <div className="rounded-md p-2 text-center mb-2" style={{ backgroundColor: 'hsl(var(--friends-studio-ch-score-bg) / 0.5)' }}>
+      <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-ch-score-label))' }}>
+        Your score: <span className="font-bold" style={{ color: 'hsl(var(--friends-studio-ch-score-text))' }}>8</span>
+      </p>
+    </div>
+    <div className="rounded-md text-center text-[10px] py-1.5 font-medium" style={{
+      backgroundColor: 'hsl(var(--friends-studio-ch-cta-bg))',
+      color: 'hsl(var(--friends-studio-ch-cta-text))',
+    }}>⚔ Play Now</div>
+  </div>
+);
+
+const LeagueCardPreview: React.FC = () => (
+  <div className="rounded-xl p-3 border flex items-center gap-3" style={{
+    backgroundColor: 'hsl(var(--friends-studio-lg-bg) / 0.95)',
+    borderColor: 'hsl(var(--friends-studio-lg-border) / 0.6)',
+  }}>
+    <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{
+      backgroundColor: 'hsl(var(--friends-studio-lg-icon-bg) / 0.25)',
+    }}>
+      <Trophy className="w-5 h-5" style={{ color: 'hsl(var(--friends-studio-lg-icon))' }} />
+    </div>
+    <div className="flex-1 min-w-0">
+      <p className="text-sm font-semibold truncate" style={{ color: 'hsl(var(--friends-studio-lg-name))' }}>Morning Hifz</p>
+      <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-lg-meta))' }}>by Ahmad</p>
+    </div>
+    <span className="text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1" style={{
+      backgroundColor: 'hsl(var(--friends-studio-lg-badge-bg) / 0.5)',
+      color: 'hsl(var(--friends-studio-lg-badge-text))',
+    }}>
+      <Users className="w-3 h-3" /> 8
+    </span>
+    <ChevronRight className="w-4 h-4" style={{ color: 'hsl(var(--friends-studio-lg-meta))' }} />
+  </div>
+);
+
+const ChatBubblePreview: React.FC = () => (
+  <div className="rounded-xl overflow-hidden border" style={{ borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)' }}>
+    <div className="flex items-center gap-2 p-2.5" style={{ backgroundColor: 'hsl(var(--friends-studio-chat-header-bg))' }}>
+      <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold" style={{
+        backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.3)',
+        color: 'hsl(var(--friends-studio-friend-avatar-text))',
+      }}>A</div>
+      <p className="text-xs font-medium" style={{ color: 'hsl(var(--friends-studio-chat-header-text))' }}>Ahmad</p>
+    </div>
+    <div className="p-3 space-y-2" style={{ backgroundColor: 'hsl(var(--background))' }}>
+      <div className="flex justify-start">
+        <div className="max-w-[75%] rounded-2xl rounded-bl-sm px-3 py-1.5 border" style={{
+          backgroundColor: 'hsl(var(--friends-studio-chat-theirs-bg))',
+          borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)',
+        }}>
+          <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-chat-theirs-text))' }}>Assalamu alaikum!</p>
+          <p className="text-[9px] mt-0.5" style={{ color: 'hsl(var(--friends-studio-chat-theirs-ts))' }}>10:24 AM</p>
+        </div>
+      </div>
+      <div className="flex justify-end">
+        <div className="max-w-[75%] rounded-2xl rounded-br-sm px-3 py-1.5" style={{ backgroundColor: 'hsl(var(--friends-studio-chat-mine-bg))' }}>
+          <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-chat-mine-text))' }}>Wa alaikum assalam 🌙</p>
+          <p className="text-[9px] mt-0.5" style={{ color: 'hsl(var(--friends-studio-chat-mine-ts))' }}>10:25 AM</p>
+        </div>
+      </div>
+    </div>
+    <div className="flex gap-2 p-2 border-t" style={{ borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)' }}>
+      <div className="flex-1 rounded-md px-2 py-1 text-[10px]" style={{
+        backgroundColor: 'hsl(var(--friends-studio-chat-input-bg))',
+        color: 'hsl(var(--friends-studio-chat-input-text) / 0.6)',
+      }}>Type a message…</div>
+      <div className="h-7 w-7 rounded-md flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--friends-studio-chat-send-bg))' }}>
+        <Send className="w-3 h-3" style={{ color: 'hsl(var(--friends-studio-chat-send-icon))' }} />
+      </div>
+    </div>
+  </div>
+);
+
 export default SurahThemeEditor;
