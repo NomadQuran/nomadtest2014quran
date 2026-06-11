@@ -1078,7 +1078,10 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
           <div ref={messagesEndRef} />
         </div>
 
-        <div className="p-4 border-t border-border bg-card/80 backdrop-blur-md">
+        <div className="p-4 border-t backdrop-blur-md" style={{
+          backgroundColor: 'hsl(var(--friends-studio-chat-header-bg) / 0.9)',
+          borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)',
+        }}>
           <div className="flex gap-2 max-w-lg mx-auto">
             <Input
               placeholder="Type a message..."
@@ -1086,8 +1089,15 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
               maxLength={500}
+              style={{
+                backgroundColor: 'hsl(var(--friends-studio-chat-input-bg))',
+                color: 'hsl(var(--friends-studio-chat-input-text))',
+              }}
             />
-            <Button size="icon" onClick={handleSend} disabled={!input.trim()}>
+            <Button size="icon" onClick={handleSend} disabled={!input.trim()} style={{
+              backgroundColor: 'hsl(var(--friends-studio-chat-send-bg))',
+              color: 'hsl(var(--friends-studio-chat-send-icon))',
+            }}>
               <Send className="w-4 h-4" />
             </Button>
           </div>
