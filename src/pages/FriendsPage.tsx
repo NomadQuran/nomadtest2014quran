@@ -354,14 +354,20 @@ const FriendsPage: React.FC = () => {
                   {searchResults.map(p => {
                     const state = getSearchButtonState(p.id);
                     return (
-                      <Card key={p.id} className="p-3 flex items-center gap-3">
+                      <Card key={p.id} className="p-3 flex items-center gap-3 border" style={{
+                        backgroundColor: 'hsl(var(--friends-studio-friend-bg) / 0.95)',
+                        borderColor: 'hsl(var(--friends-studio-friend-border) / 0.6)',
+                      }}>
                         <Avatar className="w-10 h-10">
                           <AvatarImage src={resolveAvatarUrl(p.avatar_url)} />
-                          <AvatarFallback className="bg-primary/10 text-primary">{p.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
+                          <AvatarFallback style={{
+                            backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
+                            color: 'hsl(var(--friends-studio-friend-avatar-text))',
+                          }}>{p.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm truncate">{p.username || 'Anonymous'}</p>
-                          <p className="text-xs text-muted-foreground">Lvl {p.level} • {p.xp} XP</p>
+                          <p className="font-medium text-sm truncate" style={{ color: 'hsl(var(--friends-studio-friend-username))' }}>{p.username || 'Anonymous'}</p>
+                          <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-friend-meta))' }}>Lvl {p.level} • {p.xp} XP</p>
                         </div>
                         <div className="flex items-center gap-1">
                           {state === 'friend' ? (
@@ -379,11 +385,14 @@ const FriendsPage: React.FC = () => {
                             <Button size="sm" onClick={async () => {
                               await sendRequest(p.id);
                               toast.success('Friend request sent!');
+                            }} style={{
+                              backgroundColor: 'hsl(var(--friends-studio-friend-add-bg))',
+                              color: 'hsl(var(--friends-studio-friend-add-text))',
                             }}>
                               <UserPlus className="w-4 h-4 mr-1" /> Add Friend
                             </Button>
                           )}
-                          <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground" onClick={() => setReportTarget({ id: p.id, username: p.username })}>
+                          <Button size="icon" variant="ghost" className="h-8 w-8" style={{ color: 'hsl(var(--friends-studio-friend-icon-report))' }} onClick={() => setReportTarget({ id: p.id, username: p.username })}>
                             <Flag className="w-3.5 h-3.5" />
                           </Button>
                         </div>
@@ -401,23 +410,35 @@ const FriendsPage: React.FC = () => {
                   </h3>
                   <div className="space-y-2">
                     {pendingReceived.map(req => (
-                      <Card key={req.id} className="p-3 flex items-center gap-3">
+                      <Card key={req.id} className="p-3 flex items-center gap-3 border" style={{
+                        backgroundColor: 'hsl(var(--friends-studio-req-bg) / 0.95)',
+                        borderColor: 'hsl(var(--friends-studio-req-border) / 0.6)',
+                      }}>
                         <Avatar className="w-10 h-10">
                           <AvatarImage src={resolveAvatarUrl(req.profile?.avatar_url)} />
-                          <AvatarFallback className="bg-primary/10 text-primary">{req.profile?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
+                          <AvatarFallback style={{
+                            backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
+                            color: 'hsl(var(--friends-studio-friend-avatar-text))',
+                          }}>{req.profile?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm truncate">{req.profile?.username || 'Anonymous'}</p>
-                          <p className="text-xs text-muted-foreground">Wants to be your friend</p>
+                          <p className="font-medium text-sm truncate" style={{ color: 'hsl(var(--friends-studio-req-username))' }}>{req.profile?.username || 'Anonymous'}</p>
+                          <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-req-subtitle))' }}>Wants to be your friend</p>
                         </div>
                         <div className="flex gap-1">
-                          <Button size="sm" onClick={async () => {
+                          <Button size="sm" style={{
+                            backgroundColor: 'hsl(var(--friends-studio-req-accept-bg))',
+                            color: 'hsl(var(--friends-studio-req-accept-icon))',
+                          }} onClick={async () => {
                             await acceptRequest(req.id);
                             toast.success(`You and ${req.profile?.username || 'user'} are now friends!`);
                           }}>
                             <Check className="w-4 h-4" />
                           </Button>
-                          <Button size="sm" variant="outline" onClick={async () => {
+                          <Button size="sm" variant="outline" style={{
+                            borderColor: 'hsl(var(--friends-studio-req-decline-bg))',
+                            color: 'hsl(var(--friends-studio-req-decline-icon))',
+                          }} onClick={async () => {
                             await declineRequest(req.id);
                             toast.info('Request declined');
                           }}>
