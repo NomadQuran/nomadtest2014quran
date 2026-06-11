@@ -611,26 +611,38 @@ const FriendsPage: React.FC = () => {
                   const theirScore = c.challenger_id === user?.id ? c.challenged_score : c.challenger_score;
 
                   return (
-                    <Card key={c.id} className="p-4">
+                    <Card key={c.id} className="p-4 border" style={{
+                      backgroundColor: 'hsl(var(--friends-studio-ch-bg) / 0.95)',
+                      borderColor: 'hsl(var(--friends-studio-ch-border) / 0.6)',
+                    }}>
                       <div className="flex items-center gap-3 mb-2">
                         <Avatar className="w-8 h-8">
                           <AvatarImage src={resolveAvatarUrl(opponent?.avatar_url)} />
-                          <AvatarFallback className="bg-primary/10 text-primary text-xs">{opponent?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
+                          <AvatarFallback className="text-xs" style={{
+                            backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
+                            color: 'hsl(var(--friends-studio-friend-avatar-text))',
+                          }}>{opponent?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1">
-                          <p className="font-medium text-sm">{opponent?.username || 'User'}</p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="font-medium text-sm" style={{ color: 'hsl(var(--friends-studio-ch-username))' }}>{opponent?.username || 'User'}</p>
+                          <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-ch-subtitle))' }}>
                             {c.surah_number === 0 ? '99 Names of Allah' : c.surah_number === -1 ? '5 Pillars of Islam' : c.surah_number === -2 ? '6 Articles of Iman' : surah?.englishName} • {c.session_limit} questions
                           </p>
                         </div>
-                        <Badge variant={status === 'incoming' ? 'default' : 'outline'} className="text-[10px]">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full" style={{
+                          backgroundColor: 'hsl(var(--friends-studio-ch-badge-bg) / 0.25)',
+                          color: 'hsl(var(--friends-studio-ch-badge-text))',
+                        }}>
                           {status === 'incoming' ? 'New!' : status === 'sent' ? 'Sent' : status === 'active' ? 'Active' : status === 'completed' ? 'Done' : c.status}
-                        </Badge>
+                        </span>
                       </div>
 
                       {status === 'incoming' && (
                         <div className="flex gap-2 mt-2">
-                          <Button size="sm" className="flex-1" onClick={() => respondToChallenge(c.id, true)}>
+                          <Button size="sm" className="flex-1" style={{
+                            backgroundColor: 'hsl(var(--friends-studio-ch-cta-bg))',
+                            color: 'hsl(var(--friends-studio-ch-cta-text))',
+                          }} onClick={() => respondToChallenge(c.id, true)}>
                             <Check className="w-4 h-4 mr-1" /> Accept
                           </Button>
                           <Button size="sm" variant="outline" className="flex-1" onClick={() => respondToChallenge(c.id, false)}>
@@ -642,12 +654,15 @@ const FriendsPage: React.FC = () => {
                       {status === 'active' && (
                         <div className="mt-2">
                           {myScore !== null ? (
-                            <div className="p-2 bg-muted/30 rounded-lg text-center">
-                              <p className="text-sm text-muted-foreground">Your score: <span className="font-bold text-primary">{myScore}</span></p>
-                              <p className="text-xs text-muted-foreground mt-1">Waiting for {opponent?.username || 'opponent'}...</p>
+                            <div className="p-2 rounded-lg text-center" style={{ backgroundColor: 'hsl(var(--friends-studio-ch-score-bg) / 0.5)' }}>
+                              <p className="text-sm" style={{ color: 'hsl(var(--friends-studio-ch-score-label))' }}>Your score: <span className="font-bold" style={{ color: 'hsl(var(--friends-studio-ch-score-text))' }}>{myScore}</span></p>
+                              <p className="text-xs mt-1" style={{ color: 'hsl(var(--friends-studio-ch-score-label))' }}>Waiting for {opponent?.username || 'opponent'}...</p>
                             </div>
                           ) : (
-                            <Button size="sm" className="w-full" onClick={() => setActiveChallenge(c)}>
+                            <Button size="sm" className="w-full" style={{
+                              backgroundColor: 'hsl(var(--friends-studio-ch-cta-bg))',
+                              color: 'hsl(var(--friends-studio-ch-cta-text))',
+                            }} onClick={() => setActiveChallenge(c)}>
                               <Swords className="w-4 h-4 mr-1" /> Play Now
                             </Button>
                           )}
@@ -655,15 +670,15 @@ const FriendsPage: React.FC = () => {
                       )}
 
                       {status === 'completed' && (
-                        <div className="flex items-center justify-between mt-2 p-2 bg-muted/30 rounded-lg">
+                        <div className="flex items-center justify-between mt-2 p-2 rounded-lg" style={{ backgroundColor: 'hsl(var(--friends-studio-ch-score-bg) / 0.5)' }}>
                           <div className="text-center flex-1">
-                            <p className="text-lg font-bold text-primary">{myScore ?? '-'}</p>
-                            <p className="text-[10px] text-muted-foreground">You</p>
+                            <p className="text-lg font-bold" style={{ color: 'hsl(var(--friends-studio-ch-score-text))' }}>{myScore ?? '-'}</p>
+                            <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-ch-score-label))' }}>You</p>
                           </div>
-                          <span className="text-muted-foreground text-sm">vs</span>
+                          <span className="text-sm" style={{ color: 'hsl(var(--friends-studio-ch-score-label))' }}>vs</span>
                           <div className="text-center flex-1">
-                            <p className="text-lg font-bold">{theirScore ?? '-'}</p>
-                            <p className="text-[10px] text-muted-foreground">{opponent?.username}</p>
+                            <p className="text-lg font-bold" style={{ color: 'hsl(var(--friends-studio-ch-username))' }}>{theirScore ?? '-'}</p>
+                            <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-ch-score-label))' }}>{opponent?.username}</p>
                           </div>
                         </div>
                       )}
