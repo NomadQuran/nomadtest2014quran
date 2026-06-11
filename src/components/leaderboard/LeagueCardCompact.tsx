@@ -27,16 +27,22 @@ export const LeagueCardCompact = ({ league, getMembers, onClick }: LeagueCardCom
 
   return (
     <Card
-      className="p-4 cursor-pointer hover:border-primary/40 transition-all active:scale-[0.98]"
+      className="p-4 cursor-pointer hover:border-primary/40 transition-all active:scale-[0.98] border"
       onClick={onClick}
+      style={{
+        backgroundColor: 'hsl(var(--friends-studio-lg-bg) / 0.95)',
+        borderColor: 'hsl(var(--friends-studio-lg-border) / 0.6)',
+      }}
     >
       <div className="flex items-center gap-3">
-        <div className="w-11 h-11 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
-          <Trophy className="w-5 h-5 text-primary" />
+        <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style={{
+          backgroundColor: 'hsl(var(--friends-studio-lg-icon-bg) / 0.25)',
+        }}>
+          <Trophy className="w-5 h-5" style={{ color: 'hsl(var(--friends-studio-lg-icon))' }} />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-sm truncate">{league.name}</h3>
-          <p className="text-xs text-muted-foreground truncate">
+          <h3 className="font-semibold text-sm truncate" style={{ color: 'hsl(var(--friends-studio-lg-name))' }}>{league.name}</h3>
+          <p className="text-xs truncate" style={{ color: 'hsl(var(--friends-studio-lg-meta))' }}>
             by {creatorName}
           </p>
         </div>
@@ -50,11 +56,14 @@ export const LeagueCardCompact = ({ league, getMembers, onClick }: LeagueCardCom
               </Avatar>
             ))}
           </div>
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full" style={{
+            backgroundColor: 'hsl(var(--friends-studio-lg-badge-bg) / 0.5)',
+            color: 'hsl(var(--friends-studio-lg-badge-text))',
+          }}>
             <Users className="w-3 h-3" />
             {memberCount}
-          </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+          </span>
+          <ChevronRight className="w-4 h-4" style={{ color: 'hsl(var(--friends-studio-lg-meta))' }} />
         </div>
       </div>
     </Card>
