@@ -192,13 +192,92 @@ const LEARN_FIELDS: Record<LearnSubTab, FieldDef<keyof LearnStudioTheme>[]> = {
   ],
 };
 
+// ── Friends field definitions ──────────────────────────────────────
+const FRIENDS_FIELDS: Record<FriendsSubTab, FieldDef<keyof FriendsStudioTheme>[]> = {
+  friend: [
+    { key: 'friendBg', label: 'Card Background' },
+    { key: 'friendBorder', label: 'Card Border' },
+    { key: 'friendAvatarBg', label: 'Avatar Background' },
+    { key: 'friendAvatarText', label: 'Avatar Initial' },
+    { key: 'friendUsername', label: 'Username' },
+    { key: 'friendMeta', label: 'Meta (Lvl / XP)' },
+    { key: 'friendStreakIcon', label: 'Streak Flame' },
+    { key: 'friendIconMessage', label: 'Message Icon' },
+    { key: 'friendIconChallenge', label: 'Challenge Icon' },
+    { key: 'friendIconReport', label: 'Report Icon' },
+    { key: 'friendAddBg', label: 'Add Friend Button' },
+    { key: 'friendAddText', label: 'Add Friend Text' },
+  ],
+  request: [
+    { key: 'requestBg', label: 'Card Background' },
+    { key: 'requestBorder', label: 'Card Border' },
+    { key: 'requestUsername', label: 'Username' },
+    { key: 'requestSubtitle', label: 'Subtitle' },
+    { key: 'requestAcceptBg', label: 'Accept Button Bg' },
+    { key: 'requestAcceptIcon', label: 'Accept Icon' },
+    { key: 'requestDeclineBg', label: 'Decline Button Bg' },
+    { key: 'requestDeclineIcon', label: 'Decline Icon' },
+    { key: 'requestPendingBadgeBg', label: 'Pending Badge Bg' },
+    { key: 'requestPendingBadgeText', label: 'Pending Badge Text' },
+  ],
+  activity: [
+    { key: 'activityBg', label: 'Card Background' },
+    { key: 'activityBorder', label: 'Card Border' },
+    { key: 'activityAvatarBg', label: 'Avatar Background' },
+    { key: 'activityUsername', label: 'Username' },
+    { key: 'activityText', label: 'Event Text' },
+    { key: 'activityTimestamp', label: 'Timestamp' },
+    { key: 'activityIcon', label: 'Event Icon' },
+  ],
+  challenge: [
+    { key: 'challengeBg', label: 'Card Background' },
+    { key: 'challengeBorder', label: 'Card Border' },
+    { key: 'challengeUsername', label: 'Opponent Username' },
+    { key: 'challengeSubtitle', label: 'Subtitle (Surah / Qs)' },
+    { key: 'challengeBadgeBg', label: 'Status Badge Bg' },
+    { key: 'challengeBadgeText', label: 'Status Badge Text' },
+    { key: 'challengeScoreBg', label: 'Score Box Bg' },
+    { key: 'challengeScoreText', label: 'Score Value' },
+    { key: 'challengeScoreLabel', label: 'Score Label' },
+    { key: 'challengeCtaBg', label: 'Play CTA Bg' },
+    { key: 'challengeCtaText', label: 'Play CTA Text' },
+  ],
+  league: [
+    { key: 'leagueBg', label: 'Card Background' },
+    { key: 'leagueBorder', label: 'Card Border' },
+    { key: 'leagueIconBg', label: 'Trophy Tile Bg' },
+    { key: 'leagueIcon', label: 'Trophy Icon' },
+    { key: 'leagueName', label: 'League Name' },
+    { key: 'leagueMeta', label: 'Creator / Members' },
+    { key: 'leagueBadgeBg', label: 'Count Badge Bg' },
+    { key: 'leagueBadgeText', label: 'Count Badge Text' },
+  ],
+  chat: [
+    { key: 'chatHeaderBg', label: 'Header Background' },
+    { key: 'chatHeaderText', label: 'Header Text' },
+    { key: 'chatMineBg', label: 'My Bubble Bg' },
+    { key: 'chatMineText', label: 'My Bubble Text' },
+    { key: 'chatMineTimestamp', label: 'My Timestamp' },
+    { key: 'chatTheirsBg', label: 'Their Bubble Bg' },
+    { key: 'chatTheirsBorder', label: 'Their Bubble Border' },
+    { key: 'chatTheirsText', label: 'Their Bubble Text' },
+    { key: 'chatTheirsTimestamp', label: 'Their Timestamp' },
+    { key: 'chatInputBg', label: 'Input Background' },
+    { key: 'chatInputText', label: 'Input Text' },
+    { key: 'chatSendBg', label: 'Send Button Bg' },
+    { key: 'chatSendIcon', label: 'Send Icon' },
+  ],
+};
+
 const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) => {
   const { isAuthenticated, updateSettings } = useProfile();
   const [surahTheme, setSurahTheme] = useState<SurahThemeColors>(() => loadSurahTheme());
   const [learnTheme, setLearnTheme] = useState<LearnStudioTheme>(() => loadLearnStudioTheme());
+  const [friendsTheme, setFriendsTheme] = useState<FriendsStudioTheme>(() => loadFriendsStudioTheme());
   const [mainTab, setMainTab] = useState<MainTab>('surah');
   const [surahSubTab, setSurahSubTab] = useState<SurahSubTab>('card');
   const [learnSubTab, setLearnSubTab] = useState<LearnSubTab>('quiz');
+  const [friendsSubTab, setFriendsSubTab] = useState<FriendsSubTab>('friend');
 
   // Apply + persist surah
   useEffect(() => {
