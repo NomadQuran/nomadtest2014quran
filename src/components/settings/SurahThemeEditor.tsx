@@ -302,10 +302,12 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
   const [surahTheme, setSurahTheme] = useState<SurahThemeColors>(() => loadSurahTheme());
   const [learnTheme, setLearnTheme] = useState<LearnStudioTheme>(() => loadLearnStudioTheme());
   const [friendsTheme, setFriendsTheme] = useState<FriendsStudioTheme>(() => loadFriendsStudioTheme());
+  const [mainAppTheme, setMainAppTheme] = useState<MainAppTheme>(() => loadMainAppTheme());
   const [mainTab, setMainTab] = useState<MainTab>('surah');
   const [surahSubTab, setSurahSubTab] = useState<SurahSubTab>('card');
   const [learnSubTab, setLearnSubTab] = useState<LearnSubTab>('quiz');
   const [friendsSubTab, setFriendsSubTab] = useState<FriendsSubTab>('friend');
+  const [mainSubTab, setMainSubTab] = useState<MainSubTab>('brand');
 
   // Apply + persist surah
   useEffect(() => {
