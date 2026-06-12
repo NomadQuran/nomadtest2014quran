@@ -591,14 +591,34 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
       )}
 
       {mainTab === 'main' && (
-        <div className="flex-1 flex items-center justify-center p-8 text-center">
-          <div className="space-y-2">
-            <p className="text-sm font-medium">Coming next</p>
-            <p className="text-xs text-muted-foreground max-w-xs">
-              Global app tokens — background, primary, borders.
-            </p>
+        <>
+          <div className="grid grid-cols-3 gap-1 px-2 pt-2 bg-background/95">
+            {mainSubTabs.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setMainSubTab(t.id)}
+                className={cn(
+                  'py-1.5 rounded-md text-[11px] font-medium transition-all border',
+                  mainSubTab === t.id
+                    ? 'border-primary bg-primary/10 text-primary'
+                    : 'border-border text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
-        </div>
+          <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
+            <PreviewHeading />
+            <MainAppPreview theme={mainAppTheme} surface={mainSubTab} />
+          </div>
+          <FieldList
+            fields={MAIN_FIELDS[mainSubTab] as any}
+            theme={mainAppTheme as unknown as Record<string, string>}
+            onChange={updateMainApp as any}
+            onResetSection={resetCurrent}
+          />
+        </>
       )}
     </div>,
     document.body
