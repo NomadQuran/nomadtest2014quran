@@ -51,6 +51,7 @@ type LearnSubTab =
   | 'quiz' | 'flashFront' | 'flashBack' | 'fill' | 'recitation';
 type FriendsSubTab =
   | 'friend' | 'request' | 'activity' | 'challenge' | 'league' | 'chat';
+type MainSubTab = 'brand' | 'surfaces' | 'text';
 
 interface FieldDef<K extends string> { key: K; label: string }
 
