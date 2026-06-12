@@ -448,6 +448,12 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     { id: 'chat', label: 'Chat Bubble' },
   ];
 
+  const mainSubTabs: { id: MainSubTab; label: string }[] = [
+    { id: 'brand', label: 'Brand' },
+    { id: 'surfaces', label: 'Surfaces' },
+    { id: 'text', label: 'Text' },
+  ];
+
   return createPortal(
     <div
       className="fixed inset-0 z-[300] bg-background flex flex-col scrollbar-none"
