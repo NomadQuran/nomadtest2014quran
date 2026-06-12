@@ -278,6 +278,25 @@ const FRIENDS_FIELDS: Record<FriendsSubTab, FieldDef<keyof FriendsStudioTheme>[]
   ],
 };
 
+// ── Main app field definitions ─────────────────────────────────────
+const MAIN_FIELDS: Record<MainSubTab, FieldDef<keyof MainAppTheme>[]> = {
+  brand: [
+    { key: 'primary', label: 'Primary' },
+    { key: 'secondary', label: 'Secondary' },
+    { key: 'accent', label: 'Accent' },
+  ],
+  surfaces: [
+    { key: 'background', label: 'App Background' },
+    { key: 'card', label: 'Card' },
+    { key: 'muted', label: 'Muted Surface' },
+    { key: 'border', label: 'Border / Input' },
+  ],
+  text: [
+    { key: 'foreground', label: 'Foreground Text' },
+    { key: 'mutedForeground', label: 'Muted Text' },
+  ],
+};
+
 const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) => {
   const { isAuthenticated, updateSettings } = useProfile();
   const [surahTheme, setSurahTheme] = useState<SurahThemeColors>(() => loadSurahTheme());
