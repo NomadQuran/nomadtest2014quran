@@ -327,6 +327,12 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     saveFriendsStudioTheme(friendsTheme);
   }, [friendsTheme]);
 
+  // Apply + persist main app
+  useEffect(() => {
+    applyMainAppThemeToDom(mainAppTheme);
+    saveMainAppTheme(mainAppTheme);
+  }, [mainAppTheme]);
+
   // Debounced cloud sync
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -335,10 +341,11 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
         surah_theme: surahTheme as any,
         learn_studio_theme: learnTheme as any,
         friends_studio_theme: friendsTheme as any,
+        main_app_theme: mainAppTheme as any,
       } as any);
     }, 600);
     return () => clearTimeout(t);
-  }, [surahTheme, learnTheme, friendsTheme, isAuthenticated, updateSettings]);
+  }, [surahTheme, learnTheme, friendsTheme, mainAppTheme, isAuthenticated, updateSettings]);
 
   const updateSurah = (key: keyof SurahThemeColors, value: string) =>
     setSurahTheme((p) => ({ ...p, [key]: value }));
@@ -346,6 +353,8 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     setLearnTheme((p) => ({ ...p, [key]: value }));
   const updateFriends = (key: keyof FriendsStudioTheme, value: string) =>
     setFriendsTheme((p) => ({ ...p, [key]: value }));
+  const updateMainApp = (key: keyof MainAppTheme, value: string) =>
+    setMainAppTheme((p) => ({ ...p, [key]: value }));
 
   const resetCurrent = () => {
     if (mainTab === 'surah') {
