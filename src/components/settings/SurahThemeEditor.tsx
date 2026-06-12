@@ -1184,4 +1184,92 @@ const ChatBubblePreview: React.FC = () => (
   </div>
 );
 
+
+// ── Main app preview ───────────────────────────────────────────────
+const MainAppPreview: React.FC<{ theme: MainAppTheme; surface: MainSubTab }> = ({ theme, surface }) => {
+  return (
+    <div
+      className="rounded-2xl p-3 border space-y-2"
+      style={{
+        backgroundColor: `hsl(${theme.background})`,
+        borderColor: `hsl(${theme.border})`,
+      }}
+    >
+      {/* Card */}
+      <div
+        className="rounded-xl p-3 border flex items-center gap-3"
+        style={{
+          backgroundColor: `hsl(${theme.card})`,
+          borderColor: `hsl(${theme.border})`,
+        }}
+      >
+        <div
+          className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold"
+          style={{
+            backgroundColor: `hsl(${theme.primary})`,
+            color: `hsl(${theme.background})`,
+          }}
+        >
+          N
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold leading-tight" style={{ color: `hsl(${theme.foreground})` }}>
+            Sample card title
+          </p>
+          <p className="text-[11px] leading-tight" style={{ color: `hsl(${theme.mutedForeground})` }}>
+            Muted helper text
+          </p>
+        </div>
+      </div>
+
+      {/* Buttons row */}
+      <div className="flex gap-2">
+        <button
+          className="flex-1 h-8 rounded-lg text-xs font-medium"
+          style={{
+            backgroundColor: `hsl(${theme.primary})`,
+            color: `hsl(${theme.background})`,
+          }}
+        >
+          Primary
+        </button>
+        <button
+          className="flex-1 h-8 rounded-lg text-xs font-medium"
+          style={{
+            backgroundColor: `hsl(${theme.secondary})`,
+            color: `hsl(${theme.background})`,
+          }}
+        >
+          Secondary
+        </button>
+        <button
+          className="flex-1 h-8 rounded-lg text-xs font-medium"
+          style={{
+            backgroundColor: `hsl(${theme.accent})`,
+            color: `hsl(${theme.background})`,
+          }}
+        >
+          Accent
+        </button>
+      </div>
+
+      {/* Muted surface row */}
+      <div
+        className="rounded-lg px-3 py-2 text-[11px]"
+        style={{
+          backgroundColor: `hsl(${theme.muted})`,
+          color: `hsl(${theme.mutedForeground})`,
+        }}
+      >
+        Muted surface — used for inputs, chips, hover states.
+      </div>
+
+      {/* Highlight ring for selected sub-tab */}
+      <p className="text-[10px] text-center uppercase tracking-wide" style={{ color: `hsl(${theme.mutedForeground})` }}>
+        Editing: {surface}
+      </p>
+    </div>
+  );
+};
+
 export default SurahThemeEditor;
