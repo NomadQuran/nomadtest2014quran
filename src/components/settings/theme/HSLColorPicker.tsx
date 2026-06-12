@@ -8,19 +8,41 @@ export interface HSLColor {
   h: number;
   s: number;
   l: number;
+  a: number; // 0..1
 }
 
+/**
+ * Accepts:
+ *   "H S% L%"
+ *   "H S% L% / A"      (A as 0..1)
+ *   "H S% L% / A%"     (A as 0..100)
+ */
 export const parseHSL = (hslString: string): HSLColor => {
-  const parts = hslString.split(' ');
+  if (!hslString) return { h: 0, s: 0, l: 50, a: 1 };
+  const [colorPart, alphaPart] = hslString.split('/').map((s) => s.trim());
+  const parts = colorPart.split(/\s+/);
+  let a = 1;
+  if (alphaPart) {
+    if (alphaPart.endsWith('%')) {
+      a = (parseFloat(alphaPart) || 0) / 100;
+    } else {
+      a = parseFloat(alphaPart);
+      if (Number.isNaN(a)) a = 1;
+    }
+  }
   return {
     h: parseInt(parts[0]) || 0,
     s: parseInt(parts[1]) || 0,
     l: parseInt(parts[2]) || 50,
+    a: Math.max(0, Math.min(1, a)),
   };
 };
 
 export const hslToString = (hsl: HSLColor): string => {
-  return `${hsl.h} ${hsl.s}% ${hsl.l}%`;
+  const base = `${hsl.h} ${hsl.s}% ${hsl.l}%`;
+  // Keep backward-compatible format when fully opaque.
+  if (hsl.a >= 1) return base;
+  return `${base} / ${Math.round(hsl.a * 100) / 100}`;
 };
 
 interface HSLColorPickerProps {
@@ -34,17 +56,10 @@ const HSLColorPicker: React.FC<HSLColorPickerProps> = ({ label, icon, value, onC
   const [isOpen, setIsOpen] = useState(false);
   const hsl = parseHSL(value);
 
-  const updateHue = (newHue: number[]) => {
-    onChange(hslToString({ ...hsl, h: newHue[0] }));
-  };
-
-  const updateSaturation = (newSat: number[]) => {
-    onChange(hslToString({ ...hsl, s: newSat[0] }));
-  };
-
-  const updateLightness = (newLight: number[]) => {
-    onChange(hslToString({ ...hsl, l: newLight[0] }));
-  };
+  const updateHue = (n: number[]) => onChange(hslToString({ ...hsl, h: n[0] }));
+  const updateSaturation = (n: number[]) => onChange(hslToString({ ...hsl, s: n[0] }));
+  const updateLightness = (n: number[]) => onChange(hslToString({ ...hsl, l: n[0] }));
+  const updateAlpha = (n: number[]) => onChange(hslToString({ ...hsl, a: n[0] / 100 }));
 
   const hueGradient = `linear-gradient(to right, 
     hsl(0, ${hsl.s}%, ${hsl.l}%), 
@@ -67,22 +82,35 @@ const HSLColorPicker: React.FC<HSLColorPickerProps> = ({ label, icon, value, onC
     hsl(${hsl.h}, ${hsl.s}%, 100%)
   )`;
 
+  const alphaGradient = `linear-gradient(to right,
+    hsla(${hsl.h}, ${hsl.s}%, ${hsl.l}%, 0),
+    hsla(${hsl.h}, ${hsl.s}%, ${hsl.l}%, 1)
+  )`;
+
+  const checkerboard =
+    'conic-gradient(#ccc 0 25%, #fff 0 50%, #ccc 0 75%, #fff 0) 0 0/8px 8px';
+
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <CollapsibleTrigger asChild>
         <button className="w-full flex items-center justify-between p-3 rounded-xl border border-border hover:border-primary/50 transition-all bg-card">
           <div className="flex items-center gap-3">
-            <div 
+            <div
               className="w-8 h-8 rounded-lg border-2 border-border shadow-sm"
-              style={{ backgroundColor: `hsl(${value})` }}
-            />
+              style={{ background: checkerboard }}
+            >
+              <div
+                className="w-full h-full rounded-md"
+                style={{ backgroundColor: `hsl(${hslToString(hsl)})` }}
+              />
+            </div>
             <div className="text-left">
               <div className="flex items-center gap-2">
                 {icon}
                 <span className="font-medium text-xs">{label}</span>
               </div>
               <span className="text-[10px] text-muted-foreground">
-                H:{hsl.h}° S:{hsl.s}% L:{hsl.l}%
+                H:{hsl.h}° S:{hsl.s}% L:{hsl.l}% A:{Math.round(hsl.a * 100)}%
               </span>
             </div>
           </div>
@@ -101,7 +129,7 @@ const HSLColorPicker: React.FC<HSLColorPickerProps> = ({ label, icon, value, onC
               <span className="text-[10px] font-mono bg-muted px-1.5 py-0.5 rounded">{hsl.h}°</span>
             </div>
             <div className="relative">
-              <div 
+              <div
                 className="absolute inset-0 rounded-full h-2 top-1/2 -translate-y-1/2"
                 style={{ background: hueGradient }}
               />
@@ -122,7 +150,7 @@ const HSLColorPicker: React.FC<HSLColorPickerProps> = ({ label, icon, value, onC
               <span className="text-[10px] font-mono bg-muted px-1.5 py-0.5 rounded">{hsl.s}%</span>
             </div>
             <div className="relative">
-              <div 
+              <div
                 className="absolute inset-0 rounded-full h-2 top-1/2 -translate-y-1/2"
                 style={{ background: satGradient }}
               />
@@ -143,13 +171,40 @@ const HSLColorPicker: React.FC<HSLColorPickerProps> = ({ label, icon, value, onC
               <span className="text-[10px] font-mono bg-muted px-1.5 py-0.5 rounded">{hsl.l}%</span>
             </div>
             <div className="relative">
-              <div 
+              <div
                 className="absolute inset-0 rounded-full h-2 top-1/2 -translate-y-1/2"
                 style={{ background: lightGradient }}
               />
               <Slider
                 value={[hsl.l]}
                 onValueChange={updateLightness}
+                min={0}
+                max={100}
+                step={1}
+                className="relative [&>span:first-child]:bg-transparent [&>span:first-child>span]:bg-transparent"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <Label className="text-[10px] text-muted-foreground">Opacity</Label>
+              <span className="text-[10px] font-mono bg-muted px-1.5 py-0.5 rounded">
+                {Math.round(hsl.a * 100)}%
+              </span>
+            </div>
+            <div className="relative">
+              <div
+                className="absolute inset-0 rounded-full h-2 top-1/2 -translate-y-1/2 overflow-hidden"
+                style={{ background: checkerboard }}
+              />
+              <div
+                className="absolute inset-0 rounded-full h-2 top-1/2 -translate-y-1/2"
+                style={{ background: alphaGradient }}
+              />
+              <Slider
+                value={[Math.round(hsl.a * 100)]}
+                onValueChange={updateAlpha}
                 min={0}
                 max={100}
                 step={1}
