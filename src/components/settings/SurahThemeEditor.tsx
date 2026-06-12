@@ -29,6 +29,14 @@ import {
   DEFAULT_FRIENDS_STUDIO_THEME,
   type FriendsStudioTheme,
 } from '@/lib/friendsStudioTheme';
+import {
+  loadMainAppTheme,
+  saveMainAppTheme,
+  applyMainAppThemeToDom,
+  resetMainAppTheme,
+  DEFAULT_MAIN_APP_THEME,
+  type MainAppTheme,
+} from '@/lib/mainAppTheme';
 import { toast } from 'sonner';
 
 interface SurahThemeEditorProps {
