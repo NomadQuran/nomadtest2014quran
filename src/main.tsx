@@ -6,6 +6,7 @@ import { preloadKfgqpcData } from "./lib/kfgqpcData";
 import "./lib/surahTheme";
 import "./lib/learnStudioTheme";
 import "./lib/friendsStudioTheme";
+import "./lib/mainAppTheme";
 
 // Pre-load KFGQPC Arabic text dataset for faster first surah load
 preloadKfgqpcData();

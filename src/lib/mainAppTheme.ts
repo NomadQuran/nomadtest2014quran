@@ -80,3 +80,8 @@ export function applyMainAppThemeToDom(theme: MainAppTheme, root: HTMLElement = 
 export function resetMainAppTheme(): MainAppTheme {
   return { ...DEFAULT_MAIN_APP_THEME };
 }
+
+// Eager apply on import so saved tokens paint before React mounts.
+if (typeof window !== 'undefined') {
+  try { applyMainAppThemeToDom(loadMainAppTheme()); } catch { /* ignore */ }
+}
