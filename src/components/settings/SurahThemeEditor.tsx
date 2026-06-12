@@ -29,6 +29,14 @@ import {
   DEFAULT_FRIENDS_STUDIO_THEME,
   type FriendsStudioTheme,
 } from '@/lib/friendsStudioTheme';
+import {
+  loadMainAppTheme,
+  saveMainAppTheme,
+  applyMainAppThemeToDom,
+  resetMainAppTheme,
+  DEFAULT_MAIN_APP_THEME,
+  type MainAppTheme,
+} from '@/lib/mainAppTheme';
 import { toast } from 'sonner';
 
 interface SurahThemeEditorProps {
@@ -43,6 +51,7 @@ type LearnSubTab =
   | 'quiz' | 'flashFront' | 'flashBack' | 'fill' | 'recitation';
 type FriendsSubTab =
   | 'friend' | 'request' | 'activity' | 'challenge' | 'league' | 'chat';
+type MainSubTab = 'brand' | 'surfaces' | 'text';
 
 interface FieldDef<K extends string> { key: K; label: string }
 
@@ -269,15 +278,36 @@ const FRIENDS_FIELDS: Record<FriendsSubTab, FieldDef<keyof FriendsStudioTheme>[]
   ],
 };
 
+// ── Main app field definitions ─────────────────────────────────────
+const MAIN_FIELDS: Record<MainSubTab, FieldDef<keyof MainAppTheme>[]> = {
+  brand: [
+    { key: 'primary', label: 'Primary' },
+    { key: 'secondary', label: 'Secondary' },
+    { key: 'accent', label: 'Accent' },
+  ],
+  surfaces: [
+    { key: 'background', label: 'App Background' },
+    { key: 'card', label: 'Card' },
+    { key: 'muted', label: 'Muted Surface' },
+    { key: 'border', label: 'Border / Input' },
+  ],
+  text: [
+    { key: 'foreground', label: 'Foreground Text' },
+    { key: 'mutedForeground', label: 'Muted Text' },
+  ],
+};
+
 const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) => {
   const { isAuthenticated, updateSettings } = useProfile();
   const [surahTheme, setSurahTheme] = useState<SurahThemeColors>(() => loadSurahTheme());
   const [learnTheme, setLearnTheme] = useState<LearnStudioTheme>(() => loadLearnStudioTheme());
   const [friendsTheme, setFriendsTheme] = useState<FriendsStudioTheme>(() => loadFriendsStudioTheme());
+  const [mainAppTheme, setMainAppTheme] = useState<MainAppTheme>(() => loadMainAppTheme());
   const [mainTab, setMainTab] = useState<MainTab>('surah');
   const [surahSubTab, setSurahSubTab] = useState<SurahSubTab>('card');
   const [learnSubTab, setLearnSubTab] = useState<LearnSubTab>('quiz');
   const [friendsSubTab, setFriendsSubTab] = useState<FriendsSubTab>('friend');
+  const [mainSubTab, setMainSubTab] = useState<MainSubTab>('brand');
 
   // Apply + persist surah
   useEffect(() => {
@@ -297,6 +327,12 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     saveFriendsStudioTheme(friendsTheme);
   }, [friendsTheme]);
 
+  // Apply + persist main app
+  useEffect(() => {
+    applyMainAppThemeToDom(mainAppTheme);
+    saveMainAppTheme(mainAppTheme);
+  }, [mainAppTheme]);
+
   // Debounced cloud sync
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -305,10 +341,11 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
         surah_theme: surahTheme as any,
         learn_studio_theme: learnTheme as any,
         friends_studio_theme: friendsTheme as any,
+        main_app_theme: mainAppTheme as any,
       } as any);
     }, 600);
     return () => clearTimeout(t);
-  }, [surahTheme, learnTheme, friendsTheme, isAuthenticated, updateSettings]);
+  }, [surahTheme, learnTheme, friendsTheme, mainAppTheme, isAuthenticated, updateSettings]);
 
   const updateSurah = (key: keyof SurahThemeColors, value: string) =>
     setSurahTheme((p) => ({ ...p, [key]: value }));
@@ -316,6 +353,8 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     setLearnTheme((p) => ({ ...p, [key]: value }));
   const updateFriends = (key: keyof FriendsStudioTheme, value: string) =>
     setFriendsTheme((p) => ({ ...p, [key]: value }));
+  const updateMainApp = (key: keyof MainAppTheme, value: string) =>
+    setMainAppTheme((p) => ({ ...p, [key]: value }));
 
   const resetCurrent = () => {
     if (mainTab === 'surah') {
@@ -340,6 +379,13 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
         fields.forEach((f) => { (next as any)[f.key] = DEFAULT_FRIENDS_STUDIO_THEME[f.key]; });
         return next;
       });
+    } else if (mainTab === 'main') {
+      const fields = MAIN_FIELDS[mainSubTab];
+      setMainAppTheme((prev) => {
+        const next = { ...prev };
+        fields.forEach((f) => { (next as any)[f.key] = DEFAULT_MAIN_APP_THEME[f.key]; });
+        return next;
+      });
     }
     toast.success('Reset section colors');
   };
@@ -351,6 +397,9 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     } else if (mainTab === 'friends') {
       setFriendsTheme(resetFriendsStudioTheme());
       toast.success('Reset all Friends colors');
+    } else if (mainTab === 'main') {
+      setMainAppTheme(resetMainAppTheme());
+      toast.success('Reset all Main colors');
     } else {
       setSurahTheme(resetSurahTheme());
       toast.success('Reset all Surah colors');
@@ -397,6 +446,12 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     { id: 'challenge', label: 'Battle Card' },
     { id: 'league', label: 'League Card' },
     { id: 'chat', label: 'Chat Bubble' },
+  ];
+
+  const mainSubTabs: { id: MainSubTab; label: string }[] = [
+    { id: 'brand', label: 'Brand' },
+    { id: 'surfaces', label: 'Surfaces' },
+    { id: 'text', label: 'Text' },
   ];
 
   return createPortal(
@@ -536,14 +591,34 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
       )}
 
       {mainTab === 'main' && (
-        <div className="flex-1 flex items-center justify-center p-8 text-center">
-          <div className="space-y-2">
-            <p className="text-sm font-medium">Coming next</p>
-            <p className="text-xs text-muted-foreground max-w-xs">
-              Global app tokens — background, primary, borders.
-            </p>
+        <>
+          <div className="grid grid-cols-3 gap-1 px-2 pt-2 bg-background/95">
+            {mainSubTabs.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setMainSubTab(t.id)}
+                className={cn(
+                  'py-1.5 rounded-md text-[11px] font-medium transition-all border',
+                  mainSubTab === t.id
+                    ? 'border-primary bg-primary/10 text-primary'
+                    : 'border-border text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
-        </div>
+          <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
+            <PreviewHeading />
+            <MainAppPreview theme={mainAppTheme} surface={mainSubTab} />
+          </div>
+          <FieldList
+            fields={MAIN_FIELDS[mainSubTab] as any}
+            theme={mainAppTheme as unknown as Record<string, string>}
+            onChange={updateMainApp as any}
+            onResetSection={resetCurrent}
+          />
+        </>
       )}
     </div>,
     document.body
@@ -1108,5 +1183,93 @@ const ChatBubblePreview: React.FC = () => (
     </div>
   </div>
 );
+
+
+// ── Main app preview ───────────────────────────────────────────────
+const MainAppPreview: React.FC<{ theme: MainAppTheme; surface: MainSubTab }> = ({ theme, surface }) => {
+  return (
+    <div
+      className="rounded-2xl p-3 border space-y-2"
+      style={{
+        backgroundColor: `hsl(${theme.background})`,
+        borderColor: `hsl(${theme.border})`,
+      }}
+    >
+      {/* Card */}
+      <div
+        className="rounded-xl p-3 border flex items-center gap-3"
+        style={{
+          backgroundColor: `hsl(${theme.card})`,
+          borderColor: `hsl(${theme.border})`,
+        }}
+      >
+        <div
+          className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold"
+          style={{
+            backgroundColor: `hsl(${theme.primary})`,
+            color: `hsl(${theme.background})`,
+          }}
+        >
+          N
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold leading-tight" style={{ color: `hsl(${theme.foreground})` }}>
+            Sample card title
+          </p>
+          <p className="text-[11px] leading-tight" style={{ color: `hsl(${theme.mutedForeground})` }}>
+            Muted helper text
+          </p>
+        </div>
+      </div>
+
+      {/* Buttons row */}
+      <div className="flex gap-2">
+        <button
+          className="flex-1 h-8 rounded-lg text-xs font-medium"
+          style={{
+            backgroundColor: `hsl(${theme.primary})`,
+            color: `hsl(${theme.background})`,
+          }}
+        >
+          Primary
+        </button>
+        <button
+          className="flex-1 h-8 rounded-lg text-xs font-medium"
+          style={{
+            backgroundColor: `hsl(${theme.secondary})`,
+            color: `hsl(${theme.background})`,
+          }}
+        >
+          Secondary
+        </button>
+        <button
+          className="flex-1 h-8 rounded-lg text-xs font-medium"
+          style={{
+            backgroundColor: `hsl(${theme.accent})`,
+            color: `hsl(${theme.background})`,
+          }}
+        >
+          Accent
+        </button>
+      </div>
+
+      {/* Muted surface row */}
+      <div
+        className="rounded-lg px-3 py-2 text-[11px]"
+        style={{
+          backgroundColor: `hsl(${theme.muted})`,
+          color: `hsl(${theme.mutedForeground})`,
+        }}
+      >
+        Muted surface — used for inputs, chips, hover states.
+      </div>
+
+      {/* Highlight ring for selected sub-tab */}
+      <p className="text-[10px] text-center uppercase tracking-wide" style={{ color: `hsl(${theme.mutedForeground})` }}>
+        Editing: {surface}
+      </p>
+    </div>
+  );
+};
 
 export default SurahThemeEditor;
