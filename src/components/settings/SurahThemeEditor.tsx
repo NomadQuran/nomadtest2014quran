@@ -379,6 +379,13 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
         fields.forEach((f) => { (next as any)[f.key] = DEFAULT_FRIENDS_STUDIO_THEME[f.key]; });
         return next;
       });
+    } else if (mainTab === 'main') {
+      const fields = MAIN_FIELDS[mainSubTab];
+      setMainAppTheme((prev) => {
+        const next = { ...prev };
+        fields.forEach((f) => { (next as any)[f.key] = DEFAULT_MAIN_APP_THEME[f.key]; });
+        return next;
+      });
     }
     toast.success('Reset section colors');
   };
@@ -390,6 +397,9 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     } else if (mainTab === 'friends') {
       setFriendsTheme(resetFriendsStudioTheme());
       toast.success('Reset all Friends colors');
+    } else if (mainTab === 'main') {
+      setMainAppTheme(resetMainAppTheme());
+      toast.success('Reset all Main colors');
     } else {
       setSurahTheme(resetSurahTheme());
       toast.success('Reset all Surah colors');
