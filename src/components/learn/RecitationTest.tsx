@@ -89,6 +89,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
 
       {/* Arabic Text Card */}
       <div
+        data-opc="learn-recitation"
         className="w-full rounded-2xl p-6 shadow-soft border backdrop-blur-md"
         style={{ backgroundColor: 'hsl(var(--learn-studio-rec-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-rec-border) / 0.6)' }}
       >
