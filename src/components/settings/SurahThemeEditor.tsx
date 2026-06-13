@@ -698,6 +698,44 @@ const PreviewHeading: React.FC = () => (
   </p>
 );
 
+interface OpacityPanelProps {
+  opacityKey: OpacityKey | null;
+  value: number;
+  onChange: (v: number) => void;
+}
+const OpacityPanel: React.FC<OpacityPanelProps> = ({ opacityKey, value, onChange }) => {
+  if (!opacityKey) return null;
+  const pct = Math.round((value ?? 1) * 100);
+  return (
+    <div className="px-3 pt-3 pb-2 border-b border-border/60 bg-background/95">
+      <div className="flex items-center justify-between mb-1.5">
+        <p className="text-[11px] font-medium text-muted-foreground">Component opacity</p>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-mono text-foreground tabular-nums">{pct}%</span>
+          <button
+            onClick={() => onChange(1)}
+            className="text-[10px] text-muted-foreground hover:text-foreground"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+      <Slider
+        value={[Math.round((value ?? 1) * 100)]}
+        min={0}
+        max={100}
+        step={1}
+        onValueChange={(v) => onChange((v[0] ?? 100) / 100)}
+      />
+    </div>
+  );
+};
+  <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1.5">
+    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+    Live preview
+  </p>
+);
+
 interface FieldListProps<T> {
   fields: FieldDef<keyof T & string>[];
   theme: T;
