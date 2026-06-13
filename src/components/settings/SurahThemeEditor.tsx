@@ -730,11 +730,6 @@ const OpacityPanel: React.FC<OpacityPanelProps> = ({ opacityKey, value, onChange
     </div>
   );
 };
-  <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1.5">
-    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-    Live preview
-  </p>
-);
 
 interface FieldListProps<T> {
   fields: FieldDef<keyof T & string>[];
