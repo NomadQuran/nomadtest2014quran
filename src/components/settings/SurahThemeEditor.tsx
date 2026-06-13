@@ -37,6 +37,15 @@ import {
   DEFAULT_MAIN_APP_THEME,
   type MainAppTheme,
 } from '@/lib/mainAppTheme';
+import {
+  loadOpacityMap,
+  saveOpacityMap,
+  applyOpacityMapToDom,
+  resetOpacityMap,
+  type ComponentOpacityMap,
+  type OpacityKey,
+} from '@/lib/componentOpacity';
+import { Slider } from '@/components/ui/slider';
 import { toast } from 'sonner';
 
 interface SurahThemeEditorProps {
@@ -308,6 +317,42 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
   const [learnSubTab, setLearnSubTab] = useState<LearnSubTab>('quiz');
   const [friendsSubTab, setFriendsSubTab] = useState<FriendsSubTab>('friend');
   const [mainSubTab, setMainSubTab] = useState<MainSubTab>('brand');
+  const [opacityMap, setOpacityMap] = useState<ComponentOpacityMap>(() => loadOpacityMap());
+
+  // Apply + persist component opacities
+  useEffect(() => {
+    applyOpacityMapToDom(opacityMap);
+    saveOpacityMap(opacityMap);
+  }, [opacityMap]);
+
+  const setOpacity = (key: OpacityKey, value: number) =>
+    setOpacityMap((p) => ({ ...p, [key]: value }));
+
+  const getCurrentOpacityKey = (): OpacityKey | null => {
+    if (mainTab === 'surah') {
+      return surahSubTab === 'card' ? 'surah-card'
+        : surahSubTab === 'ayah' ? 'surah-ayah' : 'surah-header';
+    }
+    if (mainTab === 'learn') {
+      const m: Record<LearnSubTab, OpacityKey> = {
+        practice: 'learn-practice', review: 'learn-review',
+        surahCard: 'learn-surah', courseCard: 'learn-course',
+        quiz: 'learn-quiz', flashFront: 'learn-flash-front',
+        flashBack: 'learn-flash-back', fill: 'learn-fill',
+        recitation: 'learn-recitation',
+      };
+      return m[learnSubTab];
+    }
+    if (mainTab === 'friends') {
+      const m: Record<FriendsSubTab, OpacityKey> = {
+        friend: 'friends-friend', request: 'friends-request',
+        activity: 'friends-activity', challenge: 'friends-challenge',
+        league: 'friends-league', chat: 'friends-chat',
+      };
+      return m[friendsSubTab];
+    }
+    return null;
+  };
 
   // Apply + persist surah
   useEffect(() => {
