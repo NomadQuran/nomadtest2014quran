@@ -558,8 +558,15 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
           </div>
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
             <PreviewHeading />
-            <SurahPreview surface={surahSubTab} />
+            <div data-opc={getCurrentOpacityKey() ?? undefined}>
+              <SurahPreview surface={surahSubTab} />
+            </div>
           </div>
+          <OpacityPanel
+            opacityKey={getCurrentOpacityKey()}
+            value={getCurrentOpacityKey() ? opacityMap[getCurrentOpacityKey() as OpacityKey] : 1}
+            onChange={(v) => { const k = getCurrentOpacityKey(); if (k) setOpacity(k, v); }}
+          />
           <FieldList
             fields={surahFields}
             theme={surahTheme as unknown as Record<string, string>}
@@ -591,8 +598,15 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
           </div>
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
             <PreviewHeading />
-            <LearnPreview surface={learnSubTab} />
+            <div data-opc={getCurrentOpacityKey() ?? undefined}>
+              <LearnPreview surface={learnSubTab} />
+            </div>
           </div>
+          <OpacityPanel
+            opacityKey={getCurrentOpacityKey()}
+            value={getCurrentOpacityKey() ? opacityMap[getCurrentOpacityKey() as OpacityKey] : 1}
+            onChange={(v) => { const k = getCurrentOpacityKey(); if (k) setOpacity(k, v); }}
+          />
           <FieldList
             fields={LEARN_FIELDS[learnSubTab] as any}
             theme={learnTheme as unknown as Record<string, string>}
@@ -624,8 +638,15 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
           </div>
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
             <PreviewHeading />
-            <FriendsPreview surface={friendsSubTab} />
+            <div data-opc={getCurrentOpacityKey() ?? undefined}>
+              <FriendsPreview surface={friendsSubTab} />
+            </div>
           </div>
+          <OpacityPanel
+            opacityKey={getCurrentOpacityKey()}
+            value={getCurrentOpacityKey() ? opacityMap[getCurrentOpacityKey() as OpacityKey] : 1}
+            onChange={(v) => { const k = getCurrentOpacityKey(); if (k) setOpacity(k, v); }}
+          />
           <FieldList
             fields={FRIENDS_FIELDS[friendsSubTab] as any}
             theme={friendsTheme as unknown as Record<string, string>}
