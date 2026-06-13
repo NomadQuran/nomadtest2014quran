@@ -229,6 +229,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   return (
     <div 
       ref={cardRef}
+      data-opc="surah-ayah"
       className={cn(
         "rounded-2xl p-5 shadow-soft border-2 transition-[border-color,box-shadow] duration-300",
         shouldAnimate && "animate-fade-in-up",

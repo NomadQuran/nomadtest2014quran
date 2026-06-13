@@ -47,6 +47,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
       >
         {/* Front - Arabic */}
         <div
+          data-opc="learn-flash-front"
           className="w-full rounded-3xl p-6 shadow-card border border-border backdrop-blur-md flex flex-col min-h-[420px]"
           style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--learn-studio-ff-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-ff-border) / 0.6)' }}
         >
@@ -89,6 +90,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
 
         {/* Back - Translation */}
         <div
+          data-opc="learn-flash-back"
           className="absolute inset-0 rounded-3xl p-6 shadow-card flex flex-col min-h-[420px]"
           style={{ 
             backfaceVisibility: 'hidden',

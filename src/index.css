@@ -1347,3 +1347,25 @@ body:has(.fixed.inset-0.z-50) {
   background-repeat: no-repeat;
   background-attachment: scroll; /* Avoid fixed attachment issues on mobile */
 }
+
+/* ── Per-component opacity (Theme Studio) ─────────────────────────
+   Each component carries data-opc="<key>"; its CSS var is set on :root
+   by src/lib/componentOpacity.ts. */
+[data-opc="surah-card"]       { opacity: var(--opacity-surah-card, 1); }
+[data-opc="surah-ayah"]       { opacity: var(--opacity-surah-ayah, 1); }
+[data-opc="surah-header"]     { opacity: var(--opacity-surah-header, 1); }
+[data-opc="learn-practice"]   { opacity: var(--opacity-learn-practice, 1); }
+[data-opc="learn-review"]     { opacity: var(--opacity-learn-review, 1); }
+[data-opc="learn-surah"]      { opacity: var(--opacity-learn-surah, 1); }
+[data-opc="learn-course"]     { opacity: var(--opacity-learn-course, 1); }
+[data-opc="learn-quiz"]       { opacity: var(--opacity-learn-quiz, 1); }
+[data-opc="learn-flash-front"]{ opacity: var(--opacity-learn-flash-front, 1); }
+[data-opc="learn-flash-back"] { opacity: var(--opacity-learn-flash-back, 1); }
+[data-opc="learn-fill"]       { opacity: var(--opacity-learn-fill, 1); }
+[data-opc="learn-recitation"] { opacity: var(--opacity-learn-recitation, 1); }
+[data-opc="friends-friend"]   { opacity: var(--opacity-friends-friend, 1); }
+[data-opc="friends-request"]  { opacity: var(--opacity-friends-request, 1); }
+[data-opc="friends-activity"] { opacity: var(--opacity-friends-activity, 1); }
+[data-opc="friends-challenge"]{ opacity: var(--opacity-friends-challenge, 1); }
+[data-opc="friends-league"]   { opacity: var(--opacity-friends-league, 1); }
+[data-opc="friends-chat"]     { opacity: var(--opacity-friends-chat, 1); }

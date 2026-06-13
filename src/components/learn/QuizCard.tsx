@@ -244,6 +244,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
   if (mode === 'audio') {
     return (
       <div
+        data-opc="learn-quiz"
         className="w-full max-w-md mx-auto rounded-3xl p-5 sm:p-7 shadow-card border backdrop-blur-md flex flex-col"
         style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-quiz-border) / 0.6)' }}
       >
@@ -371,6 +372,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
   if (mode === 'choice') {
     return (
       <div
+        data-opc="learn-quiz"
         className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
         style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-quiz-border) / 0.6)' }}
       >
@@ -448,6 +450,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
   
   return (
     <div
+      data-opc="learn-fill"
       className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
       style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-fill-border) / 0.6)' }}
     >

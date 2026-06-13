@@ -37,6 +37,15 @@ import {
   DEFAULT_MAIN_APP_THEME,
   type MainAppTheme,
 } from '@/lib/mainAppTheme';
+import {
+  loadOpacityMap,
+  saveOpacityMap,
+  applyOpacityMapToDom,
+  resetOpacityMap,
+  type ComponentOpacityMap,
+  type OpacityKey,
+} from '@/lib/componentOpacity';
+import { Slider } from '@/components/ui/slider';
 import { toast } from 'sonner';
 
 interface SurahThemeEditorProps {
@@ -308,6 +317,42 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
   const [learnSubTab, setLearnSubTab] = useState<LearnSubTab>('quiz');
   const [friendsSubTab, setFriendsSubTab] = useState<FriendsSubTab>('friend');
   const [mainSubTab, setMainSubTab] = useState<MainSubTab>('brand');
+  const [opacityMap, setOpacityMap] = useState<ComponentOpacityMap>(() => loadOpacityMap());
+
+  // Apply + persist component opacities
+  useEffect(() => {
+    applyOpacityMapToDom(opacityMap);
+    saveOpacityMap(opacityMap);
+  }, [opacityMap]);
+
+  const setOpacity = (key: OpacityKey, value: number) =>
+    setOpacityMap((p) => ({ ...p, [key]: value }));
+
+  const getCurrentOpacityKey = (): OpacityKey | null => {
+    if (mainTab === 'surah') {
+      return surahSubTab === 'card' ? 'surah-card'
+        : surahSubTab === 'ayah' ? 'surah-ayah' : 'surah-header';
+    }
+    if (mainTab === 'learn') {
+      const m: Record<LearnSubTab, OpacityKey> = {
+        practice: 'learn-practice', review: 'learn-review',
+        surahCard: 'learn-surah', courseCard: 'learn-course',
+        quiz: 'learn-quiz', flashFront: 'learn-flash-front',
+        flashBack: 'learn-flash-back', fill: 'learn-fill',
+        recitation: 'learn-recitation',
+      };
+      return m[learnSubTab];
+    }
+    if (mainTab === 'friends') {
+      const m: Record<FriendsSubTab, OpacityKey> = {
+        friend: 'friends-friend', request: 'friends-request',
+        activity: 'friends-activity', challenge: 'friends-challenge',
+        league: 'friends-league', chat: 'friends-chat',
+      };
+      return m[friendsSubTab];
+    }
+    return null;
+  };
 
   // Apply + persist surah
   useEffect(() => {
@@ -513,8 +558,15 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
           </div>
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
             <PreviewHeading />
-            <SurahPreview surface={surahSubTab} />
+            <div data-opc={getCurrentOpacityKey() ?? undefined}>
+              <SurahPreview surface={surahSubTab} />
+            </div>
           </div>
+          <OpacityPanel
+            opacityKey={getCurrentOpacityKey()}
+            value={getCurrentOpacityKey() ? opacityMap[getCurrentOpacityKey() as OpacityKey] : 1}
+            onChange={(v) => { const k = getCurrentOpacityKey(); if (k) setOpacity(k, v); }}
+          />
           <FieldList
             fields={surahFields}
             theme={surahTheme as unknown as Record<string, string>}
@@ -546,8 +598,15 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
           </div>
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
             <PreviewHeading />
-            <LearnPreview surface={learnSubTab} />
+            <div data-opc={getCurrentOpacityKey() ?? undefined}>
+              <LearnPreview surface={learnSubTab} />
+            </div>
           </div>
+          <OpacityPanel
+            opacityKey={getCurrentOpacityKey()}
+            value={getCurrentOpacityKey() ? opacityMap[getCurrentOpacityKey() as OpacityKey] : 1}
+            onChange={(v) => { const k = getCurrentOpacityKey(); if (k) setOpacity(k, v); }}
+          />
           <FieldList
             fields={LEARN_FIELDS[learnSubTab] as any}
             theme={learnTheme as unknown as Record<string, string>}
@@ -579,8 +638,15 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
           </div>
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
             <PreviewHeading />
-            <FriendsPreview surface={friendsSubTab} />
+            <div data-opc={getCurrentOpacityKey() ?? undefined}>
+              <FriendsPreview surface={friendsSubTab} />
+            </div>
           </div>
+          <OpacityPanel
+            opacityKey={getCurrentOpacityKey()}
+            value={getCurrentOpacityKey() ? opacityMap[getCurrentOpacityKey() as OpacityKey] : 1}
+            onChange={(v) => { const k = getCurrentOpacityKey(); if (k) setOpacity(k, v); }}
+          />
           <FieldList
             fields={FRIENDS_FIELDS[friendsSubTab] as any}
             theme={friendsTheme as unknown as Record<string, string>}
@@ -631,6 +697,39 @@ const PreviewHeading: React.FC = () => (
     Live preview
   </p>
 );
+
+interface OpacityPanelProps {
+  opacityKey: OpacityKey | null;
+  value: number;
+  onChange: (v: number) => void;
+}
+const OpacityPanel: React.FC<OpacityPanelProps> = ({ opacityKey, value, onChange }) => {
+  if (!opacityKey) return null;
+  const pct = Math.round((value ?? 1) * 100);
+  return (
+    <div className="px-3 pt-3 pb-2 border-b border-border/60 bg-background/95">
+      <div className="flex items-center justify-between mb-1.5">
+        <p className="text-[11px] font-medium text-muted-foreground">Component opacity</p>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-mono text-foreground tabular-nums">{pct}%</span>
+          <button
+            onClick={() => onChange(1)}
+            className="text-[10px] text-muted-foreground hover:text-foreground"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+      <Slider
+        value={[Math.round((value ?? 1) * 100)]}
+        min={0}
+        max={100}
+        step={1}
+        onValueChange={(v) => onChange((v[0] ?? 100) / 100)}
+      />
+    </div>
+  );
+};
 
 interface FieldListProps<T> {
   fields: FieldDef<keyof T & string>[];
