@@ -244,6 +244,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
   if (mode === 'audio') {
     return (
       <div
+        data-opc="learn-quiz"
         className="w-full max-w-md mx-auto rounded-3xl p-5 sm:p-7 shadow-card border backdrop-blur-md flex flex-col"
         style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-quiz-border) / 0.6)' }}
       >

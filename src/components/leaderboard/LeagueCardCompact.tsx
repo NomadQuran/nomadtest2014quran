@@ -27,6 +27,7 @@ export const LeagueCardCompact = ({ league, getMembers, onClick }: LeagueCardCom
 
   return (
     <Card
+      data-opc="friends-league"
       className="p-4 cursor-pointer hover:border-primary/40 transition-all active:scale-[0.98] border"
       onClick={onClick}
       style={{

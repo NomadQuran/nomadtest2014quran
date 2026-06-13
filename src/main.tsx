@@ -7,6 +7,7 @@ import "./lib/surahTheme";
 import "./lib/learnStudioTheme";
 import "./lib/friendsStudioTheme";
 import "./lib/mainAppTheme";
+import "./lib/componentOpacity";
 
 // Pre-load KFGQPC Arabic text dataset for faster first surah load
 preloadKfgqpcData();
