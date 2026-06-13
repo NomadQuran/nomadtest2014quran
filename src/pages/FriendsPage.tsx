@@ -354,7 +354,7 @@ const FriendsPage: React.FC = () => {
                   {searchResults.map(p => {
                     const state = getSearchButtonState(p.id);
                     return (
-                      <Card key={p.id} className="p-3 flex items-center gap-3 border" style={{
+                      <Card key={p.id} data-opc="friends-friend" className="p-3 flex items-center gap-3 border" style={{
                         backgroundColor: 'hsl(var(--friends-studio-friend-bg) / 0.95)',
                         borderColor: 'hsl(var(--friends-studio-friend-border) / 0.6)',
                       }}>
@@ -410,7 +410,7 @@ const FriendsPage: React.FC = () => {
                   </h3>
                   <div className="space-y-2">
                     {pendingReceived.map(req => (
-                      <Card key={req.id} className="p-3 flex items-center gap-3 border" style={{
+                      <Card key={req.id} data-opc="friends-request" className="p-3 flex items-center gap-3 border" style={{
                         backgroundColor: 'hsl(var(--friends-studio-req-bg) / 0.95)',
                         borderColor: 'hsl(var(--friends-studio-req-border) / 0.6)',
                       }}>
@@ -489,7 +489,7 @@ const FriendsPage: React.FC = () => {
                 ) : (
                   <div className="space-y-2">
                     {friends.map(friend => (
-                      <Card key={friend.id} className="p-3 flex items-center gap-3 border" style={{
+                      <Card key={friend.id} data-opc="friends-friend" className="p-3 flex items-center gap-3 border" style={{
                         backgroundColor: 'hsl(var(--friends-studio-friend-bg) / 0.95)',
                         borderColor: 'hsl(var(--friends-studio-friend-border) / 0.6)',
                       }}>
@@ -569,7 +569,7 @@ const FriendsPage: React.FC = () => {
                 </Card>
               ) : (
                 activities.map(a => (
-                  <Card key={a.id} className="p-3 flex items-start gap-3 border" style={{
+                  <Card key={a.id} data-opc="friends-activity" className="p-3 flex items-start gap-3 border" style={{
                     backgroundColor: 'hsl(var(--friends-studio-act-bg) / 0.95)',
                     borderColor: 'hsl(var(--friends-studio-act-border) / 0.6)',
                   }}>
@@ -611,7 +611,7 @@ const FriendsPage: React.FC = () => {
                   const theirScore = c.challenger_id === user?.id ? c.challenged_score : c.challenger_score;
 
                   return (
-                    <Card key={c.id} className="p-4 border" style={{
+                    <Card key={c.id} data-opc="friends-challenge" className="p-4 border" style={{
                       backgroundColor: 'hsl(var(--friends-studio-ch-bg) / 0.95)',
                       borderColor: 'hsl(var(--friends-studio-ch-border) / 0.6)',
                     }}>
@@ -1043,6 +1043,7 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
                     <ThemeMessageCard content={msg.content} isMine={isMine} timestamp={msg.created_at} />
                   ) : (
                     <div
+                      data-opc="friends-chat"
                       className={cn(
                         isSharedAyah
                           ? "max-w-[88%] text-sm"
