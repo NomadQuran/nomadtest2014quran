@@ -49,7 +49,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
         <div
           data-opc="learn-flash-front"
           className="w-full rounded-3xl p-6 shadow-card border border-border backdrop-blur-md flex flex-col min-h-[420px]"
-          style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--learn-studio-ff-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-ff-border) / 0.6)' }}
+          style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--learn-studio-ff-bg) / calc(0.95 * var(--opacity-learn-flash-front, 1)))', borderColor: 'hsl(var(--learn-studio-ff-border) / calc(0.6 * var(--opacity-learn-flash-front, 1)))' }}
         >
           <div className="flex items-center justify-between mb-4">
             <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-ff-header))' }}>
@@ -95,7 +95,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
           style={{ 
             backfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
-            backgroundColor: 'hsl(var(--learn-studio-fb-bg))',
+            backgroundColor: 'hsl(var(--learn-studio-fb-bg) / calc(1 * var(--opacity-learn-flash-back, 1)))',
           }}
         >
           <div className="flex items-center justify-between mb-4">

@@ -645,8 +645,8 @@ const LearnPage: React.FC = () => {
                   data-opc="learn-review"
                   className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border backdrop-blur-md"
                   style={{
-                    backgroundColor: 'hsl(var(--learn-studio-review-bg) / 0.95)',
-                    borderColor: 'hsl(var(--learn-studio-review-border) / 0.6)',
+                    backgroundColor: 'hsl(var(--learn-studio-review-bg) / calc(0.95 * var(--opacity-learn-review, 1)))',
+                    borderColor: 'hsl(var(--learn-studio-review-border) / calc(0.6 * var(--opacity-learn-review, 1)))',
                     color: 'hsl(var(--learn-studio-review-subtitle))',
                   }}
                 >
@@ -677,8 +677,8 @@ const LearnPage: React.FC = () => {
                   data-opc="learn-practice"
                   className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border backdrop-blur-md"
                   style={{
-                    backgroundColor: 'hsl(var(--learn-studio-practice-bg) / 0.95)',
-                    borderColor: 'hsl(var(--learn-studio-practice-border) / 0.6)',
+                    backgroundColor: 'hsl(var(--learn-studio-practice-bg) / calc(0.95 * var(--opacity-learn-practice, 1)))',
+                    borderColor: 'hsl(var(--learn-studio-practice-border) / calc(0.6 * var(--opacity-learn-practice, 1)))',
                     color: 'hsl(var(--learn-studio-practice-subtitle))',
                   }}
                 >
@@ -700,7 +700,7 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowAlphabetCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-course-border) / 0.6)' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
@@ -718,7 +718,7 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowHarakatCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-course-border) / 0.6)' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
@@ -736,7 +736,7 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowPopularVerses(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-course-border) / 0.6)' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
@@ -754,7 +754,7 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowDhikrCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-course-border) / 0.6)' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
@@ -772,7 +772,7 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowWuduCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-course-border) / 0.6)' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
@@ -790,7 +790,7 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowHisnCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-course-border) / 0.6)' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
@@ -808,7 +808,7 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowNamesCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-course-border) / 0.6)' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
@@ -826,7 +826,7 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowPillarsCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-course-border) / 0.6)' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
@@ -844,7 +844,7 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowImanCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-course-border) / 0.6)' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
@@ -1020,8 +1020,8 @@ const LearnPage: React.FC = () => {
                       data-opc="learn-surah"
                       className="relative rounded-xl p-4 border transition-all text-left overflow-hidden group"
                       style={{
-                        backgroundColor: 'hsl(var(--learn-studio-surah-bg) / 0.95)',
-                        borderColor: 'hsl(var(--learn-studio-surah-border) / 0.6)',
+                        backgroundColor: 'hsl(var(--learn-studio-surah-bg) / calc(0.95 * var(--opacity-learn-surah, 1)))',
+                        borderColor: 'hsl(var(--learn-studio-surah-border) / calc(0.6 * var(--opacity-learn-surah, 1)))',
                       }}
                     >
                       <div

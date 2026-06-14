@@ -31,8 +31,8 @@ export const LeagueCardCompact = ({ league, getMembers, onClick }: LeagueCardCom
       className="p-4 cursor-pointer hover:border-primary/40 transition-all active:scale-[0.98] border"
       onClick={onClick}
       style={{
-        backgroundColor: 'hsl(var(--friends-studio-lg-bg) / 0.95)',
-        borderColor: 'hsl(var(--friends-studio-lg-border) / 0.6)',
+        backgroundColor: 'hsl(var(--friends-studio-lg-bg) / calc(0.95 * var(--opacity-friends-league, 1)))',
+        borderColor: 'hsl(var(--friends-studio-lg-border) / calc(0.6 * var(--opacity-friends-league, 1)))',
       }}
     >
       <div className="flex items-center gap-3">
