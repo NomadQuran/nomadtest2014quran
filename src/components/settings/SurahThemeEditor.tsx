@@ -558,7 +558,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
           </div>
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
             <PreviewHeading />
-            <div data-opc={getCurrentOpacityKey() ?? undefined}>
+            <div data-opc={getCurrentOpacityKey() ?? undefined} style={{ ["--opc" as any]: `var(--opacity-${getCurrentOpacityKey() ?? "none"}, 1)` }}>
               <SurahPreview surface={surahSubTab} />
             </div>
           </div>
@@ -598,7 +598,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
           </div>
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
             <PreviewHeading />
-            <div data-opc={getCurrentOpacityKey() ?? undefined}>
+            <div data-opc={getCurrentOpacityKey() ?? undefined} style={{ ["--opc" as any]: `var(--opacity-${getCurrentOpacityKey() ?? "none"}, 1)` }}>
               <LearnPreview surface={learnSubTab} />
             </div>
           </div>
@@ -638,7 +638,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
           </div>
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
             <PreviewHeading />
-            <div data-opc={getCurrentOpacityKey() ?? undefined}>
+            <div data-opc={getCurrentOpacityKey() ?? undefined} style={{ ["--opc" as any]: `var(--opacity-${getCurrentOpacityKey() ?? "none"}, 1)` }}>
               <FriendsPreview surface={friendsSubTab} />
             </div>
           </div>
