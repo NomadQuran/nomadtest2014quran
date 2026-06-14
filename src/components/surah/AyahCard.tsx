@@ -238,15 +238,15 @@ const AyahCard: React.FC<AyahCardProps> = ({
       style={{ 
         animationDelay,
         borderColor: isCurrentlyPlaying
-          ? 'hsl(var(--primary))'
-          : `hsl(var(--surah-theme-ayah-border, var(--border)) / 0.6)`,
+          ? 'hsl(var(--primary) / calc(1 * var(--opacity-surah-ayah, 1)))'
+          : `hsl(var(--surah-theme-ayah-border, var(--border)) / calc(0.6 * var(--opacity-surah-ayah, 1)))`,
         backgroundColor: solidColor
             ? (isRangePlaybackActive && !isCurrentlyPlaying
-              ? (solidWhiteCard ? 'rgba(255,255,255,0.15)' : 'rgba(232,220,200,0.2)')
+              ? (solidWhiteCard ? 'rgba(255,255,255,calc(0.15 * var(--opacity-surah-ayah, 1)))' : 'rgba(232,220,200,calc(0.2 * var(--opacity-surah-ayah, 1)))')
               : solidColor)
             : isRangePlaybackActive && !isCurrentlyPlaying
-              ? 'hsl(var(--primary) / 0.15)'
-              : `hsl(var(--surah-theme-ayah-bg, var(--custom-ayah-card)) / ${ayahCardOpacity})`,
+              ? 'hsl(var(--primary) / calc(0.15 * var(--opacity-surah-ayah, 1)))'
+              : `hsl(var(--surah-theme-ayah-bg, var(--custom-ayah-card)) / calc(${ayahCardOpacity} * var(--opacity-surah-ayah, 1)))`,
         contain: 'paint',
         isolation: 'isolate',
         ...(isSolidOverride && { color: '#1a1a1a' }),
