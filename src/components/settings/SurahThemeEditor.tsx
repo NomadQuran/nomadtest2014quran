@@ -784,8 +784,8 @@ const PreviewSurahCards: React.FC = () => {
     <div className="space-y-2">
       {samples.map((s) => (
         <div key={s.num} className="rounded-xl p-3 border" style={{
-          backgroundColor: 'hsl(var(--surah-theme-card-bg) / 0.95)',
-          borderColor: 'hsl(var(--surah-theme-card-border) / 0.6)',
+          backgroundColor: 'hsl(var(--surah-theme-card-bg) / calc(0.95 * var(--opc, 1)))',
+          borderColor: 'hsl(var(--surah-theme-card-border) / calc(0.6 * var(--opc, 1)))',
         }}>
           <div className="flex items-center gap-3">
             <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
@@ -808,7 +808,7 @@ const PreviewSurahCards: React.FC = () => {
                     : 'hsl(var(--surah-theme-card-arabic))',
                 }}>{s.arabic}</p>
                 <span className="text-[9px] px-1.5 py-0 h-3.5 rounded inline-flex items-center" style={{
-                  backgroundColor: 'hsl(var(--surah-theme-card-rev-bg) / 0.18)',
+                  backgroundColor: 'hsl(var(--surah-theme-card-rev-bg) / calc(0.18 * var(--opc, 1)))',
                   color: 'hsl(var(--surah-theme-card-rev-text))',
                 }}>Meccan</span>
               </div>
@@ -837,8 +837,8 @@ const PreviewAyahCards: React.FC = () => {
         const isMastered = s.state === 'mastered';
         return (
           <div key={s.num} className="rounded-xl p-3 border-2" style={{
-            backgroundColor: 'hsl(var(--surah-theme-ayah-bg) / 0.95)',
-            borderColor: 'hsl(var(--surah-theme-ayah-border) / 0.6)',
+            backgroundColor: 'hsl(var(--surah-theme-ayah-bg) / calc(0.95 * var(--opc, 1)))',
+            borderColor: 'hsl(var(--surah-theme-ayah-border) / calc(0.6 * var(--opc, 1)))',
           }}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-1.5">
@@ -854,7 +854,7 @@ const PreviewAyahCards: React.FC = () => {
                 {isMem && !isMastered && (
                   <span className="text-[9px] px-1.5 py-0.5 rounded-full" style={{
                     color: 'hsl(var(--surah-theme-ayah-mem-badge-text))',
-                    backgroundColor: 'hsl(var(--surah-theme-ayah-mem-badge-bg) / 0.18)',
+                    backgroundColor: 'hsl(var(--surah-theme-ayah-mem-badge-bg) / calc(0.18 * var(--opc, 1)))',
                   }}>Memorized</span>
                 )}
               </div>
@@ -877,11 +877,11 @@ const PreviewAyahCards: React.FC = () => {
 
 const PreviewHeader: React.FC = () => (
   <div className="rounded-2xl p-4 text-center" style={{
-    background: 'linear-gradient(135deg, hsl(var(--surah-theme-header-bg)), hsl(var(--surah-theme-header-bg) / 0.85))',
+    background: 'linear-gradient(135deg, hsl(var(--surah-theme-header-bg) / var(--opc, 1)), hsl(var(--surah-theme-header-bg) / calc(0.85 * var(--opc, 1))))',
   }}>
     <p className="font-arabic text-3xl mb-1" style={{ color: 'hsl(var(--surah-theme-header-arabic))' }}>الفاتحة</p>
     <p className="text-xs" style={{ color: 'hsl(var(--surah-theme-header-summary))' }}>The Opening • 7 verses, Meccan</p>
-    <div className="mt-3 pt-2 border-t flex items-center justify-center gap-1.5" style={{ borderColor: 'hsl(var(--surah-theme-header-summary) / 0.25)' }}>
+    <div className="mt-3 pt-2 border-t flex items-center justify-center gap-1.5" style={{ borderColor: 'hsl(var(--surah-theme-header-summary) / calc(0.25 * var(--opc, 1)))' }}>
       <Play className="w-3 h-3" style={{ color: 'hsl(var(--surah-theme-header-summary))' }} />
       <span className="text-[10px]" style={{ color: 'hsl(var(--surah-theme-header-summary))' }}>Range Player: 1 → 7</span>
     </div>
@@ -905,8 +905,8 @@ const LearnPreview: React.FC<{ surface: LearnSubTab }> = ({ surface }) => {
 
 const PracticeCardPreview: React.FC = () => (
   <div className="rounded-2xl p-4 border flex items-center gap-3" style={{
-    backgroundColor: 'hsl(var(--learn-studio-practice-bg) / 0.95)',
-    borderColor: 'hsl(var(--learn-studio-practice-border) / 0.6)',
+    backgroundColor: 'hsl(var(--learn-studio-practice-bg) / calc(0.95 * var(--opc, 1)))',
+    borderColor: 'hsl(var(--learn-studio-practice-border) / calc(0.6 * var(--opc, 1)))',
   }}>
     <div className="flex-1 text-left">
       <p className="text-sm font-semibold" style={{ color: 'hsl(var(--learn-studio-practice-title))' }}>Practice All Memorized</p>
@@ -918,14 +918,14 @@ const PracticeCardPreview: React.FC = () => (
 
 const ReviewCardPreview: React.FC = () => (
   <div className="rounded-2xl p-4 border flex items-center gap-3" style={{
-    backgroundColor: 'hsl(var(--learn-studio-review-bg) / 0.95)',
-    borderColor: 'hsl(var(--learn-studio-review-border) / 0.6)',
+    backgroundColor: 'hsl(var(--learn-studio-review-bg) / calc(0.95 * var(--opc, 1)))',
+    borderColor: 'hsl(var(--learn-studio-review-border) / calc(0.6 * var(--opc, 1)))',
   }}>
     <div className="flex-1 text-left">
       <div className="flex items-center gap-1.5">
         <p className="text-sm font-semibold" style={{ color: 'hsl(var(--learn-studio-review-title))' }}>Review Due!</p>
         <span className="text-[10px] px-1.5 py-0.5 rounded-full" style={{
-          backgroundColor: 'hsl(var(--learn-studio-review-badge-bg) / 0.18)',
+          backgroundColor: 'hsl(var(--learn-studio-review-badge-bg) / calc(0.18 * var(--opc, 1)))',
           color: 'hsl(var(--learn-studio-review-badge-text))',
         }}>5</span>
       </div>
@@ -942,12 +942,12 @@ const SurahGridPreview: React.FC = () => (
       { ar: 'الإخلاص', en: 'Al-Ikhlas', v: 4, p: 50 },
     ].map((s) => (
       <div key={s.en} className="relative rounded-xl p-3 border overflow-hidden" style={{
-        backgroundColor: 'hsl(var(--learn-studio-surah-bg) / 0.95)',
-        borderColor: 'hsl(var(--learn-studio-surah-border) / 0.6)',
+        backgroundColor: 'hsl(var(--learn-studio-surah-bg) / calc(0.95 * var(--opc, 1)))',
+        borderColor: 'hsl(var(--learn-studio-surah-border) / calc(0.6 * var(--opc, 1)))',
       }}>
         <div className="absolute bottom-0 left-0 h-1" style={{
           width: `${s.p}%`,
-          backgroundColor: 'hsl(var(--learn-studio-surah-progress))',
+          backgroundColor: 'hsl(var(--learn-studio-surah-progress) / var(--opc, 1))',
         }} />
         <p className="font-arabic text-base mb-0.5" style={{ color: 'hsl(var(--learn-studio-surah-arabic))' }}>{s.ar}</p>
         <p className="text-xs font-medium" style={{ color: 'hsl(var(--learn-studio-surah-english))' }}>{s.en}</p>
@@ -965,8 +965,8 @@ const CourseCardPreview: React.FC = () => (
       { t: 'Dhikr & Adhkar', s: 'Daily remembrance with counter' },
     ].map((c) => (
       <div key={c.t} className="flex items-center gap-3 rounded-xl p-3 border" style={{
-        backgroundColor: 'hsl(var(--learn-studio-course-bg) / 0.95)',
-        borderColor: 'hsl(var(--learn-studio-course-border) / 0.6)',
+        backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opc, 1)))',
+        borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opc, 1)))',
       }}>
         <div className="flex-1">
           <p className="text-sm font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>{c.t}</p>
@@ -980,12 +980,12 @@ const CourseCardPreview: React.FC = () => (
 
 const QuizPreview: React.FC = () => (
   <div className="rounded-2xl p-3 border" style={{
-    backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / 0.95)',
-    borderColor: 'hsl(var(--learn-studio-quiz-border) / 0.6)',
+    backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / calc(0.95 * var(--opc, 1)))',
+    borderColor: 'hsl(var(--learn-studio-quiz-border) / calc(0.6 * var(--opc, 1)))',
   }}>
     <div className="flex items-center justify-between mb-2">
       <span className="text-[10px]" style={{ color: 'hsl(var(--learn-studio-quiz-header))' }}>Al-Fatihah : 1</span>
-      <div className="w-6 h-6 rounded-full flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-play-bg))' }}>
+      <div className="w-6 h-6 rounded-full flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-play-bg) / var(--opc, 1))' }}>
         <Volume2 className="w-3 h-3" style={{ color: 'hsl(var(--learn-studio-quiz-play-icon))' }} />
       </div>
     </div>
@@ -995,8 +995,8 @@ const QuizPreview: React.FC = () => (
     <div className="space-y-1">
       {['In the name of Allah', 'All praise is for Allah'].map((c) => (
         <div key={c} className="px-2 py-1.5 rounded-lg border text-[10px]" style={{
-          backgroundColor: 'hsl(var(--learn-studio-quiz-choice-bg) / 0.6)',
-          borderColor: 'hsl(var(--learn-studio-quiz-choice-border) / 0.6)',
+          backgroundColor: 'hsl(var(--learn-studio-quiz-choice-bg) / calc(0.6 * var(--opc, 1)))',
+          borderColor: 'hsl(var(--learn-studio-quiz-choice-border) / calc(0.6 * var(--opc, 1)))',
           color: 'hsl(var(--learn-studio-quiz-choice-text))',
         }}>{c}</div>
       ))}
@@ -1010,8 +1010,8 @@ const QuizPreview: React.FC = () => (
 
 const FlashFrontPreview: React.FC = () => (
   <div className="rounded-2xl p-4 border" style={{
-    backgroundColor: 'hsl(var(--learn-studio-ff-bg) / 0.95)',
-    borderColor: 'hsl(var(--learn-studio-ff-border) / 0.6)',
+    backgroundColor: 'hsl(var(--learn-studio-ff-bg) / calc(0.95 * var(--opc, 1)))',
+    borderColor: 'hsl(var(--learn-studio-ff-border) / calc(0.6 * var(--opc, 1)))',
   }}>
     <div className="flex items-center justify-between mb-2">
       <span className="text-[10px]" style={{ color: 'hsl(var(--learn-studio-ff-header))' }}>Al-Fatihah : 1</span>
@@ -1024,17 +1024,17 @@ const FlashFrontPreview: React.FC = () => (
 );
 
 const FlashBackPreview: React.FC = () => (
-  <div className="rounded-2xl p-4" style={{ backgroundColor: 'hsl(var(--learn-studio-fb-bg))' }}>
+  <div className="rounded-2xl p-4" style={{ backgroundColor: 'hsl(var(--learn-studio-fb-bg) / var(--opc, 1))' }}>
     <p className="text-[10px] mb-2" style={{ color: 'hsl(var(--learn-studio-fb-header))' }}>Al-Fatihah : 1</p>
     <p className="text-center text-[10px] italic mb-2" style={{ color: 'hsl(var(--learn-studio-fb-transliteration))' }}>Bismillāhi r-raḥmāni r-raḥīm</p>
     <p className="text-center text-xs mb-3" style={{ color: 'hsl(var(--learn-studio-fb-translation))' }}>In the name of Allah, the Most Gracious, the Most Merciful.</p>
     <div className="flex items-center justify-center gap-2">
       <div className="px-3 py-1.5 rounded-lg text-[10px] font-medium flex items-center gap-1" style={{
-        backgroundColor: 'hsl(var(--learn-studio-fb-again-bg))',
+        backgroundColor: 'hsl(var(--learn-studio-fb-again-bg) / var(--opc, 1))',
         color: 'hsl(var(--learn-studio-fb-again-text))',
       }}><X className="w-3 h-3" />Again</div>
       <div className="px-3 py-1.5 rounded-lg text-[10px] font-medium flex items-center gap-1" style={{
-        backgroundColor: 'hsl(var(--learn-studio-fb-gotit-bg))',
+        backgroundColor: 'hsl(var(--learn-studio-fb-gotit-bg) / var(--opc, 1))',
         color: 'hsl(var(--learn-studio-fb-gotit-text))',
       }}><Check className="w-3 h-3" />Got it!</div>
     </div>
@@ -1043,8 +1043,8 @@ const FlashBackPreview: React.FC = () => (
 
 const FillPreview: React.FC = () => (
   <div className="rounded-2xl p-3 border" style={{
-    backgroundColor: 'hsl(var(--learn-studio-fill-bg) / 0.95)',
-    borderColor: 'hsl(var(--learn-studio-fill-border) / 0.6)',
+    backgroundColor: 'hsl(var(--learn-studio-fill-bg) / calc(0.95 * var(--opc, 1)))',
+    borderColor: 'hsl(var(--learn-studio-fill-border) / calc(0.6 * var(--opc, 1)))',
   }}>
     <div className="flex items-center justify-between mb-2">
       <span className="text-[10px]" style={{ color: 'hsl(var(--learn-studio-fill-header))' }}>Al-Fatihah : 1</span>
@@ -1054,14 +1054,14 @@ const FillPreview: React.FC = () => (
     <div className="flex flex-wrap gap-1 justify-center mb-2" dir="rtl">
       {['بِسْمِ', 'ٱللَّهِ'].map((w) => (
         <span key={w} className="font-arabic text-sm px-2 py-1 rounded border" style={{
-          backgroundColor: 'hsl(var(--learn-studio-fill-word-bg) / 0.6)',
-          borderColor: 'hsl(var(--learn-studio-fill-word-border) / 0.6)',
+          backgroundColor: 'hsl(var(--learn-studio-fill-word-bg) / calc(0.6 * var(--opc, 1)))',
+          borderColor: 'hsl(var(--learn-studio-fill-word-border) / calc(0.6 * var(--opc, 1)))',
           color: 'hsl(var(--learn-studio-fill-word-text))',
         }}>{w}</span>
       ))}
       <span className="font-arabic text-sm px-2 py-1 rounded border-2 border-dashed" style={{
-        backgroundColor: 'hsl(var(--learn-studio-fill-hidden-bg) / 0.2)',
-        borderColor: 'hsl(var(--learn-studio-fill-hidden-border))',
+        backgroundColor: 'hsl(var(--learn-studio-fill-hidden-bg) / calc(0.2 * var(--opc, 1)))',
+        borderColor: 'hsl(var(--learn-studio-fill-hidden-border) / var(--opc, 1))',
         color: 'hsl(var(--learn-studio-fill-word-text))',
       }}>؟</span>
     </div>
@@ -1069,8 +1069,8 @@ const FillPreview: React.FC = () => (
     <div className="grid grid-cols-2 gap-1">
       {['ٱلرَّحِيمِ', 'ٱلْعَالَمِينَ'].map((c) => (
         <div key={c} className="px-2 py-1 rounded-lg border-2 text-center font-arabic text-sm" style={{
-          backgroundColor: 'hsl(var(--learn-studio-fill-choice-bg) / 0.6)',
-          borderColor: 'hsl(var(--learn-studio-fill-choice-border) / 0.6)',
+          backgroundColor: 'hsl(var(--learn-studio-fill-choice-bg) / calc(0.6 * var(--opc, 1)))',
+          borderColor: 'hsl(var(--learn-studio-fill-choice-border) / calc(0.6 * var(--opc, 1)))',
           color: 'hsl(var(--learn-studio-fill-choice-text))',
         }}>{c}</div>
       ))}
@@ -1080,24 +1080,24 @@ const FillPreview: React.FC = () => (
 
 const RecitationPreview: React.FC = () => (
   <div className="rounded-2xl p-3 border space-y-2" style={{
-    backgroundColor: 'hsl(var(--learn-studio-rec-bg) / 0.95)',
-    borderColor: 'hsl(var(--learn-studio-rec-border) / 0.6)',
+    backgroundColor: 'hsl(var(--learn-studio-rec-bg) / calc(0.95 * var(--opc, 1)))',
+    borderColor: 'hsl(var(--learn-studio-rec-border) / calc(0.6 * var(--opc, 1)))',
   }}>
     <div className="rounded-lg p-2 text-center text-[10px]" style={{
-      backgroundColor: 'hsl(var(--learn-studio-rec-instr-bg))',
+      backgroundColor: 'hsl(var(--learn-studio-rec-instr-bg) / var(--opc, 1))',
       color: 'hsl(var(--learn-studio-rec-instr-text))',
     }}>Read aloud, then listen to check your recitation</div>
     <p className="text-center font-arabic text-base" style={{ color: 'hsl(var(--learn-studio-rec-arabic))' }} dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
     <p className="text-center text-[10px] italic" style={{ color: 'hsl(var(--learn-studio-rec-transliteration))' }}>Bismillāhi r-raḥmāni r-raḥīm</p>
     <div className="flex justify-center">
       <div className="px-3 py-1.5 rounded-lg text-[10px] font-medium flex items-center gap-1" style={{
-        backgroundColor: 'hsl(var(--learn-studio-rec-listen-bg))',
+        backgroundColor: 'hsl(var(--learn-studio-rec-listen-bg) / var(--opc, 1))',
         color: 'hsl(var(--learn-studio-rec-listen-text))',
       }}><Volume2 className="w-3 h-3" />Listen to Audio</div>
     </div>
     <div className="flex items-center justify-center gap-2">
-      <div className="px-2.5 py-1 rounded-lg text-[10px] text-white" style={{ backgroundColor: 'hsl(var(--learn-studio-rec-again-bg))' }}>Try Again</div>
-      <div className="px-2.5 py-1 rounded-lg text-[10px]" style={{ backgroundColor: 'hsl(var(--learn-studio-rec-gotit-bg))', color: 'hsl(var(--learn-studio-rec-listen-text))' }}>Got It!</div>
+      <div className="px-2.5 py-1 rounded-lg text-[10px] text-white" style={{ backgroundColor: 'hsl(var(--learn-studio-rec-again-bg) / var(--opc, 1))' }}>Try Again</div>
+      <div className="px-2.5 py-1 rounded-lg text-[10px]" style={{ backgroundColor: 'hsl(var(--learn-studio-rec-gotit-bg) / var(--opc, 1))', color: 'hsl(var(--learn-studio-rec-listen-text))' }}>Got It!</div>
     </div>
     <p className="text-center text-[9px]" style={{ color: 'hsl(var(--learn-studio-rec-footer))' }}>Reset · Skip</p>
   </div>
@@ -1117,11 +1117,11 @@ const FriendsPreview: React.FC<{ surface: FriendsSubTab }> = ({ surface }) => {
 
 const FriendCardPreview: React.FC = () => (
   <div className="rounded-xl p-3 border flex items-center gap-3" style={{
-    backgroundColor: 'hsl(var(--friends-studio-friend-bg) / 0.95)',
-    borderColor: 'hsl(var(--friends-studio-friend-border) / 0.6)',
+    backgroundColor: 'hsl(var(--friends-studio-friend-bg) / calc(0.95 * var(--opc, 1)))',
+    borderColor: 'hsl(var(--friends-studio-friend-border) / calc(0.6 * var(--opc, 1)))',
   }}>
     <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold shrink-0" style={{
-      backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
+      backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / calc(0.25 * var(--opc, 1)))',
       color: 'hsl(var(--friends-studio-friend-avatar-text))',
     }}>A</div>
     <div className="flex-1 min-w-0">
@@ -1141,11 +1141,11 @@ const FriendCardPreview: React.FC = () => (
 
 const RequestCardPreview: React.FC = () => (
   <div className="rounded-xl p-3 border flex items-center gap-3" style={{
-    backgroundColor: 'hsl(var(--friends-studio-req-bg) / 0.95)',
-    borderColor: 'hsl(var(--friends-studio-req-border) / 0.6)',
+    backgroundColor: 'hsl(var(--friends-studio-req-bg) / calc(0.95 * var(--opc, 1)))',
+    borderColor: 'hsl(var(--friends-studio-req-border) / calc(0.6 * var(--opc, 1)))',
   }}>
     <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold shrink-0" style={{
-      backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
+      backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / calc(0.25 * var(--opc, 1)))',
       color: 'hsl(var(--friends-studio-friend-avatar-text))',
     }}>F</div>
     <div className="flex-1 min-w-0">
@@ -1153,17 +1153,17 @@ const RequestCardPreview: React.FC = () => (
       <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-req-subtitle))' }}>Wants to be your friend</p>
     </div>
     <div className="flex gap-1">
-      <div className="h-7 w-7 rounded-md flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--friends-studio-req-accept-bg))' }}>
+      <div className="h-7 w-7 rounded-md flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--friends-studio-req-accept-bg) / var(--opc, 1))' }}>
         <Check className="w-3.5 h-3.5" style={{ color: 'hsl(var(--friends-studio-req-accept-icon))' }} />
       </div>
       <div className="h-7 w-7 rounded-md flex items-center justify-center border" style={{
-        backgroundColor: 'hsl(var(--friends-studio-req-decline-bg) / 0.4)',
-        borderColor: 'hsl(var(--friends-studio-req-decline-bg))',
+        backgroundColor: 'hsl(var(--friends-studio-req-decline-bg) / calc(0.4 * var(--opc, 1)))',
+        borderColor: 'hsl(var(--friends-studio-req-decline-bg) / var(--opc, 1))',
       }}>
         <X className="w-3.5 h-3.5" style={{ color: 'hsl(var(--friends-studio-req-decline-icon))' }} />
       </div>
       <span className="text-[9px] px-1.5 rounded-full flex items-center gap-0.5" style={{
-        backgroundColor: 'hsl(var(--friends-studio-req-pending-bg) / 0.5)',
+        backgroundColor: 'hsl(var(--friends-studio-req-pending-bg) / calc(0.5 * var(--opc, 1)))',
         color: 'hsl(var(--friends-studio-req-pending-text))',
       }}><Clock className="w-2.5 h-2.5" />Pending</span>
     </div>
@@ -1172,11 +1172,11 @@ const RequestCardPreview: React.FC = () => (
 
 const ActivityCardPreview: React.FC = () => (
   <div className="rounded-xl p-3 border flex items-start gap-3" style={{
-    backgroundColor: 'hsl(var(--friends-studio-act-bg) / 0.95)',
-    borderColor: 'hsl(var(--friends-studio-act-border) / 0.6)',
+    backgroundColor: 'hsl(var(--friends-studio-act-bg) / calc(0.95 * var(--opc, 1)))',
+    borderColor: 'hsl(var(--friends-studio-act-border) / calc(0.6 * var(--opc, 1)))',
   }}>
     <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 mt-0.5" style={{
-      backgroundColor: 'hsl(var(--friends-studio-act-avatar-bg) / 0.25)',
+      backgroundColor: 'hsl(var(--friends-studio-act-avatar-bg) / calc(0.25 * var(--opc, 1)))',
       color: 'hsl(var(--friends-studio-friend-avatar-text))',
     }}>M</div>
     <div className="flex-1 min-w-0">
@@ -1192,12 +1192,12 @@ const ActivityCardPreview: React.FC = () => (
 
 const ChallengeCardPreview: React.FC = () => (
   <div className="rounded-xl p-3 border" style={{
-    backgroundColor: 'hsl(var(--friends-studio-ch-bg) / 0.95)',
-    borderColor: 'hsl(var(--friends-studio-ch-border) / 0.6)',
+    backgroundColor: 'hsl(var(--friends-studio-ch-bg) / calc(0.95 * var(--opc, 1)))',
+    borderColor: 'hsl(var(--friends-studio-ch-border) / calc(0.6 * var(--opc, 1)))',
   }}>
     <div className="flex items-center gap-2 mb-2">
       <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold" style={{
-        backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
+        backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / calc(0.25 * var(--opc, 1)))',
         color: 'hsl(var(--friends-studio-friend-avatar-text))',
       }}>Y</div>
       <div className="flex-1">
@@ -1205,17 +1205,17 @@ const ChallengeCardPreview: React.FC = () => (
         <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-ch-subtitle))' }}>Al-Fatihah • 10 questions</p>
       </div>
       <span className="text-[9px] px-2 py-0.5 rounded-full" style={{
-        backgroundColor: 'hsl(var(--friends-studio-ch-badge-bg) / 0.25)',
+        backgroundColor: 'hsl(var(--friends-studio-ch-badge-bg) / calc(0.25 * var(--opc, 1)))',
         color: 'hsl(var(--friends-studio-ch-badge-text))',
       }}>Active</span>
     </div>
-    <div className="rounded-md p-2 text-center mb-2" style={{ backgroundColor: 'hsl(var(--friends-studio-ch-score-bg) / 0.5)' }}>
+    <div className="rounded-md p-2 text-center mb-2" style={{ backgroundColor: 'hsl(var(--friends-studio-ch-score-bg) / calc(0.5 * var(--opc, 1)))' }}>
       <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-ch-score-label))' }}>
         Your score: <span className="font-bold" style={{ color: 'hsl(var(--friends-studio-ch-score-text))' }}>8</span>
       </p>
     </div>
     <div className="rounded-md text-center text-[10px] py-1.5 font-medium" style={{
-      backgroundColor: 'hsl(var(--friends-studio-ch-cta-bg))',
+      backgroundColor: 'hsl(var(--friends-studio-ch-cta-bg) / var(--opc, 1))',
       color: 'hsl(var(--friends-studio-ch-cta-text))',
     }}>⚔ Play Now</div>
   </div>
@@ -1223,11 +1223,11 @@ const ChallengeCardPreview: React.FC = () => (
 
 const LeagueCardPreview: React.FC = () => (
   <div className="rounded-xl p-3 border flex items-center gap-3" style={{
-    backgroundColor: 'hsl(var(--friends-studio-lg-bg) / 0.95)',
-    borderColor: 'hsl(var(--friends-studio-lg-border) / 0.6)',
+    backgroundColor: 'hsl(var(--friends-studio-lg-bg) / calc(0.95 * var(--opc, 1)))',
+    borderColor: 'hsl(var(--friends-studio-lg-border) / calc(0.6 * var(--opc, 1)))',
   }}>
     <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{
-      backgroundColor: 'hsl(var(--friends-studio-lg-icon-bg) / 0.25)',
+      backgroundColor: 'hsl(var(--friends-studio-lg-icon-bg) / calc(0.25 * var(--opc, 1)))',
     }}>
       <Trophy className="w-5 h-5" style={{ color: 'hsl(var(--friends-studio-lg-icon))' }} />
     </div>
@@ -1236,7 +1236,7 @@ const LeagueCardPreview: React.FC = () => (
       <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-lg-meta))' }}>by Ahmad</p>
     </div>
     <span className="text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1" style={{
-      backgroundColor: 'hsl(var(--friends-studio-lg-badge-bg) / 0.5)',
+      backgroundColor: 'hsl(var(--friends-studio-lg-badge-bg) / calc(0.5 * var(--opc, 1)))',
       color: 'hsl(var(--friends-studio-lg-badge-text))',
     }}>
       <Users className="w-3 h-3" /> 8
@@ -1246,37 +1246,37 @@ const LeagueCardPreview: React.FC = () => (
 );
 
 const ChatBubblePreview: React.FC = () => (
-  <div className="rounded-xl overflow-hidden border" style={{ borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)' }}>
-    <div className="flex items-center gap-2 p-2.5" style={{ backgroundColor: 'hsl(var(--friends-studio-chat-header-bg))' }}>
+  <div className="rounded-xl overflow-hidden border" style={{ borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / calc(0.6 * var(--opc, 1)))' }}>
+    <div className="flex items-center gap-2 p-2.5" style={{ backgroundColor: 'hsl(var(--friends-studio-chat-header-bg) / var(--opc, 1))' }}>
       <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold" style={{
-        backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.3)',
+        backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / calc(0.3 * var(--opc, 1)))',
         color: 'hsl(var(--friends-studio-friend-avatar-text))',
       }}>A</div>
       <p className="text-xs font-medium" style={{ color: 'hsl(var(--friends-studio-chat-header-text))' }}>Ahmad</p>
     </div>
-    <div className="p-3 space-y-2" style={{ backgroundColor: 'hsl(var(--background))' }}>
+    <div className="p-3 space-y-2" style={{ backgroundColor: 'hsl(var(--background) / var(--opc, 1))' }}>
       <div className="flex justify-start">
         <div className="max-w-[75%] rounded-2xl rounded-bl-sm px-3 py-1.5 border" style={{
-          backgroundColor: 'hsl(var(--friends-studio-chat-theirs-bg))',
-          borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)',
+          backgroundColor: 'hsl(var(--friends-studio-chat-theirs-bg) / var(--opc, 1))',
+          borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / calc(0.6 * var(--opc, 1)))',
         }}>
           <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-chat-theirs-text))' }}>Assalamu alaikum!</p>
           <p className="text-[9px] mt-0.5" style={{ color: 'hsl(var(--friends-studio-chat-theirs-ts))' }}>10:24 AM</p>
         </div>
       </div>
       <div className="flex justify-end">
-        <div className="max-w-[75%] rounded-2xl rounded-br-sm px-3 py-1.5" style={{ backgroundColor: 'hsl(var(--friends-studio-chat-mine-bg))' }}>
+        <div className="max-w-[75%] rounded-2xl rounded-br-sm px-3 py-1.5" style={{ backgroundColor: 'hsl(var(--friends-studio-chat-mine-bg) / var(--opc, 1))' }}>
           <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-chat-mine-text))' }}>Wa alaikum assalam 🌙</p>
           <p className="text-[9px] mt-0.5" style={{ color: 'hsl(var(--friends-studio-chat-mine-ts))' }}>10:25 AM</p>
         </div>
       </div>
     </div>
-    <div className="flex gap-2 p-2 border-t" style={{ borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)' }}>
+    <div className="flex gap-2 p-2 border-t" style={{ borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / calc(0.6 * var(--opc, 1)))' }}>
       <div className="flex-1 rounded-md px-2 py-1 text-[10px]" style={{
-        backgroundColor: 'hsl(var(--friends-studio-chat-input-bg))',
+        backgroundColor: 'hsl(var(--friends-studio-chat-input-bg) / var(--opc, 1))',
         color: 'hsl(var(--friends-studio-chat-input-text) / 0.6)',
       }}>Type a message…</div>
-      <div className="h-7 w-7 rounded-md flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--friends-studio-chat-send-bg))' }}>
+      <div className="h-7 w-7 rounded-md flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--friends-studio-chat-send-bg) / var(--opc, 1))' }}>
         <Send className="w-3 h-3" style={{ color: 'hsl(var(--friends-studio-chat-send-icon))' }} />
       </div>
     </div>
@@ -1290,22 +1290,22 @@ const MainAppPreview: React.FC<{ theme: MainAppTheme; surface: MainSubTab }> = (
     <div
       className="rounded-2xl p-3 border space-y-2"
       style={{
-        backgroundColor: `hsl(${theme.background})`,
-        borderColor: `hsl(${theme.border})`,
+        backgroundColor: `hsl(${theme.background} / var(--opc, 1))`,
+        borderColor: `hsl(${theme.border} / var(--opc, 1))`,
       }}
     >
       {/* Card */}
       <div
         className="rounded-xl p-3 border flex items-center gap-3"
         style={{
-          backgroundColor: `hsl(${theme.card})`,
-          borderColor: `hsl(${theme.border})`,
+          backgroundColor: `hsl(${theme.card} / var(--opc, 1))`,
+          borderColor: `hsl(${theme.border} / var(--opc, 1))`,
         }}
       >
         <div
           className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold"
           style={{
-            backgroundColor: `hsl(${theme.primary})`,
+            backgroundColor: `hsl(${theme.primary} / var(--opc, 1))`,
             color: `hsl(${theme.background})`,
           }}
         >
@@ -1326,7 +1326,7 @@ const MainAppPreview: React.FC<{ theme: MainAppTheme; surface: MainSubTab }> = (
         <button
           className="flex-1 h-8 rounded-lg text-xs font-medium"
           style={{
-            backgroundColor: `hsl(${theme.primary})`,
+            backgroundColor: `hsl(${theme.primary} / var(--opc, 1))`,
             color: `hsl(${theme.background})`,
           }}
         >
@@ -1335,7 +1335,7 @@ const MainAppPreview: React.FC<{ theme: MainAppTheme; surface: MainSubTab }> = (
         <button
           className="flex-1 h-8 rounded-lg text-xs font-medium"
           style={{
-            backgroundColor: `hsl(${theme.secondary})`,
+            backgroundColor: `hsl(${theme.secondary} / var(--opc, 1))`,
             color: `hsl(${theme.background})`,
           }}
         >
@@ -1344,7 +1344,7 @@ const MainAppPreview: React.FC<{ theme: MainAppTheme; surface: MainSubTab }> = (
         <button
           className="flex-1 h-8 rounded-lg text-xs font-medium"
           style={{
-            backgroundColor: `hsl(${theme.accent})`,
+            backgroundColor: `hsl(${theme.accent} / var(--opc, 1))`,
             color: `hsl(${theme.background})`,
           }}
         >
@@ -1356,7 +1356,7 @@ const MainAppPreview: React.FC<{ theme: MainAppTheme; surface: MainSubTab }> = (
       <div
         className="rounded-lg px-3 py-2 text-[11px]"
         style={{
-          backgroundColor: `hsl(${theme.muted})`,
+          backgroundColor: `hsl(${theme.muted} / var(--opc, 1))`,
           color: `hsl(${theme.mutedForeground})`,
         }}
       >
