@@ -30,8 +30,8 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
         data-opc="surah-card"
         className="group relative rounded-xl p-3 shadow-soft hover-lift border overflow-hidden"
         style={{ 
-          backgroundColor: 'hsl(var(--surah-theme-card-bg, var(--custom-surah-card, var(--custom-card))) / 0.95)',
-          borderColor: 'hsl(var(--surah-theme-card-border, var(--border)) / 0.6)',
+          backgroundColor: 'hsl(var(--surah-theme-card-bg, var(--custom-surah-card, var(--custom-card))) / calc(0.95 * var(--opacity-surah-card, 1)))',
+          borderColor: 'hsl(var(--surah-theme-card-border, var(--border)) / calc(0.6 * var(--opacity-surah-card, 1)))',
         }}
       >
         {/* Progress indicator */}

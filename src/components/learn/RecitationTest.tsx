@@ -91,7 +91,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
       <div
         data-opc="learn-recitation"
         className="w-full rounded-2xl p-6 shadow-soft border backdrop-blur-md"
-        style={{ backgroundColor: 'hsl(var(--learn-studio-rec-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-rec-border) / 0.6)' }}
+        style={{ backgroundColor: 'hsl(var(--learn-studio-rec-bg) / calc(0.95 * var(--opacity-learn-recitation, 1)))', borderColor: 'hsl(var(--learn-studio-rec-border) / calc(0.6 * var(--opacity-learn-recitation, 1)))' }}
       >
         {useTajweed ? (
           <p 

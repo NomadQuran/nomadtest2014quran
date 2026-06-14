@@ -246,7 +246,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
       <div
         data-opc="learn-quiz"
         className="w-full max-w-md mx-auto rounded-3xl p-5 sm:p-7 shadow-card border backdrop-blur-md flex flex-col"
-        style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-quiz-border) / 0.6)' }}
+        style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / calc(0.95 * var(--opacity-learn-quiz, 1)))', borderColor: 'hsl(var(--learn-studio-quiz-border) / calc(0.6 * var(--opacity-learn-quiz, 1)))' }}
       >
         {/* Hero: prompt + play button */}
         <div className="flex flex-col items-center text-center mb-6">
@@ -374,7 +374,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
       <div
         data-opc="learn-quiz"
         className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
-        style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-quiz-border) / 0.6)' }}
+        style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / calc(0.95 * var(--opacity-learn-quiz, 1)))', borderColor: 'hsl(var(--learn-studio-quiz-border) / calc(0.6 * var(--opacity-learn-quiz, 1)))' }}
       >
         <div className="text-center mb-6">
           <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-quiz-header))' }}>{surahName} : {ayahNumber}</span>
@@ -452,7 +452,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
     <div
       data-opc="learn-fill"
       className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
-      style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-fill-border) / 0.6)' }}
+      style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / calc(0.95 * var(--opacity-learn-fill, 1)))', borderColor: 'hsl(var(--learn-studio-fill-border) / calc(0.6 * var(--opacity-learn-fill, 1)))' }}
     >
       <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-fill-header))' }}>{surahName} : {ayahNumber}</span>
       

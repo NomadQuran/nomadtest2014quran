@@ -108,7 +108,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
     return (
       <div
         className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
-        data-opc="learn-fill" style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-fill-border) / 0.6)' }}
+        data-opc="learn-fill" style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / calc(0.95 * var(--opacity-learn-fill, 1)))', borderColor: 'hsl(var(--learn-studio-fill-border) / calc(0.6 * var(--opacity-learn-fill, 1)))' }}
       >
         <div className="flex flex-col items-center justify-center h-48 gap-3">
           <p className="text-muted-foreground text-sm text-center">
@@ -126,7 +126,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
     return (
       <div
         className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
-        data-opc="learn-fill" style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-fill-border) / 0.6)' }}
+        data-opc="learn-fill" style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / calc(0.95 * var(--opacity-learn-fill, 1)))', borderColor: 'hsl(var(--learn-studio-fill-border) / calc(0.6 * var(--opacity-learn-fill, 1)))' }}
       >
         <div className="flex flex-col items-center justify-center h-48 gap-3">
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -146,7 +146,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   return (
     <div
       className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
-      data-opc="learn-fill" style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-fill-border) / 0.6)' }}
+      data-opc="learn-fill" style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / calc(0.95 * var(--opacity-learn-fill, 1)))', borderColor: 'hsl(var(--learn-studio-fill-border) / calc(0.6 * var(--opacity-learn-fill, 1)))' }}
     >
       <div className="flex items-center justify-between mb-4">
         <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-fill-header))' }}>{surahName} : {ayahNumber}</span>

@@ -355,8 +355,8 @@ const FriendsPage: React.FC = () => {
                     const state = getSearchButtonState(p.id);
                     return (
                       <Card key={p.id} data-opc="friends-friend" className="p-3 flex items-center gap-3 border" style={{
-                        backgroundColor: 'hsl(var(--friends-studio-friend-bg) / 0.95)',
-                        borderColor: 'hsl(var(--friends-studio-friend-border) / 0.6)',
+                        backgroundColor: 'hsl(var(--friends-studio-friend-bg) / calc(0.95 * var(--opacity-friends-friend, 1)))',
+                        borderColor: 'hsl(var(--friends-studio-friend-border) / calc(0.6 * var(--opacity-friends-friend, 1)))',
                       }}>
                         <Avatar className="w-10 h-10">
                           <AvatarImage src={resolveAvatarUrl(p.avatar_url)} />
@@ -411,8 +411,8 @@ const FriendsPage: React.FC = () => {
                   <div className="space-y-2">
                     {pendingReceived.map(req => (
                       <Card key={req.id} data-opc="friends-request" className="p-3 flex items-center gap-3 border" style={{
-                        backgroundColor: 'hsl(var(--friends-studio-req-bg) / 0.95)',
-                        borderColor: 'hsl(var(--friends-studio-req-border) / 0.6)',
+                        backgroundColor: 'hsl(var(--friends-studio-req-bg) / calc(0.95 * var(--opacity-friends-request, 1)))',
+                        borderColor: 'hsl(var(--friends-studio-req-border) / calc(0.6 * var(--opacity-friends-request, 1)))',
                       }}>
                         <Avatar className="w-10 h-10">
                           <AvatarImage src={resolveAvatarUrl(req.profile?.avatar_url)} />
@@ -490,8 +490,8 @@ const FriendsPage: React.FC = () => {
                   <div className="space-y-2">
                     {friends.map(friend => (
                       <Card key={friend.id} data-opc="friends-friend" className="p-3 flex items-center gap-3 border" style={{
-                        backgroundColor: 'hsl(var(--friends-studio-friend-bg) / 0.95)',
-                        borderColor: 'hsl(var(--friends-studio-friend-border) / 0.6)',
+                        backgroundColor: 'hsl(var(--friends-studio-friend-bg) / calc(0.95 * var(--opacity-friends-friend, 1)))',
+                        borderColor: 'hsl(var(--friends-studio-friend-border) / calc(0.6 * var(--opacity-friends-friend, 1)))',
                       }}>
                         <Avatar className="w-10 h-10">
                           <AvatarImage src={resolveAvatarUrl(friend.avatar_url)} />
@@ -570,8 +570,8 @@ const FriendsPage: React.FC = () => {
               ) : (
                 activities.map(a => (
                   <Card key={a.id} data-opc="friends-activity" className="p-3 flex items-start gap-3 border" style={{
-                    backgroundColor: 'hsl(var(--friends-studio-act-bg) / 0.95)',
-                    borderColor: 'hsl(var(--friends-studio-act-border) / 0.6)',
+                    backgroundColor: 'hsl(var(--friends-studio-act-bg) / calc(0.95 * var(--opacity-friends-activity, 1)))',
+                    borderColor: 'hsl(var(--friends-studio-act-border) / calc(0.6 * var(--opacity-friends-activity, 1)))',
                   }}>
                     <Avatar className="w-8 h-8 mt-0.5">
                       <AvatarImage src={resolveAvatarUrl(a.profile?.avatar_url)} />
@@ -612,8 +612,8 @@ const FriendsPage: React.FC = () => {
 
                   return (
                     <Card key={c.id} data-opc="friends-challenge" className="p-4 border" style={{
-                      backgroundColor: 'hsl(var(--friends-studio-ch-bg) / 0.95)',
-                      borderColor: 'hsl(var(--friends-studio-ch-border) / 0.6)',
+                      backgroundColor: 'hsl(var(--friends-studio-ch-bg) / calc(0.95 * var(--opacity-friends-challenge, 1)))',
+                      borderColor: 'hsl(var(--friends-studio-ch-border) / calc(0.6 * var(--opacity-friends-challenge, 1)))',
                     }}>
                       <div className="flex items-center gap-3 mb-2">
                         <Avatar className="w-8 h-8">
@@ -1051,12 +1051,12 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
                         !isSharedAyah && (isMine ? "rounded-br-sm" : "border rounded-bl-sm")
                       )}
                       style={isSharedAyah ? undefined : (isMine ? {
-                        backgroundColor: 'hsl(var(--friends-studio-chat-mine-bg))',
+                        backgroundColor: 'hsl(var(--friends-studio-chat-mine-bg) / calc(1 * var(--opacity-friends-chat, 1)))',
                         color: 'hsl(var(--friends-studio-chat-mine-text))',
                       } : {
-                        backgroundColor: 'hsl(var(--friends-studio-chat-theirs-bg))',
+                        backgroundColor: 'hsl(var(--friends-studio-chat-theirs-bg) / calc(1 * var(--opacity-friends-chat, 1)))',
                         color: 'hsl(var(--friends-studio-chat-theirs-text))',
-                        borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)',
+                        borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / calc(0.6 * var(--opacity-friends-chat, 1)))',
                       })}
                     >
                       <div>{renderMessageContent(msg.content)}</div>
