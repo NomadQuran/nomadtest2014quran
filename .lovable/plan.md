@@ -1,47 +1,76 @@
-# Centralized Tajweed Dark/Light Rendering
+# Mushaf Page View — Implementation Plan
 
-## Goal
-A single global "Tajweed color mode" (dark / light) that every Quranic ayah display in the app respects, using **exactly** the Surah page render path (QCF V4 COLRv1 fonts for light, COLRv2 dark palette for dark — no new OT-SVG fallback). Today only `SurahPage`, `AyahCard`, and `FocusModeView` honor `tajweedColorMode`; everywhere else falls back to the default (light) palette regardless of the setting.
+A pixel-perfect, paginated Quran view modeled after Quran.com and the printed Madani mushaf (604 pages). Slots in as a third view mode beside Ayah cards and Focus mode.
 
-## What already exists
-- `QuranContext` already exposes `useTajweed`, `tajweedColorMode`, `setTajweedColorMode`, persisted to localStorage + cloud.
-- `src/lib/tajweedOverlay.ts` exposes `toColrv2TajweedHtml(html)` and `ensureColrv2TajweedForSurah(surah)`.
-- Surah page convention: if `tajweedColorMode === 'dark'` and the card isn't solid-white/beige → rewrite HTML with `toColrv2TajweedHtml` and call `ensureColrv2TajweedForSurah(surahNumber)`. Otherwise render raw HTML. Markup uses `className="tajweed-text"` + `dangerouslySetInnerHTML`.
+## Scope
 
-## Changes
+- New full-screen `MushafPageView` showing one mushaf page at a time using QCF per-page glyph fonts (justified, line-accurate layout).
+- Cross-surah navigation: pages flow naturally (e.g. page 596 contains Al-Layl end + Ad-Duha + Ash-Sharh start).
+- Honors the global Tajweed toggle (V2 plain ↔ V4 colors).
+- Tap an ayah → bottom sheet with translation + transliteration, play, bookmark, share.
+- Active ayah highlight while audio playback runs.
 
-### 1. New shared helper — `src/hooks/useTajweedRender.ts`
-Tiny hook that returns `{ renderHtml, isDark }`:
-- Reads `useTajweed`, `tajweedColorMode` from `QuranContext`.
-- `renderHtml(rawHtml, surahNumber, opts?)`:
-  - When dark and no solid-card override → `toColrv2TajweedHtml(rawHtml)` and lazily `ensureColrv2TajweedForSurah(surahNumber)` (fire-and-forget, deduped per surah via a module-level `Set`).
-  - Otherwise → returns rawHtml unchanged.
-- Guarantees identical output to `AyahCard`/`FocusModeView`.
+## Data & Fonts
 
-### 2. Move the Dark/Light segmented toggle next to the main Tajweed switch
-- Surface it inside `SurahDisplayToggles` (Reading tab), directly under the existing "Tajweed" toggle, only enabled when `useTajweed` is on. Keep the existing Settings page toggle as-is (single source of truth — same context setter).
-- This makes the global mode discoverable from the Surah/Halaqa header where most users meet tajweed.
+All from existing Quran.com / Quran Foundation infrastructure already used by the tajweed pipeline — no new providers.
 
-### 3. Wire the helper into every Quranic ayah renderer
-For each component below, replace the current "raw `tajweedHtml` via dangerouslySetInnerHTML" with `renderHtml(html, surahNumber)` and ensure font preload for the surah:
+- **Page verses API** (public, no auth):
+  `https://api.quran.com/api/v4/verses/by_page/{N}?words=true&word_fields=code_v2,line_number,page_number&mushaf=1`
+  Returns words grouped per ayah with `line_number` (1–15) and `page_number`.
+- **QCF V2 fonts** (plain mushaf): `https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p{N}.woff2`, family `p{N}-v2`.
+- **QCF V4 fonts** (tajweed colors): already loaded by `src/lib/tajweedOverlay.ts:24`, family `p{N}-v4`.
+- **Surah → first page** map: extend `src/lib/kfgqpcData.ts` cache to preserve the `page` field that's already in `hafsData_v18.json` (currently discarded at line 40), then derive `firstPageOf(surahNumber)`.
+- Cache by-page API responses in a new IndexedDB store `quran_mushaf_db` (mirrors the tajweed cache pattern).
 
-- `src/pages/HalaqaPage.tsx` — tajweed block (~line 578).
-- `src/components/social/ChallengeQuiz.tsx` — quiz tajweed render (~line 188).
-- `src/components/learn/FlashCard.tsx` — accept a `surahNumber` prop and apply.
-- `src/components/learn/QuizCard.tsx` — main text + choices + reveal blocks (4 sites). Accept `surahNumber` prop.
-- `src/components/learn/RecitationTest.tsx` — accept surahNumber + apply.
-- `src/components/learn/AyahReviewCourse.tsx` — already builds tajweedHtml; pass surahNumber down to the cards above and run incoming html through `renderHtml` before handing to children (so choices are also rewritten).
-- `src/components/learn/HafizTestCourse.tsx` — same pattern.
-- `src/pages/LearnPage.tsx` (Ayah Review / Popular Verses session) — same pattern.
+## UX
 
-### 4. Cleanup
-- Delete the inline `toColrv2TajweedHtml` + `ensureColrv2TajweedForSurah` duplication in `FocusModeView` and `AyahCard` and route them through the new hook so there's exactly one rendering path.
+- **Two entry points** (per the user's pick):
+  1. Header icon (Book) next to the existing Maximize2/Focus button.
+  2. Third option in the existing `WordByWordToggle` row: `Ayah | WBW | Mushaf` segmented control.
+- **Layout**: full-screen, dark background, page chrome top (`Page N • Juz X / Hizb Y`, surah name on the right), centered glyph lines below, bottom playback/navigation bar.
+- **Navigation**: left/right chevrons + swipe gestures (reuse `useSwipeGesture`). Crosses surah boundaries; jumping to a different surah from the picker also updates the open page.
+- **Tap word/ayah** → bottom sheet (`MushafAyahSheet`) with: ayah ref, translation, transliteration, Play / Pause, Bookmark, Share, Open in Ayah view.
+- **Active ayah highlight**: while `rangePlayback` is active, all `<span>`s whose `data-verse-key` matches `currentRangeAyah` get a subtle gold underline + soft background — no card chrome to disturb the page.
+- Bottom nav hidden in this mode (consistent with Focus mode).
 
-## Out of scope
-- No change to tajweed HTML building (`buildTajweedForSurah`), font loading internals, color palettes, or the `tajweed-text` CSS.
-- No change to non-Quranic content (Hisn al-Muslim, dhikr, duas, names of Allah).
-- No new OT-SVG asset path; we reuse what Surah page already uses.
+## Files to create
 
-## Verification
-- Toggle dark ↔ light in Settings (and in the new in-Surah toggle); confirm same visual change appears in: Surah page, Focus mode, Halaqa, Ayah Review flashcards + quiz cards + recitation test, Hafiz test, Popular Verses, Challenge Quiz.
-- Build passes (`bun run build` runs automatically); no console errors switching modes.
+- `src/components/surah/MushafPageView.tsx` — main view
+- `src/components/surah/MushafPageLine.tsx` — one justified line of word spans
+- `src/components/surah/MushafAyahSheet.tsx` — bottom sheet for tap-to-translate
+- `src/lib/mushafPageData.ts` — fetch + IndexedDB cache for `verses/by_page`
+- `src/lib/mushafFont.ts` — load V2 page fonts (parallels existing V4 loader)
+
+## Files to edit
+
+- `src/pages/SurahPage.tsx` — add `mushafPageMode` state, early-return branch (~line 908, parallel to focus mode), header Book button (~line 990), and the new segmented toggle in the WBW row (~line 1065). Wire `enterMushaf(page)` for the deep-link case.
+- `src/components/surah/SurahDisplayToggles.tsx` (or the WBW toggle file) — extend to three-way segmented control.
+- `src/lib/kfgqpcData.ts` — preserve `page` field; export `getSurahFirstPage(surahNumber)`.
+- `mem://index.md` + new memory file `mem://features/surah/mushaf-page-view` — record the new mode, data sources, font families.
+
+## Technical notes
+
+```text
+SurahPage
+ ├─ focusMode      → <FocusModeView/>          (existing)
+ ├─ mushafPageMode → <MushafPageView/>          (NEW, parallel branch)
+ └─ default        → ayah card list             (existing)
+
+MushafPageView
+ ├─ fetch by_page → group by line_number
+ ├─ ensure font (V2 or V4 per useTajweed)
+ ├─ render lines: rtl flex, justify-content: space-between, font-family per word
+ ├─ swipe / chevrons → setCurrentPage(±1)
+ └─ tap word → setSelectedAyah → MushafAyahSheet
+```
+
+- Per-word `<span data-verse-key="93:5" data-word-index="2" style="font-family: p596-v2">{code_v2}</span>`.
+- Active highlight via CSS attribute selector keyed off a `--active-verse` CSS variable set on the page root.
+- Preload current page's font before render to avoid FOUT (use existing `Tajweed Loading Stability` pattern).
+- Translation + transliteration come from the existing `useQuran` ayah cache — no new fetches in the sheet.
+
+## Open follow-ups (not in this plan)
+
+- Bookmarking a specific page (separate from ayah bookmarks)?
+- Page-turn animation polish (slide vs. fade) — start with no animation, decide after first build.
+- Offline pre-download of all 604 page fonts (~25 MB) — reuse the existing Offline Downloads infra in a later iteration.
