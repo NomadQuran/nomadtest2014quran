@@ -88,12 +88,12 @@ async function writeToDB(data: MushafPageData): Promise<void> {
 
 function normalize(pageNumber: number, payload: any): MushafPageData {
   const verses: any[] = payload?.verses ?? [];
-  const lineMap = new Map<number, MushafWord[]>();
+  const lineMap = new Map<number, Array<MushafWord & { _verseOrder: number }>>();
   const surahsSet = new Set<number>();
   let juz = 0;
   let hizb = 0;
 
-  for (const v of verses) {
+  verses.forEach((v, verseOrder) => {
     if (v.juz_number && !juz) juz = v.juz_number;
     if (v.hizb_number && !hizb) hizb = v.hizb_number;
     const [surahStr] = String(v.verse_key).split(':');
@@ -108,16 +108,21 @@ function normalize(pageNumber: number, payload: any): MushafPageData {
         position: w.position ?? arr.length + 1,
         code: w.code_v2 ?? w.text ?? '',
         charType: (w.char_type_name === 'end' ? 'end' : 'word'),
+        _verseOrder: verseOrder,
       });
       lineMap.set(ln, arr);
     }
-  }
+  });
 
   const lines: MushafLine[] = Array.from(lineMap.entries())
     .sort((a, b) => a[0] - b[0])
     .map(([lineNumber, words]) => ({
       lineNumber,
-      words: words.sort((a, b) => a.position - b.position),
+      // Sort by verse order first (so cross-verse lines flow correctly),
+      // then by word position within that verse.
+      words: words
+        .sort((a, b) => a._verseOrder - b._verseOrder || a.position - b.position)
+        .map(({ _verseOrder, ...w }) => w),
       // Centered layout on pages 1 & 2 (Al-Fatihah & start of Al-Baqarah).
       isCentered: (pageNumber === 1 || pageNumber === 2),
     }));
