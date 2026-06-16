@@ -42,7 +42,7 @@ const inFlight = new Map<number, Promise<MushafPageData>>();
 
 // IndexedDB persistence
 const DB_NAME = 'quran_mushaf_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE = 'pages';
 let dbPromise: Promise<IDBDatabase> | null = null;
 
