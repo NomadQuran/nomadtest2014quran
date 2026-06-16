@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Info, ChevronLeft, ChevronRight, Maximize2, Play, ArrowUp } from 'lucide-react';
+import { Info, ChevronLeft, ChevronRight, Maximize2, Play, ArrowUp, BookOpen } from 'lucide-react';
 import Header from '@/components/layout/Header';
 
 import AyahCard from '@/components/surah/AyahCard';
@@ -11,6 +11,8 @@ import SurahInfoDialog from '@/components/surah/SurahInfoDialog';
 import RangePlaybackHeader from '@/components/surah/RangePlaybackHeader';
 import RangePlayerControls from '@/components/surah/RangePlayerControls';
 import FocusModeView from '@/components/surah/FocusModeView';
+import MushafPageView from '@/components/surah/MushafPageView';
+import { getSurahFirstPage } from '@/lib/mushafPageData';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { surahList, surahMap } from '@/data/surahs';
@@ -194,6 +196,7 @@ const SurahPage: React.FC = () => {
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
   const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
+  const [mushafMode, setMushafMode] = useState(false);
   const [focusedAyahIndex, setFocusedAyahIndex] = useState(0);
   const [repeatMode, setRepeatMode] = useState<'none' | 'ayah' | 'surah'>('none');
   const focusScrollRef = useRef<HTMLDivElement>(null);
@@ -905,6 +908,16 @@ const SurahPage: React.FC = () => {
     return <div>Surah not found</div>;
   }
 
+  // Mushaf page view - full-screen paginated mushaf
+  if (mushafMode && surah) {
+    return (
+      <MushafPageView
+        initialPage={getSurahFirstPage(surahNum)}
+        onExit={() => setMushafMode(false)}
+      />
+    );
+  }
+
   // Focus mode - use extracted component
   if (focusMode && ayahs.length > 0 && surah) {
     return (
@@ -981,6 +994,9 @@ const SurahPage: React.FC = () => {
             <div className="flex items-center gap-1">
               <Button variant="ghost" size="icon" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
                 <ArrowUp className="w-5 h-5" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => { triggerHaptic('medium'); setMushafMode(true); }} aria-label="Mushaf page view">
+                <BookOpen className="w-5 h-5" />
               </Button>
               <Button variant="ghost" size="icon" onClick={() => ayahs.length > 0 && enterFocusMode(0)}>
                 <Maximize2 className="w-5 h-5" />
