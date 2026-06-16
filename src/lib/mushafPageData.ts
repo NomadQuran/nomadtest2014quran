@@ -42,7 +42,7 @@ const inFlight = new Map<number, Promise<MushafPageData>>();
 
 // IndexedDB persistence
 const DB_NAME = 'quran_mushaf_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE = 'pages';
 let dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -52,7 +52,10 @@ function openDB(): Promise<IDBDatabase> {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
-      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'pageNumber' });
+      // Drop old store to invalidate any pages cached with the previous
+      // (incorrect) word-ordering logic.
+      if (db.objectStoreNames.contains(STORE)) db.deleteObjectStore(STORE);
+      db.createObjectStore(STORE, { keyPath: 'pageNumber' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => { dbPromise = null; reject(req.error); };
@@ -88,12 +91,12 @@ async function writeToDB(data: MushafPageData): Promise<void> {
 
 function normalize(pageNumber: number, payload: any): MushafPageData {
   const verses: any[] = payload?.verses ?? [];
-  const lineMap = new Map<number, MushafWord[]>();
+  const lineMap = new Map<number, Array<MushafWord & { _verseOrder: number }>>();
   const surahsSet = new Set<number>();
   let juz = 0;
   let hizb = 0;
 
-  for (const v of verses) {
+  verses.forEach((v, verseOrder) => {
     if (v.juz_number && !juz) juz = v.juz_number;
     if (v.hizb_number && !hizb) hizb = v.hizb_number;
     const [surahStr] = String(v.verse_key).split(':');
@@ -108,16 +111,21 @@ function normalize(pageNumber: number, payload: any): MushafPageData {
         position: w.position ?? arr.length + 1,
         code: w.code_v2 ?? w.text ?? '',
         charType: (w.char_type_name === 'end' ? 'end' : 'word'),
+        _verseOrder: verseOrder,
       });
       lineMap.set(ln, arr);
     }
-  }
+  });
 
   const lines: MushafLine[] = Array.from(lineMap.entries())
     .sort((a, b) => a[0] - b[0])
     .map(([lineNumber, words]) => ({
       lineNumber,
-      words: words.sort((a, b) => a.position - b.position),
+      // Sort by verse order first (so cross-verse lines flow correctly),
+      // then by word position within that verse.
+      words: words
+        .sort((a, b) => a._verseOrder - b._verseOrder || a.position - b.position)
+        .map(({ _verseOrder, ...w }) => w),
       // Centered layout on pages 1 & 2 (Al-Fatihah & start of Al-Baqarah).
       isCentered: (pageNumber === 1 || pageNumber === 2),
     }));
