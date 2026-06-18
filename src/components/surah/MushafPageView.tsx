@@ -146,21 +146,30 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       </div>
 
       {/* Page body — bordered card with ornate frame */}
-      <div className="flex-1 overflow-hidden px-3 py-2 relative" {...swipe}>
-        <div className="relative w-full h-full mx-auto" style={{ maxWidth: 680 }}>
+      <div className="flex-1 overflow-hidden px-2 py-2 relative flex items-center justify-center" {...swipe}>
+        <div
+          className="relative mx-auto"
+          style={{
+            width: '100%',
+            maxWidth: 560,
+            aspectRatio: '2 / 3',
+            backgroundColor: '#f5ecd4',
+            boxShadow: '0 10px 40px rgba(0,0,0,0.45)',
+          }}
+        >
           {/* Frame image overlay */}
           <img
             src={pageFrameImg}
             alt=""
             aria-hidden
-            className="absolute inset-0 w-full h-full pointer-events-none select-none"
+            className="absolute inset-0 w-full h-full pointer-events-none select-none z-10"
             style={{ objectFit: 'fill' }}
             draggable={false}
           />
           {/* Inset content area sits within the frame's painted border */}
           <div
             className="absolute"
-            style={{ top: '7%', bottom: '7%', left: '7%', right: '7%' }}
+            style={{ top: '9%', bottom: '9%', left: '10%', right: '10%' }}
           >
             {loading || !data ? (
               <div className="flex justify-center items-center h-full">
@@ -170,7 +179,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
               <div
                 dir="rtl"
                 className={cn(
-                  "h-full w-full flex flex-col justify-between transition-opacity duration-150",
+                  "h-full w-full flex flex-col transition-opacity duration-150",
                   fontReady ? "opacity-100" : "opacity-0"
                 )}
                 style={{
@@ -226,17 +235,17 @@ interface SlotProps {
 }
 
 const MushafLineSlot: React.FC<SlotProps> = ({ slot, selectedVerse, onSelect }) => {
-  if (slot.kind === 'empty') return <div className="flex-1" />;
+  if (slot.kind === 'empty') return <div style={{ flex: '1 1 0', minHeight: 0 }} />;
 
   if (slot.kind === 'banner') {
     const surah = surahMap.get(slot.surahNumber!);
     return (
-      <div className="flex-1 flex items-center justify-center my-1">
+      <div style={{ flex: '2 1 0', minHeight: 0 }} className="flex items-center justify-center my-0.5">
         <OrnateBanner
           img={surahBannerImg}
           text={`سُورَةُ ${surah?.name ?? ''}`}
           textColor="#5a3a10"
-          textSize="clamp(0.95rem, 4.2vw, 1.35rem)"
+          textSize="clamp(0.9rem, 3.8vw, 1.25rem)"
           textClassName="font-dua font-semibold"
         />
       </div>
@@ -245,45 +254,45 @@ const MushafLineSlot: React.FC<SlotProps> = ({ slot, selectedVerse, onSelect }) 
 
   if (slot.kind === 'bismillah') {
     return (
-      <div className="flex-1 flex items-center justify-center my-0.5">
+      <div style={{ flex: '1.4 1 0', minHeight: 0 }} className="flex items-center justify-center">
         <OrnateBanner
           img={bismillahBannerImg}
           text="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
           textColor="#3a2608"
-          textSize="clamp(0.85rem, 3.8vw, 1.15rem)"
+          textSize="clamp(0.75rem, 3.2vw, 1rem)"
           textClassName="font-dua"
         />
       </div>
     );
   }
 
-  // Justified words line — proper mushaf layout where each line spans edge to edge.
+  // Mushaf line — words spread edge-to-edge so the row spans the full line width.
   return (
     <div
-      className="flex-1 flex items-center w-full"
-      style={{ fontSize: 'clamp(1.4rem, 5.4vw, 1.95rem)', lineHeight: 1.15 }}
+      style={{ flex: '1 1 0', minHeight: 0 }}
+      className="flex items-center w-full"
     >
       <div
-        className="w-full"
+        dir="rtl"
+        className="w-full flex items-baseline"
         style={{
-          textAlign: 'justify',
-          textAlignLast: 'justify',
-          textJustify: 'inter-word',
-          wordSpacing: '0.05em',
-          direction: 'rtl',
-        } as React.CSSProperties}
+          justifyContent: 'space-between',
+          fontSize: 'clamp(1rem, 4.2vw, 1.55rem)',
+          lineHeight: 1,
+          letterSpacing: 0,
+        }}
       >
         {slot.words!.map((w, i) => (
           <span
             key={`${w.verseKey}-${w.position}-${i}`}
             onClick={(e) => { e.stopPropagation(); onSelect(w.verseKey); }}
             className={cn(
-              "cursor-pointer transition-colors px-[1px] rounded",
+              "cursor-pointer transition-colors rounded",
               selectedVerse === w.verseKey && "bg-primary/15"
             )}
+            style={{ whiteSpace: 'nowrap' }}
           >
             {w.code}
-            {i < slot.words!.length - 1 ? ' ' : ''}
           </span>
         ))}
       </div>
