@@ -146,21 +146,30 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       </div>
 
       {/* Page body — bordered card with ornate frame */}
-      <div className="flex-1 overflow-hidden px-3 py-2 relative" {...swipe}>
-        <div className="relative w-full h-full mx-auto" style={{ maxWidth: 680 }}>
+      <div className="flex-1 overflow-hidden px-2 py-2 relative flex items-center justify-center" {...swipe}>
+        <div
+          className="relative mx-auto"
+          style={{
+            width: '100%',
+            maxWidth: 560,
+            aspectRatio: '2 / 3',
+            backgroundColor: '#f5ecd4',
+            boxShadow: '0 10px 40px rgba(0,0,0,0.45)',
+          }}
+        >
           {/* Frame image overlay */}
           <img
             src={pageFrameImg}
             alt=""
             aria-hidden
-            className="absolute inset-0 w-full h-full pointer-events-none select-none"
+            className="absolute inset-0 w-full h-full pointer-events-none select-none z-10"
             style={{ objectFit: 'fill' }}
             draggable={false}
           />
           {/* Inset content area sits within the frame's painted border */}
           <div
             className="absolute"
-            style={{ top: '7%', bottom: '7%', left: '7%', right: '7%' }}
+            style={{ top: '9%', bottom: '9%', left: '10%', right: '10%' }}
           >
             {loading || !data ? (
               <div className="flex justify-center items-center h-full">
@@ -170,7 +179,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
               <div
                 dir="rtl"
                 className={cn(
-                  "h-full w-full flex flex-col justify-between transition-opacity duration-150",
+                  "h-full w-full flex flex-col transition-opacity duration-150",
                   fontReady ? "opacity-100" : "opacity-0"
                 )}
                 style={{
