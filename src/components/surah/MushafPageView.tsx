@@ -267,12 +267,11 @@ const MushafLineSlot: React.FC<SlotProps> = ({ slot, selectedVerse, onSelect }) 
         className="w-full"
         style={{
           textAlign: 'justify',
-          // @ts-expect-error vendor prop accepted by browsers
           textAlignLast: 'justify',
           textJustify: 'inter-word',
           wordSpacing: '0.05em',
           direction: 'rtl',
-        }}
+        } as React.CSSProperties}
       >
         {slot.words!.map((w, i) => (
           <span
