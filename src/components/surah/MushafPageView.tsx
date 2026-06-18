@@ -7,6 +7,8 @@ import { ensureMushafFont, mushafFontFamily } from '@/lib/mushafFont';
 import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
 import MushafAyahSheet from './MushafAyahSheet';
+import surahBannerImg from '@/assets/mushaf-surah-banner.png';
+import bismillahBannerImg from '@/assets/mushaf-bismillah-banner.png';
 
 interface MushafPageViewProps {
   initialPage: number;
@@ -223,17 +225,28 @@ const MushafLineSlot: React.FC<SlotProps> = ({ slot, selectedVerse, onSelect }) 
     const surah = surahMap.get(slot.surahNumber!);
     return (
       <div className="flex-1 flex items-center justify-center my-1">
-        <SurahBanner name={surah?.name ?? ''} />
+        <OrnateBanner
+          img={surahBannerImg}
+          aspect={1536 / 1024 * 0.55}
+          textClassName="font-dua font-semibold"
+          text={`سُورَةُ ${surah?.name ?? ''}`}
+          textColor="#5a3a10"
+          textSize="clamp(0.95rem, 4.2vw, 1.35rem)"
+        />
       </div>
     );
   }
   if (slot.kind === 'bismillah') {
     return (
-      <div
-        className="flex-1 flex items-center justify-center text-center"
-        style={{ fontSize: 'clamp(1.3rem, 4.8vw, 1.8rem)' }}
-      >
-        <span className="font-dua">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>
+      <div className="flex-1 flex items-center justify-center my-0.5">
+        <OrnateBanner
+          img={bismillahBannerImg}
+          aspect={1536 / 1024 * 0.42}
+          textClassName="font-dua"
+          text="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
+          textColor="#3a2608"
+          textSize="clamp(0.85rem, 3.8vw, 1.15rem)"
+        />
       </div>
     );
   }
@@ -262,48 +275,33 @@ const MushafLineSlot: React.FC<SlotProps> = ({ slot, selectedVerse, onSelect }) 
   );
 };
 
-const SurahBanner: React.FC<{ name: string }> = ({ name }) => {
-  const color = 'hsl(var(--primary))';
-  return (
-    <div
-      className="w-full flex items-center gap-2 px-1 py-2 rounded-md"
-      style={{
-        border: `1.5px solid ${color}`,
-        boxShadow: `inset 0 0 0 3px hsl(var(--background)), inset 0 0 0 4px ${color}`,
-      }}
-    >
-      <Ornament color={color} />
-      <div
-        className="flex-1 text-center font-dua font-semibold"
-        style={{ color, fontSize: 'clamp(1rem, 4vw, 1.3rem)', letterSpacing: '0.02em' }}
-      >
-        سُورَةُ {name}
-      </div>
-      <Ornament color={color} flip />
-    </div>
-  );
-};
+interface OrnateBannerProps {
+  img: string;
+  aspect: number; // ratio multiplier for vertical compression vs original
+  text: string;
+  textColor: string;
+  textSize: string;
+  textClassName?: string;
+}
 
-const Ornament: React.FC<{ color: string; flip?: boolean }> = ({ color, flip }) => (
-  <svg
-    width="48"
-    height="20"
-    viewBox="0 0 48 20"
-    fill="none"
-    style={{ transform: flip ? 'scaleX(-1)' : undefined, flexShrink: 0 }}
-    aria-hidden
-  >
-    <path
-      d="M2 10 Q 8 2 14 10 T 26 10 T 38 10 T 46 10"
-      stroke={color}
-      strokeWidth="1.2"
-      fill="none"
+const OrnateBanner: React.FC<OrnateBannerProps> = ({ img, text, textColor, textSize, textClassName }) => (
+  <div className="relative w-full max-w-[520px] mx-auto">
+    <img
+      src={img}
+      alt=""
+      loading="lazy"
+      className="w-full h-auto block select-none pointer-events-none"
+      draggable={false}
     />
-    <circle cx="8" cy="10" r="2" fill={color} opacity="0.6" />
-    <circle cx="20" cy="10" r="1.5" fill={color} opacity="0.5" />
-    <circle cx="32" cy="10" r="1.5" fill={color} opacity="0.5" />
-    <circle cx="44" cy="10" r="2" fill={color} opacity="0.6" />
-  </svg>
+    <div className="absolute inset-0 flex items-center justify-center px-[28%] text-center">
+      <span
+        className={cn("leading-none", textClassName)}
+        style={{ color: textColor, fontSize: textSize, letterSpacing: '0.01em' }}
+      >
+        {text}
+      </span>
+    </div>
+  </div>
 );
 
 export default MushafPageView;
