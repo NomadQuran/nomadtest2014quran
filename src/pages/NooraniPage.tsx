@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BackgroundLayer } from "@/components/layout/BackgroundLayer";
-import { GlobalBottomNav } from "@/components/layout/GlobalBottomNav";
-import { MiniPlayer } from "@/components/layout/MiniPlayer";
+import BackgroundLayer from "@/components/layout/BackgroundLayer";
+import GlobalBottomNav from "@/components/layout/GlobalBottomNav";
+import MiniPlayer from "@/components/layout/MiniPlayer";
 import { LessonSelector } from "@/components/noorani/LessonSelector";
 import { LessonViewer } from "@/components/noorani/LessonViewer";
 import { ProgressBar } from "@/components/noorani/ProgressBar";

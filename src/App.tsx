@@ -8,6 +8,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "next-themes";
 import { ProfileProvider } from "@/context/ProfileContext";
 import { QuranProvider } from "@/context/QuranContext";
+import { NooraniProvider } from "@/context/NooraniContext";
 import NotificationChecker from "@/components/learn/NotificationChecker";
 import ThemeInitializer from "@/components/ThemeInitializer";
 import { ScrollToTop } from "./components/ScrollToTop";
@@ -50,6 +51,7 @@ const FriendsPage = lazyWithReload(() => import("./pages/FriendsPage"));
 const AuthPage = lazyWithReload(() => import("./pages/AuthPage"));
 const AdminPage = lazyWithReload(() => import("./pages/AdminPage"));
 const HalaqaPage = lazyWithReload(() => import("./pages/HalaqaPage"));
+const NooraniPage = lazyWithReload(() => import("./pages/NooraniPage"));
 const NotFound = lazyWithReload(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -60,6 +62,7 @@ const App = () => (
     <QueryClientProvider client={queryClient}>
       <ProfileProvider>
         <QuranProvider>
+        <NooraniProvider>
           <ThemeInitializer />
           <PWAUpdatePrompt />
           <NotificationChecker />
@@ -84,12 +87,14 @@ const App = () => (
                     <Route path="/friends" element={<PageTransition><FriendsPage /></PageTransition>} />
                     <Route path="/admin" element={<PageTransition><AdminPage /></PageTransition>} />
                     <Route path="/halaqa/:sessionId" element={<PageTransition><HalaqaPage /></PageTransition>} />
+                    <Route path="/noorani" element={<PageTransition><NooraniPage /></PageTransition>} />
                     <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
                   </Routes>
                 </Suspense>
               </AudioProvider>
             </BrowserRouter>
           </TooltipProvider>
+        </NooraniProvider>
         </QuranProvider>
       </ProfileProvider>
     </QueryClientProvider>
