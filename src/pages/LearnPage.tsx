@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X, Swords } from 'lucide-react';
 import { buildTajweedForSurah, ensureColrv2TajweedForSurah } from '@/lib/tajweedOverlay';
 import Header from '@/components/layout/Header';
@@ -64,6 +65,7 @@ interface GameState {
 }
 
 const LearnPage: React.FC = () => {
+  const navigate = useNavigate();
   const { showTransliteration, progress, updateProgress, selectedEdition, useTajweed, tajweedColorMode } = useQuran();
   const { fetchSurah, loading } = useQuranData();
   const { fetchSurahWords } = useWordByWord();
@@ -706,6 +708,24 @@ const LearnPage: React.FC = () => {
                   <div className="text-left flex-1">
                     <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>Learn Arabic for Quran</p>
                     <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle))' }}>Master the alphabet with lessons & quizzes</p>
+                  </div>
+                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow))' }} />
+                </div>
+              </Button>
+            </div>
+
+            {/* Noorani Qa'idah Course */}
+            <div className="mb-4">
+              <Button
+                onClick={() => navigate('/noorani')}
+                variant="ghost"
+                className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
+              >
+                <div className="flex items-center gap-4 w-full">
+                  <div className="text-left flex-1">
+                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>Noorani Qa'idah</p>
+                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle))' }}>17 lessons — Tajweed foundations & pronunciation</p>
                   </div>
                   <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow))' }} />
                 </div>
