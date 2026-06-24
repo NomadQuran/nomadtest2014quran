@@ -129,8 +129,8 @@ export function ExerciseCard({ exercise, audioBasePath = "/audio/noorani", onCom
                   {showCorrect && <CheckCircle2 className="w-4 h-4" />}
                   {showWrong && <XCircle className="w-4 h-4" />}
                   <span
-                    className="arabic-text"
-                    style={{ fontFamily: "'KFGQPC HAFS Uthmanic Script', 'Scheherazade New', 'Amiri Quran', serif" }}
+                    className="font-dua"
+                    dir="rtl"
                   >
                     {option.text}
                   </span>
