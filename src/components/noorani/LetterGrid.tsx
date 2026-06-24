@@ -109,11 +109,11 @@ export function LetterGrid({ grid, audioBasePath = "/audio/noorani" }: LetterGri
 
                 <span
                   className={cn(
-                    "arabic-text text-lg sm:text-xl md:text-2xl leading-none",
+                    "font-dua text-lg sm:text-xl md:text-2xl leading-none",
                     "text-foreground transition-colors",
                     isPlaying && "text-primary"
                   )}
-                  style={{ fontFamily: "'KFGQPC HAFS Uthmanic Script', 'Scheherazade New', 'Amiri Quran', serif" }}
+                  dir="rtl"
                 >
                   {item.letter}
                 </span>
