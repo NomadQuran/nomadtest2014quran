@@ -185,17 +185,10 @@ export function TheoryCardComponent({ card, index, audioBasePath = "/audio/noora
             <div className="flex items-center gap-4">
 
               <span
-
-                className="arabic-text text-2xl text-foreground"
-
+                className="font-dua text-2xl text-foreground leading-loose"
                 dir="rtl"
-
-                style={{ fontFamily: "'KFGQPC HAFS Uthmanic Script', 'Scheherazade New', 'Amiri Quran', serif" }}
-
               >
-
                 {card.exampleAr}
-
               </span>
 
               <span className="text-sm text-muted-foreground">{card.example}</span>
