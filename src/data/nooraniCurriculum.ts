@@ -325,23 +325,24 @@ const lesson9: NooraniLesson = {
   id: 9,
   title: "Laam Shamsiyyah & Qamariyyah",
   titleAr: "اللَّامُ الشَّمْسِيَّةُ وَالقَمَرِيَّةُ",
-  description: "Learn the two types of Laam in 'Al-' (the): Qamariyyah (moon — pronounced) and Shamsiyyah (sun — silent/merged).",
+  description: "Learn the two types of Laam in 'Al-' (the): Qamariyyah (moon letters — pronounced) and Shamsiyyah (sun letters — silent/merged).",
   cdTrack: "Track 09",
   estimatedMinutes: 15,
   prerequisites: [7],
   theory: [
-    { id: "l9-t1", title: "Laam Qamariyyah — The Moon Letters", titleAr: "اللَّامُ القَمَرِيَّةُ", content: "When 'Al-' comes before one of the 14 Moon Letters, the Laam is pronounced clearly. Moon Letters: ا ب ج ح خ ع غ ف ق ك م هـ و ي.", example: "القمر = al-qamar", exampleAr: "القمر", audioKey: "lesson-9/qamariyyah" },
-    { id: "l9-t2", title: "Laam Shamsiyyah — The Sun Letters", titleAr: "اللَّامُ الشَّمْسِيَّةُ", content: "When 'Al-' comes before one of the 14 Sun Letters, the Laam is silent and merges into the following letter. Sun Letters: ت ث د ذ ر ز س ش ص ض ط ظ ل ن.", example: "الشمس = ash-shams", exampleAr: "الشمس", audioKey: "lesson-9/shamsiyyah" },
+    { id: "l9-t1", title: "Laam Qamariyyah — The Moon Letters", titleAr: "اللَّامُ القَمَرِيَّةُ", content: "When 'Al-' (the) comes before one of the 14 Moon Letters, the Laam is pronounced clearly. The Moon Letters are: ا ب ج ح خ ع غ ف ق ك م هـ و ي.", example: "القمر = al-qamar (the moon)", exampleAr: "القمر", audioKey: "lesson-9/qamariyyah" },
+    { id: "l9-t2", title: "Laam Shamsiyyah — The Sun Letters", titleAr: "اللَّامُ الشَّمْسِيَّةُ", content: "When 'Al-' comes before one of the 14 Sun Letters, the Laam is silent and merges into the following letter (Idgham). The Sun Letters are: ت ث د ذ ر ز س ش ص ض ط ظ ل ن.", example: "الشمس = ash-shams (the sun)", exampleAr: "الشمس", audioKey: "lesson-9/shamsiyyah" },
+    { id: "l9-t3", title: "How to remember", titleAr: "كَيْفَ نَتَذَكَّرُ؟", content: "A simple mnemonic: 'Sun letters' are pronounced with the tip of the tongue (t, d, r, z, s, sh, etc.), while 'Moon letters' use other parts of the mouth.", example: "الرحمن = ar-rahman (Shamsiyyah)", exampleAr: "الرحمن", audioKey: "lesson-9/mnemonic" },
   ],
   practiceWords: [
     { arabic: "القُرْآنُ", transliteration: "al-qur'aan", translation: "the Quran", audioKey: "lesson-9/quran", tajweedNotes: "Qamariyyah — Laam is pronounced" },
-    { arabic: "الشَّمْسُ", transliteration: "ash-shams", translation: "the sun", audioKey: "lesson-9/shams", tajweedNotes: "Shamsiyyah — Laam is silent" },
-    { arabic: "الرَّحْمَنُ", transliteration: "ar-rahman", translation: "the Merciful", audioKey: "lesson-9/rahman", tajweedNotes: "Shamsiyyah — merged into r" },
+    { arabic: "الشَّمْسُ", transliteration: "ash-shams", translation: "the sun", audioKey: "lesson-9/shams", tajweedNotes: "Shamsiyyah — Laam is silent, merged into sh" },
+    { arabic: "الرَّحْمَنُ", transliteration: "ar-rahman", translation: "the Merciful", audioKey: "lesson-9/rahman", tajweedNotes: "Shamsiyyah — Laam is silent, merged into r" },
     { arabic: "الْمَلَكُ", transliteration: "al-malak", translation: "the angel", audioKey: "lesson-9/malak", tajweedNotes: "Qamariyyah — Laam is pronounced" },
   ],
   exercises: [
-    { id: "l9-e1", type: "multiple-choice", question: "Which type is 'الشمس' (ash-shams)?", options: [{ id: "a", text: "Qamariyyah (pronounced)", isCorrect: false }, { id: "b", text: "Shamsiyyah (silent/merged)", isCorrect: true }, { id: "c", text: "Both", isCorrect: false }, { id: "d", text: "Neither", isCorrect: false }], points: 10 },
-    { id: "l9-e2", type: "multiple-choice", question: "Which type is 'القمر' (al-qamar)?", options: [{ id: "a", text: "Qamariyyah (pronounced)", isCorrect: true }, { id: "b", text: "Shamsiyyah (silent/merged)", isCorrect: false }, { id: "c", text: "Both", isCorrect: false }, { id: "d", text: "Neither", isCorrect: false }], points: 10 },
+    { id: "l9-e1", type: "multiple-choice", question: "Which type is 'الشمس' (ash-shams)?", questionAr: "ما نوع اللام في 'الشمس'؟", options: [{ id: "a", text: "Qamariyyah (pronounced)", isCorrect: false }, { id: "b", text: "Shamsiyyah (silent/merged)", isCorrect: true }, { id: "c", text: "Both", isCorrect: false }, { id: "d", text: "Neither", isCorrect: false }], points: 10 },
+    { id: "l9-e2", type: "multiple-choice", question: "Which type is 'القمر' (al-qamar)?", questionAr: "ما نوع اللام في 'القمر'؟", options: [{ id: "a", text: "Qamariyyah (pronounced)", isCorrect: true }, { id: "b", text: "Shamsiyyah (silent/merged)", isCorrect: false }, { id: "c", text: "Both", isCorrect: false }, { id: "d", text: "Neither", isCorrect: false }], points: 10 },
   ],
 };
 
@@ -357,19 +358,20 @@ const lesson10: NooraniLesson = {
   estimatedMinutes: 20,
   prerequisites: [3, 5, 7],
   theory: [
-    { id: "l10-t1", title: "Izhar — Clear Pronunciation", titleAr: "الإِظْهَارُ", content: "When Noon Sakinah/Tanween is followed by throat letters (ء هـ ع ح غ خ), pronounce clearly.", example: "مِنْ أَمْرٍ = min amrin", exampleAr: "مِنْ أَمْرٍ", audioKey: "lesson-10/izhar" },
-    { id: "l10-t2", title: "Idgham — Merging", titleAr: "الإِدْغَامُ", content: "When followed by ي ن م و ل ر, the Noon merges into the following letter.", example: "مِنْ رَبِّهِمْ = mir rabbihim", exampleAr: "مِنْ رَبِّهِمْ", audioKey: "lesson-10/idgham" },
-    { id: "l10-t3", title: "Iqlab — Changing to Meem", titleAr: "الإِقْلَابُ", content: "When followed by ب, the Noon changes to a Meem sound.", example: "مِنْ بَعْدِ = mim ba'di", exampleAr: "مِنْ بَعْدِ", audioKey: "lesson-10/iqlab" },
-    { id: "l10-t4", title: "Ikhfa — Hiding", titleAr: "الإِخْفَاءُ", content: "When followed by any of the remaining 15 letters, the Noon is pronounced with a hidden nasal sound (ghunnah).", example: "مِنْ قَبْلُ = min qabl", exampleAr: "مِنْ قَبْلُ", audioKey: "lesson-10/ikhfa" },
+    { id: "l10-t1", title: "Izhar — Clear Pronunciation", titleAr: "الإِظْهَارُ", content: "When Noon Sakinah or Tanween is followed by one of the throat letters (ء هـ ع ح غ خ), it is pronounced clearly without merging. Letters: ا ح خ ع غ هـ.", example: "مِنْ أَمْرٍ = min amrin", exampleAr: "مِنْ أَمْرٍ", audioKey: "lesson-10/izhar" },
+    { id: "l10-t2", title: "Idgham — Merging", titleAr: "الإِدْغَامُ", content: "When Noon Sakinah or Tanween is followed by one of these 6 letters (ي ن م و ل ر), it merges into the following letter. The Noon sound disappears and the next letter is pronounced with a nasal sound (ghunnah) for some letters.", example: "مِنْ رَبِّهِمْ = mir rabbihim", exampleAr: "مِنْ رَبِّهِمْ", audioKey: "lesson-10/idgham" },
+    { id: "l10-t3", title: "Iqlab — Changing to Meem", titleAr: "الإِقْلَابُ", content: "When Noon Sakinah or Tanween is followed by ب, the Noon changes to a Meem sound (م). This is called Iqlab.", example: "مِنْ بَعْدِ = mim ba'di", exampleAr: "مِنْ بَعْدِ", audioKey: "lesson-10/iqlab" },
+    { id: "l10-t4", title: "Ikhfa — Hiding", titleAr: "الإِخْفَاءُ", content: "When Noon Sakinah or Tanween is followed by any of the remaining 15 letters, the Noon is pronounced with a hidden, nasal sound (ghunnah).", example: "مِنْ قَبْلُ = min qabl (with nasal sound)", exampleAr: "مِنْ قَبْلُ", audioKey: "lesson-10/ikhfa" },
   ],
   practiceWords: [
-    { arabic: "مِنْ أَمْرٍ", transliteration: "min amrin", translation: "from a command", audioKey: "lesson-10/min-amr", tajweedNotes: "Izhar — clear" },
-    { arabic: "مِنْ رَبِّهِمْ", transliteration: "mir rabbihim", translation: "from their Lord", audioKey: "lesson-10/min-rabb", tajweedNotes: "Idgham" },
-    { arabic: "مِنْ بَعْدِ", transliteration: "mim ba'di", translation: "from after", audioKey: "lesson-10/min-baad", tajweedNotes: "Iqlab" },
-    { arabic: "مِنْ قَبْلُ", transliteration: "min qabl", translation: "from before", audioKey: "lesson-10/min-qabl", tajweedNotes: "Ikhfa" },
+    { arabic: "مِنْ أَمْرٍ", transliteration: "min amrin", translation: "from a command", audioKey: "lesson-10/min-amr", tajweedNotes: "Izhar — clear pronunciation" },
+    { arabic: "مِنْ رَبِّهِمْ", transliteration: "mir rabbihim", translation: "from their Lord", audioKey: "lesson-10/min-rabb", tajweedNotes: "Idgham — merged into raa" },
+    { arabic: "مِنْ بَعْدِ", transliteration: "mim ba'di", translation: "from after", audioKey: "lesson-10/min-baad", tajweedNotes: "Iqlab — noon changes to meem" },
+    { arabic: "مِنْ قَبْلُ", transliteration: "min qabl", translation: "from before", audioKey: "lesson-10/min-qabl", tajweedNotes: "Ikhfa — hidden nasal sound" },
   ],
   exercises: [
-    { id: "l10-e1", type: "multiple-choice", question: "What happens when Noon Sakinah is followed by ب?", options: [{ id: "a", text: "Izhar", isCorrect: false }, { id: "b", text: "Idgham", isCorrect: false }, { id: "c", text: "Iqlab", isCorrect: true }, { id: "d", text: "Ikhfa", isCorrect: false }], points: 10 },
+    { id: "l10-e1", type: "multiple-choice", question: "What happens when Noon Sakinah is followed by ب?", questionAr: "ماذا يحدث عندما تكون النون الساكنة متبوعة بـ ب؟", options: [{ id: "a", text: "Izhar (clear)", isCorrect: false }, { id: "b", text: "Idgham (merge)", isCorrect: false }, { id: "c", text: "Iqlab (change to meem)", isCorrect: true }, { id: "d", text: "Ikhfa (hide)", isCorrect: false }], points: 10 },
+    { id: "l10-e2", type: "multiple-choice", question: "Which rule applies to 'مِنْ رَبِّهِمْ'?", questionAr: "أي حكم ينطبق على 'من ربهم'؟", options: [{ id: "a", text: "Izhar", isCorrect: false }, { id: "b", text: "Idgham", isCorrect: true }, { id: "c", text: "Iqlab", isCorrect: false }, { id: "d", text: "Ikhfa", isCorrect: false }], points: 10 },
   ],
 };
 
@@ -385,17 +387,17 @@ const lesson11: NooraniLesson = {
   estimatedMinutes: 15,
   prerequisites: [10],
   theory: [
-    { id: "l11-t1", title: "Izhar Shafawi", titleAr: "الإِظْهَارُ الشَّفَوِيُّ", content: "When Meem Sakinah is followed by any letter except Meem or Baa, it is pronounced clearly.", example: "أَمْثَالُهُمْ = amthaaluhum", exampleAr: "أَمْثَالُهُمْ", audioKey: "lesson-11/izhar-shafawi" },
-    { id: "l11-t2", title: "Idgham Shafawi", titleAr: "الإِدْغَامُ الشَّفَوِيُّ", content: "When Meem Sakinah is followed by another Meem, they merge with ghunnah.", example: "لَكُمْ مَا = lakum maa", exampleAr: "لَكُمْ مَا", audioKey: "lesson-11/idgham-shafawi" },
-    { id: "l11-t3", title: "Ikhfa Shafawi", titleAr: "الإِخْفَاءُ الشَّفَوِيُّ", content: "When Meem Sakinah is followed by Baa, it is pronounced with a hidden nasal sound.", example: "تَرْمِيهِمْ بِ", exampleAr: "تَرْمِيهِمْ بِ", audioKey: "lesson-11/ikhfa-shafawi" },
+    { id: "l11-t1", title: "Izhar Shafawi — Clear Pronunciation", titleAr: "الإِظْهَارُ الشَّفَوِيُّ", content: "When Meem Sakinah is followed by any letter except Meem or Baa, it is pronounced clearly.", example: "أَمْثَالُهُمْ = amthaaluhum", exampleAr: "أَمْثَالُهُمْ", audioKey: "lesson-11/izhar-shafawi" },
+    { id: "l11-t2", title: "Idgham Shafawi — Merging with Meem", titleAr: "الإِدْغَامُ الشَّفَوِيُّ", content: "When Meem Sakinah is followed by another Meem, they merge into one prolonged Meem with ghunnah (nasal sound).", example: "لَكُمْ مَا = lakum maa (merged)", exampleAr: "لَكُمْ مَا", audioKey: "lesson-11/idgham-shafawi" },
+    { id: "l11-t3", title: "Ikhfa Shafawi — Hiding before Baa", titleAr: "الإِخْفَاءُ الشَّفَوِيُّ", content: "When Meem Sakinah is followed by Baa, the Meem is pronounced with a hidden, nasal sound (ghunnah) and the lips close slightly.", example: "تَرْمِيهِمْ بِ = tarmeehim bi", exampleAr: "تَرْمِيهِمْ بِ", audioKey: "lesson-11/ikhfa-shafawi" },
   ],
   practiceWords: [
-    { arabic: "أَمْثَالُهُمْ", transliteration: "amthaaluhum", translation: "their examples", audioKey: "lesson-11/amthaaluhum", tajweedNotes: "Izhar Shafawi" },
-    { arabic: "لَكُمْ مَا", transliteration: "lakum maa", translation: "for you is what", audioKey: "lesson-11/lakum-maa", tajweedNotes: "Idgham Shafawi" },
-    { arabic: "تَرْمِيهِمْ بِ", transliteration: "tarmeehim bi", translation: "throw them with", audioKey: "lesson-11/tarmeehim-bi", tajweedNotes: "Ikhfa Shafawi" },
+    { arabic: "أَمْثَالُهُمْ", transliteration: "amthaaluhum", translation: "their examples", audioKey: "lesson-11/amthaaluhum", tajweedNotes: "Izhar Shafawi — clear meem" },
+    { arabic: "لَكُمْ مَا", transliteration: "lakum maa", translation: "for you is what", audioKey: "lesson-11/lakum-maa", tajweedNotes: "Idgham Shafawi — merged meems" },
+    { arabic: "تَرْمِيهِمْ بِ", transliteration: "tarmeehim bi", translation: "throw them with", audioKey: "lesson-11/tarmeehim-bi", tajweedNotes: "Ikhfa Shafawi — hidden meem" },
   ],
   exercises: [
-    { id: "l11-e1", type: "multiple-choice", question: "What happens when Meem Sakinah is followed by another Meem?", options: [{ id: "a", text: "Izhar", isCorrect: false }, { id: "b", text: "Idgham with ghunnah", isCorrect: true }, { id: "c", text: "Ikhfa", isCorrect: false }, { id: "d", text: "Iqlab", isCorrect: false }], points: 10 },
+    { id: "l11-e1", type: "multiple-choice", question: "What happens when Meem Sakinah is followed by another Meem?", questionAr: "ماذا يحدث عندما تكون الميم الساكنة متبوعة بميم أخرى؟", options: [{ id: "a", text: "Izhar (clear)", isCorrect: false }, { id: "b", text: "Idgham (merge with ghunnah)", isCorrect: true }, { id: "c", text: "Ikhfa (hide)", isCorrect: false }, { id: "d", text: "Iqlab (change to noon)", isCorrect: false }], points: 10 },
   ],
 };
 
@@ -406,22 +408,24 @@ const lesson12: NooraniLesson = {
   id: 12,
   title: "Madd Rules — Extended",
   titleAr: "أَحْكَامُ الْمَدِّ",
-  description: "Learn extended Madd rules: Muttasil, Munfasil, Lazim, and Aarid.",
+  description: "Learn the extended Madd rules: Madd Muttasil, Madd Munfasil, Madd Lazim, and Madd Aarid.",
   cdTrack: "Track 12",
   estimatedMinutes: 18,
   prerequisites: [4, 10],
   theory: [
-    { id: "l12-t1", title: "Madd Muttasil", titleAr: "الْمَدُّ الْمُتَّصِلُ", content: "When a Madd letter is followed by Hamzah in the same word, lengthen 4-5 counts.", example: "جَاءَ = jaaa'a", exampleAr: "جَاءَ", audioKey: "lesson-12/muttasil" },
-    { id: "l12-t2", title: "Madd Munfasil", titleAr: "الْمَدُّ الْمُنْفَصِلُ", content: "When Madd letter ends one word and next starts with Hamzah, lengthen 4-5 counts.", example: "قَالَ أَمْرٌ", exampleAr: "قَالَ أَمْرٌ", audioKey: "lesson-12/munfasil" },
-    { id: "l12-t3", title: "Madd Lazim", titleAr: "الْمَدُّ اللَّازِمُ", content: "When followed by Sukoon in same word, lengthen 6 counts. Obligatory.", example: "الْحَاقَّةُ", exampleAr: "الْحَاقَّةُ", audioKey: "lesson-12/lazim" },
-    { id: "l12-t4", title: "Madd Aarid", titleAr: "الْمَدُّ الْعَارِضُ", content: "When pausing on a Madd at end of word, lengthen 2, 4, or 6 counts.", example: "الرَّحْمَٰنِ", exampleAr: "الرَّحْمَٰنِ", audioKey: "lesson-12/aarid" },
+    { id: "l12-t1", title: "Madd Muttasil — Connected Madd", titleAr: "الْمَدُّ الْمُتَّصِلُ", content: "When a Madd letter (ا و ي) is followed by a Hamzah in the same word, the Madd is lengthened to 4-5 counts.", example: "جَاءَ = jaaa'a (4-5 counts)", exampleAr: "جَاءَ", audioKey: "lesson-12/muttasil" },
+    { id: "l12-t2", title: "Madd Munfasil — Disconnected Madd", titleAr: "الْمَدُّ الْمُنْفَصِلُ", content: "When a Madd letter is at the end of a word and the next word starts with Hamzah, the Madd is lengthened to 4-5 counts.", example: "قَالَ أَمْرٌ = qaala amrun (4-5 counts)", exampleAr: "قَالَ أَمْرٌ", audioKey: "lesson-12/munfasil" },
+    { id: "l12-t3", title: "Madd Lazim — Necessary Madd", titleAr: "الْمَدُّ اللَّازِمُ", content: "When a Madd letter is followed by a Sukoon letter in a single word, the Madd is lengthened to 6 counts. This is obligatory.", example: "الْحَاقَّةُ = al-haaqqatu (6 counts)", exampleAr: "الْحَاقَّةُ", audioKey: "lesson-12/lazim" },
+    { id: "l12-t4", title: "Madd Aarid — Temporary Madd", titleAr: "الْمَدُّ الْعَارِضُ", content: "When a Madd letter is at the end of a word and you pause (waqf) on it, the Madd is lengthened to 2, 4, or 6 counts.", example: "الرَّحْمَٰنِ = ar-rahmaaan (when pausing)", exampleAr: "الرَّحْمَٰنِ", audioKey: "lesson-12/aarid" },
   ],
   practiceWords: [
-    { arabic: "جَاءَ", transliteration: "jaaa'a", translation: "he came", audioKey: "lesson-12/jaaa", tajweedNotes: "Muttasil" },
-    { arabic: "الْحَاقَّةُ", transliteration: "al-haaqqatu", translation: "the inevitable", audioKey: "lesson-12/haaqqa", tajweedNotes: "Lazim — 6 counts" },
+    { arabic: "جَاءَ", transliteration: "jaaa'a", translation: "he came", audioKey: "lesson-12/jaaa", tajweedNotes: "Madd Muttasil — 4-5 counts" },
+    { arabic: "سُؤَالُ", transliteration: "su'aalu", translation: "question", audioKey: "lesson-12/suaal", tajweedNotes: "Madd Muttasil — 4-5 counts" },
+    { arabic: "الْحَاقَّةُ", transliteration: "al-haaqqatu", translation: "the inevitable", audioKey: "lesson-12/haaqqa", tajweedNotes: "Madd Lazim — 6 counts" },
   ],
   exercises: [
-    { id: "l12-e1", type: "multiple-choice", question: "Madd Lazim is held for how many counts?", options: [{ id: "a", text: "2", isCorrect: false }, { id: "b", text: "4", isCorrect: false }, { id: "c", text: "6", isCorrect: true }, { id: "d", text: "8", isCorrect: false }], points: 10 },
+    { id: "l12-e1", type: "multiple-choice", question: "How many counts for Madd Muttasil?", questionAr: "كم عدد الحركات للمد المتصل؟", options: [{ id: "a", text: "2 counts", isCorrect: false }, { id: "b", text: "4-5 counts", isCorrect: true }, { id: "c", text: "6 counts", isCorrect: false }, { id: "d", text: "1 count", isCorrect: false }], points: 10 },
+    { id: "l12-e2", type: "multiple-choice", question: "Which Madd is obligatory with 6 counts?", questionAr: "أي مد هو واجب بست حركات؟", options: [{ id: "a", text: "Madd Muttasil", isCorrect: false }, { id: "b", text: "Madd Munfasil", isCorrect: false }, { id: "c", text: "Madd Lazim", isCorrect: true }, { id: "d", text: "Madd Aarid", isCorrect: false }], points: 10 },
   ],
 };
 
@@ -431,20 +435,22 @@ const lesson12: NooraniLesson = {
 const lesson13: NooraniLesson = {
   id: 13,
   title: "Shaddah with Sukoon",
-  titleAr: "الشَّدَّةُ مَعَ السُّكُونِ",
-  description: "Practice words where Shaddah meets Sukoon — sharp doubled letters before a resting letter.",
+  titleAr: "التَّشْدِيدُ مَعَ السُّكُونِ",
+  description: "Practice words where Shaddah is combined with Sukoon on the same or adjacent letters.",
   cdTrack: "Track 13",
   estimatedMinutes: 12,
-  prerequisites: [7, 5],
+  prerequisites: [7, 8],
   theory: [
-    { id: "l13-t1", title: "Shaddah meets Sukoon", titleAr: "اِلْتِقَاءُ الشَّدَّةِ وَالسُّكُونِ", content: "When a letter with Shaddah is followed by a Sukoon letter, pronounce the doubled letter sharply then move directly to the next.", example: "رَبِّكَ", exampleAr: "رَبِّكَ", audioKey: "lesson-13/intro" },
+    { id: "l13-t1", title: "Shaddah + Sukoon Combination", titleAr: "التَّشْدِيدُ مَعَ السُّكُونِ", content: "When a letter with Shaddah is followed by a Sukoon letter, pronounce the doubled letter crisply, then move to the next letter without vowel.", example: "قَدَّرَ = qaddara (crisp dd, then r with sukoon)", exampleAr: "قَدَّرَ", audioKey: "lesson-13/shaddah-sukoon" },
   ],
   practiceWords: [
-    { arabic: "رَبِّكَ", transliteration: "rabbika", translation: "your Lord", audioKey: "lesson-13/rabbika" },
-    { arabic: "إِنَّكَ", transliteration: "innaka", translation: "indeed you", audioKey: "lesson-13/innaka" },
+    { arabic: "قَدَّرَ", transliteration: "qaddara", translation: "he decreed", audioKey: "lesson-13/qaddara" },
+    { arabic: "شَكَّرَ", transliteration: "shakkara", translation: "he thanked", audioKey: "lesson-13/shakkara" },
+    { arabic: "عَزَّزَ", transliteration: "azzaza", translation: "he strengthened", audioKey: "lesson-13/azzaza" },
+    { arabic: "بَكَّرَ", transliteration: "bakkara", translation: "he came early", audioKey: "lesson-13/bakkara" },
   ],
   exercises: [
-    { id: "l13-e1", type: "multiple-choice", question: "How do you pronounce a Shaddah letter?", options: [{ id: "a", text: "Once", isCorrect: false }, { id: "b", text: "Twice — crisp then with vowel", isCorrect: true }, { id: "c", text: "Skipped", isCorrect: false }, { id: "d", text: "Whispered", isCorrect: false }], points: 10 },
+    { id: "l13-e1", type: "multiple-choice", question: "In 'قَدَّرَ', how is the second letter pronounced?", questionAr: "في 'قدر'، كيف ينطق الحرف الثاني؟", options: [{ id: "a", text: "Once with fatha", isCorrect: false }, { id: "b", text: "Twice: crisp then with fatha", isCorrect: true }, { id: "c", text: "Once with sukoon", isCorrect: false }, { id: "d", text: "Skipped", isCorrect: false }], points: 10 },
   ],
 };
 
@@ -454,19 +460,22 @@ const lesson13: NooraniLesson = {
 const lesson14: NooraniLesson = {
   id: 14,
   title: "Shaddah with Shaddah",
-  titleAr: "الشَّدَّةُ مَعَ الشَّدَّةِ",
-  description: "Practice consecutive Shaddah letters in longer words.",
+  titleAr: "التَّشْدِيدُ مَعَ التَّشْدِيدِ",
+  description: "Master consecutive Shaddah letters — two doubled letters in a row.",
   cdTrack: "Track 14",
   estimatedMinutes: 12,
   prerequisites: [13],
   theory: [
-    { id: "l14-t1", title: "Two Shaddahs in a row", titleAr: "شَدَّتَانِ مُتَتَالِيَتَانِ", content: "Some words feature consecutive doubled letters. Pronounce each one clearly without rushing.", example: "ثُمَّ رَدَدْنَا", exampleAr: "ثُمَّ رَدَدْنَا", audioKey: "lesson-14/intro" },
+    { id: "l14-t1", title: "Two Consecutive Shaddahs", titleAr: "تَشْدِيدَانِ مُتَتَالِيَانِ", content: "When two consecutive letters both have Shaddah, pronounce each one clearly: first doubled letter crisp+vowel, then second doubled letter crisp+vowel.", example: "يَتَبَدَّلُ = yatabaddalu", exampleAr: "يَتَبَدَّلُ", audioKey: "lesson-14/consecutive" },
   ],
   practiceWords: [
-    { arabic: "حَتَّى يَحُجَّ", transliteration: "hattaa yahujja", translation: "until he performs Hajj", audioKey: "lesson-14/hatta-yahujja" },
+    { arabic: "يَتَبَدَّلُ", transliteration: "yatabaddalu", translation: "it changes", audioKey: "lesson-14/yatabaddalu" },
+    { arabic: "يَتَكَرَّرُ", transliteration: "yatakarraru", translation: "it repeats", audioKey: "lesson-14/yatakarraru" },
+    { arabic: "يَتَسَرَّعُ", transliteration: "yatasarra'u", translation: "it hastens", audioKey: "lesson-14/yatasarra" },
+    { arabic: "يَتَقَدَّمُ", transliteration: "yataqaddamu", translation: "it advances", audioKey: "lesson-14/yataqaddamu" },
   ],
   exercises: [
-    { id: "l14-e1", type: "multiple-choice", question: "When two Shaddahs appear consecutively, you should:", options: [{ id: "a", text: "Skip the second", isCorrect: false }, { id: "b", text: "Pronounce each one clearly", isCorrect: true }, { id: "c", text: "Merge them into one", isCorrect: false }, { id: "d", text: "Whisper them", isCorrect: false }], points: 10 },
+    { id: "l14-e1", type: "multiple-choice", question: "In 'يَتَبَدَّلُ', how many letters have Shaddah?", questionAr: "في 'يتبدل'، كم حرفاً مشدداً؟", options: [{ id: "a", text: "1", isCorrect: false }, { id: "b", text: "2", isCorrect: true }, { id: "c", text: "3", isCorrect: false }, { id: "d", text: "0", isCorrect: false }], points: 10 },
   ],
 };
 
@@ -476,69 +485,77 @@ const lesson14: NooraniLesson = {
 const lesson15: NooraniLesson = {
   id: 15,
   title: "Shaddah with Madd",
-  titleAr: "الشَّدَّةُ مَعَ الْمَدِّ",
-  description: "Practice combining Shaddah with Madd lengthening.",
+  titleAr: "التَّشْدِيدُ مَعَ حُرُوفِ الْمَدِّ",
+  description: "Practice combining Shaddah with Madd letters (Alif, Waaw, Yaa) for extended pronunciation.",
   cdTrack: "Track 15",
   estimatedMinutes: 12,
-  prerequisites: [12, 14],
+  prerequisites: [4, 7],
   theory: [
-    { id: "l15-t1", title: "Doubling + Lengthening", titleAr: "التَّشْدِيدُ مَعَ الْمَدِّ", content: "When Shaddah is followed by a Madd letter, double the letter and then lengthen its vowel for 2 counts.", example: "إِيَّاكَ", exampleAr: "إِيَّاكَ", audioKey: "lesson-15/intro" },
+    { id: "l15-t1", title: "Shaddah + Madd Letter", titleAr: "التَّشْدِيدُ مَعَ حُرُوفِ الْمَدِّ", content: "When a letter with Shaddah is followed by a Madd letter, pronounce the doubled letter, then extend the Madd for 2 counts.", example: "قَالَّ = qaalla (crisp ll + extended aa)", exampleAr: "قَالَّ", audioKey: "lesson-15/shaddah-madd" },
   ],
   practiceWords: [
-    { arabic: "إِيَّاكَ", transliteration: "iyyaaka", translation: "You alone", audioKey: "lesson-15/iyyaaka" },
-    { arabic: "الضَّالِّينَ", transliteration: "ad-daalleen", translation: "the astray", audioKey: "lesson-15/daalleen" },
+    { arabic: "قَالَّ", transliteration: "qaalla", translation: "he said", audioKey: "lesson-15/qaalla" },
+    { arabic: "صَامَّ", transliteration: "saamma", translation: "fasting", audioKey: "lesson-15/saamma" },
+    { arabic: "كَرُومٌ", transliteration: "karoomun", translation: "generous", audioKey: "lesson-15/karoom" },
+    { arabic: "قَدِيرٌ", transliteration: "qadeerun", translation: "powerful", audioKey: "lesson-15/qadeer" },
   ],
   exercises: [
-    { id: "l15-e1", type: "multiple-choice", question: "In 'إِيَّاكَ', the Yaa is:", options: [{ id: "a", text: "Doubled and lengthened", isCorrect: true }, { id: "b", text: "Silent", isCorrect: false }, { id: "c", text: "Skipped", isCorrect: false }, { id: "d", text: "Whispered", isCorrect: false }], points: 10 },
+    { id: "l15-e1", type: "multiple-choice", question: "In 'قَالَّ', how many counts for the Madd?", questionAr: "في 'قال'، كم عدد حركات المد؟", options: [{ id: "a", text: "1 count", isCorrect: false }, { id: "b", text: "2 counts", isCorrect: true }, { id: "c", text: "4 counts", isCorrect: false }, { id: "d", text: "6 counts", isCorrect: false }], points: 10 },
   ],
 };
 
 // ============================================================
-// LESSON 16: Compound Letters & Special Symbols
+// LESSON 16: Compound Letters & Symbols
 // ============================================================
 const lesson16: NooraniLesson = {
   id: 16,
-  title: "Compound Letters & Special Symbols",
-  titleAr: "الْحُرُوفُ الْمُرَكَّبَةُ وَالرُّمُوزُ",
-  description: "Learn Hamzatul Wasl, small letters, and the Sajdah symbol.",
+  title: "Compound Letters & Symbols",
+  titleAr: "الحُرُوفُ المُرَكَّبَةُ",
+  description: "Learn special compound letters and symbols in the Quran: Hamzatul Wasl, small letters, and the Sajdah symbol.",
   cdTrack: "Track 16",
   estimatedMinutes: 15,
-  prerequisites: [11],
+  prerequisites: [9, 10, 11],
   theory: [
-    { id: "l16-t1", title: "Hamzatul Wasl", titleAr: "هَمْزَةُ الْوَصْلِ", content: "Hamzatul Wasl is pronounced only at the start of recitation; it is silent when connected to the previous word.", example: "اِقْرَأْ → وَاقْرَأْ", exampleAr: "اِقْرَأْ", audioKey: "lesson-16/hamzatul-wasl" },
-    { id: "l16-t2", title: "Small Letters", titleAr: "الْحُرُوفُ الصَّغِيرَةُ", content: "Small alif, waaw, and yaa above or below a letter indicate a Madd that is not written in the line of script.", example: "هَٰذَا = haadhaa", exampleAr: "هَٰذَا", audioKey: "lesson-16/small-letters" },
-    { id: "l16-t3", title: "Sajdah Symbol", titleAr: "رَمْزُ السَّجْدَةِ", content: "The Sajdah symbol indicates a verse where Muslims perform a prostration of recitation.", example: "۩", exampleAr: "۩", audioKey: "lesson-16/sajdah" },
+    { id: "l16-t1", title: "Hamzatul Wasl", titleAr: "هَمْزَةُ الوَصْلِ", content: "Hamzatul Wasl (ٱ) is a silent Hamzah at the beginning of some words. It is pronounced when starting the word, but silent when continuing from the previous word.", example: "ٱلرَّحْمَٰنِ = ar-rahman (silent when continuing)", exampleAr: "ٱلرَّحْمَٰنِ", audioKey: "lesson-16/hamzatul-wasl" },
+    { id: "l16-t2", title: "Small Letters", titleAr: "الحُرُوفُ الصَّغِيرَةُ", content: "The Quran contains small letters (superscript) above certain words: س (seen), م (meem), ل (laam). These indicate special rulings for recitation.", example: "س = stop, م = mandatory stop, ل = do not stop", exampleAr: "س = قف، م = وقف لازم، ل = لا تقف", audioKey: "lesson-16/small-letters" },
+    { id: "l16-t3", title: "Sajdah Symbol", titleAr: "عَلَامَةُ السُّجُودِ", content: "The Sajdah symbol (۩) indicates a verse of prostration. When reciting this verse, the reader should perform a prostration (sujud).", example: "۩ = perform sujud", exampleAr: "۩ = اسجد", audioKey: "lesson-16/sajdah" },
   ],
   practiceWords: [
-    { arabic: "اِقْرَأْ", transliteration: "iqra'", translation: "read", audioKey: "lesson-16/iqra" },
-    { arabic: "هَٰذَا", transliteration: "haadhaa", translation: "this", audioKey: "lesson-16/haadha" },
+    { arabic: "ٱلْحَمْدُ", transliteration: "alhamdu", translation: "praise", audioKey: "lesson-16/alhamdu", tajweedNotes: "Hamzatul Wasl — silent when continuing" },
+    { arabic: "ٱلرَّحْمَٰنِ", transliteration: "ar-rahman", translation: "the Merciful", audioKey: "lesson-16/rahman", tajweedNotes: "Hamzatul Wasl + Madd" },
   ],
   exercises: [
-    { id: "l16-e1", type: "multiple-choice", question: "Hamzatul Wasl is pronounced when:", options: [{ id: "a", text: "Always", isCorrect: false }, { id: "b", text: "Only at the start of recitation", isCorrect: true }, { id: "c", text: "Never", isCorrect: false }, { id: "d", text: "Only at the end", isCorrect: false }], points: 10 },
+    { id: "l16-e1", type: "multiple-choice", question: "What is Hamzatul Wasl?", questionAr: "ما هي همزة الوصل؟", options: [{ id: "a", text: "A loud Hamzah always pronounced", isCorrect: false }, { id: "b", text: "A silent Hamzah at word start", isCorrect: true }, { id: "c", text: "A letter for emphasis", isCorrect: false }, { id: "d", text: "A stop symbol", isCorrect: false }], points: 10 },
   ],
 };
 
 // ============================================================
-// LESSON 17: Final Revision
+// LESSON 17: Final Revision & Exam
 // ============================================================
 const lesson17: NooraniLesson = {
   id: 17,
-  title: "Final Revision",
+  title: "Final Revision & Exam",
   titleAr: "الْمُرَاجَعَةُ النِّهَائِيَّةُ",
-  description: "Comprehensive revision of all Tajweed rules covered in the Noorani Qa'idah.",
+  description: "Comprehensive revision of all 16 lessons. Practice the Basmala and prepare for your final exam.",
   cdTrack: "Track 17",
   estimatedMinutes: 25,
-  prerequisites: [12, 15, 16],
+  prerequisites: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
   theory: [
-    { id: "l17-t1", title: "You did it!", titleAr: "مَبْرُوكٌ!", content: "You have completed the Noorani Qa'idah. Continue practicing daily and apply these rules when reading the Quran.", example: "Recite Surah Al-Fatihah aloud.", exampleAr: "اِقْرَأْ سُورَةَ الْفَاتِحَةِ", audioKey: "lesson-17/conclusion" },
+    { id: "l17-t1", title: "Basmala — The Opening", titleAr: "البَسْمَلَةُ", content: "The Basmala (بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ) combines many rules: Hamzatul Wasl, Laam Shamsiyyah, Madd, and proper articulation.", example: "بِسْمِ اللَّهِ = bismillaahi", exampleAr: "بِسْمِ اللَّهِ", audioKey: "lesson-17/basmala" },
+    { id: "l17-t2", title: "Review All Rules", titleAr: "مُرَاجَعَةُ جَمِيعِ الأَحْكَامِ", content: "This lesson reviews: Harakat, Tanween, Madd, Sukoon, Shaddah, Laam rules, Noon Sakinah, Meem Sakinah, and special symbols.", example: "Practice reading any word with correct tajweed", exampleAr: "تدرب على قراءة أي كلمة بأحكام التجويد", audioKey: "lesson-17/review" },
   ],
   practiceWords: [
-    { arabic: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", transliteration: "bismillaahi ar-rahmaani ar-raheem", translation: "In the name of Allah, the Most Merciful, the Especially Merciful", audioKey: "lesson-17/bismillah" },
-    { arabic: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", transliteration: "al-hamdu lillaahi rabbil 'aalameen", translation: "All praise is for Allah, Lord of all worlds", audioKey: "lesson-17/alhamdu" },
+    { arabic: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", transliteration: "bismillaahi ar-rahmaani ar-raheem", translation: "In the name of Allah, the Most Gracious, the Most Merciful", audioKey: "lesson-17/bismillah", tajweedNotes: "Complete Basmala with all rules" },
+    { arabic: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", transliteration: "alhamdu lillaahi rabbi al-'aalameen", translation: "Praise be to Allah, Lord of the Worlds", audioKey: "lesson-17/alhamdu", tajweedNotes: "Hamzatul Wasl + Laam Qamariyyah" },
+    { arabic: "مَالِكِ يَوْمِ الدِّينِ", transliteration: "maaliki yawmi ad-deen", translation: "Master of the Day of Judgment", audioKey: "lesson-17/maaliki", tajweedNotes: "Idgham Shamsiyyah (ad-deen)" },
+    { arabic: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", transliteration: "iyyaaka na'budu wa iyyaaka nasta'een", translation: "You alone we worship, and You alone we ask for help", audioKey: "lesson-17/iyyaaka", tajweedNotes: "Izhar + proper makhraj" },
   ],
   exercises: [
-    { id: "l17-e1", type: "multiple-choice", question: "What is the goal of Tajweed?", options: [{ id: "a", text: "Recite the Quran beautifully", isCorrect: false }, { id: "b", text: "Recite the Quran correctly as revealed", isCorrect: true }, { id: "c", text: "Memorize faster", isCorrect: false }, { id: "d", text: "Learn Arabic grammar", isCorrect: false }], points: 10 },
-    { id: "l17-e2", type: "recite", question: "Recite Surah Al-Fatihah from memory", questionAr: "اقرأ سورة الفاتحة من حفظك", points: 50 },
+    { id: "l17-e1", type: "multiple-choice", question: "In 'الرَّحْمَٰنِ', what rule applies to the Laam?", questionAr: "في 'الرحمن'، ما الحكم المطبق على اللام؟", options: [{ id: "a", text: "Laam Qamariyyah — pronounced", isCorrect: false }, { id: "b", text: "Laam Shamsiyyah — silent/merged", isCorrect: true }, { id: "c", text: "Iqlab", isCorrect: false }, { id: "d", text: "Ikhfa", isCorrect: false }], points: 10 },
+    { id: "l17-e2", type: "multiple-choice", question: "How many counts for Madd in 'الرَّحْمَٰنِ' when pausing?", questionAr: "كم عدد حركات المد في 'الرحمن' عند الوقوف؟", options: [{ id: "a", text: "2 counts", isCorrect: false }, { id: "b", text: "4-5 counts", isCorrect: false }, { id: "c", text: "2, 4, or 6 counts (Madd Aarid)", isCorrect: true }, { id: "d", text: "1 count", isCorrect: false }], points: 10 },
+    { id: "l17-e3", type: "recite", question: "Recite the complete Basmala", questionAr: "اقرأ البسملة كاملة", points: 30 },
+    { id: "l17-e4", type: "multiple-choice", question: "Which rule applies to Noon Sakinah before ب?", questionAr: "ما الحكم المطبق على النون الساكنة قبل الباء؟", options: [{ id: "a", text: "Izhar", isCorrect: false }, { id: "b", text: "Idgham", isCorrect: false }, { id: "c", text: "Iqlab", isCorrect: true }, { id: "d", text: "Ikhfa", isCorrect: false }], points: 10 },
+    { id: "l17-e5", type: "multiple-choice", question: "What is the purpose of Shaddah?", questionAr: "ما هو الغرض من التشديد؟", options: [{ id: "a", text: "To lengthen the vowel", isCorrect: false }, { id: "b", text: "To double the letter", isCorrect: true }, { id: "c", text: "To add a nasal sound", isCorrect: false }, { id: "d", text: "To skip the letter", isCorrect: false }], points: 10 },
   ],
 };
 
