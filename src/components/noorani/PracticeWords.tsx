@@ -151,17 +151,10 @@ export function PracticeWords({ words, audioBasePath = "/audio/noorani" }: Pract
                 <div className="min-w-0">
 
                   <p
-
-                    className="arabic-text text-xl text-foreground leading-tight"
-
+                    className="font-dua text-xl text-foreground leading-loose"
                     dir="rtl"
-
-                    style={{ fontFamily: "'KFGQPC HAFS Uthmanic Script', 'Scheherazade New', 'Amiri Quran', serif" }}
-
                   >
-
                     {word.arabic}
-
                   </p>
 
                   <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
