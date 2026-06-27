@@ -4,6 +4,7 @@ import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
+import MushafAyahSheet from './MushafAyahSheet';
 
 interface MushafPageViewProps {
   initialPage: number;
@@ -12,15 +13,40 @@ interface MushafPageViewProps {
 
 const TOTAL_PAGES = 604;
 
-// Five-Prayers/quran-pages — clean Madani mushaf scans (KFGQPC fonts, white background).
 const pageUrl = (n: number) =>
   `https://cdn.jsdelivr.net/gh/Five-Prayers/quran-pages@main/quran_pages/${n}.png`;
+
+const layoutUrl = (n: number) =>
+  `https://raw.githubusercontent.com/zonetecde/mushaf-layout/main/mushaf/page-${String(n).padStart(3, '0')}.json`;
+
+interface LayoutWord { location: string; word: string }
+interface LayoutLine {
+  line: number;
+  type: 'surah-header' | 'basmala' | 'text';
+  text?: string;
+  verseRange?: string;
+  words?: LayoutWord[];
+}
+interface PageLayout { page: number; lines: LayoutLine[] }
+
+const layoutCache = new Map<number, PageLayout>();
+async function fetchLayout(page: number): Promise<PageLayout | null> {
+  if (layoutCache.has(page)) return layoutCache.get(page)!;
+  try {
+    const r = await fetch(layoutUrl(page));
+    if (!r.ok) return null;
+    const j = (await r.json()) as PageLayout;
+    layoutCache.set(page, j);
+    return j;
+  } catch {
+    return null;
+  }
+}
 
 function toArabicIndic(n: number): string {
   return String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 }
 
-// Surah → first mushaf page (Madani 15-line layout).
 const SURAH_FIRST_PAGE: Record<number, number> = {
   1:1,2:2,3:50,4:77,5:106,6:128,7:151,8:177,9:187,10:208,11:221,12:235,13:249,14:255,15:262,
   16:267,17:282,18:293,19:305,20:312,21:322,22:332,23:342,24:350,25:359,26:367,27:377,28:385,
@@ -46,46 +72,62 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [page, setPage] = useState(initialPage);
   const [showChrome, setShowChrome] = useState(true);
   const [loaded, setLoaded] = useState(false);
+  const [layout, setLayout] = useState<PageLayout | null>(null);
+  const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
 
-  // Preload neighbors
+  // Preload neighbor images + layouts
   useEffect(() => {
     [page - 1, page + 1].forEach((p) => {
       if (p >= 1 && p <= TOTAL_PAGES) {
         const img = new Image();
         img.src = pageUrl(p);
+        fetchLayout(p);
       }
     });
   }, [page]);
 
   useEffect(() => { setLoaded(false); }, [page]);
 
+  useEffect(() => {
+    let cancelled = false;
+    setLayout(null);
+    fetchLayout(page).then((l) => { if (!cancelled) setLayout(l); });
+    return () => { cancelled = true; };
+  }, [page]);
+
   const goPrev = useCallback(() => {
-    setPage((p) => {
-      if (p <= 1) return p;
-      triggerHaptic('light');
-      return p - 1;
-    });
+    setPage((p) => (p <= 1 ? p : (triggerHaptic('light'), p - 1)));
   }, []);
-
   const goNext = useCallback(() => {
-    setPage((p) => {
-      if (p >= TOTAL_PAGES) return p;
-      triggerHaptic('light');
-      return p + 1;
-    });
+    setPage((p) => (p >= TOTAL_PAGES ? p : (triggerHaptic('light'), p + 1)));
   }, []);
 
-  // Mushaf reads right-to-left: swipe-right → previous page (lower #), swipe-left → next.
   const swipe = useSwipeGesture({ onSwipeLeft: goNext, onSwipeRight: goPrev, threshold: 50 });
 
   const surahNum = useMemo(() => surahForPage(page), [page]);
   const surahName = surahMap.get(surahNum)?.name ?? '';
 
+  // Build per-line tap bands. The mushaf page has 15 vertical slots; the
+  // JSON's `line` field is 1..15 and maps directly to those slots.
+  const lineBands = useMemo(() => {
+    if (!layout) return [] as Array<{ top: number; height: number; verseKey: string | null }>;
+    const TOP_PCT = 4.5;     // empty margin above first line
+    const BOTTOM_PCT = 4.5;  // empty margin below last line (above page number)
+    const usable = 100 - TOP_PCT - BOTTOM_PCT;
+    const SLOTS = 15;
+    const h = usable / SLOTS;
+    return layout.lines
+      .filter((l) => l.type === 'text' && l.words && l.words.length > 0)
+      .map((l) => {
+        const idx = Math.max(1, Math.min(SLOTS, l.line)) - 1;
+        const firstLoc = l.words![0].location.split(':');
+        const verseKey = `${firstLoc[0]}:${firstLoc[1]}`;
+        return { top: TOP_PCT + idx * h, height: h, verseKey };
+      });
+  }, [layout]);
+
   return (
-    <div
-      className="fixed inset-0 z-[200] flex flex-col bg-black"
-      onClick={() => setShowChrome((v) => !v)}
-    >
+    <div className="fixed inset-0 z-[200] flex flex-col bg-black">
       {/* Top chrome */}
       <div
         dir="rtl"
@@ -96,7 +138,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.6), transparent)' }}
       >
         <button
-          onClick={(e) => { e.stopPropagation(); onExit(); }}
+          onClick={onExit}
           className="p-1 text-white/80 hover:text-white"
           aria-label="Exit mushaf view"
         >
@@ -108,39 +150,64 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         <div className="w-7" />
       </div>
 
-      {/* Page image */}
-      <div
-        className="flex-1 relative flex items-center justify-center overflow-hidden"
-        {...swipe}
-      >
-        {!loaded && (
-          <Loader2 className="w-7 h-7 animate-spin text-white/60 absolute" />
-        )}
-        <img
-          key={page}
-          src={pageUrl(page)}
-          alt={`Mushaf page ${page}`}
-          onLoad={() => setLoaded(true)}
-          className={cn(
-            'max-h-full max-w-full object-contain select-none transition-opacity duration-200',
-            loaded ? 'opacity-100' : 'opacity-0'
-          )}
-          draggable={false}
-        />
+      {/* Page area */}
+      <div className="flex-1 relative flex items-center justify-center overflow-hidden" {...swipe}>
+        {!loaded && <Loader2 className="w-7 h-7 animate-spin text-white/60 absolute z-10" />}
 
-        {/* Tap zones (only when chrome hidden, but always present for nav) */}
+        {/* White "paper" card so the dark glyph PNG is readable */}
+        <div className="relative h-full max-h-full flex items-center">
+          <div
+            className="relative bg-[#fbf5e6] shadow-2xl"
+            style={{ aspectRatio: '1280 / 2071', height: '100%', maxHeight: '100%' }}
+          >
+            <img
+              key={page}
+              src={pageUrl(page)}
+              alt={`Mushaf page ${page}`}
+              onLoad={() => setLoaded(true)}
+              className={cn(
+                'absolute inset-0 w-full h-full object-contain select-none transition-opacity duration-200',
+                loaded ? 'opacity-100' : 'opacity-0'
+              )}
+              draggable={false}
+            />
+
+            {/* Clickable line bands for ayah tap */}
+            {loaded && lineBands.map((b, i) => (
+              <button
+                key={i}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (b.verseKey) setSelectedVerse(b.verseKey);
+                }}
+                aria-label={`Open ayah ${b.verseKey}`}
+                className="absolute left-0 right-0 active:bg-amber-300/30 transition-colors"
+                style={{ top: `${b.top}%`, height: `${b.height}%` }}
+              />
+            ))}
+
+            {/* Center tap zone to toggle chrome (covers margins / between lines visually) */}
+            <button
+              onClick={() => setShowChrome((v) => !v)}
+              className="absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-[6%] opacity-0"
+              aria-label="Toggle controls"
+            />
+          </div>
+        </div>
+
+        {/* Edge nav zones */}
         <button
           aria-label="Next page"
           onClick={(e) => { e.stopPropagation(); goNext(); }}
-          className="absolute left-0 top-0 bottom-0 w-1/4 opacity-0"
+          className="absolute left-0 top-0 bottom-0 w-[12%] opacity-0"
         />
         <button
           aria-label="Previous page"
           onClick={(e) => { e.stopPropagation(); goPrev(); }}
-          className="absolute right-0 top-0 bottom-0 w-1/4 opacity-0"
+          className="absolute right-0 top-0 bottom-0 w-[12%] opacity-0"
         />
 
-        {/* Visible chevrons when chrome shown */}
+        {/* Chevrons */}
         <div
           className={cn(
             'absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-2 pointer-events-none transition-opacity duration-200',
@@ -176,6 +243,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       >
         {toArabicIndic(page)} · {page} / {TOTAL_PAGES}
       </div>
+
+      <MushafAyahSheet verseKey={selectedVerse} onClose={() => setSelectedVerse(null)} />
     </div>
   );
 };
