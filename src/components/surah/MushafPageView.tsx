@@ -12,9 +12,9 @@ interface MushafPageViewProps {
 
 const TOTAL_PAGES = 604;
 
-// GovarJabbar/Quran-PNG — official Madani mushaf scans, zero-padded 3-digit filenames.
+// Five-Prayers/quran-pages — clean Madani mushaf scans (KFGQPC fonts, white background).
 const pageUrl = (n: number) =>
-  `https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/${String(n).padStart(3, '0')}.png`;
+  `https://cdn.jsdelivr.net/gh/Five-Prayers/quran-pages@main/quran_pages/${n}.png`;
 
 function toArabicIndic(n: number): string {
   return String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
