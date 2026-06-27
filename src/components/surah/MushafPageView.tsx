@@ -1,15 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { Loader2, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
-import { fetchMushafPage, MushafPageData, MushafWord } from '@/lib/mushafPageData';
-import { ensureMushafFont, mushafFontFamily } from '@/lib/mushafFont';
 import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
-import MushafAyahSheet from './MushafAyahSheet';
-import surahBannerImg from '@/assets/mushaf-surah-banner.png';
-import bismillahBannerImg from '@/assets/mushaf-bismillah-banner.png';
-import pageFrameImg from '@/assets/mushaf-page-frame.png';
 
 interface MushafPageViewProps {
   initialPage: number;
@@ -18,314 +12,172 @@ interface MushafPageViewProps {
 
 const TOTAL_PAGES = 604;
 
-function hizbLabel(quarterIndex: number): { hizb: number; fraction: string } {
-  const hizb = Math.ceil(quarterIndex / 4);
-  const q = ((quarterIndex - 1) % 4) + 1;
-  const frac = ['', '¼ ', '½ ', '¾ '][q - 1];
-  return { hizb, fraction: frac };
-}
+// GovarJabbar/Quran-PNG — official Madani mushaf scans, zero-padded 3-digit filenames.
+const pageUrl = (n: number) =>
+  `https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/${String(n).padStart(3, '0')}.png`;
 
 function toArabicIndic(n: number): string {
   return String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 }
 
-interface RenderSlot {
-  kind: 'words' | 'banner' | 'bismillah' | 'empty';
-  lineNumber: number;
-  words?: MushafWord[];
-  surahNumber?: number;
+// Surah → first mushaf page (Madani 15-line layout).
+const SURAH_FIRST_PAGE: Record<number, number> = {
+  1:1,2:2,3:50,4:77,5:106,6:128,7:151,8:177,9:187,10:208,11:221,12:235,13:249,14:255,15:262,
+  16:267,17:282,18:293,19:305,20:312,21:322,22:332,23:342,24:350,25:359,26:367,27:377,28:385,
+  29:396,30:404,31:411,32:415,33:418,34:428,35:434,36:440,37:446,38:453,39:458,40:467,41:477,
+  42:483,43:489,44:496,45:499,46:502,47:507,48:511,49:515,50:518,51:520,52:523,53:526,54:528,
+  55:531,56:534,57:537,58:542,59:545,60:549,61:551,62:553,63:554,64:556,65:558,66:560,67:562,
+  68:564,69:566,70:568,71:570,72:572,73:574,74:575,75:577,76:578,77:580,78:582,79:583,80:585,
+  81:586,82:587,83:587,84:589,85:590,86:591,87:591,88:592,89:593,90:594,91:595,92:595,93:596,
+  94:596,95:597,96:597,97:598,98:598,99:599,100:599,101:600,102:600,103:601,104:601,105:601,
+  106:602,107:602,108:602,109:603,110:603,111:603,112:604,113:604,114:604,
+};
+
+function surahForPage(page: number): number {
+  let result = 1;
+  for (let s = 1; s <= 114; s++) {
+    if (SURAH_FIRST_PAGE[s] <= page) result = s;
+    else break;
+  }
+  return result;
 }
 
 const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) => {
   const [page, setPage] = useState(initialPage);
-  const [data, setData] = useState<MushafPageData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [fontReady, setFontReady] = useState(false);
-  const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
   const [showChrome, setShowChrome] = useState(true);
+  const [loaded, setLoaded] = useState(false);
 
+  // Preload neighbors
   useEffect(() => {
-    if (page > 1) { fetchMushafPage(page - 1).catch(() => {}); ensureMushafFont(page - 1).catch(() => {}); }
-    if (page < TOTAL_PAGES) { fetchMushafPage(page + 1).catch(() => {}); ensureMushafFont(page + 1).catch(() => {}); }
-  }, [page]);
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true); setFontReady(false); setData(null);
-    Promise.all([fetchMushafPage(page), ensureMushafFont(page)])
-      .then(([d]) => { if (cancelled) return; setData(d); setFontReady(true); setLoading(false); })
-      .catch(() => { if (cancelled) return; setLoading(false); });
-    return () => { cancelled = true; };
-  }, [page]);
-
-  const goPrev = useCallback(() => {
-    if (page <= 1) return;
-    triggerHaptic('light');
-    setPage((p) => Math.max(1, p - 1));
-  }, [page]);
-
-  const goNext = useCallback(() => {
-    if (page >= TOTAL_PAGES) return;
-    triggerHaptic('light');
-    setPage((p) => Math.min(TOTAL_PAGES, p + 1));
-  }, [page]);
-
-  const swipe = useSwipeGesture({ onSwipeLeft: goNext, onSwipeRight: goPrev, threshold: 50 });
-
-  const fontFamily = mushafFontFamily(page);
-
-  const slots = useMemo<RenderSlot[]>(() => {
-    if (!data) return [];
-    const byLine = new Map<number, MushafWord[]>();
-    data.lines.forEach((l) => byLine.set(l.lineNumber, l.words));
-
-    const firstLineBySurah = new Map<number, number>();
-    for (const line of data.lines) {
-      for (const w of line.words) {
-        const [s, a] = w.verseKey.split(':').map(Number);
-        if (a === 1 && !firstLineBySurah.has(s)) firstLineBySurah.set(s, line.lineNumber);
-      }
-    }
-
-    const bannerSlots = new Map<number, number>();
-    const bismillahSlots = new Set<number>();
-    firstLineBySurah.forEach((firstLine, surah) => {
-      if (surah === 1) return;
-      const hasBismillah = surah !== 9;
-      if (firstLine >= 3) {
-        bannerSlots.set(firstLine - 2, surah);
-        if (hasBismillah) bismillahSlots.add(firstLine - 1);
-      } else if (firstLine === 2) {
-        if (hasBismillah) bismillahSlots.add(1);
+    [page - 1, page + 1].forEach((p) => {
+      if (p >= 1 && p <= TOTAL_PAGES) {
+        const img = new Image();
+        img.src = pageUrl(p);
       }
     });
+  }, [page]);
 
-    const out: RenderSlot[] = [];
-    for (let ln = 1; ln <= 15; ln++) {
-      if (bannerSlots.has(ln)) out.push({ kind: 'banner', lineNumber: ln, surahNumber: bannerSlots.get(ln)! });
-      else if (bismillahSlots.has(ln)) out.push({ kind: 'bismillah', lineNumber: ln });
-      else if (byLine.has(ln)) out.push({ kind: 'words', lineNumber: ln, words: byLine.get(ln)! });
-      else out.push({ kind: 'empty', lineNumber: ln });
-    }
-    return out;
-  }, [data]);
+  useEffect(() => { setLoaded(false); }, [page]);
 
-  const headerSurah = data?.surahsOnPage[0];
-  const headerSurahName = headerSurah ? (surahMap.get(headerSurah)?.name ?? '') : '';
-  const juz = data?.juz ?? 0;
-  const hizbInfo = data?.hizb ? hizbLabel(data.hizb) : null;
+  const goPrev = useCallback(() => {
+    setPage((p) => {
+      if (p <= 1) return p;
+      triggerHaptic('light');
+      return p - 1;
+    });
+  }, []);
+
+  const goNext = useCallback(() => {
+    setPage((p) => {
+      if (p >= TOTAL_PAGES) return p;
+      triggerHaptic('light');
+      return p + 1;
+    });
+  }, []);
+
+  // Mushaf reads right-to-left: swipe-right → previous page (lower #), swipe-left → next.
+  const swipe = useSwipeGesture({ onSwipeLeft: goNext, onSwipeRight: goPrev, threshold: 50 });
+
+  const surahNum = useMemo(() => surahForPage(page), [page]);
+  const surahName = surahMap.get(surahNum)?.name ?? '';
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex flex-col"
-      style={{ backgroundColor: 'hsl(var(--app-bg, var(--background)))' }}
+      className="fixed inset-0 z-[200] flex flex-col bg-black"
       onClick={() => setShowChrome((v) => !v)}
     >
-      {/* Top header — Arabic, juz right / surah left */}
+      {/* Top chrome */}
       <div
         dir="rtl"
         className={cn(
-          "flex items-center justify-between px-5 pt-3 pb-1 shrink-0 transition-opacity duration-200",
-          showChrome ? "opacity-100" : "opacity-0 pointer-events-none"
+          'flex items-center justify-between px-5 pt-3 pb-2 shrink-0 transition-opacity duration-200',
+          showChrome ? 'opacity-100' : 'opacity-0 pointer-events-none'
         )}
+        style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.6), transparent)' }}
       >
-        <div className="font-dua text-[14px] text-muted-foreground">
-          {juz ? `الجزء ${toArabicIndic(juz)}` : ''}
-          {hizbInfo ? ` · ${hizbInfo.fraction}الحزب ${toArabicIndic(hizbInfo.hizb)}` : ''}
-        </div>
-        <div className="font-dua text-[15px] text-foreground">
-          {headerSurah ? `سُورَةُ ${headerSurahName}` : ''}
-        </div>
         <button
           onClick={(e) => { e.stopPropagation(); onExit(); }}
-          className="p-1 text-muted-foreground hover:text-foreground"
+          className="p-1 text-white/80 hover:text-white"
           aria-label="Exit mushaf view"
         >
-          <X className="w-4 h-4" />
+          <X className="w-5 h-5" />
         </button>
+        <div className="font-dua text-[15px] text-white">
+          {surahName ? `سُورَةُ ${surahName}` : ''}
+        </div>
+        <div className="w-7" />
       </div>
 
-      {/* Page body — bordered card with ornate frame */}
-      <div className="flex-1 overflow-hidden px-2 py-2 relative flex items-center justify-center" {...swipe}>
-        <div
-          className="relative mx-auto"
-          style={{
-            width: '100%',
-            maxWidth: 560,
-            aspectRatio: '2 / 3',
-            backgroundColor: '#f5ecd4',
-            boxShadow: '0 10px 40px rgba(0,0,0,0.45)',
-          }}
-        >
-          {/* Frame image overlay */}
-          <img
-            src={pageFrameImg}
-            alt=""
-            aria-hidden
-            className="absolute inset-0 w-full h-full pointer-events-none select-none z-10"
-            style={{ objectFit: 'fill' }}
-            draggable={false}
-          />
-          {/* Inset content area sits within the frame's painted border */}
-          <div
-            className="absolute"
-            style={{ top: '9%', bottom: '9%', left: '10%', right: '10%' }}
-          >
-            {loading || !data ? (
-              <div className="flex justify-center items-center h-full">
-                <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-              </div>
-            ) : (
-              <div
-                dir="rtl"
-                className={cn(
-                  "h-full w-full flex flex-col transition-opacity duration-150",
-                  fontReady ? "opacity-100" : "opacity-0"
-                )}
-                style={{
-                  fontFamily: `'${fontFamily}', serif`,
-                  color: '#2a1a05',
-                }}
-              >
-                {slots.map((slot, idx) => (
-                  <MushafLineSlot
-                    key={idx}
-                    slot={slot}
-                    selectedVerse={selectedVerse}
-                    onSelect={(vk) => { triggerHaptic('light'); setSelectedVerse(vk); }}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+      {/* Page image */}
+      <div
+        className="flex-1 relative flex items-center justify-center overflow-hidden"
+        {...swipe}
+      >
+        {!loaded && (
+          <Loader2 className="w-7 h-7 animate-spin text-white/60 absolute" />
+        )}
+        <img
+          key={page}
+          src={pageUrl(page)}
+          alt={`Mushaf page ${page}`}
+          onLoad={() => setLoaded(true)}
+          className={cn(
+            'max-h-full max-w-full object-contain select-none transition-opacity duration-200',
+            loaded ? 'opacity-100' : 'opacity-0'
+          )}
+          draggable={false}
+        />
 
-        {/* Invisible tap zones for navigation */}
+        {/* Tap zones (only when chrome hidden, but always present for nav) */}
         <button
           aria-label="Next page"
           onClick={(e) => { e.stopPropagation(); goNext(); }}
-          className="absolute left-0 top-0 bottom-0 w-12 opacity-0"
+          className="absolute left-0 top-0 bottom-0 w-1/4 opacity-0"
         />
         <button
           aria-label="Previous page"
           onClick={(e) => { e.stopPropagation(); goPrev(); }}
-          className="absolute right-0 top-0 bottom-0 w-12 opacity-0"
+          className="absolute right-0 top-0 bottom-0 w-1/4 opacity-0"
         />
+
+        {/* Visible chevrons when chrome shown */}
+        <div
+          className={cn(
+            'absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-2 pointer-events-none transition-opacity duration-200',
+            showChrome ? 'opacity-100' : 'opacity-0'
+          )}
+        >
+          <button
+            onClick={(e) => { e.stopPropagation(); goNext(); }}
+            disabled={page >= TOTAL_PAGES}
+            className="pointer-events-auto p-2 rounded-full bg-black/40 text-white/80 disabled:opacity-30"
+            aria-label="Next page"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            onClick={(e) => { e.stopPropagation(); goPrev(); }}
+            disabled={page <= 1}
+            className="pointer-events-auto p-2 rounded-full bg-black/40 text-white/80 disabled:opacity-30"
+            aria-label="Previous page"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
       </div>
 
-      {/* Bottom: Arabic-Indic page number centered */}
+      {/* Bottom: page number */}
       <div
         className={cn(
-          "px-5 pb-3 pt-1 shrink-0 text-center font-dua text-[14px] text-muted-foreground transition-opacity duration-200",
-          showChrome ? "opacity-100" : "opacity-0"
+          'px-5 pb-3 pt-2 shrink-0 text-center font-dua text-[14px] text-white/70 transition-opacity duration-200',
+          showChrome ? 'opacity-100' : 'opacity-0'
         )}
+        style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.6), transparent)' }}
       >
-        {toArabicIndic(page)}
-      </div>
-
-      <MushafAyahSheet verseKey={selectedVerse} onClose={() => setSelectedVerse(null)} />
-    </div>
-  );
-};
-
-interface SlotProps {
-  slot: RenderSlot;
-  selectedVerse: string | null;
-  onSelect: (vk: string) => void;
-}
-
-const MushafLineSlot: React.FC<SlotProps> = ({ slot, selectedVerse, onSelect }) => {
-  if (slot.kind === 'empty') return <div style={{ flex: '1 1 0', minHeight: 0 }} />;
-
-  if (slot.kind === 'banner') {
-    const surah = surahMap.get(slot.surahNumber!);
-    return (
-      <div style={{ flex: '2 1 0', minHeight: 0 }} className="flex items-center justify-center my-0.5">
-        <OrnateBanner
-          img={surahBannerImg}
-          text={`سُورَةُ ${surah?.name ?? ''}`}
-          textColor="#5a3a10"
-          textSize="clamp(0.9rem, 3.8vw, 1.25rem)"
-          textClassName="font-dua font-semibold"
-        />
-      </div>
-    );
-  }
-
-  if (slot.kind === 'bismillah') {
-    return (
-      <div style={{ flex: '1.4 1 0', minHeight: 0 }} className="flex items-center justify-center">
-        <OrnateBanner
-          img={bismillahBannerImg}
-          text="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
-          textColor="#3a2608"
-          textSize="clamp(0.75rem, 3.2vw, 1rem)"
-          textClassName="font-dua"
-        />
-      </div>
-    );
-  }
-
-  // Mushaf line — words spread edge-to-edge so the row spans the full line width.
-  return (
-    <div
-      style={{ flex: '1 1 0', minHeight: 0 }}
-      className="flex items-center w-full"
-    >
-      <div
-        dir="rtl"
-        className="w-full flex items-baseline"
-        style={{
-          justifyContent: 'space-between',
-          fontSize: 'clamp(1rem, 4.2vw, 1.55rem)',
-          lineHeight: 1,
-          letterSpacing: 0,
-        }}
-      >
-        {slot.words!.map((w, i) => (
-          <span
-            key={`${w.verseKey}-${w.position}-${i}`}
-            onClick={(e) => { e.stopPropagation(); onSelect(w.verseKey); }}
-            className={cn(
-              "cursor-pointer transition-colors rounded",
-              selectedVerse === w.verseKey && "bg-primary/15"
-            )}
-            style={{ whiteSpace: 'nowrap' }}
-          >
-            {w.code}
-          </span>
-        ))}
+        {toArabicIndic(page)} · {page} / {TOTAL_PAGES}
       </div>
     </div>
   );
 };
-
-interface OrnateBannerProps {
-  img: string;
-  text: string;
-  textColor: string;
-  textSize: string;
-  textClassName?: string;
-}
-
-const OrnateBanner: React.FC<OrnateBannerProps> = ({ img, text, textColor, textSize, textClassName }) => (
-  <div className="relative w-full max-w-[520px] mx-auto">
-    <img
-      src={img}
-      alt=""
-      loading="lazy"
-      className="w-full h-auto block select-none pointer-events-none"
-      draggable={false}
-    />
-    <div className="absolute inset-0 flex items-center justify-center px-[28%] text-center">
-      <span
-        className={cn("leading-none", textClassName)}
-        style={{ color: textColor, fontSize: textSize, letterSpacing: '0.01em' }}
-      >
-        {text}
-      </span>
-    </div>
-  </div>
-);
 
 export default MushafPageView;
