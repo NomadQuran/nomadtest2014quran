@@ -399,14 +399,22 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     return () => clearTimeout(t);
   }, [surahTheme, learnTheme, friendsTheme, mainAppTheme, isAuthenticated, updateSettings]);
 
-  const updateSurah = (key: keyof SurahThemeColors, value: string) =>
+  const updateSurah = (key: keyof SurahThemeColors, value: string) => {
+    surahDirty.current = true;
     setSurahTheme((p) => ({ ...p, [key]: value }));
-  const updateLearn = (key: keyof LearnStudioTheme, value: string) =>
+  };
+  const updateLearn = (key: keyof LearnStudioTheme, value: string) => {
+    learnDirty.current = true;
     setLearnTheme((p) => ({ ...p, [key]: value }));
-  const updateFriends = (key: keyof FriendsStudioTheme, value: string) =>
+  };
+  const updateFriends = (key: keyof FriendsStudioTheme, value: string) => {
+    friendsDirty.current = true;
     setFriendsTheme((p) => ({ ...p, [key]: value }));
-  const updateMainApp = (key: keyof MainAppTheme, value: string) =>
+  };
+  const updateMainApp = (key: keyof MainAppTheme, value: string) => {
+    mainDirty.current = true;
     setMainAppTheme((p) => ({ ...p, [key]: value }));
+  };
 
   const resetCurrent = () => {
     if (mainTab === 'surah') {
