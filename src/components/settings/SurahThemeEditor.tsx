@@ -354,26 +354,33 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     return null;
   };
 
-  // Apply + persist surah
+  // Apply + persist surah — only after a user-initiated change so merely
+  // opening the editor doesn't lock the user into the default palette
+  // for every color scheme.
+  const surahDirty = useRef(false);
   useEffect(() => {
+    if (!surahDirty.current) return;
     applySurahThemeToDom(surahTheme);
     saveSurahTheme(surahTheme);
   }, [surahTheme]);
 
-  // Apply + persist learn
+  const learnDirty = useRef(false);
   useEffect(() => {
+    if (!learnDirty.current) return;
     applyLearnStudioThemeToDom(learnTheme);
     saveLearnStudioTheme(learnTheme);
   }, [learnTheme]);
 
-  // Apply + persist friends
+  const friendsDirty = useRef(false);
   useEffect(() => {
+    if (!friendsDirty.current) return;
     applyFriendsStudioThemeToDom(friendsTheme);
     saveFriendsStudioTheme(friendsTheme);
   }, [friendsTheme]);
 
-  // Apply + persist main app
+  const mainDirty = useRef(false);
   useEffect(() => {
+    if (!mainDirty.current) return;
     applyMainAppThemeToDom(mainAppTheme);
     saveMainAppTheme(mainAppTheme);
   }, [mainAppTheme]);
