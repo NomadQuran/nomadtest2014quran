@@ -144,6 +144,15 @@ const VAR_MAP: Record<keyof SurahThemeColors, string> = {
   headerSummary: '--surah-theme-header-summary',
 };
 
+export function hasSavedSurahTheme(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function loadSurahTheme(): SurahThemeColors {
   if (typeof window === 'undefined') return DEFAULT_SURAH_THEME;
   try {
@@ -170,15 +179,32 @@ export function applySurahThemeToDom(theme: SurahThemeColors, root: HTMLElement 
   });
 }
 
+export function clearSurahThemeFromDom(root: HTMLElement = document.documentElement): void {
+  (Object.keys(VAR_MAP) as (keyof SurahThemeColors)[]).forEach((key) => {
+    root.style.removeProperty(VAR_MAP[key]);
+  });
+}
+
 export function resetSurahTheme(): SurahThemeColors {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
+  if (typeof window !== 'undefined') {
+    clearSurahThemeFromDom();
+  }
   return { ...DEFAULT_SURAH_THEME };
 }
 
 // Eager application on first import so cards paint with the saved palette
-// before React mounts. No-op during SSR.
+// before React mounts. Only applies if the user has explicitly saved a custom
+// surah theme — otherwise the active color scheme's tokens take effect.
 if (typeof window !== 'undefined') {
   try {
-    applySurahThemeToDom(loadSurahTheme());
+    if (hasSavedSurahTheme()) {
+      applySurahThemeToDom(loadSurahTheme());
+    }
   } catch {
     /* ignore */
   }

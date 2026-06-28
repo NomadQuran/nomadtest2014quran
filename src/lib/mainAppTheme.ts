@@ -82,6 +82,12 @@ export function resetMainAppTheme(): MainAppTheme {
 }
 
 // Eager apply on import so saved tokens paint before React mounts.
+// Only applies when the user has saved overrides — otherwise the active
+// color scheme defined in index.css takes effect.
 if (typeof window !== 'undefined') {
-  try { applyMainAppThemeToDom(loadMainAppTheme()); } catch { /* ignore */ }
+  try {
+    if (localStorage.getItem(STORAGE_KEY) !== null) {
+      applyMainAppThemeToDom(loadMainAppTheme());
+    }
+  } catch { /* ignore */ }
 }

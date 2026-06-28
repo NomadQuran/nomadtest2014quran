@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, RotateCcw, Bookmark, Pin, Share2, Play, CheckCircle2, Sparkles, BookOpen, Users, Layers, Volume2, ArrowRight, RotateCcw as RotateCcwIcon, X, Check, Mic, GraduationCap, Lightbulb, MessageCircle, Swords, Flag, Flame, Trophy, ChevronRight, Send, UserPlus, Clock, Activity } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
@@ -354,26 +354,33 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     return null;
   };
 
-  // Apply + persist surah
+  // Apply + persist surah — only after a user-initiated change so merely
+  // opening the editor doesn't lock the user into the default palette
+  // for every color scheme.
+  const surahDirty = useRef(false);
   useEffect(() => {
+    if (!surahDirty.current) return;
     applySurahThemeToDom(surahTheme);
     saveSurahTheme(surahTheme);
   }, [surahTheme]);
 
-  // Apply + persist learn
+  const learnDirty = useRef(false);
   useEffect(() => {
+    if (!learnDirty.current) return;
     applyLearnStudioThemeToDom(learnTheme);
     saveLearnStudioTheme(learnTheme);
   }, [learnTheme]);
 
-  // Apply + persist friends
+  const friendsDirty = useRef(false);
   useEffect(() => {
+    if (!friendsDirty.current) return;
     applyFriendsStudioThemeToDom(friendsTheme);
     saveFriendsStudioTheme(friendsTheme);
   }, [friendsTheme]);
 
-  // Apply + persist main app
+  const mainDirty = useRef(false);
   useEffect(() => {
+    if (!mainDirty.current) return;
     applyMainAppThemeToDom(mainAppTheme);
     saveMainAppTheme(mainAppTheme);
   }, [mainAppTheme]);
@@ -392,19 +399,28 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     return () => clearTimeout(t);
   }, [surahTheme, learnTheme, friendsTheme, mainAppTheme, isAuthenticated, updateSettings]);
 
-  const updateSurah = (key: keyof SurahThemeColors, value: string) =>
+  const updateSurah = (key: keyof SurahThemeColors, value: string) => {
+    surahDirty.current = true;
     setSurahTheme((p) => ({ ...p, [key]: value }));
-  const updateLearn = (key: keyof LearnStudioTheme, value: string) =>
+  };
+  const updateLearn = (key: keyof LearnStudioTheme, value: string) => {
+    learnDirty.current = true;
     setLearnTheme((p) => ({ ...p, [key]: value }));
-  const updateFriends = (key: keyof FriendsStudioTheme, value: string) =>
+  };
+  const updateFriends = (key: keyof FriendsStudioTheme, value: string) => {
+    friendsDirty.current = true;
     setFriendsTheme((p) => ({ ...p, [key]: value }));
-  const updateMainApp = (key: keyof MainAppTheme, value: string) =>
+  };
+  const updateMainApp = (key: keyof MainAppTheme, value: string) => {
+    mainDirty.current = true;
     setMainAppTheme((p) => ({ ...p, [key]: value }));
+  };
 
   const resetCurrent = () => {
     if (mainTab === 'surah') {
       const fields = surahSubTab === 'card' ? SURAH_CARD_FIELDS
         : surahSubTab === 'ayah' ? AYAH_CARD_FIELDS : HEADER_FIELDS;
+      surahDirty.current = true;
       setSurahTheme((prev) => {
         const next = { ...prev };
         fields.forEach((f) => { (next as any)[f.key] = DEFAULT_SURAH_THEME[f.key]; });
@@ -412,6 +428,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
       });
     } else if (mainTab === 'learn') {
       const fields = LEARN_FIELDS[learnSubTab];
+      learnDirty.current = true;
       setLearnTheme((prev) => {
         const next = { ...prev };
         fields.forEach((f) => { (next as any)[f.key] = DEFAULT_LEARN_STUDIO_THEME[f.key]; });
@@ -419,6 +436,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
       });
     } else if (mainTab === 'friends') {
       const fields = FRIENDS_FIELDS[friendsSubTab];
+      friendsDirty.current = true;
       setFriendsTheme((prev) => {
         const next = { ...prev };
         fields.forEach((f) => { (next as any)[f.key] = DEFAULT_FRIENDS_STUDIO_THEME[f.key]; });
@@ -426,6 +444,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
       });
     } else if (mainTab === 'main') {
       const fields = MAIN_FIELDS[mainSubTab];
+      mainDirty.current = true;
       setMainAppTheme((prev) => {
         const next = { ...prev };
         fields.forEach((f) => { (next as any)[f.key] = DEFAULT_MAIN_APP_THEME[f.key]; });
@@ -437,15 +456,19 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
 
   const resetAll = () => {
     if (mainTab === 'learn') {
+      learnDirty.current = true;
       setLearnTheme(resetLearnStudioTheme());
       toast.success('Reset all Learn colors');
     } else if (mainTab === 'friends') {
+      friendsDirty.current = true;
       setFriendsTheme(resetFriendsStudioTheme());
       toast.success('Reset all Friends colors');
     } else if (mainTab === 'main') {
+      mainDirty.current = true;
       setMainAppTheme(resetMainAppTheme());
       toast.success('Reset all Main colors');
     } else {
+      surahDirty.current = true;
       setSurahTheme(resetSurahTheme());
       toast.success('Reset all Surah colors');
     }

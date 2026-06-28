@@ -265,7 +265,9 @@ export function resetFriendsStudioTheme(): FriendsStudioTheme {
 
 if (typeof window !== 'undefined') {
   try {
-    applyFriendsStudioThemeToDom(loadFriendsStudioTheme());
+    if (localStorage.getItem(FRIENDS_STUDIO_STORAGE_KEY) !== null) {
+      applyFriendsStudioThemeToDom(loadFriendsStudioTheme());
+    }
   } catch {
     /* ignore */
   }
