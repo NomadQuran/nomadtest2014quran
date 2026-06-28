@@ -420,6 +420,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
     if (mainTab === 'surah') {
       const fields = surahSubTab === 'card' ? SURAH_CARD_FIELDS
         : surahSubTab === 'ayah' ? AYAH_CARD_FIELDS : HEADER_FIELDS;
+      surahDirty.current = true;
       setSurahTheme((prev) => {
         const next = { ...prev };
         fields.forEach((f) => { (next as any)[f.key] = DEFAULT_SURAH_THEME[f.key]; });
@@ -427,6 +428,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
       });
     } else if (mainTab === 'learn') {
       const fields = LEARN_FIELDS[learnSubTab];
+      learnDirty.current = true;
       setLearnTheme((prev) => {
         const next = { ...prev };
         fields.forEach((f) => { (next as any)[f.key] = DEFAULT_LEARN_STUDIO_THEME[f.key]; });
@@ -434,6 +436,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
       });
     } else if (mainTab === 'friends') {
       const fields = FRIENDS_FIELDS[friendsSubTab];
+      friendsDirty.current = true;
       setFriendsTheme((prev) => {
         const next = { ...prev };
         fields.forEach((f) => { (next as any)[f.key] = DEFAULT_FRIENDS_STUDIO_THEME[f.key]; });
@@ -441,6 +444,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
       });
     } else if (mainTab === 'main') {
       const fields = MAIN_FIELDS[mainSubTab];
+      mainDirty.current = true;
       setMainAppTheme((prev) => {
         const next = { ...prev };
         fields.forEach((f) => { (next as any)[f.key] = DEFAULT_MAIN_APP_THEME[f.key]; });
@@ -452,15 +456,19 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
 
   const resetAll = () => {
     if (mainTab === 'learn') {
+      learnDirty.current = true;
       setLearnTheme(resetLearnStudioTheme());
       toast.success('Reset all Learn colors');
     } else if (mainTab === 'friends') {
+      friendsDirty.current = true;
       setFriendsTheme(resetFriendsStudioTheme());
       toast.success('Reset all Friends colors');
     } else if (mainTab === 'main') {
+      mainDirty.current = true;
       setMainAppTheme(resetMainAppTheme());
       toast.success('Reset all Main colors');
     } else {
+      surahDirty.current = true;
       setSurahTheme(resetSurahTheme());
       toast.success('Reset all Surah colors');
     }
