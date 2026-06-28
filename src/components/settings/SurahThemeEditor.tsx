@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, RotateCcw, Bookmark, Pin, Share2, Play, CheckCircle2, Sparkles, BookOpen, Users, Layers, Volume2, ArrowRight, RotateCcw as RotateCcwIcon, X, Check, Mic, GraduationCap, Lightbulb, MessageCircle, Swords, Flag, Flame, Trophy, ChevronRight, Send, UserPlus, Clock, Activity } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
