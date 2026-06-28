@@ -109,20 +109,20 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   // Build per-line tap bands. The mushaf page has 15 vertical slots; the
   // JSON's `line` field is 1..15 and maps directly to those slots.
+  // Calibrated against GovarJabbar PNGs (2600x4206): line centers run
+  // ~3.9% to ~94.4%, slot height ~6.45%, top margin ~0.7%.
   const lineBands = useMemo(() => {
     if (!layout) return [] as Array<{ top: number; height: number; verseKey: string | null }>;
-    const TOP_PCT = 4.5;     // empty margin above first line
-    const BOTTOM_PCT = 4.5;  // empty margin below last line (above page number)
-    const usable = 100 - TOP_PCT - BOTTOM_PCT;
+    const TOP_PCT = 0.7;
+    const SLOT_H = 6.45;
     const SLOTS = 15;
-    const h = usable / SLOTS;
     return layout.lines
       .filter((l) => l.type === 'text' && l.words && l.words.length > 0)
       .map((l) => {
         const idx = Math.max(1, Math.min(SLOTS, l.line)) - 1;
         const firstLoc = l.words![0].location.split(':');
         const verseKey = `${firstLoc[0]}:${firstLoc[1]}`;
-        return { top: TOP_PCT + idx * h, height: h, verseKey };
+        return { top: TOP_PCT + idx * SLOT_H, height: SLOT_H, verseKey };
       });
   }, [layout]);
 
