@@ -14,7 +14,7 @@ interface MushafPageViewProps {
 const TOTAL_PAGES = 604;
 
 const pageUrl = (n: number) =>
-  `https://cdn.jsdelivr.net/gh/Five-Prayers/quran-pages@main/quran_pages/${n}.png`;
+  `https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/${String(n).padStart(3, '0')}.png`;
 
 const layoutUrl = (n: number) =>
   `https://raw.githubusercontent.com/zonetecde/mushaf-layout/main/mushaf/page-${String(n).padStart(3, '0')}.json`;
