@@ -330,9 +330,13 @@ export function resetLearnStudioTheme(): LearnStudioTheme {
 }
 
 // Eager apply at module import so first paint uses saved colors.
+// Only applies when the user has explicitly saved a custom palette —
+// otherwise the active color scheme's tokens remain in effect.
 if (typeof window !== 'undefined') {
   try {
-    applyLearnStudioThemeToDom(loadLearnStudioTheme());
+    if (localStorage.getItem(LEARN_STUDIO_STORAGE_KEY) !== null) {
+      applyLearnStudioThemeToDom(loadLearnStudioTheme());
+    }
   } catch {
     /* ignore */
   }
