@@ -127,119 +127,116 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   }, [layout]);
 
   return (
-    <div className="fixed inset-0 z-[200] flex flex-col bg-black">
-      {/* Top chrome */}
-      <div
-        dir="rtl"
-        className={cn(
-          'flex items-center justify-between px-5 pt-3 pb-2 shrink-0 transition-opacity duration-200',
-          showChrome ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        )}
-        style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.6), transparent)' }}
-      >
-        <button
-          onClick={onExit}
-          className="p-1 text-white/80 hover:text-white"
-          aria-label="Exit mushaf view"
+    <div className="fixed inset-0 z-[200] bg-[#fbf5e6] overflow-hidden">
+      {/* Page area — fills the entire viewport width */}
+      <div className="absolute inset-0 flex items-center justify-center" {...swipe}>
+        {!loaded && <Loader2 className="w-7 h-7 animate-spin text-foreground/50 absolute z-10" />}
+
+        <div
+          className="relative w-full bg-[#fbf5e6]"
+          style={{ aspectRatio: '2600 / 4206' }}
         >
-          <X className="w-5 h-5" />
-        </button>
-        <div className="font-dua text-[15px] text-white">
-          {surahName ? `سُورَةُ ${surahName}` : ''}
-        </div>
-        <div className="w-7" />
-      </div>
+          <img
+            key={page}
+            src={pageUrl(page)}
+            alt={`Mushaf page ${page}`}
+            onLoad={() => setLoaded(true)}
+            className={cn(
+              'absolute inset-0 w-full h-full object-fill select-none transition-opacity duration-200',
+              loaded ? 'opacity-100' : 'opacity-0'
+            )}
+            draggable={false}
+          />
 
-      {/* Page area */}
-      <div className="flex-1 relative flex items-center justify-center overflow-hidden" {...swipe}>
-        {!loaded && <Loader2 className="w-7 h-7 animate-spin text-white/60 absolute z-10" />}
-
-        {/* White "paper" card so the dark glyph PNG is readable */}
-        <div className="relative h-full max-h-full flex items-center">
-          <div
-            className="relative bg-[#fbf5e6] shadow-2xl"
-            style={{ aspectRatio: '1280 / 2071', height: '100%', maxHeight: '100%' }}
-          >
-            <img
-              key={page}
-              src={pageUrl(page)}
-              alt={`Mushaf page ${page}`}
-              onLoad={() => setLoaded(true)}
-              className={cn(
-                'absolute inset-0 w-full h-full object-contain select-none transition-opacity duration-200',
-                loaded ? 'opacity-100' : 'opacity-0'
-              )}
-              draggable={false}
-            />
-
-            {/* Clickable line bands for ayah tap */}
-            {loaded && lineBands.map((b, i) => (
-              <button
-                key={i}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (b.verseKey) setSelectedVerse(b.verseKey);
-                }}
-                aria-label={`Open ayah ${b.verseKey}`}
-                className="absolute left-0 right-0 active:bg-amber-300/30 transition-colors"
-                style={{ top: `${b.top}%`, height: `${b.height}%` }}
-              />
-            ))}
-
-            {/* Center tap zone to toggle chrome (covers margins / between lines visually) */}
+          {/* Clickable line bands for ayah tap */}
+          {loaded && lineBands.map((b, i) => (
             <button
-              onClick={() => setShowChrome((v) => !v)}
-              className="absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-[6%] opacity-0"
-              aria-label="Toggle controls"
+              key={i}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (b.verseKey) setSelectedVerse(b.verseKey);
+              }}
+              aria-label={`Open ayah ${b.verseKey}`}
+              className="absolute left-0 right-0 active:bg-amber-400/25 transition-colors"
+              style={{ top: `${b.top}%`, height: `${b.height}%` }}
             />
-          </div>
+          ))}
+
+          {/* Center tap zone to toggle chrome */}
+          <button
+            onClick={() => setShowChrome((v) => !v)}
+            className="absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-[6%] opacity-0"
+            aria-label="Toggle controls"
+          />
         </div>
 
         {/* Edge nav zones */}
         <button
           aria-label="Next page"
           onClick={(e) => { e.stopPropagation(); goNext(); }}
-          className="absolute left-0 top-0 bottom-0 w-[12%] opacity-0"
+          className="absolute left-0 top-0 bottom-0 w-[10%] opacity-0"
         />
         <button
           aria-label="Previous page"
           onClick={(e) => { e.stopPropagation(); goPrev(); }}
-          className="absolute right-0 top-0 bottom-0 w-[12%] opacity-0"
+          className="absolute right-0 top-0 bottom-0 w-[10%] opacity-0"
         />
+      </div>
 
-        {/* Chevrons */}
-        <div
-          className={cn(
-            'absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-2 pointer-events-none transition-opacity duration-200',
-            showChrome ? 'opacity-100' : 'opacity-0'
-          )}
+      {/* Top chrome overlay */}
+      <div
+        dir="rtl"
+        className={cn(
+          'absolute top-0 left-0 right-0 flex items-center justify-between px-5 pt-3 pb-4 transition-opacity duration-200 z-20',
+          showChrome ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        )}
+        style={{ background: 'linear-gradient(to bottom, rgba(245,236,212,0.95), rgba(245,236,212,0))' }}
+      >
+        <button
+          onClick={onExit}
+          className="p-1 text-foreground/80 hover:text-foreground"
+          aria-label="Exit mushaf view"
         >
-          <button
-            onClick={(e) => { e.stopPropagation(); goNext(); }}
-            disabled={page >= TOTAL_PAGES}
-            className="pointer-events-auto p-2 rounded-full bg-black/40 text-white/80 disabled:opacity-30"
-            aria-label="Next page"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); goPrev(); }}
-            disabled={page <= 1}
-            className="pointer-events-auto p-2 rounded-full bg-black/40 text-white/80 disabled:opacity-30"
-            aria-label="Previous page"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
+          <X className="w-5 h-5" />
+        </button>
+        <div className="font-dua text-[15px] text-foreground">
+          {surahName ? `سُورَةُ ${surahName}` : ''}
         </div>
+        <div className="w-7" />
+      </div>
+
+      {/* Chevrons */}
+      <div
+        className={cn(
+          'absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-2 pointer-events-none transition-opacity duration-200 z-20',
+          showChrome ? 'opacity-100' : 'opacity-0'
+        )}
+      >
+        <button
+          onClick={(e) => { e.stopPropagation(); goNext(); }}
+          disabled={page >= TOTAL_PAGES}
+          className="pointer-events-auto p-2 rounded-full bg-black/30 text-white/90 disabled:opacity-30"
+          aria-label="Next page"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <button
+          onClick={(e) => { e.stopPropagation(); goPrev(); }}
+          disabled={page <= 1}
+          className="pointer-events-auto p-2 rounded-full bg-black/30 text-white/90 disabled:opacity-30"
+          aria-label="Previous page"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
       </div>
 
       {/* Bottom: page number */}
       <div
         className={cn(
-          'px-5 pb-3 pt-2 shrink-0 text-center font-dua text-[14px] text-white/70 transition-opacity duration-200',
-          showChrome ? 'opacity-100' : 'opacity-0'
+          'absolute bottom-0 left-0 right-0 px-5 pb-3 pt-6 text-center font-dua text-[14px] text-foreground/70 transition-opacity duration-200 z-20',
+          showChrome ? 'opacity-100' : 'opacity-0 pointer-events-none'
         )}
-        style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.6), transparent)' }}
+        style={{ background: 'linear-gradient(to top, rgba(245,236,212,0.95), rgba(245,236,212,0))' }}
       >
         {toArabicIndic(page)} · {page} / {TOTAL_PAGES}
       </div>
