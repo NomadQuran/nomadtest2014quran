@@ -155,8 +155,12 @@ const SettingsPage: React.FC = () => {
             {/* Appearance */}
             <TabsContent value="appearance" className="space-y-4 mt-4">
               <div className="bg-card rounded-2xl p-5 border border-border">
+                <ThemeSelector />
+              </div>
+              <div className="bg-card rounded-2xl p-5 border border-border">
                 <ExtendedThemeSelector />
               </div>
+
               <div className="bg-card rounded-2xl p-5 border border-border">
                 <FrameSelector />
               </div>
