@@ -9,6 +9,8 @@ import OfflineDownload from '@/components/settings/OfflineDownload';
 import TajweedThemeSelector from '@/components/settings/TajweedThemeSelector';
 import FontSizeSelector from '@/components/settings/FontSizeSelector';
 import ExtendedThemeSelector from '@/components/settings/ExtendedThemeSelector';
+import ThemeSelector from '@/components/settings/ThemeSelector';
+
 import FrameSelector from '@/components/settings/FrameSelector';
 import NotificationSettings from '@/components/settings/NotificationSettings';
 import AudioDiagnostics from '@/components/settings/AudioDiagnostics';
