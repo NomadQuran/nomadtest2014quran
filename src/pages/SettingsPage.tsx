@@ -9,6 +9,8 @@ import OfflineDownload from '@/components/settings/OfflineDownload';
 import TajweedThemeSelector from '@/components/settings/TajweedThemeSelector';
 import FontSizeSelector from '@/components/settings/FontSizeSelector';
 import ExtendedThemeSelector from '@/components/settings/ExtendedThemeSelector';
+import ThemeSelector from '@/components/settings/ThemeSelector';
+
 import FrameSelector from '@/components/settings/FrameSelector';
 import NotificationSettings from '@/components/settings/NotificationSettings';
 import AudioDiagnostics from '@/components/settings/AudioDiagnostics';
@@ -153,8 +155,12 @@ const SettingsPage: React.FC = () => {
             {/* Appearance */}
             <TabsContent value="appearance" className="space-y-4 mt-4">
               <div className="bg-card rounded-2xl p-5 border border-border">
+                <ThemeSelector />
+              </div>
+              <div className="bg-card rounded-2xl p-5 border border-border">
                 <ExtendedThemeSelector />
               </div>
+
               <div className="bg-card rounded-2xl p-5 border border-border">
                 <FrameSelector />
               </div>
