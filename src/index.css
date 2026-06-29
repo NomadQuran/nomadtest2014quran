@@ -1000,6 +1000,226 @@ html, body {
   }
 }
 
+/* ──────────────────────────────────────────────────────────────
+   Theme Studio defaults — map every studio CSS variable to the
+   active color-scheme tokens. These act as fallbacks, so any
+   color preset automatically theme-syncs the Surah cards, Ayah
+   cards, Learn practice/quiz/flash/fill/recitation cards and
+   Friends cards. The Theme Studio editor's inline overrides on
+   `documentElement` (set via *ThemeToDom helpers) win over these
+   because inline styles trump stylesheet rules.
+   ─────────────────────────────────────────────────────────── */
+:root {
+  /* Surah card */
+  --surah-theme-card-bg: var(--card);
+  --surah-theme-card-border: var(--border);
+  --surah-theme-card-title: var(--foreground);
+  --surah-theme-card-subtitle: var(--muted-foreground);
+  --surah-theme-card-arabic: var(--primary);
+  --surah-theme-card-arabic-bm: var(--gold, var(--accent));
+  --surah-theme-card-badge: var(--primary);
+  --surah-theme-card-badge-text: var(--primary-foreground);
+  --surah-theme-card-badge-bm: var(--gold, var(--accent));
+  --surah-theme-card-rev-bg: var(--primary);
+  --surah-theme-card-rev-text: var(--primary);
+  --surah-theme-card-bookmark: var(--muted-foreground);
+  --surah-theme-card-bookmark-active: var(--gold, var(--accent));
+
+  /* Ayah card */
+  --surah-theme-ayah-bg: var(--card);
+  --surah-theme-ayah-border: var(--border);
+  --surah-theme-ayah-num-bg: var(--primary);
+  --surah-theme-ayah-num-text: var(--primary);
+  --surah-theme-ayah-num-bg-mem: var(--gold, var(--accent));
+  --surah-theme-ayah-num-text-mem: var(--gold, var(--accent));
+  --surah-theme-ayah-num-bg-pin: var(--gold, var(--accent));
+  --surah-theme-ayah-num-text-pin: var(--primary-foreground);
+  --surah-theme-ayah-mem-badge-bg: var(--gold, var(--accent));
+  --surah-theme-ayah-mem-badge-text: var(--gold, var(--accent));
+  --surah-theme-ayah-mastered: var(--gold, var(--accent));
+  --surah-theme-ayah-arabic: var(--foreground);
+  --surah-theme-ayah-translation: var(--muted-foreground);
+  --surah-theme-ayah-transliteration: var(--muted-foreground);
+  --surah-theme-ayah-icon-memorize: var(--muted-foreground);
+  --surah-theme-ayah-icon-memorize-active: var(--primary);
+  --surah-theme-ayah-icon-pin: var(--muted-foreground);
+  --surah-theme-ayah-icon-pin-active: var(--gold, var(--accent));
+  --surah-theme-ayah-icon-share: var(--muted-foreground);
+  --surah-theme-ayah-icon-play: var(--muted-foreground);
+  --surah-theme-ayah-icon-play-active: var(--gold, var(--accent));
+
+  /* Surah header card */
+  --surah-theme-header-bg: var(--primary);
+  --surah-theme-header-arabic: var(--primary-foreground);
+  --surah-theme-header-summary: var(--primary-foreground);
+
+  /* Learn — Practice / Review CTAs */
+  --learn-studio-practice-bg: var(--card);
+  --learn-studio-practice-border: var(--border);
+  --learn-studio-practice-title: var(--foreground);
+  --learn-studio-practice-subtitle: var(--muted-foreground);
+  --learn-studio-practice-icon: var(--primary);
+  --learn-studio-review-bg: var(--card);
+  --learn-studio-review-border: var(--border);
+  --learn-studio-review-title: var(--foreground);
+  --learn-studio-review-subtitle: var(--muted-foreground);
+  --learn-studio-review-icon: var(--primary);
+  --learn-studio-review-badge-bg: var(--primary);
+  --learn-studio-review-badge-text: var(--primary-foreground);
+
+  /* Learn — Surah / Course list cards */
+  --learn-studio-surah-bg: var(--card);
+  --learn-studio-surah-border: var(--border);
+  --learn-studio-surah-arabic: var(--primary);
+  --learn-studio-surah-english: var(--foreground);
+  --learn-studio-surah-verses: var(--muted-foreground);
+  --learn-studio-surah-arrow: var(--muted-foreground);
+  --learn-studio-surah-progress: var(--gold, var(--accent));
+  --learn-studio-course-bg: var(--card);
+  --learn-studio-course-border: var(--border);
+  --learn-studio-course-title: var(--foreground);
+  --learn-studio-course-subtitle: var(--muted-foreground);
+  --learn-studio-course-arrow: var(--muted-foreground);
+
+  /* Learn — Quiz card */
+  --learn-studio-quiz-bg: var(--card);
+  --learn-studio-quiz-border: var(--border);
+  --learn-studio-quiz-header: var(--muted-foreground);
+  --learn-studio-quiz-prompt: var(--muted-foreground);
+  --learn-studio-quiz-arabic: var(--foreground);
+  --learn-studio-quiz-translation: var(--muted-foreground);
+  --learn-studio-quiz-transliteration: var(--muted-foreground);
+  --learn-studio-quiz-choice-bg: var(--card);
+  --learn-studio-quiz-choice-border: var(--border);
+  --learn-studio-quiz-choice-text: var(--foreground);
+  --learn-studio-quiz-play-bg: var(--primary);
+  --learn-studio-quiz-play-icon: var(--primary-foreground);
+  --learn-studio-quiz-hint: var(--muted-foreground);
+
+  /* Learn — Flashcard front */
+  --learn-studio-ff-bg: var(--card);
+  --learn-studio-ff-border: var(--border);
+  --learn-studio-ff-header: var(--muted-foreground);
+  --learn-studio-ff-arabic: var(--foreground);
+  --learn-studio-ff-transliteration: var(--muted-foreground);
+  --learn-studio-ff-icon: var(--muted-foreground);
+  --learn-studio-ff-hint: var(--muted-foreground);
+
+  /* Learn — Flashcard back */
+  --learn-studio-fb-bg: var(--primary);
+  --learn-studio-fb-header: var(--primary-foreground);
+  --learn-studio-fb-transliteration: var(--primary-foreground);
+  --learn-studio-fb-translation: var(--primary-foreground);
+  --learn-studio-fb-again-bg: var(--destructive);
+  --learn-studio-fb-again-text: var(--destructive-foreground);
+  --learn-studio-fb-gotit-bg: var(--gold, var(--accent));
+  --learn-studio-fb-gotit-text: var(--primary-foreground);
+
+  /* Learn — Fill in the blank */
+  --learn-studio-fill-bg: var(--card);
+  --learn-studio-fill-border: var(--border);
+  --learn-studio-fill-header: var(--muted-foreground);
+  --learn-studio-fill-prompt: var(--muted-foreground);
+  --learn-studio-fill-word-bg: var(--card);
+  --learn-studio-fill-word-border: var(--border);
+  --learn-studio-fill-word-text: var(--foreground);
+  --learn-studio-fill-hidden-bg: var(--primary);
+  --learn-studio-fill-hidden-border: var(--primary);
+  --learn-studio-fill-transliteration: var(--muted-foreground);
+  --learn-studio-fill-choice-bg: var(--card);
+  --learn-studio-fill-choice-border: var(--border);
+  --learn-studio-fill-choice-text: var(--foreground);
+  --learn-studio-fill-icon: var(--muted-foreground);
+
+  /* Learn — Recitation test */
+  --learn-studio-rec-bg: var(--card);
+  --learn-studio-rec-border: var(--border);
+  --learn-studio-rec-instr-bg: var(--muted);
+  --learn-studio-rec-instr-text: var(--foreground);
+  --learn-studio-rec-arabic: var(--foreground);
+  --learn-studio-rec-transliteration: var(--muted-foreground);
+  --learn-studio-rec-listen-bg: var(--gold, var(--accent));
+  --learn-studio-rec-listen-text: var(--primary-foreground);
+  --learn-studio-rec-again-bg: var(--destructive);
+  --learn-studio-rec-gotit-bg: var(--gold, var(--accent));
+  --learn-studio-rec-footer: var(--muted-foreground);
+
+  /* Friends — Friend rows */
+  --friends-studio-friend-bg: var(--card);
+  --friends-studio-friend-border: var(--border);
+  --friends-studio-friend-avatar-bg: var(--primary);
+  --friends-studio-friend-avatar-text: var(--primary-foreground);
+  --friends-studio-friend-username: var(--foreground);
+  --friends-studio-friend-meta: var(--muted-foreground);
+  --friends-studio-friend-streak: 25 90% 55%;
+  --friends-studio-friend-icon-msg: var(--foreground);
+  --friends-studio-friend-icon-challenge: var(--gold, var(--accent));
+  --friends-studio-friend-icon-report: var(--muted-foreground);
+  --friends-studio-friend-add-bg: var(--primary);
+  --friends-studio-friend-add-text: var(--primary-foreground);
+
+  /* Friends — Requests */
+  --friends-studio-req-bg: var(--card);
+  --friends-studio-req-border: var(--border);
+  --friends-studio-req-username: var(--foreground);
+  --friends-studio-req-subtitle: var(--muted-foreground);
+  --friends-studio-req-accept-bg: var(--primary);
+  --friends-studio-req-accept-icon: var(--primary-foreground);
+  --friends-studio-req-decline-bg: var(--border);
+  --friends-studio-req-decline-icon: var(--muted-foreground);
+  --friends-studio-req-pending-bg: var(--border);
+  --friends-studio-req-pending-text: var(--muted-foreground);
+
+  /* Friends — Activity */
+  --friends-studio-act-bg: var(--card);
+  --friends-studio-act-border: var(--border);
+  --friends-studio-act-avatar-bg: var(--primary);
+  --friends-studio-act-username: var(--foreground);
+  --friends-studio-act-text: var(--foreground);
+  --friends-studio-act-timestamp: var(--muted-foreground);
+  --friends-studio-act-icon: var(--gold, var(--accent));
+
+  /* Friends — Challenge */
+  --friends-studio-ch-bg: var(--card);
+  --friends-studio-ch-border: var(--border);
+  --friends-studio-ch-username: var(--foreground);
+  --friends-studio-ch-subtitle: var(--muted-foreground);
+  --friends-studio-ch-badge-bg: var(--primary);
+  --friends-studio-ch-badge-text: var(--primary-foreground);
+  --friends-studio-ch-score-bg: var(--border);
+  --friends-studio-ch-score-text: var(--gold, var(--accent));
+  --friends-studio-ch-score-label: var(--muted-foreground);
+  --friends-studio-ch-cta-bg: var(--gold, var(--accent));
+  --friends-studio-ch-cta-text: var(--primary-foreground);
+
+  /* Friends — League */
+  --friends-studio-lg-bg: var(--card);
+  --friends-studio-lg-border: var(--border);
+  --friends-studio-lg-icon-bg: var(--primary);
+  --friends-studio-lg-icon: var(--gold, var(--accent));
+  --friends-studio-lg-name: var(--foreground);
+  --friends-studio-lg-meta: var(--muted-foreground);
+  --friends-studio-lg-badge-bg: var(--border);
+  --friends-studio-lg-badge-text: var(--gold, var(--accent));
+
+  /* Friends — Chat */
+  --friends-studio-chat-header-bg: var(--card);
+  --friends-studio-chat-header-text: var(--foreground);
+  --friends-studio-chat-mine-bg: var(--primary);
+  --friends-studio-chat-mine-text: var(--primary-foreground);
+  --friends-studio-chat-mine-ts: var(--primary-foreground);
+  --friends-studio-chat-theirs-bg: var(--card);
+  --friends-studio-chat-theirs-border: var(--border);
+  --friends-studio-chat-theirs-text: var(--foreground);
+  --friends-studio-chat-theirs-ts: var(--muted-foreground);
+  --friends-studio-chat-input-bg: var(--card);
+  --friends-studio-chat-input-text: var(--foreground);
+  --friends-studio-chat-send-bg: var(--primary);
+  --friends-studio-chat-send-icon: var(--primary-foreground);
+}
+
+
+
 @layer base {
   * {
     @apply border-border;
