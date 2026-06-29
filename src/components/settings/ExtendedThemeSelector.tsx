@@ -1243,6 +1243,3 @@ const ExtendedThemeSelector: React.FC = () => {
 };
 
 export default ExtendedThemeSelector;
-
-
-export default ExtendedThemeSelector;
