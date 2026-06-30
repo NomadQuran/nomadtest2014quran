@@ -237,10 +237,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         localStorage.setItem('islamic-frame-color', profile.frame_color);
       }
       
-      // Load custom theme colors
-      if (profile.custom_theme_colors) {
-        localStorage.setItem('unified-theme-colors', JSON.stringify(profile.custom_theme_colors));
-      }
+      
       
       // Load favorite editions
       if (profile.favorite_editions && Array.isArray(profile.favorite_editions)) {
