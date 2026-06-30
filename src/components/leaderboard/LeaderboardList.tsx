@@ -26,9 +26,9 @@ const LeaderboardList: React.FC = () => {
   useEffect(() => { fetchWeeklyLeaderboard(); }, [fetchWeeklyLeaderboard]);
 
   const getRankStyle = (rank: number) => {
-    if (rank === 1) return 'bg-yellow-500 text-white';
-    if (rank === 2) return 'bg-slate-400 text-white';
-    if (rank === 3) return 'bg-amber-600 text-white';
+    if (rank === 1) return 'bg-gold text-primary-foreground';
+    if (rank === 2) return 'bg-primary text-primary-foreground';
+    if (rank === 3) return 'bg-accent text-accent-foreground';
     return 'bg-muted text-muted-foreground';
   };
 
