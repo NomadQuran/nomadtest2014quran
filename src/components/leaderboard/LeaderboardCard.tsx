@@ -11,19 +11,19 @@ interface LeaderboardCardProps {
 const LeaderboardCard: React.FC<LeaderboardCardProps> = ({ stats, rank }) => {
   const statItems = [
     { icon: Zap, label: 'Total XP', value: stats.totalXp.toLocaleString(), color: 'text-primary' },
-    { icon: Star, label: 'Level', value: stats.level, color: 'text-purple-500' },
-    { icon: Flame, label: 'Best Streak', value: stats.longestStreak, color: 'text-orange-500' },
+    { icon: Star, label: 'Level', value: stats.level, color: 'text-accent' },
+    { icon: Flame, label: 'Best Streak', value: stats.longestStreak, color: 'text-gold' },
     { icon: BookMarked, label: 'Memorized', value: stats.totalAyahsMemorized, color: 'text-gold' },
-    { icon: BookOpen, label: 'Learning', value: stats.totalAyahsLearning, color: 'text-blue-500' },
+    { icon: BookOpen, label: 'Learning', value: stats.totalAyahsLearning, color: 'text-primary' },
     { icon: Target, label: 'Surahs Active', value: stats.totalSurahsInProgress, color: 'text-primary' },
     { icon: Calendar, label: 'Daily Challenges', value: stats.dailyChallengesCompleted, color: 'text-primary' },
-    { icon: TrendingUp, label: 'Sessions', value: stats.totalPracticeSessions, color: 'text-emerald-500' },
+    { icon: TrendingUp, label: 'Sessions', value: stats.totalPracticeSessions, color: 'text-accent' },
   ];
 
   const getRankBadge = (rank: number) => {
-    if (rank === 1) return { emoji: '🥇', bg: 'bg-yellow-100' };
-    if (rank === 2) return { emoji: '🥈', bg: 'bg-slate-100' };
-    if (rank === 3) return { emoji: '🥉', bg: 'bg-amber-100' };
+    if (rank === 1) return { emoji: '🥇', bg: 'bg-gold/20' };
+    if (rank === 2) return { emoji: '🥈', bg: 'bg-primary/20' };
+    if (rank === 3) return { emoji: '🥉', bg: 'bg-accent/20' };
     return { emoji: `#${rank}`, bg: 'bg-muted' };
   };
 
@@ -89,9 +89,9 @@ const LeaderboardCard: React.FC<LeaderboardCardProps> = ({ stats, rank }) => {
 
       {/* Streak Status */}
       <div className="px-4 pb-4">
-        <div className="bg-orange-50 dark:bg-orange-950/30 rounded-xl p-4 flex items-center gap-3">
-          <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center">
-            <Flame className="w-6 h-6 text-white" />
+        <div className="bg-gold/10 rounded-xl p-4 flex items-center gap-3">
+          <div className="w-12 h-12 bg-gold rounded-full flex items-center justify-center">
+            <Flame className="w-6 h-6 text-primary-foreground" />
           </div>
           <div className="flex-1">
             <p className="font-medium text-foreground">Current Streak</p>
@@ -103,7 +103,7 @@ const LeaderboardCard: React.FC<LeaderboardCardProps> = ({ stats, rank }) => {
           </div>
           <TrendingUp className={cn(
             "w-6 h-6",
-            stats.currentStreak > 0 ? "text-orange-500" : "text-muted-foreground"
+            stats.currentStreak > 0 ? "text-gold" : "text-muted-foreground"
           )} />
         </div>
       </div>
