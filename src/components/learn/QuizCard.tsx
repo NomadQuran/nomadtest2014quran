@@ -486,7 +486,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                 showResult && index === selectedChoice && index !== correctChoice && "border-destructive bg-destructive/10",
                 !showResult && "border-border hover:border-primary/50"
               )}
-              style={{ color: 'hsl(var(--learn-quiz-arabic))' }}
+              style={{ color: 'hsl(var(--learn-studio-quiz-choice-text))' }}
             >
               {cleanChoice}
             </button>
