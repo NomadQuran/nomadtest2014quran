@@ -327,6 +327,38 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
   const [mainSubTab, setMainSubTab] = useState<MainSubTab>('brand');
   const [opacityMap, setOpacityMap] = useState<ComponentOpacityMap>(() => loadOpacityMap());
 
+  // When the editor opens, reseed swatches for any section the user has NOT
+  // customized yet by resolving the currently active preset scheme's CSS
+  // variables. This way the initial pickers reflect the chosen scheme
+  // (e.g. blue, orange) instead of the hard-coded green defaults.
+  useEffect(() => {
+    if (!open) return;
+    // Defer one frame so scheme vars are guaranteed applied.
+    const raf = requestAnimationFrame(() => {
+      try {
+        if (localStorage.getItem(SURAH_THEME_STORAGE_KEY) === null) {
+          const resolved = resolveVarsToHslTriplets(SURAH_THEME_VAR_MAP);
+          setSurahTheme((p) => ({ ...p, ...resolved }));
+        }
+        if (localStorage.getItem(LEARN_STUDIO_STORAGE_KEY) === null) {
+          const resolved = resolveVarsToHslTriplets(LEARN_STUDIO_VAR_MAP);
+          setLearnTheme((p) => ({ ...p, ...resolved }));
+        }
+        if (localStorage.getItem(FRIENDS_STUDIO_STORAGE_KEY) === null) {
+          const resolved = resolveVarsToHslTriplets(FRIENDS_STUDIO_VAR_MAP);
+          setFriendsTheme((p) => ({ ...p, ...resolved }));
+        }
+        if (localStorage.getItem('unified-theme-colors') === null) {
+          const resolved = resolveVarsToHslTriplets(MAIN_APP_VAR_MAP);
+          setMainAppTheme((p) => ({ ...p, ...resolved }));
+        }
+      } catch {
+        /* ignore */
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [open]);
+
   // Apply + persist component opacities
   useEffect(() => {
     applyOpacityMapToDom(opacityMap);
