@@ -139,7 +139,7 @@ export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonVie
                 </div>
                 <ExerciseCard
                   exercise={exercise}
-                  onComplete={handleExerciseComplete}
+                  onComplete={handleExerciseComplete(exercise.id)}
                 />
               </div>
             ))}
