@@ -21,15 +21,13 @@ interface LessonViewerProps {
 export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonViewerProps) {
   const [activeTab, setActiveTab] = useState<TabType>("theory");
   const [exerciseScores, setExerciseScores] = useState<Record<string, number>>({});
-  const [totalLessonScore, setTotalLessonScore] = useState(0);
+  const totalLessonScore = Object.values(exerciseScores).reduce((a, b) => a + b, 0);
 
-  const handleExerciseComplete = (score: number) => {
+  const handleExerciseComplete = (exerciseId: string) => (score: number) => {
     setExerciseScores(prev => {
-      const key = lesson.id.toString();
-      const newScores = { ...prev, [key]: (prev[key] || 0) + score };
-      const newTotal = Object.values(newScores).reduce((a, b) => a + b, 0);
-      setTotalLessonScore(newTotal);
-      return newScores;
+      // Only record the first attempt per exercise so progression is deterministic.
+      if (prev[exerciseId] !== undefined) return prev;
+      return { ...prev, [exerciseId]: score };
     });
   };
 
