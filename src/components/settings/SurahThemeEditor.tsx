@@ -22,8 +22,20 @@ import {
   applyLearnStudioThemeToDom,
   resetLearnStudioTheme,
   DEFAULT_LEARN_STUDIO_THEME,
+  LEARN_STUDIO_VAR_MAP,
+  LEARN_STUDIO_STORAGE_KEY,
   type LearnStudioTheme,
 } from '@/lib/learnStudioTheme';
+import {
+  loadFriendsStudioTheme,
+  saveFriendsStudioTheme,
+  applyFriendsStudioThemeToDom,
+  resetFriendsStudioTheme,
+  DEFAULT_FRIENDS_STUDIO_THEME,
+  FRIENDS_STUDIO_VAR_MAP,
+  FRIENDS_STUDIO_STORAGE_KEY,
+  type FriendsStudioTheme,
+} from '@/lib/friendsStudioTheme';
 import {
   loadFriendsStudioTheme,
   saveFriendsStudioTheme,
