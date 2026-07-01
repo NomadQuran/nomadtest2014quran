@@ -366,7 +366,12 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
   }, [opacityMap]);
 
   const setOpacity = (key: OpacityKey, value: number) =>
-    setOpacityMap((p) => ({ ...p, [key]: value }));
+    setOpacityMap((p) => {
+      const next = { ...p, [key]: value };
+      saveOpacityMap(next);
+      applyOpacityMapToDom(next);
+      return next;
+    });
 
   const getCurrentOpacityKey = (): OpacityKey | null => {
     if (mainTab === 'surah') {
