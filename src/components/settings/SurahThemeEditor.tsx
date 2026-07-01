@@ -11,14 +11,19 @@ import {
   applySurahThemeToDom,
   resetSurahTheme,
   DEFAULT_SURAH_THEME,
+  SURAH_THEME_VAR_MAP,
+  STORAGE_KEY as SURAH_THEME_STORAGE_KEY,
   type SurahThemeColors,
 } from '@/lib/surahTheme';
+import { resolveVarsToHslTriplets } from '@/lib/themeResolver';
 import {
   loadLearnStudioTheme,
   saveLearnStudioTheme,
   applyLearnStudioThemeToDom,
   resetLearnStudioTheme,
   DEFAULT_LEARN_STUDIO_THEME,
+  LEARN_STUDIO_VAR_MAP,
+  LEARN_STUDIO_STORAGE_KEY,
   type LearnStudioTheme,
 } from '@/lib/learnStudioTheme';
 import {
@@ -27,6 +32,8 @@ import {
   applyFriendsStudioThemeToDom,
   resetFriendsStudioTheme,
   DEFAULT_FRIENDS_STUDIO_THEME,
+  FRIENDS_STUDIO_VAR_MAP,
+  FRIENDS_STUDIO_STORAGE_KEY,
   type FriendsStudioTheme,
 } from '@/lib/friendsStudioTheme';
 import {
@@ -35,6 +42,7 @@ import {
   applyMainAppThemeToDom,
   resetMainAppTheme,
   DEFAULT_MAIN_APP_THEME,
+  MAIN_APP_VAR_MAP,
   type MainAppTheme,
 } from '@/lib/mainAppTheme';
 import {
@@ -318,6 +326,38 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
   const [friendsSubTab, setFriendsSubTab] = useState<FriendsSubTab>('friend');
   const [mainSubTab, setMainSubTab] = useState<MainSubTab>('brand');
   const [opacityMap, setOpacityMap] = useState<ComponentOpacityMap>(() => loadOpacityMap());
+
+  // When the editor opens, reseed swatches for any section the user has NOT
+  // customized yet by resolving the currently active preset scheme's CSS
+  // variables. This way the initial pickers reflect the chosen scheme
+  // (e.g. blue, orange) instead of the hard-coded green defaults.
+  useEffect(() => {
+    if (!open) return;
+    // Defer one frame so scheme vars are guaranteed applied.
+    const raf = requestAnimationFrame(() => {
+      try {
+        if (localStorage.getItem(SURAH_THEME_STORAGE_KEY) === null) {
+          const resolved = resolveVarsToHslTriplets(SURAH_THEME_VAR_MAP);
+          setSurahTheme((p) => ({ ...p, ...resolved }));
+        }
+        if (localStorage.getItem(LEARN_STUDIO_STORAGE_KEY) === null) {
+          const resolved = resolveVarsToHslTriplets(LEARN_STUDIO_VAR_MAP);
+          setLearnTheme((p) => ({ ...p, ...resolved }));
+        }
+        if (localStorage.getItem(FRIENDS_STUDIO_STORAGE_KEY) === null) {
+          const resolved = resolveVarsToHslTriplets(FRIENDS_STUDIO_VAR_MAP);
+          setFriendsTheme((p) => ({ ...p, ...resolved }));
+        }
+        if (localStorage.getItem('unified-theme-colors') === null) {
+          const resolved = resolveVarsToHslTriplets(MAIN_APP_VAR_MAP);
+          setMainAppTheme((p) => ({ ...p, ...resolved }));
+        }
+      } catch {
+        /* ignore */
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [open]);
 
   // Apply + persist component opacities
   useEffect(() => {

@@ -102,7 +102,7 @@ export const DEFAULT_SURAH_THEME: SurahThemeColors = {
 
 export const STORAGE_KEY = 'surah-theme-colors-v1';
 
-const VAR_MAP: Record<keyof SurahThemeColors, string> = {
+export const SURAH_THEME_VAR_MAP: Record<keyof SurahThemeColors, string> = {
   cardBg: '--surah-theme-card-bg',
   cardBorder: '--surah-theme-card-border',
   cardTitle: '--surah-theme-card-title',
@@ -174,14 +174,14 @@ export function saveSurahTheme(theme: SurahThemeColors): void {
 }
 
 export function applySurahThemeToDom(theme: SurahThemeColors, root: HTMLElement = document.documentElement): void {
-  (Object.keys(VAR_MAP) as (keyof SurahThemeColors)[]).forEach((key) => {
-    root.style.setProperty(VAR_MAP[key], theme[key]);
+  (Object.keys(SURAH_THEME_VAR_MAP) as (keyof SurahThemeColors)[]).forEach((key) => {
+    root.style.setProperty(SURAH_THEME_VAR_MAP[key], theme[key]);
   });
 }
 
 export function clearSurahThemeFromDom(root: HTMLElement = document.documentElement): void {
-  (Object.keys(VAR_MAP) as (keyof SurahThemeColors)[]).forEach((key) => {
-    root.style.removeProperty(VAR_MAP[key]);
+  (Object.keys(SURAH_THEME_VAR_MAP) as (keyof SurahThemeColors)[]).forEach((key) => {
+    root.style.removeProperty(SURAH_THEME_VAR_MAP[key]);
   });
 }
 
