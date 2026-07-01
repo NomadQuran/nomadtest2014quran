@@ -102,7 +102,7 @@ export const DEFAULT_SURAH_THEME: SurahThemeColors = {
 
 export const STORAGE_KEY = 'surah-theme-colors-v1';
 
-const VAR_MAP: Record<keyof SurahThemeColors, string> = {
+export const SURAH_THEME_VAR_MAP: Record<keyof SurahThemeColors, string> = {
   cardBg: '--surah-theme-card-bg',
   cardBorder: '--surah-theme-card-border',
   cardTitle: '--surah-theme-card-title',
