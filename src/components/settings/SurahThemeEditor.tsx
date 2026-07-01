@@ -11,8 +11,11 @@ import {
   applySurahThemeToDom,
   resetSurahTheme,
   DEFAULT_SURAH_THEME,
+  SURAH_THEME_VAR_MAP,
+  STORAGE_KEY as SURAH_THEME_STORAGE_KEY,
   type SurahThemeColors,
 } from '@/lib/surahTheme';
+import { resolveVarsToHslTriplets } from '@/lib/themeResolver';
 import {
   loadLearnStudioTheme,
   saveLearnStudioTheme,
