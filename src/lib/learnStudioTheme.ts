@@ -206,7 +206,7 @@ export const DEFAULT_LEARN_STUDIO_THEME: LearnStudioTheme = {
   recitationFooterText: inkSoft,
 };
 
-const VAR_MAP: Record<keyof LearnStudioTheme, string> = {
+export const LEARN_STUDIO_VAR_MAP: Record<keyof LearnStudioTheme, string> = {
   practiceBg: '--learn-studio-practice-bg',
   practiceBorder: '--learn-studio-practice-border',
   practiceTitle: '--learn-studio-practice-title',
@@ -320,8 +320,8 @@ export function applyLearnStudioThemeToDom(
   theme: LearnStudioTheme,
   root: HTMLElement = document.documentElement
 ): void {
-  (Object.keys(VAR_MAP) as (keyof LearnStudioTheme)[]).forEach((key) => {
-    root.style.setProperty(VAR_MAP[key], theme[key]);
+  (Object.keys(LEARN_STUDIO_VAR_MAP) as (keyof LearnStudioTheme)[]).forEach((key) => {
+    root.style.setProperty(LEARN_STUDIO_VAR_MAP[key], theme[key]);
   });
 }
 

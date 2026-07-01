@@ -159,7 +159,7 @@ export const DEFAULT_FRIENDS_STUDIO_THEME: FriendsStudioTheme = {
   chatSendIcon: fg,
 };
 
-const VAR_MAP: Record<keyof FriendsStudioTheme, string> = {
+export const FRIENDS_STUDIO_VAR_MAP: Record<keyof FriendsStudioTheme, string> = {
   friendBg: '--friends-studio-friend-bg',
   friendBorder: '--friends-studio-friend-border',
   friendAvatarBg: '--friends-studio-friend-avatar-bg',
@@ -254,8 +254,8 @@ export function applyFriendsStudioThemeToDom(
   theme: FriendsStudioTheme,
   root: HTMLElement = document.documentElement
 ): void {
-  (Object.keys(VAR_MAP) as (keyof FriendsStudioTheme)[]).forEach((key) => {
-    root.style.setProperty(VAR_MAP[key], theme[key]);
+  (Object.keys(FRIENDS_STUDIO_VAR_MAP) as (keyof FriendsStudioTheme)[]).forEach((key) => {
+    root.style.setProperty(FRIENDS_STUDIO_VAR_MAP[key], theme[key]);
   });
 }
 

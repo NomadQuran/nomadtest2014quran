@@ -34,7 +34,7 @@ export const DEFAULT_MAIN_APP_THEME: MainAppTheme = {
 
 const STORAGE_KEY = 'unified-theme-colors';
 
-const VAR_MAP: Record<keyof MainAppTheme, string[]> = {
+export const MAIN_APP_VAR_MAP: Record<keyof MainAppTheme, string[]> = {
   primary: ['--primary', '--ring'],
   secondary: ['--secondary'],
   accent: ['--accent'],
@@ -72,8 +72,8 @@ export function saveMainAppTheme(theme: MainAppTheme): void {
 }
 
 export function applyMainAppThemeToDom(theme: MainAppTheme, root: HTMLElement = document.documentElement): void {
-  (Object.keys(VAR_MAP) as (keyof MainAppTheme)[]).forEach((key) => {
-    VAR_MAP[key].forEach((cssVar) => root.style.setProperty(cssVar, theme[key]));
+  (Object.keys(MAIN_APP_VAR_MAP) as (keyof MainAppTheme)[]).forEach((key) => {
+    MAIN_APP_VAR_MAP[key].forEach((cssVar) => root.style.setProperty(cssVar, theme[key]));
   });
 }
 
