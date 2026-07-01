@@ -37,19 +37,12 @@ import {
   type FriendsStudioTheme,
 } from '@/lib/friendsStudioTheme';
 import {
-  loadFriendsStudioTheme,
-  saveFriendsStudioTheme,
-  applyFriendsStudioThemeToDom,
-  resetFriendsStudioTheme,
-  DEFAULT_FRIENDS_STUDIO_THEME,
-  type FriendsStudioTheme,
-} from '@/lib/friendsStudioTheme';
-import {
   loadMainAppTheme,
   saveMainAppTheme,
   applyMainAppThemeToDom,
   resetMainAppTheme,
   DEFAULT_MAIN_APP_THEME,
+  MAIN_APP_VAR_MAP,
   type MainAppTheme,
 } from '@/lib/mainAppTheme';
 import {
