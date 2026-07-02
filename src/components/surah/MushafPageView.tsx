@@ -148,11 +148,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
         <div
           className="relative w-full bg-[#fbf5e6]"
-          style={{ aspectRatio: '2600 / 4206' }}
+          style={{ aspectRatio: aspectRatioFor(variant) }}
         >
           <img
-            key={page}
-            src={pageUrl(page)}
+            key={`${variant}-${page}`}
+            src={pageUrl(page, variant)}
             alt={`Mushaf page ${page}`}
             onLoad={() => setLoaded(true)}
             className={cn(
@@ -162,8 +162,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             draggable={false}
           />
 
-          {/* Clickable line bands for ayah tap */}
-          {loaded && lineBands.map((b, i) => (
+          {/* Clickable line bands for ayah tap — plain variant only */}
+          {loaded && variant === 'plain' && lineBands.map((b, i) => (
             <button
               key={i}
               onClick={(e) => {
