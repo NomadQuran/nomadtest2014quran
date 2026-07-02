@@ -157,7 +157,11 @@ export const useQuranData = () => {
         const editionToUse = edition?.id || fawazEditionsByLanguage[languageCode] || 'eng-mustafakhattaba';
 
         // --- Parallel fetch: Arabic (always KFGQPC plain), translation, transliteration, and fallback data ---
-        const arabicPromise = getKfgqpcSurah(surahNumber).then(k => k || fetchPlainUthmaniFromQuranCom(surahNumber));
+        // KFGQPC is the ONLY Arabic source. If it fails, we throw and the UI
+        // stays in loading/error state rather than rendering incompatible
+        // Unicode (Quran.com uthmani, quranapi.pages.dev, etc.) that misrenders
+        // in the KFGQPC font.
+        const arabicPromise = getKfgqpcSurah(surahNumber);
 
         const translationPromise = fetchFromFawaz(editionToUse, surahNumber);
 
