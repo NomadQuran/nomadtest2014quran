@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Loader2, X, ChevronLeft, ChevronRight, Palette } from 'lucide-react';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { surahMap } from '@/data/surahs';
@@ -13,8 +13,16 @@ interface MushafPageViewProps {
 
 const TOTAL_PAGES = 604;
 
-const pageUrl = (n: number) =>
-  `https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/${String(n).padStart(3, '0')}.png`;
+type MushafVariant = 'plain' | 'tajweed';
+
+const pageUrl = (n: number, variant: MushafVariant) =>
+  variant === 'tajweed'
+    ? `https://cdn.jsdelivr.net/gh/Imomzoda8/tajweed-quran-images@main/page_${String(n).padStart(3, '0')}.jpg`
+    : `https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/${String(n).padStart(3, '0')}.png`;
+
+// Native pixel aspect ratios per source.
+const aspectRatioFor = (variant: MushafVariant) =>
+  variant === 'tajweed' ? '861 / 1317' : '2600 / 4206';
 
 const layoutUrl = (n: number) =>
   `https://raw.githubusercontent.com/zonetecde/mushaf-layout/main/mushaf/page-${String(n).padStart(3, '0')}.json`;
@@ -75,18 +83,24 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [layout, setLayout] = useState<PageLayout | null>(null);
   const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
 
+  const [variant, setVariant] = useState<MushafVariant>(() => {
+    return (localStorage.getItem('mushaf-variant') as MushafVariant) || 'plain';
+  });
+
+  useEffect(() => { localStorage.setItem('mushaf-variant', variant); }, [variant]);
+
   // Preload neighbor images + layouts
   useEffect(() => {
     [page - 1, page + 1].forEach((p) => {
       if (p >= 1 && p <= TOTAL_PAGES) {
         const img = new Image();
-        img.src = pageUrl(p);
+        img.src = pageUrl(p, variant);
         fetchLayout(p);
       }
     });
-  }, [page]);
+  }, [page, variant]);
 
-  useEffect(() => { setLoaded(false); }, [page]);
+  useEffect(() => { setLoaded(false); }, [page, variant]);
 
   useEffect(() => {
     let cancelled = false;
@@ -134,11 +148,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
         <div
           className="relative w-full bg-[#fbf5e6]"
-          style={{ aspectRatio: '2600 / 4206' }}
+          style={{ aspectRatio: aspectRatioFor(variant) }}
         >
           <img
-            key={page}
-            src={pageUrl(page)}
+            key={`${variant}-${page}`}
+            src={pageUrl(page, variant)}
             alt={`Mushaf page ${page}`}
             onLoad={() => setLoaded(true)}
             className={cn(
@@ -148,8 +162,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             draggable={false}
           />
 
-          {/* Clickable line bands for ayah tap */}
-          {loaded && lineBands.map((b, i) => (
+          {/* Clickable line bands for ayah tap — plain variant only */}
+          {loaded && variant === 'plain' && lineBands.map((b, i) => (
             <button
               key={i}
               onClick={(e) => {
@@ -202,7 +216,16 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         <div className="font-dua text-[15px] text-foreground">
           {surahName ? `سُورَةُ ${surahName}` : ''}
         </div>
-        <div className="w-7" />
+        <button
+          onClick={() => setVariant((v) => (v === 'plain' ? 'tajweed' : 'plain'))}
+          className={cn(
+            'p-1 transition-colors',
+            variant === 'tajweed' ? 'text-primary' : 'text-foreground/80 hover:text-foreground'
+          )}
+          aria-label={variant === 'tajweed' ? 'Switch to plain mushaf' : 'Switch to tajweed mushaf'}
+        >
+          <Palette className="w-5 h-5" />
+        </button>
       </div>
 
       {/* Chevrons */}
