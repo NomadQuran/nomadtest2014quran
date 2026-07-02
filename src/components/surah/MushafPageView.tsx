@@ -216,7 +216,16 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         <div className="font-dua text-[15px] text-foreground">
           {surahName ? `سُورَةُ ${surahName}` : ''}
         </div>
-        <div className="w-7" />
+        <button
+          onClick={() => setVariant((v) => (v === 'plain' ? 'tajweed' : 'plain'))}
+          className={cn(
+            'p-1 transition-colors',
+            variant === 'tajweed' ? 'text-primary' : 'text-foreground/80 hover:text-foreground'
+          )}
+          aria-label={variant === 'tajweed' ? 'Switch to plain mushaf' : 'Switch to tajweed mushaf'}
+        >
+          <Palette className="w-5 h-5" />
+        </button>
       </div>
 
       {/* Chevrons */}
