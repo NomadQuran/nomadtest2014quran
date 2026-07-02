@@ -13,8 +13,16 @@ interface MushafPageViewProps {
 
 const TOTAL_PAGES = 604;
 
-const pageUrl = (n: number) =>
-  `https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/${String(n).padStart(3, '0')}.png`;
+type MushafVariant = 'plain' | 'tajweed';
+
+const pageUrl = (n: number, variant: MushafVariant) =>
+  variant === 'tajweed'
+    ? `https://cdn.jsdelivr.net/gh/Imomzoda8/tajweed-quran-images@main/page_${String(n).padStart(3, '0')}.jpg`
+    : `https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/${String(n).padStart(3, '0')}.png`;
+
+// Native pixel aspect ratios per source.
+const aspectRatioFor = (variant: MushafVariant) =>
+  variant === 'tajweed' ? '861 / 1317' : '2600 / 4206';
 
 const layoutUrl = (n: number) =>
   `https://raw.githubusercontent.com/zonetecde/mushaf-layout/main/mushaf/page-${String(n).padStart(3, '0')}.json`;
