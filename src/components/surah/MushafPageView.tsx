@@ -83,18 +83,24 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [layout, setLayout] = useState<PageLayout | null>(null);
   const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
 
+  const [variant, setVariant] = useState<MushafVariant>(() => {
+    return (localStorage.getItem('mushaf-variant') as MushafVariant) || 'plain';
+  });
+
+  useEffect(() => { localStorage.setItem('mushaf-variant', variant); }, [variant]);
+
   // Preload neighbor images + layouts
   useEffect(() => {
     [page - 1, page + 1].forEach((p) => {
       if (p >= 1 && p <= TOTAL_PAGES) {
         const img = new Image();
-        img.src = pageUrl(p);
+        img.src = pageUrl(p, variant);
         fetchLayout(p);
       }
     });
-  }, [page]);
+  }, [page, variant]);
 
-  useEffect(() => { setLoaded(false); }, [page]);
+  useEffect(() => { setLoaded(false); }, [page, variant]);
 
   useEffect(() => {
     let cancelled = false;
