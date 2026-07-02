@@ -112,32 +112,38 @@ async function loadFullDataset(): Promise<Map<number, { verse: number; text: str
   // 2) Fetch from network and persist
   const urls = [KFGQPC_JSON_URL, KFGQPC_JSON_FALLBACK];
 
-  for (const url of urls) {
-    try {
-      const res = await fetch(url);
-      if (!res.ok) continue;
+  // Retry a few times before giving up — this is our ONLY Arabic source now,
+  // so we prefer to wait/loop rather than serve a font-incompatible fallback.
+  const MAX_ATTEMPTS = 4;
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    for (const url of urls) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
 
-      const data: KfgqpcAyah[] = await res.json();
-      const map = new Map<number, { verse: number; text: string }[]>();
+        const data: KfgqpcAyah[] = await res.json();
+        const map = new Map<number, { verse: number; text: string }[]>();
 
-      for (const entry of data) {
-        const surahNum = entry.sora;
-        if (!map.has(surahNum)) {
-          map.set(surahNum, []);
+        for (const entry of data) {
+          const surahNum = entry.sora;
+          if (!map.has(surahNum)) {
+            map.set(surahNum, []);
+          }
+          map.get(surahNum)!.push({
+            verse: entry.aya_no,
+            text: stripAyahNumberSuffix(entry.aya_text),
+          });
         }
-        map.get(surahNum)!.push({
-          verse: entry.aya_no,
-          text: stripAyahNumberSuffix(entry.aya_text),
-        });
-      }
 
-      console.log(`KFGQPC dataset loaded from network: ${data.length} ayahs across ${map.size} surahs`);
-      // Persist asynchronously — don't block the caller
-      writeDatasetToDB(map);
-      return map;
-    } catch (err) {
-      console.warn('KFGQPC fetch failed from', url, err);
+        console.log(`KFGQPC dataset loaded from network: ${data.length} ayahs across ${map.size} surahs`);
+        writeDatasetToDB(map);
+        return map;
+      } catch (err) {
+        console.warn('KFGQPC fetch failed from', url, err);
+      }
     }
+    // Exponential-ish backoff between full-cycle retries
+    await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
   }
 
   throw new Error('Failed to load KFGQPC dataset from all sources');
