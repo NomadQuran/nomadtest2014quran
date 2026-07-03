@@ -179,8 +179,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             draggable={false}
           />
 
-          {/* Clickable line bands for ayah tap — plain variant only */}
-          {loaded && variant === 'plain' && lineBands.map((b, i) => (
+          {/* Clickable line bands for ayah tap — classic B&W variant only */}
+          {loaded && variant === 'classic' && lineBands.map((b, i) => (
             <button
               key={i}
               onClick={(e) => {
