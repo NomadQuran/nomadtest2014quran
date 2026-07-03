@@ -99,7 +99,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
 
   const [variant, setVariant] = useState<MushafVariant>(() => {
-    return (localStorage.getItem('mushaf-variant') as MushafVariant) || 'plain';
+    const saved = localStorage.getItem('mushaf-variant');
+    if (saved === 'classic' || saved === 'madani' || saved === 'tajweed') return saved;
+    return 'classic';
   });
 
   useEffect(() => { localStorage.setItem('mushaf-variant', variant); }, [variant]);
