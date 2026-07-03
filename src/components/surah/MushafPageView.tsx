@@ -13,16 +13,31 @@ interface MushafPageViewProps {
 
 const TOTAL_PAGES = 604;
 
-type MushafVariant = 'plain' | 'tajweed';
+type MushafVariant = 'classic' | 'madani' | 'tajweed';
 
-const pageUrl = (n: number, variant: MushafVariant) =>
-  variant === 'tajweed'
-    ? `https://cdn.jsdelivr.net/gh/Imomzoda8/tajweed-quran-images@main/page_${String(n).padStart(3, '0')}.jpg`
-    : `https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/${String(n).padStart(3, '0')}.png`;
+const VARIANT_ORDER: MushafVariant[] = ['classic', 'madani', 'tajweed'];
+
+const pageUrl = (n: number, variant: MushafVariant) => {
+  switch (variant) {
+    case 'tajweed':
+      return `https://cdn.jsdelivr.net/gh/Imomzoda8/tajweed-quran-images@main/page_${String(n).padStart(3, '0')}.jpg`;
+    case 'madani':
+      return `https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/${n}.jpg`;
+    case 'classic':
+    default:
+      return `https://cdn.jsdelivr.net/gh/Five-Prayers/quran-pages@main/quran_pages/${n}.png`;
+  }
+};
 
 // Native pixel aspect ratios per source.
-const aspectRatioFor = (variant: MushafVariant) =>
-  variant === 'tajweed' ? '861 / 1317' : '2600 / 4206';
+const aspectRatioFor = (variant: MushafVariant) => {
+  switch (variant) {
+    case 'tajweed': return '861 / 1317';
+    case 'madani': return '807 / 1205';
+    case 'classic':
+    default: return '1280 / 2071';
+  }
+};
 
 const layoutUrl = (n: number) =>
   `https://raw.githubusercontent.com/zonetecde/mushaf-layout/main/mushaf/page-${String(n).padStart(3, '0')}.json`;
