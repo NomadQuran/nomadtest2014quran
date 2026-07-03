@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, X, ChevronLeft, ChevronRight, Palette } from 'lucide-react';
+import { Loader2, X, Palette } from 'lucide-react';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { surahMap } from '@/data/surahs';
@@ -93,7 +93,7 @@ function surahForPage(page: number): number {
 
 const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) => {
   const [page, setPage] = useState(initialPage);
-  const [showChrome, setShowChrome] = useState(true);
+  const [showChrome, setShowChrome] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [layout, setLayout] = useState<PageLayout | null>(null);
   const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
@@ -138,10 +138,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const surahNum = useMemo(() => surahForPage(page), [page]);
   const surahName = surahMap.get(surahNum)?.name ?? '';
 
-  // Build per-line tap bands. The mushaf page has 15 vertical slots; the
-  // JSON's `line` field is 1..15 and maps directly to those slots.
-  // Calibrated against GovarJabbar PNGs (2600x4206): line centers run
-  // ~3.9% to ~94.4%, slot height ~6.45%, top margin ~0.7%.
   const lineBands = useMemo(() => {
     if (!layout) return [] as Array<{ top: number; height: number; verseKey: string | null }>;
     const TOP_PCT = 0.7;
@@ -157,10 +153,19 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       });
   }, [layout]);
 
+  const cycleVariant = () => setVariant((v) => {
+    const i = VARIANT_ORDER.indexOf(v);
+    return VARIANT_ORDER[(i + 1) % VARIANT_ORDER.length];
+  });
+
   return (
-    <div className="fixed inset-0 z-[200] bg-[#fbf5e6] overflow-hidden">
-      {/* Page area — fills the entire viewport width */}
-      <div className="absolute inset-0 flex items-center justify-center" {...swipe}>
+    <div
+      className="fixed inset-0 z-[200] bg-[#fbf5e6] overflow-hidden"
+      onClick={() => setShowChrome((v) => !v)}
+      {...swipe}
+    >
+      {/* Page area */}
+      <div className="absolute inset-0 flex items-center justify-center">
         {!loaded && <Loader2 className="w-7 h-7 animate-spin text-foreground/50 absolute z-10" />}
 
         <div
@@ -192,31 +197,13 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
               style={{ top: `${b.top}%`, height: `${b.height}%` }}
             />
           ))}
-
-          {/* Center tap zone to toggle chrome */}
-          <button
-            onClick={() => setShowChrome((v) => !v)}
-            className="absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-[6%] opacity-0"
-            aria-label="Toggle controls"
-          />
         </div>
-
-        {/* Edge nav zones */}
-        <button
-          aria-label="Next page"
-          onClick={(e) => { e.stopPropagation(); goNext(); }}
-          className="absolute left-0 top-0 bottom-0 w-[10%] opacity-0"
-        />
-        <button
-          aria-label="Previous page"
-          onClick={(e) => { e.stopPropagation(); goPrev(); }}
-          className="absolute right-0 top-0 bottom-0 w-[10%] opacity-0"
-        />
       </div>
 
       {/* Top chrome overlay */}
       <div
         dir="rtl"
+        onClick={(e) => e.stopPropagation()}
         className={cn(
           'absolute top-0 left-0 right-0 flex items-center justify-between px-5 pt-3 pb-4 transition-opacity duration-200 z-20',
           showChrome ? 'opacity-100' : 'opacity-0 pointer-events-none'
@@ -233,11 +220,20 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         <div className="font-dua text-[15px] text-foreground">
           {surahName ? `سُورَةُ ${surahName}` : ''}
         </div>
+        <div className="w-5 h-5" />
+      </div>
+
+      {/* Bottom chrome overlay: variant selector + page number */}
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className={cn(
+          'absolute bottom-0 left-0 right-0 flex items-center justify-between px-5 pb-4 pt-6 transition-opacity duration-200 z-20',
+          showChrome ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        )}
+        style={{ background: 'linear-gradient(to top, rgba(245,236,212,0.95), rgba(245,236,212,0))' }}
+      >
         <button
-          onClick={() => setVariant((v) => {
-            const i = VARIANT_ORDER.indexOf(v);
-            return VARIANT_ORDER[(i + 1) % VARIANT_ORDER.length];
-          })}
+          onClick={cycleVariant}
           className={cn(
             'p-1 transition-colors',
             variant === 'tajweed' ? 'text-primary' : 'text-foreground/80 hover:text-foreground'
@@ -246,42 +242,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         >
           <Palette className="w-5 h-5" />
         </button>
-      </div>
-
-      {/* Chevrons */}
-      <div
-        className={cn(
-          'absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-2 pointer-events-none transition-opacity duration-200 z-20',
-          showChrome ? 'opacity-100' : 'opacity-0'
-        )}
-      >
-        <button
-          onClick={(e) => { e.stopPropagation(); goNext(); }}
-          disabled={page >= TOTAL_PAGES}
-          className="pointer-events-auto p-2 rounded-full bg-black/30 text-white/90 disabled:opacity-30"
-          aria-label="Next page"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-        <button
-          onClick={(e) => { e.stopPropagation(); goPrev(); }}
-          disabled={page <= 1}
-          className="pointer-events-auto p-2 rounded-full bg-black/30 text-white/90 disabled:opacity-30"
-          aria-label="Previous page"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
-      </div>
-
-      {/* Bottom: page number */}
-      <div
-        className={cn(
-          'absolute bottom-0 left-0 right-0 px-5 pb-3 pt-6 text-center font-dua text-[14px] text-foreground/70 transition-opacity duration-200 z-20',
-          showChrome ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        )}
-        style={{ background: 'linear-gradient(to top, rgba(245,236,212,0.95), rgba(245,236,212,0))' }}
-      >
-        {toArabicIndic(page)} · {page} / {TOTAL_PAGES}
+        <div className="font-dua text-[14px] text-foreground/70">
+          {toArabicIndic(page)} · {page} / {TOTAL_PAGES}
+        </div>
+        <div className="w-5 h-5" />
       </div>
 
       <MushafAyahSheet verseKey={selectedVerse} onClose={() => setSelectedVerse(null)} />
