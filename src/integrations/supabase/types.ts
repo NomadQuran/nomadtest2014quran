@@ -456,6 +456,51 @@ export type Database = {
         }
         Relationships: []
       }
+      mushaf_annotations: {
+        Row: {
+          ayah: number
+          created_at: string
+          created_by: string | null
+          height: number
+          id: string
+          page: number
+          surah: number
+          updated_at: string
+          variant: string
+          width: number
+          x: number
+          y: number
+        }
+        Insert: {
+          ayah: number
+          created_at?: string
+          created_by?: string | null
+          height: number
+          id?: string
+          page: number
+          surah: number
+          updated_at?: string
+          variant: string
+          width: number
+          x: number
+          y: number
+        }
+        Update: {
+          ayah?: number
+          created_at?: string
+          created_by?: string | null
+          height?: number
+          id?: string
+          page?: number
+          surah?: number
+          updated_at?: string
+          variant?: string
+          width?: number
+          x?: number
+          y?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           arabic_font_size: number | null
