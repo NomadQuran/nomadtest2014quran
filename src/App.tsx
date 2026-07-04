@@ -53,6 +53,7 @@ const AdminPage = lazyWithReload(() => import("./pages/AdminPage"));
 const HalaqaPage = lazyWithReload(() => import("./pages/HalaqaPage"));
 const NooraniPage = lazyWithReload(() => import("./pages/NooraniPage"));
 const NotFound = lazyWithReload(() => import("./pages/NotFound"));
+const MushafAnnotatorPage = lazyWithReload(() => import("./pages/MushafAnnotatorPage"));
 
 const queryClient = new QueryClient();
 
