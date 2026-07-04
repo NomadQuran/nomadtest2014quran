@@ -40,31 +40,11 @@ const aspectRatioFor = (variant: MushafVariant) => {
   }
 };
 
-const layoutUrl = (n: number) =>
-  `https://raw.githubusercontent.com/zonetecde/mushaf-layout/main/mushaf/page-${String(n).padStart(3, '0')}.json`;
-
-interface LayoutWord { location: string; word: string }
-interface LayoutLine {
-  line: number;
-  type: 'surah-header' | 'basmala' | 'text';
-  text?: string;
-  verseRange?: string;
-  words?: LayoutWord[];
-}
-interface PageLayout { page: number; lines: LayoutLine[] }
-
-const layoutCache = new Map<number, PageLayout>();
-async function fetchLayout(page: number): Promise<PageLayout | null> {
-  if (layoutCache.has(page)) return layoutCache.get(page)!;
-  try {
-    const r = await fetch(layoutUrl(page));
-    if (!r.ok) return null;
-    const j = (await r.json()) as PageLayout;
-    layoutCache.set(page, j);
-    return j;
-  } catch {
-    return null;
-  }
+interface DBAnnotation {
+  id: string;
+  surah: number;
+  ayah: number;
+  x: number; y: number; width: number; height: number;
 }
 
 function toArabicIndic(n: number): string {
