@@ -76,7 +76,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [page, setPage] = useState(initialPage);
   const [showChrome, setShowChrome] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [layout, setLayout] = useState<PageLayout | null>(null);
+  const [annotations, setAnnotations] = useState<DBAnnotation[]>([]);
   const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
 
   const [variant, setVariant] = useState<MushafVariant>(() => {
@@ -87,25 +87,32 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   useEffect(() => { localStorage.setItem('mushaf-variant', variant); }, [variant]);
 
-  // Preload neighbor images + layouts
+  // Preload neighbor images
   useEffect(() => {
     [page - 1, page + 1].forEach((p) => {
       if (p >= 1 && p <= TOTAL_PAGES) {
         const img = new Image();
         img.src = pageUrl(p, variant);
-        fetchLayout(p);
       }
     });
   }, [page, variant]);
 
   useEffect(() => { setLoaded(false); }, [page, variant]);
 
+  // Fetch admin-authored annotations for current page + variant
   useEffect(() => {
     let cancelled = false;
-    setLayout(null);
-    fetchLayout(page).then((l) => { if (!cancelled) setLayout(l); });
+    setAnnotations([]);
+    supabase
+      .from('mushaf_annotations')
+      .select('id, surah, ayah, x, y, width, height')
+      .eq('variant', variant)
+      .eq('page', page)
+      .then(({ data }) => {
+        if (!cancelled && data) setAnnotations(data as DBAnnotation[]);
+      });
     return () => { cancelled = true; };
-  }, [page]);
+  }, [page, variant]);
 
   const goPrev = useCallback(() => {
     setPage((p) => (p <= 1 ? p : (triggerHaptic('light'), p - 1)));
