@@ -325,6 +325,21 @@ const SettingsPage: React.FC = () => {
                   </Button>
                 </div>
               )}
+
+              {/* Mushaf Annotator - admin only */}
+              {isAdmin && (
+                <div
+                  className="bg-card rounded-2xl p-5 border border-border text-center py-6 cursor-pointer hover:border-primary/30 transition-colors"
+                  onClick={() => navigate('/admin/mushaf-annotator')}
+                >
+                  <Shield className="w-8 h-8 text-primary mx-auto mb-2" />
+                  <p className="font-medium text-foreground">Mushaf Annotator</p>
+                  <p className="text-sm text-muted-foreground mt-1">Mark ayah regions on mushaf pages</p>
+                  <Button variant="outline" className="mt-3" onClick={() => navigate('/admin/mushaf-annotator')}>
+                    Open Annotator
+                  </Button>
+                </div>
+              )}
             </TabsContent>
 
             {/* General */}
