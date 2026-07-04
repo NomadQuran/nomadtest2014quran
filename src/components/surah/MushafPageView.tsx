@@ -126,21 +126,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const surahNum = useMemo(() => surahForPage(page), [page]);
   const surahName = surahMap.get(surahNum)?.name ?? '';
 
-  const lineBands = useMemo(() => {
-    if (!layout) return [] as Array<{ top: number; height: number; verseKey: string | null }>;
-    const TOP_PCT = 0.7;
-    const SLOT_H = 6.45;
-    const SLOTS = 15;
-    return layout.lines
-      .filter((l) => l.type === 'text' && l.words && l.words.length > 0)
-      .map((l) => {
-        const idx = Math.max(1, Math.min(SLOTS, l.line)) - 1;
-        const firstLoc = l.words![0].location.split(':');
-        const verseKey = `${firstLoc[0]}:${firstLoc[1]}`;
-        return { top: TOP_PCT + idx * SLOT_H, height: SLOT_H, verseKey };
-      });
-  }, [layout]);
-
   const cycleVariant = () => setVariant((v) => {
     const i = VARIANT_ORDER.indexOf(v);
     return VARIANT_ORDER[(i + 1) % VARIANT_ORDER.length];
@@ -172,21 +157,27 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             draggable={false}
           />
 
-          {/* Clickable line bands for ayah tap — classic B&W variant only */}
-          {loaded && variant === 'classic' && lineBands.map((b, i) => (
+          {/* Admin-authored ayah annotations — clickable to open ayah sheet */}
+          {loaded && annotations.map((a) => (
             <button
-              key={i}
+              key={a.id}
               onClick={(e) => {
                 e.stopPropagation();
-                if (b.verseKey) setSelectedVerse(b.verseKey);
+                setSelectedVerse(`${a.surah}:${a.ayah}`);
               }}
-              aria-label={`Open ayah ${b.verseKey}`}
-              className="absolute left-0 right-0 active:bg-amber-400/25 transition-colors"
-              style={{ top: `${b.top}%`, height: `${b.height}%` }}
+              aria-label={`Open ayah ${a.surah}:${a.ayah}`}
+              className="absolute active:bg-amber-400/25 transition-colors"
+              style={{
+                left: `${a.x}%`,
+                top: `${a.y}%`,
+                width: `${a.width}%`,
+                height: `${a.height}%`,
+              }}
             />
           ))}
         </div>
       </div>
+
 
       {/* Top chrome overlay */}
       <div
