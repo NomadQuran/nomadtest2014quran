@@ -4,6 +4,7 @@ import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
 import MushafAyahSheet from './MushafAyahSheet';
 
 interface MushafPageViewProps {
@@ -39,31 +40,11 @@ const aspectRatioFor = (variant: MushafVariant) => {
   }
 };
 
-const layoutUrl = (n: number) =>
-  `https://raw.githubusercontent.com/zonetecde/mushaf-layout/main/mushaf/page-${String(n).padStart(3, '0')}.json`;
-
-interface LayoutWord { location: string; word: string }
-interface LayoutLine {
-  line: number;
-  type: 'surah-header' | 'basmala' | 'text';
-  text?: string;
-  verseRange?: string;
-  words?: LayoutWord[];
-}
-interface PageLayout { page: number; lines: LayoutLine[] }
-
-const layoutCache = new Map<number, PageLayout>();
-async function fetchLayout(page: number): Promise<PageLayout | null> {
-  if (layoutCache.has(page)) return layoutCache.get(page)!;
-  try {
-    const r = await fetch(layoutUrl(page));
-    if (!r.ok) return null;
-    const j = (await r.json()) as PageLayout;
-    layoutCache.set(page, j);
-    return j;
-  } catch {
-    return null;
-  }
+interface DBAnnotation {
+  id: string;
+  surah: number;
+  ayah: number;
+  x: number; y: number; width: number; height: number;
 }
 
 function toArabicIndic(n: number): string {
@@ -95,7 +76,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [page, setPage] = useState(initialPage);
   const [showChrome, setShowChrome] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [layout, setLayout] = useState<PageLayout | null>(null);
+  const [annotations, setAnnotations] = useState<DBAnnotation[]>([]);
   const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
 
   const [variant, setVariant] = useState<MushafVariant>(() => {
@@ -106,25 +87,32 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   useEffect(() => { localStorage.setItem('mushaf-variant', variant); }, [variant]);
 
-  // Preload neighbor images + layouts
+  // Preload neighbor images
   useEffect(() => {
     [page - 1, page + 1].forEach((p) => {
       if (p >= 1 && p <= TOTAL_PAGES) {
         const img = new Image();
         img.src = pageUrl(p, variant);
-        fetchLayout(p);
       }
     });
   }, [page, variant]);
 
   useEffect(() => { setLoaded(false); }, [page, variant]);
 
+  // Fetch admin-authored annotations for current page + variant
   useEffect(() => {
     let cancelled = false;
-    setLayout(null);
-    fetchLayout(page).then((l) => { if (!cancelled) setLayout(l); });
+    setAnnotations([]);
+    supabase
+      .from('mushaf_annotations')
+      .select('id, surah, ayah, x, y, width, height')
+      .eq('variant', variant)
+      .eq('page', page)
+      .then(({ data }) => {
+        if (!cancelled && data) setAnnotations(data as DBAnnotation[]);
+      });
     return () => { cancelled = true; };
-  }, [page]);
+  }, [page, variant]);
 
   const goPrev = useCallback(() => {
     setPage((p) => (p <= 1 ? p : (triggerHaptic('light'), p - 1)));
@@ -137,21 +125,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   const surahNum = useMemo(() => surahForPage(page), [page]);
   const surahName = surahMap.get(surahNum)?.name ?? '';
-
-  const lineBands = useMemo(() => {
-    if (!layout) return [] as Array<{ top: number; height: number; verseKey: string | null }>;
-    const TOP_PCT = 0.7;
-    const SLOT_H = 6.45;
-    const SLOTS = 15;
-    return layout.lines
-      .filter((l) => l.type === 'text' && l.words && l.words.length > 0)
-      .map((l) => {
-        const idx = Math.max(1, Math.min(SLOTS, l.line)) - 1;
-        const firstLoc = l.words![0].location.split(':');
-        const verseKey = `${firstLoc[0]}:${firstLoc[1]}`;
-        return { top: TOP_PCT + idx * SLOT_H, height: SLOT_H, verseKey };
-      });
-  }, [layout]);
 
   const cycleVariant = () => setVariant((v) => {
     const i = VARIANT_ORDER.indexOf(v);
@@ -184,21 +157,27 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             draggable={false}
           />
 
-          {/* Clickable line bands for ayah tap — classic B&W variant only */}
-          {loaded && variant === 'classic' && lineBands.map((b, i) => (
+          {/* Admin-authored ayah annotations — clickable to open ayah sheet */}
+          {loaded && annotations.map((a) => (
             <button
-              key={i}
+              key={a.id}
               onClick={(e) => {
                 e.stopPropagation();
-                if (b.verseKey) setSelectedVerse(b.verseKey);
+                setSelectedVerse(`${a.surah}:${a.ayah}`);
               }}
-              aria-label={`Open ayah ${b.verseKey}`}
-              className="absolute left-0 right-0 active:bg-amber-400/25 transition-colors"
-              style={{ top: `${b.top}%`, height: `${b.height}%` }}
+              aria-label={`Open ayah ${a.surah}:${a.ayah}`}
+              className="absolute active:bg-amber-400/25 transition-colors"
+              style={{
+                left: `${a.x}%`,
+                top: `${a.y}%`,
+                width: `${a.width}%`,
+                height: `${a.height}%`,
+              }}
             />
           ))}
         </div>
       </div>
+
 
       {/* Top chrome overlay */}
       <div
