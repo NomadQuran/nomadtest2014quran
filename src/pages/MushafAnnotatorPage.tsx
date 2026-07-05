@@ -163,55 +163,112 @@ const MushafAnnotatorPage: React.FC = () => {
     };
   };
 
+  // Snap helpers: candidate edge values collected from other annotations on this page,
+  // plus page boundaries. Returns closest candidate within threshold, else original value.
+  const getSnapTargets = (excludeId: string) => {
+    const xs = new Set<number>([0, 100]);
+    const ys = new Set<number>([0, 100]);
+    for (const a of annotations) {
+      if (a.id === excludeId) continue;
+      xs.add(a.x); xs.add(a.x + a.width);
+      ys.add(a.y); ys.add(a.y + a.height);
+    }
+    return { xs: [...xs], ys: [...ys] };
+  };
+  const snapTo = (val: number, candidates: number[]) => {
+    if (!snap) return val;
+    let best = val; let bestD = snapThreshold;
+    for (const c of candidates) {
+      const d = Math.abs(c - val);
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    return best;
+  };
+
   const onEditPointerMove = (e: React.PointerEvent) => {
     const d = dragRef.current;
     if (!d) return;
     const cur = localPos(e.clientX, e.clientY);
     const dx = cur.x - d.startPos.x;
     const dy = cur.y - d.startPos.y;
+    const { xs, ys } = getSnapTargets(d.id);
     setAnnotations((prev) => prev.map((a) => {
       if (a.id !== d.id) return a;
       const o = d.original;
       let { x, y, width, height } = o;
       switch (d.kind) {
-        case 'move':
+        case 'move': {
           x = Math.max(0, Math.min(100 - o.width, o.x + dx));
           y = Math.max(0, Math.min(100 - o.height, o.y + dy));
+          // Snap either left or right edge — whichever is closer to a candidate.
+          const leftSnap = snapTo(x, xs);
+          const rightSnap = snapTo(x + o.width, xs) - o.width;
+          x = Math.abs(leftSnap - x) <= Math.abs(rightSnap - x) ? leftSnap : rightSnap;
+          const topSnap = snapTo(y, ys);
+          const botSnap = snapTo(y + o.height, ys) - o.height;
+          y = Math.abs(topSnap - y) <= Math.abs(botSnap - y) ? topSnap : botSnap;
+          x = Math.max(0, Math.min(100 - o.width, x));
+          y = Math.max(0, Math.min(100 - o.height, y));
           break;
-        case 'e':
-          width = Math.max(1, Math.min(100 - o.x, o.width + dx));
+        }
+        case 'e': {
+          const right = Math.max(o.x + 1, Math.min(100, o.x + o.width + dx));
+          width = snapTo(right, xs) - o.x;
+          width = Math.max(1, Math.min(100 - o.x, width));
           break;
-        case 'w':
-          x = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+        }
+        case 'w': {
+          const left = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+          x = snapTo(left, xs);
+          x = Math.max(0, Math.min(o.x + o.width - 1, x));
           width = o.width + (o.x - x);
           break;
-        case 's':
-          height = Math.max(1, Math.min(100 - o.y, o.height + dy));
+        }
+        case 's': {
+          const bot = Math.max(o.y + 1, Math.min(100, o.y + o.height + dy));
+          height = snapTo(bot, ys) - o.y;
+          height = Math.max(1, Math.min(100 - o.y, height));
           break;
-        case 'n':
-          y = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+        }
+        case 'n': {
+          const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+          y = snapTo(top, ys);
+          y = Math.max(0, Math.min(o.y + o.height - 1, y));
           height = o.height + (o.y - y);
           break;
-        case 'se':
-          width = Math.max(1, Math.min(100 - o.x, o.width + dx));
-          height = Math.max(1, Math.min(100 - o.y, o.height + dy));
+        }
+        case 'se': {
+          const right = Math.max(o.x + 1, Math.min(100, o.x + o.width + dx));
+          const bot = Math.max(o.y + 1, Math.min(100, o.y + o.height + dy));
+          width = Math.max(1, Math.min(100 - o.x, snapTo(right, xs) - o.x));
+          height = Math.max(1, Math.min(100 - o.y, snapTo(bot, ys) - o.y));
           break;
-        case 'ne':
-          width = Math.max(1, Math.min(100 - o.x, o.width + dx));
-          y = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+        }
+        case 'ne': {
+          const right = Math.max(o.x + 1, Math.min(100, o.x + o.width + dx));
+          const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+          width = Math.max(1, Math.min(100 - o.x, snapTo(right, xs) - o.x));
+          y = Math.max(0, Math.min(o.y + o.height - 1, snapTo(top, ys)));
           height = o.height + (o.y - y);
           break;
-        case 'sw':
-          x = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+        }
+        case 'sw': {
+          const left = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+          const bot = Math.max(o.y + 1, Math.min(100, o.y + o.height + dy));
+          x = Math.max(0, Math.min(o.x + o.width - 1, snapTo(left, xs)));
           width = o.width + (o.x - x);
-          height = Math.max(1, Math.min(100 - o.y, o.height + dy));
+          height = Math.max(1, Math.min(100 - o.y, snapTo(bot, ys) - o.y));
           break;
-        case 'nw':
-          x = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+        }
+        case 'nw': {
+          const left = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+          const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+          x = Math.max(0, Math.min(o.x + o.width - 1, snapTo(left, xs)));
           width = o.width + (o.x - x);
-          y = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+          y = Math.max(0, Math.min(o.y + o.height - 1, snapTo(top, ys)));
           height = o.height + (o.y - y);
           break;
+        }
       }
       return { ...a, x, y, width, height };
     }));
