@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Trash2, ChevronLeft, ChevronRight, Loader2, Shield, Split, X, Check } from 'lucide-react';
+import { ArrowLeft, Trash2, ChevronLeft, ChevronRight, Loader2, Shield, Split, X, Check, Magnet } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useProfile } from '@/context/ProfileContext';
 import { Button } from '@/components/ui/button';
