@@ -415,6 +415,25 @@ const MushafAnnotatorPage: React.FC = () => {
             onClick={() => setMode('edit')}
             className="flex-1"
           >Edit</Button>
+          <Button
+            size="sm"
+            variant={snap ? 'default' : 'outline'}
+            onClick={() => setSnap((v) => !v)}
+            className="gap-1"
+            title={`Snap ${snap ? 'on' : 'off'} · threshold ${snapThreshold.toFixed(1)}%`}
+          >
+            <Magnet className="w-4 h-4" /> Snap
+          </Button>
+          {snap && (
+            <input
+              type="range"
+              min={0.3} max={3} step={0.1}
+              value={snapThreshold}
+              onChange={(e) => setSnapThreshold(parseFloat(e.target.value))}
+              className="w-20"
+              title={`Snap threshold: ${snapThreshold.toFixed(1)}%`}
+            />
+          )}
         </div>
 
         <div className="max-w-4xl mx-auto px-4 pb-3 grid grid-cols-2 md:grid-cols-5 gap-2 items-end">
