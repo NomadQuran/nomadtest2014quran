@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Trash2, ChevronLeft, ChevronRight, Loader2, Shield, Split, X, Check } from 'lucide-react';
+import { ArrowLeft, Trash2, ChevronLeft, ChevronRight, Loader2, Shield, Split, X, Check, Magnet } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useProfile } from '@/context/ProfileContext';
 import { Button } from '@/components/ui/button';
@@ -60,6 +60,13 @@ const MushafAnnotatorPage: React.FC = () => {
   const [mode, setMode] = useState<EditMode>('draw');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dirtyIds, setDirtyIds] = useState<Set<string>>(new Set());
+  const [snap, setSnap] = useState<boolean>(() => localStorage.getItem('mushaf-annot-snap') !== '0');
+  const [snapThreshold, setSnapThreshold] = useState<number>(() => {
+    const v = parseFloat(localStorage.getItem('mushaf-annot-snap-threshold') || '1.2');
+    return Number.isFinite(v) ? v : 1.2;
+  });
+  useEffect(() => { localStorage.setItem('mushaf-annot-snap', snap ? '1' : '0'); }, [snap]);
+  useEffect(() => { localStorage.setItem('mushaf-annot-snap-threshold', String(snapThreshold)); }, [snapThreshold]);
 
   const imgRef = useRef<HTMLDivElement>(null);
 
@@ -121,11 +128,31 @@ const MushafAnnotatorPage: React.FC = () => {
   const onCanvasPointerUp = async (e: React.PointerEvent) => {
     if (mode !== 'draw') return;
     if (!drawStart || !drawCurrent) { setDrawStart(null); setDrawCurrent(null); return; }
-    const x = Math.min(drawStart.x, drawCurrent.x);
-    const y = Math.min(drawStart.y, drawCurrent.y);
-    const width = Math.abs(drawStart.x - drawCurrent.x);
-    const height = Math.abs(drawStart.y - drawCurrent.y);
+    let x = Math.min(drawStart.x, drawCurrent.x);
+    let y = Math.min(drawStart.y, drawCurrent.y);
+    let right = Math.max(drawStart.x, drawCurrent.x);
+    let bot = Math.max(drawStart.y, drawCurrent.y);
     setDrawStart(null); setDrawCurrent(null);
+    if (right - x < 1 || bot - y < 1) return;
+
+    // Snap the new rect to nearby edges of existing annotations.
+    if (snap) {
+      const xs = new Set<number>([0, 100]);
+      const ys = new Set<number>([0, 100]);
+      for (const a of annotations) {
+        xs.add(a.x); xs.add(a.x + a.width);
+        ys.add(a.y); ys.add(a.y + a.height);
+      }
+      const sn = (v: number, cs: Iterable<number>) => {
+        let best = v, bestD = snapThreshold;
+        for (const c of cs) { const d = Math.abs(c - v); if (d < bestD) { bestD = d; best = c; } }
+        return best;
+      };
+      x = sn(x, xs); right = sn(right, xs);
+      y = sn(y, ys); bot = sn(bot, ys);
+    }
+    const width = right - x;
+    const height = bot - y;
     if (width < 1 || height < 1) return;
 
     const sNum = parseInt(surah, 10);
@@ -156,55 +183,112 @@ const MushafAnnotatorPage: React.FC = () => {
     };
   };
 
+  // Snap helpers: candidate edge values collected from other annotations on this page,
+  // plus page boundaries. Returns closest candidate within threshold, else original value.
+  const getSnapTargets = (excludeId: string) => {
+    const xs = new Set<number>([0, 100]);
+    const ys = new Set<number>([0, 100]);
+    for (const a of annotations) {
+      if (a.id === excludeId) continue;
+      xs.add(a.x); xs.add(a.x + a.width);
+      ys.add(a.y); ys.add(a.y + a.height);
+    }
+    return { xs: [...xs], ys: [...ys] };
+  };
+  const snapTo = (val: number, candidates: number[]) => {
+    if (!snap) return val;
+    let best = val; let bestD = snapThreshold;
+    for (const c of candidates) {
+      const d = Math.abs(c - val);
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    return best;
+  };
+
   const onEditPointerMove = (e: React.PointerEvent) => {
     const d = dragRef.current;
     if (!d) return;
     const cur = localPos(e.clientX, e.clientY);
     const dx = cur.x - d.startPos.x;
     const dy = cur.y - d.startPos.y;
+    const { xs, ys } = getSnapTargets(d.id);
     setAnnotations((prev) => prev.map((a) => {
       if (a.id !== d.id) return a;
       const o = d.original;
       let { x, y, width, height } = o;
       switch (d.kind) {
-        case 'move':
+        case 'move': {
           x = Math.max(0, Math.min(100 - o.width, o.x + dx));
           y = Math.max(0, Math.min(100 - o.height, o.y + dy));
+          // Snap either left or right edge — whichever is closer to a candidate.
+          const leftSnap = snapTo(x, xs);
+          const rightSnap = snapTo(x + o.width, xs) - o.width;
+          x = Math.abs(leftSnap - x) <= Math.abs(rightSnap - x) ? leftSnap : rightSnap;
+          const topSnap = snapTo(y, ys);
+          const botSnap = snapTo(y + o.height, ys) - o.height;
+          y = Math.abs(topSnap - y) <= Math.abs(botSnap - y) ? topSnap : botSnap;
+          x = Math.max(0, Math.min(100 - o.width, x));
+          y = Math.max(0, Math.min(100 - o.height, y));
           break;
-        case 'e':
-          width = Math.max(1, Math.min(100 - o.x, o.width + dx));
+        }
+        case 'e': {
+          const right = Math.max(o.x + 1, Math.min(100, o.x + o.width + dx));
+          width = snapTo(right, xs) - o.x;
+          width = Math.max(1, Math.min(100 - o.x, width));
           break;
-        case 'w':
-          x = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+        }
+        case 'w': {
+          const left = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+          x = snapTo(left, xs);
+          x = Math.max(0, Math.min(o.x + o.width - 1, x));
           width = o.width + (o.x - x);
           break;
-        case 's':
-          height = Math.max(1, Math.min(100 - o.y, o.height + dy));
+        }
+        case 's': {
+          const bot = Math.max(o.y + 1, Math.min(100, o.y + o.height + dy));
+          height = snapTo(bot, ys) - o.y;
+          height = Math.max(1, Math.min(100 - o.y, height));
           break;
-        case 'n':
-          y = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+        }
+        case 'n': {
+          const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+          y = snapTo(top, ys);
+          y = Math.max(0, Math.min(o.y + o.height - 1, y));
           height = o.height + (o.y - y);
           break;
-        case 'se':
-          width = Math.max(1, Math.min(100 - o.x, o.width + dx));
-          height = Math.max(1, Math.min(100 - o.y, o.height + dy));
+        }
+        case 'se': {
+          const right = Math.max(o.x + 1, Math.min(100, o.x + o.width + dx));
+          const bot = Math.max(o.y + 1, Math.min(100, o.y + o.height + dy));
+          width = Math.max(1, Math.min(100 - o.x, snapTo(right, xs) - o.x));
+          height = Math.max(1, Math.min(100 - o.y, snapTo(bot, ys) - o.y));
           break;
-        case 'ne':
-          width = Math.max(1, Math.min(100 - o.x, o.width + dx));
-          y = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+        }
+        case 'ne': {
+          const right = Math.max(o.x + 1, Math.min(100, o.x + o.width + dx));
+          const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+          width = Math.max(1, Math.min(100 - o.x, snapTo(right, xs) - o.x));
+          y = Math.max(0, Math.min(o.y + o.height - 1, snapTo(top, ys)));
           height = o.height + (o.y - y);
           break;
-        case 'sw':
-          x = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+        }
+        case 'sw': {
+          const left = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+          const bot = Math.max(o.y + 1, Math.min(100, o.y + o.height + dy));
+          x = Math.max(0, Math.min(o.x + o.width - 1, snapTo(left, xs)));
           width = o.width + (o.x - x);
-          height = Math.max(1, Math.min(100 - o.y, o.height + dy));
+          height = Math.max(1, Math.min(100 - o.y, snapTo(bot, ys) - o.y));
           break;
-        case 'nw':
-          x = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+        }
+        case 'nw': {
+          const left = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+          const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+          x = Math.max(0, Math.min(o.x + o.width - 1, snapTo(left, xs)));
           width = o.width + (o.x - x);
-          y = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+          y = Math.max(0, Math.min(o.y + o.height - 1, snapTo(top, ys)));
           height = o.height + (o.y - y);
           break;
+        }
       }
       return { ...a, x, y, width, height };
     }));
@@ -331,6 +415,25 @@ const MushafAnnotatorPage: React.FC = () => {
             onClick={() => setMode('edit')}
             className="flex-1"
           >Edit</Button>
+          <Button
+            size="sm"
+            variant={snap ? 'default' : 'outline'}
+            onClick={() => setSnap((v) => !v)}
+            className="gap-1"
+            title={`Snap ${snap ? 'on' : 'off'} · threshold ${snapThreshold.toFixed(1)}%`}
+          >
+            <Magnet className="w-4 h-4" /> Snap
+          </Button>
+          {snap && (
+            <input
+              type="range"
+              min={0.3} max={3} step={0.1}
+              value={snapThreshold}
+              onChange={(e) => setSnapThreshold(parseFloat(e.target.value))}
+              className="w-20"
+              title={`Snap threshold: ${snapThreshold.toFixed(1)}%`}
+            />
+          )}
         </div>
 
         <div className="max-w-4xl mx-auto px-4 pb-3 grid grid-cols-2 md:grid-cols-5 gap-2 items-end">
