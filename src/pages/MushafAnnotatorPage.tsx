@@ -60,6 +60,13 @@ const MushafAnnotatorPage: React.FC = () => {
   const [mode, setMode] = useState<EditMode>('draw');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dirtyIds, setDirtyIds] = useState<Set<string>>(new Set());
+  const [snap, setSnap] = useState<boolean>(() => localStorage.getItem('mushaf-annot-snap') !== '0');
+  const [snapThreshold, setSnapThreshold] = useState<number>(() => {
+    const v = parseFloat(localStorage.getItem('mushaf-annot-snap-threshold') || '1.2');
+    return Number.isFinite(v) ? v : 1.2;
+  });
+  useEffect(() => { localStorage.setItem('mushaf-annot-snap', snap ? '1' : '0'); }, [snap]);
+  useEffect(() => { localStorage.setItem('mushaf-annot-snap-threshold', String(snapThreshold)); }, [snapThreshold]);
 
   const imgRef = useRef<HTMLDivElement>(null);
 
