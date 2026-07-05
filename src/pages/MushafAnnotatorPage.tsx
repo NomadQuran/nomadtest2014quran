@@ -128,11 +128,31 @@ const MushafAnnotatorPage: React.FC = () => {
   const onCanvasPointerUp = async (e: React.PointerEvent) => {
     if (mode !== 'draw') return;
     if (!drawStart || !drawCurrent) { setDrawStart(null); setDrawCurrent(null); return; }
-    const x = Math.min(drawStart.x, drawCurrent.x);
-    const y = Math.min(drawStart.y, drawCurrent.y);
-    const width = Math.abs(drawStart.x - drawCurrent.x);
-    const height = Math.abs(drawStart.y - drawCurrent.y);
+    let x = Math.min(drawStart.x, drawCurrent.x);
+    let y = Math.min(drawStart.y, drawCurrent.y);
+    let right = Math.max(drawStart.x, drawCurrent.x);
+    let bot = Math.max(drawStart.y, drawCurrent.y);
     setDrawStart(null); setDrawCurrent(null);
+    if (right - x < 1 || bot - y < 1) return;
+
+    // Snap the new rect to nearby edges of existing annotations.
+    if (snap) {
+      const xs = new Set<number>([0, 100]);
+      const ys = new Set<number>([0, 100]);
+      for (const a of annotations) {
+        xs.add(a.x); xs.add(a.x + a.width);
+        ys.add(a.y); ys.add(a.y + a.height);
+      }
+      const sn = (v: number, cs: Iterable<number>) => {
+        let best = v, bestD = snapThreshold;
+        for (const c of cs) { const d = Math.abs(c - v); if (d < bestD) { bestD = d; best = c; } }
+        return best;
+      };
+      x = sn(x, xs); right = sn(right, xs);
+      y = sn(y, ys); bot = sn(bot, ys);
+    }
+    const width = right - x;
+    const height = bot - y;
     if (width < 1 || height < 1) return;
 
     const sNum = parseInt(surah, 10);
