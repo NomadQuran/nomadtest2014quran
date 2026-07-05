@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Trash2, ChevronLeft, ChevronRight, Loader2, Shield } from 'lucide-react';
+import { ArrowLeft, Trash2, ChevronLeft, ChevronRight, Loader2, Shield, Split, X, Check } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useProfile } from '@/context/ProfileContext';
 import { Button } from '@/components/ui/button';
@@ -43,6 +43,9 @@ const aspectRatioFor = (variant: MushafVariant) => {
   }
 };
 
+type EditMode = 'draw' | 'edit';
+type DragKind = 'move' | 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+
 const MushafAnnotatorPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useProfile();
@@ -54,10 +57,23 @@ const MushafAnnotatorPage: React.FC = () => {
   const [ayah, setAyah] = useState<string>('1');
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
   const [loading, setLoading] = useState(false);
+  const [mode, setMode] = useState<EditMode>('draw');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [dirtyIds, setDirtyIds] = useState<Set<string>>(new Set());
 
   const imgRef = useRef<HTMLDivElement>(null);
+
+  // draw state (draw mode only)
   const [drawStart, setDrawStart] = useState<{ x: number; y: number } | null>(null);
   const [drawCurrent, setDrawCurrent] = useState<{ x: number; y: number } | null>(null);
+
+  // drag/resize state (edit mode)
+  const dragRef = useRef<{
+    id: string;
+    kind: DragKind;
+    startPos: { x: number; y: number };
+    original: Annotation;
+  } | null>(null);
 
   // Verify admin
   useEffect(() => {
@@ -76,29 +92,34 @@ const MushafAnnotatorPage: React.FC = () => {
       .order('surah').order('ayah');
     if (error) { toast.error('Failed to load annotations'); }
     setAnnotations((data as Annotation[]) || []);
+    setDirtyIds(new Set());
+    setSelectedId(null);
     setLoading(false);
   }, [variant, page]);
 
   useEffect(() => { fetchAnnotations(); }, [fetchAnnotations]);
 
-  const localPos = (e: React.PointerEvent) => {
+  const localPos = (clientX: number, clientY: number) => {
     const rect = imgRef.current!.getBoundingClientRect();
     return {
-      x: Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)),
-      y: Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100)),
+      x: Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100)),
+      y: Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100)),
     };
   };
 
-  const onPointerDown = (e: React.PointerEvent) => {
+  // ── DRAW MODE ─────────────────────────────
+  const onCanvasPointerDown = (e: React.PointerEvent) => {
+    if (mode !== 'draw') return;
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
-    setDrawStart(localPos(e));
-    setDrawCurrent(localPos(e));
+    const p = localPos(e.clientX, e.clientY);
+    setDrawStart(p); setDrawCurrent(p);
   };
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (!drawStart) return;
-    setDrawCurrent(localPos(e));
+  const onCanvasPointerMove = (e: React.PointerEvent) => {
+    if (mode !== 'draw' || !drawStart) return;
+    setDrawCurrent(localPos(e.clientX, e.clientY));
   };
-  const onPointerUp = async (e: React.PointerEvent) => {
+  const onCanvasPointerUp = async (e: React.PointerEvent) => {
+    if (mode !== 'draw') return;
     if (!drawStart || !drawCurrent) { setDrawStart(null); setDrawCurrent(null); return; }
     const x = Math.min(drawStart.x, drawCurrent.x);
     const y = Math.min(drawStart.y, drawCurrent.y);
@@ -118,14 +139,138 @@ const MushafAnnotatorPage: React.FC = () => {
     if (error) { toast.error(error.message); return; }
     setAnnotations((prev) => [...prev, data as Annotation]);
     toast.success(`Saved ${sNum}:${aNum}`);
-    // Auto-increment ayah for convenience
     setAyah(String(aNum + 1));
+  };
+
+  // ── EDIT MODE: move/resize ─────────────────
+  const beginEdit = (e: React.PointerEvent, ann: Annotation, kind: DragKind) => {
+    e.stopPropagation();
+    e.preventDefault();
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    setSelectedId(ann.id);
+    dragRef.current = {
+      id: ann.id,
+      kind,
+      startPos: localPos(e.clientX, e.clientY),
+      original: { ...ann },
+    };
+  };
+
+  const onEditPointerMove = (e: React.PointerEvent) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const cur = localPos(e.clientX, e.clientY);
+    const dx = cur.x - d.startPos.x;
+    const dy = cur.y - d.startPos.y;
+    setAnnotations((prev) => prev.map((a) => {
+      if (a.id !== d.id) return a;
+      const o = d.original;
+      let { x, y, width, height } = o;
+      switch (d.kind) {
+        case 'move':
+          x = Math.max(0, Math.min(100 - o.width, o.x + dx));
+          y = Math.max(0, Math.min(100 - o.height, o.y + dy));
+          break;
+        case 'e':
+          width = Math.max(1, Math.min(100 - o.x, o.width + dx));
+          break;
+        case 'w':
+          x = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+          width = o.width + (o.x - x);
+          break;
+        case 's':
+          height = Math.max(1, Math.min(100 - o.y, o.height + dy));
+          break;
+        case 'n':
+          y = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+          height = o.height + (o.y - y);
+          break;
+        case 'se':
+          width = Math.max(1, Math.min(100 - o.x, o.width + dx));
+          height = Math.max(1, Math.min(100 - o.y, o.height + dy));
+          break;
+        case 'ne':
+          width = Math.max(1, Math.min(100 - o.x, o.width + dx));
+          y = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+          height = o.height + (o.y - y);
+          break;
+        case 'sw':
+          x = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+          width = o.width + (o.x - x);
+          height = Math.max(1, Math.min(100 - o.y, o.height + dy));
+          break;
+        case 'nw':
+          x = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+          width = o.width + (o.x - x);
+          y = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+          height = o.height + (o.y - y);
+          break;
+      }
+      return { ...a, x, y, width, height };
+    }));
+    setDirtyIds((s) => new Set(s).add(d.id));
+  };
+
+  const onEditPointerUp = () => { dragRef.current = null; };
+
+  // ── Actions on selected ────────────────────
+  const selected = annotations.find((a) => a.id === selectedId) || null;
+
+  const saveAnnotation = async (a: Annotation) => {
+    const { error } = await supabase.from('mushaf_annotations')
+      .update({ x: a.x, y: a.y, width: a.width, height: a.height, surah: a.surah, ayah: a.ayah })
+      .eq('id', a.id);
+    if (error) { toast.error(error.message); return; }
+    setDirtyIds((s) => { const n = new Set(s); n.delete(a.id); return n; });
+    toast.success('Saved');
+  };
+
+  const saveAll = async () => {
+    const toSave = annotations.filter((a) => dirtyIds.has(a.id));
+    for (const a of toSave) {
+      // eslint-disable-next-line no-await-in-loop
+      const { error } = await supabase.from('mushaf_annotations')
+        .update({ x: a.x, y: a.y, width: a.width, height: a.height, surah: a.surah, ayah: a.ayah })
+        .eq('id', a.id);
+      if (error) { toast.error(error.message); return; }
+    }
+    setDirtyIds(new Set());
+    toast.success(`Saved ${toSave.length}`);
   };
 
   const deleteAnnotation = async (id: string) => {
     const { error } = await supabase.from('mushaf_annotations').delete().eq('id', id);
     if (error) { toast.error(error.message); return; }
     setAnnotations((prev) => prev.filter((a) => a.id !== id));
+    if (selectedId === id) setSelectedId(null);
+  };
+
+  const splitAnnotation = async (a: Annotation) => {
+    // Split horizontally into left and right halves. RTL: left half becomes ayah+1.
+    const halfW = a.width / 2;
+    const leftRect = { x: a.x, y: a.y, width: halfW, height: a.height };
+    const rightRect = { x: a.x + halfW, y: a.y, width: halfW, height: a.height };
+
+    // Update original to right half (keep same ayah number as it starts the verse in RTL)
+    const { error: e1 } = await supabase.from('mushaf_annotations')
+      .update(rightRect).eq('id', a.id);
+    if (e1) { toast.error(e1.message); return; }
+
+    // Insert left half as ayah + 1
+    const { data, error: e2 } = await supabase.from('mushaf_annotations').insert({
+      variant: a.variant, page: a.page, surah: a.surah, ayah: a.ayah + 1,
+      ...leftRect, created_by: user?.id,
+    }).select().single();
+    if (e2) { toast.error(e2.message); return; }
+
+    setAnnotations((prev) => prev.map((x) => x.id === a.id ? { ...x, ...rightRect } : x).concat(data as Annotation));
+    toast.success('Split');
+  };
+
+  const updateSelectedMeta = (field: 'surah' | 'ayah', value: number) => {
+    if (!selected) return;
+    setAnnotations((prev) => prev.map((a) => a.id === selected.id ? { ...a, [field]: value } : a));
+    setDirtyIds((s) => new Set(s).add(selected.id));
   };
 
   const drawnRect = useMemo(() => {
@@ -157,12 +302,35 @@ const MushafAnnotatorPage: React.FC = () => {
     );
   }
 
+  const HANDLE_STYLE = 'absolute bg-primary border-2 border-background rounded-full shadow-md touch-none';
+  const HSIZE = 22; // px – finger friendly
+
   return (
-    <div className="min-h-screen pb-24">
+    <div className="min-h-screen pb-40">
       <div className="sticky top-0 z-30 bg-background/95 backdrop-blur border-b border-border">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center gap-3">
           <button onClick={() => navigate('/settings')} className="p-1"><ArrowLeft className="w-5 h-5" /></button>
           <h1 className="text-lg font-semibold flex-1">Mushaf Annotator</h1>
+          {dirtyIds.size > 0 && (
+            <Button size="sm" onClick={saveAll} className="gap-1">
+              <Check className="w-4 h-4" /> Save {dirtyIds.size}
+            </Button>
+          )}
+        </div>
+
+        <div className="max-w-4xl mx-auto px-4 pb-2 flex gap-2">
+          <Button
+            size="sm"
+            variant={mode === 'draw' ? 'default' : 'outline'}
+            onClick={() => { setMode('draw'); setSelectedId(null); }}
+            className="flex-1"
+          >Draw</Button>
+          <Button
+            size="sm"
+            variant={mode === 'edit' ? 'default' : 'outline'}
+            onClick={() => setMode('edit')}
+            className="flex-1"
+          >Edit</Button>
         </div>
 
         <div className="max-w-4xl mx-auto px-4 pb-3 grid grid-cols-2 md:grid-cols-5 gap-2 items-end">
@@ -196,7 +364,9 @@ const MushafAnnotatorPage: React.FC = () => {
             <Input type="number" min={1} value={ayah} onChange={(e) => setAyah(e.target.value)} />
           </div>
           <div className="text-xs text-muted-foreground md:text-right">
-            Drag on page to mark ayah {surah}:{ayah}
+            {mode === 'draw'
+              ? `Drag to mark ${surah}:${ayah}`
+              : `Tap a box to edit`}
           </div>
         </div>
       </div>
@@ -208,10 +378,10 @@ const MushafAnnotatorPage: React.FC = () => {
           <div
             ref={imgRef}
             className="absolute inset-0"
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={() => { setDrawStart(null); setDrawCurrent(null); }}
+            onPointerDown={onCanvasPointerDown}
+            onPointerMove={(e) => { onCanvasPointerMove(e); onEditPointerMove(e); }}
+            onPointerUp={(e) => { onCanvasPointerUp(e); onEditPointerUp(); }}
+            onPointerCancel={() => { setDrawStart(null); setDrawCurrent(null); onEditPointerUp(); }}
           >
             <img
               src={pageUrl(page, variant)}
@@ -219,17 +389,59 @@ const MushafAnnotatorPage: React.FC = () => {
               className="absolute inset-0 w-full h-full object-fill pointer-events-none"
               draggable={false}
             />
-            {annotations.map((a) => (
-              <div
-                key={a.id}
-                className="absolute border border-primary/70 bg-primary/15 pointer-events-none"
-                style={{ left: `${a.x}%`, top: `${a.y}%`, width: `${a.width}%`, height: `${a.height}%` }}
-              >
-                <span className="absolute -top-4 left-0 text-[10px] bg-primary text-primary-foreground rounded px-1">
-                  {a.surah}:{a.ayah}
-                </span>
-              </div>
-            ))}
+            {annotations.map((a) => {
+              const isSel = a.id === selectedId;
+              const isDirty = dirtyIds.has(a.id);
+              const editable = mode === 'edit';
+              return (
+                <div
+                  key={a.id}
+                  onPointerDown={(e) => {
+                    if (!editable) return;
+                    // If already selected, start moving; else just select.
+                    if (isSel) {
+                      beginEdit(e, a, 'move');
+                    } else {
+                      e.stopPropagation();
+                      setSelectedId(a.id);
+                      setSurah(String(a.surah));
+                      setAyah(String(a.ayah));
+                    }
+                  }}
+                  className={`absolute border ${
+                    isSel ? 'border-primary border-2 bg-primary/20' : isDirty ? 'border-amber-500 bg-amber-500/15' : 'border-primary/70 bg-primary/15'
+                  } ${editable ? 'cursor-move' : 'pointer-events-none'}`}
+                  style={{ left: `${a.x}%`, top: `${a.y}%`, width: `${a.width}%`, height: `${a.height}%`, touchAction: 'none' }}
+                >
+                  <span className="absolute -top-4 left-0 text-[10px] bg-primary text-primary-foreground rounded px-1 whitespace-nowrap">
+                    {a.surah}:{a.ayah}{isDirty ? ' •' : ''}
+                  </span>
+
+                  {isSel && editable && (
+                    <>
+                      {/* Corner + edge handles */}
+                      {([
+                        ['nw', 0, 0], ['n', 50, 0], ['ne', 100, 0],
+                        ['w', 0, 50], ['e', 100, 50],
+                        ['sw', 0, 100], ['s', 50, 100], ['se', 100, 100],
+                      ] as [DragKind, number, number][]).map(([kind, px, py]) => (
+                        <div
+                          key={kind}
+                          onPointerDown={(e) => beginEdit(e, a, kind)}
+                          className={HANDLE_STYLE}
+                          style={{
+                            width: HSIZE, height: HSIZE,
+                            left: `${px}%`, top: `${py}%`,
+                            transform: 'translate(-50%, -50%)',
+                            cursor: `${kind}-resize`,
+                          }}
+                        />
+                      ))}
+                    </>
+                  )}
+                </div>
+              );
+            })}
             {drawnRect && (
               <div
                 className="absolute border-2 border-dashed border-primary bg-primary/25 pointer-events-none"
@@ -242,18 +454,24 @@ const MushafAnnotatorPage: React.FC = () => {
         {/* Annotations list */}
         <Card className="p-3 h-fit md:sticky md:top-40">
           <h3 className="text-sm font-semibold mb-2">
-            Annotations on page {page} ({annotations.length})
+            Page {page} · {annotations.length} ayah{annotations.length === 1 ? '' : 's'}
           </h3>
           {loading ? (
             <Loader2 className="w-4 h-4 animate-spin" />
           ) : annotations.length === 0 ? (
-            <p className="text-xs text-muted-foreground">None yet. Drag on the page to mark an ayah.</p>
+            <p className="text-xs text-muted-foreground">None yet. Draw on the page to add one.</p>
           ) : (
-            <ul className="space-y-1 max-h-[60vh] overflow-y-auto">
+            <ul className="space-y-1 max-h-[40vh] overflow-y-auto">
               {annotations.map((a) => (
-                <li key={a.id} className="flex items-center justify-between text-xs bg-muted/40 rounded px-2 py-1">
-                  <span className="font-mono">{a.surah}:{a.ayah}</span>
-                  <button onClick={() => deleteAnnotation(a.id)} className="text-destructive p-1">
+                <li
+                  key={a.id}
+                  onClick={() => { setSelectedId(a.id); setMode('edit'); }}
+                  className={`flex items-center justify-between text-xs rounded px-2 py-1 cursor-pointer ${
+                    a.id === selectedId ? 'bg-primary/20' : 'bg-muted/40'
+                  }`}
+                >
+                  <span className="font-mono">{a.surah}:{a.ayah}{dirtyIds.has(a.id) ? ' •' : ''}</span>
+                  <button onClick={(e) => { e.stopPropagation(); deleteAnnotation(a.id); }} className="text-destructive p-1">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </li>
@@ -262,6 +480,44 @@ const MushafAnnotatorPage: React.FC = () => {
           )}
         </Card>
       </div>
+
+      {/* Bottom action bar for selected annotation (mobile-friendly) */}
+      {selected && mode === 'edit' && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-background/95 backdrop-blur px-3 py-3 shadow-lg">
+          <div className="max-w-4xl mx-auto flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1">
+              <span className="text-[10px] text-muted-foreground">S</span>
+              <Input
+                type="number" min={1} max={114}
+                value={selected.surah}
+                onChange={(e) => updateSelectedMeta('surah', parseInt(e.target.value, 10) || 1)}
+                className="w-14 h-9 px-2 text-sm"
+              />
+              <span className="text-[10px] text-muted-foreground ml-1">A</span>
+              <Input
+                type="number" min={1}
+                value={selected.ayah}
+                onChange={(e) => updateSelectedMeta('ayah', parseInt(e.target.value, 10) || 1)}
+                className="w-16 h-9 px-2 text-sm"
+              />
+            </div>
+            <Button size="sm" variant="outline" onClick={() => splitAnnotation(selected)} className="gap-1">
+              <Split className="w-4 h-4" /> Split
+            </Button>
+            {dirtyIds.has(selected.id) && (
+              <Button size="sm" onClick={() => saveAnnotation(selected)} className="gap-1">
+                <Check className="w-4 h-4" /> Save
+              </Button>
+            )}
+            <Button size="sm" variant="destructive" onClick={() => deleteAnnotation(selected.id)} className="gap-1 ml-auto">
+              <Trash2 className="w-4 h-4" /> Delete
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setSelectedId(null)} className="gap-1">
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
