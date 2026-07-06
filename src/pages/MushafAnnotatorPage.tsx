@@ -523,7 +523,7 @@ const MushafAnnotatorPage: React.FC = () => {
                     {a.surah}:{a.ayah}{isDirty ? ' •' : ''}
                   </span>
 
-                  {isSel && editable && (
+                  {isSel && editable && !dragging && (
                     <>
                       {/* Corner + edge handles */}
                       {([
