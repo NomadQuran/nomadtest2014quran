@@ -176,6 +176,7 @@ const MushafAnnotatorPage: React.FC = () => {
     e.preventDefault();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     setSelectedId(ann.id);
+    setDragging(true);
     dragRef.current = {
       id: ann.id,
       kind,
@@ -296,7 +297,7 @@ const MushafAnnotatorPage: React.FC = () => {
     setDirtyIds((s) => new Set(s).add(d.id));
   };
 
-  const onEditPointerUp = () => { dragRef.current = null; };
+  const onEditPointerUp = () => { setDragging(false); dragRef.current = null; };
 
   // ── Actions on selected ────────────────────
   const selected = annotations.find((a) => a.id === selectedId) || null;
