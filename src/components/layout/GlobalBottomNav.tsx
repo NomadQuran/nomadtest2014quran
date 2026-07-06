@@ -13,7 +13,8 @@ import BottomNav from './BottomNav';
  * viewport and stable across navigations.
  *
  * Visibility:
- * - Hidden on auth/halaqa/surah routes (those pages handle their own UX).
+ * - Shown only on the top-level tab routes: /, /learn, /friends, /progress, /settings.
+ * - Hidden on every other route (auth, halaqa, surah, admin, noorani, etc.).
  * - Hidden when any page sets `document.body.dataset.hideBottomNav = "1"`
  *   (used by Learn page courses / practice sessions for immersive mode).
  */
