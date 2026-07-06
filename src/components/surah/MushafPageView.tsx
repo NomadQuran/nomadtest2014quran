@@ -40,8 +40,8 @@ const cropFor = (variant: MushafVariant, page: number): { l: number; t: number; 
     case 'tajweed': {
       const oddPage = page % 2 === 1;
       return oddPage
-        ? { l: 0.02, t: 0.02, r: 0.24, b: 0.02 }
-        : { l: 0.24, t: 0.02, r: 0.02, b: 0.02 };
+        ? { l: 0.015, t: 0.02, r: 0.17, b: 0.02 }
+        : { l: 0.17, t: 0.02, r: 0.015, b: 0.02 };
     }
     default: return { l: 0, t: 0, r: 0, b: 0 };
   }
