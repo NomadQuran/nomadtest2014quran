@@ -156,6 +156,11 @@ const MushafAnnotatorPage: React.FC = () => {
     const height = bot - y;
     if (width < 1 || height < 1) return;
 
+    if (overlapsAny({ x, y, width, height })) {
+      toast.error('Overlaps an existing ayah box');
+      return;
+    }
+
     const sNum = parseInt(surah, 10);
     const aNum = parseInt(ayah, 10);
     if (!sNum || !aNum) { toast.error('Enter valid surah/ayah first'); return; }
