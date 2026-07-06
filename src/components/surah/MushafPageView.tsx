@@ -442,6 +442,65 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         </div>
       </div>
 
+      {variant === 'tajweed' && showCalibrator && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="absolute left-3 right-3 bottom-24 z-30 rounded-xl bg-neutral-900/95 backdrop-blur-sm border border-white/10 text-white p-4 shadow-2xl"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="text-sm font-semibold">Tajweed crop calibration</div>
+            <button
+              onClick={() => setShowCalibrator(false)}
+              className="p-1 -mr-1 text-white/70 hover:text-white"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="text-[11px] text-white/50 mb-3">
+            Current page {page} · {page % 2 === 1 ? 'odd (notes on right)' : 'even (notes on left)'}
+          </div>
+
+          {(['odd', 'even', 'vert'] as const).map((k) => {
+            const label = k === 'odd'
+              ? 'Odd page — right crop'
+              : k === 'even'
+                ? 'Even page — left crop'
+                : 'Top/bottom crop';
+            return (
+              <div key={k} className="mb-3 last:mb-0">
+                <div className="flex items-center justify-between text-xs mb-1">
+                  <span className="text-white/80">{label}</span>
+                  <span className="tabular-nums text-amber-300">
+                    {(tajweedCrop[k] * 100).toFixed(1)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={0.3}
+                  step={0.005}
+                  value={tajweedCrop[k]}
+                  onChange={(e) => updateTajweedCrop({ [k]: parseFloat(e.target.value) } as never)}
+                  className="w-full accent-amber-400"
+                />
+              </div>
+            );
+          })}
+
+          <button
+            onClick={() => updateTajweedCrop({
+              odd: TAJWEED_CROP_DEFAULTS.odd,
+              even: TAJWEED_CROP_DEFAULTS.even,
+              vert: TAJWEED_CROP_DEFAULTS.vert,
+            })}
+            className="mt-2 w-full text-xs py-2 rounded-md bg-white/10 hover:bg-white/15 text-white/90"
+          >
+            Reset to defaults
+          </button>
+        </div>
+      )}
+
       <MushafAyahSheet
         verseKey={selectedVerse}
         onClose={() => { setSelectedVerse(null); setPressedId(null); }}
