@@ -330,19 +330,20 @@ const MushafAnnotatorPage: React.FC = () => {
   };
 
   const splitAnnotation = async (a: Annotation) => {
-    // Split horizontally into left and right halves. RTL: left half becomes ayah+1.
+    // Split horizontally into two halves. Both halves keep the same ayah number
+    // (splitting is used to refine the shape of a single ayah, not to add a new one).
     const halfW = a.width / 2;
     const leftRect = { x: a.x, y: a.y, width: halfW, height: a.height };
     const rightRect = { x: a.x + halfW, y: a.y, width: halfW, height: a.height };
 
-    // Update original to right half (keep same ayah number as it starts the verse in RTL)
+    // Update original to right half
     const { error: e1 } = await supabase.from('mushaf_annotations')
       .update(rightRect).eq('id', a.id);
     if (e1) { toast.error(e1.message); return; }
 
-    // Insert left half as ayah + 1
+    // Insert left half with the same ayah number
     const { data, error: e2 } = await supabase.from('mushaf_annotations').insert({
-      variant: a.variant, page: a.page, surah: a.surah, ayah: a.ayah + 1,
+      variant: a.variant, page: a.page, surah: a.surah, ayah: a.ayah,
       ...leftRect, created_by: user?.id,
     }).select().single();
     if (e2) { toast.error(e2.message); return; }
