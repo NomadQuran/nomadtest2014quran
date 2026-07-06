@@ -1,10 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, X, Palette } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Loader2, ChevronLeft, Bookmark, Globe, MoreVertical, Play, Pause, ChevronDown, Palette } from 'lucide-react';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
+import { useAudio } from '@/context/AudioContext';
+import { useQuran } from '@/context/QuranContext';
 import MushafAyahSheet from './MushafAyahSheet';
 
 interface MushafPageViewProps {
@@ -30,7 +32,6 @@ const pageUrl = (n: number, variant: MushafVariant) => {
   }
 };
 
-// Native pixel aspect ratios per source.
 const aspectRatioFor = (variant: MushafVariant) => {
   switch (variant) {
     case 'tajweed': return '1792 / 2560';
@@ -47,10 +48,6 @@ interface DBAnnotation {
   x: number; y: number; width: number; height: number;
 }
 
-function toArabicIndic(n: number): string {
-  return String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
-}
-
 const SURAH_FIRST_PAGE: Record<number, number> = {
   1:1,2:2,3:50,4:77,5:106,6:128,7:151,8:177,9:187,10:208,11:221,12:235,13:249,14:255,15:262,
   16:267,17:282,18:293,19:305,20:312,21:322,22:332,23:342,24:350,25:359,26:367,27:377,28:385,
@@ -63,6 +60,11 @@ const SURAH_FIRST_PAGE: Record<number, number> = {
   106:602,107:602,108:602,109:603,110:603,111:603,112:604,113:604,114:604,
 };
 
+const JUZ_FIRST_PAGE: Record<number, number> = {
+  1:1,2:22,3:42,4:62,5:82,6:102,7:121,8:142,9:162,10:182,11:201,12:222,13:242,14:262,15:282,
+  16:302,17:322,18:342,19:362,20:382,21:402,22:422,23:442,24:462,25:482,26:502,27:522,28:542,29:562,30:582,
+};
+
 function surahForPage(page: number): number {
   let result = 1;
   for (let s = 1; s <= 114; s++) {
@@ -72,12 +74,27 @@ function surahForPage(page: number): number {
   return result;
 }
 
+function juzForPage(page: number): number {
+  let result = 1;
+  for (let j = 1; j <= 30; j++) {
+    if (JUZ_FIRST_PAGE[j] <= page) result = j;
+    else break;
+  }
+  return result;
+}
+
+const LONG_PRESS_MS = 350;
+
 const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) => {
   const [page, setPage] = useState(initialPage);
-  const [showChrome, setShowChrome] = useState(false);
+  const [showChrome, setShowChrome] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const [annotations, setAnnotations] = useState<DBAnnotation[]>([]);
   const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
+  const [pressedId, setPressedId] = useState<string | null>(null);
+
+  const { isPlaying, currentTrack, playAyah, pauseAudio } = useAudio();
+  const { selectedReciter } = useQuran();
 
   const [variant, setVariant] = useState<MushafVariant>(() => {
     const saved = localStorage.getItem('mushaf-variant');
@@ -87,7 +104,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   useEffect(() => { localStorage.setItem('mushaf-variant', variant); }, [variant]);
 
-  // Preload neighbor images
   useEffect(() => {
     [page - 1, page + 1].forEach((p) => {
       if (p >= 1 && p <= TOTAL_PAGES) {
@@ -99,7 +115,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   useEffect(() => { setLoaded(false); }, [page, variant]);
 
-  // Fetch admin-authored annotations for current page + variant
   useEffect(() => {
     let cancelled = false;
     setAnnotations([]);
@@ -124,12 +139,66 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const swipe = useSwipeGesture({ onSwipeLeft: goPrev, onSwipeRight: goNext, threshold: 50 });
 
   const surahNum = useMemo(() => surahForPage(page), [page]);
-  const surahName = surahMap.get(surahNum)?.name ?? '';
+  const juzNum = useMemo(() => juzForPage(page), [page]);
+  const surah = surahMap.get(surahNum);
+  const surahEn = surah?.englishName ?? `Surah ${surahNum}`;
 
   const cycleVariant = () => setVariant((v) => {
     const i = VARIANT_ORDER.indexOf(v);
     return VARIANT_ORDER[(i + 1) % VARIANT_ORDER.length];
   });
+
+  // Long-press handling per annotation
+  const longPressTimer = useRef<number | null>(null);
+  const longPressFired = useRef(false);
+
+  const clearLongPress = () => {
+    if (longPressTimer.current !== null) {
+      window.clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+  };
+
+  const startPress = (a: DBAnnotation) => {
+    longPressFired.current = false;
+    clearLongPress();
+    longPressTimer.current = window.setTimeout(() => {
+      longPressFired.current = true;
+      triggerHaptic('medium');
+      setPressedId(a.id);
+      setSelectedVerse(`${a.surah}:${a.ayah}`);
+    }, LONG_PRESS_MS);
+  };
+
+  const cancelPress = () => {
+    clearLongPress();
+  };
+
+  const handleAyahClick = (e: React.MouseEvent) => {
+    // A short tap on an ayah acts like a page tap — toggle chrome.
+    // Long press already handled by timer.
+    if (longPressFired.current) {
+      e.stopPropagation();
+      longPressFired.current = false;
+      return;
+    }
+    // let click bubble to root -> toggles chrome
+  };
+
+  // Player controls
+  const isSurahPlaying = isPlaying && currentTrack?.surahNumber === surahNum;
+  const togglePlay = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isSurahPlaying) {
+      pauseAudio();
+    } else {
+      // Play from first ayah of the surah on this page (approx: ayah 1)
+      const firstAyah = annotations
+        .filter(a => a.surah === surahNum)
+        .sort((a, b) => a.ayah - b.ayah)[0]?.ayah ?? 1;
+      playAyah(surahNum, firstAyah);
+    }
+  };
 
   return (
     <div
@@ -157,77 +226,132 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             draggable={false}
           />
 
-          {/* Admin-authored ayah annotations — clickable to open ayah sheet */}
-          {loaded && annotations.map((a) => (
+          {loaded && annotations.map((a) => {
+            const highlighted = pressedId === a.id;
+            return (
+              <button
+                key={a.id}
+                onClick={handleAyahClick}
+                onPointerDown={(e) => { e.stopPropagation(); startPress(a); }}
+                onPointerUp={cancelPress}
+                onPointerLeave={cancelPress}
+                onPointerCancel={cancelPress}
+                onContextMenu={(e) => e.preventDefault()}
+                aria-label={`Ayah ${a.surah}:${a.ayah}`}
+                className={cn(
+                  'absolute transition-colors duration-150 rounded-sm',
+                  highlighted ? 'bg-amber-400/30 ring-2 ring-amber-500/60' : 'active:bg-amber-400/20'
+                )}
+                style={{
+                  left: `${a.x}%`,
+                  top: `${a.y}%`,
+                  width: `${a.width}%`,
+                  height: `${a.height}%`,
+                  touchAction: 'manipulation',
+                  WebkitTouchCallout: 'none',
+                }}
+              />
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Top chrome overlay — dark bar */}
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className={cn(
+          'absolute top-0 left-0 right-0 z-20 transition-all duration-200',
+          showChrome ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2 pointer-events-none'
+        )}
+        style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+      >
+        <div className="flex items-center justify-between px-3 py-3 bg-neutral-900/95 backdrop-blur-sm">
+          <button
+            onClick={onExit}
+            className="p-2 -ml-1 text-white/90 hover:text-white"
+            aria-label="Back"
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+
+          <div className="flex-1 min-w-0 text-center px-2">
+            <div className="text-white font-semibold text-[17px] leading-tight truncate">
+              Surah {surahEn}
+            </div>
+            <div className="text-white/60 text-[12px] leading-tight mt-0.5">
+              Page {page} · Juz {juzNum}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1">
             <button
-              key={a.id}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedVerse(`${a.surah}:${a.ayah}`);
-              }}
-              aria-label={`Open ayah ${a.surah}:${a.ayah}`}
-              className="absolute active:bg-amber-400/25 transition-colors"
-              style={{
-                left: `${a.x}%`,
-                top: `${a.y}%`,
-                width: `${a.width}%`,
-                height: `${a.height}%`,
-              }}
-            />
-          ))}
+              className="p-2 text-white/90 hover:text-white"
+              aria-label="Bookmark page"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Bookmark className="w-5 h-5" />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); cycleVariant(); }}
+              className={cn('p-2', variant === 'tajweed' ? 'text-amber-400' : 'text-white/90 hover:text-white')}
+              aria-label="Change mushaf style"
+            >
+              <Palette className="w-5 h-5" />
+            </button>
+            <button
+              className="p-2 text-white/90 hover:text-white"
+              aria-label="Translation"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Globe className="w-5 h-5" />
+            </button>
+            <button
+              className="p-2 -mr-1 text-white/90 hover:text-white"
+              aria-label="More"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <MoreVertical className="w-5 h-5" />
+            </button>
+          </div>
         </div>
       </div>
 
-
-      {/* Top chrome overlay */}
-      <div
-        dir="rtl"
-        onClick={(e) => e.stopPropagation()}
-        className={cn(
-          'absolute top-0 left-0 right-0 flex items-center justify-between px-5 pt-3 pb-4 transition-opacity duration-200 z-20',
-          showChrome ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        )}
-        style={{ background: 'linear-gradient(to bottom, rgba(245,236,212,0.95), rgba(245,236,212,0))' }}
-      >
-        <button
-          onClick={onExit}
-          className="p-1 text-foreground/80 hover:text-foreground"
-          aria-label="Exit mushaf view"
-        >
-          <X className="w-5 h-5" />
-        </button>
-        <div className="font-dua text-[15px] text-foreground">
-          {surahName ? `سُورَةُ ${surahName}` : ''}
-        </div>
-        <div className="w-5 h-5" />
-      </div>
-
-      {/* Bottom chrome overlay: variant selector + page number */}
+      {/* Bottom chrome overlay — reciter player bar */}
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          'absolute bottom-0 left-0 right-0 flex items-center justify-between px-5 pb-4 pt-6 transition-opacity duration-200 z-20',
-          showChrome ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          'absolute bottom-0 left-0 right-0 z-20 transition-all duration-200',
+          showChrome ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
         )}
-        style={{ background: 'linear-gradient(to top, rgba(245,236,212,0.95), rgba(245,236,212,0))' }}
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <button
-          onClick={cycleVariant}
-          className={cn(
-            'p-1 transition-colors',
-            variant === 'tajweed' ? 'text-primary' : 'text-foreground/80 hover:text-foreground'
-          )}
-          aria-label={`Mushaf style: ${variant}. Tap to cycle.`}
-        >
-          <Palette className="w-5 h-5" />
-        </button>
-        <div className="font-dua text-[14px] text-foreground/70">
-          {toArabicIndic(page)} · {page} / {TOTAL_PAGES}
+        <div className="flex items-center justify-between px-4 py-3 bg-neutral-900/95 backdrop-blur-sm">
+          <button
+            onClick={togglePlay}
+            className="p-2 -ml-1 text-white hover:text-white"
+            aria-label={isSurahPlaying ? 'Pause' : 'Play'}
+          >
+            {isSurahPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 fill-current" />}
+          </button>
+
+          <div className="flex-1 text-center text-white font-medium text-[15px] truncate px-3">
+            {selectedReciter?.name ?? 'Reciter'}
+          </div>
+
+          <button
+            onClick={(e) => { e.stopPropagation(); setShowChrome(false); }}
+            className="p-2 -mr-1 text-white/80 hover:text-white"
+            aria-label="Hide"
+          >
+            <ChevronDown className="w-6 h-6" />
+          </button>
         </div>
-        <div className="w-5 h-5" />
       </div>
 
-      <MushafAyahSheet verseKey={selectedVerse} onClose={() => setSelectedVerse(null)} />
+      <MushafAyahSheet
+        verseKey={selectedVerse}
+        onClose={() => { setSelectedVerse(null); setPressedId(null); }}
+      />
     </div>
   );
 };
