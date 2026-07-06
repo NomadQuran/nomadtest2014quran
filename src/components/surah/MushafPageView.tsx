@@ -37,7 +37,7 @@ const pageUrl = (n: number, variant: MushafVariant) => {
 // page (odd pages = right-side of book, notes on right; even pages = left-side, notes on left).
 // Values are persisted via localStorage so a debug slider in the mushaf view can
 // fine-tune the crop live.
-const TAJWEED_CROP_DEFAULTS = { odd: 0.17, even: 0.17, vert: 0.02 };
+const TAJWEED_CROP_DEFAULTS = { odd: 0.20, even: 0.20, vert: 0.055 };
 
 const readTajweedCrop = () => {
   const parse = (k: string, d: number) => {
