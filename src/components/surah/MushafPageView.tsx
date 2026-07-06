@@ -58,6 +58,7 @@ const cropFor = (
 ): { l: number; t: number; r: number; b: number } => {
   switch (variant) {
     case 'tajweed': {
+      if (page <= 2) return { l: 0, t: 0, r: 0, b: 0 };
       const oddPage = page % 2 === 1;
       const outer = oddPage ? tajweed.odd : tajweed.even;
       return oddPage
