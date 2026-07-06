@@ -384,11 +384,13 @@ const MushafAnnotatorPage: React.FC = () => {
 
   const drawnRect = useMemo(() => {
     if (!drawStart || !drawCurrent) return null;
+    const centerY = (drawStart.y + drawCurrent.y) / 2;
+    const top = Math.max(0, Math.min(100 - ANNOTATION_BOX_HEIGHT, centerY - ANNOTATION_BOX_HEIGHT / 2));
     return {
       left: Math.min(drawStart.x, drawCurrent.x),
-      top: Math.min(drawStart.y, drawCurrent.y),
+      top,
       width: Math.abs(drawStart.x - drawCurrent.x),
-      height: Math.abs(drawStart.y - drawCurrent.y),
+      height: ANNOTATION_BOX_HEIGHT,
     };
   }, [drawStart, drawCurrent]);
 
