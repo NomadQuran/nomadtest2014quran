@@ -33,7 +33,7 @@ const pageUrl = (n: number, variant: MushafVariant) => {
 // Native pixel aspect ratios per source.
 const aspectRatioFor = (variant: MushafVariant) => {
   switch (variant) {
-    case 'tajweed': return '861 / 1317';
+    case 'tajweed': return '1792 / 2560';
     case 'madani': return '807 / 1205';
     case 'classic':
     default: return '1280 / 2071';
