@@ -77,9 +77,13 @@ const sourceAspectFor = (variant: MushafVariant) => {
   }
 };
 
-const aspectRatioFor = (variant: MushafVariant, page: number) => {
+const aspectRatioFor = (
+  variant: MushafVariant,
+  page: number,
+  tajweed: { odd: number; even: number; vert: number },
+) => {
   const src = sourceAspectFor(variant);
-  const c = cropFor(variant, page);
+  const c = cropFor(variant, page, tajweed);
   const w = 1 - c.l - c.r;
   const h = 1 - c.t - c.b;
   return `${src * w} / ${h}`;
