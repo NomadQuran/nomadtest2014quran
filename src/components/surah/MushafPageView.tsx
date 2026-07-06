@@ -153,20 +153,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   useEffect(() => { localStorage.setItem('mushaf-variant', variant); }, [variant]);
 
-const [tajweedCrop, setTajweedCrop] = useState(() => readTajweedCrop());
-const [showCalibrator, setShowCalibrator] = useState(false);
-const updateTajweedCrop = (patch: Partial<typeof tajweedCrop>) => {
-  setTajweedCrop((prev) => {
-    const next = { ...prev, ...patch };
-    localStorage.setItem('mushaf-tajweed-crop-odd', String(next.odd));
-    localStorage.setItem('mushaf-tajweed-crop-even', String(next.even));
-    localStorage.setItem('mushaf-tajweed-crop-vert', String(next.vert));
-    return next;
-  });
-};
-
-// Reset debug calibration to the new defaults once so the current default is applied immediately.
-useEffect(() => { updateTajweedCrop(TAJWEED_CROP_DEFAULTS); }, []);
+  const [tajweedCrop, setTajweedCrop] = useState(() => readTajweedCrop());
+  const [showCalibrator, setShowCalibrator] = useState(false);
+  const updateTajweedCrop = (patch: Partial<typeof tajweedCrop>) => {
+    setTajweedCrop((prev) => {
+      const next = { ...prev, ...patch };
+      localStorage.setItem('mushaf-tajweed-crop-odd', String(next.odd));
+      localStorage.setItem('mushaf-tajweed-crop-even', String(next.even));
+      localStorage.setItem('mushaf-tajweed-crop-vert', String(next.vert));
+      return next;
+    });
+  };
 
   useEffect(() => {
     [page - 1, page + 1].forEach((p) => {
