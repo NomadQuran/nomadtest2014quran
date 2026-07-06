@@ -32,13 +32,31 @@ const pageUrl = (n: number, variant: MushafVariant) => {
   }
 };
 
-const aspectRatioFor = (variant: MushafVariant) => {
+// Fraction of source image (left, top, right, bottom) to trim off before display.
+// Tajweed source has marginal tafseer notes on the right + top/bottom whitespace;
+// crop to just the main page so it visually matches the classic mushaf layout.
+const cropFor = (variant: MushafVariant): { l: number; t: number; r: number; b: number } => {
   switch (variant) {
-    case 'tajweed': return '1792 / 2560';
-    case 'madani': return '807 / 1205';
-    case 'classic':
-    default: return '1280 / 2071';
+    case 'tajweed': return { l: 0.02, t: 0.02, r: 0.24, b: 0.02 };
+    default: return { l: 0, t: 0, r: 0, b: 0 };
   }
+};
+
+const sourceAspectFor = (variant: MushafVariant) => {
+  switch (variant) {
+    case 'tajweed': return 1792 / 2560;
+    case 'madani': return 807 / 1205;
+    case 'classic':
+    default: return 1280 / 2071;
+  }
+};
+
+const aspectRatioFor = (variant: MushafVariant) => {
+  const src = sourceAspectFor(variant);
+  const c = cropFor(variant);
+  const w = 1 - c.l - c.r;
+  const h = 1 - c.t - c.b;
+  return `${src * w} / ${h}`;
 };
 
 interface DBAnnotation {
