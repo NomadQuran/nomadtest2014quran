@@ -135,19 +135,19 @@ const MushafAnnotatorPage: React.FC = () => {
     if (mode !== 'draw') return;
     if (!drawStart || !drawCurrent) { setDrawStart(null); setDrawCurrent(null); return; }
     let x = Math.min(drawStart.x, drawCurrent.x);
-    let y = Math.min(drawStart.y, drawCurrent.y);
     let right = Math.max(drawStart.x, drawCurrent.x);
-    let bot = Math.max(drawStart.y, drawCurrent.y);
+    // Height is fixed; vertical center follows the average of the drawn stroke.
+    const centerY = (drawStart.y + drawCurrent.y) / 2;
+    let y = Math.max(0, Math.min(100 - ANNOTATION_BOX_HEIGHT, centerY - ANNOTATION_BOX_HEIGHT / 2));
+    let bot = y + ANNOTATION_BOX_HEIGHT;
     setDrawStart(null); setDrawCurrent(null);
-    if (right - x < 1 || bot - y < 1) return;
+    if (right - x < 1) return;
 
-    // Snap the new rect to nearby edges of existing annotations.
+    // Snap the new rect's horizontal edges to nearby edges of existing annotations.
     if (snap) {
       const xs = new Set<number>([0, 100]);
-      const ys = new Set<number>([0, 100]);
       for (const a of annotations) {
         xs.add(a.x); xs.add(a.x + a.width);
-        ys.add(a.y); ys.add(a.y + a.height);
       }
       const sn = (v: number, cs: Iterable<number>) => {
         let best = v, bestD = snapThreshold;
@@ -155,11 +155,10 @@ const MushafAnnotatorPage: React.FC = () => {
         return best;
       };
       x = sn(x, xs); right = sn(right, xs);
-      y = sn(y, ys); bot = sn(bot, ys);
     }
     const width = right - x;
     const height = bot - y;
-    if (width < 1 || height < 1) return;
+    if (width < 1) return;
 
     if (overlapsAny({ x, y, width, height })) {
       toast.error('Overlaps an existing ayah box');
@@ -179,6 +178,7 @@ const MushafAnnotatorPage: React.FC = () => {
     toast.success(`Saved ${sNum}:${aNum}`);
     setAyah(String(aNum + 1));
   };
+
 
   // ── EDIT MODE: move/resize ─────────────────
   const beginEdit = (e: React.PointerEvent, ann: Annotation, kind: DragKind) => {
