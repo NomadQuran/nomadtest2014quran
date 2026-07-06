@@ -35,13 +35,34 @@ const pageUrl = (n: number, variant: MushafVariant) => {
 // Fraction of source image (left, top, right, bottom) to trim off before display.
 // Tajweed source has marginal tafseer notes on the *outer* edge — which flips per
 // page (odd pages = right-side of book, notes on right; even pages = left-side, notes on left).
-const cropFor = (variant: MushafVariant, page: number): { l: number; t: number; r: number; b: number } => {
+// Values are persisted via localStorage so a debug slider in the mushaf view can
+// fine-tune the crop live.
+const TAJWEED_CROP_DEFAULTS = { odd: 0.17, even: 0.17, vert: 0.02 };
+
+const readTajweedCrop = () => {
+  const parse = (k: string, d: number) => {
+    const v = parseFloat(localStorage.getItem(k) || '');
+    return Number.isFinite(v) ? v : d;
+  };
+  return {
+    odd: parse('mushaf-tajweed-crop-odd', TAJWEED_CROP_DEFAULTS.odd),
+    even: parse('mushaf-tajweed-crop-even', TAJWEED_CROP_DEFAULTS.even),
+    vert: parse('mushaf-tajweed-crop-vert', TAJWEED_CROP_DEFAULTS.vert),
+  };
+};
+
+const cropFor = (
+  variant: MushafVariant,
+  page: number,
+  tajweed: { odd: number; even: number; vert: number },
+): { l: number; t: number; r: number; b: number } => {
   switch (variant) {
     case 'tajweed': {
       const oddPage = page % 2 === 1;
+      const outer = oddPage ? tajweed.odd : tajweed.even;
       return oddPage
-        ? { l: 0.015, t: 0.02, r: 0.17, b: 0.02 }
-        : { l: 0.17, t: 0.02, r: 0.015, b: 0.02 };
+        ? { l: 0.015, t: tajweed.vert, r: outer, b: tajweed.vert }
+        : { l: outer, t: tajweed.vert, r: 0.015, b: tajweed.vert };
     }
     default: return { l: 0, t: 0, r: 0, b: 0 };
   }
