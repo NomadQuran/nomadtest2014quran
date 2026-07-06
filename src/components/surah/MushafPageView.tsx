@@ -33,11 +33,16 @@ const pageUrl = (n: number, variant: MushafVariant) => {
 };
 
 // Fraction of source image (left, top, right, bottom) to trim off before display.
-// Tajweed source has marginal tafseer notes on the right + top/bottom whitespace;
-// crop to just the main page so it visually matches the classic mushaf layout.
-const cropFor = (variant: MushafVariant): { l: number; t: number; r: number; b: number } => {
+// Tajweed source has marginal tafseer notes on the *outer* edge — which flips per
+// page (odd pages = right-side of book, notes on right; even pages = left-side, notes on left).
+const cropFor = (variant: MushafVariant, page: number): { l: number; t: number; r: number; b: number } => {
   switch (variant) {
-    case 'tajweed': return { l: 0.02, t: 0.02, r: 0.24, b: 0.02 };
+    case 'tajweed': {
+      const oddPage = page % 2 === 1;
+      return oddPage
+        ? { l: 0.02, t: 0.02, r: 0.24, b: 0.02 }
+        : { l: 0.24, t: 0.02, r: 0.02, b: 0.02 };
+    }
     default: return { l: 0, t: 0, r: 0, b: 0 };
   }
 };
@@ -51,9 +56,9 @@ const sourceAspectFor = (variant: MushafVariant) => {
   }
 };
 
-const aspectRatioFor = (variant: MushafVariant) => {
+const aspectRatioFor = (variant: MushafVariant, page: number) => {
   const src = sourceAspectFor(variant);
-  const c = cropFor(variant);
+  const c = cropFor(variant, page);
   const w = 1 - c.l - c.r;
   const h = 1 - c.t - c.b;
   return `${src * w} / ${h}`;
