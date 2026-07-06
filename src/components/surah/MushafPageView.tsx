@@ -229,6 +229,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
           {loaded && annotations.map((a) => {
             const pressedAnn = pressedId ? annotations.find((x) => x.id === pressedId) : null;
             const highlighted = !!pressedAnn && pressedAnn.surah === a.surah && pressedAnn.ayah === a.ayah;
+            const isPlayingAyah =
               isPlaying &&
               currentTrack?.surahNumber === a.surah &&
               currentTrack?.ayahNumber === a.ayah;
