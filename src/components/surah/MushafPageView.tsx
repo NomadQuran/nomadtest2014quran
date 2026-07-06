@@ -383,6 +383,15 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             >
               <Palette className="w-5 h-5" />
             </button>
+            {variant === 'tajweed' && (
+              <button
+                onClick={(e) => { e.stopPropagation(); setShowCalibrator((v) => !v); }}
+                className={cn('p-2', showCalibrator ? 'text-amber-400' : 'text-white/90 hover:text-white')}
+                aria-label="Calibrate crop"
+              >
+                <SlidersHorizontal className="w-5 h-5" />
+              </button>
+            )}
             <button
               className="p-2 text-white/90 hover:text-white"
               aria-label="Translation"
