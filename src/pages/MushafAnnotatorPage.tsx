@@ -46,6 +46,11 @@ const aspectRatioFor = (variant: MushafVariant) => {
 type EditMode = 'draw' | 'edit';
 type DragKind = 'move' | 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 
+// Fixed annotation height (percentage of page height). Matches the viewer's
+// ANNOTATION_BOX_HEIGHT so what you draw is what users tap.
+const ANNOTATION_BOX_HEIGHT = 4;
+
+
 const MushafAnnotatorPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useProfile();
