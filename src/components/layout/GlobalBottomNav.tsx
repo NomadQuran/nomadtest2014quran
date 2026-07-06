@@ -17,7 +17,10 @@ import BottomNav from './BottomNav';
  * - Hidden when any page sets `document.body.dataset.hideBottomNav = "1"`
  *   (used by Learn page courses / practice sessions for immersive mode).
  */
-const HIDDEN_PREFIXES = ['/auth', '/halaqa', '/surah'];
+/** Routes that are top-level “main” tabs and should keep the bottom nav visible.
+ *  All other routes (sub-pages, immersive views, admin tools, etc.) hide it.
+ */
+const MAIN_PATHS = ['/', '/learn', '/friends', '/progress', '/settings'];
 
 const GlobalBottomNav: React.FC = () => {
   const { pathname } = useLocation();
@@ -34,7 +37,7 @@ const GlobalBottomNav: React.FC = () => {
   }, []);
 
   if (hiddenByFlag) return null;
-  if (HIDDEN_PREFIXES.some((p) => pathname.startsWith(p))) return null;
+  if (!MAIN_PATHS.includes(pathname)) return null;
   return <BottomNav />;
 };
 
