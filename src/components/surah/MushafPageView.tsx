@@ -121,7 +121,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     setPage((p) => (p >= TOTAL_PAGES ? p : (triggerHaptic('light'), p + 1)));
   }, []);
 
-  const swipe = useSwipeGesture({ onSwipeLeft: goNext, onSwipeRight: goPrev, threshold: 50 });
+  const swipe = useSwipeGesture({ onSwipeLeft: goPrev, onSwipeRight: goNext, threshold: 50 });
 
   const surahNum = useMemo(() => surahForPage(page), [page]);
   const surahName = surahMap.get(surahNum)?.name ?? '';
