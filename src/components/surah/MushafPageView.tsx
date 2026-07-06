@@ -32,13 +32,31 @@ const pageUrl = (n: number, variant: MushafVariant) => {
   }
 };
 
-const aspectRatioFor = (variant: MushafVariant) => {
+// Fraction of source image (left, top, right, bottom) to trim off before display.
+// Tajweed source has marginal tafseer notes on the right + top/bottom whitespace;
+// crop to just the main page so it visually matches the classic mushaf layout.
+const cropFor = (variant: MushafVariant): { l: number; t: number; r: number; b: number } => {
   switch (variant) {
-    case 'tajweed': return '1792 / 2560';
-    case 'madani': return '807 / 1205';
-    case 'classic':
-    default: return '1280 / 2071';
+    case 'tajweed': return { l: 0.02, t: 0.02, r: 0.24, b: 0.02 };
+    default: return { l: 0, t: 0, r: 0, b: 0 };
   }
+};
+
+const sourceAspectFor = (variant: MushafVariant) => {
+  switch (variant) {
+    case 'tajweed': return 1792 / 2560;
+    case 'madani': return 807 / 1205;
+    case 'classic':
+    default: return 1280 / 2071;
+  }
+};
+
+const aspectRatioFor = (variant: MushafVariant) => {
+  const src = sourceAspectFor(variant);
+  const c = cropFor(variant);
+  const w = 1 - c.l - c.r;
+  const h = 1 - c.t - c.b;
+  return `${src * w} / ${h}`;
 };
 
 interface DBAnnotation {
@@ -211,57 +229,73 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         {!loaded && <Loader2 className="w-7 h-7 animate-spin text-foreground/50 absolute z-10" />}
 
         <div
-          className="relative w-full bg-[#fbf5e6]"
+          className="relative w-full bg-[#fbf5e6] overflow-hidden"
           style={{ aspectRatio: aspectRatioFor(variant) }}
         >
-          <img
-            key={`${variant}-${page}`}
-            src={pageUrl(page, variant)}
-            alt={`Mushaf page ${page}`}
-            onLoad={() => setLoaded(true)}
-            className={cn(
-              'absolute inset-0 w-full h-full object-fill select-none transition-opacity duration-200',
-              loaded ? 'opacity-100' : 'opacity-0'
-            )}
-            draggable={false}
-          />
-
-          {loaded && annotations.map((a) => {
-            const pressedAnn = pressedId ? annotations.find((x) => x.id === pressedId) : null;
-            const highlighted = !!pressedAnn && pressedAnn.surah === a.surah && pressedAnn.ayah === a.ayah;
-            const isPlayingAyah =
-              isPlaying &&
-              currentTrack?.surahNumber === a.surah &&
-              currentTrack?.ayahNumber === a.ayah;
+          {(() => {
+            const c = cropFor(variant);
+            const visW = 1 - c.l - c.r;
+            const visH = 1 - c.t - c.b;
+            const innerStyle: React.CSSProperties = {
+              position: 'absolute',
+              left: `${(-c.l / visW) * 100}%`,
+              top: `${(-c.t / visH) * 100}%`,
+              width: `${(1 / visW) * 100}%`,
+              height: `${(1 / visH) * 100}%`,
+            };
             return (
-              <button
-                key={a.id}
-                onClick={handleAyahClick}
-                onPointerDown={(e) => { e.stopPropagation(); startPress(a); }}
-                onPointerUp={cancelPress}
-                onPointerLeave={cancelPress}
-                onPointerCancel={cancelPress}
-                onContextMenu={(e) => e.preventDefault()}
-                aria-label={`Ayah ${a.surah}:${a.ayah}`}
-                className={cn(
-                  'absolute transition-colors duration-150 rounded-sm',
-                  highlighted
-                    ? 'bg-amber-400/30 ring-2 ring-amber-500/60'
-                    : isPlayingAyah
-                      ? 'bg-emerald-400/30'
-                      : 'active:bg-amber-400/20'
-                )}
-                style={{
-                  left: `${a.x}%`,
-                  top: `${a.y}%`,
-                  width: `${a.width}%`,
-                  height: `${a.height}%`,
-                  touchAction: 'manipulation',
-                  WebkitTouchCallout: 'none',
-                }}
-              />
+              <div style={innerStyle}>
+                <img
+                  key={`${variant}-${page}`}
+                  src={pageUrl(page, variant)}
+                  alt={`Mushaf page ${page}`}
+                  onLoad={() => setLoaded(true)}
+                  className={cn(
+                    'absolute inset-0 w-full h-full object-fill select-none transition-opacity duration-200',
+                    loaded ? 'opacity-100' : 'opacity-0'
+                  )}
+                  draggable={false}
+                />
+
+                {loaded && annotations.map((a) => {
+                  const pressedAnn = pressedId ? annotations.find((x) => x.id === pressedId) : null;
+                  const highlighted = !!pressedAnn && pressedAnn.surah === a.surah && pressedAnn.ayah === a.ayah;
+                  const isPlayingAyah =
+                    isPlaying &&
+                    currentTrack?.surahNumber === a.surah &&
+                    currentTrack?.ayahNumber === a.ayah;
+                  return (
+                    <button
+                      key={a.id}
+                      onClick={handleAyahClick}
+                      onPointerDown={(e) => { e.stopPropagation(); startPress(a); }}
+                      onPointerUp={cancelPress}
+                      onPointerLeave={cancelPress}
+                      onPointerCancel={cancelPress}
+                      onContextMenu={(e) => e.preventDefault()}
+                      aria-label={`Ayah ${a.surah}:${a.ayah}`}
+                      className={cn(
+                        'absolute transition-colors duration-150 rounded-sm',
+                        highlighted
+                          ? 'bg-amber-400/30 ring-2 ring-amber-500/60'
+                          : isPlayingAyah
+                            ? 'bg-emerald-400/30'
+                            : 'active:bg-amber-400/20'
+                      )}
+                      style={{
+                        left: `${a.x}%`,
+                        top: `${a.y}%`,
+                        width: `${a.width}%`,
+                        height: `${a.height}%`,
+                        touchAction: 'manipulation',
+                        WebkitTouchCallout: 'none',
+                      }}
+                    />
+                  );
+                })}
+              </div>
             );
-          })}
+          })()}
         </div>
       </div>
 
