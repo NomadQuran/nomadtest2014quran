@@ -60,6 +60,7 @@ const MushafAnnotatorPage: React.FC = () => {
   const [mode, setMode] = useState<EditMode>('draw');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dirtyIds, setDirtyIds] = useState<Set<string>>(new Set());
+  const [dragging, setDragging] = useState(false);
   const [snap, setSnap] = useState<boolean>(() => localStorage.getItem('mushaf-annot-snap') !== '0');
   const [snapThreshold, setSnapThreshold] = useState<number>(() => {
     const v = parseFloat(localStorage.getItem('mushaf-annot-snap-threshold') || '1.2');
@@ -175,6 +176,7 @@ const MushafAnnotatorPage: React.FC = () => {
     e.preventDefault();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     setSelectedId(ann.id);
+    setDragging(true);
     dragRef.current = {
       id: ann.id,
       kind,
@@ -295,7 +297,7 @@ const MushafAnnotatorPage: React.FC = () => {
     setDirtyIds((s) => new Set(s).add(d.id));
   };
 
-  const onEditPointerUp = () => { dragRef.current = null; };
+  const onEditPointerUp = () => { setDragging(false); dragRef.current = null; };
 
   // ── Actions on selected ────────────────────
   const selected = annotations.find((a) => a.id === selectedId) || null;
@@ -521,7 +523,7 @@ const MushafAnnotatorPage: React.FC = () => {
                     {a.surah}:{a.ayah}{isDirty ? ' •' : ''}
                   </span>
 
-                  {isSel && editable && (
+                  {isSel && editable && !dragging && (
                     <>
                       {/* Corner + edge handles */}
                       {([
