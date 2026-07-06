@@ -21,7 +21,7 @@ const VARIANT_ORDER: MushafVariant[] = ['classic', 'madani', 'tajweed'];
 const pageUrl = (n: number, variant: MushafVariant) => {
   switch (variant) {
     case 'tajweed':
-      return `https://cdn.jsdelivr.net/gh/Imomzoda8/tajweed-quran-images@main/page_${String(n).padStart(3, '0')}.jpg`;
+      return `https://cdn.jsdelivr.net/gh/jahedev/tajweed-quran-pages@master/hafs/tajweed-${String(n).padStart(3, '0')}.jpg`;
     case 'madani':
       return `https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/${n}.jpg`;
     case 'classic':
@@ -33,7 +33,7 @@ const pageUrl = (n: number, variant: MushafVariant) => {
 // Native pixel aspect ratios per source.
 const aspectRatioFor = (variant: MushafVariant) => {
   switch (variant) {
-    case 'tajweed': return '861 / 1317';
+    case 'tajweed': return '1792 / 2560';
     case 'madani': return '807 / 1205';
     case 'classic':
     default: return '1280 / 2071';
