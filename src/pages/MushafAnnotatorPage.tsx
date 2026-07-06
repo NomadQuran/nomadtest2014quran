@@ -156,6 +156,11 @@ const MushafAnnotatorPage: React.FC = () => {
     const height = bot - y;
     if (width < 1 || height < 1) return;
 
+    if (overlapsAny({ x, y, width, height })) {
+      toast.error('Overlaps an existing ayah box');
+      return;
+    }
+
     const sNum = parseInt(surah, 10);
     const aNum = parseInt(ayah, 10);
     if (!sNum || !aNum) { toast.error('Enter valid surah/ayah first'); return; }
@@ -207,6 +212,24 @@ const MushafAnnotatorPage: React.FC = () => {
     return best;
   };
 
+  // Overlap check — treats touching edges as OK, only actual overlap is rejected.
+  const rectsOverlap = (
+    a: { x: number; y: number; width: number; height: number },
+    b: { x: number; y: number; width: number; height: number },
+  ) => {
+    const EPS = 0.05;
+    return (
+      a.x + a.width  > b.x + EPS &&
+      b.x + b.width  > a.x + EPS &&
+      a.y + a.height > b.y + EPS &&
+      b.y + b.height > a.y + EPS
+    );
+  };
+  const overlapsAny = (
+    rect: { x: number; y: number; width: number; height: number },
+    excludeId?: string,
+  ) => annotations.some((a) => a.id !== excludeId && rectsOverlap(rect, a));
+
   const onEditPointerMove = (e: React.PointerEvent) => {
     const d = dragRef.current;
     if (!d) return;
@@ -214,86 +237,80 @@ const MushafAnnotatorPage: React.FC = () => {
     const dx = cur.x - d.startPos.x;
     const dy = cur.y - d.startPos.y;
     const { xs, ys } = getSnapTargets(d.id);
-    setAnnotations((prev) => prev.map((a) => {
-      if (a.id !== d.id) return a;
-      const o = d.original;
-      let { x, y, width, height } = o;
-      switch (d.kind) {
-        case 'move': {
-          x = Math.max(0, Math.min(100 - o.width, o.x + dx));
-          y = Math.max(0, Math.min(100 - o.height, o.y + dy));
-          // Snap either left or right edge — whichever is closer to a candidate.
-          const leftSnap = snapTo(x, xs);
-          const rightSnap = snapTo(x + o.width, xs) - o.width;
-          x = Math.abs(leftSnap - x) <= Math.abs(rightSnap - x) ? leftSnap : rightSnap;
-          const topSnap = snapTo(y, ys);
-          const botSnap = snapTo(y + o.height, ys) - o.height;
-          y = Math.abs(topSnap - y) <= Math.abs(botSnap - y) ? topSnap : botSnap;
-          x = Math.max(0, Math.min(100 - o.width, x));
-          y = Math.max(0, Math.min(100 - o.height, y));
-          break;
-        }
-        case 'e': {
-          const right = Math.max(o.x + 1, Math.min(100, o.x + o.width + dx));
-          width = snapTo(right, xs) - o.x;
-          width = Math.max(1, Math.min(100 - o.x, width));
-          break;
-        }
-        case 'w': {
-          const left = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
-          x = snapTo(left, xs);
-          x = Math.max(0, Math.min(o.x + o.width - 1, x));
-          width = o.width + (o.x - x);
-          break;
-        }
-        case 's': {
-          const bot = Math.max(o.y + 1, Math.min(100, o.y + o.height + dy));
-          height = snapTo(bot, ys) - o.y;
-          height = Math.max(1, Math.min(100 - o.y, height));
-          break;
-        }
-        case 'n': {
-          const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
-          y = snapTo(top, ys);
-          y = Math.max(0, Math.min(o.y + o.height - 1, y));
-          height = o.height + (o.y - y);
-          break;
-        }
-        case 'se': {
-          const right = Math.max(o.x + 1, Math.min(100, o.x + o.width + dx));
-          const bot = Math.max(o.y + 1, Math.min(100, o.y + o.height + dy));
-          width = Math.max(1, Math.min(100 - o.x, snapTo(right, xs) - o.x));
-          height = Math.max(1, Math.min(100 - o.y, snapTo(bot, ys) - o.y));
-          break;
-        }
-        case 'ne': {
-          const right = Math.max(o.x + 1, Math.min(100, o.x + o.width + dx));
-          const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
-          width = Math.max(1, Math.min(100 - o.x, snapTo(right, xs) - o.x));
-          y = Math.max(0, Math.min(o.y + o.height - 1, snapTo(top, ys)));
-          height = o.height + (o.y - y);
-          break;
-        }
-        case 'sw': {
-          const left = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
-          const bot = Math.max(o.y + 1, Math.min(100, o.y + o.height + dy));
-          x = Math.max(0, Math.min(o.x + o.width - 1, snapTo(left, xs)));
-          width = o.width + (o.x - x);
-          height = Math.max(1, Math.min(100 - o.y, snapTo(bot, ys) - o.y));
-          break;
-        }
-        case 'nw': {
-          const left = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
-          const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
-          x = Math.max(0, Math.min(o.x + o.width - 1, snapTo(left, xs)));
-          width = o.width + (o.x - x);
-          y = Math.max(0, Math.min(o.y + o.height - 1, snapTo(top, ys)));
-          height = o.height + (o.y - y);
-          break;
-        }
+    const o = d.original;
+    let x = o.x, y = o.y, width = o.width, height = o.height;
+    switch (d.kind) {
+      case 'move': {
+        x = Math.max(0, Math.min(100 - o.width, o.x + dx));
+        y = Math.max(0, Math.min(100 - o.height, o.y + dy));
+        const leftSnap = snapTo(x, xs);
+        const rightSnap = snapTo(x + o.width, xs) - o.width;
+        x = Math.abs(leftSnap - x) <= Math.abs(rightSnap - x) ? leftSnap : rightSnap;
+        const topSnap = snapTo(y, ys);
+        const botSnap = snapTo(y + o.height, ys) - o.height;
+        y = Math.abs(topSnap - y) <= Math.abs(botSnap - y) ? topSnap : botSnap;
+        x = Math.max(0, Math.min(100 - o.width, x));
+        y = Math.max(0, Math.min(100 - o.height, y));
+        break;
       }
-      return { ...a, x, y, width, height };
-    }));
+      case 'e': {
+        const right = Math.max(o.x + 1, Math.min(100, o.x + o.width + dx));
+        width = Math.max(1, Math.min(100 - o.x, snapTo(right, xs) - o.x));
+        break;
+      }
+      case 'w': {
+        const left = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+        x = Math.max(0, Math.min(o.x + o.width - 1, snapTo(left, xs)));
+        width = o.width + (o.x - x);
+        break;
+      }
+      case 's': {
+        const bot = Math.max(o.y + 1, Math.min(100, o.y + o.height + dy));
+        height = Math.max(1, Math.min(100 - o.y, snapTo(bot, ys) - o.y));
+        break;
+      }
+      case 'n': {
+        const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+        y = Math.max(0, Math.min(o.y + o.height - 1, snapTo(top, ys)));
+        height = o.height + (o.y - y);
+        break;
+      }
+      case 'se': {
+        const right = Math.max(o.x + 1, Math.min(100, o.x + o.width + dx));
+        const bot = Math.max(o.y + 1, Math.min(100, o.y + o.height + dy));
+        width = Math.max(1, Math.min(100 - o.x, snapTo(right, xs) - o.x));
+        height = Math.max(1, Math.min(100 - o.y, snapTo(bot, ys) - o.y));
+        break;
+      }
+      case 'ne': {
+        const right = Math.max(o.x + 1, Math.min(100, o.x + o.width + dx));
+        const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+        width = Math.max(1, Math.min(100 - o.x, snapTo(right, xs) - o.x));
+        y = Math.max(0, Math.min(o.y + o.height - 1, snapTo(top, ys)));
+        height = o.height + (o.y - y);
+        break;
+      }
+      case 'sw': {
+        const left = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+        const bot = Math.max(o.y + 1, Math.min(100, o.y + o.height + dy));
+        x = Math.max(0, Math.min(o.x + o.width - 1, snapTo(left, xs)));
+        width = o.width + (o.x - x);
+        height = Math.max(1, Math.min(100 - o.y, snapTo(bot, ys) - o.y));
+        break;
+      }
+      case 'nw': {
+        const left = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
+        const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
+        x = Math.max(0, Math.min(o.x + o.width - 1, snapTo(left, xs)));
+        width = o.width + (o.x - x);
+        y = Math.max(0, Math.min(o.y + o.height - 1, snapTo(top, ys)));
+        height = o.height + (o.y - y);
+        break;
+      }
+    }
+    // Reject the frame if it would overlap another annotation.
+    if (overlapsAny({ x, y, width, height }, d.id)) return;
+    setAnnotations((prev) => prev.map((a) => a.id === d.id ? { ...a, x, y, width, height } : a));
     setDirtyIds((s) => new Set(s).add(d.id));
   };
 
