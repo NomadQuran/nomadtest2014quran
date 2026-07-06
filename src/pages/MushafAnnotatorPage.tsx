@@ -207,6 +207,24 @@ const MushafAnnotatorPage: React.FC = () => {
     return best;
   };
 
+  // Overlap check — treats touching edges as OK, only actual overlap is rejected.
+  const rectsOverlap = (
+    a: { x: number; y: number; width: number; height: number },
+    b: { x: number; y: number; width: number; height: number },
+  ) => {
+    const EPS = 0.05;
+    return (
+      a.x + a.width  > b.x + EPS &&
+      b.x + b.width  > a.x + EPS &&
+      a.y + a.height > b.y + EPS &&
+      b.y + b.height > a.y + EPS
+    );
+  };
+  const overlapsAny = (
+    rect: { x: number; y: number; width: number; height: number },
+    excludeId?: string,
+  ) => annotations.some((a) => a.id !== excludeId && rectsOverlap(rect, a));
+
   const onEditPointerMove = (e: React.PointerEvent) => {
     const d = dragRef.current;
     if (!d) return;
