@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, ChevronLeft, Bookmark, Globe, MoreVertical, Play, Pause, ChevronDown, Palette } from 'lucide-react';
+import { Loader2, ChevronLeft, Bookmark, Globe, MoreVertical, Play, Pause, ChevronDown, Palette, SlidersHorizontal, X } from 'lucide-react';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { surahMap } from '@/data/surahs';
@@ -35,13 +35,34 @@ const pageUrl = (n: number, variant: MushafVariant) => {
 // Fraction of source image (left, top, right, bottom) to trim off before display.
 // Tajweed source has marginal tafseer notes on the *outer* edge — which flips per
 // page (odd pages = right-side of book, notes on right; even pages = left-side, notes on left).
-const cropFor = (variant: MushafVariant, page: number): { l: number; t: number; r: number; b: number } => {
+// Values are persisted via localStorage so a debug slider in the mushaf view can
+// fine-tune the crop live.
+const TAJWEED_CROP_DEFAULTS = { odd: 0.17, even: 0.17, vert: 0.02 };
+
+const readTajweedCrop = () => {
+  const parse = (k: string, d: number) => {
+    const v = parseFloat(localStorage.getItem(k) || '');
+    return Number.isFinite(v) ? v : d;
+  };
+  return {
+    odd: parse('mushaf-tajweed-crop-odd', TAJWEED_CROP_DEFAULTS.odd),
+    even: parse('mushaf-tajweed-crop-even', TAJWEED_CROP_DEFAULTS.even),
+    vert: parse('mushaf-tajweed-crop-vert', TAJWEED_CROP_DEFAULTS.vert),
+  };
+};
+
+const cropFor = (
+  variant: MushafVariant,
+  page: number,
+  tajweed: { odd: number; even: number; vert: number },
+): { l: number; t: number; r: number; b: number } => {
   switch (variant) {
     case 'tajweed': {
       const oddPage = page % 2 === 1;
+      const outer = oddPage ? tajweed.odd : tajweed.even;
       return oddPage
-        ? { l: 0.015, t: 0.02, r: 0.17, b: 0.02 }
-        : { l: 0.17, t: 0.02, r: 0.015, b: 0.02 };
+        ? { l: 0.015, t: tajweed.vert, r: outer, b: tajweed.vert }
+        : { l: outer, t: tajweed.vert, r: 0.015, b: tajweed.vert };
     }
     default: return { l: 0, t: 0, r: 0, b: 0 };
   }
@@ -56,9 +77,13 @@ const sourceAspectFor = (variant: MushafVariant) => {
   }
 };
 
-const aspectRatioFor = (variant: MushafVariant, page: number) => {
+const aspectRatioFor = (
+  variant: MushafVariant,
+  page: number,
+  tajweed: { odd: number; even: number; vert: number },
+) => {
   const src = sourceAspectFor(variant);
-  const c = cropFor(variant, page);
+  const c = cropFor(variant, page, tajweed);
   const w = 1 - c.l - c.r;
   const h = 1 - c.t - c.b;
   return `${src * w} / ${h}`;
@@ -126,6 +151,18 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   });
 
   useEffect(() => { localStorage.setItem('mushaf-variant', variant); }, [variant]);
+
+  const [tajweedCrop, setTajweedCrop] = useState(() => readTajweedCrop());
+  const [showCalibrator, setShowCalibrator] = useState(false);
+  const updateTajweedCrop = (patch: Partial<typeof tajweedCrop>) => {
+    setTajweedCrop((prev) => {
+      const next = { ...prev, ...patch };
+      localStorage.setItem('mushaf-tajweed-crop-odd', String(next.odd));
+      localStorage.setItem('mushaf-tajweed-crop-even', String(next.even));
+      localStorage.setItem('mushaf-tajweed-crop-vert', String(next.vert));
+      return next;
+    });
+  };
 
   useEffect(() => {
     [page - 1, page + 1].forEach((p) => {
@@ -235,10 +272,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
         <div
           className="relative w-full bg-[#fbf5e6] overflow-hidden"
-          style={{ aspectRatio: aspectRatioFor(variant, page) }}
+          style={{ aspectRatio: aspectRatioFor(variant, page, tajweedCrop) }}
         >
           {(() => {
-            const c = cropFor(variant, page);
+            const c = cropFor(variant, page, tajweedCrop);
             const visW = 1 - c.l - c.r;
             const visH = 1 - c.t - c.b;
             const innerStyle: React.CSSProperties = {
@@ -346,6 +383,15 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             >
               <Palette className="w-5 h-5" />
             </button>
+            {variant === 'tajweed' && (
+              <button
+                onClick={(e) => { e.stopPropagation(); setShowCalibrator((v) => !v); }}
+                className={cn('p-2', showCalibrator ? 'text-amber-400' : 'text-white/90 hover:text-white')}
+                aria-label="Calibrate crop"
+              >
+                <SlidersHorizontal className="w-5 h-5" />
+              </button>
+            )}
             <button
               className="p-2 text-white/90 hover:text-white"
               aria-label="Translation"
@@ -395,6 +441,65 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
           </button>
         </div>
       </div>
+
+      {variant === 'tajweed' && showCalibrator && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="absolute left-3 right-3 bottom-24 z-30 rounded-xl bg-neutral-900/95 backdrop-blur-sm border border-white/10 text-white p-4 shadow-2xl"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="text-sm font-semibold">Tajweed crop calibration</div>
+            <button
+              onClick={() => setShowCalibrator(false)}
+              className="p-1 -mr-1 text-white/70 hover:text-white"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="text-[11px] text-white/50 mb-3">
+            Current page {page} · {page % 2 === 1 ? 'odd (notes on right)' : 'even (notes on left)'}
+          </div>
+
+          {(['odd', 'even', 'vert'] as const).map((k) => {
+            const label = k === 'odd'
+              ? 'Odd page — right crop'
+              : k === 'even'
+                ? 'Even page — left crop'
+                : 'Top/bottom crop';
+            return (
+              <div key={k} className="mb-3 last:mb-0">
+                <div className="flex items-center justify-between text-xs mb-1">
+                  <span className="text-white/80">{label}</span>
+                  <span className="tabular-nums text-amber-300">
+                    {(tajweedCrop[k] * 100).toFixed(1)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={0.3}
+                  step={0.005}
+                  value={tajweedCrop[k]}
+                  onChange={(e) => updateTajweedCrop({ [k]: parseFloat(e.target.value) } as never)}
+                  className="w-full accent-amber-400"
+                />
+              </div>
+            );
+          })}
+
+          <button
+            onClick={() => updateTajweedCrop({
+              odd: TAJWEED_CROP_DEFAULTS.odd,
+              even: TAJWEED_CROP_DEFAULTS.even,
+              vert: TAJWEED_CROP_DEFAULTS.vert,
+            })}
+            className="mt-2 w-full text-xs py-2 rounded-md bg-white/10 hover:bg-white/15 text-white/90"
+          >
+            Reset to defaults
+          </button>
+        </div>
+      )}
 
       <MushafAyahSheet
         verseKey={selectedVerse}
