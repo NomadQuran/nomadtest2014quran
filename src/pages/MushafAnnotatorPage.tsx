@@ -312,7 +312,15 @@ const MushafAnnotatorPage: React.FC = () => {
       }
       return { ...a, x, y, width, height };
     }));
-    setDirtyIds((s) => new Set(s).add(d.id));
+    // If the update produced an overlap, revert this frame's change.
+    setAnnotations((prev) => {
+      const changed = prev.find((a) => a.id === d.id);
+      if (!changed) return prev;
+      if (overlapsAny(changed, d.id)) {
+        return prev.map((a) => a.id === d.id ? d.original : a);
+      }
+      return prev;
+    });
   };
 
   const onEditPointerUp = () => { setDragging(false); dragRef.current = null; };
