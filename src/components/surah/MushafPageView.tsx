@@ -21,7 +21,7 @@ const VARIANT_ORDER: MushafVariant[] = ['classic', 'madani', 'tajweed'];
 const pageUrl = (n: number, variant: MushafVariant) => {
   switch (variant) {
     case 'tajweed':
-      return `https://cdn.jsdelivr.net/gh/Imomzoda8/tajweed-quran-images@main/page_${String(n).padStart(3, '0')}.jpg`;
+      return `https://cdn.jsdelivr.net/gh/jahedev/tajweed-quran-pages@master/hafs/tajweed-${String(n).padStart(3, '0')}.jpg`;
     case 'madani':
       return `https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/${n}.jpg`;
     case 'classic':
