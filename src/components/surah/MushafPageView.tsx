@@ -228,6 +228,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
           {loaded && annotations.map((a) => {
             const highlighted = pressedId === a.id;
+            const isPlayingAyah =
+              isPlaying &&
+              currentTrack?.surahNumber === a.surah &&
+              currentTrack?.ayahNumber === a.ayah;
             return (
               <button
                 key={a.id}
@@ -240,7 +244,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                 aria-label={`Ayah ${a.surah}:${a.ayah}`}
                 className={cn(
                   'absolute transition-colors duration-150 rounded-sm',
-                  highlighted ? 'bg-amber-400/30 ring-2 ring-amber-500/60' : 'active:bg-amber-400/20'
+                  highlighted
+                    ? 'bg-amber-400/30 ring-2 ring-amber-500/60'
+                    : isPlayingAyah
+                      ? 'bg-emerald-400/30'
+                      : 'active:bg-amber-400/20'
                 )}
                 style={{
                   left: `${a.x}%`,
