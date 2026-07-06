@@ -162,8 +162,8 @@ const MushafAnnotatorPage: React.FC = () => {
       x = sn(x, xs); right = sn(right, xs);
     }
     const width = right - x;
-    const height = bot - y;
     if (width < 1) return;
+
 
     if (overlapsAny({ x, y, width, height })) {
       toast.error('Overlaps an existing ayah box');
