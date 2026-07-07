@@ -446,19 +446,19 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       {variant === 'tajweed' && showCalibrator && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute left-3 right-3 bottom-24 z-30 rounded-xl bg-neutral-900/95 backdrop-blur-sm border border-white/10 text-white p-4 shadow-2xl"
+          className="absolute left-3 right-3 bottom-24 z-30 rounded-xl bg-card/70 backdrop-blur-xl border border-border/40 text-foreground p-4 shadow-2xl"
         >
           <div className="flex items-center justify-between mb-3">
             <div className="text-sm font-semibold">Tajweed crop calibration</div>
             <button
               onClick={() => setShowCalibrator(false)}
-              className="p-1 -mr-1 text-white/70 hover:text-white"
+              className="p-1 -mr-1 text-foreground/70 hover:text-foreground"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
-          <div className="text-[11px] text-white/50 mb-3">
+          <div className="text-[11px] text-muted-foreground mb-3">
             Current page {page} · {page % 2 === 1 ? 'odd (notes on right)' : 'even (notes on left)'}
           </div>
 
@@ -471,8 +471,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             return (
               <div key={k} className="mb-3 last:mb-0">
                 <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="text-white/80">{label}</span>
-                  <span className="tabular-nums text-amber-300">
+                  <span className="text-foreground/80">{label}</span>
+                  <span className="tabular-nums text-primary">
                     {(tajweedCrop[k] * 100).toFixed(1)}%
                   </span>
                 </div>
@@ -483,7 +483,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                   step={0.005}
                   value={tajweedCrop[k]}
                   onChange={(e) => updateTajweedCrop({ [k]: parseFloat(e.target.value) } as never)}
-                  className="w-full accent-amber-400"
+                  className="w-full accent-primary"
                 />
               </div>
             );
@@ -495,7 +495,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
               even: TAJWEED_CROP_DEFAULTS.even,
               vert: TAJWEED_CROP_DEFAULTS.vert,
             })}
-            className="mt-2 w-full text-xs py-2 rounded-md bg-white/10 hover:bg-white/15 text-white/90"
+            className="mt-2 w-full text-xs py-2 rounded-md bg-muted hover:bg-muted/80 text-foreground/90"
           >
             Reset to defaults
           </button>
