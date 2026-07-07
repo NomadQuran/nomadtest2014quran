@@ -39,9 +39,6 @@ const pageUrl = (n: number, variant: MushafVariant) => {
 // fine-tune the crop live.
 const TAJWEED_CROP_DEFAULTS = { odd: 0.20, even: 0.20, vert: 0.055 };
 
-// Standard height for all ayah tap targets in the mushaf view (percentage of page height).
-// Vertical position is centered on the original annotation center so line alignment is preserved.
-const ANNOTATION_BOX_HEIGHT = 4;
 
 
 const readTajweedCrop = () => {
@@ -332,9 +329,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                       )}
                       style={{
                         left: `${a.x}%`,
-                        top: `${a.y + a.height / 2 - ANNOTATION_BOX_HEIGHT / 2}%`,
+                        top: `${a.y}%`,
                         width: `${a.width}%`,
-                        height: `${ANNOTATION_BOX_HEIGHT}%`,
+                        height: `${a.height}%`,
                         touchAction: 'manipulation',
                         WebkitTouchCallout: 'none',
                       }}

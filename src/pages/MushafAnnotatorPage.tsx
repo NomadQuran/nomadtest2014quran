@@ -136,12 +136,17 @@ const MushafAnnotatorPage: React.FC = () => {
     if (!drawStart || !drawCurrent) { setDrawStart(null); setDrawCurrent(null); return; }
     let x = Math.min(drawStart.x, drawCurrent.x);
     let right = Math.max(drawStart.x, drawCurrent.x);
-    // Height is fixed; vertical center follows the average of the drawn stroke.
+    // Height snaps to whole "lines" of ANNOTATION_BOX_HEIGHT. A short horizontal
+    // stroke = 1 line; a taller stroke covers 2, 3, … lines for multi-line ayahs.
+    const vertSpan = Math.abs(drawStart.y - drawCurrent.y);
+    const lines = Math.max(1, Math.round(vertSpan / ANNOTATION_BOX_HEIGHT) || 1);
+    const height = Math.min(100, lines * ANNOTATION_BOX_HEIGHT);
     const centerY = (drawStart.y + drawCurrent.y) / 2;
-    let y = Math.max(0, Math.min(100 - ANNOTATION_BOX_HEIGHT, centerY - ANNOTATION_BOX_HEIGHT / 2));
-    let bot = y + ANNOTATION_BOX_HEIGHT;
+    let y = Math.max(0, Math.min(100 - height, centerY - height / 2));
+    let bot = y + height;
     setDrawStart(null); setDrawCurrent(null);
     if (right - x < 1) return;
+
 
     // Snap the new rect's horizontal edges to nearby edges of existing annotations.
     if (snap) {
@@ -157,8 +162,8 @@ const MushafAnnotatorPage: React.FC = () => {
       x = sn(x, xs); right = sn(right, xs);
     }
     const width = right - x;
-    const height = bot - y;
     if (width < 1) return;
+
 
     if (overlapsAny({ x, y, width, height })) {
       toast.error('Overlaps an existing ayah box');
@@ -384,13 +389,16 @@ const MushafAnnotatorPage: React.FC = () => {
 
   const drawnRect = useMemo(() => {
     if (!drawStart || !drawCurrent) return null;
+    const vertSpan = Math.abs(drawStart.y - drawCurrent.y);
+    const lines = Math.max(1, Math.round(vertSpan / ANNOTATION_BOX_HEIGHT) || 1);
+    const height = Math.min(100, lines * ANNOTATION_BOX_HEIGHT);
     const centerY = (drawStart.y + drawCurrent.y) / 2;
-    const top = Math.max(0, Math.min(100 - ANNOTATION_BOX_HEIGHT, centerY - ANNOTATION_BOX_HEIGHT / 2));
+    const top = Math.max(0, Math.min(100 - height, centerY - height / 2));
     return {
       left: Math.min(drawStart.x, drawCurrent.x),
       top,
       width: Math.abs(drawStart.x - drawCurrent.x),
-      height: ANNOTATION_BOX_HEIGHT,
+      height,
     };
   }, [drawStart, drawCurrent]);
 
