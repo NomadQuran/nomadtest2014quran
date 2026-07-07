@@ -559,9 +559,9 @@ const MushafAnnotatorPage: React.FC = () => {
                     <>
                       {/* Corner + edge handles */}
                       {([
-                        ['nw', 0, 0], ['n', 50, 0], ['ne', 100, 0],
+                        ['n', 50, 0],
                         ['w', 0, 50], ['e', 100, 50],
-                        ['sw', 0, 100], ['s', 50, 100], ['se', 100, 100],
+                        ['s', 50, 100],
                       ] as [DragKind, number, number][]).map(([kind, px, py]) => (
                         <div
                           key={kind}
