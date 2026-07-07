@@ -179,6 +179,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   useEffect(() => { setLoaded(false); }, [page, variant]);
 
+  // Auto-hide chrome when audio starts playing; restore when it pauses/stops.
+  useEffect(() => {
+    if (isPlaying) setShowChrome(false);
+    else setShowChrome(true);
+  }, [isPlaying]);
+
   useEffect(() => {
     let cancelled = false;
     setAnnotations([]);
