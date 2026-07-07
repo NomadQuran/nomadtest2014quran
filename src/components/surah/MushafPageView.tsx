@@ -652,6 +652,80 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
           </div>
         </SheetContent>
       </Sheet>
+
+      <Sheet open={showRangeSheet} onOpenChange={setShowRangeSheet}>
+        <SheetContent
+          side="bottom"
+          onClick={(e) => e.stopPropagation()}
+          className="rounded-t-2xl bg-card/95 backdrop-blur-xl border-t border-border/40 z-[220]"
+        >
+          <SheetHeader>
+            <SheetTitle>Range Player · {surahEn}</SheetTitle>
+          </SheetHeader>
+          <div className="mt-4 pb-6 space-y-5">
+            <div className="grid grid-cols-2 gap-3">
+              <label className="space-y-1">
+                <div className="text-xs text-muted-foreground">Start ayah</div>
+                <input
+                  type="number" min={1} max={surahAyahCount}
+                  value={rangeStart}
+                  onChange={(e) => setRangeStart(Math.max(1, Math.min(surahAyahCount, parseInt(e.target.value) || 1)))}
+                  className="w-full px-3 py-2 rounded-lg bg-muted text-foreground border border-border/40 focus:border-primary outline-none"
+                />
+              </label>
+              <label className="space-y-1">
+                <div className="text-xs text-muted-foreground">End ayah</div>
+                <input
+                  type="number" min={rangeStart} max={surahAyahCount}
+                  value={rangeEnd}
+                  onChange={(e) => setRangeEnd(Math.max(rangeStart, Math.min(surahAyahCount, parseInt(e.target.value) || rangeStart)))}
+                  className="w-full px-3 py-2 rounded-lg bg-muted text-foreground border border-border/40 focus:border-primary outline-none"
+                />
+              </label>
+            </div>
+
+            <label className="flex items-center justify-between">
+              <span className="text-sm text-foreground/90">Loop range</span>
+              <input
+                type="checkbox"
+                checked={rangeLoop}
+                onChange={(e) => setRangeLoop(e.target.checked)}
+                className="w-5 h-5 accent-primary"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>Repeat each ayah</span>
+                <span className="text-primary font-semibold">{rangeRepeat}x</span>
+              </div>
+              <input
+                type="range" min={1} max={10} step={1}
+                value={rangeRepeat}
+                onChange={(e) => setRangeRepeat(parseInt(e.target.value))}
+                className="w-full accent-primary"
+              />
+            </label>
+
+            <div className="flex gap-2 pt-2">
+              {rangePlayback && (
+                <button
+                  onClick={() => { stopRangePlayback(); setShowRangeSheet(false); }}
+                  className="flex-1 py-3 rounded-xl bg-muted text-foreground/90 font-medium hover:bg-muted/80"
+                >
+                  Stop range
+                </button>
+              )}
+              <button
+                onClick={handleStartRange}
+                className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90"
+              >
+                Play range
+              </button>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };
