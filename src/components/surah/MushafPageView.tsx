@@ -144,9 +144,30 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
   const [pressedId, setPressedId] = useState<string | null>(null);
   const [showReciterSheet, setShowReciterSheet] = useState(false);
+  const [showRangeSheet, setShowRangeSheet] = useState(false);
+  const [playbackRate, setPlaybackRateState] = useState<number>(() => {
+    const v = parseFloat(localStorage.getItem('mushaf-playback-rate') || '');
+    return Number.isFinite(v) && v > 0 ? v : 1;
+  });
 
-  const { isPlaying, currentTrack, playAyah, pauseAudio } = useAudio();
+  const {
+    isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio,
+    rangePlayback, startRangePlayback, stopRangePlayback, skipNextAyah, skipPrevAyah,
+  } = useAudio();
   const { selectedReciter } = useQuran();
+
+  // Apply playback rate to the shared <audio> element (single global instance).
+  useEffect(() => {
+    const el = document.querySelector('audio');
+    if (el) el.playbackRate = playbackRate;
+    localStorage.setItem('mushaf-playback-rate', String(playbackRate));
+  }, [playbackRate, currentTrack]);
+
+  const cyclePlaybackRate = () => {
+    const rates = [0.75, 1, 1.25, 1.5, 1.75, 2];
+    const i = rates.indexOf(playbackRate);
+    setPlaybackRateState(rates[(i + 1) % rates.length] ?? 1);
+  };
 
   const [variant, setVariant] = useState<MushafVariant>(() => {
     const saved = localStorage.getItem('mushaf-variant');
