@@ -143,6 +143,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [annotations, setAnnotations] = useState<DBAnnotation[]>([]);
   const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
   const [pressedId, setPressedId] = useState<string | null>(null);
+  const [showReciterSheet, setShowReciterSheet] = useState(false);
 
   const { isPlaying, currentTrack, playAyah, pauseAudio } = useAudio();
   const { selectedReciter } = useQuran();
