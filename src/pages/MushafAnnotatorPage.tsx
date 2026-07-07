@@ -44,7 +44,7 @@ const aspectRatioFor = (variant: MushafVariant) => {
 };
 
 type EditMode = 'draw' | 'edit';
-type DragKind = 'move' | 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+type DragKind = 'move' | 'n' | 's' | 'e' | 'w';
 
 const MushafAnnotatorPage: React.FC = () => {
   const navigate = useNavigate();
