@@ -278,17 +278,51 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   // Player controls
   const isSurahPlaying = isPlaying && currentTrack?.surahNumber === surahNum;
+  const hasActiveAudio = !!currentTrack;
   const togglePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (isSurahPlaying) {
+    if (isPlaying) {
       pauseAudio();
+    } else if (currentTrack) {
+      resumePlayback();
     } else {
-      // Play from first ayah of the surah on this page (approx: ayah 1)
       const firstAyah = annotations
         .filter(a => a.surah === surahNum)
         .sort((a, b) => a.ayah - b.ayah)[0]?.ayah ?? 1;
       playAyah(surahNum, firstAyah);
     }
+  };
+
+  // Range setup (local state, applied on Play Range)
+  const surahAyahCount = surah?.numberOfAyahs ?? 1;
+  const [rangeStart, setRangeStart] = useState(1);
+  const [rangeEnd, setRangeEnd] = useState(surahAyahCount);
+  const [rangeLoop, setRangeLoop] = useState(false);
+  const [rangeRepeat, setRangeRepeat] = useState(1);
+  useEffect(() => {
+    setRangeStart(1);
+    setRangeEnd(surahAyahCount);
+  }, [surahNum, surahAyahCount]);
+
+  const toggleRepeat = () => {
+    if (rangePlayback) {
+      // No direct setter — restart range with flipped loop.
+      startRangePlayback(
+        rangePlayback.surahNumber, rangePlayback.start,
+        rangePlayback.surahNumber, rangePlayback.end,
+        !rangePlayback.loop, rangePlayback.repeatCount,
+      );
+    } else {
+      setRangeLoop((v) => !v);
+    }
+  };
+  const loopActive = rangePlayback?.loop ?? rangeLoop;
+
+  const handleStartRange = () => {
+    const s = Math.max(1, Math.min(rangeStart, surahAyahCount));
+    const e = Math.max(s, Math.min(rangeEnd, surahAyahCount));
+    startRangePlayback(surahNum, s, surahNum, e, rangeLoop, rangeRepeat);
+    setShowRangeSheet(false);
   };
 
   return (
