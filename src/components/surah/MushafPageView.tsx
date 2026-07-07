@@ -332,9 +332,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                       )}
                       style={{
                         left: `${a.x}%`,
-                        top: `${a.y + a.height / 2 - ANNOTATION_BOX_HEIGHT / 2}%`,
+                        top: `${a.y}%`,
                         width: `${a.width}%`,
-                        height: `${ANNOTATION_BOX_HEIGHT}%`,
+                        height: `${a.height}%`,
                         touchAction: 'manipulation',
                         WebkitTouchCallout: 'none',
                       }}
