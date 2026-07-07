@@ -44,7 +44,7 @@ const aspectRatioFor = (variant: MushafVariant) => {
 };
 
 type EditMode = 'draw' | 'edit';
-type DragKind = 'move' | 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+type DragKind = 'move' | 'n' | 's' | 'e' | 'w';
 
 const MushafAnnotatorPage: React.FC = () => {
   const navigate = useNavigate();
@@ -271,38 +271,6 @@ const MushafAnnotatorPage: React.FC = () => {
       }
       case 'n': {
         const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
-        y = Math.max(0, Math.min(o.y + o.height - 1, snapTo(top, ys)));
-        height = o.height + (o.y - y);
-        break;
-      }
-      case 'se': {
-        const right = Math.max(o.x + 1, Math.min(100, o.x + o.width + dx));
-        const bot = Math.max(o.y + 1, Math.min(100, o.y + o.height + dy));
-        width = Math.max(1, Math.min(100 - o.x, snapTo(right, xs) - o.x));
-        height = Math.max(1, Math.min(100 - o.y, snapTo(bot, ys) - o.y));
-        break;
-      }
-      case 'ne': {
-        const right = Math.max(o.x + 1, Math.min(100, o.x + o.width + dx));
-        const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
-        width = Math.max(1, Math.min(100 - o.x, snapTo(right, xs) - o.x));
-        y = Math.max(0, Math.min(o.y + o.height - 1, snapTo(top, ys)));
-        height = o.height + (o.y - y);
-        break;
-      }
-      case 'sw': {
-        const left = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
-        const bot = Math.max(o.y + 1, Math.min(100, o.y + o.height + dy));
-        x = Math.max(0, Math.min(o.x + o.width - 1, snapTo(left, xs)));
-        width = o.width + (o.x - x);
-        height = Math.max(1, Math.min(100 - o.y, snapTo(bot, ys) - o.y));
-        break;
-      }
-      case 'nw': {
-        const left = Math.max(0, Math.min(o.x + o.width - 1, o.x + dx));
-        const top = Math.max(0, Math.min(o.y + o.height - 1, o.y + dy));
-        x = Math.max(0, Math.min(o.x + o.width - 1, snapTo(left, xs)));
-        width = o.width + (o.x - x);
         y = Math.max(0, Math.min(o.y + o.height - 1, snapTo(top, ys)));
         height = o.height + (o.y - y);
         break;
@@ -542,11 +510,11 @@ const MushafAnnotatorPage: React.FC = () => {
 
                   {isSel && editable && !dragging && (
                     <>
-                      {/* Corner + edge handles */}
+                      {/* Edge handles only (no corners) */}
                       {([
-                        ['nw', 0, 0], ['n', 50, 0], ['ne', 100, 0],
+                        ['n', 50, 0],
                         ['w', 0, 50], ['e', 100, 50],
-                        ['sw', 0, 100], ['s', 50, 100], ['se', 100, 100],
+                        ['s', 50, 100],
                       ] as [DragKind, number, number][]).map(([kind, px, py]) => (
                         <div
                           key={kind}
