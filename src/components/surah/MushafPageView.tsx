@@ -475,39 +475,103 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         </div>
       </div>
 
-      {/* Bottom chrome overlay — frosted app theme */}
+      {/* Bottom chrome overlay — frosted app theme. Stays visible while audio is active. */}
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
           'absolute bottom-0 left-0 right-0 z-20 transition-all duration-200',
-          showChrome ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
+          (showChrome || hasActiveAudio) ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
         )}
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="flex items-center justify-between px-4 py-3 bg-card/60 backdrop-blur-xl border-t border-border/40">
-          <button
-            onClick={togglePlay}
-            className="p-2 -ml-1 text-foreground/80 hover:text-foreground"
-            aria-label={isSurahPlaying ? 'Pause' : 'Play'}
-          >
-            {isSurahPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 fill-current" />}
-          </button>
+        {hasActiveAudio ? (
+          <div className="flex items-center justify-between gap-1 px-3 py-3 bg-card/60 backdrop-blur-xl border-t border-border/40">
+            <button
+              onClick={(e) => { e.stopPropagation(); stopAudio(); stopRangePlayback(); }}
+              className="p-2 text-foreground/80 hover:text-destructive"
+              aria-label="Stop"
+            >
+              <Square className="w-5 h-5 fill-current" />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); skipPrevAyah(); }}
+              className="p-2 text-foreground/80 hover:text-foreground"
+              aria-label="Previous ayah"
+            >
+              <SkipBack className="w-6 h-6 fill-current" />
+            </button>
+            <button
+              onClick={togglePlay}
+              disabled={isLoading}
+              className="p-3 rounded-full bg-primary/15 text-primary hover:bg-primary/25 disabled:opacity-60"
+              aria-label={isPlaying ? 'Pause' : 'Play'}
+            >
+              {isLoading ? (
+                <Loader2 className="w-6 h-6 animate-spin" />
+              ) : isPlaying ? (
+                <Pause className="w-6 h-6 fill-current" />
+              ) : (
+                <Play className="w-6 h-6 fill-current" />
+              )}
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); skipNextAyah(); }}
+              className="p-2 text-foreground/80 hover:text-foreground"
+              aria-label="Next ayah"
+            >
+              <SkipForward className="w-6 h-6 fill-current" />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); toggleRepeat(); }}
+              className={cn('p-2', loopActive ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
+              aria-label="Repeat"
+            >
+              <Repeat className="w-5 h-5" />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); cyclePlaybackRate(); }}
+              className="relative p-2 text-foreground/80 hover:text-foreground"
+              aria-label={`Playback speed ${playbackRate}x`}
+            >
+              <Gauge className="w-5 h-5" />
+              <span className="absolute -bottom-0.5 right-0 text-[9px] font-semibold text-primary leading-none">
+                {playbackRate}x
+              </span>
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); setShowRangeSheet(true); }}
+              className="p-2 text-foreground/80 hover:text-foreground"
+              aria-label="Range player settings"
+            >
+              <Settings2 className="w-5 h-5" />
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between px-4 py-3 bg-card/60 backdrop-blur-xl border-t border-border/40">
+            <button
+              onClick={togglePlay}
+              className="p-2 -ml-1 text-foreground/80 hover:text-foreground"
+              aria-label="Play"
+            >
+              <Play className="w-6 h-6 fill-current" />
+            </button>
 
-          <button
-            onClick={(e) => { e.stopPropagation(); setShowReciterSheet(true); }}
-            className="flex-1 text-center text-foreground font-medium text-[15px] truncate px-3 hover:text-primary transition-colors"
-          >
-            {selectedReciter?.name ?? 'Reciter'}
-          </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); setShowReciterSheet(true); }}
+              className="flex-1 text-center text-foreground font-medium text-[15px] truncate px-3 hover:text-primary transition-colors"
+            >
+              {selectedReciter?.name ?? 'Reciter'}
+            </button>
 
-          <button
-            onClick={(e) => { e.stopPropagation(); setShowReciterSheet(true); }}
-            className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
-            aria-label="Choose reciter"
-          >
-            <ChevronDown className="w-6 h-6" />
-          </button>
-        </div>
+            <button
+              onClick={(e) => { e.stopPropagation(); setShowReciterSheet(true); }}
+              className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
+              aria-label="Choose reciter"
+            >
+              <ChevronDown className="w-6 h-6" />
+            </button>
+          </div>
+        )}
       </div>
 
       {variant === 'tajweed' && showCalibrator && (
