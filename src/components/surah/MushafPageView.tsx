@@ -438,14 +438,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             {isSurahPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 fill-current" />}
           </button>
 
-          <div className="flex-1 text-center text-foreground font-medium text-[15px] truncate px-3">
+          <button
+            onClick={(e) => { e.stopPropagation(); setShowReciterSheet(true); }}
+            className="flex-1 text-center text-foreground font-medium text-[15px] truncate px-3 hover:text-primary transition-colors"
+          >
             {selectedReciter?.name ?? 'Reciter'}
-          </div>
+          </button>
 
           <button
-            onClick={(e) => { e.stopPropagation(); setShowChrome(false); }}
+            onClick={(e) => { e.stopPropagation(); setShowReciterSheet(true); }}
             className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
-            aria-label="Hide"
+            aria-label="Choose reciter"
           >
             <ChevronDown className="w-6 h-6" />
           </button>
