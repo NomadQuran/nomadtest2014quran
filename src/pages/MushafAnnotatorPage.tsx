@@ -46,11 +46,6 @@ const aspectRatioFor = (variant: MushafVariant) => {
 type EditMode = 'draw' | 'edit';
 type DragKind = 'move' | 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 
-// Fixed annotation height (percentage of page height). Matches the viewer's
-// ANNOTATION_BOX_HEIGHT so what you draw is what users tap.
-const ANNOTATION_BOX_HEIGHT = 4;
-
-
 const MushafAnnotatorPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useProfile();
@@ -135,24 +130,19 @@ const MushafAnnotatorPage: React.FC = () => {
     if (mode !== 'draw') return;
     if (!drawStart || !drawCurrent) { setDrawStart(null); setDrawCurrent(null); return; }
     let x = Math.min(drawStart.x, drawCurrent.x);
+    let y = Math.min(drawStart.y, drawCurrent.y);
     let right = Math.max(drawStart.x, drawCurrent.x);
-    // Height snaps to whole "lines" of ANNOTATION_BOX_HEIGHT. A short horizontal
-    // stroke = 1 line; a taller stroke covers 2, 3, … lines for multi-line ayahs.
-    const vertSpan = Math.abs(drawStart.y - drawCurrent.y);
-    const lines = Math.max(1, Math.round(vertSpan / ANNOTATION_BOX_HEIGHT) || 1);
-    const height = Math.min(100, lines * ANNOTATION_BOX_HEIGHT);
-    const centerY = (drawStart.y + drawCurrent.y) / 2;
-    let y = Math.max(0, Math.min(100 - height, centerY - height / 2));
-    let bot = y + height;
+    let bot = Math.max(drawStart.y, drawCurrent.y);
     setDrawStart(null); setDrawCurrent(null);
-    if (right - x < 1) return;
+    if (right - x < 1 || bot - y < 1) return;
 
-
-    // Snap the new rect's horizontal edges to nearby edges of existing annotations.
+    // Snap the new rect to nearby edges of existing annotations.
     if (snap) {
       const xs = new Set<number>([0, 100]);
+      const ys = new Set<number>([0, 100]);
       for (const a of annotations) {
         xs.add(a.x); xs.add(a.x + a.width);
+        ys.add(a.y); ys.add(a.y + a.height);
       }
       const sn = (v: number, cs: Iterable<number>) => {
         let best = v, bestD = snapThreshold;
@@ -160,10 +150,11 @@ const MushafAnnotatorPage: React.FC = () => {
         return best;
       };
       x = sn(x, xs); right = sn(right, xs);
+      y = sn(y, ys); bot = sn(bot, ys);
     }
     const width = right - x;
-    if (width < 1) return;
-
+    const height = bot - y;
+    if (width < 1 || height < 1) return;
 
     if (overlapsAny({ x, y, width, height })) {
       toast.error('Overlaps an existing ayah box');
@@ -183,7 +174,6 @@ const MushafAnnotatorPage: React.FC = () => {
     toast.success(`Saved ${sNum}:${aNum}`);
     setAyah(String(aNum + 1));
   };
-
 
   // ── EDIT MODE: move/resize ─────────────────
   const beginEdit = (e: React.PointerEvent, ann: Annotation, kind: DragKind) => {
@@ -389,16 +379,11 @@ const MushafAnnotatorPage: React.FC = () => {
 
   const drawnRect = useMemo(() => {
     if (!drawStart || !drawCurrent) return null;
-    const vertSpan = Math.abs(drawStart.y - drawCurrent.y);
-    const lines = Math.max(1, Math.round(vertSpan / ANNOTATION_BOX_HEIGHT) || 1);
-    const height = Math.min(100, lines * ANNOTATION_BOX_HEIGHT);
-    const centerY = (drawStart.y + drawCurrent.y) / 2;
-    const top = Math.max(0, Math.min(100 - height, centerY - height / 2));
     return {
       left: Math.min(drawStart.x, drawCurrent.x),
-      top,
+      top: Math.min(drawStart.y, drawCurrent.y),
       width: Math.abs(drawStart.x - drawCurrent.x),
-      height,
+      height: Math.abs(drawStart.y - drawCurrent.y),
     };
   }, [drawStart, drawCurrent]);
 
@@ -559,9 +544,9 @@ const MushafAnnotatorPage: React.FC = () => {
                     <>
                       {/* Corner + edge handles */}
                       {([
-                        ['n', 50, 0],
+                        ['nw', 0, 0], ['n', 50, 0], ['ne', 100, 0],
                         ['w', 0, 50], ['e', 100, 50],
-                        ['s', 50, 100],
+                        ['sw', 0, 100], ['s', 50, 100], ['se', 100, 100],
                       ] as [DragKind, number, number][]).map(([kind, px, py]) => (
                         <div
                           key={kind}

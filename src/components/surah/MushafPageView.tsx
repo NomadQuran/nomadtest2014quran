@@ -39,8 +39,6 @@ const pageUrl = (n: number, variant: MushafVariant) => {
 // fine-tune the crop live.
 const TAJWEED_CROP_DEFAULTS = { odd: 0.20, even: 0.20, vert: 0.055 };
 
-
-
 const readTajweedCrop = () => {
   const parse = (k: string, d: number) => {
     const v = parseFloat(localStorage.getItem(k) || '');
