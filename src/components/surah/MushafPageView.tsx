@@ -342,7 +342,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         </div>
       </div>
 
-      {/* Top chrome overlay — dark bar */}
+      {/* Top chrome overlay — frosted app theme */}
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
@@ -351,27 +351,27 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         )}
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
-        <div className="flex items-center justify-between px-3 py-3 bg-neutral-900/95 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-3 py-3 bg-card/60 backdrop-blur-xl border-b border-border/40">
           <button
             onClick={onExit}
-            className="p-2 -ml-1 text-white/90 hover:text-white"
+            className="p-2 -ml-1 text-foreground/80 hover:text-foreground"
             aria-label="Back"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
 
           <div className="flex-1 min-w-0 text-center px-2">
-            <div className="text-white font-semibold text-[17px] leading-tight truncate">
+            <div className="text-foreground font-semibold text-[17px] leading-tight truncate">
               Surah {surahEn}
             </div>
-            <div className="text-white/60 text-[12px] leading-tight mt-0.5">
+            <div className="text-muted-foreground text-[12px] leading-tight mt-0.5">
               Page {page} · Juz {juzNum}
             </div>
           </div>
 
           <div className="flex items-center gap-1">
             <button
-              className="p-2 text-white/90 hover:text-white"
+              className="p-2 text-foreground/80 hover:text-foreground"
               aria-label="Bookmark page"
               onClick={(e) => e.stopPropagation()}
             >
@@ -379,7 +379,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); cycleVariant(); }}
-              className={cn('p-2', variant === 'tajweed' ? 'text-amber-400' : 'text-white/90 hover:text-white')}
+              className={cn('p-2', variant === 'tajweed' ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
               aria-label="Change mushaf style"
             >
               <Palette className="w-5 h-5" />
@@ -387,21 +387,21 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             {variant === 'tajweed' && (
               <button
                 onClick={(e) => { e.stopPropagation(); setShowCalibrator((v) => !v); }}
-                className={cn('p-2', showCalibrator ? 'text-amber-400' : 'text-white/90 hover:text-white')}
+                className={cn('p-2', showCalibrator ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
                 aria-label="Calibrate crop"
               >
                 <SlidersHorizontal className="w-5 h-5" />
               </button>
             )}
             <button
-              className="p-2 text-white/90 hover:text-white"
+              className="p-2 text-foreground/80 hover:text-foreground"
               aria-label="Translation"
               onClick={(e) => e.stopPropagation()}
             >
               <Globe className="w-5 h-5" />
             </button>
             <button
-              className="p-2 -mr-1 text-white/90 hover:text-white"
+              className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
               aria-label="More"
               onClick={(e) => e.stopPropagation()}
             >
