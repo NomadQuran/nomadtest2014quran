@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, ChevronLeft, Bookmark, Globe, MoreVertical, Play, Pause, ChevronDown, Palette, SlidersHorizontal, X } from 'lucide-react';
+import { Loader2, ChevronLeft, Bookmark, Globe, MoreVertical, Play, Pause, ChevronDown, Palette, SlidersHorizontal, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2 } from 'lucide-react';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { surahMap } from '@/data/surahs';
@@ -144,9 +144,30 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
   const [pressedId, setPressedId] = useState<string | null>(null);
   const [showReciterSheet, setShowReciterSheet] = useState(false);
+  const [showRangeSheet, setShowRangeSheet] = useState(false);
+  const [playbackRate, setPlaybackRateState] = useState<number>(() => {
+    const v = parseFloat(localStorage.getItem('mushaf-playback-rate') || '');
+    return Number.isFinite(v) && v > 0 ? v : 1;
+  });
 
-  const { isPlaying, currentTrack, playAyah, pauseAudio } = useAudio();
+  const {
+    isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio,
+    rangePlayback, startRangePlayback, stopRangePlayback, skipNextAyah, skipPrevAyah,
+  } = useAudio();
   const { selectedReciter } = useQuran();
+
+  // Apply playback rate to the shared <audio> element (single global instance).
+  useEffect(() => {
+    const el = document.querySelector('audio');
+    if (el) el.playbackRate = playbackRate;
+    localStorage.setItem('mushaf-playback-rate', String(playbackRate));
+  }, [playbackRate, currentTrack]);
+
+  const cyclePlaybackRate = () => {
+    const rates = [0.75, 1, 1.25, 1.5, 1.75, 2];
+    const i = rates.indexOf(playbackRate);
+    setPlaybackRateState(rates[(i + 1) % rates.length] ?? 1);
+  };
 
   const [variant, setVariant] = useState<MushafVariant>(() => {
     const saved = localStorage.getItem('mushaf-variant');
@@ -257,17 +278,51 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   // Player controls
   const isSurahPlaying = isPlaying && currentTrack?.surahNumber === surahNum;
+  const hasActiveAudio = !!currentTrack;
   const togglePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (isSurahPlaying) {
+    if (isPlaying) {
       pauseAudio();
+    } else if (currentTrack) {
+      resumePlayback();
     } else {
-      // Play from first ayah of the surah on this page (approx: ayah 1)
       const firstAyah = annotations
         .filter(a => a.surah === surahNum)
         .sort((a, b) => a.ayah - b.ayah)[0]?.ayah ?? 1;
       playAyah(surahNum, firstAyah);
     }
+  };
+
+  // Range setup (local state, applied on Play Range)
+  const surahAyahCount = surah?.numberOfAyahs ?? 1;
+  const [rangeStart, setRangeStart] = useState(1);
+  const [rangeEnd, setRangeEnd] = useState(surahAyahCount);
+  const [rangeLoop, setRangeLoop] = useState(false);
+  const [rangeRepeat, setRangeRepeat] = useState(1);
+  useEffect(() => {
+    setRangeStart(1);
+    setRangeEnd(surahAyahCount);
+  }, [surahNum, surahAyahCount]);
+
+  const toggleRepeat = () => {
+    if (rangePlayback) {
+      // No direct setter — restart range with flipped loop.
+      startRangePlayback(
+        rangePlayback.surahNumber, rangePlayback.start,
+        rangePlayback.surahNumber, rangePlayback.end,
+        !rangePlayback.loop, rangePlayback.repeatCount,
+      );
+    } else {
+      setRangeLoop((v) => !v);
+    }
+  };
+  const loopActive = rangePlayback?.loop ?? rangeLoop;
+
+  const handleStartRange = () => {
+    const s = Math.max(1, Math.min(rangeStart, surahAyahCount));
+    const e = Math.max(s, Math.min(rangeEnd, surahAyahCount));
+    startRangePlayback(surahNum, s, surahNum, e, rangeLoop, rangeRepeat);
+    setShowRangeSheet(false);
   };
 
   return (
@@ -420,39 +475,103 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         </div>
       </div>
 
-      {/* Bottom chrome overlay — frosted app theme */}
+      {/* Bottom chrome overlay — frosted app theme. Stays visible while audio is active. */}
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
           'absolute bottom-0 left-0 right-0 z-20 transition-all duration-200',
-          showChrome ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
+          (showChrome || hasActiveAudio) ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
         )}
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="flex items-center justify-between px-4 py-3 bg-card/60 backdrop-blur-xl border-t border-border/40">
-          <button
-            onClick={togglePlay}
-            className="p-2 -ml-1 text-foreground/80 hover:text-foreground"
-            aria-label={isSurahPlaying ? 'Pause' : 'Play'}
-          >
-            {isSurahPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 fill-current" />}
-          </button>
+        {hasActiveAudio ? (
+          <div className="flex items-center justify-between gap-1 px-3 py-3 bg-card/60 backdrop-blur-xl border-t border-border/40">
+            <button
+              onClick={(e) => { e.stopPropagation(); stopAudio(); stopRangePlayback(); }}
+              className="p-2 text-foreground/80 hover:text-destructive"
+              aria-label="Stop"
+            >
+              <Square className="w-5 h-5 fill-current" />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); skipPrevAyah(); }}
+              className="p-2 text-foreground/80 hover:text-foreground"
+              aria-label="Previous ayah"
+            >
+              <SkipBack className="w-6 h-6 fill-current" />
+            </button>
+            <button
+              onClick={togglePlay}
+              disabled={isLoading}
+              className="p-3 rounded-full bg-primary/15 text-primary hover:bg-primary/25 disabled:opacity-60"
+              aria-label={isPlaying ? 'Pause' : 'Play'}
+            >
+              {isLoading ? (
+                <Loader2 className="w-6 h-6 animate-spin" />
+              ) : isPlaying ? (
+                <Pause className="w-6 h-6 fill-current" />
+              ) : (
+                <Play className="w-6 h-6 fill-current" />
+              )}
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); skipNextAyah(); }}
+              className="p-2 text-foreground/80 hover:text-foreground"
+              aria-label="Next ayah"
+            >
+              <SkipForward className="w-6 h-6 fill-current" />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); toggleRepeat(); }}
+              className={cn('p-2', loopActive ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
+              aria-label="Repeat"
+            >
+              <Repeat className="w-5 h-5" />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); cyclePlaybackRate(); }}
+              className="relative p-2 text-foreground/80 hover:text-foreground"
+              aria-label={`Playback speed ${playbackRate}x`}
+            >
+              <Gauge className="w-5 h-5" />
+              <span className="absolute -bottom-0.5 right-0 text-[9px] font-semibold text-primary leading-none">
+                {playbackRate}x
+              </span>
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); setShowRangeSheet(true); }}
+              className="p-2 text-foreground/80 hover:text-foreground"
+              aria-label="Range player settings"
+            >
+              <Settings2 className="w-5 h-5" />
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between px-4 py-3 bg-card/60 backdrop-blur-xl border-t border-border/40">
+            <button
+              onClick={togglePlay}
+              className="p-2 -ml-1 text-foreground/80 hover:text-foreground"
+              aria-label="Play"
+            >
+              <Play className="w-6 h-6 fill-current" />
+            </button>
 
-          <button
-            onClick={(e) => { e.stopPropagation(); setShowReciterSheet(true); }}
-            className="flex-1 text-center text-foreground font-medium text-[15px] truncate px-3 hover:text-primary transition-colors"
-          >
-            {selectedReciter?.name ?? 'Reciter'}
-          </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); setShowReciterSheet(true); }}
+              className="flex-1 text-center text-foreground font-medium text-[15px] truncate px-3 hover:text-primary transition-colors"
+            >
+              {selectedReciter?.name ?? 'Reciter'}
+            </button>
 
-          <button
-            onClick={(e) => { e.stopPropagation(); setShowReciterSheet(true); }}
-            className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
-            aria-label="Choose reciter"
-          >
-            <ChevronDown className="w-6 h-6" />
-          </button>
-        </div>
+            <button
+              onClick={(e) => { e.stopPropagation(); setShowReciterSheet(true); }}
+              className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
+              aria-label="Choose reciter"
+            >
+              <ChevronDown className="w-6 h-6" />
+            </button>
+          </div>
+        )}
       </div>
 
       {variant === 'tajweed' && showCalibrator && (
@@ -530,6 +649,80 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
           </SheetHeader>
           <div className="mt-4 pb-8">
             <ReciterSelector />
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      <Sheet open={showRangeSheet} onOpenChange={setShowRangeSheet}>
+        <SheetContent
+          side="bottom"
+          onClick={(e) => e.stopPropagation()}
+          className="rounded-t-2xl bg-card/95 backdrop-blur-xl border-t border-border/40 z-[220]"
+        >
+          <SheetHeader>
+            <SheetTitle>Range Player · {surahEn}</SheetTitle>
+          </SheetHeader>
+          <div className="mt-4 pb-6 space-y-5">
+            <div className="grid grid-cols-2 gap-3">
+              <label className="space-y-1">
+                <div className="text-xs text-muted-foreground">Start ayah</div>
+                <input
+                  type="number" min={1} max={surahAyahCount}
+                  value={rangeStart}
+                  onChange={(e) => setRangeStart(Math.max(1, Math.min(surahAyahCount, parseInt(e.target.value) || 1)))}
+                  className="w-full px-3 py-2 rounded-lg bg-muted text-foreground border border-border/40 focus:border-primary outline-none"
+                />
+              </label>
+              <label className="space-y-1">
+                <div className="text-xs text-muted-foreground">End ayah</div>
+                <input
+                  type="number" min={rangeStart} max={surahAyahCount}
+                  value={rangeEnd}
+                  onChange={(e) => setRangeEnd(Math.max(rangeStart, Math.min(surahAyahCount, parseInt(e.target.value) || rangeStart)))}
+                  className="w-full px-3 py-2 rounded-lg bg-muted text-foreground border border-border/40 focus:border-primary outline-none"
+                />
+              </label>
+            </div>
+
+            <label className="flex items-center justify-between">
+              <span className="text-sm text-foreground/90">Loop range</span>
+              <input
+                type="checkbox"
+                checked={rangeLoop}
+                onChange={(e) => setRangeLoop(e.target.checked)}
+                className="w-5 h-5 accent-primary"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>Repeat each ayah</span>
+                <span className="text-primary font-semibold">{rangeRepeat}x</span>
+              </div>
+              <input
+                type="range" min={1} max={10} step={1}
+                value={rangeRepeat}
+                onChange={(e) => setRangeRepeat(parseInt(e.target.value))}
+                className="w-full accent-primary"
+              />
+            </label>
+
+            <div className="flex gap-2 pt-2">
+              {rangePlayback && (
+                <button
+                  onClick={() => { stopRangePlayback(); setShowRangeSheet(false); }}
+                  className="flex-1 py-3 rounded-xl bg-muted text-foreground/90 font-medium hover:bg-muted/80"
+                >
+                  Stop range
+                </button>
+              )}
+              <button
+                onClick={handleStartRange}
+                className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90"
+              >
+                Play range
+              </button>
+            </div>
           </div>
         </SheetContent>
       </Sheet>
