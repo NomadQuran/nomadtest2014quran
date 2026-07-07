@@ -8,6 +8,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAudio } from '@/context/AudioContext';
 import { useQuran } from '@/context/QuranContext';
 import MushafAyahSheet from './MushafAyahSheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import ReciterSelector from '@/components/settings/ReciterSelector';
 
 interface MushafPageViewProps {
   initialPage: number;
