@@ -411,7 +411,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         </div>
       </div>
 
-      {/* Bottom chrome overlay — reciter player bar */}
+      {/* Bottom chrome overlay — frosted app theme */}
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
@@ -420,22 +420,22 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         )}
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="flex items-center justify-between px-4 py-3 bg-neutral-900/95 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-4 py-3 bg-card/60 backdrop-blur-xl border-t border-border/40">
           <button
             onClick={togglePlay}
-            className="p-2 -ml-1 text-white hover:text-white"
+            className="p-2 -ml-1 text-foreground/80 hover:text-foreground"
             aria-label={isSurahPlaying ? 'Pause' : 'Play'}
           >
             {isSurahPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 fill-current" />}
           </button>
 
-          <div className="flex-1 text-center text-white font-medium text-[15px] truncate px-3">
+          <div className="flex-1 text-center text-foreground font-medium text-[15px] truncate px-3">
             {selectedReciter?.name ?? 'Reciter'}
           </div>
 
           <button
             onClick={(e) => { e.stopPropagation(); setShowChrome(false); }}
-            className="p-2 -mr-1 text-white/80 hover:text-white"
+            className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
             aria-label="Hide"
           >
             <ChevronDown className="w-6 h-6" />
