@@ -342,7 +342,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         </div>
       </div>
 
-      {/* Top chrome overlay — dark bar */}
+      {/* Top chrome overlay — frosted app theme */}
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
@@ -351,27 +351,27 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         )}
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
-        <div className="flex items-center justify-between px-3 py-3 bg-neutral-900/95 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-3 py-3 bg-card/60 backdrop-blur-xl border-b border-border/40">
           <button
             onClick={onExit}
-            className="p-2 -ml-1 text-white/90 hover:text-white"
+            className="p-2 -ml-1 text-foreground/80 hover:text-foreground"
             aria-label="Back"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
 
           <div className="flex-1 min-w-0 text-center px-2">
-            <div className="text-white font-semibold text-[17px] leading-tight truncate">
+            <div className="text-foreground font-semibold text-[17px] leading-tight truncate">
               Surah {surahEn}
             </div>
-            <div className="text-white/60 text-[12px] leading-tight mt-0.5">
+            <div className="text-muted-foreground text-[12px] leading-tight mt-0.5">
               Page {page} · Juz {juzNum}
             </div>
           </div>
 
           <div className="flex items-center gap-1">
             <button
-              className="p-2 text-white/90 hover:text-white"
+              className="p-2 text-foreground/80 hover:text-foreground"
               aria-label="Bookmark page"
               onClick={(e) => e.stopPropagation()}
             >
@@ -379,7 +379,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); cycleVariant(); }}
-              className={cn('p-2', variant === 'tajweed' ? 'text-amber-400' : 'text-white/90 hover:text-white')}
+              className={cn('p-2', variant === 'tajweed' ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
               aria-label="Change mushaf style"
             >
               <Palette className="w-5 h-5" />
@@ -387,21 +387,21 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             {variant === 'tajweed' && (
               <button
                 onClick={(e) => { e.stopPropagation(); setShowCalibrator((v) => !v); }}
-                className={cn('p-2', showCalibrator ? 'text-amber-400' : 'text-white/90 hover:text-white')}
+                className={cn('p-2', showCalibrator ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
                 aria-label="Calibrate crop"
               >
                 <SlidersHorizontal className="w-5 h-5" />
               </button>
             )}
             <button
-              className="p-2 text-white/90 hover:text-white"
+              className="p-2 text-foreground/80 hover:text-foreground"
               aria-label="Translation"
               onClick={(e) => e.stopPropagation()}
             >
               <Globe className="w-5 h-5" />
             </button>
             <button
-              className="p-2 -mr-1 text-white/90 hover:text-white"
+              className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
               aria-label="More"
               onClick={(e) => e.stopPropagation()}
             >
@@ -411,7 +411,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         </div>
       </div>
 
-      {/* Bottom chrome overlay — reciter player bar */}
+      {/* Bottom chrome overlay — frosted app theme */}
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
@@ -420,22 +420,22 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         )}
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="flex items-center justify-between px-4 py-3 bg-neutral-900/95 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-4 py-3 bg-card/60 backdrop-blur-xl border-t border-border/40">
           <button
             onClick={togglePlay}
-            className="p-2 -ml-1 text-white hover:text-white"
+            className="p-2 -ml-1 text-foreground/80 hover:text-foreground"
             aria-label={isSurahPlaying ? 'Pause' : 'Play'}
           >
             {isSurahPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 fill-current" />}
           </button>
 
-          <div className="flex-1 text-center text-white font-medium text-[15px] truncate px-3">
+          <div className="flex-1 text-center text-foreground font-medium text-[15px] truncate px-3">
             {selectedReciter?.name ?? 'Reciter'}
           </div>
 
           <button
             onClick={(e) => { e.stopPropagation(); setShowChrome(false); }}
-            className="p-2 -mr-1 text-white/80 hover:text-white"
+            className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
             aria-label="Hide"
           >
             <ChevronDown className="w-6 h-6" />
@@ -446,19 +446,19 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       {variant === 'tajweed' && showCalibrator && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute left-3 right-3 bottom-24 z-30 rounded-xl bg-neutral-900/95 backdrop-blur-sm border border-white/10 text-white p-4 shadow-2xl"
+          className="absolute left-3 right-3 bottom-24 z-30 rounded-xl bg-card/70 backdrop-blur-xl border border-border/40 text-foreground p-4 shadow-2xl"
         >
           <div className="flex items-center justify-between mb-3">
             <div className="text-sm font-semibold">Tajweed crop calibration</div>
             <button
               onClick={() => setShowCalibrator(false)}
-              className="p-1 -mr-1 text-white/70 hover:text-white"
+              className="p-1 -mr-1 text-foreground/70 hover:text-foreground"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
-          <div className="text-[11px] text-white/50 mb-3">
+          <div className="text-[11px] text-muted-foreground mb-3">
             Current page {page} · {page % 2 === 1 ? 'odd (notes on right)' : 'even (notes on left)'}
           </div>
 
@@ -471,8 +471,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             return (
               <div key={k} className="mb-3 last:mb-0">
                 <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="text-white/80">{label}</span>
-                  <span className="tabular-nums text-amber-300">
+                  <span className="text-foreground/80">{label}</span>
+                  <span className="tabular-nums text-primary">
                     {(tajweedCrop[k] * 100).toFixed(1)}%
                   </span>
                 </div>
@@ -483,7 +483,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                   step={0.005}
                   value={tajweedCrop[k]}
                   onChange={(e) => updateTajweedCrop({ [k]: parseFloat(e.target.value) } as never)}
-                  className="w-full accent-amber-400"
+                  className="w-full accent-primary"
                 />
               </div>
             );
@@ -495,7 +495,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
               even: TAJWEED_CROP_DEFAULTS.even,
               vert: TAJWEED_CROP_DEFAULTS.vert,
             })}
-            className="mt-2 w-full text-xs py-2 rounded-md bg-white/10 hover:bg-white/15 text-white/90"
+            className="mt-2 w-full text-xs py-2 rounded-md bg-muted hover:bg-muted/80 text-foreground/90"
           >
             Reset to defaults
           </button>
