@@ -8,6 +8,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAudio } from '@/context/AudioContext';
 import { useQuran } from '@/context/QuranContext';
 import MushafAyahSheet from './MushafAyahSheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import ReciterSelector from '@/components/settings/ReciterSelector';
 
 interface MushafPageViewProps {
   initialPage: number;
@@ -141,6 +143,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [annotations, setAnnotations] = useState<DBAnnotation[]>([]);
   const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
   const [pressedId, setPressedId] = useState<string | null>(null);
+  const [showReciterSheet, setShowReciterSheet] = useState(false);
 
   const { isPlaying, currentTrack, playAyah, pauseAudio } = useAudio();
   const { selectedReciter } = useQuran();
@@ -175,6 +178,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   }, [page, variant]);
 
   useEffect(() => { setLoaded(false); }, [page, variant]);
+
+  // Auto-hide chrome when audio starts playing; restore when it pauses/stops.
+  useEffect(() => {
+    if (isPlaying) setShowChrome(false);
+    else setShowChrome(true);
+  }, [isPlaying]);
 
   useEffect(() => {
     let cancelled = false;
@@ -429,14 +438,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             {isSurahPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 fill-current" />}
           </button>
 
-          <div className="flex-1 text-center text-foreground font-medium text-[15px] truncate px-3">
+          <button
+            onClick={(e) => { e.stopPropagation(); setShowReciterSheet(true); }}
+            className="flex-1 text-center text-foreground font-medium text-[15px] truncate px-3 hover:text-primary transition-colors"
+          >
             {selectedReciter?.name ?? 'Reciter'}
-          </div>
+          </button>
 
           <button
-            onClick={(e) => { e.stopPropagation(); setShowChrome(false); }}
+            onClick={(e) => { e.stopPropagation(); setShowReciterSheet(true); }}
             className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
-            aria-label="Hide"
+            aria-label="Choose reciter"
           >
             <ChevronDown className="w-6 h-6" />
           </button>
@@ -506,6 +518,21 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         verseKey={selectedVerse}
         onClose={() => { setSelectedVerse(null); setPressedId(null); }}
       />
+
+      <Sheet open={showReciterSheet} onOpenChange={setShowReciterSheet}>
+        <SheetContent
+          side="bottom"
+          onClick={(e) => e.stopPropagation()}
+          className="h-[80vh] rounded-t-2xl bg-card/95 backdrop-blur-xl border-t border-border/40 overflow-y-auto z-[220]"
+        >
+          <SheetHeader>
+            <SheetTitle>Choose Reciter</SheetTitle>
+          </SheetHeader>
+          <div className="mt-4 pb-8">
+            <ReciterSelector />
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };
