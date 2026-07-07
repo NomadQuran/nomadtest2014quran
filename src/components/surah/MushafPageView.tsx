@@ -518,6 +518,21 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         verseKey={selectedVerse}
         onClose={() => { setSelectedVerse(null); setPressedId(null); }}
       />
+
+      <Sheet open={showReciterSheet} onOpenChange={setShowReciterSheet}>
+        <SheetContent
+          side="bottom"
+          onClick={(e) => e.stopPropagation()}
+          className="h-[80vh] rounded-t-2xl bg-card/95 backdrop-blur-xl border-t border-border/40 overflow-y-auto z-[220]"
+        >
+          <SheetHeader>
+            <SheetTitle>Choose Reciter</SheetTitle>
+          </SheetHeader>
+          <div className="mt-4 pb-8">
+            <ReciterSelector />
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };
