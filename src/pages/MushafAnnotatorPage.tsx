@@ -514,8 +514,8 @@ const MushafAnnotatorPage: React.FC = () => {
                   </span>
 
                   {isSel && editable && (
-                    <>
-                      {/* Edge handles only (no corners) */}
+                    <div className={`transition-opacity duration-75 ${dragging ? 'opacity-0' : 'opacity-100'}`}>
+                      {/* Edge handles only (no corners); hidden while dragging so borders stay visible */}
                       {([
                         ['n', 50, 0],
                         ['w', 0, 50], ['e', 100, 50],
@@ -533,7 +533,7 @@ const MushafAnnotatorPage: React.FC = () => {
                           }}
                         />
                       ))}
-                    </>
+                    </div>
                   )}
                 </div>
               );
