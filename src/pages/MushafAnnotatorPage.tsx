@@ -21,6 +21,7 @@ interface Annotation {
 }
 
 const TOTAL_PAGES = 604;
+const DEFAULT_BOX_HEIGHT = 4.95818; // baseline height from surah 108 ayah 1
 
 const pageUrl = (n: number, variant: MushafVariant) => {
   switch (variant) {
@@ -130,11 +131,13 @@ const MushafAnnotatorPage: React.FC = () => {
     if (mode !== 'draw') return;
     if (!drawStart || !drawCurrent) { setDrawStart(null); setDrawCurrent(null); return; }
     let x = Math.min(drawStart.x, drawCurrent.x);
-    let y = Math.min(drawStart.y, drawCurrent.y);
     let right = Math.max(drawStart.x, drawCurrent.x);
-    let bot = Math.max(drawStart.y, drawCurrent.y);
+    const width = right - x;
     setDrawStart(null); setDrawCurrent(null);
-    if (right - x < 1 || bot - y < 1) return;
+    if (width < 1) return;
+
+    const height = DEFAULT_BOX_HEIGHT;
+    let y = Math.min(drawStart.y, 100 - height);
 
     // Snap the new rect to nearby edges of existing annotations.
     if (snap) {
@@ -150,13 +153,15 @@ const MushafAnnotatorPage: React.FC = () => {
         return best;
       };
       x = sn(x, xs); right = sn(right, xs);
-      y = sn(y, ys); bot = sn(bot, ys);
+      const topSnap = sn(y, ys);
+      const botSnap = sn(y + height, ys);
+      y = Math.abs(topSnap - y) <= Math.abs(botSnap - (y + height)) ? topSnap : botSnap - height;
+      y = Math.max(0, Math.min(100 - height, y));
     }
-    const width = right - x;
-    const height = bot - y;
-    if (width < 1 || height < 1) return;
+    const finalWidth = right - x;
+    if (finalWidth < 1) return;
 
-    if (overlapsAny({ x, y, width, height })) {
+    if (overlapsAny({ x, y, width: finalWidth, height })) {
       toast.error('Overlaps an existing ayah box');
       return;
     }
@@ -167,7 +172,7 @@ const MushafAnnotatorPage: React.FC = () => {
 
     const { data, error } = await supabase.from('mushaf_annotations').insert({
       variant, page, surah: sNum, ayah: aNum,
-      x, y, width, height, created_by: user?.id,
+      x, y, width: finalWidth, height, created_by: user?.id,
     }).select().single();
     if (error) { toast.error(error.message); return; }
     setAnnotations((prev) => [...prev, data as Annotation]);
@@ -349,9 +354,9 @@ const MushafAnnotatorPage: React.FC = () => {
     if (!drawStart || !drawCurrent) return null;
     return {
       left: Math.min(drawStart.x, drawCurrent.x),
-      top: Math.min(drawStart.y, drawCurrent.y),
+      top: Math.min(drawStart.y, 100 - DEFAULT_BOX_HEIGHT),
       width: Math.abs(drawStart.x - drawCurrent.x),
-      height: Math.abs(drawStart.y - drawCurrent.y),
+      height: DEFAULT_BOX_HEIGHT,
     };
   }, [drawStart, drawCurrent]);
 
