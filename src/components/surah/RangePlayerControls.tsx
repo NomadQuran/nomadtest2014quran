@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import { Play, Pause, X, ChevronRight, Settings2, RotateCcw, Check, Repeat1 } from 'lucide-react';
+import { Play, Pause, X, ChevronRight, Settings2, RotateCcw, Check, Repeat1, Repeat } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { surahMap } from '@/data/surahs';
+import { findJuzEnd, juzForAyah } from '@/data/juzStarts';
 import SurahPickerSheet from './SurahPickerSheet';
+
+export type RangeEndAtPreset = 'custom' | 'surah' | 'juz' | 'quran';
 
 interface RangePlayerControlsProps {
   /** Surah this page is rendering — used as a default and for the header label. */
