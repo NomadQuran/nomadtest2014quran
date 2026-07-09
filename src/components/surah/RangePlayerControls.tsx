@@ -232,6 +232,7 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
                 onValueChange={(v) => {
                   const next = v[0];
                   onSetRangeStartAyah(next);
+                  if (reapplyPresetForStart(rangeStartSurah, next)) return;
                   if (sameSurah && next > rangeEndAyah) onSetRangeEndAyah(next);
                 }}
                 min={1} max={startTotal} step={1} className="py-2"
