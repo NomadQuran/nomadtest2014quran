@@ -21,6 +21,8 @@ interface RangePlayerControlsProps {
   rangeEndAyah: number;
   rangeLoop: boolean;
   rangeRepeatCount: number;
+  rangeLoopCount: number;
+  rangeEndAtPreset: RangeEndAtPreset;
   showRangeControls: boolean;
   rangePlaybackActive: boolean;
   isPlaying: boolean;
@@ -33,6 +35,8 @@ interface RangePlayerControlsProps {
   onSetRangeEndAyah: (v: number) => void;
   onSetRangeLoop: (v: boolean) => void;
   onSetRangeRepeatCount: (v: number) => void;
+  onSetRangeLoopCount: (v: number) => void;
+  onSetRangeEndAtPreset: (v: RangeEndAtPreset) => void;
   onToggleControls: () => void;
   onPlay: () => void;
   onPause: () => void;
