@@ -49,8 +49,15 @@ export interface SurahStreamOptions {
   loop?: boolean;
   /** How many times to repeat each ayah before advancing. Default 1. */
   repeatCount?: number;
+  /**
+   * How many times to play the whole range before stopping (default 1).
+   * `loop: true` overrides this and plays forever.
+   */
+  rangeRepeatCount?: number;
   /** Called when the per-ayah repeat counter changes (1-based). */
   onRepeatChange?: (currentRepeat: number, total: number) => void;
+  /** Called when the whole-range repeat counter changes (1-based). */
+  onRangeRepeatChange?: (currentRepeat: number, total: number) => void;
   onTrackChange?: (track: SurahStreamTrack) => void;
   onPlay?: () => void;
   onPause?: () => void;
@@ -82,6 +89,8 @@ export class SurahStreamPlayer {
   private repeatBoundaryTimer: number | null = null;
   /** Suppresses stale range-end checks while loop mode is seeking back. */
   private loopingRangeRestart = false;
+  /** How many full-range plays we've completed (1-based counter of current pass). */
+  private currentRangeRepeat = 1;
   /** When non-null, the entire range plays from one merged offline blob. */
   private mergedSegments: MergedRangeSegment[] | null = null;
   private mergedAyahLookup: Map<number, MergedRangeSegment> | null = null;
@@ -203,7 +212,7 @@ export class SurahStreamPlayer {
   private async tryActivateMergedRangePlayback(): Promise<void> {
     // Loop + per-ayah repeats still need the per-surah timing engine,
     // so skip merged mode in those cases.
-    if (this.opts.loop || (this.opts.repeatCount ?? 1) > 1) return;
+    if (this.opts.loop || (this.opts.repeatCount ?? 1) > 1 || (this.opts.rangeRepeatCount ?? 1) > 1) return;
     try {
       const merged = await buildMergedRangeBlob(
         this.opts.reciterId,
@@ -589,7 +598,7 @@ export class SurahStreamPlayer {
     // ayah-boundary detection: per-ayah repeats (>1) OR range loop
     // (so the loop snaps back exactly at ayahEnd's end without bleeding
     // into the next ayah).
-    if ((this.opts.repeatCount ?? 1) > 1 || this.opts.loop) {
+    if ((this.opts.repeatCount ?? 1) > 1 || this.opts.loop || (this.opts.rangeRepeatCount ?? 1) > 1) {
       this.repeatBoundaryTimer = window.setInterval(() => {
         this.handleRepeatBoundary();
       }, 25);
@@ -655,7 +664,7 @@ export class SurahStreamPlayer {
     const repeatTotal = Math.max(1, this.opts.repeatCount ?? 1);
     if (
       this.destroyed ||
-      (repeatTotal <= 1 && !this.opts.loop) ||
+      (repeatTotal <= 1 && !this.opts.loop && (this.opts.rangeRepeatCount ?? 1) <= 1) ||
       this.audio.paused ||
       this.audio.seeking ||
       this.loopingRangeRestart ||
@@ -720,7 +729,10 @@ export class SurahStreamPlayer {
   }
 
   private handleRangeEnd(): void {
-    if (this.opts.loop) {
+    const rangeTotal = Math.max(1, this.opts.rangeRepeatCount ?? 1);
+    if (this.opts.loop || this.currentRangeRepeat < rangeTotal) {
+      this.currentRangeRepeat += 1;
+      this.opts.onRangeRepeatChange?.(this.currentRangeRepeat, rangeTotal);
       this.restartLoopRange();
     } else {
       this.audio.pause();
@@ -767,7 +779,10 @@ export class SurahStreamPlayer {
   private advanceToNextSurah(): void {
     if (this.destroyed) return;
     if (this.currentSurah >= this.opts.surahEnd) {
-      if (this.opts.loop) {
+      const rangeTotal = Math.max(1, this.opts.rangeRepeatCount ?? 1);
+      if (this.opts.loop || this.currentRangeRepeat < rangeTotal) {
+        this.currentRangeRepeat += 1;
+        this.opts.onRangeRepeatChange?.(this.currentRangeRepeat, rangeTotal);
         this.loadSurah(this.opts.surahStart, this.opts.ayahStart);
       } else {
         this.opts.onEnded?.();

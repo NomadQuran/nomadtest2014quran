@@ -241,6 +241,8 @@ const SurahPage: React.FC = () => {
   const [showRangeHeader, setShowRangeHeader] = useState(false);
   const [showRangeControls, setShowRangeControls] = useState(false);
   const [rangeRepeatCount, setRangeRepeatCount] = useState(1);
+  const [rangeLoopCount, setRangeLoopCount] = useState(1);
+  const [rangeEndAtPreset, setRangeEndAtPreset] = useState<'custom' | 'surah' | 'juz' | 'quran'>('custom');
   const [wordByWordMode, setWordByWordMode] = useState(() => {
     const saved = localStorage.getItem('quran-wbw-mode');
     return saved ? JSON.parse(saved) : false;
@@ -407,7 +409,7 @@ const SurahPage: React.FC = () => {
   // Cross-surah path used by RangePlayerControls.
   const handleRangePlayCrossSurah = useCallback(() => {
     if (!surahNumber) return;
-    startRangePlayback(rangeStartSurah, rangeStartAyah, rangeEndSurah, rangeEndAyah, rangeLoop, rangeRepeatCount);
+    startRangePlayback(rangeStartSurah, rangeStartAyah, rangeEndSurah, rangeEndAyah, rangeLoop, rangeRepeatCount, rangeLoopCount);
     setShowRangeHeader(true);
     setShowRangeControls(false);
     const startName = surahMap.get(rangeStartSurah)?.englishName || `Surah ${rangeStartSurah}`;
@@ -417,8 +419,9 @@ const SurahPage: React.FC = () => {
       ? `${startName} ${rangeStartAyah}–${rangeEndAyah}`
       : `${startName} ${rangeStartAyah} → ${endName} ${rangeEndAyah}`;
     const repeatInfo = rangeRepeatCount > 1 ? ` • ${rangeRepeatCount}x each` : '';
-    toast.info(`Playing ${summary}${rangeLoop ? ' (looping)' : ''}${repeatInfo}`);
-  }, [surahNumber, startRangePlayback, rangeStartSurah, rangeStartAyah, rangeEndSurah, rangeEndAyah, rangeLoop, rangeRepeatCount]);
+    const loopInfo = rangeLoop ? ' (looping)' : (rangeLoopCount > 1 ? ` • ${rangeLoopCount}x range` : '');
+    toast.info(`Playing ${summary}${loopInfo}${repeatInfo}`);
+  }, [surahNumber, startRangePlayback, rangeStartSurah, rangeStartAyah, rangeEndSurah, rangeEndAyah, rangeLoop, rangeRepeatCount, rangeLoopCount]);
 
   const handleRangePause = useCallback(() => {
     pauseAudio();
@@ -1043,6 +1046,8 @@ const SurahPage: React.FC = () => {
             rangeEndAyah={rangeEndAyah}
             rangeLoop={rangeLoop}
             rangeRepeatCount={rangeRepeatCount}
+            rangeLoopCount={rangeLoopCount}
+            rangeEndAtPreset={rangeEndAtPreset}
             showRangeControls={showRangeControls}
             rangePlaybackActive={rangePlaybackActive}
             isPlaying={isPlaying}
@@ -1054,6 +1059,8 @@ const SurahPage: React.FC = () => {
             onSetRangeEndAyah={setRangeEndAyah}
             onSetRangeLoop={setRangeLoop}
             onSetRangeRepeatCount={setRangeRepeatCount}
+            onSetRangeLoopCount={setRangeLoopCount}
+            onSetRangeEndAtPreset={setRangeEndAtPreset}
             onToggleControls={handleToggleRangeControls}
             onPlay={handleRangePlayAndClose}
             onPause={handleRangePause}

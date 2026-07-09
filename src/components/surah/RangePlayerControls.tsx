@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import { Play, Pause, X, ChevronRight, Settings2, RotateCcw, Check, Repeat1 } from 'lucide-react';
+import { Play, Pause, X, ChevronRight, Settings2, RotateCcw, Check, Repeat1, Repeat } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { surahMap } from '@/data/surahs';
+import { findJuzEnd, juzForAyah } from '@/data/juzStarts';
 import SurahPickerSheet from './SurahPickerSheet';
+
+export type RangeEndAtPreset = 'custom' | 'surah' | 'juz' | 'quran';
 
 interface RangePlayerControlsProps {
   /** Surah this page is rendering — used as a default and for the header label. */
@@ -18,6 +21,8 @@ interface RangePlayerControlsProps {
   rangeEndAyah: number;
   rangeLoop: boolean;
   rangeRepeatCount: number;
+  rangeLoopCount: number;
+  rangeEndAtPreset: RangeEndAtPreset;
   showRangeControls: boolean;
   rangePlaybackActive: boolean;
   isPlaying: boolean;
@@ -30,6 +35,8 @@ interface RangePlayerControlsProps {
   onSetRangeEndAyah: (v: number) => void;
   onSetRangeLoop: (v: boolean) => void;
   onSetRangeRepeatCount: (v: number) => void;
+  onSetRangeLoopCount: (v: number) => void;
+  onSetRangeEndAtPreset: (v: RangeEndAtPreset) => void;
   onToggleControls: () => void;
   onPlay: () => void;
   onPause: () => void;
@@ -50,6 +57,8 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
   rangeEndAyah,
   rangeLoop,
   rangeRepeatCount,
+  rangeLoopCount,
+  rangeEndAtPreset,
   showRangeControls,
   rangePlaybackActive,
   isPlaying,
@@ -61,6 +70,8 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
   onSetRangeEndAyah,
   onSetRangeLoop,
   onSetRangeRepeatCount,
+  onSetRangeLoopCount,
+  onSetRangeEndAtPreset,
   onToggleControls,
   onPlay,
   onPause,
@@ -69,6 +80,22 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
 }) => {
   const [startPickerOpen, setStartPickerOpen] = useState(false);
   const [endPickerOpen, setEndPickerOpen] = useState(false);
+
+  const applyEndAtPreset = (preset: RangeEndAtPreset) => {
+    onSetRangeEndAtPreset(preset);
+    if (preset === 'surah') {
+      onSetRangeEndSurah(rangeStartSurah);
+      onSetRangeEndAyah(ayahCountFor(rangeStartSurah));
+    } else if (preset === 'juz') {
+      const end = findJuzEnd(rangeStartSurah, rangeStartAyah);
+      onSetRangeEndSurah(end.surah);
+      onSetRangeEndAyah(end.ayah);
+    } else if (preset === 'quran') {
+      onSetRangeEndSurah(114);
+      onSetRangeEndAyah(ayahCountFor(114));
+    }
+    // 'custom' leaves values as-is
+  };
 
   const startTotal = ayahCountFor(rangeStartSurah);
   const endTotal = ayahCountFor(rangeEndSurah);
@@ -90,11 +117,33 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
     : `${surahNameFor(rangeStartSurah)} ${rangeStartAyah} → ${surahNameFor(rangeEndSurah)} ${rangeEndAyah}`;
 
   // Selecting a new start surah past the current end surah should bump end
-  // to keep the range valid.
+  // to keep the range valid. If an End-at preset is active, re-derive end.
+  const reapplyPresetForStart = (startSurah: number, startAyah: number) => {
+    if (rangeEndAtPreset === 'surah') {
+      onSetRangeEndSurah(startSurah);
+      onSetRangeEndAyah(ayahCountFor(startSurah));
+      return true;
+    }
+    if (rangeEndAtPreset === 'juz') {
+      const end = findJuzEnd(startSurah, startAyah);
+      onSetRangeEndSurah(end.surah);
+      onSetRangeEndAyah(end.ayah);
+      return true;
+    }
+    if (rangeEndAtPreset === 'quran') {
+      onSetRangeEndSurah(114);
+      onSetRangeEndAyah(ayahCountFor(114));
+      return true;
+    }
+    return false;
+  };
+
   const handlePickStartSurah = (n: number) => {
     onSetRangeStartSurah(n);
     const newStartTotal = ayahCountFor(n);
+    const nextStartAyah = rangeStartAyah > newStartTotal ? 1 : rangeStartAyah;
     if (rangeStartAyah > newStartTotal) onSetRangeStartAyah(1);
+    if (reapplyPresetForStart(n, nextStartAyah)) return;
     if (n > rangeEndSurah) {
       onSetRangeEndSurah(n);
       onSetRangeEndAyah(newStartTotal);
@@ -104,6 +153,7 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
   };
 
   const handlePickEndSurah = (n: number) => {
+    onSetRangeEndAtPreset('custom');
     onSetRangeEndSurah(n);
     const newEndTotal = ayahCountFor(n);
     if (rangeEndAyah > newEndTotal) onSetRangeEndAyah(newEndTotal);
@@ -182,6 +232,7 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
                 onValueChange={(v) => {
                   const next = v[0];
                   onSetRangeStartAyah(next);
+                  if (reapplyPresetForStart(rangeStartSurah, next)) return;
                   if (sameSurah && next > rangeEndAyah) onSetRangeEndAyah(next);
                 }}
                 min={1} max={startTotal} step={1} className="py-2"
@@ -189,13 +240,43 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
             </div>
           </div>
 
+          {/* ── END-AT PRESET ─────────────────────────────────────── */}
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">End at</p>
+            <div className="grid grid-cols-4 gap-1.5">
+              {([
+                { key: 'surah', label: 'Surah' },
+                { key: 'juz',   label: `Juz ${juzForAyah(rangeStartSurah, rangeStartAyah)}` },
+                { key: 'quran', label: 'Quran' },
+                { key: 'custom',label: 'Custom' },
+              ] as { key: RangeEndAtPreset; label: string }[]).map((p) => (
+                <button
+                  key={p.key}
+                  type="button"
+                  onClick={() => applyEndAtPreset(p.key)}
+                  className={cn(
+                    'text-xs font-medium py-2 rounded-lg border transition-colors',
+                    rangeEndAtPreset === p.key
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'bg-background text-foreground border-border/50 hover:bg-muted/40'
+                  )}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* ── END ──────────────────────────────────────────────── */}
-          <div className="space-y-3 bg-muted/30 rounded-xl p-3">
+          <div className={cn(
+            'space-y-3 bg-muted/30 rounded-xl p-3 transition-opacity',
+            rangeEndAtPreset !== 'custom' && 'opacity-60'
+          )}>
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">To</p>
 
             <button
               type="button"
-              onClick={() => setEndPickerOpen(true)}
+              onClick={() => { onSetRangeEndAtPreset('custom'); setEndPickerOpen(true); }}
               className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-background border border-border/50 hover:bg-muted/40 transition-colors"
             >
               <span className="text-sm text-muted-foreground">End Surah</span>
@@ -216,6 +297,7 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
                 value={[rangeEndAyah]}
                 onValueChange={(v) => {
                   const next = v[0];
+                  onSetRangeEndAtPreset('custom');
                   onSetRangeEndAyah(next);
                   if (sameSurah && next < rangeStartAyah) onSetRangeStartAyah(next);
                 }}
@@ -239,6 +321,28 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
             </div>
           </div>
 
+          {/* Repeat Whole Range */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Repeat className={cn("w-4 h-4", rangeLoopCount > 1 ? "text-primary" : "text-muted-foreground")} />
+                <span className="text-sm text-foreground font-medium">Repeat Whole Range</span>
+              </div>
+              <span className="text-sm font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                {rangeLoop ? '∞' : `${rangeLoopCount}x`}
+              </span>
+            </div>
+            <Slider
+              value={[rangeLoopCount]}
+              onValueChange={(value) => onSetRangeLoopCount(value[0])}
+              disabled={rangeLoop}
+              min={1} max={5} step={1} className="py-2"
+            />
+            <div className="flex justify-between text-xs text-muted-foreground px-1">
+              <span>1x</span><span>2x</span><span>3x</span><span>4x</span><span>5x</span>
+            </div>
+          </div>
+
           {/* Range summary */}
           <div className="bg-muted/50 rounded-xl p-3 text-center">
             <p className="text-sm text-muted-foreground">Selected Range</p>
@@ -246,6 +350,8 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
             <p className="text-xs text-muted-foreground">
               {totalVerses} {totalVerses === 1 ? 'verse' : 'verses'}
               {rangeRepeatCount > 1 && ` • ${rangeRepeatCount}x each`}
+              {!rangeLoop && rangeLoopCount > 1 && ` • ${rangeLoopCount}x range`}
+              {rangeLoop && ' • looping'}
             </p>
           </div>
 

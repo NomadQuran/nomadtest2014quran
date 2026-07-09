@@ -15,6 +15,10 @@ export interface RangePlaybackState {
   loop: boolean;
   repeatCount: number;
   currentRepeat: number;
+  /** How many times the whole range should play (default 1). */
+  rangeRepeatCount: number;
+  /** 1-based pass counter for the whole range. */
+  currentRangeRepeat: number;
   continueNextSurah: boolean;
 }
 
@@ -56,6 +60,7 @@ interface AudioContextType {
     ayahEnd: number,
     loop: boolean,
     repeatCount?: number,
+    rangeRepeatCount?: number,
   ) => void;
   stopRangePlayback: () => void;
   skipNextAyah: () => void;
@@ -296,6 +301,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     ayahEnd: number,
     loop: boolean,
     repeatCount: number,
+    rangeRepeatCount: number,
   ) => {
     const audio = ensureAudio();
     audio.onended = null;
@@ -321,6 +327,8 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       loop,
       repeatCount,
       currentRepeat: 1,
+      rangeRepeatCount,
+      currentRangeRepeat: 1,
       continueNextSurah: surahEnd > surahStart,
     });
 
@@ -332,8 +340,12 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       ayahEnd,
       loop,
       repeatCount,
+      rangeRepeatCount,
       onRepeatChange: (currentRepeat) => {
         setRangePlayback((prev) => prev ? { ...prev, currentRepeat } : prev);
+      },
+      onRangeRepeatChange: (currentRangeRepeat) => {
+        setRangePlayback((prev) => prev ? { ...prev, currentRangeRepeat } : prev);
       },
       onTrackChange: (track: SurahStreamTrack) => {
         setCurrentTrack({ surahNumber: track.surahNumber, ayahNumber: track.ayahNumber });
@@ -464,8 +476,9 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     ayahEnd: number,
     loop: boolean,
     repeatCount = 1,
+    rangeRepeatCount = 1,
   ) => {
-    startRangePlaybackDual(surahStart, ayahStart, surahEnd, ayahEnd, loop, repeatCount);
+    startRangePlaybackDual(surahStart, ayahStart, surahEnd, ayahEnd, loop, repeatCount, rangeRepeatCount);
   }, [startRangePlaybackDual]);
 
   const stopRangePlayback = useCallback(() => stopAudio(), [stopAudio]);
