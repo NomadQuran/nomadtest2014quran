@@ -664,7 +664,7 @@ export class SurahStreamPlayer {
     const repeatTotal = Math.max(1, this.opts.repeatCount ?? 1);
     if (
       this.destroyed ||
-      (repeatTotal <= 1 && !this.opts.loop) ||
+      (repeatTotal <= 1 && !this.opts.loop && (this.opts.rangeRepeatCount ?? 1) <= 1) ||
       this.audio.paused ||
       this.audio.seeking ||
       this.loopingRangeRestart ||
