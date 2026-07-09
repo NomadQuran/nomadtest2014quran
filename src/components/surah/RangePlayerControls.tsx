@@ -297,6 +297,28 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
             </div>
           </div>
 
+          {/* Repeat Whole Range */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Repeat className={cn("w-4 h-4", rangeLoopCount > 1 ? "text-primary" : "text-muted-foreground")} />
+                <span className="text-sm text-foreground font-medium">Repeat Whole Range</span>
+              </div>
+              <span className="text-sm font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                {rangeLoop ? '∞' : `${rangeLoopCount}x`}
+              </span>
+            </div>
+            <Slider
+              value={[rangeLoopCount]}
+              onValueChange={(value) => onSetRangeLoopCount(value[0])}
+              disabled={rangeLoop}
+              min={1} max={5} step={1} className="py-2"
+            />
+            <div className="flex justify-between text-xs text-muted-foreground px-1">
+              <span>1x</span><span>2x</span><span>3x</span><span>4x</span><span>5x</span>
+            </div>
+          </div>
+
           {/* Range summary */}
           <div className="bg-muted/50 rounded-xl p-3 text-center">
             <p className="text-sm text-muted-foreground">Selected Range</p>
@@ -304,6 +326,8 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
             <p className="text-xs text-muted-foreground">
               {totalVerses} {totalVerses === 1 ? 'verse' : 'verses'}
               {rangeRepeatCount > 1 && ` • ${rangeRepeatCount}x each`}
+              {!rangeLoop && rangeLoopCount > 1 && ` • ${rangeLoopCount}x range`}
+              {rangeLoop && ' • looping'}
             </p>
           </div>
 
