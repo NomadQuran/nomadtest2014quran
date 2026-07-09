@@ -779,7 +779,10 @@ export class SurahStreamPlayer {
   private advanceToNextSurah(): void {
     if (this.destroyed) return;
     if (this.currentSurah >= this.opts.surahEnd) {
-      if (this.opts.loop) {
+      const rangeTotal = Math.max(1, this.opts.rangeRepeatCount ?? 1);
+      if (this.opts.loop || this.currentRangeRepeat < rangeTotal) {
+        this.currentRangeRepeat += 1;
+        this.opts.onRangeRepeatChange?.(this.currentRangeRepeat, rangeTotal);
         this.loadSurah(this.opts.surahStart, this.opts.ayahStart);
       } else {
         this.opts.onEnded?.();
