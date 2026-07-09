@@ -57,6 +57,8 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
   rangeEndAyah,
   rangeLoop,
   rangeRepeatCount,
+  rangeLoopCount,
+  rangeEndAtPreset,
   showRangeControls,
   rangePlaybackActive,
   isPlaying,
@@ -68,6 +70,8 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
   onSetRangeEndAyah,
   onSetRangeLoop,
   onSetRangeRepeatCount,
+  onSetRangeLoopCount,
+  onSetRangeEndAtPreset,
   onToggleControls,
   onPlay,
   onPause,
@@ -76,6 +80,22 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
 }) => {
   const [startPickerOpen, setStartPickerOpen] = useState(false);
   const [endPickerOpen, setEndPickerOpen] = useState(false);
+
+  const applyEndAtPreset = (preset: RangeEndAtPreset) => {
+    onSetRangeEndAtPreset(preset);
+    if (preset === 'surah') {
+      onSetRangeEndSurah(rangeStartSurah);
+      onSetRangeEndAyah(ayahCountFor(rangeStartSurah));
+    } else if (preset === 'juz') {
+      const end = findJuzEnd(rangeStartSurah, rangeStartAyah);
+      onSetRangeEndSurah(end.surah);
+      onSetRangeEndAyah(end.ayah);
+    } else if (preset === 'quran') {
+      onSetRangeEndSurah(114);
+      onSetRangeEndAyah(ayahCountFor(114));
+    }
+    // 'custom' leaves values as-is
+  };
 
   const startTotal = ayahCountFor(rangeStartSurah);
   const endTotal = ayahCountFor(rangeEndSurah);
