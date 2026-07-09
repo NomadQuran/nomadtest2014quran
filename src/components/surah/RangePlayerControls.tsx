@@ -216,13 +216,43 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
             </div>
           </div>
 
+          {/* ── END-AT PRESET ─────────────────────────────────────── */}
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">End at</p>
+            <div className="grid grid-cols-4 gap-1.5">
+              {([
+                { key: 'surah', label: 'Surah' },
+                { key: 'juz',   label: `Juz ${juzForAyah(rangeStartSurah, rangeStartAyah)}` },
+                { key: 'quran', label: 'Quran' },
+                { key: 'custom',label: 'Custom' },
+              ] as { key: RangeEndAtPreset; label: string }[]).map((p) => (
+                <button
+                  key={p.key}
+                  type="button"
+                  onClick={() => applyEndAtPreset(p.key)}
+                  className={cn(
+                    'text-xs font-medium py-2 rounded-lg border transition-colors',
+                    rangeEndAtPreset === p.key
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'bg-background text-foreground border-border/50 hover:bg-muted/40'
+                  )}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* ── END ──────────────────────────────────────────────── */}
-          <div className="space-y-3 bg-muted/30 rounded-xl p-3">
+          <div className={cn(
+            'space-y-3 bg-muted/30 rounded-xl p-3 transition-opacity',
+            rangeEndAtPreset !== 'custom' && 'opacity-60'
+          )}>
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">To</p>
 
             <button
               type="button"
-              onClick={() => setEndPickerOpen(true)}
+              onClick={() => { onSetRangeEndAtPreset('custom'); setEndPickerOpen(true); }}
               className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-background border border-border/50 hover:bg-muted/40 transition-colors"
             >
               <span className="text-sm text-muted-foreground">End Surah</span>
@@ -243,6 +273,7 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
                 value={[rangeEndAyah]}
                 onValueChange={(v) => {
                   const next = v[0];
+                  onSetRangeEndAtPreset('custom');
                   onSetRangeEndAyah(next);
                   if (sameSurah && next < rangeStartAyah) onSetRangeStartAyah(next);
                 }}
