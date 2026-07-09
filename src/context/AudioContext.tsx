@@ -476,8 +476,9 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     ayahEnd: number,
     loop: boolean,
     repeatCount = 1,
+    rangeRepeatCount = 1,
   ) => {
-    startRangePlaybackDual(surahStart, ayahStart, surahEnd, ayahEnd, loop, repeatCount);
+    startRangePlaybackDual(surahStart, ayahStart, surahEnd, ayahEnd, loop, repeatCount, rangeRepeatCount);
   }, [startRangePlaybackDual]);
 
   const stopRangePlayback = useCallback(() => stopAudio(), [stopAudio]);
