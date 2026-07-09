@@ -241,6 +241,8 @@ const SurahPage: React.FC = () => {
   const [showRangeHeader, setShowRangeHeader] = useState(false);
   const [showRangeControls, setShowRangeControls] = useState(false);
   const [rangeRepeatCount, setRangeRepeatCount] = useState(1);
+  const [rangeLoopCount, setRangeLoopCount] = useState(1);
+  const [rangeEndAtPreset, setRangeEndAtPreset] = useState<'custom' | 'surah' | 'juz' | 'quran'>('custom');
   const [wordByWordMode, setWordByWordMode] = useState(() => {
     const saved = localStorage.getItem('quran-wbw-mode');
     return saved ? JSON.parse(saved) : false;
