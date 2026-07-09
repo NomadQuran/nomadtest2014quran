@@ -60,6 +60,7 @@ interface AudioContextType {
     ayahEnd: number,
     loop: boolean,
     repeatCount?: number,
+    rangeRepeatCount?: number,
   ) => void;
   stopRangePlayback: () => void;
   skipNextAyah: () => void;
