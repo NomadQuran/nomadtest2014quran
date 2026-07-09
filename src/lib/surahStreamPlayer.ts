@@ -49,8 +49,15 @@ export interface SurahStreamOptions {
   loop?: boolean;
   /** How many times to repeat each ayah before advancing. Default 1. */
   repeatCount?: number;
+  /**
+   * How many times to play the whole range before stopping (default 1).
+   * `loop: true` overrides this and plays forever.
+   */
+  rangeRepeatCount?: number;
   /** Called when the per-ayah repeat counter changes (1-based). */
   onRepeatChange?: (currentRepeat: number, total: number) => void;
+  /** Called when the whole-range repeat counter changes (1-based). */
+  onRangeRepeatChange?: (currentRepeat: number, total: number) => void;
   onTrackChange?: (track: SurahStreamTrack) => void;
   onPlay?: () => void;
   onPause?: () => void;
