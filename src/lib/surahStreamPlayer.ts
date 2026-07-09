@@ -212,7 +212,7 @@ export class SurahStreamPlayer {
   private async tryActivateMergedRangePlayback(): Promise<void> {
     // Loop + per-ayah repeats still need the per-surah timing engine,
     // so skip merged mode in those cases.
-    if (this.opts.loop || (this.opts.repeatCount ?? 1) > 1) return;
+    if (this.opts.loop || (this.opts.repeatCount ?? 1) > 1 || (this.opts.rangeRepeatCount ?? 1) > 1) return;
     try {
       const merged = await buildMergedRangeBlob(
         this.opts.reciterId,
