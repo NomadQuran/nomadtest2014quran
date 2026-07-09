@@ -598,7 +598,7 @@ export class SurahStreamPlayer {
     // ayah-boundary detection: per-ayah repeats (>1) OR range loop
     // (so the loop snaps back exactly at ayahEnd's end without bleeding
     // into the next ayah).
-    if ((this.opts.repeatCount ?? 1) > 1 || this.opts.loop) {
+    if ((this.opts.repeatCount ?? 1) > 1 || this.opts.loop || (this.opts.rangeRepeatCount ?? 1) > 1) {
       this.repeatBoundaryTimer = window.setInterval(() => {
         this.handleRepeatBoundary();
       }, 25);
