@@ -729,7 +729,10 @@ export class SurahStreamPlayer {
   }
 
   private handleRangeEnd(): void {
-    if (this.opts.loop) {
+    const rangeTotal = Math.max(1, this.opts.rangeRepeatCount ?? 1);
+    if (this.opts.loop || this.currentRangeRepeat < rangeTotal) {
+      this.currentRangeRepeat += 1;
+      this.opts.onRangeRepeatChange?.(this.currentRangeRepeat, rangeTotal);
       this.restartLoopRange();
     } else {
       this.audio.pause();
