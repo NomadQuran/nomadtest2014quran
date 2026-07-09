@@ -409,7 +409,7 @@ const SurahPage: React.FC = () => {
   // Cross-surah path used by RangePlayerControls.
   const handleRangePlayCrossSurah = useCallback(() => {
     if (!surahNumber) return;
-    startRangePlayback(rangeStartSurah, rangeStartAyah, rangeEndSurah, rangeEndAyah, rangeLoop, rangeRepeatCount);
+    startRangePlayback(rangeStartSurah, rangeStartAyah, rangeEndSurah, rangeEndAyah, rangeLoop, rangeRepeatCount, rangeLoopCount);
     setShowRangeHeader(true);
     setShowRangeControls(false);
     const startName = surahMap.get(rangeStartSurah)?.englishName || `Surah ${rangeStartSurah}`;
@@ -419,8 +419,9 @@ const SurahPage: React.FC = () => {
       ? `${startName} ${rangeStartAyah}–${rangeEndAyah}`
       : `${startName} ${rangeStartAyah} → ${endName} ${rangeEndAyah}`;
     const repeatInfo = rangeRepeatCount > 1 ? ` • ${rangeRepeatCount}x each` : '';
-    toast.info(`Playing ${summary}${rangeLoop ? ' (looping)' : ''}${repeatInfo}`);
-  }, [surahNumber, startRangePlayback, rangeStartSurah, rangeStartAyah, rangeEndSurah, rangeEndAyah, rangeLoop, rangeRepeatCount]);
+    const loopInfo = rangeLoop ? ' (looping)' : (rangeLoopCount > 1 ? ` • ${rangeLoopCount}x range` : '');
+    toast.info(`Playing ${summary}${loopInfo}${repeatInfo}`);
+  }, [surahNumber, startRangePlayback, rangeStartSurah, rangeStartAyah, rangeEndSurah, rangeEndAyah, rangeLoop, rangeRepeatCount, rangeLoopCount]);
 
   const handleRangePause = useCallback(() => {
     pauseAudio();
