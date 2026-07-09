@@ -15,6 +15,10 @@ export interface RangePlaybackState {
   loop: boolean;
   repeatCount: number;
   currentRepeat: number;
+  /** How many times the whole range should play (default 1). */
+  rangeRepeatCount: number;
+  /** 1-based pass counter for the whole range. */
+  currentRangeRepeat: number;
   continueNextSurah: boolean;
 }
 
