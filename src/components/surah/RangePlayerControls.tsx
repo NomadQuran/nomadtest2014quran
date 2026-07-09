@@ -117,11 +117,33 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
     : `${surahNameFor(rangeStartSurah)} ${rangeStartAyah} → ${surahNameFor(rangeEndSurah)} ${rangeEndAyah}`;
 
   // Selecting a new start surah past the current end surah should bump end
-  // to keep the range valid.
+  // to keep the range valid. If an End-at preset is active, re-derive end.
+  const reapplyPresetForStart = (startSurah: number, startAyah: number) => {
+    if (rangeEndAtPreset === 'surah') {
+      onSetRangeEndSurah(startSurah);
+      onSetRangeEndAyah(ayahCountFor(startSurah));
+      return true;
+    }
+    if (rangeEndAtPreset === 'juz') {
+      const end = findJuzEnd(startSurah, startAyah);
+      onSetRangeEndSurah(end.surah);
+      onSetRangeEndAyah(end.ayah);
+      return true;
+    }
+    if (rangeEndAtPreset === 'quran') {
+      onSetRangeEndSurah(114);
+      onSetRangeEndAyah(ayahCountFor(114));
+      return true;
+    }
+    return false;
+  };
+
   const handlePickStartSurah = (n: number) => {
     onSetRangeStartSurah(n);
     const newStartTotal = ayahCountFor(n);
+    const nextStartAyah = rangeStartAyah > newStartTotal ? 1 : rangeStartAyah;
     if (rangeStartAyah > newStartTotal) onSetRangeStartAyah(1);
+    if (reapplyPresetForStart(n, nextStartAyah)) return;
     if (n > rangeEndSurah) {
       onSetRangeEndSurah(n);
       onSetRangeEndAyah(newStartTotal);
@@ -131,6 +153,7 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
   };
 
   const handlePickEndSurah = (n: number) => {
+    onSetRangeEndAtPreset('custom');
     onSetRangeEndSurah(n);
     const newEndTotal = ayahCountFor(n);
     if (rangeEndAyah > newEndTotal) onSetRangeEndAyah(newEndTotal);
