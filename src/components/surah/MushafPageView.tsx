@@ -220,11 +220,24 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     return () => { cancelled = true; };
   }, [page, variant]);
 
+  // Track swipe direction so the page container can animate accordingly.
+  // 'next' = advancing (page + 1), 'prev' = going back (page - 1).
+  const [slideDir, setSlideDir] = useState<'next' | 'prev' | null>(null);
   const goPrev = useCallback(() => {
-    setPage((p) => (p <= 1 ? p : (triggerHaptic('light'), p - 1)));
+    setPage((p) => {
+      if (p <= 1) return p;
+      triggerHaptic('light');
+      setSlideDir('prev');
+      return p - 1;
+    });
   }, []);
   const goNext = useCallback(() => {
-    setPage((p) => (p >= TOTAL_PAGES ? p : (triggerHaptic('light'), p + 1)));
+    setPage((p) => {
+      if (p >= TOTAL_PAGES) return p;
+      triggerHaptic('light');
+      setSlideDir('next');
+      return p + 1;
+    });
   }, []);
 
   const swipe = useSwipeGesture({ onSwipeLeft: goPrev, onSwipeRight: goNext, threshold: 50 });
