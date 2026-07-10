@@ -27,7 +27,9 @@ const VARIANT_ORDER: MushafVariant[] = ['classic', 'madani', 'tajweed'];
 const pageUrl = (n: number, variant: MushafVariant) => {
   switch (variant) {
     case 'tajweed':
-      return `https://cdn.jsdelivr.net/gh/jahedev/tajweed-quran-pages@master/hafs/tajweed-${String(n).padStart(3, '0')}.jpg`;
+      // HiIAmMoot's tajweed mushaf: 604 pre-rendered pages (1340×1890 PNG)
+      // with matching per-word bounding-box metadata in glyphs.sql.
+      return `https://raw.githubusercontent.com/HiIAmMoot/quran-android-tajweed-page-provider/main/images/${String(n).padStart(3, '0')}.png`;
     case 'madani':
       return `https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/${n}.jpg`;
     case 'classic':
@@ -35,6 +37,7 @@ const pageUrl = (n: number, variant: MushafVariant) => {
       return `https://cdn.jsdelivr.net/gh/Five-Prayers/quran-pages@main/quran_pages/${n}.png`;
   }
 };
+
 
 // Fraction of source image (left, top, right, bottom) to trim off before display.
 // Tajweed source has marginal tafseer notes on the *outer* edge — which flips per
