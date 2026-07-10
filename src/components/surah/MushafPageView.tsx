@@ -10,6 +10,8 @@ import { useQuran } from '@/context/QuranContext';
 import MushafAyahSheet from './MushafAyahSheet';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import ReciterSelector from '@/components/settings/ReciterSelector';
+import { getAyahLineRectsForPage, prefetchTajweedGlyphs } from '@/lib/tajweedGlyphs';
+
 
 interface MushafPageViewProps {
   initialPage: number;
@@ -25,7 +27,9 @@ const VARIANT_ORDER: MushafVariant[] = ['classic', 'madani', 'tajweed'];
 const pageUrl = (n: number, variant: MushafVariant) => {
   switch (variant) {
     case 'tajweed':
-      return `https://cdn.jsdelivr.net/gh/jahedev/tajweed-quran-pages@master/hafs/tajweed-${String(n).padStart(3, '0')}.jpg`;
+      // HiIAmMoot's tajweed mushaf: 604 pre-rendered pages (1340×1890 PNG)
+      // with matching per-word bounding-box metadata in glyphs.sql.
+      return `https://raw.githubusercontent.com/HiIAmMoot/quran-android-tajweed-page-provider/main/images/${String(n).padStart(3, '0')}.png`;
     case 'madani':
       return `https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/${n}.jpg`;
     case 'classic':
@@ -33,6 +37,7 @@ const pageUrl = (n: number, variant: MushafVariant) => {
       return `https://cdn.jsdelivr.net/gh/Five-Prayers/quran-pages@main/quran_pages/${n}.png`;
   }
 };
+
 
 // Fraction of source image (left, top, right, bottom) to trim off before display.
 // Tajweed source has marginal tafseer notes on the *outer* edge — which flips per
@@ -58,27 +63,21 @@ const cropFor = (
   page: number,
   tajweed: { odd: number; even: number; vert: number },
 ): { l: number; t: number; r: number; b: number } => {
-  switch (variant) {
-    case 'tajweed': {
-      if (page <= 2) return { l: 0, t: 0, r: 0, b: 0 };
-      const oddPage = page % 2 === 1;
-      const outer = oddPage ? tajweed.odd : tajweed.even;
-      return oddPage
-        ? { l: 0.015, t: tajweed.vert, r: outer, b: tajweed.vert }
-        : { l: outer, t: tajweed.vert, r: 0.015, b: tajweed.vert };
-    }
-    default: return { l: 0, t: 0, r: 0, b: 0 };
-  }
+  // The new HiIAmMoot tajweed source is already cropped to the writing area
+  // and has matching per-word coordinates — no runtime crop needed.
+  void variant; void page; void tajweed;
+  return { l: 0, t: 0, r: 0, b: 0 };
 };
 
 const sourceAspectFor = (variant: MushafVariant) => {
   switch (variant) {
-    case 'tajweed': return 1792 / 2560;
+    case 'tajweed': return 1340 / 1890;
     case 'madani': return 807 / 1205;
     case 'classic':
     default: return 1280 / 2071;
   }
 };
+
 
 const aspectRatioFor = (
   variant: MushafVariant,
@@ -206,9 +205,22 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     else setShowChrome(true);
   }, [isPlaying]);
 
+  useEffect(() => { prefetchTajweedGlyphs(); }, []);
+
   useEffect(() => {
     let cancelled = false;
     setAnnotations([]);
+
+    if (variant === 'tajweed') {
+      // Derive per-line ayah boxes from the HiIAmMoot glyph metadata.
+      getAyahLineRectsForPage(page)
+        .then((rects) => {
+          if (!cancelled) setAnnotations(rects as DBAnnotation[]);
+        })
+        .catch(() => { /* ignore — annotations stay empty */ });
+      return () => { cancelled = true; };
+    }
+
     supabase
       .from('mushaf_annotations')
       .select('id, surah, ayah, x, y, width, height')
@@ -219,6 +231,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       });
     return () => { cancelled = true; };
   }, [page, variant]);
+
 
   // Track swipe direction so the page container can animate accordingly.
   // 'next' = advancing (page + 1), 'prev' = going back (page - 1).
@@ -466,15 +479,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             >
               <Palette className="w-5 h-5" />
             </button>
-            {variant === 'tajweed' && (
-              <button
-                onClick={(e) => { e.stopPropagation(); setShowCalibrator((v) => !v); }}
-                className={cn('p-2', showCalibrator ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
-                aria-label="Calibrate crop"
-              >
-                <SlidersHorizontal className="w-5 h-5" />
-              </button>
-            )}
+            {/* Tajweed crop calibrator removed — new HiIAmMoot source ships already-cropped pages with per-word coordinates. */}
+
             <button
               className="p-2 text-foreground/80 hover:text-foreground"
               aria-label="Translation"
