@@ -362,7 +362,14 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
               height: `${(1 / visH) * 100}%`,
             };
             return (
-              <div style={innerStyle}>
+              <div
+                key={`page-${page}`}
+                style={innerStyle}
+                className={cn(
+                  slideDir === 'next' && 'mushaf-slide-next',
+                  slideDir === 'prev' && 'mushaf-slide-prev',
+                )}
+              >
                 <img
                   key={`${variant}-${page}`}
                   src={pageUrl(page, variant)}
