@@ -63,27 +63,21 @@ const cropFor = (
   page: number,
   tajweed: { odd: number; even: number; vert: number },
 ): { l: number; t: number; r: number; b: number } => {
-  switch (variant) {
-    case 'tajweed': {
-      if (page <= 2) return { l: 0, t: 0, r: 0, b: 0 };
-      const oddPage = page % 2 === 1;
-      const outer = oddPage ? tajweed.odd : tajweed.even;
-      return oddPage
-        ? { l: 0.015, t: tajweed.vert, r: outer, b: tajweed.vert }
-        : { l: outer, t: tajweed.vert, r: 0.015, b: tajweed.vert };
-    }
-    default: return { l: 0, t: 0, r: 0, b: 0 };
-  }
+  // The new HiIAmMoot tajweed source is already cropped to the writing area
+  // and has matching per-word coordinates — no runtime crop needed.
+  void variant; void page; void tajweed;
+  return { l: 0, t: 0, r: 0, b: 0 };
 };
 
 const sourceAspectFor = (variant: MushafVariant) => {
   switch (variant) {
-    case 'tajweed': return 1792 / 2560;
+    case 'tajweed': return 1340 / 1890;
     case 'madani': return 807 / 1205;
     case 'classic':
     default: return 1280 / 2071;
   }
 };
+
 
 const aspectRatioFor = (
   variant: MushafVariant,
