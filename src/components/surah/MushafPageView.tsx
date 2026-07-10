@@ -479,15 +479,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             >
               <Palette className="w-5 h-5" />
             </button>
-            {variant === 'tajweed' && (
-              <button
-                onClick={(e) => { e.stopPropagation(); setShowCalibrator((v) => !v); }}
-                className={cn('p-2', showCalibrator ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
-                aria-label="Calibrate crop"
-              >
-                <SlidersHorizontal className="w-5 h-5" />
-              </button>
-            )}
+            {/* Tajweed crop calibrator removed — new HiIAmMoot source ships already-cropped pages with per-word coordinates. */}
+
             <button
               className="p-2 text-foreground/80 hover:text-foreground"
               aria-label="Translation"
