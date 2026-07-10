@@ -400,11 +400,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                       onContextMenu={(e) => e.preventDefault()}
                       aria-label={`Ayah ${a.surah}:${a.ayah}`}
                       className={cn(
-                        'absolute transition-colors duration-150 rounded-sm',
+                        'absolute mushaf-ayah-highlight rounded-sm',
                         highlighted
                           ? 'bg-amber-400/30 ring-2 ring-amber-500/60'
                           : isPlayingAyah
-                            ? 'bg-emerald-400/30'
+                            ? 'bg-emerald-400/30 ring-2 ring-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.35)]'
                             : 'active:bg-amber-400/20'
                       )}
                       style={{
