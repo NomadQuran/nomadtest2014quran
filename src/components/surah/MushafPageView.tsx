@@ -220,11 +220,24 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     return () => { cancelled = true; };
   }, [page, variant]);
 
+  // Track swipe direction so the page container can animate accordingly.
+  // 'next' = advancing (page + 1), 'prev' = going back (page - 1).
+  const [slideDir, setSlideDir] = useState<'next' | 'prev' | null>(null);
   const goPrev = useCallback(() => {
-    setPage((p) => (p <= 1 ? p : (triggerHaptic('light'), p - 1)));
+    setPage((p) => {
+      if (p <= 1) return p;
+      triggerHaptic('light');
+      setSlideDir('prev');
+      return p - 1;
+    });
   }, []);
   const goNext = useCallback(() => {
-    setPage((p) => (p >= TOTAL_PAGES ? p : (triggerHaptic('light'), p + 1)));
+    setPage((p) => {
+      if (p >= TOTAL_PAGES) return p;
+      triggerHaptic('light');
+      setSlideDir('next');
+      return p + 1;
+    });
   }, []);
 
   const swipe = useSwipeGesture({ onSwipeLeft: goPrev, onSwipeRight: goNext, threshold: 50 });
@@ -349,7 +362,14 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
               height: `${(1 / visH) * 100}%`,
             };
             return (
-              <div style={innerStyle}>
+              <div
+                key={`page-${page}`}
+                style={innerStyle}
+                className={cn(
+                  slideDir === 'next' && 'mushaf-slide-next',
+                  slideDir === 'prev' && 'mushaf-slide-prev',
+                )}
+              >
                 <img
                   key={`${variant}-${page}`}
                   src={pageUrl(page, variant)}
@@ -380,11 +400,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                       onContextMenu={(e) => e.preventDefault()}
                       aria-label={`Ayah ${a.surah}:${a.ayah}`}
                       className={cn(
-                        'absolute transition-colors duration-150 rounded-sm',
+                        'absolute mushaf-ayah-highlight rounded-sm',
                         highlighted
                           ? 'bg-amber-400/30 ring-2 ring-amber-500/60'
                           : isPlayingAyah
-                            ? 'bg-emerald-400/30'
+                            ? 'bg-emerald-400/30 ring-2 ring-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.35)]'
                             : 'active:bg-amber-400/20'
                       )}
                       style={{
