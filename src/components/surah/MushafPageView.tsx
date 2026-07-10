@@ -10,6 +10,8 @@ import { useQuran } from '@/context/QuranContext';
 import MushafAyahSheet from './MushafAyahSheet';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import ReciterSelector from '@/components/settings/ReciterSelector';
+import { getAyahLineRectsForPage, prefetchTajweedGlyphs } from '@/lib/tajweedGlyphs';
+
 
 interface MushafPageViewProps {
   initialPage: number;
