@@ -205,9 +205,22 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     else setShowChrome(true);
   }, [isPlaying]);
 
+  useEffect(() => { prefetchTajweedGlyphs(); }, []);
+
   useEffect(() => {
     let cancelled = false;
     setAnnotations([]);
+
+    if (variant === 'tajweed') {
+      // Derive per-line ayah boxes from the HiIAmMoot glyph metadata.
+      getAyahLineRectsForPage(page)
+        .then((rects) => {
+          if (!cancelled) setAnnotations(rects as DBAnnotation[]);
+        })
+        .catch(() => { /* ignore — annotations stay empty */ });
+      return () => { cancelled = true; };
+    }
+
     supabase
       .from('mushaf_annotations')
       .select('id, surah, ayah, x, y, width, height')
@@ -218,6 +231,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       });
     return () => { cancelled = true; };
   }, [page, variant]);
+
 
   // Track swipe direction so the page container can animate accordingly.
   // 'next' = advancing (page + 1), 'prev' = going back (page - 1).
