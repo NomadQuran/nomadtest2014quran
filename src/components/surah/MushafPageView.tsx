@@ -284,14 +284,21 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     longPressTimer.current = window.setTimeout(() => {
       longPressFired.current = true;
       triggerHaptic('medium');
-      setPressedId(a.id);
-      setSelectedVerse(`${a.surah}:${a.ayah}`);
+      // Defer the state update by one frame so the pending pointerup/click
+      // from the long-press gesture fires BEFORE the sheet mounts its
+      // outside-interaction listeners — otherwise Radix treats that trailing
+      // pointerup as an "outside click" and immediately closes the sheet.
+      requestAnimationFrame(() => {
+        setPressedId(a.id);
+        setSelectedVerse(`${a.surah}:${a.ayah}`);
+      });
     }, LONG_PRESS_MS);
   };
 
   const cancelPress = () => {
     clearLongPress();
   };
+
 
   // Double-tap detection per ayah — second tap within 300ms plays that ayah only.
   const lastTapRef = useRef<{ id: string; t: number } | null>(null);
