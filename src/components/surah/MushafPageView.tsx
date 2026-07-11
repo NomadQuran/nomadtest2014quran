@@ -293,7 +293,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     clearLongPress();
   };
 
-  const handleAyahClick = (e: React.MouseEvent) => {
+  // Double-tap detection per ayah — second tap within 300ms plays that ayah only.
+  const lastTapRef = useRef<{ id: string; t: number } | null>(null);
+  const DOUBLE_TAP_MS = 300;
+
+  const handleAyahClick = (e: React.MouseEvent, a: DBAnnotation) => {
     // A short tap on an ayah acts like a page tap — toggle chrome.
     // Long press already handled by timer.
     if (longPressFired.current) {
@@ -301,6 +305,18 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       longPressFired.current = false;
       return;
     }
+    const now = Date.now();
+    const last = lastTapRef.current;
+    if (last && last.id === a.id && now - last.t < DOUBLE_TAP_MS) {
+      // Double tap → play this single ayah.
+      e.stopPropagation();
+      lastTapRef.current = null;
+      triggerHaptic('medium');
+      stopRangePlayback();
+      playAyah(a.surah, a.ayah);
+      return;
+    }
+    lastTapRef.current = { id: a.id, t: now };
     // let click bubble to root -> toggles chrome
   };
 
@@ -409,7 +425,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                   return (
                     <button
                       key={a.id}
-                      onClick={handleAyahClick}
+                      onClick={(e) => handleAyahClick(e, a)}
                       onPointerDown={(e) => { e.stopPropagation(); startPress(a); }}
                       onPointerUp={cancelPress}
                       onPointerLeave={cancelPress}
