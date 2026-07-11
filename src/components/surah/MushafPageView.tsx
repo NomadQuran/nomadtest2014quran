@@ -509,6 +509,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
               <Palette className="w-5 h-5" />
             </button>
             {/* Tajweed crop calibrator removed — new HiIAmMoot source ships already-cropped pages with per-word coordinates. */}
+            {variant === 'tajweed' && (
+              <button
+                onClick={(e) => { e.stopPropagation(); setDebugOverlay((v) => !v); }}
+                className={cn('p-2', debugOverlay ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
+                aria-label="Toggle tajweed overlay debug"
+                aria-pressed={debugOverlay}
+                title={debugOverlay ? 'Hide ayah box overlay' : 'Show ayah box overlay'}
+              >
+                <Bug className="w-5 h-5" />
+              </button>
+            )}
 
             <button
               className="p-2 text-foreground/80 hover:text-foreground"
