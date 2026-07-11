@@ -434,7 +434,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                       key={a.id}
                       onClick={(e) => handleAyahClick(e, a)}
                       onPointerDown={(e) => { e.stopPropagation(); startPress(a); }}
-                      onPointerUp={cancelPress}
+                      onPointerUp={(e) => { if (longPressFired.current) e.stopPropagation(); cancelPress(); }}
                       onPointerLeave={cancelPress}
                       onPointerCancel={cancelPress}
                       onContextMenu={(e) => e.preventDefault()}
