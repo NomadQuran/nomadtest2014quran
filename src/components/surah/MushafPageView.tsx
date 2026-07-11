@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, ChevronLeft, Bookmark, Globe, MoreVertical, Play, Pause, ChevronDown, Palette, SlidersHorizontal, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2 } from 'lucide-react';
+import { Loader2, ChevronLeft, Bookmark, Globe, MoreVertical, Play, Pause, ChevronDown, Palette, SlidersHorizontal, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug } from 'lucide-react';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { surahMap } from '@/data/surahs';
@@ -178,6 +178,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   const [tajweedCrop, setTajweedCrop] = useState(() => readTajweedCrop());
   const [showCalibrator, setShowCalibrator] = useState(false);
+  const [debugOverlay, setDebugOverlay] = useState<boolean>(() => localStorage.getItem('mushaf-debug-overlay') === '1');
+  useEffect(() => { localStorage.setItem('mushaf-debug-overlay', debugOverlay ? '1' : '0'); }, [debugOverlay]);
   const updateTajweedCrop = (patch: Partial<typeof tajweedCrop>) => {
     setTajweedCrop((prev) => {
       const next = { ...prev, ...patch };
@@ -402,6 +404,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                     isPlaying &&
                     currentTrack?.surahNumber === a.surah &&
                     currentTrack?.ayahNumber === a.ayah;
+                  // Deterministic hue per ayah so boxes are easy to tell apart in debug mode.
+                  const hue = ((a.surah * 47) + (a.ayah * 113)) % 360;
                   return (
                     <button
                       key={a.id}
@@ -414,11 +418,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                       aria-label={`Ayah ${a.surah}:${a.ayah}`}
                       className={cn(
                         'absolute mushaf-ayah-highlight rounded-sm',
-                        highlighted
+                        !debugOverlay && (highlighted
                           ? 'bg-amber-400/30 ring-2 ring-amber-500/60'
                           : isPlayingAyah
                             ? 'bg-emerald-400/30 ring-2 ring-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.35)]'
-                            : 'active:bg-amber-400/20'
+                            : 'active:bg-amber-400/20')
                       )}
                       style={{
                         left: `${a.x}%`,
@@ -427,10 +431,35 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                         height: `${a.height}%`,
                         touchAction: 'manipulation',
                         WebkitTouchCallout: 'none',
+                        ...(debugOverlay ? {
+                          backgroundColor: `hsla(${hue}, 90%, 55%, 0.18)`,
+                          boxShadow: `inset 0 0 0 1px hsla(${hue}, 90%, 45%, 0.9)`,
+                        } : null),
                       }}
-                    />
+                    >
+                      {debugOverlay && (
+                        <span
+                          className="absolute top-0 left-0 px-1 py-[1px] text-[9px] font-bold leading-none rounded-br-sm pointer-events-none"
+                          style={{
+                            backgroundColor: `hsla(${hue}, 90%, 30%, 0.95)`,
+                            color: 'white',
+                          }}
+                        >
+                          {a.surah}:{a.ayah}
+                        </span>
+                      )}
+                    </button>
                   );
                 })}
+
+                {debugOverlay && loaded && (
+                  <div
+                    className="absolute top-1 left-1 px-2 py-1 rounded bg-black/70 text-white text-[10px] font-mono leading-tight pointer-events-none z-10"
+                  >
+                    <div>DBG · page {page} · {variant}</div>
+                    <div>{annotations.length} ayah box{annotations.length === 1 ? '' : 'es'}</div>
+                  </div>
+                )}
               </div>
             );
           })()}
@@ -480,6 +509,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
               <Palette className="w-5 h-5" />
             </button>
             {/* Tajweed crop calibrator removed — new HiIAmMoot source ships already-cropped pages with per-word coordinates. */}
+            {variant === 'tajweed' && (
+              <button
+                onClick={(e) => { e.stopPropagation(); setDebugOverlay((v) => !v); }}
+                className={cn('p-2', debugOverlay ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
+                aria-label="Toggle tajweed overlay debug"
+                aria-pressed={debugOverlay}
+                title={debugOverlay ? 'Hide ayah box overlay' : 'Show ayah box overlay'}
+              >
+                <Bug className="w-5 h-5" />
+              </button>
+            )}
 
             <button
               className="p-2 text-foreground/80 hover:text-foreground"
