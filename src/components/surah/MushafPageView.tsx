@@ -178,6 +178,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   const [tajweedCrop, setTajweedCrop] = useState(() => readTajweedCrop());
   const [showCalibrator, setShowCalibrator] = useState(false);
+  const [debugOverlay, setDebugOverlay] = useState<boolean>(() => localStorage.getItem('mushaf-debug-overlay') === '1');
+  useEffect(() => { localStorage.setItem('mushaf-debug-overlay', debugOverlay ? '1' : '0'); }, [debugOverlay]);
   const updateTajweedCrop = (patch: Partial<typeof tajweedCrop>) => {
     setTajweedCrop((prev) => {
       const next = { ...prev, ...patch };
