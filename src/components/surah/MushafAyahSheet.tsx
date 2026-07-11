@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 interface MushafAyahSheetProps {
   verseKey: string | null;
   onClose: () => void;
+  openedAt?: number;
 }
 
 interface AyahPayload {
@@ -77,7 +78,9 @@ function toggleBookmark(surahNum: number, ayahNum: number): boolean {
   } catch { return false; }
 }
 
-const MushafAyahSheet: React.FC<MushafAyahSheetProps> = ({ verseKey, onClose }) => {
+const INITIAL_BACKDROP_GUARD_MS = 650;
+
+const MushafAyahSheet: React.FC<MushafAyahSheetProps> = ({ verseKey, onClose, openedAt = 0 }) => {
   const [data, setData] = useState<AyahPayload | null>(null);
   const [loading, setLoading] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
@@ -126,6 +129,20 @@ const MushafAyahSheet: React.FC<MushafAyahSheetProps> = ({ verseKey, onClose }) 
     navigate(`/surah/${surahNum}?ayah=${ayahNum}`);
   };
 
+  const shouldIgnoreInitialBackdrop = () => openedAt > 0 && Date.now() - openedAt < INITIAL_BACKDROP_GUARD_MS;
+
+  const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    event.stopPropagation();
+    if (shouldIgnoreInitialBackdrop()) return;
+    onClose();
+  };
+
+  const guardInitialBackdropRelease = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!shouldIgnoreInitialBackdrop()) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
   const actions = [
     {
       label: showPause ? 'Pause' : 'Play',
@@ -142,7 +159,12 @@ const MushafAyahSheet: React.FC<MushafAyahSheetProps> = ({ verseKey, onClose }) 
 
   return (
     <div className="fixed inset-0 z-[300] flex items-end justify-center animate-in fade-in duration-150">
-      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
+      <div
+        className="absolute inset-0 bg-black/60"
+        onPointerDown={guardInitialBackdropRelease}
+        onPointerUp={guardInitialBackdropRelease}
+        onClick={handleBackdropClick}
+      />
       <div
         className="relative w-full max-w-lg rounded-t-3xl border-t border-x border-border/60 shadow-2xl animate-in slide-in-from-bottom duration-200"
         style={{
