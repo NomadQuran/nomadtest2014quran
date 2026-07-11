@@ -313,7 +313,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       lastTapRef.current = null;
       triggerHaptic('medium');
       stopRangePlayback();
-      playAyah({ surahNumber: a.surah, ayahNumber: a.ayah });
+      playAyah(a.surah, a.ayah);
       return;
     }
     lastTapRef.current = { id: a.id, t: now };
