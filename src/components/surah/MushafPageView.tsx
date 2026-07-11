@@ -141,6 +141,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [loaded, setLoaded] = useState(false);
   const [annotations, setAnnotations] = useState<DBAnnotation[]>([]);
   const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
+  const [ayahSheetOpenedAt, setAyahSheetOpenedAt] = useState(0);
   const [pressedId, setPressedId] = useState<string | null>(null);
   const [showReciterSheet, setShowReciterSheet] = useState(false);
   const [showRangeSheet, setShowRangeSheet] = useState(false);
@@ -289,6 +290,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       // outside-interaction listeners — otherwise Radix treats that trailing
       // pointerup as an "outside click" and immediately closes the sheet.
       requestAnimationFrame(() => {
+        setAyahSheetOpenedAt(Date.now());
         setPressedId(a.id);
         setSelectedVerse(`${a.surah}:${a.ayah}`);
       });
@@ -722,6 +724,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
       <MushafAyahSheet
         verseKey={selectedVerse}
+        openedAt={ayahSheetOpenedAt}
         onClose={() => { setSelectedVerse(null); setPressedId(null); }}
       />
 
