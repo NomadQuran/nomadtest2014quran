@@ -406,8 +406,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                 key={`page-${page}`}
                 style={innerStyle}
                 className={cn(
-                  slideDir === 'next' && 'mushaf-slide-next',
-                  slideDir === 'prev' && 'mushaf-slide-prev',
+                  // Flip the transition animation order vs. the navigation
+                  // direction so the page visually enters from the opposite side.
+                  slideDir === 'next' && 'mushaf-slide-prev',
+                  slideDir === 'prev' && 'mushaf-slide-next',
                 )}
               >
                 <img
