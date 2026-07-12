@@ -1,0 +1,175 @@
+import React, { useEffect, useState } from 'react';
+import { Bookmark, Highlighter, Share2, Globe, Play, Pause, Loader2 } from 'lucide-react';
+import { useAudio } from '@/context/AudioContext';
+import { useNavigate } from 'react-router-dom';
+import { surahMap } from '@/data/surahs';
+import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
+
+export interface MushafAyahPopupTarget {
+  surah: number;
+  ayah: number;
+  /** Percent coords of the ayah box within the mushaf page container. */
+  x: number; y: number; width: number; height: number;
+}
+
+interface Props {
+  target: MushafAyahPopupTarget | null;
+  onClose: () => void;
+}
+
+const HIGHLIGHTS_KEY = 'mushaf-highlights';
+
+const readSet = (k: string): Set<string> => {
+  try {
+    const raw = localStorage.getItem(k);
+    if (!raw) return new Set();
+    const p = JSON.parse(raw);
+    return new Set(Array.isArray(p) ? p : []);
+  } catch { return new Set(); }
+};
+const writeSet = (k: string, s: Set<string>) => {
+  try { localStorage.setItem(k, JSON.stringify([...s])); } catch {}
+};
+
+const isBookmarked = (s: number, a: number) => {
+  try {
+    const raw = localStorage.getItem('ayah-bookmarks');
+    if (!raw) return false;
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) && arr.some((b: any) => b.surahNumber === s && b.ayahNumber === a);
+  } catch { return false; }
+};
+const toggleBookmark = (s: number, a: number): boolean => {
+  try {
+    const raw = localStorage.getItem('ayah-bookmarks');
+    const arr: any[] = raw ? JSON.parse(raw) : [];
+    const exists = arr.some((b: any) => b.surahNumber === s && b.ayahNumber === a);
+    const next = exists
+      ? arr.filter((b: any) => !(b.surahNumber === s && b.ayahNumber === a))
+      : [{ surahNumber: s, ayahNumber: a, timestamp: Date.now() }, ...arr];
+    localStorage.setItem('ayah-bookmarks', JSON.stringify(next));
+    return !exists;
+  } catch { return false; }
+};
+
+const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
+  const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio } = useAudio();
+  const navigate = useNavigate();
+  const [bookmarked, setBookmarked] = useState(false);
+  const [highlighted, setHighlighted] = useState(false);
+
+  useEffect(() => {
+    if (!target) return;
+    setBookmarked(isBookmarked(target.surah, target.ayah));
+    setHighlighted(readSet(HIGHLIGHTS_KEY).has(`${target.surah}:${target.ayah}`));
+  }, [target]);
+
+  if (!target) return null;
+
+  const { surah, ayah, x, y, width, height } = target;
+  const key = `${surah}:${ayah}`;
+  const isThisTrack = currentTrack?.surahNumber === surah && currentTrack?.ayahNumber === ayah;
+  const showPause = isThisTrack && isPlaying;
+  const loadingThis = isLoading && isThisTrack;
+
+  // Place above the box if there's room, otherwise below.
+  const placeAbove = y > 18;
+  const centerX = x + width / 2;
+  const popupStyle: React.CSSProperties = placeAbove
+    ? { left: `${centerX}%`, top: `${y}%`, transform: 'translate(-50%, calc(-100% - 8px))' }
+    : { left: `${centerX}%`, top: `${y + height}%`, transform: 'translate(-50%, 8px)' };
+
+  const caretStyle: React.CSSProperties = placeAbove
+    ? { left: '50%', bottom: -5, transform: 'translateX(-50%) rotate(45deg)' }
+    : { left: '50%', top: -5, transform: 'translateX(-50%) rotate(45deg)' };
+
+  const handlePlay = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (showPause) pauseAudio();
+    else playAyah(surah, ayah);
+  };
+  const handleBookmark = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const on = toggleBookmark(surah, ayah);
+    setBookmarked(on);
+    toast.success(on ? 'Bookmarked' : 'Bookmark removed');
+  };
+  const handleHighlight = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const set = readSet(HIGHLIGHTS_KEY);
+    if (set.has(key)) { set.delete(key); setHighlighted(false); toast.success('Highlight removed'); }
+    else { set.add(key); setHighlighted(true); toast.success('Highlighted'); }
+    writeSet(HIGHLIGHTS_KEY, set);
+  };
+  const handleShare = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const s = surahMap.get(surah);
+    const url = `${window.location.origin}/surah/${surah}?ayah=${ayah}`;
+    const title = `${s?.englishName ?? `Surah ${surah}`} · Ayah ${ayah}`;
+    try {
+      if (navigator.share) await navigator.share({ title, url });
+      else { await navigator.clipboard.writeText(url); toast.success('Link copied'); }
+    } catch { /* user cancelled */ }
+  };
+  const handleTranslation = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onClose();
+    navigate(`/surah/${surah}?ayah=${ayah}`);
+  };
+
+  const actions = [
+    { label: 'Bookmark', icon: Bookmark, onClick: handleBookmark, active: bookmarked, fill: bookmarked },
+    { label: 'Highlight', icon: Highlighter, onClick: handleHighlight, active: highlighted, fill: false },
+    { label: 'Share', icon: Share2, onClick: handleShare, active: false, fill: false },
+    { label: 'Translation', icon: Globe, onClick: handleTranslation, active: false, fill: false },
+    {
+      label: showPause ? 'Pause' : 'Play',
+      icon: loadingThis ? Loader2 : showPause ? Pause : Play,
+      onClick: handlePlay,
+      active: isThisTrack,
+      fill: !loadingThis,
+      spin: loadingThis,
+    },
+  ];
+
+  return (
+    <>
+      {/* Invisible click-catcher — dismisses on outside tap without darkening. */}
+      <div
+        className="absolute inset-0 z-40"
+        onClick={(e) => { e.stopPropagation(); onClose(); }}
+        onPointerDown={(e) => e.stopPropagation()}
+      />
+      <div
+        className="absolute z-50 animate-in fade-in zoom-in-95 duration-100"
+        style={popupStyle}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="relative flex items-center gap-0.5 rounded-xl px-1.5 py-1.5 shadow-2xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] ring-1 ring-black/10">
+          {actions.map(({ label, icon: Icon, onClick, active, fill, spin }) => (
+            <button
+              key={label}
+              onClick={onClick}
+              aria-label={label}
+              className={cn(
+                'w-10 h-10 flex items-center justify-center rounded-lg transition-colors',
+                'hover:bg-white/15 active:bg-white/25',
+                active && 'bg-white/20',
+              )}
+            >
+              <Icon className={cn('w-[18px] h-[18px]', spin && 'animate-spin', fill && active && Icon === Bookmark && 'fill-current')} />
+            </button>
+          ))}
+          <span
+            aria-hidden
+            className="absolute w-2.5 h-2.5 bg-[hsl(var(--primary))]"
+            style={caretStyle}
+          />
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default MushafAyahPopup;
