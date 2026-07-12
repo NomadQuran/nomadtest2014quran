@@ -482,6 +482,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                     <div>{annotations.length} ayah box{annotations.length === 1 ? '' : 'es'}</div>
                   </div>
                 )}
+
+                <MushafAyahPopup
+                  target={popupTarget}
+                  onClose={() => { setPopupTarget(null); setPressedId(null); }}
+                />
               </div>
             );
           })()}
@@ -719,11 +724,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         </div>
       )}
 
-      <MushafAyahSheet
-        verseKey={selectedVerse}
-        openedAt={ayahSheetOpenedAt}
-        onClose={() => { setSelectedVerse(null); setPressedId(null); }}
-      />
+
+
 
       <Sheet open={showReciterSheet} onOpenChange={setShowReciterSheet}>
         <SheetContent
