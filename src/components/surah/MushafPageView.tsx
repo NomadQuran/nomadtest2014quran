@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { useAudio } from '@/context/AudioContext';
 import { useQuran } from '@/context/QuranContext';
-import MushafAyahSheet from './MushafAyahSheet';
+import MushafAyahPopup, { type MushafAyahPopupTarget } from './MushafAyahPopup';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import ReciterSelector from '@/components/settings/ReciterSelector';
 import { getAyahLineRectsForPage, prefetchTajweedGlyphs } from '@/lib/tajweedGlyphs';
@@ -140,8 +140,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [showChrome, setShowChrome] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const [annotations, setAnnotations] = useState<DBAnnotation[]>([]);
-  const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
-  const [ayahSheetOpenedAt, setAyahSheetOpenedAt] = useState(0);
+  const [popupTarget, setPopupTarget] = useState<MushafAyahPopupTarget | null>(null);
   const [pressedId, setPressedId] = useState<string | null>(null);
   const [showReciterSheet, setShowReciterSheet] = useState(false);
   const [showRangeSheet, setShowRangeSheet] = useState(false);
@@ -285,14 +284,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     longPressTimer.current = window.setTimeout(() => {
       longPressFired.current = true;
       triggerHaptic('medium');
-      // Defer the state update by one frame so the pending pointerup/click
-      // from the long-press gesture fires BEFORE the sheet mounts its
-      // outside-interaction listeners — otherwise Radix treats that trailing
-      // pointerup as an "outside click" and immediately closes the sheet.
-      requestAnimationFrame(() => {
-        setAyahSheetOpenedAt(Date.now());
-        setPressedId(a.id);
-        setSelectedVerse(`${a.surah}:${a.ayah}`);
+      setPressedId(a.id);
+      setPopupTarget({
+        surah: a.surah, ayah: a.ayah,
+        x: a.x, y: a.y, width: a.width, height: a.height,
       });
     }, LONG_PRESS_MS);
   };
