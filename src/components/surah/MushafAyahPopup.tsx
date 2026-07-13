@@ -174,6 +174,11 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
         onPointerDown={(e) => e.stopPropagation()}
       />
       <div
+        ref={popupRef}
+        className="absolute z-50 animate-in fade-in zoom-in-95 duration-100"
+        style={popupStyle}
+        onClick={(e) => e.stopPropagation()}
+      >
         className="absolute z-50 animate-in fade-in zoom-in-95 duration-100"
         style={popupStyle}
         onClick={(e) => e.stopPropagation()}
