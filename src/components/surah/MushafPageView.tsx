@@ -246,8 +246,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     let cancelled = false;
     setAnnotations([]);
 
-    if (variant === 'tajweed') {
-      // Derive per-line ayah boxes from the HiIAmMoot glyph metadata.
+    if (variant === 'tajweed' || variant === 'classic') {
+      // Reuse the HiIAmMoot glyph metadata for both the tajweed pages and the
+      // black & white classic pages (they share the same 15-line Madani layout;
+      // classic is cropped to align with tajweed coordinates).
       getAyahLineRectsForPage(page)
         .then((rects) => {
           if (!cancelled) setAnnotations(rects as DBAnnotation[]);
