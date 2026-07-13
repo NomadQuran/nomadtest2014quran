@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Bookmark, Highlighter, Share2, Globe, Play, Pause, Loader2 } from 'lucide-react';
 import { useAudio } from '@/context/AudioContext';
+import { useQuran } from '@/context/QuranContext';
+import { useQuranData } from '@/hooks/useQuranData';
 import { useNavigate } from 'react-router-dom';
 import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
