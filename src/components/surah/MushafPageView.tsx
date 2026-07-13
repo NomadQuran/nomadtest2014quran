@@ -58,14 +58,35 @@ const readTajweedCrop = () => {
   };
 };
 
+// Classic (Five-Prayers 1280×2071) source is taller than the tajweed writing
+// area (1340×1890). To reuse the tajweed glyph coords we crop the classic
+// image so its remaining aspect matches tajweed's (~0.709), then apply the
+// same per-word percentages on top.
+const CLASSIC_CROP_DEFAULTS = { l: 0.01, r: 0.01, t: 0.075, b: 0.075 };
+
+const readClassicCrop = () => {
+  const parse = (k: string, d: number) => {
+    const v = parseFloat(localStorage.getItem(k) || '');
+    return Number.isFinite(v) ? v : d;
+  };
+  return {
+    l: parse('mushaf-classic-crop-l', CLASSIC_CROP_DEFAULTS.l),
+    r: parse('mushaf-classic-crop-r', CLASSIC_CROP_DEFAULTS.r),
+    t: parse('mushaf-classic-crop-t', CLASSIC_CROP_DEFAULTS.t),
+    b: parse('mushaf-classic-crop-b', CLASSIC_CROP_DEFAULTS.b),
+  };
+};
+
 const cropFor = (
   variant: MushafVariant,
   page: number,
-  tajweed: { odd: number; even: number; vert: number },
+  _tajweed: { odd: number; even: number; vert: number },
+  classic: { l: number; r: number; t: number; b: number },
 ): { l: number; t: number; r: number; b: number } => {
-  // The new HiIAmMoot tajweed source is already cropped to the writing area
-  // and has matching per-word coordinates — no runtime crop needed.
-  void variant; void page; void tajweed;
+  void page;
+  if (variant === 'classic') {
+    return { l: classic.l, r: classic.r, t: classic.t, b: classic.b };
+  }
   return { l: 0, t: 0, r: 0, b: 0 };
 };
 
