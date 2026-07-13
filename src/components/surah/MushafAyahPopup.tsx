@@ -200,21 +200,34 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
         style={popupStyle}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative flex items-center gap-0.5 rounded-xl px-1.5 py-1.5 shadow-2xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] ring-1 ring-black/10">
-          {actions.map(({ label, icon: Icon, onClick, active, fill, spin }) => (
-            <button
-              key={label}
-              onClick={onClick}
-              aria-label={label}
-              className={cn(
-                'w-10 h-10 flex items-center justify-center rounded-lg transition-colors',
-                'hover:bg-white/15 active:bg-white/25',
-                active && 'bg-white/20',
+        <div className="relative flex flex-col rounded-xl shadow-2xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] ring-1 ring-black/10 overflow-hidden">
+          <div className="flex items-center gap-0.5 px-1.5 py-1.5">
+            {actions.map(({ label, icon: Icon, onClick, active, fill, spin }) => (
+              <button
+                key={label}
+                onClick={onClick}
+                aria-label={label}
+                className={cn(
+                  'w-10 h-10 flex items-center justify-center rounded-lg transition-colors',
+                  'hover:bg-white/15 active:bg-white/25',
+                  active && 'bg-white/20',
+                )}
+              >
+                <Icon className={cn('w-[18px] h-[18px]', spin && 'animate-spin', fill && active && Icon === Bookmark && 'fill-current')} />
+              </button>
+            ))}
+          </div>
+          {showTranslation && (
+            <div className="px-3 pb-3 pt-1 max-w-[280px] text-[13px] leading-snug border-t border-white/15">
+              {translationLoading ? (
+                <div className="flex items-center gap-2 py-1 text-primary-foreground/80">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading translation…
+                </div>
+              ) : (
+                <p className="text-primary-foreground/95">{translationText}</p>
               )}
-            >
-              <Icon className={cn('w-[18px] h-[18px]', spin && 'animate-spin', fill && active && Icon === Bookmark && 'fill-current')} />
-            </button>
-          ))}
+            </div>
+          )}
           <span
             aria-hidden
             className="absolute w-2.5 h-2.5 bg-[hsl(var(--primary))]"
