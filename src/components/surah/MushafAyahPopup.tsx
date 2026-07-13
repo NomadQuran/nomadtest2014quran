@@ -179,10 +179,6 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
         style={popupStyle}
         onClick={(e) => e.stopPropagation()}
       >
-        className="absolute z-50 animate-in fade-in zoom-in-95 duration-100"
-        style={popupStyle}
-        onClick={(e) => e.stopPropagation()}
-      >
         <div className="relative flex items-center gap-0.5 rounded-xl px-1.5 py-1.5 shadow-2xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] ring-1 ring-black/10">
           {actions.map(({ label, icon: Icon, onClick, active, fill, spin }) => (
             <button
