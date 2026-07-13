@@ -175,7 +175,7 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
     { label: 'Bookmark', icon: Bookmark, onClick: handleBookmark, active: bookmarked, fill: bookmarked },
     { label: 'Highlight', icon: Highlighter, onClick: handleHighlight, active: highlighted, fill: false },
     { label: 'Share', icon: Share2, onClick: handleShare, active: false, fill: false },
-    { label: 'Translation', icon: Globe, onClick: handleTranslation, active: false, fill: false },
+    { label: 'Translation', icon: Globe, onClick: handleTranslation, active: showTranslation, fill: false },
     {
       label: showPause ? 'Pause' : 'Play',
       icon: loadingThis ? Loader2 : showPause ? Pause : Play,
