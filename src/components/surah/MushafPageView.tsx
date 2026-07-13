@@ -199,6 +199,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   useEffect(() => { localStorage.setItem('mushaf-variant', variant); }, [variant]);
 
   const [tajweedCrop, setTajweedCrop] = useState(() => readTajweedCrop());
+  const [classicCrop, setClassicCrop] = useState(() => readClassicCrop());
   const [showCalibrator, setShowCalibrator] = useState(false);
   const [debugOverlay, setDebugOverlay] = useState<boolean>(() => localStorage.getItem('mushaf-debug-overlay') === '1');
   useEffect(() => { localStorage.setItem('mushaf-debug-overlay', debugOverlay ? '1' : '0'); }, [debugOverlay]);
@@ -208,6 +209,16 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       localStorage.setItem('mushaf-tajweed-crop-odd', String(next.odd));
       localStorage.setItem('mushaf-tajweed-crop-even', String(next.even));
       localStorage.setItem('mushaf-tajweed-crop-vert', String(next.vert));
+      return next;
+    });
+  };
+  const updateClassicCrop = (patch: Partial<typeof classicCrop>) => {
+    setClassicCrop((prev) => {
+      const next = { ...prev, ...patch };
+      localStorage.setItem('mushaf-classic-crop-l', String(next.l));
+      localStorage.setItem('mushaf-classic-crop-r', String(next.r));
+      localStorage.setItem('mushaf-classic-crop-t', String(next.t));
+      localStorage.setItem('mushaf-classic-crop-b', String(next.b));
       return next;
     });
   };
