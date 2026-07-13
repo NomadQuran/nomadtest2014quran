@@ -640,11 +640,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         ) : (
           <div className="flex items-center justify-between px-4 py-3 bg-card/60 backdrop-blur-xl border-t border-border/40">
             <button
-              onClick={togglePlay}
+              onClick={(e) => { e.stopPropagation(); setShowRangeSheet(true); }}
               className="p-2 -ml-1 text-foreground/80 hover:text-foreground"
-              aria-label="Play"
+              aria-label="Range player"
             >
-              <Play className="w-6 h-6 fill-current" />
+              <ChevronDown className="w-6 h-6" />
             </button>
 
             <button
@@ -655,11 +655,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             </button>
 
             <button
-              onClick={(e) => { e.stopPropagation(); setShowReciterSheet(true); }}
+              onClick={togglePlay}
               className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
-              aria-label="Choose reciter"
+              aria-label="Play"
             >
-              <ChevronDown className="w-6 h-6" />
+              <Play className="w-6 h-6 fill-current" />
             </button>
           </div>
         )}
