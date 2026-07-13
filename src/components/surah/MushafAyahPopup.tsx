@@ -153,10 +153,22 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
       else { await navigator.clipboard.writeText(url); toast.success('Link copied'); }
     } catch { /* user cancelled */ }
   };
-  const handleTranslation = (e: React.MouseEvent) => {
+  const handleTranslation = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    onClose();
-    navigate(`/surah/${surah}?ayah=${ayah}`);
+    if (showTranslation) { setShowTranslation(false); return; }
+    setShowTranslation(true);
+    if (translationText) return;
+    setTranslationLoading(true);
+    try {
+      const lang = selectedEdition?.languageCode || 'en';
+      const data = await fetchSurah(surah, false, lang, selectedEdition, { skipTransliteration: true });
+      const entry = data?.translation?.find((t) => t.numberInSurah === ayah);
+      setTranslationText(entry?.text || 'Translation unavailable');
+    } catch {
+      setTranslationText('Translation unavailable');
+    } finally {
+      setTranslationLoading(false);
+    }
   };
 
   const actions = [
