@@ -418,10 +418,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
         <div
           className="relative w-full bg-[#fbf5e6] overflow-hidden"
-          style={{ aspectRatio: aspectRatioFor(variant, page, tajweedCrop) }}
+          style={{ aspectRatio: aspectRatioFor(variant, page, tajweedCrop, classicCrop) }}
         >
           {(() => {
-            const c = cropFor(variant, page, tajweedCrop);
+            const c = cropFor(variant, page, tajweedCrop, classicCrop);
             const visW = 1 - c.l - c.r;
             const visH = 1 - c.t - c.b;
             const innerStyle: React.CSSProperties = {
