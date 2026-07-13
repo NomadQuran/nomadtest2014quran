@@ -769,6 +769,57 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         </div>
       )}
 
+      {variant === 'classic' && showCalibrator && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="absolute left-3 right-3 bottom-24 z-30 rounded-xl bg-card/70 backdrop-blur-xl border border-border/40 text-foreground p-4 shadow-2xl"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="text-sm font-semibold">Classic crop calibration</div>
+            <button
+              onClick={() => setShowCalibrator(false)}
+              className="p-1 -mr-1 text-foreground/70 hover:text-foreground"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="text-[11px] text-muted-foreground mb-3">
+            Align the black &amp; white page so ayah boxes sit correctly. Enable the debug overlay to see the boxes.
+          </div>
+
+          {(['t', 'b', 'l', 'r'] as const).map((k) => {
+            const label = k === 't' ? 'Top crop' : k === 'b' ? 'Bottom crop' : k === 'l' ? 'Left crop' : 'Right crop';
+            return (
+              <div key={k} className="mb-3 last:mb-0">
+                <div className="flex items-center justify-between text-xs mb-1">
+                  <span className="text-foreground/80">{label}</span>
+                  <span className="tabular-nums text-primary">
+                    {(classicCrop[k] * 100).toFixed(1)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={0.2}
+                  step={0.002}
+                  value={classicCrop[k]}
+                  onChange={(e) => updateClassicCrop({ [k]: parseFloat(e.target.value) } as never)}
+                  className="w-full accent-primary"
+                />
+              </div>
+            );
+          })}
+
+          <button
+            onClick={() => updateClassicCrop({ ...CLASSIC_CROP_DEFAULTS })}
+            className="mt-2 w-full text-xs py-2 rounded-md bg-muted hover:bg-muted/80 text-foreground/90"
+          >
+            Reset to defaults
+          </button>
+        </div>
+      )}
+
 
 
 
