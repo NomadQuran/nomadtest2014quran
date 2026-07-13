@@ -57,9 +57,14 @@ const toggleBookmark = (s: number, a: number): boolean => {
 
 const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
   const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio } = useAudio();
+  const { selectedEdition } = useQuran();
+  const { fetchSurah } = useQuranData();
   const navigate = useNavigate();
   const [bookmarked, setBookmarked] = useState(false);
   const [highlighted, setHighlighted] = useState(false);
+  const [showTranslation, setShowTranslation] = useState(false);
+  const [translationText, setTranslationText] = useState<string | null>(null);
+  const [translationLoading, setTranslationLoading] = useState(false);
   const popupRef = useRef<HTMLDivElement>(null);
   const [leftPct, setLeftPct] = useState<number | null>(null);
   const [caretLeftPx, setCaretLeftPx] = useState<number | null>(null);
