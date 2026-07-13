@@ -104,9 +104,10 @@ const aspectRatioFor = (
   variant: MushafVariant,
   page: number,
   tajweed: { odd: number; even: number; vert: number },
+  classic: { l: number; r: number; t: number; b: number },
 ) => {
   const src = sourceAspectFor(variant);
-  const c = cropFor(variant, page, tajweed);
+  const c = cropFor(variant, page, tajweed, classic);
   const w = 1 - c.l - c.r;
   const h = 1 - c.t - c.b;
   return `${src * w} / ${h}`;
