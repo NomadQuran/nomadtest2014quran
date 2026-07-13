@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Bookmark, Highlighter, Share2, Globe, Play, Pause, Loader2 } from 'lucide-react';
 import { useAudio } from '@/context/AudioContext';
 import { useNavigate } from 'react-router-dom';
@@ -58,11 +58,33 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
   const navigate = useNavigate();
   const [bookmarked, setBookmarked] = useState(false);
   const [highlighted, setHighlighted] = useState(false);
+  const popupRef = useRef<HTMLDivElement>(null);
+  const [leftPct, setLeftPct] = useState<number | null>(null);
+  const [caretLeftPx, setCaretLeftPx] = useState<number | null>(null);
 
   useEffect(() => {
     if (!target) return;
     setBookmarked(isBookmarked(target.surah, target.ayah));
     setHighlighted(readSet(HIGHLIGHTS_KEY).has(`${target.surah}:${target.ayah}`));
+  }, [target]);
+
+  // Clamp horizontal position so popup never renders off-screen.
+  useLayoutEffect(() => {
+    if (!target || !popupRef.current) return;
+    const el = popupRef.current;
+    const parent = el.offsetParent as HTMLElement | null;
+    const parentW = parent?.getBoundingClientRect().width ?? window.innerWidth;
+    const popupW = el.getBoundingClientRect().width;
+    const margin = 8;
+    const centerXpct = target.x + target.width / 2;
+    const desiredLeftPx = (centerXpct / 100) * parentW - popupW / 2;
+    const clampedLeftPx = Math.max(margin, Math.min(parentW - popupW - margin, desiredLeftPx));
+    const clampedCenterPx = clampedLeftPx + popupW / 2;
+    setLeftPct((clampedLeftPx / parentW) * 100);
+    // Caret should point at ayah center, relative to popup's left edge.
+    const anchorPx = (centerXpct / 100) * parentW;
+    const caretPx = Math.max(10, Math.min(popupW - 10, anchorPx - clampedLeftPx));
+    setCaretLeftPx(caretPx);
   }, [target]);
 
   if (!target) return null;
@@ -75,14 +97,24 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
 
   // Place above the box if there's room, otherwise below.
   const placeAbove = y > 18;
-  const centerX = x + width / 2;
+  const usingClamp = leftPct !== null;
   const popupStyle: React.CSSProperties = placeAbove
-    ? { left: `${centerX}%`, top: `${y}%`, transform: 'translate(-50%, calc(-100% - 8px))' }
-    : { left: `${centerX}%`, top: `${y + height}%`, transform: 'translate(-50%, 8px)' };
+    ? {
+        left: usingClamp ? `${leftPct}%` : `${x + width / 2}%`,
+        top: `${y}%`,
+        transform: usingClamp ? 'translateY(calc(-100% - 8px))' : 'translate(-50%, calc(-100% - 8px))',
+        visibility: usingClamp ? 'visible' : 'hidden',
+      }
+    : {
+        left: usingClamp ? `${leftPct}%` : `${x + width / 2}%`,
+        top: `${y + height}%`,
+        transform: usingClamp ? 'translateY(8px)' : 'translate(-50%, 8px)',
+        visibility: usingClamp ? 'visible' : 'hidden',
+      };
 
   const caretStyle: React.CSSProperties = placeAbove
-    ? { left: '50%', bottom: -5, transform: 'translateX(-50%) rotate(45deg)' }
-    : { left: '50%', top: -5, transform: 'translateX(-50%) rotate(45deg)' };
+    ? { left: caretLeftPx ?? 0, bottom: -5, transform: 'translateX(-50%) rotate(45deg)' }
+    : { left: caretLeftPx ?? 0, top: -5, transform: 'translateX(-50%) rotate(45deg)' };
 
   const handlePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -142,6 +174,7 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
         onPointerDown={(e) => e.stopPropagation()}
       />
       <div
+        ref={popupRef}
         className="absolute z-50 animate-in fade-in zoom-in-95 duration-100"
         style={popupStyle}
         onClick={(e) => e.stopPropagation()}
