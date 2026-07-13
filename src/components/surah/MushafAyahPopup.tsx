@@ -73,6 +73,8 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
     if (!target) return;
     setBookmarked(isBookmarked(target.surah, target.ayah));
     setHighlighted(readSet(HIGHLIGHTS_KEY).has(`${target.surah}:${target.ayah}`));
+    setShowTranslation(false);
+    setTranslationText(null);
   }, [target]);
 
   // Clamp horizontal position so popup never renders off-screen.
