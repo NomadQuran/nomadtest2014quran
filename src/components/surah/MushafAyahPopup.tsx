@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Bookmark, Highlighter, Share2, Globe, Play, Pause, Loader2 } from 'lucide-react';
 import { useAudio } from '@/context/AudioContext';
+import { useQuran } from '@/context/QuranContext';
+import { useQuranData } from '@/hooks/useQuranData';
 import { useNavigate } from 'react-router-dom';
 import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
@@ -55,9 +57,14 @@ const toggleBookmark = (s: number, a: number): boolean => {
 
 const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
   const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio } = useAudio();
+  const { selectedEdition } = useQuran();
+  const { fetchSurah } = useQuranData();
   const navigate = useNavigate();
   const [bookmarked, setBookmarked] = useState(false);
   const [highlighted, setHighlighted] = useState(false);
+  const [showTranslation, setShowTranslation] = useState(false);
+  const [translationText, setTranslationText] = useState<string | null>(null);
+  const [translationLoading, setTranslationLoading] = useState(false);
   const popupRef = useRef<HTMLDivElement>(null);
   const [leftPct, setLeftPct] = useState<number | null>(null);
   const [caretLeftPx, setCaretLeftPx] = useState<number | null>(null);
@@ -66,6 +73,8 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
     if (!target) return;
     setBookmarked(isBookmarked(target.surah, target.ayah));
     setHighlighted(readSet(HIGHLIGHTS_KEY).has(`${target.surah}:${target.ayah}`));
+    setShowTranslation(false);
+    setTranslationText(null);
   }, [target]);
 
   // Clamp horizontal position so popup never renders off-screen.
@@ -85,7 +94,7 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
     const anchorPx = (centerXpct / 100) * parentW;
     const caretPx = Math.max(10, Math.min(popupW - 10, anchorPx - clampedLeftPx));
     setCaretLeftPx(caretPx);
-  }, [target]);
+  }, [target, showTranslation, translationText, translationLoading]);
 
   if (!target) return null;
 
@@ -144,17 +153,29 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
       else { await navigator.clipboard.writeText(url); toast.success('Link copied'); }
     } catch { /* user cancelled */ }
   };
-  const handleTranslation = (e: React.MouseEvent) => {
+  const handleTranslation = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    onClose();
-    navigate(`/surah/${surah}?ayah=${ayah}`);
+    if (showTranslation) { setShowTranslation(false); return; }
+    setShowTranslation(true);
+    if (translationText) return;
+    setTranslationLoading(true);
+    try {
+      const lang = selectedEdition?.languageCode || 'en';
+      const data = await fetchSurah(surah, false, lang, selectedEdition, { skipTransliteration: true });
+      const entry = data?.translation?.find((t) => t.numberInSurah === ayah);
+      setTranslationText(entry?.text || 'Translation unavailable');
+    } catch {
+      setTranslationText('Translation unavailable');
+    } finally {
+      setTranslationLoading(false);
+    }
   };
 
   const actions = [
     { label: 'Bookmark', icon: Bookmark, onClick: handleBookmark, active: bookmarked, fill: bookmarked },
     { label: 'Highlight', icon: Highlighter, onClick: handleHighlight, active: highlighted, fill: false },
     { label: 'Share', icon: Share2, onClick: handleShare, active: false, fill: false },
-    { label: 'Translation', icon: Globe, onClick: handleTranslation, active: false, fill: false },
+    { label: 'Translation', icon: Globe, onClick: handleTranslation, active: showTranslation, fill: false },
     {
       label: showPause ? 'Pause' : 'Play',
       icon: loadingThis ? Loader2 : showPause ? Pause : Play,
@@ -179,21 +200,34 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
         style={popupStyle}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative flex items-center gap-0.5 rounded-xl px-1.5 py-1.5 shadow-2xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] ring-1 ring-black/10">
-          {actions.map(({ label, icon: Icon, onClick, active, fill, spin }) => (
-            <button
-              key={label}
-              onClick={onClick}
-              aria-label={label}
-              className={cn(
-                'w-10 h-10 flex items-center justify-center rounded-lg transition-colors',
-                'hover:bg-white/15 active:bg-white/25',
-                active && 'bg-white/20',
+        <div className="relative flex flex-col rounded-xl shadow-2xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] ring-1 ring-black/10 overflow-hidden">
+          <div className="flex items-center gap-0.5 px-1.5 py-1.5">
+            {actions.map(({ label, icon: Icon, onClick, active, fill, spin }) => (
+              <button
+                key={label}
+                onClick={onClick}
+                aria-label={label}
+                className={cn(
+                  'w-10 h-10 flex items-center justify-center rounded-lg transition-colors',
+                  'hover:bg-white/15 active:bg-white/25',
+                  active && 'bg-white/20',
+                )}
+              >
+                <Icon className={cn('w-[18px] h-[18px]', spin && 'animate-spin', fill && active && Icon === Bookmark && 'fill-current')} />
+              </button>
+            ))}
+          </div>
+          {showTranslation && (
+            <div className="px-3 pb-3 pt-1 max-w-[280px] text-[13px] leading-snug border-t border-white/15">
+              {translationLoading ? (
+                <div className="flex items-center gap-2 py-1 text-primary-foreground/80">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading translation…
+                </div>
+              ) : (
+                <p className="text-primary-foreground/95">{translationText}</p>
               )}
-            >
-              <Icon className={cn('w-[18px] h-[18px]', spin && 'animate-spin', fill && active && Icon === Bookmark && 'fill-current')} />
-            </button>
-          ))}
+            </div>
+          )}
           <span
             aria-hidden
             className="absolute w-2.5 h-2.5 bg-[hsl(var(--primary))]"
