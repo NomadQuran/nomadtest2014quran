@@ -145,6 +145,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [pressedId, setPressedId] = useState<string | null>(null);
   const [showReciterSheet, setShowReciterSheet] = useState(false);
   const [showRangeSheet, setShowRangeSheet] = useState(false);
+  const [highlights, setHighlights] = useState<HighlightMap>(() => readHighlights());
+  useEffect(() => {
+    const refresh = () => setHighlights(readHighlights());
+    window.addEventListener('mushaf-highlights-changed', refresh);
+    const onStorage = (e: StorageEvent) => { if (e.key === MUSHAF_HIGHLIGHTS_KEY) refresh(); };
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('mushaf-highlights-changed', refresh);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
   const [playbackRate, setPlaybackRateState] = useState<number>(() => {
     const v = parseFloat(localStorage.getItem('mushaf-playback-rate') || '');
     return Number.isFinite(v) && v > 0 ? v : 1;
