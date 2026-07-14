@@ -54,6 +54,8 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
   const [showTranslation, setShowTranslation] = useState(false);
   const [translationText, setTranslationText] = useState<string | null>(null);
   const [translationLoading, setTranslationLoading] = useState(false);
+  const [showNote, setShowNote] = useState(false);
+  const [noteDraft, setNoteDraft] = useState('');
   const popupRef = useRef<HTMLDivElement>(null);
   const [leftPct, setLeftPct] = useState<number | null>(null);
   const [caretLeftPx, setCaretLeftPx] = useState<number | null>(null);
@@ -61,7 +63,10 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
   useEffect(() => {
     if (!target) return;
     setBookmarked(isBookmarked(target.surah, target.ayah));
-    setHighlighted(readSet(HIGHLIGHTS_KEY).has(`${target.surah}:${target.ayah}`));
+    const existing = getHighlight(target.surah, target.ayah);
+    setHighlighted(existing !== null);
+    setNoteDraft(existing?.note ?? '');
+    setShowNote(false);
     setShowTranslation(false);
     setTranslationText(null);
   }, [target]);
