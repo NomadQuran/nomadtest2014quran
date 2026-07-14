@@ -308,9 +308,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   const handleBookmarkPage = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const added = toggleAyahBookmark(firstAyahOnPage.surah, firstAyahOnPage.ayah);
+    const added = togglePageBookmark(page, firstAyahOnPage.surah);
     setPageBookmarked(added);
-    toast.success(added ? 'Bookmarked' : 'Bookmark removed');
+    toast.success(added ? `Page ${page} bookmarked` : 'Page bookmark removed');
   };
 
   return (
