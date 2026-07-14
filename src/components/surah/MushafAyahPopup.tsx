@@ -143,15 +143,6 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
       toast.success('Highlight removed');
     }
   };
-  const handleToggleNote = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!highlighted) {
-      // Highlight first, then open the note editor.
-      toggleHighlight(surah, ayah);
-      setHighlighted(true);
-    }
-    setShowNote((v) => !v);
-  };
   const handleSaveNote = (e: React.MouseEvent) => {
     e.stopPropagation();
     setHighlightNote(surah, ayah, noteDraft);
