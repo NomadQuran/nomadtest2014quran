@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { syncBookmarkField } from '@/lib/bookmarkCloudSync';
+import { listPageBookmarks, removePageBookmark, type MushafPageBookmark } from '@/lib/mushafPageBookmarks';
 
 const HISTORY_KEY = 'surah-view-history';
 const BOOKMARKS_KEY = 'surah-bookmarks';
