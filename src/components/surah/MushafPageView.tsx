@@ -14,6 +14,7 @@ import ReciterSelector from '@/components/settings/ReciterSelector';
 import { getAyahLineRectsForPage, prefetchTajweedGlyphs } from '@/lib/tajweedGlyphs';
 import { readHighlights, ayahKey, MUSHAF_HIGHLIGHTS_KEY, type HighlightMap } from '@/lib/mushafHighlights';
 import { toggleAyahBookmark, isAyahBookmarked } from '@/components/home/NomadMenu';
+import { isPageBookmarked, togglePageBookmark, MUSHAF_PAGE_BOOKMARKS_KEY } from '@/lib/mushafPageBookmarks';
 
 
 interface MushafPageViewProps {
