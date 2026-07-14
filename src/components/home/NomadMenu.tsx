@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { syncBookmarkField } from '@/lib/bookmarkCloudSync';
+import { listPageBookmarks, removePageBookmark, type MushafPageBookmark } from '@/lib/mushafPageBookmarks';
 
 const HISTORY_KEY = 'surah-view-history';
 const BOOKMARKS_KEY = 'surah-bookmarks';
@@ -143,6 +144,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     if (open) {
       setFolders(getFolders());
       setFolderItems(getFolderItems());
+      setPageBookmarks(listPageBookmarks());
     }
   }, [open]);
 
@@ -150,10 +152,18 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     const onHydrate = () => {
       setFolders(getFolders());
       setFolderItems(getFolderItems());
+      setPageBookmarks(listPageBookmarks());
     };
+    const onPageBookmarks = () => setPageBookmarks(listPageBookmarks());
     window.addEventListener('bookmarks-hydrated', onHydrate);
-    return () => window.removeEventListener('bookmarks-hydrated', onHydrate);
+    window.addEventListener('mushaf-page-bookmarks-changed', onPageBookmarks);
+    return () => {
+      window.removeEventListener('bookmarks-hydrated', onHydrate);
+      window.removeEventListener('mushaf-page-bookmarks-changed', onPageBookmarks);
+    };
   }, []);
+
+  const [pageBookmarks, setPageBookmarks] = useState<MushafPageBookmark[]>([]);
 
   // Load daily ayah
   const loadDailyAyah = useCallback(async (forceNew = false) => {
@@ -579,10 +589,10 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
 
           {/* Bookmarks */}
           <TabsContent value="bookmarks" className="flex-1 overflow-y-auto pb-8 scrollbar-none">
-            {bookmarkedSurahs.length === 0 && bookmarkedAyahs.length === 0 ? (
+            {bookmarkedSurahs.length === 0 && bookmarkedAyahs.length === 0 && pageBookmarks.length === 0 ? (
               <div className="text-center py-20">
                 <p className="text-muted-foreground text-sm">No bookmarks yet</p>
-                <p className="text-muted-foreground/60 text-xs mt-1">Pin ayahs or bookmark surahs to see them here</p>
+                <p className="text-muted-foreground/60 text-xs mt-1">Pin ayahs, bookmark surahs or save mushaf pages to see them here</p>
               </div>
             ) : (
               <div className="space-y-4 max-w-sm mx-auto">
@@ -697,6 +707,58 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                     <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2 px-1">Ayahs</p>
                     <div className="space-y-1.5">
                       {unfiledAyahs.map((b, i) => renderBookmarkItem('ayah', b.surahNumber, b.surah, b.ayahNumber))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Mushaf pages */}
+                {pageBookmarks.length > 0 && (
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2 px-1">Mushaf Pages</p>
+                    <div className="space-y-1.5">
+                      {pageBookmarks.map((pb) => {
+                        const s = surahMap.get(pb.surahNumber);
+                        return (
+                          <div
+                            key={pb.page}
+                            className="flex items-center gap-3 p-3 rounded-2xl border border-border/60 shadow-soft hover:border-primary/40 transition-all group"
+                            style={{
+                              backgroundColor: 'hsl(var(--card) / 0.55)',
+                              backdropFilter: 'blur(14px)',
+                              WebkitBackdropFilter: 'blur(14px)',
+                            }}
+                          >
+                            <button
+                              onClick={() => {
+                                navigate(`/surah/${pb.surahNumber}?mushaf=1&page=${pb.page}`);
+                                onClose();
+                              }}
+                              className="flex-1 flex items-center gap-3 text-left"
+                            >
+                              <div className="w-9 h-9 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                                <BookOpen className="w-4 h-4" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-foreground truncate">Page {pb.page}</p>
+                                <p className="text-[11px] text-muted-foreground truncate">
+                                  {s ? s.englishName : `Surah ${pb.surahNumber}`}
+                                </p>
+                              </div>
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removePageBookmark(pb.page);
+                                setPageBookmarks(listPageBookmarks());
+                              }}
+                              className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors opacity-0 group-hover:opacity-100"
+                              aria-label="Remove page bookmark"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}

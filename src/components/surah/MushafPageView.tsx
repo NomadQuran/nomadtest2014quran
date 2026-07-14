@@ -14,6 +14,7 @@ import ReciterSelector from '@/components/settings/ReciterSelector';
 import { getAyahLineRectsForPage, prefetchTajweedGlyphs } from '@/lib/tajweedGlyphs';
 import { readHighlights, ayahKey, MUSHAF_HIGHLIGHTS_KEY, type HighlightMap } from '@/lib/mushafHighlights';
 import { toggleAyahBookmark, isAyahBookmarked } from '@/components/home/NomadMenu';
+import { isPageBookmarked, togglePageBookmark, MUSHAF_PAGE_BOOKMARKS_KEY } from '@/lib/mushafPageBookmarks';
 
 
 interface MushafPageViewProps {
@@ -103,18 +104,18 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     }
     return { surah: surahForPage(page), ayah: 1 };
   }, [annotations, page]);
-  const [pageBookmarked, setPageBookmarked] = useState(() =>
-    isAyahBookmarked(firstAyahOnPage.surah, firstAyahOnPage.ayah)
-  );
+  const [pageBookmarked, setPageBookmarked] = useState(() => isPageBookmarked(page));
+  useEffect(() => { setPageBookmarked(isPageBookmarked(page)); }, [page]);
   useEffect(() => {
-    setPageBookmarked(isAyahBookmarked(firstAyahOnPage.surah, firstAyahOnPage.ayah));
-  }, [firstAyahOnPage]);
-  useEffect(() => {
-    const refresh = () => setPageBookmarked(isAyahBookmarked(firstAyahOnPage.surah, firstAyahOnPage.ayah));
-    const onStorage = (e: StorageEvent) => { if (e.key === 'ayah-bookmarks') refresh(); };
+    const refresh = () => setPageBookmarked(isPageBookmarked(page));
+    window.addEventListener('mushaf-page-bookmarks-changed', refresh);
+    const onStorage = (e: StorageEvent) => { if (e.key === MUSHAF_PAGE_BOOKMARKS_KEY) refresh(); };
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, [firstAyahOnPage]);
+    return () => {
+      window.removeEventListener('mushaf-page-bookmarks-changed', refresh);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [page]);
   const [playbackRate, setPlaybackRateState] = useState<number>(() => {
     const v = parseFloat(localStorage.getItem('mushaf-playback-rate') || '');
     return Number.isFinite(v) && v > 0 ? v : 1;
@@ -307,9 +308,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   const handleBookmarkPage = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const added = toggleAyahBookmark(firstAyahOnPage.surah, firstAyahOnPage.ayah);
+    const added = togglePageBookmark(page, firstAyahOnPage.surah);
     setPageBookmarked(added);
-    toast.success(added ? 'Bookmarked' : 'Bookmark removed');
+    toast.success(added ? `Page ${page} bookmarked` : 'Page bookmark removed');
   };
 
   return (
