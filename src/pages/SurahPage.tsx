@@ -196,7 +196,11 @@ const SurahPage: React.FC = () => {
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
   const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
-  const [mushafMode, setMushafMode] = useState(false);
+  const [mushafMode, setMushafMode] = useState(() => searchParams.get('mushaf') === '1');
+  const [mushafInitialPage, setMushafInitialPage] = useState<number | null>(() => {
+    const p = parseInt(searchParams.get('page') || '', 10);
+    return Number.isFinite(p) && p >= 1 && p <= 604 ? p : null;
+  });
   const [focusedAyahIndex, setFocusedAyahIndex] = useState(0);
   const [repeatMode, setRepeatMode] = useState<'none' | 'ayah' | 'surah'>('none');
   const focusScrollRef = useRef<HTMLDivElement>(null);
