@@ -389,9 +389,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                     <button
                       key={a.id}
                       onClick={(e) => handleAyahClick(e, a)}
-                      onPointerDown={(e) => { e.stopPropagation(); startPress(a); }}
+                      onPointerDown={(e) => { e.stopPropagation(); startPress(a, e); }}
+                      onPointerMove={movePress}
                       onPointerUp={(e) => { if (longPressFired.current) e.stopPropagation(); cancelPress(); }}
-                      onPointerLeave={cancelPress}
                       onPointerCancel={cancelPress}
                       onContextMenu={(e) => e.preventDefault()}
                       aria-label={`Ayah ${a.surah}:${a.ayah}`}
