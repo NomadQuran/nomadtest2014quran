@@ -589,10 +589,10 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
 
           {/* Bookmarks */}
           <TabsContent value="bookmarks" className="flex-1 overflow-y-auto pb-8 scrollbar-none">
-            {bookmarkedSurahs.length === 0 && bookmarkedAyahs.length === 0 ? (
+            {bookmarkedSurahs.length === 0 && bookmarkedAyahs.length === 0 && pageBookmarks.length === 0 ? (
               <div className="text-center py-20">
                 <p className="text-muted-foreground text-sm">No bookmarks yet</p>
-                <p className="text-muted-foreground/60 text-xs mt-1">Pin ayahs or bookmark surahs to see them here</p>
+                <p className="text-muted-foreground/60 text-xs mt-1">Pin ayahs, bookmark surahs or save mushaf pages to see them here</p>
               </div>
             ) : (
               <div className="space-y-4 max-w-sm mx-auto">
