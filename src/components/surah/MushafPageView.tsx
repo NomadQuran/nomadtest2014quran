@@ -95,6 +95,26 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       window.removeEventListener('storage', onStorage);
     };
   }, []);
+
+  const firstAyahOnPage = useMemo(() => {
+    if (annotations.length > 0) {
+      const sorted = [...annotations].sort((a, b) => (a.y === b.y ? a.x - b.x : a.y - b.y));
+      return { surah: sorted[0].surah, ayah: sorted[0].ayah };
+    }
+    return { surah: surahForPage(page), ayah: 1 };
+  }, [annotations, page]);
+  const [pageBookmarked, setPageBookmarked] = useState(() =>
+    isAyahBookmarked(firstAyahOnPage.surah, firstAyahOnPage.ayah)
+  );
+  useEffect(() => {
+    setPageBookmarked(isAyahBookmarked(firstAyahOnPage.surah, firstAyahOnPage.ayah));
+  }, [firstAyahOnPage]);
+  useEffect(() => {
+    const refresh = () => setPageBookmarked(isAyahBookmarked(firstAyahOnPage.surah, firstAyahOnPage.ayah));
+    const onStorage = (e: StorageEvent) => { if (e.key === 'ayah-bookmarks') refresh(); };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [firstAyahOnPage]);
   const [playbackRate, setPlaybackRateState] = useState<number>(() => {
     const v = parseFloat(localStorage.getItem('mushaf-playback-rate') || '');
     return Number.isFinite(v) && v > 0 ? v : 1;
