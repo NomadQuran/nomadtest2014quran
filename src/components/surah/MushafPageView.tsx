@@ -390,7 +390,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                   <div
                     className="absolute top-1 left-1 px-2 py-1 rounded bg-black/70 text-white text-[10px] font-mono leading-tight pointer-events-none z-10"
                   >
-                    <div>DBG · page {page} · {variant}</div>
+                    <div>DBG · page {page} · tajweed</div>
                     <div>{annotations.length} ayah box{annotations.length === 1 ? '' : 'es'}</div>
                   </div>
                 )}
@@ -400,8 +400,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                   onClose={() => { setPopupTarget(null); setPressedId(null); }}
                 />
               </div>
-            );
-          })()}
+            </div>
+          </div>
         </div>
       </div>
 
