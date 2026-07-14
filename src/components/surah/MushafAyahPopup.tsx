@@ -266,6 +266,14 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
                   <Check className="w-3.5 h-3.5" /> Save
                 </button>
               </div>
+              <div className="pt-1 border-t border-white/10">
+                <button
+                  onClick={handleRemoveHighlight}
+                  className="w-full text-center text-[12px] text-[hsl(var(--destructive))] hover:bg-white/10 py-1 rounded-md transition-colors"
+                >
+                  Remove highlight
+                </button>
+              </div>
             </div>
           )}
           <span
