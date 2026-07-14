@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, ChevronLeft, Bookmark, Globe, MoreVertical, Play, Pause, ChevronDown, Palette, SlidersHorizontal, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug } from 'lucide-react';
+import { Loader2, ChevronLeft, Bookmark, Globe, MoreVertical, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug } from 'lucide-react';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { surahMap } from '@/data/surahs';
@@ -21,76 +21,13 @@ interface MushafPageViewProps {
 
 const TOTAL_PAGES = 604;
 
-type MushafVariant = 'classic' | 'madani' | 'tajweed';
-
-const VARIANT_ORDER: MushafVariant[] = ['classic', 'madani', 'tajweed'];
-
-const pageUrl = (n: number, variant: MushafVariant) => {
-  switch (variant) {
-    case 'tajweed':
-      // HiIAmMoot's tajweed mushaf: 604 pre-rendered pages (1340×1890 PNG)
-      // with matching per-word bounding-box metadata in glyphs.sql.
-      return `https://raw.githubusercontent.com/HiIAmMoot/quran-android-tajweed-page-provider/main/images/${String(n).padStart(3, '0')}.png`;
-    case 'madani':
-      return `https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/${n}.jpg`;
-    case 'classic':
-    default:
-      return `https://cdn.jsdelivr.net/gh/Five-Prayers/quran-pages@main/quran_pages/${n}.png`;
-  }
+const pageUrl = (n: number) => {
+  // HiIAmMoot's tajweed mushaf: 604 pre-rendered pages (1340×1890 PNG)
+  // with matching per-word bounding-box metadata in glyphs.sql.
+  return `https://raw.githubusercontent.com/HiIAmMoot/quran-android-tajweed-page-provider/main/images/${String(n).padStart(3, '0')}.png`;
 };
 
-
-// Fraction of source image (left, top, right, bottom) to trim off before display.
-// Tajweed source has marginal tafseer notes on the *outer* edge — which flips per
-// page (odd pages = right-side of book, notes on right; even pages = left-side, notes on left).
-// Values are persisted via localStorage so a debug slider in the mushaf view can
-// fine-tune the crop live.
-const TAJWEED_CROP_DEFAULTS = { odd: 0.20, even: 0.20, vert: 0.055 };
-
-const readTajweedCrop = () => {
-  const parse = (k: string, d: number) => {
-    const v = parseFloat(localStorage.getItem(k) || '');
-    return Number.isFinite(v) ? v : d;
-  };
-  return {
-    odd: parse('mushaf-tajweed-crop-odd', TAJWEED_CROP_DEFAULTS.odd),
-    even: parse('mushaf-tajweed-crop-even', TAJWEED_CROP_DEFAULTS.even),
-    vert: parse('mushaf-tajweed-crop-vert', TAJWEED_CROP_DEFAULTS.vert),
-  };
-};
-
-const cropFor = (
-  variant: MushafVariant,
-  page: number,
-  tajweed: { odd: number; even: number; vert: number },
-): { l: number; t: number; r: number; b: number } => {
-  // The new HiIAmMoot tajweed source is already cropped to the writing area
-  // and has matching per-word coordinates — no runtime crop needed.
-  void variant; void page; void tajweed;
-  return { l: 0, t: 0, r: 0, b: 0 };
-};
-
-const sourceAspectFor = (variant: MushafVariant) => {
-  switch (variant) {
-    case 'tajweed': return 1340 / 1890;
-    case 'madani': return 807 / 1205;
-    case 'classic':
-    default: return 1280 / 2071;
-  }
-};
-
-
-const aspectRatioFor = (
-  variant: MushafVariant,
-  page: number,
-  tajweed: { odd: number; even: number; vert: number },
-) => {
-  const src = sourceAspectFor(variant);
-  const c = cropFor(variant, page, tajweed);
-  const w = 1 - c.l - c.r;
-  const h = 1 - c.t - c.b;
-  return `${src * w} / ${h}`;
-};
+const aspectRatioFor = () => '1340 / 1890';
 
 interface DBAnnotation {
   id: string;
