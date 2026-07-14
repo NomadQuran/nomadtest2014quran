@@ -142,27 +142,14 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   useEffect(() => {
     let cancelled = false;
     setAnnotations([]);
-
-    if (variant === 'tajweed') {
-      // Derive per-line ayah boxes from the HiIAmMoot glyph metadata.
-      getAyahLineRectsForPage(page)
-        .then((rects) => {
-          if (!cancelled) setAnnotations(rects as DBAnnotation[]);
-        })
-        .catch(() => { /* ignore — annotations stay empty */ });
-      return () => { cancelled = true; };
-    }
-
-    supabase
-      .from('mushaf_annotations')
-      .select('id, surah, ayah, x, y, width, height')
-      .eq('variant', variant)
-      .eq('page', page)
-      .then(({ data }) => {
-        if (!cancelled && data) setAnnotations(data as DBAnnotation[]);
-      });
+    // Derive per-line ayah boxes from the HiIAmMoot glyph metadata.
+    getAyahLineRectsForPage(page)
+      .then((rects) => {
+        if (!cancelled) setAnnotations(rects as DBAnnotation[]);
+      })
+      .catch(() => { /* ignore — annotations stay empty */ });
     return () => { cancelled = true; };
-  }, [page, variant]);
+  }, [page]);
 
 
   // Track swipe direction so the page container can animate accordingly.
@@ -191,11 +178,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const juzNum = useMemo(() => juzForPage(page), [page]);
   const surah = surahMap.get(surahNum);
   const surahEn = surah?.englishName ?? `Surah ${surahNum}`;
-
-  const cycleVariant = () => setVariant((v) => {
-    const i = VARIANT_ORDER.indexOf(v);
-    return VARIANT_ORDER[(i + 1) % VARIANT_ORDER.length];
-  });
 
   // Long-press handling per annotation
   const longPressTimer = useRef<number | null>(null);
