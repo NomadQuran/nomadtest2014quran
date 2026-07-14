@@ -453,11 +453,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
           <div className="flex items-center gap-1">
             <button
-              className="p-2 text-foreground/80 hover:text-foreground"
-              aria-label="Bookmark page"
-              onClick={(e) => e.stopPropagation()}
+              onClick={handleBookmarkPage}
+              className={cn('p-2', pageBookmarked ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
+              aria-label={pageBookmarked ? 'Remove bookmark' : 'Bookmark page'}
+              title={pageBookmarked ? 'Remove bookmark' : 'Bookmark page'}
             >
-              <Bookmark className="w-5 h-5" />
+              <Bookmark className={cn('w-5 h-5', pageBookmarked && 'fill-current')} />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); setDebugOverlay((v) => !v); }}
