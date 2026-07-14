@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Bookmark, Globe, MoreVertical, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug } from 'lucide-react';
+import { toast } from 'sonner';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { surahMap } from '@/data/surahs';
@@ -12,6 +13,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import ReciterSelector from '@/components/settings/ReciterSelector';
 import { getAyahLineRectsForPage, prefetchTajweedGlyphs } from '@/lib/tajweedGlyphs';
 import { readHighlights, ayahKey, MUSHAF_HIGHLIGHTS_KEY, type HighlightMap } from '@/lib/mushafHighlights';
+import { toggleAyahBookmark, isAyahBookmarked } from '@/components/home/NomadMenu';
 
 
 interface MushafPageViewProps {
@@ -93,6 +95,26 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       window.removeEventListener('storage', onStorage);
     };
   }, []);
+
+  const firstAyahOnPage = useMemo(() => {
+    if (annotations.length > 0) {
+      const sorted = [...annotations].sort((a, b) => (a.y === b.y ? a.x - b.x : a.y - b.y));
+      return { surah: sorted[0].surah, ayah: sorted[0].ayah };
+    }
+    return { surah: surahForPage(page), ayah: 1 };
+  }, [annotations, page]);
+  const [pageBookmarked, setPageBookmarked] = useState(() =>
+    isAyahBookmarked(firstAyahOnPage.surah, firstAyahOnPage.ayah)
+  );
+  useEffect(() => {
+    setPageBookmarked(isAyahBookmarked(firstAyahOnPage.surah, firstAyahOnPage.ayah));
+  }, [firstAyahOnPage]);
+  useEffect(() => {
+    const refresh = () => setPageBookmarked(isAyahBookmarked(firstAyahOnPage.surah, firstAyahOnPage.ayah));
+    const onStorage = (e: StorageEvent) => { if (e.key === 'ayah-bookmarks') refresh(); };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [firstAyahOnPage]);
   const [playbackRate, setPlaybackRateState] = useState<number>(() => {
     const v = parseFloat(localStorage.getItem('mushaf-playback-rate') || '');
     return Number.isFinite(v) && v > 0 ? v : 1;
@@ -283,6 +305,13 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     setShowRangeSheet(false);
   };
 
+  const handleBookmarkPage = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const added = toggleAyahBookmark(firstAyahOnPage.surah, firstAyahOnPage.ayah);
+    setPageBookmarked(added);
+    toast.success(added ? 'Bookmarked' : 'Bookmark removed');
+  };
+
   return (
     <div
       className="fixed inset-0 z-[200] bg-[#fbf5e6] overflow-hidden"
@@ -424,11 +453,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
           <div className="flex items-center gap-1">
             <button
-              className="p-2 text-foreground/80 hover:text-foreground"
-              aria-label="Bookmark page"
-              onClick={(e) => e.stopPropagation()}
+              onClick={handleBookmarkPage}
+              className={cn('p-2', pageBookmarked ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
+              aria-label={pageBookmarked ? 'Remove bookmark' : 'Bookmark page'}
+              title={pageBookmarked ? 'Remove bookmark' : 'Bookmark page'}
             >
-              <Bookmark className="w-5 h-5" />
+              <Bookmark className={cn('w-5 h-5', pageBookmarked && 'fill-current')} />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); setDebugOverlay((v) => !v); }}
