@@ -15,6 +15,7 @@ import { getAyahLineRectsForPage, prefetchTajweedGlyphs } from '@/lib/tajweedGly
 import { readHighlights, ayahKey, MUSHAF_HIGHLIGHTS_KEY, type HighlightMap } from '@/lib/mushafHighlights';
 import { toggleAyahBookmark, isAyahBookmarked } from '@/components/home/NomadMenu';
 import { isPageBookmarked, togglePageBookmark, MUSHAF_PAGE_BOOKMARKS_KEY } from '@/lib/mushafPageBookmarks';
+import RangePlayerControls, { type RangeEndAtPreset } from './RangePlayerControls';
 
 
 interface MushafPageViewProps {
