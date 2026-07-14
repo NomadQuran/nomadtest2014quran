@@ -9,11 +9,9 @@ import { Card } from '@/components/ui/card';
 import { toast } from 'sonner';
 import Header from '@/components/layout/Header';
 
-type MushafVariant = 'classic' | 'madani' | 'tajweed';
-
 interface Annotation {
   id: string;
-  variant: MushafVariant;
+  variant: 'tajweed';
   page: number;
   surah: number;
   ayah: number;
@@ -22,27 +20,13 @@ interface Annotation {
 
 const TOTAL_PAGES = 604;
 const DEFAULT_BOX_HEIGHT = 4.95818; // baseline height from surah 108 ayah 1
+const MUSHAF_VARIANT = 'tajweed' as const;
 
-const pageUrl = (n: number, variant: MushafVariant) => {
-  switch (variant) {
-    case 'tajweed':
-      return `https://cdn.jsdelivr.net/gh/jahedev/tajweed-quran-pages@master/hafs/tajweed-${String(n).padStart(3, '0')}.jpg`;
-    case 'madani':
-      return `https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/${n}.jpg`;
-    case 'classic':
-    default:
-      return `https://cdn.jsdelivr.net/gh/Five-Prayers/quran-pages@main/quran_pages/${n}.png`;
-  }
+const pageUrl = (n: number) => {
+  return `https://cdn.jsdelivr.net/gh/jahedev/tajweed-quran-pages@master/hafs/tajweed-${String(n).padStart(3, '0')}.jpg`;
 };
 
-const aspectRatioFor = (variant: MushafVariant) => {
-  switch (variant) {
-    case 'tajweed': return '1792 / 2560';
-    case 'madani': return '807 / 1205';
-    case 'classic':
-    default: return '1280 / 2071';
-  }
-};
+const aspectRatioFor = () => '1792 / 2560';
 
 type EditMode = 'draw' | 'edit';
 type DragKind = 'move' | 'n' | 's' | 'e' | 'w';
