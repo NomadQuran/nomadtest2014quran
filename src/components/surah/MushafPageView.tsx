@@ -620,6 +620,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         <SheetContent
           side="bottom"
           onClick={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerMove={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
+          onTouchEnd={(e) => e.stopPropagation()}
           className="max-h-[85vh] overflow-y-auto rounded-t-2xl bg-card/95 backdrop-blur-xl border-t border-border/40 z-[220]"
         >
           <SheetHeader>
