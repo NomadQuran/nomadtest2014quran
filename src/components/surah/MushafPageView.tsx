@@ -15,6 +15,7 @@ import { getAyahLineRectsForPage, prefetchTajweedGlyphs } from '@/lib/tajweedGly
 import { readHighlights, ayahKey, MUSHAF_HIGHLIGHTS_KEY, type HighlightMap } from '@/lib/mushafHighlights';
 import { toggleAyahBookmark, isAyahBookmarked } from '@/components/home/NomadMenu';
 import { isPageBookmarked, togglePageBookmark, MUSHAF_PAGE_BOOKMARKS_KEY } from '@/lib/mushafPageBookmarks';
+import RangePlayerControls, { type RangeEndAtPreset } from './RangePlayerControls';
 
 
 interface MushafPageViewProps {
@@ -274,15 +275,22 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     }
   };
 
-  // Range setup (local state, applied on Play Range)
+  // Range setup — mirrors SurahPage's cross-surah RangePlayerControls.
   const surahAyahCount = surah?.numberOfAyahs ?? 1;
-  const [rangeStart, setRangeStart] = useState(1);
-  const [rangeEnd, setRangeEnd] = useState(surahAyahCount);
+  const [rangeStartSurah, setRangeStartSurah] = useState(surahNum);
+  const [rangeStartAyah, setRangeStartAyah] = useState(1);
+  const [rangeEndSurah, setRangeEndSurah] = useState(surahNum);
+  const [rangeEndAyah, setRangeEndAyah] = useState(surahAyahCount);
   const [rangeLoop, setRangeLoop] = useState(false);
   const [rangeRepeat, setRangeRepeat] = useState(1);
+  const [rangeLoopCount, setRangeLoopCount] = useState(1);
+  const [rangeEndAtPreset, setRangeEndAtPreset] = useState<RangeEndAtPreset>('surah');
   useEffect(() => {
-    setRangeStart(1);
-    setRangeEnd(surahAyahCount);
+    setRangeStartSurah(surahNum);
+    setRangeStartAyah(1);
+    setRangeEndSurah(surahNum);
+    setRangeEndAyah(surahAyahCount);
+    setRangeEndAtPreset('surah');
   }, [surahNum, surahAyahCount]);
 
   const toggleRepeat = () => {
@@ -300,11 +308,15 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const loopActive = rangePlayback?.loop ?? rangeLoop;
 
   const handleStartRange = () => {
-    const s = Math.max(1, Math.min(rangeStart, surahAyahCount));
-    const e = Math.max(s, Math.min(rangeEnd, surahAyahCount));
-    startRangePlayback(surahNum, s, surahNum, e, rangeLoop, rangeRepeat);
+    startRangePlayback(
+      rangeStartSurah, rangeStartAyah,
+      rangeEndSurah, rangeEndAyah,
+      rangeLoop, rangeRepeat, rangeLoopCount,
+    );
     setShowRangeSheet(false);
   };
+
+  const currentRangeAyah = currentTrack?.ayahNumber ?? 0;
 
   const handleBookmarkPage = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -564,11 +576,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         ) : (
           <div className="flex items-center justify-between px-4 py-3 bg-card/60 backdrop-blur-xl border-t border-border/40">
             <button
-              onClick={(e) => { e.stopPropagation(); setShowRangeSheet(true); }}
+              onClick={togglePlay}
               className="p-2 -ml-1 text-foreground/80 hover:text-foreground"
-              aria-label="Range player"
+              aria-label="Play"
             >
-              <ChevronDown className="w-6 h-6" />
+              <Play className="w-6 h-6 fill-current" />
             </button>
 
             <button
@@ -579,11 +591,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             </button>
 
             <button
-              onClick={togglePlay}
+              onClick={(e) => { e.stopPropagation(); setShowRangeSheet(true); }}
               className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
-              aria-label="Play"
+              aria-label="Range player"
             >
-              <Play className="w-6 h-6 fill-current" />
+              <ChevronDown className="w-6 h-6" />
             </button>
           </div>
         )}
@@ -608,72 +620,41 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         <SheetContent
           side="bottom"
           onClick={(e) => e.stopPropagation()}
-          className="rounded-t-2xl bg-card/95 backdrop-blur-xl border-t border-border/40 z-[220]"
+          className="max-h-[85vh] overflow-y-auto rounded-t-2xl bg-card/95 backdrop-blur-xl border-t border-border/40 z-[220]"
         >
           <SheetHeader>
             <SheetTitle>Range Player · {surahEn}</SheetTitle>
           </SheetHeader>
-          <div className="mt-4 pb-6 space-y-5">
-            <div className="grid grid-cols-2 gap-3">
-              <label className="space-y-1">
-                <div className="text-xs text-muted-foreground">Start ayah</div>
-                <input
-                  type="number" min={1} max={surahAyahCount}
-                  value={rangeStart}
-                  onChange={(e) => setRangeStart(Math.max(1, Math.min(surahAyahCount, parseInt(e.target.value) || 1)))}
-                  className="w-full px-3 py-2 rounded-lg bg-muted text-foreground border border-border/40 focus:border-primary outline-none"
-                />
-              </label>
-              <label className="space-y-1">
-                <div className="text-xs text-muted-foreground">End ayah</div>
-                <input
-                  type="number" min={rangeStart} max={surahAyahCount}
-                  value={rangeEnd}
-                  onChange={(e) => setRangeEnd(Math.max(rangeStart, Math.min(surahAyahCount, parseInt(e.target.value) || rangeStart)))}
-                  className="w-full px-3 py-2 rounded-lg bg-muted text-foreground border border-border/40 focus:border-primary outline-none"
-                />
-              </label>
-            </div>
-
-            <label className="flex items-center justify-between">
-              <span className="text-sm text-foreground/90">Loop range</span>
-              <input
-                type="checkbox"
-                checked={rangeLoop}
-                onChange={(e) => setRangeLoop(e.target.checked)}
-                className="w-5 h-5 accent-primary"
-              />
-            </label>
-
-            <label className="space-y-1">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Repeat each ayah</span>
-                <span className="text-primary font-semibold">{rangeRepeat}x</span>
-              </div>
-              <input
-                type="range" min={1} max={10} step={1}
-                value={rangeRepeat}
-                onChange={(e) => setRangeRepeat(parseInt(e.target.value))}
-                className="w-full accent-primary"
-              />
-            </label>
-
-            <div className="flex gap-2 pt-2">
-              {rangePlayback && (
-                <button
-                  onClick={() => { stopRangePlayback(); setShowRangeSheet(false); }}
-                  className="flex-1 py-3 rounded-xl bg-muted text-foreground/90 font-medium hover:bg-muted/80"
-                >
-                  Stop range
-                </button>
-              )}
-              <button
-                onClick={handleStartRange}
-                className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90"
-              >
-                Play range
-              </button>
-            </div>
+          <div className="pb-6">
+            <RangePlayerControls
+              surahNumber={surahNum}
+              rangeStartSurah={rangeStartSurah}
+              rangeStartAyah={rangeStartAyah}
+              rangeEndSurah={rangeEndSurah}
+              rangeEndAyah={rangeEndAyah}
+              rangeLoop={rangeLoop}
+              rangeRepeatCount={rangeRepeat}
+              rangeLoopCount={rangeLoopCount}
+              rangeEndAtPreset={rangeEndAtPreset}
+              showRangeControls={true}
+              rangePlaybackActive={!!rangePlayback}
+              isPlaying={isPlaying}
+              isLoading={isLoading}
+              currentRangeAyah={currentRangeAyah}
+              onSetRangeStartSurah={setRangeStartSurah}
+              onSetRangeStartAyah={setRangeStartAyah}
+              onSetRangeEndSurah={setRangeEndSurah}
+              onSetRangeEndAyah={setRangeEndAyah}
+              onSetRangeLoop={setRangeLoop}
+              onSetRangeRepeatCount={setRangeRepeat}
+              onSetRangeLoopCount={setRangeLoopCount}
+              onSetRangeEndAtPreset={setRangeEndAtPreset}
+              onToggleControls={() => { /* always expanded in sheet */ }}
+              onPlay={handleStartRange}
+              onPause={pauseAudio}
+              onResume={resumePlayback}
+              onStop={() => { stopRangePlayback(); setShowRangeSheet(false); }}
+            />
           </div>
         </SheetContent>
       </Sheet>
