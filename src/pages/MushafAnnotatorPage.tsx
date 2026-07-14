@@ -442,7 +442,7 @@ const MushafAnnotatorPage: React.FC = () => {
       <div className="max-w-4xl mx-auto px-4 py-4 grid md:grid-cols-[1fr_260px] gap-4">
         {/* Page canvas */}
         <div className="relative w-full bg-[#fbf5e6] rounded-lg overflow-hidden select-none touch-none"
-             style={{ aspectRatio: aspectRatioFor(variant) }}>
+             style={{ aspectRatio: aspectRatioFor() }}>
           <div
             ref={imgRef}
             className="absolute inset-0"
@@ -452,7 +452,7 @@ const MushafAnnotatorPage: React.FC = () => {
             onPointerCancel={() => { setDrawStart(null); setDrawCurrent(null); onEditPointerUp(); }}
           >
             <img
-              src={pageUrl(page, variant)}
+              src={pageUrl(page)}
               alt={`Page ${page}`}
               className="absolute inset-0 w-full h-full object-fill pointer-events-none"
               draggable={false}
