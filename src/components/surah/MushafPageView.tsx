@@ -58,35 +58,14 @@ const readTajweedCrop = () => {
   };
 };
 
-// Classic (Five-Prayers 1280×2071) source is taller than the tajweed writing
-// area (1340×1890). To reuse the tajweed glyph coords we crop the classic
-// image so its remaining aspect matches tajweed's (~0.709), then apply the
-// same per-word percentages on top.
-const CLASSIC_CROP_DEFAULTS = { l: 0.01, r: 0.01, t: 0.075, b: 0.075 };
-
-const readClassicCrop = () => {
-  const parse = (k: string, d: number) => {
-    const v = parseFloat(localStorage.getItem(k) || '');
-    return Number.isFinite(v) ? v : d;
-  };
-  return {
-    l: parse('mushaf-classic-crop-l', CLASSIC_CROP_DEFAULTS.l),
-    r: parse('mushaf-classic-crop-r', CLASSIC_CROP_DEFAULTS.r),
-    t: parse('mushaf-classic-crop-t', CLASSIC_CROP_DEFAULTS.t),
-    b: parse('mushaf-classic-crop-b', CLASSIC_CROP_DEFAULTS.b),
-  };
-};
-
 const cropFor = (
   variant: MushafVariant,
   page: number,
-  _tajweed: { odd: number; even: number; vert: number },
-  classic: { l: number; r: number; t: number; b: number },
+  tajweed: { odd: number; even: number; vert: number },
 ): { l: number; t: number; r: number; b: number } => {
-  void page;
-  if (variant === 'classic') {
-    return { l: classic.l, r: classic.r, t: classic.t, b: classic.b };
-  }
+  // The new HiIAmMoot tajweed source is already cropped to the writing area
+  // and has matching per-word coordinates — no runtime crop needed.
+  void variant; void page; void tajweed;
   return { l: 0, t: 0, r: 0, b: 0 };
 };
 
@@ -104,10 +83,9 @@ const aspectRatioFor = (
   variant: MushafVariant,
   page: number,
   tajweed: { odd: number; even: number; vert: number },
-  classic: { l: number; r: number; t: number; b: number },
 ) => {
   const src = sourceAspectFor(variant);
-  const c = cropFor(variant, page, tajweed, classic);
+  const c = cropFor(variant, page, tajweed);
   const w = 1 - c.l - c.r;
   const h = 1 - c.t - c.b;
   return `${src * w} / ${h}`;
@@ -199,7 +177,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   useEffect(() => { localStorage.setItem('mushaf-variant', variant); }, [variant]);
 
   const [tajweedCrop, setTajweedCrop] = useState(() => readTajweedCrop());
-  const [classicCrop, setClassicCrop] = useState(() => readClassicCrop());
   const [showCalibrator, setShowCalibrator] = useState(false);
   const [debugOverlay, setDebugOverlay] = useState<boolean>(() => localStorage.getItem('mushaf-debug-overlay') === '1');
   useEffect(() => { localStorage.setItem('mushaf-debug-overlay', debugOverlay ? '1' : '0'); }, [debugOverlay]);
@@ -209,16 +186,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       localStorage.setItem('mushaf-tajweed-crop-odd', String(next.odd));
       localStorage.setItem('mushaf-tajweed-crop-even', String(next.even));
       localStorage.setItem('mushaf-tajweed-crop-vert', String(next.vert));
-      return next;
-    });
-  };
-  const updateClassicCrop = (patch: Partial<typeof classicCrop>) => {
-    setClassicCrop((prev) => {
-      const next = { ...prev, ...patch };
-      localStorage.setItem('mushaf-classic-crop-l', String(next.l));
-      localStorage.setItem('mushaf-classic-crop-r', String(next.r));
-      localStorage.setItem('mushaf-classic-crop-t', String(next.t));
-      localStorage.setItem('mushaf-classic-crop-b', String(next.b));
       return next;
     });
   };
@@ -246,10 +213,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     let cancelled = false;
     setAnnotations([]);
 
-    if (variant === 'tajweed' || variant === 'classic') {
-      // Reuse the HiIAmMoot glyph metadata for both the tajweed pages and the
-      // black & white classic pages (they share the same 15-line Madani layout;
-      // classic is cropped to align with tajweed coordinates).
+    if (variant === 'tajweed') {
+      // Derive per-line ayah boxes from the HiIAmMoot glyph metadata.
       getAyahLineRectsForPage(page)
         .then((rects) => {
           if (!cancelled) setAnnotations(rects as DBAnnotation[]);
@@ -418,10 +383,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
         <div
           className="relative w-full bg-[#fbf5e6] overflow-hidden"
-          style={{ aspectRatio: aspectRatioFor(variant, page, tajweedCrop, classicCrop) }}
+          style={{ aspectRatio: aspectRatioFor(variant, page, tajweedCrop) }}
         >
           {(() => {
-            const c = cropFor(variant, page, tajweedCrop, classicCrop);
+            const c = cropFor(variant, page, tajweedCrop);
             const visW = 1 - c.l - c.r;
             const visH = 1 - c.t - c.b;
             const innerStyle: React.CSSProperties = {
@@ -570,22 +535,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             >
               <Palette className="w-5 h-5" />
             </button>
-            {variant === 'classic' && (
-              <button
-                onClick={(e) => { e.stopPropagation(); setShowCalibrator((v) => !v); }}
-                className={cn('p-2', showCalibrator ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
-                aria-label="Classic crop calibration"
-                aria-pressed={showCalibrator}
-                title="Align classic page crop"
-              >
-                <SlidersHorizontal className="w-5 h-5" />
-              </button>
-            )}
-            {(variant === 'tajweed' || variant === 'classic') && (
+            {/* Tajweed crop calibrator removed — new HiIAmMoot source ships already-cropped pages with per-word coordinates. */}
+            {variant === 'tajweed' && (
               <button
                 onClick={(e) => { e.stopPropagation(); setDebugOverlay((v) => !v); }}
                 className={cn('p-2', debugOverlay ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
-                aria-label="Toggle ayah overlay debug"
+                aria-label="Toggle tajweed overlay debug"
                 aria-pressed={debugOverlay}
                 title={debugOverlay ? 'Hide ayah box overlay' : 'Show ayah box overlay'}
               >
@@ -762,57 +717,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
               even: TAJWEED_CROP_DEFAULTS.even,
               vert: TAJWEED_CROP_DEFAULTS.vert,
             })}
-            className="mt-2 w-full text-xs py-2 rounded-md bg-muted hover:bg-muted/80 text-foreground/90"
-          >
-            Reset to defaults
-          </button>
-        </div>
-      )}
-
-      {variant === 'classic' && showCalibrator && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="absolute left-3 right-3 bottom-24 z-30 rounded-xl bg-card/70 backdrop-blur-xl border border-border/40 text-foreground p-4 shadow-2xl"
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="text-sm font-semibold">Classic crop calibration</div>
-            <button
-              onClick={() => setShowCalibrator(false)}
-              className="p-1 -mr-1 text-foreground/70 hover:text-foreground"
-              aria-label="Close"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="text-[11px] text-muted-foreground mb-3">
-            Align the black &amp; white page so ayah boxes sit correctly. Enable the debug overlay to see the boxes.
-          </div>
-
-          {(['t', 'b', 'l', 'r'] as const).map((k) => {
-            const label = k === 't' ? 'Top crop' : k === 'b' ? 'Bottom crop' : k === 'l' ? 'Left crop' : 'Right crop';
-            return (
-              <div key={k} className="mb-3 last:mb-0">
-                <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="text-foreground/80">{label}</span>
-                  <span className="tabular-nums text-primary">
-                    {(classicCrop[k] * 100).toFixed(1)}%
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={0.2}
-                  step={0.002}
-                  value={classicCrop[k]}
-                  onChange={(e) => updateClassicCrop({ [k]: parseFloat(e.target.value) } as never)}
-                  className="w-full accent-primary"
-                />
-              </div>
-            );
-          })}
-
-          <button
-            onClick={() => updateClassicCrop({ ...CLASSIC_CROP_DEFAULTS })}
             className="mt-2 w-full text-xs py-2 rounded-md bg-muted hover:bg-muted/80 text-foreground/90"
           >
             Reset to defaults
