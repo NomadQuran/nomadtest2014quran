@@ -21,19 +21,7 @@ interface Props {
   onClose: () => void;
 }
 
-const HIGHLIGHTS_KEY = 'mushaf-highlights';
-
-const readSet = (k: string): Set<string> => {
-  try {
-    const raw = localStorage.getItem(k);
-    if (!raw) return new Set();
-    const p = JSON.parse(raw);
-    return new Set(Array.isArray(p) ? p : []);
-  } catch { return new Set(); }
-};
-const writeSet = (k: string, s: Set<string>) => {
-  try { localStorage.setItem(k, JSON.stringify([...s])); } catch {}
-};
+// (Highlight state now lives in src/lib/mushafHighlights.ts)
 
 const isBookmarked = (s: number, a: number) => {
   try {
