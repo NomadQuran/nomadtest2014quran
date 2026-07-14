@@ -244,6 +244,32 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
               )}
             </div>
           )}
+          {showNote && (
+            <div className="px-2.5 pb-2.5 pt-2 w-[280px] border-t border-white/15 space-y-2">
+              <textarea
+                value={noteDraft}
+                onChange={(e) => setNoteDraft(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+                placeholder="Add a note for this ayah…"
+                rows={3}
+                className="w-full resize-none rounded-md bg-white/10 placeholder:text-primary-foreground/50 text-primary-foreground text-[13px] leading-snug p-2 outline-none focus:bg-white/15"
+              />
+              <div className="flex justify-end gap-1.5">
+                <button
+                  onClick={(e) => { e.stopPropagation(); setShowNote(false); }}
+                  className="px-2.5 py-1 text-[12px] rounded-md hover:bg-white/15 text-primary-foreground/80"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSaveNote}
+                  className="flex items-center gap-1 px-2.5 py-1 text-[12px] rounded-md bg-white/20 hover:bg-white/30 text-primary-foreground font-medium"
+                >
+                  <Check className="w-3.5 h-3.5" /> Save
+                </button>
+              </div>
+            </div>
+          )}
           <span
             aria-hidden
             className="absolute w-2.5 h-2.5 bg-[hsl(var(--primary))]"
