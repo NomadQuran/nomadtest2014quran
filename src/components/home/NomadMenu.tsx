@@ -144,6 +144,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     if (open) {
       setFolders(getFolders());
       setFolderItems(getFolderItems());
+      setPageBookmarks(listPageBookmarks());
     }
   }, [open]);
 
@@ -151,10 +152,18 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     const onHydrate = () => {
       setFolders(getFolders());
       setFolderItems(getFolderItems());
+      setPageBookmarks(listPageBookmarks());
     };
+    const onPageBookmarks = () => setPageBookmarks(listPageBookmarks());
     window.addEventListener('bookmarks-hydrated', onHydrate);
-    return () => window.removeEventListener('bookmarks-hydrated', onHydrate);
+    window.addEventListener('mushaf-page-bookmarks-changed', onPageBookmarks);
+    return () => {
+      window.removeEventListener('bookmarks-hydrated', onHydrate);
+      window.removeEventListener('mushaf-page-bookmarks-changed', onPageBookmarks);
+    };
   }, []);
+
+  const [pageBookmarks, setPageBookmarks] = useState<MushafPageBookmark[]>([]);
 
   // Load daily ayah
   const loadDailyAyah = useCallback(async (forceNew = false) => {
