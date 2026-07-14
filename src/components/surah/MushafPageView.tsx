@@ -459,8 +459,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                           ? 'bg-amber-400/30 ring-2 ring-amber-500/60'
                           : isPlayingAyah
                             ? 'bg-emerald-400/30 ring-2 ring-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.35)]'
-                            : 'active:bg-amber-400/20')
+                            : isUserHighlighted
+                              ? 'bg-yellow-300/35 ring-1 ring-yellow-500/60 mix-blend-multiply'
+                              : 'active:bg-amber-400/20')
                       )}
+                      title={hasNote ? userHighlight?.note : undefined}
                       style={{
                         left: `${a.x}%`,
                         top: `${a.y}%`,
