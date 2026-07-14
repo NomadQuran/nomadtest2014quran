@@ -275,15 +275,22 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     }
   };
 
-  // Range setup (local state, applied on Play Range)
+  // Range setup — mirrors SurahPage's cross-surah RangePlayerControls.
   const surahAyahCount = surah?.numberOfAyahs ?? 1;
-  const [rangeStart, setRangeStart] = useState(1);
-  const [rangeEnd, setRangeEnd] = useState(surahAyahCount);
+  const [rangeStartSurah, setRangeStartSurah] = useState(surahNum);
+  const [rangeStartAyah, setRangeStartAyah] = useState(1);
+  const [rangeEndSurah, setRangeEndSurah] = useState(surahNum);
+  const [rangeEndAyah, setRangeEndAyah] = useState(surahAyahCount);
   const [rangeLoop, setRangeLoop] = useState(false);
   const [rangeRepeat, setRangeRepeat] = useState(1);
+  const [rangeLoopCount, setRangeLoopCount] = useState(1);
+  const [rangeEndAtPreset, setRangeEndAtPreset] = useState<RangeEndAtPreset>('surah');
   useEffect(() => {
-    setRangeStart(1);
-    setRangeEnd(surahAyahCount);
+    setRangeStartSurah(surahNum);
+    setRangeStartAyah(1);
+    setRangeEndSurah(surahNum);
+    setRangeEndAyah(surahAyahCount);
+    setRangeEndAtPreset('surah');
   }, [surahNum, surahAyahCount]);
 
   const toggleRepeat = () => {
@@ -301,11 +308,15 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const loopActive = rangePlayback?.loop ?? rangeLoop;
 
   const handleStartRange = () => {
-    const s = Math.max(1, Math.min(rangeStart, surahAyahCount));
-    const e = Math.max(s, Math.min(rangeEnd, surahAyahCount));
-    startRangePlayback(surahNum, s, surahNum, e, rangeLoop, rangeRepeat);
+    startRangePlayback(
+      rangeStartSurah, rangeStartAyah,
+      rangeEndSurah, rangeEndAyah,
+      rangeLoop, rangeRepeat, rangeLoopCount,
+    );
     setShowRangeSheet(false);
   };
+
+  const currentRangeAyah = currentTrack?.ayahNumber ?? 0;
 
   const handleBookmarkPage = (e: React.MouseEvent) => {
     e.stopPropagation();
