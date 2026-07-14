@@ -132,16 +132,24 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
   };
   const handleHighlight = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (highlighted) {
+      setShowNote(true);
+      return;
+    }
     const on = toggleHighlight(surah, ayah);
     setHighlighted(on);
     if (on) {
       setShowNote(true);
       toast.success('Highlighted');
-    } else {
-      setShowNote(false);
-      setNoteDraft('');
-      toast.success('Highlight removed');
     }
+  };
+  const handleRemoveHighlight = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toggleHighlight(surah, ayah);
+    setHighlighted(false);
+    setShowNote(false);
+    setNoteDraft('');
+    toast.success('Highlight removed');
   };
   const handleSaveNote = (e: React.MouseEvent) => {
     e.stopPropagation();
