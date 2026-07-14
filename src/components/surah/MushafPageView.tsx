@@ -438,6 +438,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                     isPlaying &&
                     currentTrack?.surahNumber === a.surah &&
                     currentTrack?.ayahNumber === a.ayah;
+                  const userHighlight = highlights[ayahKey(a.surah, a.ayah)];
+                  const isUserHighlighted = !!userHighlight;
+                  const hasNote = !!userHighlight?.note;
                   // Deterministic hue per ayah so boxes are easy to tell apart in debug mode.
                   const hue = ((a.surah * 47) + (a.ayah * 113)) % 360;
                   return (
