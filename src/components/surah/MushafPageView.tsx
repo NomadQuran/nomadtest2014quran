@@ -117,38 +117,19 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     setPlaybackRateState(rates[(i + 1) % rates.length] ?? 1);
   };
 
-  const [variant, setVariant] = useState<MushafVariant>(() => {
-    const saved = localStorage.getItem('mushaf-variant');
-    if (saved === 'classic' || saved === 'madani' || saved === 'tajweed') return saved;
-    return 'classic';
-  });
-
-  useEffect(() => { localStorage.setItem('mushaf-variant', variant); }, [variant]);
-
-  const [tajweedCrop, setTajweedCrop] = useState(() => readTajweedCrop());
-  const [showCalibrator, setShowCalibrator] = useState(false);
   const [debugOverlay, setDebugOverlay] = useState<boolean>(() => localStorage.getItem('mushaf-debug-overlay') === '1');
   useEffect(() => { localStorage.setItem('mushaf-debug-overlay', debugOverlay ? '1' : '0'); }, [debugOverlay]);
-  const updateTajweedCrop = (patch: Partial<typeof tajweedCrop>) => {
-    setTajweedCrop((prev) => {
-      const next = { ...prev, ...patch };
-      localStorage.setItem('mushaf-tajweed-crop-odd', String(next.odd));
-      localStorage.setItem('mushaf-tajweed-crop-even', String(next.even));
-      localStorage.setItem('mushaf-tajweed-crop-vert', String(next.vert));
-      return next;
-    });
-  };
 
   useEffect(() => {
     [page - 1, page + 1].forEach((p) => {
       if (p >= 1 && p <= TOTAL_PAGES) {
         const img = new Image();
-        img.src = pageUrl(p, variant);
+        img.src = pageUrl(p);
       }
     });
-  }, [page, variant]);
+  }, [page]);
 
-  useEffect(() => { setLoaded(false); }, [page, variant]);
+  useEffect(() => { setLoaded(false); }, [page]);
 
   // Auto-hide chrome when audio starts playing; restore when it pauses/stops.
   useEffect(() => {
