@@ -710,6 +710,58 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                     </div>
                   </div>
                 )}
+
+                {/* Mushaf pages */}
+                {pageBookmarks.length > 0 && (
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2 px-1">Mushaf Pages</p>
+                    <div className="space-y-1.5">
+                      {pageBookmarks.map((pb) => {
+                        const s = surahMap.get(pb.surahNumber);
+                        return (
+                          <div
+                            key={pb.page}
+                            className="flex items-center gap-3 p-3 rounded-2xl border border-border/60 shadow-soft hover:border-primary/40 transition-all group"
+                            style={{
+                              backgroundColor: 'hsl(var(--card) / 0.55)',
+                              backdropFilter: 'blur(14px)',
+                              WebkitBackdropFilter: 'blur(14px)',
+                            }}
+                          >
+                            <button
+                              onClick={() => {
+                                navigate(`/surah/${pb.surahNumber}?mushaf=1&page=${pb.page}`);
+                                onClose();
+                              }}
+                              className="flex-1 flex items-center gap-3 text-left"
+                            >
+                              <div className="w-9 h-9 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                                <BookOpen className="w-4 h-4" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-foreground truncate">Page {pb.page}</p>
+                                <p className="text-[11px] text-muted-foreground truncate">
+                                  {s ? s.englishName : `Surah ${pb.surahNumber}`}
+                                </p>
+                              </div>
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removePageBookmark(pb.page);
+                                setPageBookmarks(listPageBookmarks());
+                              }}
+                              className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors opacity-0 group-hover:opacity-100"
+                              aria-label="Remove page bookmark"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </TabsContent>
