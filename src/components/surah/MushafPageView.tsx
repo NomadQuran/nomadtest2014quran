@@ -305,6 +305,13 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     setShowRangeSheet(false);
   };
 
+  const handleBookmarkPage = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const added = toggleAyahBookmark(firstAyahOnPage.surah, firstAyahOnPage.ayah);
+    setPageBookmarked(added);
+    toast.success(added ? 'Bookmarked' : 'Bookmark removed');
+  };
+
   return (
     <div
       className="fixed inset-0 z-[200] bg-[#fbf5e6] overflow-hidden"
