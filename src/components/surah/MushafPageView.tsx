@@ -11,6 +11,7 @@ import MushafAyahPopup, { type MushafAyahPopupTarget } from './MushafAyahPopup';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import ReciterSelector from '@/components/settings/ReciterSelector';
 import { getAyahLineRectsForPage, prefetchTajweedGlyphs } from '@/lib/tajweedGlyphs';
+import { getHighlight, readHighlights, ayahKey, MUSHAF_HIGHLIGHTS_KEY, type HighlightMap } from '@/lib/mushafHighlights';
 
 
 interface MushafPageViewProps {
