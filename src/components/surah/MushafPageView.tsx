@@ -402,7 +402,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
               </div>
             </div>
           </div>
-        </div>
 
       {/* Top chrome overlay — frosted app theme */}
       <div
