@@ -488,6 +488,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                           {a.surah}:{a.ayah}
                         </span>
                       )}
+                      {hasNote && !debugOverlay && (
+                        <span
+                          className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-yellow-500 ring-1 ring-white/80 pointer-events-none"
+                          aria-hidden
+                        />
+                      )}
                     </button>
                   );
                 })}
