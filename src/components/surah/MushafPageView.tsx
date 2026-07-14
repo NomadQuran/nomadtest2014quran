@@ -295,41 +295,29 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
         <div
           className="relative w-full bg-[#fbf5e6] overflow-hidden"
-          style={{ aspectRatio: aspectRatioFor(variant, page, tajweedCrop) }}
+          style={{ aspectRatio: aspectRatioFor() }}
         >
-          {(() => {
-            const c = cropFor(variant, page, tajweedCrop);
-            const visW = 1 - c.l - c.r;
-            const visH = 1 - c.t - c.b;
-            const innerStyle: React.CSSProperties = {
-              position: 'absolute',
-              left: `${(-c.l / visW) * 100}%`,
-              top: `${(-c.t / visH) * 100}%`,
-              width: `${(1 / visW) * 100}%`,
-              height: `${(1 / visH) * 100}%`,
-            };
-            return (
-              <div
-                key={`page-${page}`}
-                style={innerStyle}
-                className={cn(
-                  // Flip the transition animation order vs. the navigation
-                  // direction so the page visually enters from the opposite side.
-                  slideDir === 'next' && 'mushaf-slide-prev',
-                  slideDir === 'prev' && 'mushaf-slide-next',
-                )}
-              >
-                <img
-                  key={`${variant}-${page}`}
-                  src={pageUrl(page, variant)}
-                  alt={`Mushaf page ${page}`}
-                  onLoad={() => setLoaded(true)}
-                  className={cn(
-                    'absolute inset-0 w-full h-full object-fill select-none transition-opacity duration-200',
-                    loaded ? 'opacity-100' : 'opacity-0'
-                  )}
-                  draggable={false}
-                />
+          <div
+            key={`page-${page}`}
+            className={cn(
+              'absolute inset-0',
+              // Flip the transition animation order vs. the navigation
+              // direction so the page visually enters from the opposite side.
+              slideDir === 'next' && 'mushaf-slide-prev',
+              slideDir === 'prev' && 'mushaf-slide-next',
+            )}
+          >
+            <img
+              key={`page-${page}`}
+              src={pageUrl(page)}
+              alt={`Mushaf page ${page}`}
+              onLoad={() => setLoaded(true)}
+              className={cn(
+                'absolute inset-0 w-full h-full object-fill select-none transition-opacity duration-200',
+                loaded ? 'opacity-100' : 'opacity-0'
+              )}
+              draggable={false}
+            />
 
                 {loaded && annotations.map((a) => {
                   const pressedAnn = pressedId ? annotations.find((x) => x.id === pressedId) : null;
