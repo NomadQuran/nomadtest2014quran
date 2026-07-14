@@ -11,6 +11,7 @@ import MushafAyahPopup, { type MushafAyahPopupTarget } from './MushafAyahPopup';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import ReciterSelector from '@/components/settings/ReciterSelector';
 import { getAyahLineRectsForPage, prefetchTajweedGlyphs } from '@/lib/tajweedGlyphs';
+import { readHighlights, ayahKey, MUSHAF_HIGHLIGHTS_KEY, type HighlightMap } from '@/lib/mushafHighlights';
 
 
 interface MushafPageViewProps {
@@ -144,6 +145,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [pressedId, setPressedId] = useState<string | null>(null);
   const [showReciterSheet, setShowReciterSheet] = useState(false);
   const [showRangeSheet, setShowRangeSheet] = useState(false);
+  const [highlights, setHighlights] = useState<HighlightMap>(() => readHighlights());
+  useEffect(() => {
+    const refresh = () => setHighlights(readHighlights());
+    window.addEventListener('mushaf-highlights-changed', refresh);
+    const onStorage = (e: StorageEvent) => { if (e.key === MUSHAF_HIGHLIGHTS_KEY) refresh(); };
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('mushaf-highlights-changed', refresh);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
   const [playbackRate, setPlaybackRateState] = useState<number>(() => {
     const v = parseFloat(localStorage.getItem('mushaf-playback-rate') || '');
     return Number.isFinite(v) && v > 0 ? v : 1;
@@ -426,6 +438,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                     isPlaying &&
                     currentTrack?.surahNumber === a.surah &&
                     currentTrack?.ayahNumber === a.ayah;
+                  const userHighlight = highlights[ayahKey(a.surah, a.ayah)];
+                  const isUserHighlighted = !!userHighlight;
+                  const hasNote = !!userHighlight?.note;
                   // Deterministic hue per ayah so boxes are easy to tell apart in debug mode.
                   const hue = ((a.surah * 47) + (a.ayah * 113)) % 360;
                   return (
@@ -444,8 +459,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                           ? 'bg-amber-400/30 ring-2 ring-amber-500/60'
                           : isPlayingAyah
                             ? 'bg-emerald-400/30 ring-2 ring-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.35)]'
-                            : 'active:bg-amber-400/20')
+                            : isUserHighlighted
+                              ? 'bg-yellow-300/35 ring-1 ring-yellow-500/60 mix-blend-multiply'
+                              : 'active:bg-amber-400/20')
                       )}
+                      title={hasNote ? userHighlight?.note : undefined}
                       style={{
                         left: `${a.x}%`,
                         top: `${a.y}%`,
@@ -469,6 +487,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                         >
                           {a.surah}:{a.ayah}
                         </span>
+                      )}
+                      {hasNote && !debugOverlay && (
+                        <span
+                          className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-yellow-500 ring-1 ring-white/80 pointer-events-none"
+                          aria-hidden
+                        />
                       )}
                     </button>
                   );

@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Bookmark, Highlighter, Share2, Globe, Play, Pause, Loader2 } from 'lucide-react';
+import { Bookmark, Highlighter, Share2, Globe, Play, Pause, Loader2, StickyNote, Check } from 'lucide-react';
 import { useAudio } from '@/context/AudioContext';
 import { useQuran } from '@/context/QuranContext';
 import { useQuranData } from '@/hooks/useQuranData';
@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { getHighlight, isHighlighted, setHighlightNote, toggleHighlight } from '@/lib/mushafHighlights';
 
 export interface MushafAyahPopupTarget {
   surah: number;
@@ -20,19 +21,7 @@ interface Props {
   onClose: () => void;
 }
 
-const HIGHLIGHTS_KEY = 'mushaf-highlights';
-
-const readSet = (k: string): Set<string> => {
-  try {
-    const raw = localStorage.getItem(k);
-    if (!raw) return new Set();
-    const p = JSON.parse(raw);
-    return new Set(Array.isArray(p) ? p : []);
-  } catch { return new Set(); }
-};
-const writeSet = (k: string, s: Set<string>) => {
-  try { localStorage.setItem(k, JSON.stringify([...s])); } catch {}
-};
+// (Highlight state now lives in src/lib/mushafHighlights.ts)
 
 const isBookmarked = (s: number, a: number) => {
   try {
@@ -65,6 +54,8 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
   const [showTranslation, setShowTranslation] = useState(false);
   const [translationText, setTranslationText] = useState<string | null>(null);
   const [translationLoading, setTranslationLoading] = useState(false);
+  const [showNote, setShowNote] = useState(false);
+  const [noteDraft, setNoteDraft] = useState('');
   const popupRef = useRef<HTMLDivElement>(null);
   const [leftPct, setLeftPct] = useState<number | null>(null);
   const [caretLeftPx, setCaretLeftPx] = useState<number | null>(null);
@@ -72,7 +63,10 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
   useEffect(() => {
     if (!target) return;
     setBookmarked(isBookmarked(target.surah, target.ayah));
-    setHighlighted(readSet(HIGHLIGHTS_KEY).has(`${target.surah}:${target.ayah}`));
+    const existing = getHighlight(target.surah, target.ayah);
+    setHighlighted(existing !== null);
+    setNoteDraft(existing?.note ?? '');
+    setShowNote(false);
     setShowTranslation(false);
     setTranslationText(null);
   }, [target]);
@@ -94,7 +88,7 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
     const anchorPx = (centerXpct / 100) * parentW;
     const caretPx = Math.max(10, Math.min(popupW - 10, anchorPx - clampedLeftPx));
     setCaretLeftPx(caretPx);
-  }, [target, showTranslation, translationText, translationLoading]);
+  }, [target, showTranslation, translationText, translationLoading, showNote]);
 
   if (!target) return null;
 
@@ -138,10 +132,31 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
   };
   const handleHighlight = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const set = readSet(HIGHLIGHTS_KEY);
-    if (set.has(key)) { set.delete(key); setHighlighted(false); toast.success('Highlight removed'); }
-    else { set.add(key); setHighlighted(true); toast.success('Highlighted'); }
-    writeSet(HIGHLIGHTS_KEY, set);
+    const on = toggleHighlight(surah, ayah);
+    setHighlighted(on);
+    if (on) {
+      setShowNote(true);
+      toast.success('Highlighted');
+    } else {
+      setShowNote(false);
+      setNoteDraft('');
+      toast.success('Highlight removed');
+    }
+  };
+  const handleToggleNote = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!highlighted) {
+      // Highlight first, then open the note editor.
+      toggleHighlight(surah, ayah);
+      setHighlighted(true);
+    }
+    setShowNote((v) => !v);
+  };
+  const handleSaveNote = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setHighlightNote(surah, ayah, noteDraft);
+    setShowNote(false);
+    toast.success(noteDraft.trim() ? 'Note saved' : 'Note cleared');
   };
   const handleShare = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -174,6 +189,7 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
   const actions = [
     { label: 'Bookmark', icon: Bookmark, onClick: handleBookmark, active: bookmarked, fill: bookmarked },
     { label: 'Highlight', icon: Highlighter, onClick: handleHighlight, active: highlighted, fill: false },
+    { label: 'Note', icon: StickyNote, onClick: handleToggleNote, active: showNote || !!noteDraft.trim(), fill: false },
     { label: 'Share', icon: Share2, onClick: handleShare, active: false, fill: false },
     { label: 'Translation', icon: Globe, onClick: handleTranslation, active: showTranslation, fill: false },
     {
@@ -226,6 +242,32 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
               ) : (
                 <p className="text-primary-foreground/95">{translationText}</p>
               )}
+            </div>
+          )}
+          {showNote && (
+            <div className="px-2.5 pb-2.5 pt-2 w-[280px] border-t border-white/15 space-y-2">
+              <textarea
+                value={noteDraft}
+                onChange={(e) => setNoteDraft(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+                placeholder="Add a note for this ayah…"
+                rows={3}
+                className="w-full resize-none rounded-md bg-white/10 placeholder:text-primary-foreground/50 text-primary-foreground text-[13px] leading-snug p-2 outline-none focus:bg-white/15"
+              />
+              <div className="flex justify-end gap-1.5">
+                <button
+                  onClick={(e) => { e.stopPropagation(); setShowNote(false); }}
+                  className="px-2.5 py-1 text-[12px] rounded-md hover:bg-white/15 text-primary-foreground/80"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSaveNote}
+                  className="flex items-center gap-1 px-2.5 py-1 text-[12px] rounded-md bg-white/20 hover:bg-white/30 text-primary-foreground font-medium"
+                >
+                  <Check className="w-3.5 h-3.5" /> Save
+                </button>
+              </div>
             </div>
           )}
           <span
