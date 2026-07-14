@@ -284,13 +284,13 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const [rangeLoop, setRangeLoop] = useState(false);
   const [rangeRepeat, setRangeRepeat] = useState(1);
   const [rangeLoopCount, setRangeLoopCount] = useState(1);
-  const [rangeEndAtPreset, setRangeEndAtPreset] = useState<RangeEndAtPreset>('surah');
+  const [rangeEndAtPreset, setRangeEndAtPreset] = useState<RangeEndAtPreset>('custom');
   useEffect(() => {
     setRangeStartSurah(surahNum);
     setRangeStartAyah(1);
     setRangeEndSurah(surahNum);
     setRangeEndAyah(surahAyahCount);
-    setRangeEndAtPreset('surah');
+    setRangeEndAtPreset('custom');
   }, [surahNum, surahAyahCount]);
 
   const toggleRepeat = () => {
