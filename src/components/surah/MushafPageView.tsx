@@ -413,14 +413,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <div className="flex items-center justify-between px-3 py-3 bg-card/60 backdrop-blur-xl border-b border-border/40">
-          <button
-            onClick={onExit}
-            className="p-2 -ml-1 text-foreground/80 hover:text-foreground"
-            aria-label="Back"
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-
           <div className="flex-1 min-w-0 text-center px-2">
             <div className="text-foreground font-semibold text-[17px] leading-tight truncate">
               Surah {surahEn}
