@@ -413,19 +413,7 @@ const MushafAnnotatorPage: React.FC = () => {
           )}
         </div>
 
-        <div className="max-w-4xl mx-auto px-4 pb-3 grid grid-cols-2 md:grid-cols-5 gap-2 items-end">
-          <div className="col-span-2 md:col-span-1">
-            <label className="text-xs text-muted-foreground">Variant</label>
-            <select
-              value={variant}
-              onChange={(e) => setVariant(e.target.value as MushafVariant)}
-              className="w-full bg-card border border-border rounded-md px-2 py-2 text-sm"
-            >
-              <option value="classic">Classic (B&W)</option>
-              <option value="madani">Madani (Colored)</option>
-              <option value="tajweed">Tajweed</option>
-            </select>
-          </div>
+        <div className="max-w-4xl mx-auto px-4 pb-3 grid grid-cols-2 md:grid-cols-4 gap-2 items-end">
           <div>
             <label className="text-xs text-muted-foreground">Page</label>
             <div className="flex items-center gap-1">
