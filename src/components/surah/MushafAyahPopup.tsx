@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Bookmark, Highlighter, Share2, Globe, Play, Pause, Loader2, StickyNote, Check } from 'lucide-react';
+import { Bookmark, Highlighter, Share2, Globe, Play, Pause, Loader2, Check } from 'lucide-react';
 import { useAudio } from '@/context/AudioContext';
 import { useQuran } from '@/context/QuranContext';
 import { useQuranData } from '@/hooks/useQuranData';
@@ -143,15 +143,6 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
       toast.success('Highlight removed');
     }
   };
-  const handleToggleNote = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!highlighted) {
-      // Highlight first, then open the note editor.
-      toggleHighlight(surah, ayah);
-      setHighlighted(true);
-    }
-    setShowNote((v) => !v);
-  };
   const handleSaveNote = (e: React.MouseEvent) => {
     e.stopPropagation();
     setHighlightNote(surah, ayah, noteDraft);
@@ -189,7 +180,6 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
   const actions = [
     { label: 'Bookmark', icon: Bookmark, onClick: handleBookmark, active: bookmarked, fill: bookmarked },
     { label: 'Highlight', icon: Highlighter, onClick: handleHighlight, active: highlighted, fill: false },
-    { label: 'Note', icon: StickyNote, onClick: handleToggleNote, active: showNote || !!noteDraft.trim(), fill: false },
     { label: 'Share', icon: Share2, onClick: handleShare, active: false, fill: false },
     { label: 'Translation', icon: Globe, onClick: handleTranslation, active: showTranslation, fill: false },
     {
