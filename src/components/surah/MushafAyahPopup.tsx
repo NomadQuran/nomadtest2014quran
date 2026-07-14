@@ -132,16 +132,24 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
   };
   const handleHighlight = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (highlighted) {
+      setShowNote(true);
+      return;
+    }
     const on = toggleHighlight(surah, ayah);
     setHighlighted(on);
     if (on) {
       setShowNote(true);
       toast.success('Highlighted');
-    } else {
-      setShowNote(false);
-      setNoteDraft('');
-      toast.success('Highlight removed');
     }
+  };
+  const handleRemoveHighlight = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toggleHighlight(surah, ayah);
+    setHighlighted(false);
+    setShowNote(false);
+    setNoteDraft('');
+    toast.success('Highlight removed');
   };
   const handleSaveNote = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -256,6 +264,14 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
                   className="flex items-center gap-1 px-2.5 py-1 text-[12px] rounded-md bg-white/20 hover:bg-white/30 text-primary-foreground font-medium"
                 >
                   <Check className="w-3.5 h-3.5" /> Save
+                </button>
+              </div>
+              <div className="pt-1 border-t border-white/10">
+                <button
+                  onClick={handleRemoveHighlight}
+                  className="w-full text-center text-[12px] text-[hsl(var(--destructive))] hover:bg-white/10 py-1 rounded-md transition-colors"
+                >
+                  Remove highlight
                 </button>
               </div>
             </div>
