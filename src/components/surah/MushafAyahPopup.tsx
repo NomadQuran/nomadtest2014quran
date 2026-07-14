@@ -88,7 +88,7 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
     const anchorPx = (centerXpct / 100) * parentW;
     const caretPx = Math.max(10, Math.min(popupW - 10, anchorPx - clampedLeftPx));
     setCaretLeftPx(caretPx);
-  }, [target, showTranslation, translationText, translationLoading]);
+  }, [target, showTranslation, translationText, translationLoading, showNote]);
 
   if (!target) return null;
 
