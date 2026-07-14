@@ -36,7 +36,7 @@ const MushafAnnotatorPage: React.FC = () => {
   const { user, isAuthenticated } = useProfile();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
-  const [variant, setVariant] = useState<MushafVariant>('classic');
+  const variant = MUSHAF_VARIANT;
   const [page, setPage] = useState<number>(1);
   const [surah, setSurah] = useState<string>('1');
   const [ayah, setAyah] = useState<string>('1');
