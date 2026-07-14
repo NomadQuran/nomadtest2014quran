@@ -202,11 +202,13 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
 
   return (
     <>
-      {/* Invisible click-catcher — dismisses on outside tap without darkening. */}
+      {/* Invisible click-catcher — dismisses on a fresh outside tap.
+          Uses pointerdown so the tail-end click from the long-press that
+          opened the popup does not immediately close it. */}
       <div
         className="absolute inset-0 z-40"
-        onClick={(e) => { e.stopPropagation(); onClose(); }}
-        onPointerDown={(e) => e.stopPropagation()}
+        onPointerDown={(e) => { e.stopPropagation(); onClose(); }}
+        onClick={(e) => e.stopPropagation()}
       />
       <div
         ref={popupRef}
