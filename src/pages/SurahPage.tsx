@@ -919,8 +919,8 @@ const SurahPage: React.FC = () => {
   if (mushafMode && surah) {
     return (
       <MushafPageView
-        initialPage={getSurahFirstPage(surahNum)}
-        onExit={() => setMushafMode(false)}
+        initialPage={mushafInitialPage ?? getSurahFirstPage(surahNum)}
+        onExit={() => { setMushafMode(false); setMushafInitialPage(null); }}
       />
     );
   }
