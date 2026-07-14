@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, ChevronLeft, Bookmark, Globe, MoreVertical, Play, Pause, ChevronDown, Palette, SlidersHorizontal, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug } from 'lucide-react';
+import { Loader2, ChevronLeft, Bookmark, Globe, MoreVertical, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug } from 'lucide-react';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { surahMap } from '@/data/surahs';
@@ -21,76 +21,13 @@ interface MushafPageViewProps {
 
 const TOTAL_PAGES = 604;
 
-type MushafVariant = 'classic' | 'madani' | 'tajweed';
-
-const VARIANT_ORDER: MushafVariant[] = ['classic', 'madani', 'tajweed'];
-
-const pageUrl = (n: number, variant: MushafVariant) => {
-  switch (variant) {
-    case 'tajweed':
-      // HiIAmMoot's tajweed mushaf: 604 pre-rendered pages (1340×1890 PNG)
-      // with matching per-word bounding-box metadata in glyphs.sql.
-      return `https://raw.githubusercontent.com/HiIAmMoot/quran-android-tajweed-page-provider/main/images/${String(n).padStart(3, '0')}.png`;
-    case 'madani':
-      return `https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/${n}.jpg`;
-    case 'classic':
-    default:
-      return `https://cdn.jsdelivr.net/gh/Five-Prayers/quran-pages@main/quran_pages/${n}.png`;
-  }
+const pageUrl = (n: number) => {
+  // HiIAmMoot's tajweed mushaf: 604 pre-rendered pages (1340×1890 PNG)
+  // with matching per-word bounding-box metadata in glyphs.sql.
+  return `https://raw.githubusercontent.com/HiIAmMoot/quran-android-tajweed-page-provider/main/images/${String(n).padStart(3, '0')}.png`;
 };
 
-
-// Fraction of source image (left, top, right, bottom) to trim off before display.
-// Tajweed source has marginal tafseer notes on the *outer* edge — which flips per
-// page (odd pages = right-side of book, notes on right; even pages = left-side, notes on left).
-// Values are persisted via localStorage so a debug slider in the mushaf view can
-// fine-tune the crop live.
-const TAJWEED_CROP_DEFAULTS = { odd: 0.20, even: 0.20, vert: 0.055 };
-
-const readTajweedCrop = () => {
-  const parse = (k: string, d: number) => {
-    const v = parseFloat(localStorage.getItem(k) || '');
-    return Number.isFinite(v) ? v : d;
-  };
-  return {
-    odd: parse('mushaf-tajweed-crop-odd', TAJWEED_CROP_DEFAULTS.odd),
-    even: parse('mushaf-tajweed-crop-even', TAJWEED_CROP_DEFAULTS.even),
-    vert: parse('mushaf-tajweed-crop-vert', TAJWEED_CROP_DEFAULTS.vert),
-  };
-};
-
-const cropFor = (
-  variant: MushafVariant,
-  page: number,
-  tajweed: { odd: number; even: number; vert: number },
-): { l: number; t: number; r: number; b: number } => {
-  // The new HiIAmMoot tajweed source is already cropped to the writing area
-  // and has matching per-word coordinates — no runtime crop needed.
-  void variant; void page; void tajweed;
-  return { l: 0, t: 0, r: 0, b: 0 };
-};
-
-const sourceAspectFor = (variant: MushafVariant) => {
-  switch (variant) {
-    case 'tajweed': return 1340 / 1890;
-    case 'madani': return 807 / 1205;
-    case 'classic':
-    default: return 1280 / 2071;
-  }
-};
-
-
-const aspectRatioFor = (
-  variant: MushafVariant,
-  page: number,
-  tajweed: { odd: number; even: number; vert: number },
-) => {
-  const src = sourceAspectFor(variant);
-  const c = cropFor(variant, page, tajweed);
-  const w = 1 - c.l - c.r;
-  const h = 1 - c.t - c.b;
-  return `${src * w} / ${h}`;
-};
+const aspectRatioFor = () => '1340 / 1890';
 
 interface DBAnnotation {
   id: string;
@@ -180,38 +117,19 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     setPlaybackRateState(rates[(i + 1) % rates.length] ?? 1);
   };
 
-  const [variant, setVariant] = useState<MushafVariant>(() => {
-    const saved = localStorage.getItem('mushaf-variant');
-    if (saved === 'classic' || saved === 'madani' || saved === 'tajweed') return saved;
-    return 'classic';
-  });
-
-  useEffect(() => { localStorage.setItem('mushaf-variant', variant); }, [variant]);
-
-  const [tajweedCrop, setTajweedCrop] = useState(() => readTajweedCrop());
-  const [showCalibrator, setShowCalibrator] = useState(false);
   const [debugOverlay, setDebugOverlay] = useState<boolean>(() => localStorage.getItem('mushaf-debug-overlay') === '1');
   useEffect(() => { localStorage.setItem('mushaf-debug-overlay', debugOverlay ? '1' : '0'); }, [debugOverlay]);
-  const updateTajweedCrop = (patch: Partial<typeof tajweedCrop>) => {
-    setTajweedCrop((prev) => {
-      const next = { ...prev, ...patch };
-      localStorage.setItem('mushaf-tajweed-crop-odd', String(next.odd));
-      localStorage.setItem('mushaf-tajweed-crop-even', String(next.even));
-      localStorage.setItem('mushaf-tajweed-crop-vert', String(next.vert));
-      return next;
-    });
-  };
 
   useEffect(() => {
     [page - 1, page + 1].forEach((p) => {
       if (p >= 1 && p <= TOTAL_PAGES) {
         const img = new Image();
-        img.src = pageUrl(p, variant);
+        img.src = pageUrl(p);
       }
     });
-  }, [page, variant]);
+  }, [page]);
 
-  useEffect(() => { setLoaded(false); }, [page, variant]);
+  useEffect(() => { setLoaded(false); }, [page]);
 
   // Auto-hide chrome when audio starts playing; restore when it pauses/stops.
   useEffect(() => {
@@ -224,27 +142,14 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   useEffect(() => {
     let cancelled = false;
     setAnnotations([]);
-
-    if (variant === 'tajweed') {
-      // Derive per-line ayah boxes from the HiIAmMoot glyph metadata.
-      getAyahLineRectsForPage(page)
-        .then((rects) => {
-          if (!cancelled) setAnnotations(rects as DBAnnotation[]);
-        })
-        .catch(() => { /* ignore — annotations stay empty */ });
-      return () => { cancelled = true; };
-    }
-
-    supabase
-      .from('mushaf_annotations')
-      .select('id, surah, ayah, x, y, width, height')
-      .eq('variant', variant)
-      .eq('page', page)
-      .then(({ data }) => {
-        if (!cancelled && data) setAnnotations(data as DBAnnotation[]);
-      });
+    // Derive per-line ayah boxes from the HiIAmMoot glyph metadata.
+    getAyahLineRectsForPage(page)
+      .then((rects) => {
+        if (!cancelled) setAnnotations(rects as DBAnnotation[]);
+      })
+      .catch(() => { /* ignore — annotations stay empty */ });
     return () => { cancelled = true; };
-  }, [page, variant]);
+  }, [page]);
 
 
   // Track swipe direction so the page container can animate accordingly.
@@ -273,11 +178,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   const juzNum = useMemo(() => juzForPage(page), [page]);
   const surah = surahMap.get(surahNum);
   const surahEn = surah?.englishName ?? `Surah ${surahNum}`;
-
-  const cycleVariant = () => setVariant((v) => {
-    const i = VARIANT_ORDER.indexOf(v);
-    return VARIANT_ORDER[(i + 1) % VARIANT_ORDER.length];
-  });
 
   // Long-press handling per annotation
   const longPressTimer = useRef<number | null>(null);
@@ -395,41 +295,29 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
         <div
           className="relative w-full bg-[#fbf5e6] overflow-hidden"
-          style={{ aspectRatio: aspectRatioFor(variant, page, tajweedCrop) }}
+          style={{ aspectRatio: aspectRatioFor() }}
         >
-          {(() => {
-            const c = cropFor(variant, page, tajweedCrop);
-            const visW = 1 - c.l - c.r;
-            const visH = 1 - c.t - c.b;
-            const innerStyle: React.CSSProperties = {
-              position: 'absolute',
-              left: `${(-c.l / visW) * 100}%`,
-              top: `${(-c.t / visH) * 100}%`,
-              width: `${(1 / visW) * 100}%`,
-              height: `${(1 / visH) * 100}%`,
-            };
-            return (
-              <div
-                key={`page-${page}`}
-                style={innerStyle}
-                className={cn(
-                  // Flip the transition animation order vs. the navigation
-                  // direction so the page visually enters from the opposite side.
-                  slideDir === 'next' && 'mushaf-slide-prev',
-                  slideDir === 'prev' && 'mushaf-slide-next',
-                )}
-              >
-                <img
-                  key={`${variant}-${page}`}
-                  src={pageUrl(page, variant)}
-                  alt={`Mushaf page ${page}`}
-                  onLoad={() => setLoaded(true)}
-                  className={cn(
-                    'absolute inset-0 w-full h-full object-fill select-none transition-opacity duration-200',
-                    loaded ? 'opacity-100' : 'opacity-0'
-                  )}
-                  draggable={false}
-                />
+          <div
+            key={`page-${page}`}
+            className={cn(
+              'absolute inset-0',
+              // Flip the transition animation order vs. the navigation
+              // direction so the page visually enters from the opposite side.
+              slideDir === 'next' && 'mushaf-slide-prev',
+              slideDir === 'prev' && 'mushaf-slide-next',
+            )}
+          >
+            <img
+              key={`page-${page}`}
+              src={pageUrl(page)}
+              alt={`Mushaf page ${page}`}
+              onLoad={() => setLoaded(true)}
+              className={cn(
+                'absolute inset-0 w-full h-full object-fill select-none transition-opacity duration-200',
+                loaded ? 'opacity-100' : 'opacity-0'
+              )}
+              draggable={false}
+            />
 
                 {loaded && annotations.map((a) => {
                   const pressedAnn = pressedId ? annotations.find((x) => x.id === pressedId) : null;
@@ -502,7 +390,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                   <div
                     className="absolute top-1 left-1 px-2 py-1 rounded bg-black/70 text-white text-[10px] font-mono leading-tight pointer-events-none z-10"
                   >
-                    <div>DBG · page {page} · {variant}</div>
+                    <div>DBG · page {page} · tajweed</div>
                     <div>{annotations.length} ayah box{annotations.length === 1 ? '' : 'es'}</div>
                   </div>
                 )}
@@ -512,10 +400,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                   onClose={() => { setPopupTarget(null); setPressedId(null); }}
                 />
               </div>
-            );
-          })()}
-        </div>
-      </div>
+            </div>
+          </div>
 
       {/* Top chrome overlay — frosted app theme */}
       <div
@@ -553,24 +439,14 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
               <Bookmark className="w-5 h-5" />
             </button>
             <button
-              onClick={(e) => { e.stopPropagation(); cycleVariant(); }}
-              className={cn('p-2', variant === 'tajweed' ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
-              aria-label="Change mushaf style"
+              onClick={(e) => { e.stopPropagation(); setDebugOverlay((v) => !v); }}
+              className={cn('p-2', debugOverlay ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
+              aria-label="Toggle ayah box overlay debug"
+              aria-pressed={debugOverlay}
+              title={debugOverlay ? 'Hide ayah box overlay' : 'Show ayah box overlay'}
             >
-              <Palette className="w-5 h-5" />
+              <Bug className="w-5 h-5" />
             </button>
-            {/* Tajweed crop calibrator removed — new HiIAmMoot source ships already-cropped pages with per-word coordinates. */}
-            {variant === 'tajweed' && (
-              <button
-                onClick={(e) => { e.stopPropagation(); setDebugOverlay((v) => !v); }}
-                className={cn('p-2', debugOverlay ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
-                aria-label="Toggle tajweed overlay debug"
-                aria-pressed={debugOverlay}
-                title={debugOverlay ? 'Hide ayah box overlay' : 'Show ayah box overlay'}
-              >
-                <Bug className="w-5 h-5" />
-              </button>
-            )}
 
             <button
               className="p-2 text-foreground/80 hover:text-foreground"
@@ -688,68 +564,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
           </div>
         )}
       </div>
-
-      {variant === 'tajweed' && showCalibrator && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="absolute left-3 right-3 bottom-24 z-30 rounded-xl bg-card/70 backdrop-blur-xl border border-border/40 text-foreground p-4 shadow-2xl"
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="text-sm font-semibold">Tajweed crop calibration</div>
-            <button
-              onClick={() => setShowCalibrator(false)}
-              className="p-1 -mr-1 text-foreground/70 hover:text-foreground"
-              aria-label="Close"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="text-[11px] text-muted-foreground mb-3">
-            Current page {page} · {page % 2 === 1 ? 'odd (notes on right)' : 'even (notes on left)'}
-          </div>
-
-          {(['odd', 'even', 'vert'] as const).map((k) => {
-            const label = k === 'odd'
-              ? 'Odd page — right crop'
-              : k === 'even'
-                ? 'Even page — left crop'
-                : 'Top/bottom crop';
-            return (
-              <div key={k} className="mb-3 last:mb-0">
-                <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="text-foreground/80">{label}</span>
-                  <span className="tabular-nums text-primary">
-                    {(tajweedCrop[k] * 100).toFixed(1)}%
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={0.3}
-                  step={0.005}
-                  value={tajweedCrop[k]}
-                  onChange={(e) => updateTajweedCrop({ [k]: parseFloat(e.target.value) } as never)}
-                  className="w-full accent-primary"
-                />
-              </div>
-            );
-          })}
-
-          <button
-            onClick={() => updateTajweedCrop({
-              odd: TAJWEED_CROP_DEFAULTS.odd,
-              even: TAJWEED_CROP_DEFAULTS.even,
-              vert: TAJWEED_CROP_DEFAULTS.vert,
-            })}
-            className="mt-2 w-full text-xs py-2 rounded-md bg-muted hover:bg-muted/80 text-foreground/90"
-          >
-            Reset to defaults
-          </button>
-        </div>
-      )}
-
-
-
 
       <Sheet open={showReciterSheet} onOpenChange={setShowReciterSheet}>
         <SheetContent

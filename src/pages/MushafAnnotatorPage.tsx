@@ -9,11 +9,9 @@ import { Card } from '@/components/ui/card';
 import { toast } from 'sonner';
 import Header from '@/components/layout/Header';
 
-type MushafVariant = 'classic' | 'madani' | 'tajweed';
-
 interface Annotation {
   id: string;
-  variant: MushafVariant;
+  variant: 'tajweed';
   page: number;
   surah: number;
   ayah: number;
@@ -22,27 +20,13 @@ interface Annotation {
 
 const TOTAL_PAGES = 604;
 const DEFAULT_BOX_HEIGHT = 4.95818; // baseline height from surah 108 ayah 1
+const MUSHAF_VARIANT = 'tajweed' as const;
 
-const pageUrl = (n: number, variant: MushafVariant) => {
-  switch (variant) {
-    case 'tajweed':
-      return `https://cdn.jsdelivr.net/gh/jahedev/tajweed-quran-pages@master/hafs/tajweed-${String(n).padStart(3, '0')}.jpg`;
-    case 'madani':
-      return `https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/${n}.jpg`;
-    case 'classic':
-    default:
-      return `https://cdn.jsdelivr.net/gh/Five-Prayers/quran-pages@main/quran_pages/${n}.png`;
-  }
+const pageUrl = (n: number) => {
+  return `https://cdn.jsdelivr.net/gh/jahedev/tajweed-quran-pages@master/hafs/tajweed-${String(n).padStart(3, '0')}.jpg`;
 };
 
-const aspectRatioFor = (variant: MushafVariant) => {
-  switch (variant) {
-    case 'tajweed': return '1792 / 2560';
-    case 'madani': return '807 / 1205';
-    case 'classic':
-    default: return '1280 / 2071';
-  }
-};
+const aspectRatioFor = () => '1792 / 2560';
 
 type EditMode = 'draw' | 'edit';
 type DragKind = 'move' | 'n' | 's' | 'e' | 'w';
@@ -52,7 +36,7 @@ const MushafAnnotatorPage: React.FC = () => {
   const { user, isAuthenticated } = useProfile();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
-  const [variant, setVariant] = useState<MushafVariant>('classic');
+  const variant = MUSHAF_VARIANT;
   const [page, setPage] = useState<number>(1);
   const [surah, setSurah] = useState<string>('1');
   const [ayah, setAyah] = useState<string>('1');
@@ -429,19 +413,7 @@ const MushafAnnotatorPage: React.FC = () => {
           )}
         </div>
 
-        <div className="max-w-4xl mx-auto px-4 pb-3 grid grid-cols-2 md:grid-cols-5 gap-2 items-end">
-          <div className="col-span-2 md:col-span-1">
-            <label className="text-xs text-muted-foreground">Variant</label>
-            <select
-              value={variant}
-              onChange={(e) => setVariant(e.target.value as MushafVariant)}
-              className="w-full bg-card border border-border rounded-md px-2 py-2 text-sm"
-            >
-              <option value="classic">Classic (B&W)</option>
-              <option value="madani">Madani (Colored)</option>
-              <option value="tajweed">Tajweed</option>
-            </select>
-          </div>
+        <div className="max-w-4xl mx-auto px-4 pb-3 grid grid-cols-2 md:grid-cols-4 gap-2 items-end">
           <div>
             <label className="text-xs text-muted-foreground">Page</label>
             <div className="flex items-center gap-1">
@@ -470,7 +442,7 @@ const MushafAnnotatorPage: React.FC = () => {
       <div className="max-w-4xl mx-auto px-4 py-4 grid md:grid-cols-[1fr_260px] gap-4">
         {/* Page canvas */}
         <div className="relative w-full bg-[#fbf5e6] rounded-lg overflow-hidden select-none touch-none"
-             style={{ aspectRatio: aspectRatioFor(variant) }}>
+             style={{ aspectRatio: aspectRatioFor() }}>
           <div
             ref={imgRef}
             className="absolute inset-0"
@@ -480,7 +452,7 @@ const MushafAnnotatorPage: React.FC = () => {
             onPointerCancel={() => { setDrawStart(null); setDrawCurrent(null); onEditPointerUp(); }}
           >
             <img
-              src={pageUrl(page, variant)}
+              src={pageUrl(page)}
               alt={`Page ${page}`}
               className="absolute inset-0 w-full h-full object-fill pointer-events-none"
               draggable={false}
