@@ -441,9 +441,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             </button>
 
             <button
+              onClick={(e) => { e.stopPropagation(); onExit(); }}
               className="p-2 text-foreground/80 hover:text-foreground"
-              aria-label="Translation"
-              onClick={(e) => e.stopPropagation()}
+              aria-label="Switch to inline ayah view"
+              title="Switch to inline ayah view"
             >
               <Globe className="w-5 h-5" />
             </button>
