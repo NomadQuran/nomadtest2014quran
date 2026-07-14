@@ -616,9 +616,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         </SheetContent>
       </Sheet>
 
-      <Sheet open={showRangeSheet} onOpenChange={setShowRangeSheet}>
-        <SheetContent
-          side="bottom"
+      {showRangeSheet && (
+        <div
+          className="fixed inset-0 z-[220] flex flex-col animate-in fade-in duration-200"
           onClick={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}
           onPointerMove={(e) => e.stopPropagation()}
@@ -626,44 +626,82 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
           onTouchStart={(e) => e.stopPropagation()}
           onTouchMove={(e) => e.stopPropagation()}
           onTouchEnd={(e) => e.stopPropagation()}
-          className="max-h-[85vh] overflow-y-auto rounded-t-2xl bg-card/95 backdrop-blur-xl border-t border-border/40 z-[220]"
         >
-          <SheetHeader>
-            <SheetTitle>Range Player · {surahEn}</SheetTitle>
-          </SheetHeader>
-          <div className="pb-6">
-            <RangePlayerControls
-              surahNumber={surahNum}
-              rangeStartSurah={rangeStartSurah}
-              rangeStartAyah={rangeStartAyah}
-              rangeEndSurah={rangeEndSurah}
-              rangeEndAyah={rangeEndAyah}
-              rangeLoop={rangeLoop}
-              rangeRepeatCount={rangeRepeat}
-              rangeLoopCount={rangeLoopCount}
-              rangeEndAtPreset={rangeEndAtPreset}
-              showRangeControls={true}
-              rangePlaybackActive={!!rangePlayback}
-              isPlaying={isPlaying}
-              isLoading={isLoading}
-              currentRangeAyah={currentRangeAyah}
-              onSetRangeStartSurah={setRangeStartSurah}
-              onSetRangeStartAyah={setRangeStartAyah}
-              onSetRangeEndSurah={setRangeEndSurah}
-              onSetRangeEndAyah={setRangeEndAyah}
-              onSetRangeLoop={setRangeLoop}
-              onSetRangeRepeatCount={setRangeRepeat}
-              onSetRangeLoopCount={setRangeLoopCount}
-              onSetRangeEndAtPreset={setRangeEndAtPreset}
-              onToggleControls={() => { /* always expanded in sheet */ }}
-              onPlay={handleStartRange}
-              onPause={pauseAudio}
-              onResume={resumePlayback}
-              onStop={() => { stopRangePlayback(); setShowRangeSheet(false); }}
-            />
+          {/* Backdrop */}
+          <div className="absolute inset-0 bg-app" onClick={() => setShowRangeSheet(false)} />
+
+          {/* Content */}
+          <div
+            className="relative flex flex-col h-full max-w-lg mx-auto w-full"
+            style={{
+              paddingTop: 'env(safe-area-inset-top, 0px)',
+              paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+            }}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between p-4">
+              <div className="min-w-0">
+                <div className="text-xs uppercase tracking-wide text-muted-foreground">Range Player</div>
+                <div className="text-foreground font-semibold text-[17px] truncate">{surahEn}</div>
+              </div>
+              <button
+                onClick={() => setShowRangeSheet(false)}
+                className="p-2 rounded-2xl border border-border/60 text-foreground hover:bg-card/60 transition-all shadow-soft"
+                style={{
+                  backgroundColor: 'hsl(var(--card) / 0.55)',
+                  backdropFilter: 'blur(14px)',
+                  WebkitBackdropFilter: 'blur(14px)',
+                }}
+                aria-label="Close range player"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Scrollable body */}
+            <div className="flex-1 overflow-y-auto px-4 pb-6">
+              <div
+                className="rounded-2xl border border-border/60 shadow-soft p-4"
+                style={{
+                  backgroundColor: 'hsl(var(--card) / 0.55)',
+                  backdropFilter: 'blur(14px)',
+                  WebkitBackdropFilter: 'blur(14px)',
+                }}
+              >
+                <RangePlayerControls
+                  surahNumber={surahNum}
+                  rangeStartSurah={rangeStartSurah}
+                  rangeStartAyah={rangeStartAyah}
+                  rangeEndSurah={rangeEndSurah}
+                  rangeEndAyah={rangeEndAyah}
+                  rangeLoop={rangeLoop}
+                  rangeRepeatCount={rangeRepeat}
+                  rangeLoopCount={rangeLoopCount}
+                  rangeEndAtPreset={rangeEndAtPreset}
+                  showRangeControls={true}
+                  rangePlaybackActive={!!rangePlayback}
+                  isPlaying={isPlaying}
+                  isLoading={isLoading}
+                  currentRangeAyah={currentRangeAyah}
+                  onSetRangeStartSurah={setRangeStartSurah}
+                  onSetRangeStartAyah={setRangeStartAyah}
+                  onSetRangeEndSurah={setRangeEndSurah}
+                  onSetRangeEndAyah={setRangeEndAyah}
+                  onSetRangeLoop={setRangeLoop}
+                  onSetRangeRepeatCount={setRangeRepeat}
+                  onSetRangeLoopCount={setRangeLoopCount}
+                  onSetRangeEndAtPreset={setRangeEndAtPreset}
+                  onToggleControls={() => { /* always expanded in full-screen */ }}
+                  onPlay={handleStartRange}
+                  onPause={pauseAudio}
+                  onResume={resumePlayback}
+                  onStop={() => { stopRangePlayback(); setShowRangeSheet(false); }}
+                />
+              </div>
+            </div>
           </div>
-        </SheetContent>
-      </Sheet>
+        </div>
+      )}
     </div>
   );
 };
