@@ -75,7 +75,8 @@ function juzForPage(page: number): number {
   return result;
 }
 
-const LONG_PRESS_MS = 350;
+const LONG_PRESS_MS = 300;
+const LONG_PRESS_MOVE_TOLERANCE = 14; // px — allow small finger drift
 
 const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) => {
   const [page, setPage] = useState(initialPage);
@@ -206,6 +207,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   // Long-press handling per annotation
   const longPressTimer = useRef<number | null>(null);
   const longPressFired = useRef(false);
+  const pressStartPos = useRef<{ x: number; y: number } | null>(null);
 
   const clearLongPress = () => {
     if (longPressTimer.current !== null) {
@@ -214,8 +216,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     }
   };
 
-  const startPress = (a: DBAnnotation) => {
+  const startPress = (a: DBAnnotation, e: React.PointerEvent) => {
     longPressFired.current = false;
+    pressStartPos.current = { x: e.clientX, y: e.clientY };
     clearLongPress();
     longPressTimer.current = window.setTimeout(() => {
       longPressFired.current = true;
@@ -228,9 +231,18 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
     }, LONG_PRESS_MS);
   };
 
+  const movePress = (e: React.PointerEvent) => {
+    if (!pressStartPos.current || longPressTimer.current === null) return;
+    const dx = e.clientX - pressStartPos.current.x;
+    const dy = e.clientY - pressStartPos.current.y;
+    if (Math.hypot(dx, dy) > LONG_PRESS_MOVE_TOLERANCE) clearLongPress();
+  };
+
   const cancelPress = () => {
     clearLongPress();
+    pressStartPos.current = null;
   };
+
 
 
   // Double-tap detection per ayah — second tap within 300ms plays that ayah only.
@@ -377,9 +389,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
                     <button
                       key={a.id}
                       onClick={(e) => handleAyahClick(e, a)}
-                      onPointerDown={(e) => { e.stopPropagation(); startPress(a); }}
+                      onPointerDown={(e) => { e.stopPropagation(); startPress(a, e); }}
+                      onPointerMove={movePress}
                       onPointerUp={(e) => { if (longPressFired.current) e.stopPropagation(); cancelPress(); }}
-                      onPointerLeave={cancelPress}
                       onPointerCancel={cancelPress}
                       onContextMenu={(e) => e.preventDefault()}
                       aria-label={`Ayah ${a.surah}:${a.ayah}`}
