@@ -156,11 +156,35 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   useEffect(() => { setLoaded(false); }, [page]);
 
-  // Auto-hide chrome when audio starts playing; restore when it pauses/stops.
+  const audioLingerTimer = useRef<number | null>(null);
+  const cancelAudioLinger = useCallback(() => {
+    if (audioLingerTimer.current !== null) {
+      window.clearTimeout(audioLingerTimer.current);
+      audioLingerTimer.current = null;
+    }
+  }, []);
+
+  // When audio starts playing, keep the chrome visible for 2 seconds before auto-hiding.
+  // A tap anywhere on the screen cancels the linger and toggles the chrome normally.
   useEffect(() => {
-    if (isPlaying) setShowChrome(false);
-    else setShowChrome(true);
-  }, [isPlaying]);
+    if (isPlaying) {
+      setShowChrome(true);
+      cancelAudioLinger();
+      audioLingerTimer.current = window.setTimeout(() => {
+        setShowChrome(false);
+        audioLingerTimer.current = null;
+      }, 2000);
+    } else {
+      cancelAudioLinger();
+      setShowChrome(true);
+    }
+    return () => cancelAudioLinger();
+  }, [isPlaying, cancelAudioLinger]);
+
+  const toggleChrome = useCallback(() => {
+    cancelAudioLinger();
+    setShowChrome((v) => !v);
+  }, [cancelAudioLinger]);
 
   useEffect(() => { prefetchTajweedGlyphs(); }, []);
 
@@ -340,7 +364,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   return (
     <div
       className="fixed inset-0 z-[200] bg-[#fbf5e6] overflow-hidden"
-      onClick={() => setShowChrome((v) => !v)}
+      onClick={toggleChrome}
       {...swipe}
     >
       {/* Page area */}
@@ -514,7 +538,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         </div>
       </div>
 
-      {/* Bottom chrome overlay — frosted app theme. Stays visible while audio is active. */}
+      {/* Bottom chrome overlay — frosted app theme. Hidden during playback; shown on tap or for 2 seconds after playback starts. */}
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
