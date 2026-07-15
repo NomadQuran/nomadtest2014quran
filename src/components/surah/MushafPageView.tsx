@@ -538,7 +538,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         </div>
       </div>
 
-      {/* Bottom chrome overlay — frosted app theme. Stays visible while audio is active. */}
+      {/* Bottom chrome overlay — frosted app theme. Hidden during playback; shown on tap or for 2 seconds after playback starts. */}
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
