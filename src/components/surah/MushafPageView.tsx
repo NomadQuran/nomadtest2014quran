@@ -519,7 +519,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         onClick={(e) => e.stopPropagation()}
         className={cn(
           'absolute bottom-0 left-0 right-0 z-20 transition-all duration-200',
-          (showChrome || hasActiveAudio) ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
+          showChrome ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
         )}
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
