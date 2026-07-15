@@ -156,11 +156,35 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
 
   useEffect(() => { setLoaded(false); }, [page]);
 
-  // Auto-hide chrome when audio starts playing; restore when it pauses/stops.
+  const audioLingerTimer = useRef<number | null>(null);
+  const cancelAudioLinger = useCallback(() => {
+    if (audioLingerTimer.current !== null) {
+      window.clearTimeout(audioLingerTimer.current);
+      audioLingerTimer.current = null;
+    }
+  }, []);
+
+  // When audio starts playing, keep the chrome visible for 2 seconds before auto-hiding.
+  // A tap anywhere on the screen cancels the linger and toggles the chrome normally.
   useEffect(() => {
-    if (isPlaying) setShowChrome(false);
-    else setShowChrome(true);
-  }, [isPlaying]);
+    if (isPlaying) {
+      setShowChrome(true);
+      cancelAudioLinger();
+      audioLingerTimer.current = window.setTimeout(() => {
+        setShowChrome(false);
+        audioLingerTimer.current = null;
+      }, 2000);
+    } else {
+      cancelAudioLinger();
+      setShowChrome(true);
+    }
+    return () => cancelAudioLinger();
+  }, [isPlaying, cancelAudioLinger]);
+
+  const toggleChrome = useCallback(() => {
+    cancelAudioLinger();
+    setShowChrome((v) => !v);
+  }, [cancelAudioLinger]);
 
   useEffect(() => { prefetchTajweedGlyphs(); }, []);
 
