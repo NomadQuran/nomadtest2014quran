@@ -364,7 +364,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
   return (
     <div
       className="fixed inset-0 z-[200] bg-[#fbf5e6] overflow-hidden"
-      onClick={() => setShowChrome((v) => !v)}
+      onClick={toggleChrome}
       {...swipe}
     >
       {/* Page area */}
