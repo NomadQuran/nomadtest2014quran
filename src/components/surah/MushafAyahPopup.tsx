@@ -123,6 +123,7 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
     e.stopPropagation();
     if (showPause) pauseAudio();
     else playAyah(surah, ayah);
+    onClose();
   };
   const handleBookmark = (e: React.MouseEvent) => {
     e.stopPropagation();
