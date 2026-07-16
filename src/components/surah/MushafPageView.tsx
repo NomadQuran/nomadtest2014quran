@@ -16,6 +16,7 @@ import { readHighlights, ayahKey, MUSHAF_HIGHLIGHTS_KEY, type HighlightMap } fro
 import { toggleAyahBookmark, isAyahBookmarked } from '@/components/home/NomadMenu';
 import { isPageBookmarked, togglePageBookmark, MUSHAF_PAGE_BOOKMARKS_KEY } from '@/lib/mushafPageBookmarks';
 import RangePlayerControls, { type RangeEndAtPreset } from './RangePlayerControls';
+import MushafRangePanel from './MushafRangePanel';
 
 
 interface MushafPageViewProps {
