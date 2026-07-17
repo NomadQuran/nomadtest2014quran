@@ -22,27 +22,16 @@ const SurahPickerSheet: React.FC<SurahPickerSheetProps> = ({
   onSelect,
   title = 'Select Surah',
 }) => {
-  const [query, setQuery] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return surahList.filter((s) => {
-      if (s.number < minSurah) return false;
-      if (!q) return true;
-      return (
-        s.englishName.toLowerCase().includes(q) ||
-        s.englishNameTranslation?.toLowerCase().includes(q) ||
-        String(s.number) === q ||
-        String(s.number).startsWith(q)
-      );
-    });
-  }, [query, minSurah]);
+  const filtered = useMemo(
+    () => surahList.filter((s) => s.number >= minSurah),
+    [minSurah],
+  );
 
-  // Reset query and scroll to selected when reopened
+  // Scroll to selected when reopened
   useEffect(() => {
     if (open) {
-      setQuery('');
       requestAnimationFrame(() => {
         const el = listRef.current?.querySelector<HTMLElement>(`[data-surah="${selectedSurah}"]`);
         el?.scrollIntoView({ block: 'center' });
@@ -56,18 +45,6 @@ const SurahPickerSheet: React.FC<SurahPickerSheetProps> = ({
         <SheetHeader className="px-4 pt-4 pb-2">
           <SheetTitle className="text-foreground">{title}</SheetTitle>
         </SheetHeader>
-        <div className="px-4 pb-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              autoFocus={false}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by name or number"
-              className="pl-9 bg-muted/40 border-border/50"
-            />
-          </div>
-        </div>
         <div ref={listRef} className="flex-1 overflow-y-auto scrollbar-hide px-2 pb-4">
           {filtered.length === 0 ? (
             <p className="text-center text-sm text-muted-foreground py-8">No surahs match "{query}"</p>
