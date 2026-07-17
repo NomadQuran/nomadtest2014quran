@@ -41,11 +41,11 @@ const SurahPickerSheet: React.FC<SurahPickerSheetProps> = ({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="max-h-[85vh] flex flex-col p-0">
-        <SheetHeader className="px-4 pt-4 pb-2">
+      <SheetContent side="bottom" className="h-[85vh] flex flex-col p-0">
+        <SheetHeader className="px-4 pt-4 pb-2 shrink-0">
           <SheetTitle className="text-foreground">{title}</SheetTitle>
         </SheetHeader>
-        <div ref={listRef} className="flex-1 overflow-y-auto scrollbar-hide px-2 pb-4">
+        <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-2 pb-4">
           {filtered.length === 0 ? (
             <p className="text-center text-sm text-muted-foreground py-8">No surahs available</p>
           ) : (
