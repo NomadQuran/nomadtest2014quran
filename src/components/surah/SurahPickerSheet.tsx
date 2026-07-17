@@ -47,7 +47,7 @@ const SurahPickerSheet: React.FC<SurahPickerSheetProps> = ({
         </SheetHeader>
         <div ref={listRef} className="flex-1 overflow-y-auto scrollbar-hide px-2 pb-4">
           {filtered.length === 0 ? (
-            <p className="text-center text-sm text-muted-foreground py-8">No surahs match "{query}"</p>
+            <p className="text-center text-sm text-muted-foreground py-8">No surahs available</p>
           ) : (
             <ul className="space-y-1">
               {filtered.map((s) => {
