@@ -1,7 +1,6 @@
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useMemo, useEffect, useRef } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { Input } from '@/components/ui/input';
-import { Search, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { surahList } from '@/data/surahs';
 import { cn } from '@/lib/utils';
 
