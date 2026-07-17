@@ -41,7 +41,7 @@ const SurahPickerSheet: React.FC<SurahPickerSheetProps> = ({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="h-[85vh] flex flex-col p-0 z-[260]" overlayClassName="z-[255]">
+      <SheetContent side="bottom" className="h-[85vh] flex flex-col p-0 z-[260]">
         <SheetHeader className="px-4 pt-4 pb-2 shrink-0">
           <SheetTitle className="text-foreground">{title}</SheetTitle>
         </SheetHeader>
