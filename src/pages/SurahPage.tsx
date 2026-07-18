@@ -12,6 +12,7 @@ import RangePlaybackHeader from '@/components/surah/RangePlaybackHeader';
 import RangePlayerControls from '@/components/surah/RangePlayerControls';
 import FocusModeView from '@/components/surah/FocusModeView';
 import MushafPageView from '@/components/surah/MushafPageView';
+import MushafRangePanel from '@/components/surah/MushafRangePanel';
 import { getSurahFirstPage } from '@/lib/mushafPageData';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -444,13 +445,15 @@ const SurahPage: React.FC = () => {
     navigate('/');
   }, [navigate]);
 
+  const [rangePanelOpen, setRangePanelOpen] = useState(false);
   const handleToggleRangeControls = useCallback(() => {
-    setShowRangeControls(prev => !prev);
+    setRangePanelOpen(true);
   }, []);
 
   const handleRangePlayAndClose = useCallback(() => {
     handleRangePlayCrossSurah();
     setShowRangeControls(false);
+    setRangePanelOpen(false);
   }, [handleRangePlayCrossSurah]);
 
   // Sync pins to ayah-bookmarks for NomadMenu
@@ -1052,7 +1055,7 @@ const SurahPage: React.FC = () => {
             rangeRepeatCount={rangeRepeatCount}
             rangeLoopCount={rangeLoopCount}
             rangeEndAtPreset={rangeEndAtPreset}
-            showRangeControls={showRangeControls}
+            showRangeControls={false}
             rangePlaybackActive={rangePlaybackActive}
             isPlaying={isPlaying}
             isLoading={isLoading}
@@ -1206,6 +1209,36 @@ const SurahPage: React.FC = () => {
       />
 
       <NomadMenu open={nomadMenuOpen} onClose={() => setNomadMenuOpen(false)} />
+
+      {rangePanelOpen && (
+        <MushafRangePanel
+          onClose={() => setRangePanelOpen(false)}
+          rangeStartSurah={rangeStartSurah}
+          rangeStartAyah={rangeStartAyah}
+          rangeEndSurah={rangeEndSurah}
+          rangeEndAyah={rangeEndAyah}
+          rangeLoop={rangeLoop}
+          rangeRepeatCount={rangeRepeatCount}
+          rangeLoopCount={rangeLoopCount}
+          rangeEndAtPreset={rangeEndAtPreset}
+          rangePlaybackActive={rangePlaybackActive}
+          isPlaying={isPlaying}
+          isLoading={isLoading}
+          currentRangeAyah={currentRangeAyah}
+          onSetRangeStartSurah={setRangeStartSurah}
+          onSetRangeStartAyah={setRangeStartAyah}
+          onSetRangeEndSurah={setRangeEndSurah}
+          onSetRangeEndAyah={setRangeEndAyah}
+          onSetRangeLoop={setRangeLoop}
+          onSetRangeRepeatCount={setRangeRepeatCount}
+          onSetRangeLoopCount={setRangeLoopCount}
+          onSetRangeEndAtPreset={setRangeEndAtPreset}
+          onPlay={handleRangePlayAndClose}
+          onPause={handleRangePause}
+          onResume={handleRangeResume}
+          onStop={handleRangeStop}
+        />
+      )}
       
       </div>
     </>
