@@ -1209,6 +1209,36 @@ const SurahPage: React.FC = () => {
       />
 
       <NomadMenu open={nomadMenuOpen} onClose={() => setNomadMenuOpen(false)} />
+
+      {rangePanelOpen && (
+        <MushafRangePanel
+          onClose={() => setRangePanelOpen(false)}
+          rangeStartSurah={rangeStartSurah}
+          rangeStartAyah={rangeStartAyah}
+          rangeEndSurah={rangeEndSurah}
+          rangeEndAyah={rangeEndAyah}
+          rangeLoop={rangeLoop}
+          rangeRepeatCount={rangeRepeatCount}
+          rangeLoopCount={rangeLoopCount}
+          rangeEndAtPreset={rangeEndAtPreset}
+          rangePlaybackActive={rangePlaybackActive}
+          isPlaying={isPlaying}
+          isLoading={isLoading}
+          currentRangeAyah={currentRangeAyah}
+          onSetRangeStartSurah={setRangeStartSurah}
+          onSetRangeStartAyah={setRangeStartAyah}
+          onSetRangeEndSurah={setRangeEndSurah}
+          onSetRangeEndAyah={setRangeEndAyah}
+          onSetRangeLoop={setRangeLoop}
+          onSetRangeRepeatCount={setRangeRepeatCount}
+          onSetRangeLoopCount={setRangeLoopCount}
+          onSetRangeEndAtPreset={setRangeEndAtPreset}
+          onPlay={handleRangePlayAndClose}
+          onPause={handleRangePause}
+          onResume={handleRangeResume}
+          onStop={handleRangeStop}
+        />
+      )}
       
       </div>
     </>
