@@ -580,16 +580,38 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             >
               <Repeat className="w-5 h-5" />
             </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); cyclePlaybackRate(); }}
-              className="relative p-2 text-foreground/80 hover:text-foreground"
-              aria-label={`Playback speed ${playbackRate}x`}
-            >
-              <Gauge className="w-5 h-5" />
-              <span className="absolute -bottom-0.5 right-0 text-[9px] font-semibold text-primary leading-none">
-                {playbackRate}x
-              </span>
-            </button>
+            <div className="relative">
+              <button
+                onClick={(e) => { e.stopPropagation(); setShowSpeedMenu((v) => !v); }}
+                className="relative p-2 text-foreground/80 hover:text-foreground"
+                aria-label={`Playback speed ${playbackRate}x`}
+              >
+                <Gauge className="w-5 h-5" />
+                <span className="absolute -bottom-0.5 right-0 text-[9px] font-semibold text-primary leading-none">
+                  {playbackRate}x
+                </span>
+              </button>
+              {showSpeedMenu && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setShowSpeedMenu(false)} />
+                  <div className="absolute bottom-full right-0 mb-2 z-50 min-w-[110px] rounded-xl bg-card/95 backdrop-blur-xl border border-border/40 shadow-xl overflow-hidden">
+                    {SPEED_OPTIONS.map((r) => (
+                      <button
+                        key={r}
+                        onClick={(e) => { e.stopPropagation(); setPlaybackRate(r); setShowSpeedMenu(false); }}
+                        className={cn(
+                          'w-full px-3 py-2 text-sm text-left hover:bg-primary/10 transition-colors',
+                          r === playbackRate ? 'text-primary font-semibold' : 'text-foreground/80',
+                        )}
+                      >
+                        {r}x{r === 1 ? ' (Normal)' : ''}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
             <button
               onClick={(e) => { e.stopPropagation(); setShowRangeSheet(true); }}
               className="p-2 text-foreground/80 hover:text-foreground"
