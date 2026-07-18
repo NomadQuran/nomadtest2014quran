@@ -1055,7 +1055,7 @@ const SurahPage: React.FC = () => {
             rangeRepeatCount={rangeRepeatCount}
             rangeLoopCount={rangeLoopCount}
             rangeEndAtPreset={rangeEndAtPreset}
-            showRangeControls={showRangeControls}
+            showRangeControls={false}
             rangePlaybackActive={rangePlaybackActive}
             isPlaying={isPlaying}
             isLoading={isLoading}
