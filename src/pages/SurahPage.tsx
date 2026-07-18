@@ -445,13 +445,15 @@ const SurahPage: React.FC = () => {
     navigate('/');
   }, [navigate]);
 
+  const [rangePanelOpen, setRangePanelOpen] = useState(false);
   const handleToggleRangeControls = useCallback(() => {
-    setShowRangeControls(prev => !prev);
+    setRangePanelOpen(true);
   }, []);
 
   const handleRangePlayAndClose = useCallback(() => {
     handleRangePlayCrossSurah();
     setShowRangeControls(false);
+    setRangePanelOpen(false);
   }, [handleRangePlayCrossSurah]);
 
   // Sync pins to ayah-bookmarks for NomadMenu
