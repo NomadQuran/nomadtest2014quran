@@ -119,29 +119,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       window.removeEventListener('storage', onStorage);
     };
   }, [page]);
-  const [playbackRate, setPlaybackRateState] = useState<number>(() => {
-    const v = parseFloat(localStorage.getItem('mushaf-playback-rate') || '');
-    return Number.isFinite(v) && v > 0 ? v : 1;
-  });
+  const [showSpeedMenu, setShowSpeedMenu] = useState(false);
 
   const {
     isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio,
     rangePlayback, startRangePlayback, stopRangePlayback, skipNextAyah, skipPrevAyah,
+    playbackRate, setPlaybackRate,
   } = useAudio();
   const { selectedReciter } = useQuran();
 
-  // Apply playback rate to the shared <audio> element (single global instance).
-  useEffect(() => {
-    const el = document.querySelector('audio');
-    if (el) el.playbackRate = playbackRate;
-    localStorage.setItem('mushaf-playback-rate', String(playbackRate));
-  }, [playbackRate, currentTrack]);
+  const SPEED_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5];
 
-  const cyclePlaybackRate = () => {
-    const rates = [0.75, 1, 1.25, 1.5, 1.75, 2];
-    const i = rates.indexOf(playbackRate);
-    setPlaybackRateState(rates[(i + 1) % rates.length] ?? 1);
-  };
 
   const [debugOverlay, setDebugOverlay] = useState<boolean>(() => localStorage.getItem('mushaf-debug-overlay') === '1');
   useEffect(() => { localStorage.setItem('mushaf-debug-overlay', debugOverlay ? '1' : '0'); }, [debugOverlay]);
