@@ -119,29 +119,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
       window.removeEventListener('storage', onStorage);
     };
   }, [page]);
-  const [playbackRate, setPlaybackRateState] = useState<number>(() => {
-    const v = parseFloat(localStorage.getItem('mushaf-playback-rate') || '');
-    return Number.isFinite(v) && v > 0 ? v : 1;
-  });
+  const [showSpeedMenu, setShowSpeedMenu] = useState(false);
 
   const {
     isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio,
     rangePlayback, startRangePlayback, stopRangePlayback, skipNextAyah, skipPrevAyah,
+    playbackRate, setPlaybackRate,
   } = useAudio();
   const { selectedReciter } = useQuran();
 
-  // Apply playback rate to the shared <audio> element (single global instance).
-  useEffect(() => {
-    const el = document.querySelector('audio');
-    if (el) el.playbackRate = playbackRate;
-    localStorage.setItem('mushaf-playback-rate', String(playbackRate));
-  }, [playbackRate, currentTrack]);
+  const SPEED_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5];
 
-  const cyclePlaybackRate = () => {
-    const rates = [0.75, 1, 1.25, 1.5, 1.75, 2];
-    const i = rates.indexOf(playbackRate);
-    setPlaybackRateState(rates[(i + 1) % rates.length] ?? 1);
-  };
 
   const [debugOverlay, setDebugOverlay] = useState<boolean>(() => localStorage.getItem('mushaf-debug-overlay') === '1');
   useEffect(() => { localStorage.setItem('mushaf-debug-overlay', debugOverlay ? '1' : '0'); }, [debugOverlay]);
@@ -592,16 +580,38 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
             >
               <Repeat className="w-5 h-5" />
             </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); cyclePlaybackRate(); }}
-              className="relative p-2 text-foreground/80 hover:text-foreground"
-              aria-label={`Playback speed ${playbackRate}x`}
-            >
-              <Gauge className="w-5 h-5" />
-              <span className="absolute -bottom-0.5 right-0 text-[9px] font-semibold text-primary leading-none">
-                {playbackRate}x
-              </span>
-            </button>
+            <div className="relative">
+              <button
+                onClick={(e) => { e.stopPropagation(); setShowSpeedMenu((v) => !v); }}
+                className="relative p-2 text-foreground/80 hover:text-foreground"
+                aria-label={`Playback speed ${playbackRate}x`}
+              >
+                <Gauge className="w-5 h-5" />
+                <span className="absolute -bottom-0.5 right-0 text-[9px] font-semibold text-primary leading-none">
+                  {playbackRate}x
+                </span>
+              </button>
+              {showSpeedMenu && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setShowSpeedMenu(false)} />
+                  <div className="absolute bottom-full right-0 mb-2 z-50 min-w-[110px] rounded-xl bg-card/95 backdrop-blur-xl border border-border/40 shadow-xl overflow-hidden">
+                    {SPEED_OPTIONS.map((r) => (
+                      <button
+                        key={r}
+                        onClick={(e) => { e.stopPropagation(); setPlaybackRate(r); setShowSpeedMenu(false); }}
+                        className={cn(
+                          'w-full px-3 py-2 text-sm text-left hover:bg-primary/10 transition-colors',
+                          r === playbackRate ? 'text-primary font-semibold' : 'text-foreground/80',
+                        )}
+                      >
+                        {r}x{r === 1 ? ' (Normal)' : ''}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
             <button
               onClick={(e) => { e.stopPropagation(); setShowRangeSheet(true); }}
               className="p-2 text-foreground/80 hover:text-foreground"

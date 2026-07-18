@@ -65,6 +65,8 @@ interface AudioContextType {
   stopRangePlayback: () => void;
   skipNextAyah: () => void;
   skipPrevAyah: () => void;
+  playbackRate: number;
+  setPlaybackRate: (rate: number) => void;
   getDiagnostics: () => AudioDiagnosticsSnapshot;
 }
 
@@ -91,6 +93,18 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [isLoading, setIsLoading] = useState(false);
   const [currentTrack, setCurrentTrack] = useState<{ surahNumber: number; ayahNumber: number } | null>(null);
   const [rangePlayback, setRangePlayback] = useState<RangePlaybackState | null>(null);
+  const [playbackRate, setPlaybackRateState] = useState<number>(() => {
+    const v = parseFloat(localStorage.getItem('nomad-playback-rate') || '');
+    return Number.isFinite(v) && v > 0 ? v : 1;
+  });
+  const playbackRateRef = useRef(playbackRate);
+  playbackRateRef.current = playbackRate;
+  const setPlaybackRate = useCallback((rate: number) => {
+    setPlaybackRateState(rate);
+    playbackRateRef.current = rate;
+    try { localStorage.setItem('nomad-playback-rate', String(rate)); } catch {}
+    if (audioRef.current) audioRef.current.playbackRate = rate;
+  }, []);
 
   const reciterRef = useRef(selectedReciter);
   reciterRef.current = selectedReciter;
@@ -170,6 +184,17 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         }
       });
       audio.addEventListener('ended', () => { releaseWakeLock(); });
+
+      // Keep playbackRate consistent whenever src changes / play starts.
+      const applyRate = () => { audio.playbackRate = playbackRateRef.current; };
+      audio.addEventListener('loadedmetadata', applyRate);
+      audio.addEventListener('play', applyRate);
+      audio.addEventListener('ratechange', () => {
+        // Some engines may reset rate on src swap; force back if drifted.
+        if (Math.abs(audio.playbackRate - playbackRateRef.current) > 0.001) {
+          audio.playbackRate = playbackRateRef.current;
+        }
+      });
 
       // Media Session action handlers — wired once for the lifetime of the element
       if ('mediaSession' in navigator) {
@@ -547,8 +572,9 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     playAyah, pauseAudio, resumePlayback, stopAudio,
     rangePlayback, startRangePlayback, stopRangePlayback,
     skipNextAyah, skipPrevAyah,
+    playbackRate, setPlaybackRate,
     getDiagnostics,
-  }), [isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback, startRangePlayback, stopRangePlayback, skipNextAyah, skipPrevAyah, getDiagnostics]);
+  }), [isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback, startRangePlayback, stopRangePlayback, skipNextAyah, skipPrevAyah, playbackRate, setPlaybackRate, getDiagnostics]);
 
   return (
     <AudioCtx.Provider value={contextValue}>
