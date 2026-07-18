@@ -12,6 +12,7 @@ import RangePlaybackHeader from '@/components/surah/RangePlaybackHeader';
 import RangePlayerControls from '@/components/surah/RangePlayerControls';
 import FocusModeView from '@/components/surah/FocusModeView';
 import MushafPageView from '@/components/surah/MushafPageView';
+import MushafRangePanel from '@/components/surah/MushafRangePanel';
 import { getSurahFirstPage } from '@/lib/mushafPageData';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
