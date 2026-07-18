@@ -93,6 +93,18 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [isLoading, setIsLoading] = useState(false);
   const [currentTrack, setCurrentTrack] = useState<{ surahNumber: number; ayahNumber: number } | null>(null);
   const [rangePlayback, setRangePlayback] = useState<RangePlaybackState | null>(null);
+  const [playbackRate, setPlaybackRateState] = useState<number>(() => {
+    const v = parseFloat(localStorage.getItem('nomad-playback-rate') || '');
+    return Number.isFinite(v) && v > 0 ? v : 1;
+  });
+  const playbackRateRef = useRef(playbackRate);
+  playbackRateRef.current = playbackRate;
+  const setPlaybackRate = useCallback((rate: number) => {
+    setPlaybackRateState(rate);
+    playbackRateRef.current = rate;
+    try { localStorage.setItem('nomad-playback-rate', String(rate)); } catch {}
+    if (audioRef.current) audioRef.current.playbackRate = rate;
+  }, []);
 
   const reciterRef = useRef(selectedReciter);
   reciterRef.current = selectedReciter;
