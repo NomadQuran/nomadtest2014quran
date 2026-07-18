@@ -65,6 +65,8 @@ interface AudioContextType {
   stopRangePlayback: () => void;
   skipNextAyah: () => void;
   skipPrevAyah: () => void;
+  playbackRate: number;
+  setPlaybackRate: (rate: number) => void;
   getDiagnostics: () => AudioDiagnosticsSnapshot;
 }
 
