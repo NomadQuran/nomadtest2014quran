@@ -185,6 +185,17 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       });
       audio.addEventListener('ended', () => { releaseWakeLock(); });
 
+      // Keep playbackRate consistent whenever src changes / play starts.
+      const applyRate = () => { audio.playbackRate = playbackRateRef.current; };
+      audio.addEventListener('loadedmetadata', applyRate);
+      audio.addEventListener('play', applyRate);
+      audio.addEventListener('ratechange', () => {
+        // Some engines may reset rate on src swap; force back if drifted.
+        if (Math.abs(audio.playbackRate - playbackRateRef.current) > 0.001) {
+          audio.playbackRate = playbackRateRef.current;
+        }
+      });
+
       // Media Session action handlers — wired once for the lifetime of the element
       if ('mediaSession' in navigator) {
         navigator.mediaSession.setActionHandler('pause', () => pauseAudioInternal());
