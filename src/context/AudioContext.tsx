@@ -572,8 +572,9 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     playAyah, pauseAudio, resumePlayback, stopAudio,
     rangePlayback, startRangePlayback, stopRangePlayback,
     skipNextAyah, skipPrevAyah,
+    playbackRate, setPlaybackRate,
     getDiagnostics,
-  }), [isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback, startRangePlayback, stopRangePlayback, skipNextAyah, skipPrevAyah, getDiagnostics]);
+  }), [isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback, startRangePlayback, stopRangePlayback, skipNextAyah, skipPrevAyah, playbackRate, setPlaybackRate, getDiagnostics]);
 
   return (
     <AudioCtx.Provider value={contextValue}>
