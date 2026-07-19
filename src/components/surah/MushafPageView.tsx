@@ -22,7 +22,9 @@ import MushafRangePanel from './MushafRangePanel';
 interface MushafPageViewProps {
   initialPage: number;
   onExit: () => void;
+  onOpenNomadMenu?: () => void;
 }
+
 
 const TOTAL_PAGES = 604;
 
