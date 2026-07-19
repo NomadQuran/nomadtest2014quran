@@ -297,8 +297,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     } else if (currentTrack) {
       resumePlayback();
     } else {
-      // Play the entire current surah from ayah 1 to the last ayah.
-      startRangePlayback(surahNum, 1, surahNum, surahAyahCount, false, 1);
+      // Play the entire current surah from ayah 1 to the last ayah, honoring the quick repeat mode.
+      const loop = repeatMode === 'loop';
+      const repeatCount = repeatMode === '2' ? 2 : 1;
+      startRangePlayback(surahNum, 1, surahNum, surahAyahCount, loop, repeatCount);
     }
   };
 
