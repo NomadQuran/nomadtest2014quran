@@ -586,11 +586,19 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               <SkipForward className="w-6 h-6 fill-current" />
             </button>
             <button
-              onClick={(e) => { e.stopPropagation(); toggleRepeat(); }}
-              className={cn('p-2', loopActive ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
+              onClick={(e) => { e.stopPropagation(); cycleRepeatMode(); }}
+              className={cn('relative p-2', repeatMode !== 'off' ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
               aria-label="Repeat"
             >
               <Repeat className="w-5 h-5" />
+              {repeatMode !== 'off' && repeatMode !== 'loop' && (
+                <span className="absolute -top-2 left-1/2 -translate-x-1/2 text-[9px] font-bold text-primary bg-background rounded-full min-w-[16px] h-4 px-0.5 flex items-center justify-center border border-border">
+                  {repeatMode}
+                </span>
+              )}
+              {repeatMode === 'loop' && (
+                <span className="absolute -top-2 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-primary" />
+              )}
             </button>
             <div className="relative">
               <button
