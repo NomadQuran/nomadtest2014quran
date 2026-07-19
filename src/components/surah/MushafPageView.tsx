@@ -22,7 +22,9 @@ import MushafRangePanel from './MushafRangePanel';
 interface MushafPageViewProps {
   initialPage: number;
   onExit: () => void;
+  onOpenNomadMenu?: () => void;
 }
+
 
 const TOTAL_PAGES = 604;
 
@@ -79,7 +81,7 @@ function juzForPage(page: number): number {
 const LONG_PRESS_MS = 300;
 const LONG_PRESS_MOVE_TOLERANCE = 14; // px — allow small finger drift
 
-const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) => {
+const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, onOpenNomadMenu }) => {
   const [page, setPage] = useState(initialPage);
   const [showChrome, setShowChrome] = useState(true);
   const [loaded, setLoaded] = useState(false);
@@ -480,14 +482,19 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) 
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <div className="flex items-center justify-between px-3 py-3 bg-card/60 backdrop-blur-xl border-b border-border/40">
-          <div className="flex-1 min-w-0 text-center px-2">
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onOpenNomadMenu?.(); }}
+            className="flex-1 min-w-0 text-center px-2 cursor-pointer active:opacity-70 transition-opacity"
+          >
             <div className="text-foreground font-semibold text-[17px] leading-tight truncate">
               Surah {surahEn}
             </div>
             <div className="text-muted-foreground text-[12px] leading-tight mt-0.5">
               Page {page} · Juz {juzNum}
             </div>
-          </div>
+          </button>
+
 
           <div className="flex items-center gap-1">
             <button

@@ -924,6 +924,7 @@ const SurahPage: React.FC = () => {
       <MushafPageView
         initialPage={mushafInitialPage ?? getSurahFirstPage(surahNum)}
         onExit={() => { setMushafMode(false); setMushafInitialPage(null); }}
+        onOpenNomadMenu={() => setNomadMenuOpen(true)}
       />
     );
   }
