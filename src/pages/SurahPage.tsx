@@ -921,13 +921,17 @@ const SurahPage: React.FC = () => {
   // Mushaf page view - full-screen paginated mushaf
   if (mushafMode && surah) {
     return (
-      <MushafPageView
-        initialPage={mushafInitialPage ?? getSurahFirstPage(surahNum)}
-        onExit={() => { setMushafMode(false); setMushafInitialPage(null); }}
-        onOpenNomadMenu={() => setNomadMenuOpen(true)}
-      />
+      <>
+        <MushafPageView
+          initialPage={mushafInitialPage ?? getSurahFirstPage(surahNum)}
+          onExit={() => { setMushafMode(false); setMushafInitialPage(null); }}
+          onOpenNomadMenu={() => setNomadMenuOpen(true)}
+        />
+        <NomadMenu open={nomadMenuOpen} onClose={() => setNomadMenuOpen(false)} />
+      </>
     );
   }
+
 
   // Focus mode - use extracted component
   if (focusMode && ayahs.length > 0 && surah) {
