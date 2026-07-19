@@ -312,6 +312,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [rangeRepeat, setRangeRepeat] = useState(1);
   const [rangeLoopCount, setRangeLoopCount] = useState(1);
   const [rangeEndAtPreset, setRangeEndAtPreset] = useState<RangeEndAtPreset>('custom');
+  const [repeatMode, setRepeatMode] = useState<'off' | '1' | '2' | 'loop'>('off');
   useEffect(() => {
     setRangeStartSurah(surahNum);
     setRangeStartAyah(1);
@@ -320,19 +321,23 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     setRangeEndAtPreset('custom');
   }, [surahNum, surahAyahCount]);
 
-  const toggleRepeat = () => {
-    if (rangePlayback) {
-      // No direct setter — restart range with flipped loop.
-      startRangePlayback(
-        rangePlayback.surahNumber, rangePlayback.start,
-        rangePlayback.surahNumber, rangePlayback.end,
-        !rangePlayback.loop, rangePlayback.repeatCount,
-      );
-    } else {
-      setRangeLoop((v) => !v);
-    }
+  const cycleRepeatMode = () => {
+    setRepeatMode((prev) => {
+      const next: typeof prev = prev === 'off' ? '1' : prev === '1' ? '2' : prev === '2' ? 'loop' : 'off';
+      if (rangePlayback) {
+        const loop = next === 'loop';
+        const repeatCount = next === '2' ? 2 : 1;
+        // Loop whole range from its start; repeat modes continue from the current ayah.
+        const startAyah = loop ? rangePlayback.start : rangePlayback.current;
+        startRangePlayback(
+          rangePlayback.surahNumber, startAyah,
+          rangePlayback.surahNumber, rangePlayback.end,
+          loop, repeatCount,
+        );
+      }
+      return next;
+    });
   };
-  const loopActive = rangePlayback?.loop ?? rangeLoop;
 
   const handleStartRange = () => {
     startRangePlayback(
