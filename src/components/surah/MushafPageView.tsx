@@ -81,7 +81,7 @@ function juzForPage(page: number): number {
 const LONG_PRESS_MS = 300;
 const LONG_PRESS_MOVE_TOLERANCE = 14; // px — allow small finger drift
 
-const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit }) => {
+const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, onOpenNomadMenu }) => {
   const [page, setPage] = useState(initialPage);
   const [showChrome, setShowChrome] = useState(true);
   const [loaded, setLoaded] = useState(false);
