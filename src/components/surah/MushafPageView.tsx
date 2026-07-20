@@ -155,8 +155,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     }
   }, []);
 
-  // When audio starts playing, keep the chrome visible for 2 seconds before auto-hiding.
-  // A tap anywhere on the screen cancels the linger and toggles the chrome normally.
+  // When audio starts playing, auto-hide the top chrome after 2s so the mushaf
+  // page is unobstructed. The bottom transport bar remains visible during
+  // playback (mirroring the Quran.com apps) for instant, jitter-free control.
   useEffect(() => {
     if (isPlaying) {
       setShowChrome(true);
@@ -176,6 +177,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     cancelAudioLinger();
     setShowChrome((v) => !v);
   }, [cancelAudioLinger]);
+
 
   useEffect(() => { prefetchTajweedGlyphs(); }, []);
 
@@ -483,9 +485,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          'absolute top-0 left-0 right-0 z-20 transition-all duration-200',
-          showChrome ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2 pointer-events-none'
+          'absolute top-0 left-0 right-0 z-20 transform-gpu will-change-transform transition-transform duration-250 ease-out',
+          showChrome ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
         )}
+
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <div className="flex items-center justify-between px-3 py-3 bg-card/60 backdrop-blur-xl border-b border-border/40">
@@ -541,38 +544,44 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
         </div>
       </div>
 
-      {/* Bottom chrome overlay — frosted app theme. Hidden during playback; shown on tap or for 2 seconds after playback starts. */}
+      {/* Bottom chrome overlay — frosted app theme.
+          During active playback the transport bar stays pinned (Quran.com-style)
+          so play/skip/repeat/speed remain one tap away without a chrome cycle.
+          The inactive "Reciter · Play" bar auto-hides with the top chrome. */}
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          'absolute bottom-0 left-0 right-0 z-20 transition-all duration-200',
-          showChrome ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
+          'absolute bottom-0 left-0 right-0 z-20 transform-gpu will-change-transform',
+          'transition-transform duration-250 ease-out',
+          (showChrome || hasActiveAudio) ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
         )}
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         {hasActiveAudio ? (
-          <div className="flex items-center justify-between gap-1 px-3 py-3 bg-card/60 backdrop-blur-xl border-t border-border/40">
+          <div className="flex items-center justify-between gap-1 px-3 py-3 bg-card/70 backdrop-blur-xl border-t border-border/40">
             <button
               onClick={(e) => { e.stopPropagation(); stopAudio(); stopRangePlayback(); }}
-              className="p-2 text-foreground/80 hover:text-destructive"
+              className="p-2 text-foreground/80 hover:text-destructive active:scale-90 transition-transform duration-100"
               aria-label="Stop"
             >
               <Square className="w-5 h-5 fill-current" />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); skipPrevAyah(); }}
-              className="p-2 text-foreground/80 hover:text-foreground"
+              className="p-2 text-foreground/80 hover:text-foreground active:scale-90 transition-transform duration-100"
               aria-label="Previous ayah"
             >
               <SkipBack className="w-6 h-6 fill-current" />
             </button>
             <button
               onClick={togglePlay}
-              disabled={isLoading}
-              className="p-3 rounded-full bg-primary/15 text-primary hover:bg-primary/25 disabled:opacity-60"
+              className="p-3 rounded-full bg-primary/15 text-primary hover:bg-primary/25 active:scale-95 transition-transform duration-100"
               aria-label={isPlaying ? 'Pause' : 'Play'}
             >
-              {isLoading ? (
+              {/* Only show the spinner on cold start (no track yet). Between-ayah
+                  transitions in the stream engine briefly toggle isLoading, which
+                  otherwise made the play icon flash into a spinner on every skip. */}
+              {isLoading && !currentTrack ? (
                 <Loader2 className="w-6 h-6 animate-spin" />
               ) : isPlaying ? (
                 <Pause className="w-6 h-6 fill-current" />
@@ -582,14 +591,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); skipNextAyah(); }}
-              className="p-2 text-foreground/80 hover:text-foreground"
+              className="p-2 text-foreground/80 hover:text-foreground active:scale-90 transition-transform duration-100"
               aria-label="Next ayah"
             >
               <SkipForward className="w-6 h-6 fill-current" />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); cycleRepeatMode(); }}
-              className={cn('relative p-2', repeatMode !== 'off' ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
+              className={cn(
+                'relative p-2 active:scale-90 transition-transform duration-100',
+                repeatMode !== 'off' ? 'text-primary' : 'text-foreground/80 hover:text-foreground'
+              )}
               aria-label="Repeat"
             >
               <Repeat className="w-5 h-5" />
@@ -605,7 +617,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             <div className="relative">
               <button
                 onClick={(e) => { e.stopPropagation(); setShowSpeedMenu((v) => !v); }}
-                className="relative p-2 text-foreground/80 hover:text-foreground"
+                className="relative p-2 text-foreground/80 hover:text-foreground active:scale-90 transition-transform duration-100"
                 aria-label={`Playback speed ${playbackRate}x`}
               >
                 <Gauge className="w-5 h-5" />
@@ -616,7 +628,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               {showSpeedMenu && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowSpeedMenu(false)} />
-                  <div className="absolute bottom-full right-0 mb-2 z-50 min-w-[110px] rounded-xl bg-card/95 backdrop-blur-xl border border-border/40 shadow-xl overflow-hidden">
+                  <div className="absolute bottom-full right-0 mb-2 z-50 min-w-[110px] rounded-xl bg-card/95 backdrop-blur-xl border border-border/40 shadow-xl overflow-hidden animate-fade-in">
                     {SPEED_OPTIONS.map((r) => (
                       <button
                         key={r}
@@ -636,7 +648,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 
             <button
               onClick={(e) => { e.stopPropagation(); setShowRangeSheet(true); }}
-              className="p-2 text-foreground/80 hover:text-foreground"
+              className="p-2 text-foreground/80 hover:text-foreground active:scale-90 transition-transform duration-100"
               aria-label="Range player settings"
             >
               <Settings2 className="w-5 h-5" />
@@ -646,7 +658,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           <div className="flex items-center justify-between px-4 py-3 bg-card/60 backdrop-blur-xl border-t border-border/40">
             <button
               onClick={togglePlay}
-              className="p-2 -ml-1 text-foreground/80 hover:text-foreground"
+              className="p-2 -ml-1 text-foreground/80 hover:text-foreground active:scale-90 transition-transform duration-100"
               aria-label="Play"
             >
               <Play className="w-6 h-6 fill-current" />
@@ -661,7 +673,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 
             <button
               onClick={(e) => { e.stopPropagation(); setShowRangeSheet(true); }}
-              className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
+              className="p-2 -mr-1 text-foreground/80 hover:text-foreground active:scale-90 transition-transform duration-100"
               aria-label="Range player"
             >
               <ChevronDown className="w-6 h-6" />
@@ -669,6 +681,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           </div>
         )}
       </div>
+
 
       <Sheet open={showReciterSheet} onOpenChange={setShowReciterSheet}>
         <SheetContent
