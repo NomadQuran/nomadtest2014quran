@@ -485,9 +485,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          'absolute top-0 left-0 right-0 z-20 transition-all duration-200',
-          showChrome ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2 pointer-events-none'
+          'absolute top-0 left-0 right-0 z-20 transform-gpu will-change-transform transition-transform duration-250 ease-out',
+          showChrome ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
         )}
+
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <div className="flex items-center justify-between px-3 py-3 bg-card/60 backdrop-blur-xl border-b border-border/40">
