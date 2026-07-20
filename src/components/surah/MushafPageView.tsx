@@ -155,8 +155,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     }
   }, []);
 
-  // When audio starts playing, keep the chrome visible for 2 seconds before auto-hiding.
-  // A tap anywhere on the screen cancels the linger and toggles the chrome normally.
+  // When audio starts playing, auto-hide the top chrome after 2s so the mushaf
+  // page is unobstructed. The bottom transport bar remains visible during
+  // playback (mirroring the Quran.com apps) for instant, jitter-free control.
   useEffect(() => {
     if (isPlaying) {
       setShowChrome(true);
@@ -176,6 +177,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     cancelAudioLinger();
     setShowChrome((v) => !v);
   }, [cancelAudioLinger]);
+
 
   useEffect(() => { prefetchTajweedGlyphs(); }, []);
 
