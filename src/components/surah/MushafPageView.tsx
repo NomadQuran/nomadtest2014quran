@@ -329,7 +329,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     setRepeatMode((prev) => {
       const next: typeof prev = prev === 'off' ? '1' : prev === '1' ? '2' : prev === '2' ? 'loop' : 'off';
       const loop = next === 'loop';
-      const repeatCount = next === '2' ? 2 : 1;
+      const repeatCount = next === '1' ? 2 : next === '2' ? 3 : 1;
       if (rangePlayback) {
         // Live-update settings on the running stream — do NOT restart,
         // otherwise playback jumps/stops.
