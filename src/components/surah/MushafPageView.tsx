@@ -125,7 +125,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 
   const {
     isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio,
-    rangePlayback, startRangePlayback, stopRangePlayback, skipNextAyah, skipPrevAyah,
+    rangePlayback, startRangePlayback, stopRangePlayback, updateRangeRepeat, skipNextAyah, skipPrevAyah,
     playbackRate, setPlaybackRate,
   } = useAudio();
   const { selectedReciter } = useQuran();
