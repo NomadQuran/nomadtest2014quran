@@ -513,6 +513,24 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const stopRangePlayback = useCallback(() => stopAudio(), [stopAudio]);
 
+  const updateRangeRepeat = useCallback((
+    loop: boolean,
+    repeatCount: number,
+    rangeRepeatCount = 1,
+  ) => {
+    if (streamRef.current) {
+      streamRef.current.setRepeatOptions(loop, repeatCount, rangeRepeatCount);
+    }
+    setRangePlayback((prev) => prev ? {
+      ...prev,
+      loop,
+      repeatCount: Math.max(1, repeatCount),
+      rangeRepeatCount: Math.max(1, rangeRepeatCount),
+      currentRepeat: 1,
+      currentRangeRepeat: 1,
+    } : prev);
+  }, []);
+
   const skipNextAyah = useCallback(() => {
     if (streamRef.current) {
       streamRef.current.skipNext();
