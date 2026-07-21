@@ -63,6 +63,11 @@ interface AudioContextType {
     rangeRepeatCount?: number,
   ) => void;
   stopRangePlayback: () => void;
+  /**
+   * Live-update repeat/loop settings on the active range playback without
+   * tearing down audio. No-op if no range is currently playing.
+   */
+  updateRangeRepeat: (loop: boolean, repeatCount: number, rangeRepeatCount?: number) => void;
   skipNextAyah: () => void;
   skipPrevAyah: () => void;
   playbackRate: number;
