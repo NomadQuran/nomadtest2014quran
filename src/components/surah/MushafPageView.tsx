@@ -125,7 +125,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 
   const {
     isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio,
-    rangePlayback, startRangePlayback, stopRangePlayback, skipNextAyah, skipPrevAyah,
+    rangePlayback, startRangePlayback, stopRangePlayback, updateRangeRepeat, skipNextAyah, skipPrevAyah,
     playbackRate, setPlaybackRate,
   } = useAudio();
   const { selectedReciter } = useQuran();
@@ -328,16 +328,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const cycleRepeatMode = () => {
     setRepeatMode((prev) => {
       const next: typeof prev = prev === 'off' ? '1' : prev === '1' ? '2' : prev === '2' ? 'loop' : 'off';
+      const loop = next === 'loop';
+      const repeatCount = next === '2' ? 2 : 1;
       if (rangePlayback) {
-        const loop = next === 'loop';
-        const repeatCount = next === '2' ? 2 : 1;
-        // Loop whole range from its start; repeat modes continue from the current ayah.
-        const startAyah = loop ? rangePlayback.start : rangePlayback.current;
-        startRangePlayback(
-          rangePlayback.surahNumber, startAyah,
-          rangePlayback.surahNumber, rangePlayback.end,
-          loop, repeatCount,
-        );
+        // Live-update settings on the running stream — do NOT restart,
+        // otherwise playback jumps/stops.
+        updateRangeRepeat(loop, repeatCount, 1);
       }
       return next;
     });
