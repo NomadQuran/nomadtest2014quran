@@ -152,6 +152,48 @@ export class SurahStreamPlayer {
     return this.currentSurah;
   }
 
+  /**
+   * Live-update repeat/loop settings without tearing down playback.
+   * Starts/stops the boundary timer as needed and resets per-ayah repeat
+   * tracking so the new mode kicks in from the currently-playing ayah.
+   */
+  setRepeatOptions(loop: boolean, repeatCount: number, rangeRepeatCount = 1): void {
+    if (this.destroyed) return;
+    this.opts.loop = loop;
+    this.opts.repeatCount = Math.max(1, repeatCount);
+    this.opts.rangeRepeatCount = Math.max(1, rangeRepeatCount);
+
+    const needsTimer =
+      loop || this.opts.repeatCount > 1 || this.opts.rangeRepeatCount > 1;
+
+    if (needsTimer && this.repeatBoundaryTimer == null) {
+      this.repeatBoundaryTimer = window.setInterval(() => {
+        this.handleRepeatBoundary();
+      }, 25);
+    } else if (!needsTimer && this.repeatBoundaryTimer != null) {
+      window.clearInterval(this.repeatBoundaryTimer);
+      this.repeatBoundaryTimer = null;
+    }
+
+    // Reset the repeat counter so we start the new mode fresh at the
+    // ayah currently under the playhead.
+    this.currentRepeatAyah = -1;
+    this.currentRepeatCount = 1;
+    this.currentRangeRepeat = 1;
+    this.opts.onRepeatChange?.(1, this.opts.repeatCount);
+    this.opts.onRangeRepeatChange?.(1, this.opts.rangeRepeatCount);
+
+    // Merged-range mode was chosen because no repeats/loop were needed.
+    // If the user just enabled one, drop the merged blob so the per-surah
+    // timing engine can enforce boundaries. Audio keeps playing from the
+    // merged source until the next surah advance, which then loads via
+    // the normal path.
+    if (needsTimer && this.mergedSegments) {
+      this.mergedSegments = null;
+      this.mergedAyahLookup = null;
+    }
+  }
+
   constructor(audio: HTMLAudioElement, opts: SurahStreamOptions) {
     this.audio = audio;
     this.opts = opts;
