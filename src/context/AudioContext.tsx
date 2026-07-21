@@ -593,11 +593,11 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const contextValue = useMemo(() => ({
     isPlaying, isLoading, currentTrack,
     playAyah, pauseAudio, resumePlayback, stopAudio,
-    rangePlayback, startRangePlayback, stopRangePlayback,
+    rangePlayback, startRangePlayback, stopRangePlayback, updateRangeRepeat,
     skipNextAyah, skipPrevAyah,
     playbackRate, setPlaybackRate,
     getDiagnostics,
-  }), [isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback, startRangePlayback, stopRangePlayback, skipNextAyah, skipPrevAyah, playbackRate, setPlaybackRate, getDiagnostics]);
+  }), [isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback, startRangePlayback, stopRangePlayback, updateRangeRepeat, skipNextAyah, skipPrevAyah, playbackRate, setPlaybackRate, getDiagnostics]);
 
   return (
     <AudioCtx.Provider value={contextValue}>
