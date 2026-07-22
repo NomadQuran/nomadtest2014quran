@@ -779,7 +779,7 @@ const PlayingAyahOverlay: React.FC<{ rects: Rect[]; active: boolean }> = ({ rect
       {slots.map((s, i) => (
         <div
           key={i}
-          className="absolute rounded-sm bg-emerald-400/20 ring-1 ring-emerald-600/50"
+          className="absolute rounded-sm bg-emerald-400/30"
           style={{
             left: `${s.rect.x}%`,
             top: `${s.rect.y}%`,
