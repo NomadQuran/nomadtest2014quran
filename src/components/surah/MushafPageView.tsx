@@ -350,6 +350,15 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 
   const currentRangeAyah = currentTrack?.ayahNumber ?? 0;
 
+  // Per-line rects for the currently playing ayah on this page. Sorted top→bottom
+  // so slot indexes are stable across ayahs and the overlay morphs smoothly.
+  const playingLineRects = useMemo(() => {
+    if (!currentTrack) return [] as DBAnnotation[];
+    return annotations
+      .filter((a) => a.surah === currentTrack.surahNumber && a.ayah === currentTrack.ayahNumber)
+      .sort((a, b) => a.y - b.y);
+  }, [annotations, currentTrack?.surahNumber, currentTrack?.ayahNumber]);
+
   const handleBookmarkPage = (e: React.MouseEvent) => {
     e.stopPropagation();
     const added = togglePageBookmark(page, firstAyahOnPage.surah);
