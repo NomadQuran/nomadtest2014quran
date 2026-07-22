@@ -350,6 +350,15 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 
   const currentRangeAyah = currentTrack?.ayahNumber ?? 0;
 
+  // Per-line rects for the currently playing ayah on this page. Sorted top→bottom
+  // so slot indexes are stable across ayahs and the overlay morphs smoothly.
+  const playingLineRects = useMemo(() => {
+    if (!currentTrack) return [] as DBAnnotation[];
+    return annotations
+      .filter((a) => a.surah === currentTrack.surahNumber && a.ayah === currentTrack.ayahNumber)
+      .sort((a, b) => a.y - b.y);
+  }, [annotations, currentTrack?.surahNumber, currentTrack?.ayahNumber]);
+
   const handleBookmarkPage = (e: React.MouseEvent) => {
     e.stopPropagation();
     const added = togglePageBookmark(page, firstAyahOnPage.surah);
@@ -393,13 +402,19 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               draggable={false}
             />
 
+                {/* Smooth playing-ayah overlay: fixed slots that morph position/size
+                    between the current ayah's per-line rects. Multi-line ayahs get
+                    multiple boxes; slots not needed fade out without teleporting. */}
+                {loaded && (
+                  <PlayingAyahOverlay
+                    rects={playingLineRects}
+                    active={isPlaying && !!currentTrack}
+                  />
+                )}
+
                 {loaded && annotations.map((a) => {
                   const pressedAnn = pressedId ? annotations.find((x) => x.id === pressedId) : null;
                   const highlighted = !!pressedAnn && pressedAnn.surah === a.surah && pressedAnn.ayah === a.ayah;
-                  const isPlayingAyah =
-                    isPlaying &&
-                    currentTrack?.surahNumber === a.surah &&
-                    currentTrack?.ayahNumber === a.ayah;
                   const userHighlight = highlights[ayahKey(a.surah, a.ayah)];
                   const isUserHighlighted = !!userHighlight;
                   const hasNote = !!userHighlight?.note;
@@ -419,11 +434,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                         'absolute mushaf-ayah-highlight rounded-sm',
                         !debugOverlay && (highlighted
                           ? 'bg-amber-400/30 ring-2 ring-amber-500/60'
-                          : isPlayingAyah
-                            ? 'bg-emerald-400/30 ring-2 ring-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.35)]'
-                            : isUserHighlighted
-                              ? 'bg-yellow-300/35 ring-1 ring-yellow-500/60 mix-blend-multiply'
-                              : '')
+                          : isUserHighlighted
+                            ? 'bg-yellow-300/35 ring-1 ring-yellow-500/60 mix-blend-multiply'
+                            : '')
                       )}
                       title={hasNote ? userHighlight?.note : undefined}
                       style={{
@@ -728,3 +741,61 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 };
 
 export default MushafPageView;
+
+// -----------------------------------------------------------------------------
+// PlayingAyahOverlay
+// -----------------------------------------------------------------------------
+// Renders a fixed pool of absolutely-positioned boxes that morph (via CSS
+// transitions on left/top/width/height/opacity) between the per-line rects of
+// the currently playing ayah. When the ayah changes, each slot glides to its
+// new line rect rather than teleporting; if the new ayah has fewer lines than
+// the previous one, the leftover slots fade out in place. If it has more
+// lines, the extra slots fade in at their new positions.
+//
+// This mirrors the Quran.com Android app's highlight, which never unmounts —
+// it just animates its geometry.
+// -----------------------------------------------------------------------------
+const MAX_HIGHLIGHT_SLOTS = 6;
+
+interface Rect { x: number; y: number; width: number; height: number }
+
+const PlayingAyahOverlay: React.FC<{ rects: Rect[]; active: boolean }> = ({ rects, active }) => {
+  // Persist last-known rect per slot so a fading-out slot doesn't jump.
+  const lastRectsRef = useRef<(Rect | null)[]>(Array(MAX_HIGHLIGHT_SLOTS).fill(null));
+  const slots: { rect: Rect; visible: boolean }[] = [];
+  for (let i = 0; i < MAX_HIGHLIGHT_SLOTS; i++) {
+    const r = rects[i];
+    if (r) {
+      lastRectsRef.current[i] = r;
+      slots.push({ rect: r, visible: active });
+    } else {
+      const last = lastRectsRef.current[i];
+      slots.push({ rect: last ?? { x: 0, y: 0, width: 0, height: 0 }, visible: false });
+    }
+  }
+
+  return (
+    <div className="absolute inset-0 pointer-events-none z-[5]" aria-hidden>
+      {slots.map((s, i) => (
+        <div
+          key={i}
+          className="absolute rounded-md bg-emerald-400/25 ring-2 ring-emerald-500/55 shadow-[0_0_14px_rgba(16,185,129,0.35)]"
+          style={{
+            left: `${s.rect.x}%`,
+            top: `${s.rect.y}%`,
+            width: `${s.rect.width}%`,
+            height: `${s.rect.height}%`,
+            opacity: s.visible ? 1 : 0,
+            transition:
+              'left 380ms cubic-bezier(0.22, 1, 0.36, 1), ' +
+              'top 380ms cubic-bezier(0.22, 1, 0.36, 1), ' +
+              'width 380ms cubic-bezier(0.22, 1, 0.36, 1), ' +
+              'height 380ms cubic-bezier(0.22, 1, 0.36, 1), ' +
+              'opacity 220ms ease-out',
+            willChange: 'left, top, width, height, opacity',
+          }}
+        />
+      ))}
+    </div>
+  );
+};
