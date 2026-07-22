@@ -393,13 +393,19 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               draggable={false}
             />
 
+                {/* Smooth playing-ayah overlay: fixed slots that morph position/size
+                    between the current ayah's per-line rects. Multi-line ayahs get
+                    multiple boxes; slots not needed fade out without teleporting. */}
+                {loaded && (
+                  <PlayingAyahOverlay
+                    rects={playingLineRects}
+                    active={isPlaying && !!currentTrack}
+                  />
+                )}
+
                 {loaded && annotations.map((a) => {
                   const pressedAnn = pressedId ? annotations.find((x) => x.id === pressedId) : null;
                   const highlighted = !!pressedAnn && pressedAnn.surah === a.surah && pressedAnn.ayah === a.ayah;
-                  const isPlayingAyah =
-                    isPlaying &&
-                    currentTrack?.surahNumber === a.surah &&
-                    currentTrack?.ayahNumber === a.ayah;
                   const userHighlight = highlights[ayahKey(a.surah, a.ayah)];
                   const isUserHighlighted = !!userHighlight;
                   const hasNote = !!userHighlight?.note;
@@ -419,11 +425,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                         'absolute mushaf-ayah-highlight rounded-sm',
                         !debugOverlay && (highlighted
                           ? 'bg-amber-400/30 ring-2 ring-amber-500/60'
-                          : isPlayingAyah
-                            ? 'bg-emerald-400/30 ring-2 ring-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.35)]'
-                            : isUserHighlighted
-                              ? 'bg-yellow-300/35 ring-1 ring-yellow-500/60 mix-blend-multiply'
-                              : '')
+                          : isUserHighlighted
+                            ? 'bg-yellow-300/35 ring-1 ring-yellow-500/60 mix-blend-multiply'
+                            : '')
                       )}
                       title={hasNote ? userHighlight?.note : undefined}
                       style={{
