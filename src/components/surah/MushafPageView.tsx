@@ -293,17 +293,38 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   // Player controls
   const isSurahPlaying = isPlaying && currentTrack?.surahNumber === surahNum;
   const hasActiveAudio = !!currentTrack;
+
+  // Unique surahs appearing on the current page, in reading order,
+  // with the first ayah of each surah that appears on this page.
+  const surahsOnPage = useMemo(() => {
+    const map = new Map<number, number>();
+    const sorted = [...annotations].sort((a, b) => (a.y === b.y ? a.x - b.x : a.y - b.y));
+    for (const a of sorted) {
+      if (!map.has(a.surah)) map.set(a.surah, a.ayah);
+      else if (a.ayah < (map.get(a.surah) ?? Infinity)) map.set(a.surah, a.ayah);
+    }
+    return Array.from(map.entries()).map(([surah, firstAyah]) => ({ surah, firstAyah }));
+  }, [annotations]);
+
+  const startPlaybackFromSurah = useCallback((s: number, startAyah = 1) => {
+    const info = surahMap.get(s);
+    const endAyah = info?.numberOfAyahs ?? 1;
+    const loop = repeatMode === 'loop';
+    const repeatCount = repeatMode === '1' ? 2 : repeatMode === '2' ? 3 : 1;
+    startRangePlayback(s, startAyah, s, endAyah, loop, repeatCount);
+  }, [repeatMode, startRangePlayback]);
+
   const togglePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isPlaying) {
       pauseAudio();
     } else if (currentTrack) {
       resumePlayback();
+    } else if (surahsOnPage.length > 1) {
+      // Multi-surah page → ask which surah to start from.
+      setShowSurahPicker(true);
     } else {
-      // Play the entire current surah from ayah 1 to the last ayah, honoring the quick repeat mode.
-      const loop = repeatMode === 'loop';
-      const repeatCount = repeatMode === '1' ? 2 : repeatMode === '2' ? 3 : 1;
-      startRangePlayback(surahNum, 1, surahNum, surahAyahCount, loop, repeatCount);
+      startPlaybackFromSurah(surahNum, 1);
     }
   };
 
