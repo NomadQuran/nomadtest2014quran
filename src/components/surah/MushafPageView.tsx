@@ -819,17 +819,43 @@ interface Rect { x: number; y: number; width: number; height: number }
 const PlayingAyahOverlay: React.FC<{ rects: Rect[]; active: boolean }> = ({ rects, active }) => {
   // Persist last-known rect per slot so a fading-out slot doesn't jump.
   const lastRectsRef = useRef<(Rect | null)[]>(Array(MAX_HIGHLIGHT_SLOTS).fill(null));
-  const slots: { rect: Rect; visible: boolean }[] = [];
-  for (let i = 0; i < MAX_HIGHLIGHT_SLOTS; i++) {
-    const r = rects[i];
-    if (r) {
-      lastRectsRef.current[i] = r;
-      slots.push({ rect: r, visible: active });
-    } else {
+
+  // Assign each incoming rect to the slot whose previous rect is *closest* to
+  // it (nearest neighbor in normalized page space). This way, when playback
+  // moves from a two-line ayah to the next ayah, the slot that held the
+  // BOTTOM line of the previous ayah (spatially adjacent to the top of the
+  // next ayah) is the one that glides forward — while the slot that held the
+  // TOP line simply fades in place. Without this, sorting top→bottom made the
+  // top slot leap across the page.
+  const slots: { rect: Rect; visible: boolean }[] = Array.from(
+    { length: MAX_HIGHLIGHT_SLOTS },
+    (_, i) => ({ rect: lastRectsRef.current[i] ?? { x: 0, y: 0, width: 0, height: 0 }, visible: false }),
+  );
+
+  const remainingSlots = new Set<number>(Array.from({ length: MAX_HIGHLIGHT_SLOTS }, (_, i) => i));
+
+  for (const r of rects) {
+    let bestSlot = -1;
+    let bestDist = Infinity;
+    for (const i of remainingSlots) {
       const last = lastRectsRef.current[i];
-      slots.push({ rect: last ?? { x: 0, y: 0, width: 0, height: 0 }, visible: false });
+      // Prefer slots that already hold a rect (continuity); empty slots are
+      // ranked by fallback distance so they're only used when needed.
+      const dist = last
+        ? Math.hypot((last.x + last.width / 2) - (r.x + r.width / 2),
+                     (last.y + last.height / 2) - (r.y + r.height / 2))
+        : Infinity;
+      if (dist < bestDist) { bestDist = dist; bestSlot = i; }
     }
+    if (bestSlot === -1) {
+      // No slot had a prior rect close enough — pick the first free slot.
+      bestSlot = remainingSlots.values().next().value as number;
+    }
+    remainingSlots.delete(bestSlot);
+    lastRectsRef.current[bestSlot] = r;
+    slots[bestSlot] = { rect: r, visible: active };
   }
+
 
   return (
     <div className="absolute inset-0 pointer-events-none z-[5]" aria-hidden>
