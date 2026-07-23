@@ -758,6 +758,41 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           onStop={() => { stopRangePlayback(); setShowRangeSheet(false); }}
         />
       )}
+
+      {showSurahPicker && (
+        <div
+          className="fixed inset-0 z-[240] flex items-center justify-center px-6 bg-black/50 backdrop-blur-sm animate-fade-in"
+          onClick={(e) => { e.stopPropagation(); setShowSurahPicker(false); }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl bg-card/95 backdrop-blur-xl border border-border/40 shadow-2xl overflow-hidden"
+          >
+            <div className="px-5 pt-5 pb-3 text-foreground font-semibold text-[17px]">
+              Start playback from:
+            </div>
+            <div className="max-h-[60vh] overflow-y-auto">
+              {surahsOnPage.map(({ surah: s, firstAyah }) => {
+                const info = surahMap.get(s);
+                return (
+                  <button
+                    key={s}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowSurahPicker(false);
+                      triggerHaptic('light');
+                      startPlaybackFromSurah(s, firstAyah);
+                    }}
+                    className="w-full text-left px-5 py-4 text-foreground text-[16px] hover:bg-primary/10 active:bg-primary/15 border-t border-border/30 transition-colors"
+                  >
+                    {info?.englishName ?? `Surah ${s}`}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
