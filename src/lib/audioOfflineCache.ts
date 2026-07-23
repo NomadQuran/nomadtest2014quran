@@ -287,12 +287,37 @@ export async function buildMergedRangeBlob(
     if (!cache) return null;
 
     // 1. Pull every ayah blob from cache. Bail early if any is missing.
-    type Piece = { surahNumber: number; ayahNumber: number; blob: Blob };
+    // `isBismillah` pieces are the standalone "Bismillah ir-rahman ir-rahim"
+    // recitation (sourced from Al-Fatiha ayah 1's audio file) prepended at
+    // the start of each surah that opens with a Bismillah — surahs 2–114
+    // except surah 9 (At-Tawbah). They add no segment entry so ayah
+    // highlights and range boundaries remain accurate to the surah's own
+    // ayah timings.
+    type Piece = { surahNumber: number; ayahNumber: number; blob: Blob; isBismillah?: boolean };
     const pieces: Piece[] = [];
+
+    // Pre-load Bismillah blob once (reused across surahs). If missing from
+    // cache we simply skip prepending — surah audio will still be complete
+    // without it rather than failing the whole merged build.
+    let bismillahBlob: Blob | null = null;
+    const bismillahUrl = getAudioUrl(reciterId, 1, 1);
+    if (bismillahUrl) {
+      const cachedBismillah = await cache.match(bismillahUrl);
+      if (cachedBismillah) bismillahBlob = await cachedBismillah.blob();
+    }
+
     for (let s = surahStart; s <= surahEnd; s++) {
       const ayahCount = AYAH_COUNT_BY_SURAH[s - 1] || 0;
       const aFrom = s === surahStart ? Math.max(1, ayahStart) : 1;
       const aTo = s === surahEnd ? Math.min(ayahCount, ayahEnd) : ayahCount;
+
+      // Prepend Bismillah when starting a surah from its first ayah
+      // (excluding Al-Fatiha where Bismillah IS ayah 1, and At-Tawbah
+      // which has no Bismillah).
+      if (aFrom === 1 && s !== 1 && s !== 9 && bismillahBlob) {
+        pieces.push({ surahNumber: s, ayahNumber: 0, blob: bismillahBlob, isBismillah: true });
+      }
+
       for (let a = aFrom; a <= aTo; a++) {
         const url = getAudioUrl(reciterId, s, a);
         const cached = url ? await cache.match(url) : null;
@@ -315,18 +340,23 @@ export async function buildMergedRangeBlob(
       }
     }
 
-    // 3. Build the segment table + final concatenated blob.
+    // 3. Build the segment table + final concatenated blob. Bismillah
+    // pieces advance the cursor (so ayah 1 starts at the correct time)
+    // but do not emit a segment entry — the highlight simply stays on
+    // the upcoming ayah until the recitation reaches it.
     const segments: MergedRangeSegment[] = [];
     let cursor = 0;
     const blobParts: Blob[] = [];
     for (let i = 0; i < pieces.length; i++) {
       const dur = durations[i];
-      segments.push({
-        surahNumber: pieces[i].surahNumber,
-        ayahNumber: pieces[i].ayahNumber,
-        from: cursor,
-        to: cursor + dur,
-      });
+      if (!pieces[i].isBismillah) {
+        segments.push({
+          surahNumber: pieces[i].surahNumber,
+          ayahNumber: pieces[i].ayahNumber,
+          from: cursor,
+          to: cursor + dur,
+        });
+      }
       cursor += dur;
       blobParts.push(pieces[i].blob);
     }
