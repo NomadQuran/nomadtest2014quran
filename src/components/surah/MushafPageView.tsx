@@ -122,6 +122,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     };
   }, [page]);
   const [showSpeedMenu, setShowSpeedMenu] = useState(false);
+  const [showSurahPicker, setShowSurahPicker] = useState(false);
 
   const {
     isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio,
@@ -292,19 +293,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   // Player controls
   const isSurahPlaying = isPlaying && currentTrack?.surahNumber === surahNum;
   const hasActiveAudio = !!currentTrack;
-  const togglePlay = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (isPlaying) {
-      pauseAudio();
-    } else if (currentTrack) {
-      resumePlayback();
-    } else {
-      // Play the entire current surah from ayah 1 to the last ayah, honoring the quick repeat mode.
-      const loop = repeatMode === 'loop';
-      const repeatCount = repeatMode === '1' ? 2 : repeatMode === '2' ? 3 : 1;
-      startRangePlayback(surahNum, 1, surahNum, surahAyahCount, loop, repeatCount);
-    }
-  };
 
   // Range setup — mirrors SurahPage's cross-surah RangePlayerControls.
   const surahAyahCount = surah?.numberOfAyahs ?? 1;
@@ -324,6 +312,40 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     setRangeEndAyah(surahAyahCount);
     setRangeEndAtPreset('custom');
   }, [surahNum, surahAyahCount]);
+
+  // Unique surahs appearing on the current page, in reading order,
+  // with the first ayah of each surah that appears on this page.
+  const surahsOnPage = useMemo(() => {
+    const map = new Map<number, number>();
+    const sorted = [...annotations].sort((a, b) => (a.y === b.y ? a.x - b.x : a.y - b.y));
+    for (const a of sorted) {
+      if (!map.has(a.surah)) map.set(a.surah, a.ayah);
+      else if (a.ayah < (map.get(a.surah) ?? Infinity)) map.set(a.surah, a.ayah);
+    }
+    return Array.from(map.entries()).map(([surah, firstAyah]) => ({ surah, firstAyah }));
+  }, [annotations]);
+
+  const startPlaybackFromSurah = useCallback((s: number, startAyah = 1) => {
+    const info = surahMap.get(s);
+    const endAyah = info?.numberOfAyahs ?? 1;
+    const loop = repeatMode === 'loop';
+    const repeatCount = repeatMode === '1' ? 2 : repeatMode === '2' ? 3 : 1;
+    startRangePlayback(s, startAyah, s, endAyah, loop, repeatCount);
+  }, [repeatMode, startRangePlayback]);
+
+  const togglePlay = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isPlaying) {
+      pauseAudio();
+    } else if (currentTrack) {
+      resumePlayback();
+    } else if (surahsOnPage.length > 1) {
+      // Multi-surah page → ask which surah to start from.
+      setShowSurahPicker(true);
+    } else {
+      startPlaybackFromSurah(surahNum, 1);
+    }
+  };
 
   const cycleRepeatMode = () => {
     setRepeatMode((prev) => {
@@ -735,6 +757,41 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           onResume={resumePlayback}
           onStop={() => { stopRangePlayback(); setShowRangeSheet(false); }}
         />
+      )}
+
+      {showSurahPicker && (
+        <div
+          className="fixed inset-0 z-[240] flex items-center justify-center px-6 bg-black/50 backdrop-blur-sm animate-fade-in"
+          onClick={(e) => { e.stopPropagation(); setShowSurahPicker(false); }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl bg-card/95 backdrop-blur-xl border border-border/40 shadow-2xl overflow-hidden"
+          >
+            <div className="px-5 pt-5 pb-3 text-foreground font-semibold text-[17px]">
+              Start playback from:
+            </div>
+            <div className="max-h-[60vh] overflow-y-auto">
+              {surahsOnPage.map(({ surah: s, firstAyah }) => {
+                const info = surahMap.get(s);
+                return (
+                  <button
+                    key={s}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowSurahPicker(false);
+                      triggerHaptic('light');
+                      startPlaybackFromSurah(s, firstAyah);
+                    }}
+                    className="w-full text-left px-5 py-4 text-foreground text-[16px] hover:bg-primary/10 active:bg-primary/15 border-t border-border/30 transition-colors"
+                  >
+                    {info?.englishName ?? `Surah ${s}`}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
