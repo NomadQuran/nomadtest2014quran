@@ -294,6 +294,25 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const isSurahPlaying = isPlaying && currentTrack?.surahNumber === surahNum;
   const hasActiveAudio = !!currentTrack;
 
+  // Range setup — mirrors SurahPage's cross-surah RangePlayerControls.
+  const surahAyahCount = surah?.numberOfAyahs ?? 1;
+  const [rangeStartSurah, setRangeStartSurah] = useState(surahNum);
+  const [rangeStartAyah, setRangeStartAyah] = useState(1);
+  const [rangeEndSurah, setRangeEndSurah] = useState(surahNum);
+  const [rangeEndAyah, setRangeEndAyah] = useState(surahAyahCount);
+  const [rangeLoop, setRangeLoop] = useState(false);
+  const [rangeRepeat, setRangeRepeat] = useState(1);
+  const [rangeLoopCount, setRangeLoopCount] = useState(1);
+  const [rangeEndAtPreset, setRangeEndAtPreset] = useState<RangeEndAtPreset>('custom');
+  const [repeatMode, setRepeatMode] = useState<'off' | '1' | '2' | 'loop'>('off');
+  useEffect(() => {
+    setRangeStartSurah(surahNum);
+    setRangeStartAyah(1);
+    setRangeEndSurah(surahNum);
+    setRangeEndAyah(surahAyahCount);
+    setRangeEndAtPreset('custom');
+  }, [surahNum, surahAyahCount]);
+
   // Unique surahs appearing on the current page, in reading order,
   // with the first ayah of each surah that appears on this page.
   const surahsOnPage = useMemo(() => {
@@ -327,25 +346,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       startPlaybackFromSurah(surahNum, 1);
     }
   };
-
-  // Range setup — mirrors SurahPage's cross-surah RangePlayerControls.
-  const surahAyahCount = surah?.numberOfAyahs ?? 1;
-  const [rangeStartSurah, setRangeStartSurah] = useState(surahNum);
-  const [rangeStartAyah, setRangeStartAyah] = useState(1);
-  const [rangeEndSurah, setRangeEndSurah] = useState(surahNum);
-  const [rangeEndAyah, setRangeEndAyah] = useState(surahAyahCount);
-  const [rangeLoop, setRangeLoop] = useState(false);
-  const [rangeRepeat, setRangeRepeat] = useState(1);
-  const [rangeLoopCount, setRangeLoopCount] = useState(1);
-  const [rangeEndAtPreset, setRangeEndAtPreset] = useState<RangeEndAtPreset>('custom');
-  const [repeatMode, setRepeatMode] = useState<'off' | '1' | '2' | 'loop'>('off');
-  useEffect(() => {
-    setRangeStartSurah(surahNum);
-    setRangeStartAyah(1);
-    setRangeEndSurah(surahNum);
-    setRangeEndAyah(surahAyahCount);
-    setRangeEndAtPreset('custom');
-  }, [surahNum, surahAyahCount]);
 
   const cycleRepeatMode = () => {
     setRepeatMode((prev) => {
