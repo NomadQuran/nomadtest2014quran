@@ -122,6 +122,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     };
   }, [page]);
   const [showSpeedMenu, setShowSpeedMenu] = useState(false);
+  const [showSurahPicker, setShowSurahPicker] = useState(false);
 
   const {
     isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio,
