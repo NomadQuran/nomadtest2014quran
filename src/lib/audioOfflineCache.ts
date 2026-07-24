@@ -296,14 +296,25 @@ export async function buildMergedRangeBlob(
     type Piece = { surahNumber: number; ayahNumber: number; blob: Blob; isBismillah?: boolean };
     const pieces: Piece[] = [];
 
-    // Pre-load Bismillah blob once (reused across surahs). If missing from
-    // cache we simply skip prepending — surah audio will still be complete
-    // without it rather than failing the whole merged build.
+    // Pre-load Bismillah blob once (reused across surahs). If missing
+    // from cache, fetch it on demand from the network so surahs 2–114
+    // never end up stitched without Bismillah just because the user
+    // hadn't downloaded Al-Fatiha.
     let bismillahBlob: Blob | null = null;
     const bismillahUrl = getAudioUrl(reciterId, 1, 1);
     if (bismillahUrl) {
       const cachedBismillah = await cache.match(bismillahUrl);
-      if (cachedBismillah) bismillahBlob = await cachedBismillah.blob();
+      if (cachedBismillah) {
+        bismillahBlob = await cachedBismillah.blob();
+      } else {
+        try {
+          const r = await fetch(bismillahUrl);
+          if (r.ok) {
+            await cache.put(bismillahUrl, r.clone());
+            bismillahBlob = await r.blob();
+          }
+        } catch { /* stay null — surah audio still plays, just no Bismillah */ }
+      }
     }
 
     for (let s = surahStart; s <= surahEnd; s++) {
