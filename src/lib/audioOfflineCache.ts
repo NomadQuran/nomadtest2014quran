@@ -381,6 +381,18 @@ export async function getCachedSurahAudioBlob(
     if (!cache || ayahCount <= 0) return null;
 
     const parts: Blob[] = [];
+
+    // Prepend Bismillah recitation (sourced from Al-Fatiha ayah 1) for
+    // every surah that opens with it — surahs 2–114 except At-Tawbah.
+    // Mirrors how Quran.com's chapter files bake Bismillah into the
+    // opening seconds of every surah's full recording. Best-effort:
+    // if Bismillah isn't cached we still return the stitched surah.
+    if (surahNumber !== 1 && surahNumber !== 9) {
+      const bismillahUrl = getAudioUrl(reciterId, 1, 1);
+      const cachedBismillah = bismillahUrl ? await cache.match(bismillahUrl) : null;
+      if (cachedBismillah) parts.push(await cachedBismillah.blob());
+    }
+
     for (let ayah = 1; ayah <= ayahCount; ayah++) {
       const url = getAudioUrl(reciterId, surahNumber, ayah);
       const cached = url ? await cache.match(url) : null;
