@@ -287,9 +287,7 @@ const SettingsPage: React.FC = () => {
 
             {/* Audio */}
             <TabsContent value="audio" className="space-y-4 mt-4">
-              <div className="bg-card rounded-2xl p-5 border border-border">
-                <AudioQualityToggle />
-              </div>
+
               <div className="bg-card rounded-2xl p-5 border border-border">
                 <ReciterSelector />
               </div>
