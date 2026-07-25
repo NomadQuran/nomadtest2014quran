@@ -352,7 +352,7 @@ export class SurahStreamPlayer {
     });
   }
 
-  private async createOfflineObjectUrl(networkUrl: string, surahNumber: number): Promise<string | null> {
+  private async createOfflineObjectUrl(networkUrl: string): Promise<string | null> {
     const blob = await getCachedAudioBlob(networkUrl);
     return blob ? URL.createObjectURL(blob) : null;
   }
@@ -391,7 +391,7 @@ export class SurahStreamPlayer {
       this.opts.onError?.(previousError);
       return;
     }
-    this.createOfflineObjectUrl(networkUrl, this.currentSurah).then((blobUrl) => {
+    this.createOfflineObjectUrl(networkUrl).then((blobUrl) => {
       if (this.destroyed) return;
       if (!blobUrl) {
         this.opts.onError?.('Could not play audio. Check your connection and try again.');
@@ -455,7 +455,7 @@ export class SurahStreamPlayer {
       sourceToBind = blobUrlBound;
     } else if (!this.audio.currentSrc) {
       try {
-        const blobUrl = await this.createOfflineObjectUrl(immediateAudioUrl, surahNumber);
+          const blobUrl = await this.createOfflineObjectUrl(immediateAudioUrl);
         if (blobUrl && !this.destroyed) {
           sourceToBind = blobUrl;
           blobUrlBound = blobUrl;
