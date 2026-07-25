@@ -15,7 +15,6 @@ import FrameSelector from '@/components/settings/FrameSelector';
 import NotificationSettings from '@/components/settings/NotificationSettings';
 import AudioDiagnostics from '@/components/settings/AudioDiagnostics';
 import AppUpdateChecker from '@/components/settings/AppUpdateChecker';
-import AudioQualityToggle from '@/components/settings/AudioQualityToggle';
 import ProfileEditor from '@/components/profile/ProfileEditor';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -287,9 +286,7 @@ const SettingsPage: React.FC = () => {
 
             {/* Audio */}
             <TabsContent value="audio" className="space-y-4 mt-4">
-              <div className="bg-card rounded-2xl p-5 border border-border">
-                <AudioQualityToggle />
-              </div>
+
               <div className="bg-card rounded-2xl p-5 border border-border">
                 <ReciterSelector />
               </div>
