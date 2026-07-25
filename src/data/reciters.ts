@@ -109,41 +109,33 @@ export const getHqAudioUrl = (reciterId: string, surahNumber: number, ayahNumber
 };
 
 /**
- * Persisted user preference: download surah audio in high quality.
- * When enabled, the download flow fetches the larger HQ files AND
- * offline cache lookups read the HQ URL so playback uses what was
- * actually saved.
+ * Persisted user preference (legacy). High-quality downloads are now
+ * always on — this remains only so old callers keep compiling and
+ * stored values are ignored. Do not use in new code.
  */
 const HQ_DOWNLOAD_KEY = 'audio_hq_downloads';
 
-export const getHqDownloadPref = (): boolean => {
-  try { return localStorage.getItem(HQ_DOWNLOAD_KEY) === '1'; } catch { return false; }
-};
-
-export const setHqDownloadPref = (v: boolean): void => {
-  try { localStorage.setItem(HQ_DOWNLOAD_KEY, v ? '1' : '0'); } catch {}
+export const getHqDownloadPref = (): boolean => true;
+export const setHqDownloadPref = (_v: boolean): void => {
+  try { localStorage.removeItem(HQ_DOWNLOAD_KEY); } catch {}
 };
 
 /**
  * URL to use when *downloading* and when looking up cached audio.
- * Driven by the HQ-download preference so the URL written into the
- * cache and the URL read out of it are always consistent.
+ * Always prefers the HQ everyayah.com file; falls back to the
+ * standard Quran.com URL only when no HQ folder exists for the
+ * reciter, so cache reads and writes stay consistent.
  */
 export const getDownloadAudioUrl = (reciterId: string, surahNumber: number, ayahNumber: number): string => {
-  return getHqDownloadPref()
-    ? getHqAudioUrl(reciterId, surahNumber, ayahNumber)
-    : getStandardAudioUrl(reciterId, surahNumber, ayahNumber);
+  return getHqAudioUrl(reciterId, surahNumber, ayahNumber);
 };
 
 /**
- * URL to use when *streaming* (tap-play, online).
- * Online → always HQ for best fidelity.
- * Offline → fall back to whatever was downloaded so the cache hits.
+ * URL to use when *streaming* (tap-play, online). Same policy as
+ * downloads so the cache hits whether the user is online or offline.
  */
 export const getStreamingAudioUrl = (reciterId: string, surahNumber: number, ayahNumber: number): string => {
-  const online = typeof navigator !== 'undefined' ? navigator.onLine : true;
-  if (online) return getHqAudioUrl(reciterId, surahNumber, ayahNumber);
-  return getDownloadAudioUrl(reciterId, surahNumber, ayahNumber);
+  return getHqAudioUrl(reciterId, surahNumber, ayahNumber);
 };
 
 /**
@@ -154,3 +146,4 @@ export const getStreamingAudioUrl = (reciterId: string, surahNumber: number, aya
 export const getAudioUrl = (reciterId: string, surahNumber: number, ayahNumber: number): string => {
   return getDownloadAudioUrl(reciterId, surahNumber, ayahNumber);
 };
+
