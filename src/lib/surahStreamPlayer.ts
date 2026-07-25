@@ -28,7 +28,7 @@ import {
   peekQuranComCache,
   type ChapterAudio,
 } from '@/lib/quranComTimings';
-import { getCachedAudioBlob, getCachedSurahAudioBlob, buildMergedRangeBlob, type MergedRangeSegment } from '@/lib/audioOfflineCache';
+import { getCachedAudioBlob } from '@/lib/audioOfflineCache';
 // markSurahStreamCached intentionally NOT imported — playback no longer
 // auto-marks surahs as downloaded. Only explicit Settings downloads do.
 
@@ -91,10 +91,6 @@ export class SurahStreamPlayer {
   private loopingRangeRestart = false;
   /** How many full-range plays we've completed (1-based counter of current pass). */
   private currentRangeRepeat = 1;
-  /** When non-null, the entire range plays from one merged offline blob. */
-  private mergedSegments: MergedRangeSegment[] | null = null;
-  private mergedAyahLookup: Map<number, MergedRangeSegment> | null = null;
-
   // Bound listener references so we can remove them on stop().
   private onPlayListener = () => { if (!this.destroyed) this.opts.onPlay?.(); };
   private onPauseListener = () => { if (!this.destroyed) this.opts.onPause?.(); };
@@ -183,15 +179,6 @@ export class SurahStreamPlayer {
     this.opts.onRepeatChange?.(1, this.opts.repeatCount);
     this.opts.onRangeRepeatChange?.(1, this.opts.rangeRepeatCount);
 
-    // Merged-range mode was chosen because no repeats/loop were needed.
-    // If the user just enabled one, drop the merged blob so the per-surah
-    // timing engine can enforce boundaries. Audio keeps playing from the
-    // merged source until the next surah advance, which then loads via
-    // the normal path.
-    if (needsTimer && this.mergedSegments) {
-      this.mergedSegments = null;
-      this.mergedAyahLookup = null;
-    }
   }
 
   constructor(audio: HTMLAudioElement, opts: SurahStreamOptions) {
@@ -241,54 +228,8 @@ export class SurahStreamPlayer {
     this.bindSource(immediateAudioUrl);
     this.playNow('initial range start');
 
-    // Try the screen-off-safe merged-blob path. This is the Quran.com
-    // iOS approach in spirit: hand the OS audio decoder ONE long file
-    // for the whole range so background continuation never depends on
-    // the JS event loop firing `ended` handlers.
-    void this.tryActivateMergedRangePlayback();
-
     this.prepareUpcomingOfflineSurahs(this.currentSurah);
     void this.loadSurah(this.currentSurah, this.opts.ayahStart);
-  }
-
-  private async tryActivateMergedRangePlayback(): Promise<void> {
-    // Loop + per-ayah repeats still need the per-surah timing engine,
-    // so skip merged mode in those cases.
-    if (this.opts.loop || (this.opts.repeatCount ?? 1) > 1 || (this.opts.rangeRepeatCount ?? 1) > 1) return;
-    // Online: keep the continuous Quran.com chapter recording bound —
-    // stitching per-ayah files together produces audible gaps and
-    // per-file mastering shifts that sound worse than the chapter MP3.
-    // Merged-blob mode is reserved for offline playback where the
-    // chapter file isn't available.
-    if (typeof navigator !== 'undefined' && navigator.onLine) return;
-
-    try {
-      const merged = await buildMergedRangeBlob(
-        this.opts.reciterId,
-        this.opts.surahStart,
-        this.opts.ayahStart,
-        this.opts.surahEnd,
-        this.opts.ayahEnd,
-      );
-      if (this.destroyed || !merged) return;
-      // Once activated, loadSurah() side effects (timings fetch, etc.)
-      // are still useful for nicer ayah highlighting on first surah,
-      // but range advancement is now driven entirely by the merged blob.
-      this.mergedSegments = merged.segments;
-      this.mergedAyahLookup = new Map(
-        merged.segments.map((s) => [s.surahNumber * 1000 + s.ayahNumber, s]),
-      );
-      const blobUrl = URL.createObjectURL(merged.blob);
-      // Preserve currentTime if the user already started playing — for
-      // the first surah, the merged blob's start aligns with ayahStart.
-      const wasPlaying = !this.audio.paused;
-      this.bindSource(blobUrl);
-      this.currentBlobUrl = blobUrl;
-      if (wasPlaying) this.playNow('merged range activate');
-      this.diagnostics.audioSource = 'quran.com';
-    } catch {
-      /* fall back to chained playback silently */
-    }
   }
 
   pause(): void {
@@ -337,8 +278,6 @@ export class SurahStreamPlayer {
     }
     this.preparedAudioBlobs.clear();
     this.pendingBlobPrepares.clear();
-    this.mergedSegments = null;
-    this.mergedAyahLookup = null;
   }
 
   skipNext(): void {
@@ -404,7 +343,7 @@ export class SurahStreamPlayer {
   private prepareOfflineBlobUrl(networkUrl: string, surahNumber: number): void {
     if (this.preparedAudioBlobs.has(networkUrl) || this.pendingBlobPrepares.has(networkUrl)) return;
     this.pendingBlobPrepares.add(networkUrl);
-    getCachedAudioBlob(networkUrl).then((blob) => blob || getCachedSurahAudioBlob(this.opts.reciterId, surahNumber)).then((blob) => {
+    getCachedAudioBlob(networkUrl).then((blob) => {
       this.pendingBlobPrepares.delete(networkUrl);
       if (!blob || this.destroyed || this.preparedAudioBlobs.has(networkUrl)) return;
       this.preparedAudioBlobs.set(networkUrl, blob);
@@ -414,7 +353,7 @@ export class SurahStreamPlayer {
   }
 
   private async createOfflineObjectUrl(networkUrl: string, surahNumber: number): Promise<string | null> {
-    const blob = await getCachedAudioBlob(networkUrl) || await getCachedSurahAudioBlob(this.opts.reciterId, surahNumber);
+    const blob = await getCachedAudioBlob(networkUrl);
     return blob ? URL.createObjectURL(blob) : null;
   }
 
@@ -468,46 +407,14 @@ export class SurahStreamPlayer {
 
   /** Map current playback time to ayah number using exact Quran.com timings. */
   private estimateAyah(): number {
-    if (this.mergedSegments) {
-      const seg = this.findMergedSegmentAt(this.audio.currentTime);
-      if (seg) {
-        // Side-effect: keep currentSurah in sync as we cross surah boundaries
-        // inside the merged blob, so UI/track callbacks remain accurate.
-        if (seg.surahNumber !== this.currentSurah) this.currentSurah = seg.surahNumber;
-        return seg.ayahNumber;
-      }
-    }
     if (this.qcomAudio && this.qcomSurah === this.currentSurah) {
       return ayahFromTimestamps(this.qcomAudio.timestamps, this.audio.currentTime);
     }
     return 1;
   }
 
-  private findMergedSegmentAt(time: number): MergedRangeSegment | null {
-    if (!this.mergedSegments) return null;
-    // Binary search by `from`.
-    let lo = 0, hi = this.mergedSegments.length - 1;
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1;
-      const s = this.mergedSegments[mid];
-      if (time < s.from) hi = mid - 1;
-      else if (time >= s.to) lo = mid + 1;
-      else return s;
-    }
-    // After last segment → return last.
-    return this.mergedSegments[Math.min(lo, this.mergedSegments.length - 1)] ?? null;
-  }
-
   private seekToAyah(ayahNumber: number): void {
     if (!this.audio.duration) return;
-    if (this.mergedSegments && this.mergedAyahLookup) {
-      const key = this.currentSurah * 1000 + ayahNumber;
-      const seg = this.mergedAyahLookup.get(key);
-      if (seg) {
-        this.audio.currentTime = Math.max(0, Math.min(seg.from, this.audio.duration - 0.1));
-        return;
-      }
-    }
     if (this.qcomAudio && this.qcomSurah === this.currentSurah) {
       const target = timeFromAyahTimestamps(this.qcomAudio.timestamps, ayahNumber);
       this.audio.currentTime = Math.max(0, Math.min(target, this.audio.duration - 0.1));
@@ -661,11 +568,8 @@ export class SurahStreamPlayer {
     // timings + MP3 should already be cached, but reissue the request
     // anyway in case the initial prefetch failed (network race) or got
     // throttled before the audio body landed in the SW cache.
-    // Skip the prefetch loop entirely when the merged blob is active —
-    // the whole range is already in memory and bound as one source.
     const dur = this.audio.duration;
     if (
-      !this.mergedSegments &&
       !this.deepPrefetchFired &&
       Number.isFinite(dur) && dur > 0 &&
       this.audio.currentTime >= dur * 0.5
@@ -694,8 +598,7 @@ export class SurahStreamPlayer {
     }
 
     // If we're in the final surah, stop early when we cross ayahEnd.
-    // (Skipped in merged mode — the blob already ends exactly at ayahEnd.)
-    if (!this.mergedSegments && !this.loopingRangeRestart && this.currentSurah === this.opts.surahEnd) {
+    if (!this.loopingRangeRestart && this.currentSurah === this.opts.surahEnd) {
       const surah = surahMap.get(this.currentSurah);
       if (surah && this.opts.ayahEnd < surah.numberOfAyahs && this.qcomAudio) {
         // Find the end-time of the user's chosen last ayah.
@@ -816,12 +719,6 @@ export class SurahStreamPlayer {
 
   private handleEnded(): void {
     if (this.destroyed) return;
-    // Merged blob = entire selected range in one source. `ended` here
-    // genuinely means the user's range finished playing.
-    if (this.mergedSegments) {
-      this.opts.onEnded?.();
-      return;
-    }
     this.advanceToNextSurah();
   }
 
