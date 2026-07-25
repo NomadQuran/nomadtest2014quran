@@ -255,6 +255,13 @@ export class SurahStreamPlayer {
     // Loop + per-ayah repeats still need the per-surah timing engine,
     // so skip merged mode in those cases.
     if (this.opts.loop || (this.opts.repeatCount ?? 1) > 1 || (this.opts.rangeRepeatCount ?? 1) > 1) return;
+    // Online: keep the continuous Quran.com chapter recording bound —
+    // stitching per-ayah files together produces audible gaps and
+    // per-file mastering shifts that sound worse than the chapter MP3.
+    // Merged-blob mode is reserved for offline playback where the
+    // chapter file isn't available.
+    if (typeof navigator !== 'undefined' && navigator.onLine) return;
+
     try {
       const merged = await buildMergedRangeBlob(
         this.opts.reciterId,
