@@ -438,10 +438,37 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   // ─────────────────────────────────────────────────────────────────────
   // Public API
   // ─────────────────────────────────────────────────────────────────────
+
+  /**
+   * Play a single ayah. Mirrors the Android quran_android "gapless seek"
+   * approach: for reciters with a full chapter recording + timings, we
+   * load the SAME continuous MP3 used by range playback and seek to the
+   * ayah's start time, stopping at its end time. This guarantees:
+   *   - Identical audio quality/mastering across tap-play and range-play
+   *   - Bismillah is included naturally (it's baked into ayah 1 timing)
+   *   - No stitched-per-ayah artifacts between consecutive taps
+   * For reciters not in the Quran.com catalog we fall back to the
+   * per-ayah HTML5 path (unchanged).
+   */
   const playAyah = useCallback(async (surahNumber: number, ayahNumber: number) => {
     setRangePlayback(null);
+    if (isQuranComSupported(reciterRef.current.id)) {
+      // Route through the chapter-file engine as a 1-ayah "range".
+      // The stream player already knows how to seek to ayahStart and
+      // stop at ayahEnd via its handleRangeEnd path.
+      startRangePlaybackDual(
+        surahNumber, ayahNumber,
+        surahNumber, ayahNumber,
+        false, 1, 1,
+      );
+      // Clear the range UI immediately — visually this is still a
+      // single tap-play, not a "range playback session".
+      setRangePlayback(null);
+      return;
+    }
     await playSingleAyah(surahNumber, ayahNumber);
-  }, [playSingleAyah]);
+  }, [playSingleAyah, startRangePlaybackDual]);
+
 
   const pauseAudio = useCallback(() => {
     const audio = audioRef.current;
