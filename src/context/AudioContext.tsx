@@ -5,7 +5,9 @@ import { useQuran } from '@/context/QuranContext';
 import { surahMap } from '@/data/surahs';
 import { toast } from 'sonner';
 import { SurahStreamPlayer, type SurahStreamTrack } from '@/lib/surahStreamPlayer';
+import { isQuranComSupported } from '@/lib/quranComTimings';
 import { requestWakeLock, releaseWakeLock } from '@/lib/wakeLock';
+
 
 export interface RangePlaybackState {
   surahNumber: number;
