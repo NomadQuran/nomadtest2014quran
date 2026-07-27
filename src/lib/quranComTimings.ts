@@ -96,25 +96,29 @@ export function getEveryAyahHqUrl(
   return `https://everyayah.com/data/${folder}/${pad3(surahNumber)}${pad3(ayahNumber)}.mp3`;
 }
 
-const QURAN_COM_CHAPTER_FOLDER: Record<string, { folder: string; padded?: boolean }> = {
-  mishary:            { folder: 'mishari_al_afasy/murattal' },
-  sudais:             { folder: 'abdurrahmaan_as_sudais/murattal' },
-  minshawi:           { folder: 'siddiq_minshawi/murattal' },
-  husary:             { folder: 'khalil_al_husary/murattal' },
-  abdulbasit:         { folder: 'abdul_baset/mujawwad' },
-  abdulbasitmurattal: { folder: 'abdul_baset/murattal' },
-  shatri:             { folder: 'abu_bakr_shatri/murattal' },
-  hanirifai:          { folder: 'hani_ar_rifai/murattal' },
-  shuraym:            { folder: 'saud_ash-shuraym/murattal', padded: true },
+/**
+ * Full-chapter MP3 folders. These intentionally use the same gapless
+ * `download.quranicaudio.com/quran/.../{SSS}.mp3` files used by the
+ * Quran.com Android app, not the lower-bitrate QDC mirrors. Continuous
+ * playback must always bind one of these chapter files and then seek
+ * inside it using timings — never stitch per-ayah files.
+ */
+const QURAN_COM_CHAPTER_FOLDER: Record<string, string> = {
+  mishary:            'mishaari_raashid_al_3afaasee',
+  sudais:             'abdurrahmaan_as-sudays',
+  minshawi:           'muhammad_siddeeq_al-minshaawee',
+  husary:             'mahmood_khaleel_al-husaree',
+  abdulbasitmurattal: 'abdul_basit_murattal',
+  shatri:             'abu_bakr_ash-shaatree',
+  shuraym:            'sa3ood_al-shuraym',
 };
 
 const pad3 = (n: number) => n.toString().padStart(3, '0');
 
 export function getQuranComChapterAudioUrl(reciterId: string, surahNumber: number): string | null {
-  const r = QURAN_COM_CHAPTER_FOLDER[reciterId];
-  if (!r) return null;
-  const fileName = r.padded ? pad3(surahNumber) : String(surahNumber);
-  return `https://download.quranicaudio.com/qdc/${r.folder}/${fileName}.mp3`;
+  const folder = QURAN_COM_CHAPTER_FOLDER[reciterId];
+  if (!folder) return null;
+  return `https://download.quranicaudio.com/quran/${folder}/${pad3(surahNumber)}.mp3`;
 }
 
 /**
