@@ -17,6 +17,8 @@
  * downloads continue to use islamic.network independently.
  */
 
+import { ANDROID_GAPLESS_TIMINGS_MS } from '@/lib/androidGaplessTimings';
+
 const API_BASE = 'https://api.quran.com/api/v4';
 const CACHE_PREFIX = 'qcom-chapter-v2:';
 
@@ -96,6 +98,18 @@ export function getEveryAyahHqUrl(
   return `https://everyayah.com/data/${folder}/${pad3(surahNumber)}${pad3(ayahNumber)}.mp3`;
 }
 
+/**
+ * Full-chapter MP3 folders. These intentionally use the same gapless
+ * `download.quranicaudio.com/quran/.../{SSS}.mp3` files used by the
+ * Quran.com Android app, not the lower-bitrate QDC mirrors. Continuous
+ * playback must always bind one of these chapter files and then seek
+ * inside it using timings — never stitch per-ayah files.
+ */
+const ANDROID_GAPLESS_CHAPTER_FOLDER: Partial<Record<keyof typeof ANDROID_GAPLESS_TIMINGS_MS, string>> = {
+  minshawi: 'muhammad_siddeeq_al-minshaawee',
+  husary: 'mahmood_khaleel_al-husaree',
+};
+
 const QURAN_COM_CHAPTER_FOLDER: Record<string, { folder: string; padded?: boolean }> = {
   mishary:            { folder: 'mishari_al_afasy/murattal' },
   sudais:             { folder: 'abdurrahmaan_as_sudais/murattal' },
@@ -111,6 +125,10 @@ const QURAN_COM_CHAPTER_FOLDER: Record<string, { folder: string; padded?: boolea
 const pad3 = (n: number) => n.toString().padStart(3, '0');
 
 export function getQuranComChapterAudioUrl(reciterId: string, surahNumber: number): string | null {
+  const androidFolder = ANDROID_GAPLESS_CHAPTER_FOLDER[reciterId as keyof typeof ANDROID_GAPLESS_TIMINGS_MS];
+  if (androidFolder) {
+    return `https://download.quranicaudio.com/quran/${androidFolder}/${pad3(surahNumber)}.mp3`;
+  }
   const r = QURAN_COM_CHAPTER_FOLDER[reciterId];
   if (!r) return null;
   const fileName = r.padded ? pad3(surahNumber) : String(surahNumber);
@@ -187,6 +205,33 @@ const saveToStorage = (recitationId: number, chapter: number, data: ChapterAudio
   } catch {}
 };
 
+function getAndroidGaplessChapterAudio(reciterId: string, chapter: number): ChapterAudio | null {
+  const reciterTimings = ANDROID_GAPLESS_TIMINGS_MS[reciterId as keyof typeof ANDROID_GAPLESS_TIMINGS_MS];
+  const surahTimings = reciterTimings?.[String(chapter) as keyof typeof reciterTimings] as Record<string, number> | undefined;
+  const audioUrl = getQuranComChapterAudioUrl(reciterId, chapter);
+  if (!surahTimings || !audioUrl) return null;
+
+  const ayahNumbers = Object.keys(surahTimings)
+    .map((n) => parseInt(n, 10))
+    .filter((n) => Number.isFinite(n) && n > 0 && n < 999)
+    .sort((a, b) => a - b);
+
+  const timestamps: AyahTimestamp[] = ayahNumbers.map((ayahNumber, index) => {
+    const from = (surahTimings[String(ayahNumber)] ?? 0) / 1000;
+    const nextAyah = ayahNumbers[index + 1];
+    const toMs = nextAyah
+      ? surahTimings[String(nextAyah)]
+      : surahTimings['999'];
+    return {
+      ayahNumber,
+      from,
+      to: typeof toMs === 'number' ? toMs / 1000 : from + 1,
+    };
+  });
+
+  return { audioUrl, timestamps };
+}
+
 /** True if a given reciter is supported by Quran.com's timings API. */
 export const isQuranComSupported = (reciterId: string): boolean =>
   reciterId in RECITER_TO_QURAN_COM_ID;
@@ -197,6 +242,9 @@ export const isQuranComSupported = (reciterId: string): boolean =>
  * would lose the user-gesture grant for play()).
  */
 export function peekQuranComCache(reciterId: string, chapter: number): ChapterAudio | null {
+  const androidAudio = getAndroidGaplessChapterAudio(reciterId, chapter);
+  if (androidAudio) return androidAudio;
+
   const recitationId = RECITER_TO_QURAN_COM_ID[reciterId];
   if (!recitationId) return null;
   const key = cacheKey(recitationId, chapter);
@@ -218,6 +266,9 @@ export async function fetchChapterAudio(
   reciterId: string,
   chapter: number
 ): Promise<ChapterAudio | null> {
+  const androidAudio = getAndroidGaplessChapterAudio(reciterId, chapter);
+  if (androidAudio) return androidAudio;
+
   const recitationId = RECITER_TO_QURAN_COM_ID[reciterId];
   if (!recitationId) return null;
 
