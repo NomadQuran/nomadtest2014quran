@@ -108,6 +108,9 @@ export function getEveryAyahHqUrl(
 const ANDROID_GAPLESS_CHAPTER_FOLDER: Partial<Record<keyof typeof ANDROID_GAPLESS_TIMINGS_MS, string>> = {
   minshawi: 'muhammad_siddeeq_al-minshaawee',
   husary: 'mahmood_khaleel_al-husaree',
+  shatri: 'abu_bakr_ash-shaatree',
+  abdulbasit: 'abdulbaset_mujawwad',
+  abdulbasitmurattal: 'abdul_basit_murattal',
 };
 
 const QURAN_COM_CHAPTER_FOLDER: Record<string, { folder: string; padded?: boolean }> = {
