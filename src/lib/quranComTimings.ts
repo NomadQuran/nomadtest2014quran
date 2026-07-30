@@ -295,6 +295,9 @@ export const isQuranComSupported = (reciterId: string): boolean =>
  * would lose the user-gesture grant for play()).
  */
 export function peekQuranComCache(reciterId: string, chapter: number): ChapterAudio | null {
+  const override = getChapterOverride(reciterId, chapter);
+  if (override) return override;
+
   const androidAudio = getAndroidGaplessChapterAudio(reciterId, chapter);
   if (androidAudio) return androidAudio;
 
@@ -319,6 +322,9 @@ export async function fetchChapterAudio(
   reciterId: string,
   chapter: number
 ): Promise<ChapterAudio | null> {
+  const override = getChapterOverride(reciterId, chapter);
+  if (override) return override;
+
   const androidAudio = getAndroidGaplessChapterAudio(reciterId, chapter);
   if (androidAudio) return androidAudio;
 
