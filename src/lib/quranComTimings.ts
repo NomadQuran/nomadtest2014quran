@@ -127,7 +127,56 @@ const QURAN_COM_CHAPTER_FOLDER: Record<string, { folder: string; padded?: boolea
 
 const pad3 = (n: number) => n.toString().padStart(3, '0');
 
+/**
+ * Per-surah chapter overrides.
+ *
+ * Quran.com's QDC mirror for Mishary surah 81 is a different, inferior
+ * master: 126.25 s, band-limited to ~13.4 kHz and heavily normalised,
+ * while every other Mishary QDC chapter reaches ~15.8 kHz. The iOS /
+ * Android apps play the untrimmed 158.31 s master from
+ * `download.quranicaudio.com/quran/mishaari_raashid_al_3afaasee/`, which
+ * is why surah 81 sounds noticeably worse in our app and nowhere else.
+ *
+ * We bind that master here and supply per-ayah timings aligned to it
+ * (derived by DTW-aligning the QDC segment timings onto the master and
+ * refining each onset against the per-ayah recordings), so highlighting
+ * and seek-to-ayah stay exact.
+ */
+const CHAPTER_OVERRIDES: Record<string, Record<number, { audioUrl: string; timingsMs: Record<string, number> }>> = {
+  mishary: {
+    81: {
+      audioUrl: 'https://download.quranicaudio.com/quran/mishaari_raashid_al_3afaasee/081.mp3',
+      timingsMs: {
+        '1': 0, '2': 9670, '3': 13866, '4': 17310, '5': 20690, '6': 23830,
+        '7': 27580, '8': 31650, '9': 35290, '10': 39440, '11': 42920,
+        '12': 47280, '13': 51170, '14': 55000, '15': 60530, '16': 66750,
+        '17': 70590, '18': 73700, '19': 76990, '20': 84970, '21': 92074,
+        '22': 98590, '23': 104570, '24': 111050, '25': 116722, '26': 123270,
+        '27': 126530, '28': 133130, '29': 142164, '999': 158310,
+      },
+    },
+  },
+};
+
+function getChapterOverride(reciterId: string, chapter: number): ChapterAudio | null {
+  const ov = CHAPTER_OVERRIDES[reciterId]?.[chapter];
+  if (!ov) return null;
+  const nums = Object.keys(ov.timingsMs)
+    .map((n) => parseInt(n, 10))
+    .filter((n) => Number.isFinite(n) && n > 0 && n < 999)
+    .sort((a, b) => a - b);
+  const timestamps: AyahTimestamp[] = nums.map((ayahNumber, i) => {
+    const from = ov.timingsMs[String(ayahNumber)] / 1000;
+    const next = nums[i + 1];
+    const toMs = next ? ov.timingsMs[String(next)] : ov.timingsMs['999'];
+    return { ayahNumber, from, to: typeof toMs === 'number' ? toMs / 1000 : from + 1 };
+  });
+  return { audioUrl: ov.audioUrl, timestamps };
+}
+
 export function getQuranComChapterAudioUrl(reciterId: string, surahNumber: number): string | null {
+  const override = CHAPTER_OVERRIDES[reciterId]?.[surahNumber];
+  if (override) return override.audioUrl;
   const androidFolder = ANDROID_GAPLESS_CHAPTER_FOLDER[reciterId as keyof typeof ANDROID_GAPLESS_TIMINGS_MS];
   if (androidFolder) {
     return `https://download.quranicaudio.com/quran/${androidFolder}/${pad3(surahNumber)}.mp3`;
@@ -137,6 +186,7 @@ export function getQuranComChapterAudioUrl(reciterId: string, surahNumber: numbe
   const fileName = r.padded ? pad3(surahNumber) : String(surahNumber);
   return `https://download.quranicaudio.com/qdc/${r.folder}/${fileName}.mp3`;
 }
+
 
 /**
  * Build the Quran.com per-ayah MP3 URL for the given reciter.
@@ -245,6 +295,9 @@ export const isQuranComSupported = (reciterId: string): boolean =>
  * would lose the user-gesture grant for play()).
  */
 export function peekQuranComCache(reciterId: string, chapter: number): ChapterAudio | null {
+  const override = getChapterOverride(reciterId, chapter);
+  if (override) return override;
+
   const androidAudio = getAndroidGaplessChapterAudio(reciterId, chapter);
   if (androidAudio) return androidAudio;
 
@@ -269,6 +322,9 @@ export async function fetchChapterAudio(
   reciterId: string,
   chapter: number
 ): Promise<ChapterAudio | null> {
+  const override = getChapterOverride(reciterId, chapter);
+  if (override) return override;
+
   const androidAudio = getAndroidGaplessChapterAudio(reciterId, chapter);
   if (androidAudio) return androidAudio;
 
