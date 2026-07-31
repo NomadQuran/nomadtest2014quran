@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Info, ChevronLeft, ChevronRight, Maximize2, Play, ArrowUp, BookOpen } from 'lucide-react';
+import { Info, ChevronLeft, ChevronRight, Maximize2, Play, ArrowUp, BookOpen, Timer } from 'lucide-react';
 import Header from '@/components/layout/Header';
 
 import AyahCard from '@/components/surah/AyahCard';
