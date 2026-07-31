@@ -679,6 +679,22 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return snap;
   }, []);
 
+  const getPlaybackTime = useCallback((): number => {
+    if (streamRef.current) return streamRef.current.getCurrentTime();
+    const a = audioRef.current;
+    return a && Number.isFinite(a.currentTime) ? a.currentTime : 0;
+  }, []);
+
+  const seekToTime = useCallback((seconds: number) => {
+    if (streamRef.current) {
+      streamRef.current.seekTo(seconds);
+      return;
+    }
+    const a = audioRef.current;
+    if (a && Number.isFinite(seconds)) a.currentTime = Math.max(0, seconds);
+  }, []);
+
+
   const contextValue = useMemo(() => ({
     isPlaying, isLoading, currentTrack,
     playAyah, pauseAudio, resumePlayback, stopAudio,
