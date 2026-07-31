@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Info, ChevronLeft, ChevronRight, Maximize2, Play, ArrowUp, BookOpen } from 'lucide-react';
+import { Info, ChevronLeft, ChevronRight, Maximize2, Play, ArrowUp, BookOpen, Timer } from 'lucide-react';
 import Header from '@/components/layout/Header';
 
 import AyahCard from '@/components/surah/AyahCard';
@@ -13,6 +13,9 @@ import RangePlayerControls from '@/components/surah/RangePlayerControls';
 import FocusModeView from '@/components/surah/FocusModeView';
 import MushafPageView from '@/components/surah/MushafPageView';
 import MushafRangePanel from '@/components/surah/MushafRangePanel';
+import TimingCalibrationPanel from '@/components/surah/TimingCalibrationPanel';
+import { useAdmin } from '@/hooks/useAdmin';
+
 import { getSurahFirstPage } from '@/lib/mushafPageData';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -245,6 +248,9 @@ const SurahPage: React.FC = () => {
   const [rangeLoop, setRangeLoop] = useState(true);
   const [showRangeHeader, setShowRangeHeader] = useState(false);
   const [showRangeControls, setShowRangeControls] = useState(false);
+  const { isAdmin } = useAdmin();
+  const [timingMode, setTimingMode] = useState(false);
+
   const [rangeRepeatCount, setRangeRepeatCount] = useState(1);
   const [rangeLoopCount, setRangeLoopCount] = useState(1);
   const [rangeEndAtPreset, setRangeEndAtPreset] = useState<'custom' | 'surah' | 'juz' | 'quran'>('custom');
@@ -1007,6 +1013,12 @@ const SurahPage: React.FC = () => {
           onTitleClick={() => setNomadMenuOpen(true)}
           rightAction={
             <div className="flex items-center gap-1">
+              {isAdmin && (
+                <Button variant="ghost" size="icon" onClick={() => { triggerHaptic('medium'); setTimingMode(true); }} aria-label="Timing mode (admin)">
+                  <Timer className="w-5 h-5 text-destructive" />
+                </Button>
+              )}
+
               <Button variant="ghost" size="icon" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
                 <ArrowUp className="w-5 h-5" />
               </Button>
@@ -1244,7 +1256,16 @@ const SurahPage: React.FC = () => {
           onStop={handleRangeStop}
         />
       )}
-      
+
+      {isAdmin && timingMode && (
+        <TimingCalibrationPanel
+          surahNumber={surahNum}
+          numberOfAyahs={surah.numberOfAyahs}
+          onClose={() => setTimingMode(false)}
+        />
+      )}
+
+
       </div>
     </>
   );

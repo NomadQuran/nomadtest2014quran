@@ -413,6 +413,14 @@ export class SurahStreamPlayer {
     return 1;
   }
 
+  /** Seek to an absolute position (seconds) inside the current chapter file. */
+  seekTo(seconds: number): void {
+    if (!Number.isFinite(seconds)) return;
+    const max = Number.isFinite(this.audio.duration) ? this.audio.duration - 0.05 : seconds;
+    this.audio.currentTime = Math.max(0, Math.min(seconds, max));
+  }
+
+
   private seekToAyah(ayahNumber: number): void {
     if (!this.audio.duration) return;
     if (this.qcomAudio && this.qcomSurah === this.currentSurah) {

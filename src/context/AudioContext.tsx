@@ -75,6 +75,11 @@ interface AudioContextType {
   playbackRate: number;
   setPlaybackRate: (rate: number) => void;
   getDiagnostics: () => AudioDiagnosticsSnapshot;
+  /** Absolute playback position (seconds) inside the current chapter file. */
+  getPlaybackTime: () => number;
+  /** Seek to an absolute position (seconds) inside the current chapter file. */
+  seekToTime: (seconds: number) => void;
+
 }
 
 const AudioCtx = createContext<AudioContextType | undefined>(undefined);
@@ -674,14 +679,31 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return snap;
   }, []);
 
+  const getPlaybackTime = useCallback((): number => {
+    if (streamRef.current) return streamRef.current.getCurrentTime();
+    const a = audioRef.current;
+    return a && Number.isFinite(a.currentTime) ? a.currentTime : 0;
+  }, []);
+
+  const seekToTime = useCallback((seconds: number) => {
+    if (streamRef.current) {
+      streamRef.current.seekTo(seconds);
+      return;
+    }
+    const a = audioRef.current;
+    if (a && Number.isFinite(seconds)) a.currentTime = Math.max(0, seconds);
+  }, []);
+
+
   const contextValue = useMemo(() => ({
     isPlaying, isLoading, currentTrack,
     playAyah, pauseAudio, resumePlayback, stopAudio,
     rangePlayback, startRangePlayback, stopRangePlayback, updateRangeRepeat,
     skipNextAyah, skipPrevAyah,
     playbackRate, setPlaybackRate,
-    getDiagnostics,
-  }), [isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback, startRangePlayback, stopRangePlayback, updateRangeRepeat, skipNextAyah, skipPrevAyah, playbackRate, setPlaybackRate, getDiagnostics]);
+    getDiagnostics, getPlaybackTime, seekToTime,
+  }), [isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback, startRangePlayback, stopRangePlayback, updateRangeRepeat, skipNextAyah, skipPrevAyah, playbackRate, setPlaybackRate, getDiagnostics, getPlaybackTime, seekToTime]);
+
 
   return (
     <AudioCtx.Provider value={contextValue}>
