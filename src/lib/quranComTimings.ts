@@ -18,6 +18,8 @@
  */
 
 import { ANDROID_GAPLESS_TIMINGS_MS } from '@/lib/androidGaplessTimings';
+import { getCalibration } from '@/lib/timingCalibration';
+
 
 const API_BASE = 'https://api.quran.com/api/v4';
 const CACHE_PREFIX = 'qcom-chapter-v2:';
