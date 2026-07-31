@@ -248,6 +248,9 @@ const SurahPage: React.FC = () => {
   const [rangeLoop, setRangeLoop] = useState(true);
   const [showRangeHeader, setShowRangeHeader] = useState(false);
   const [showRangeControls, setShowRangeControls] = useState(false);
+  const { isAdmin } = useAdmin();
+  const [timingMode, setTimingMode] = useState(false);
+
   const [rangeRepeatCount, setRangeRepeatCount] = useState(1);
   const [rangeLoopCount, setRangeLoopCount] = useState(1);
   const [rangeEndAtPreset, setRangeEndAtPreset] = useState<'custom' | 'surah' | 'juz' | 'quran'>('custom');
