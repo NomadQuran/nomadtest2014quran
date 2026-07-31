@@ -1256,7 +1256,16 @@ const SurahPage: React.FC = () => {
           onStop={handleRangeStop}
         />
       )}
-      
+
+      {isAdmin && timingMode && (
+        <TimingCalibrationPanel
+          surahNumber={surahNum}
+          numberOfAyahs={surah.numberOfAyahs}
+          onClose={() => setTimingMode(false)}
+        />
+      )}
+
+
       </div>
     </>
   );
