@@ -75,6 +75,11 @@ interface AudioContextType {
   playbackRate: number;
   setPlaybackRate: (rate: number) => void;
   getDiagnostics: () => AudioDiagnosticsSnapshot;
+  /** Absolute playback position (seconds) inside the current chapter file. */
+  getPlaybackTime: () => number;
+  /** Seek to an absolute position (seconds) inside the current chapter file. */
+  seekToTime: (seconds: number) => void;
+
 }
 
 const AudioCtx = createContext<AudioContextType | undefined>(undefined);
