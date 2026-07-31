@@ -158,21 +158,36 @@ const CHAPTER_OVERRIDES: Record<string, Record<number, { audioUrl: string; timin
   },
 };
 
-function getChapterOverride(reciterId: string, chapter: number): ChapterAudio | null {
-  const ov = CHAPTER_OVERRIDES[reciterId]?.[chapter];
-  if (!ov) return null;
-  const nums = Object.keys(ov.timingsMs)
+function timestampsFromMsMap(timingsMs: Record<string, number>): AyahTimestamp[] {
+  const nums = Object.keys(timingsMs)
     .map((n) => parseInt(n, 10))
     .filter((n) => Number.isFinite(n) && n > 0 && n < 999)
     .sort((a, b) => a - b);
-  const timestamps: AyahTimestamp[] = nums.map((ayahNumber, i) => {
-    const from = ov.timingsMs[String(ayahNumber)] / 1000;
+  return nums.map((ayahNumber, i) => {
+    const from = timingsMs[String(ayahNumber)] / 1000;
     const next = nums[i + 1];
-    const toMs = next ? ov.timingsMs[String(next)] : ov.timingsMs['999'];
+    const toMs = next ? timingsMs[String(next)] : timingsMs['999'];
     return { ayahNumber, from, to: typeof toMs === 'number' ? toMs / 1000 : from + 1 };
   });
-  return { audioUrl: ov.audioUrl, timestamps };
 }
+
+function getChapterOverride(reciterId: string, chapter: number): ChapterAudio | null {
+  // Admin hand-calibrated timings win over everything else.
+  const cal = getCalibration(reciterId, chapter);
+  if (cal && Object.keys(cal.timingsMs).length > 0) {
+    const audioUrl =
+      CHAPTER_OVERRIDES[reciterId]?.[chapter]?.audioUrl ||
+      getQuranComChapterAudioUrl(reciterId, chapter);
+    if (audioUrl) {
+      return { audioUrl, timestamps: timestampsFromMsMap(cal.timingsMs) };
+    }
+  }
+
+  const ov = CHAPTER_OVERRIDES[reciterId]?.[chapter];
+  if (!ov) return null;
+  return { audioUrl: ov.audioUrl, timestamps: timestampsFromMsMap(ov.timingsMs) };
+}
+
 
 export function getQuranComChapterAudioUrl(reciterId: string, surahNumber: number): string | null {
   const override = CHAPTER_OVERRIDES[reciterId]?.[surahNumber];
