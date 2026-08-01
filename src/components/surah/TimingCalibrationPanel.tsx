@@ -40,7 +40,9 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, a
   const [cursor, setCursor] = useState(1);
   const [now, setNow] = useState(0);
   const [markHistory, setMarkHistory] = useState<string[]>([]);
+  const [mode, setMode] = useState<'list' | 'focus'>('list');
   const listRef = useRef<HTMLDivElement>(null);
+
 
   // ── Load existing calibration or the current source timings as baseline
   const loadBaseline = useCallback(async () => {
