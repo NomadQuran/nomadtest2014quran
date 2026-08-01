@@ -13,16 +13,20 @@ import {
 } from '@/lib/timingCalibration';
 import { fetchChapterAudio, peekQuranComCache } from '@/lib/quranComTimings';
 
+import TimingTransitionFocus, { AyahText } from './TimingTransitionFocus';
+
 interface Props {
   surahNumber: number;
   numberOfAyahs: number;
+  ayahTexts?: AyahText[];
   onClose: () => void;
 }
+
 
 const NUDGE_STEPS = [10, 25, 50, 100, 250, 500];
 const END_KEY = '999';
 
-const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, onClose }) => {
+const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, ayahTexts, onClose }) => {
   const {
     isPlaying, isLoading, pauseAudio, resumePlayback, stopAudio,
     startRangePlayback, getPlaybackTime, seekToTime, rangePlayback, refreshTimings,
@@ -36,7 +40,9 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, o
   const [cursor, setCursor] = useState(1);
   const [now, setNow] = useState(0);
   const [markHistory, setMarkHistory] = useState<string[]>([]);
+  const [mode, setMode] = useState<'list' | 'focus'>('list');
   const listRef = useRef<HTMLDivElement>(null);
+
 
   // ── Load existing calibration or the current source timings as baseline
   const loadBaseline = useCallback(async () => {
@@ -215,70 +221,105 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, o
           </Button>
         </div>
 
-        {/* Clock + transport */}
-        <div className="mt-3 flex items-center gap-2">
-          <div className="flex-1 rounded-xl bg-muted/40 px-3 py-2">
-            <p className="font-mono text-xl tabular-nums leading-none">{formatMs(now)}</p>
-            <p className="text-[10px] text-muted-foreground mt-1">
-              playing ayah {activeAyah ?? '—'}
-            </p>
-          </div>
-          <Button
-            variant={isPlaying ? 'default' : 'outline'}
-            size="icon"
-            className="h-11 w-11 active:scale-95 transition-transform"
-            disabled={isLoading}
-            onClick={() => {
-              if (isPlaying) pauseAudio();
-              else if (rangePlayback) resumePlayback();
-              else startFromAyah(1);
-            }}
-          >
-            {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
-          </Button>
-          <Button variant="ghost" size="icon" className="h-11 w-11" onClick={stopAudio}>
-            <Square className="w-4 h-4" />
-          </Button>
-        </div>
-
-        {/* Mark bar */}
-        <div className="mt-2 flex items-center gap-2">
-          <Button
-            className="flex-1 h-12 text-base font-semibold active:scale-[0.98] transition-transform"
-            onClick={mark}
-          >
-            <Flag className="w-5 h-5 mr-2" />
-            Mark end of ayah {cursor}
-          </Button>
-          <Button variant="outline" size="icon" className="h-12 w-12" onClick={undoMark} disabled={markHistory.length === 0}>
-            <Undo2 className="w-4 h-4" />
-          </Button>
-          <Button variant="outline" size="icon" className="h-12 w-12" onClick={() => setCursor(1)}>
-            <RotateCcw className="w-4 h-4" />
-          </Button>
-        </div>
-
-        {/* Step selector */}
-        <div className="mt-2 flex items-center gap-1 overflow-x-auto scrollbar-none">
-          <span className="text-[10px] text-muted-foreground mr-1 shrink-0">Step</span>
-          {NUDGE_STEPS.map((s) => (
+        {/* Mode tabs */}
+        <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-muted/40 p-1">
+          {(['list', 'focus'] as const).map((m) => (
             <button
-              key={s}
+              key={m}
               type="button"
-              onClick={() => setStep(s)}
+              onClick={() => setMode(m)}
               className={cn(
-                'shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors',
-                step === s ? 'bg-primary text-primary-foreground' : 'bg-muted/50 text-muted-foreground'
+                'rounded-lg py-1.5 text-[11px] font-semibold transition-colors',
+                mode === m ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
               )}
             >
-              {s}ms
+              {m === 'list' ? 'Mark all ayahs' : 'Transition focus'}
             </button>
           ))}
         </div>
+
+        {mode === 'list' && (
+          <>
+            {/* Clock + transport */}
+            <div className="mt-3 flex items-center gap-2">
+              <div className="flex-1 rounded-xl bg-muted/40 px-3 py-2">
+                <p className="font-mono text-xl tabular-nums leading-none">{formatMs(now)}</p>
+                <p className="text-[10px] text-muted-foreground mt-1">
+                  playing ayah {activeAyah ?? '—'}
+                </p>
+              </div>
+              <Button
+                variant={isPlaying ? 'default' : 'outline'}
+                size="icon"
+                className="h-11 w-11 active:scale-95 transition-transform"
+                disabled={isLoading}
+                onClick={() => {
+                  if (isPlaying) pauseAudio();
+                  else if (rangePlayback) resumePlayback();
+                  else startFromAyah(1);
+                }}
+              >
+                {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+              </Button>
+              <Button variant="ghost" size="icon" className="h-11 w-11" onClick={stopAudio}>
+                <Square className="w-4 h-4" />
+              </Button>
+            </div>
+
+            {/* Mark bar */}
+            <div className="mt-2 flex items-center gap-2">
+              <Button
+                className="flex-1 h-12 text-base font-semibold active:scale-[0.98] transition-transform"
+                onClick={mark}
+              >
+                <Flag className="w-5 h-5 mr-2" />
+                Mark end of ayah {cursor}
+              </Button>
+              <Button variant="outline" size="icon" className="h-12 w-12" onClick={undoMark} disabled={markHistory.length === 0}>
+                <Undo2 className="w-4 h-4" />
+              </Button>
+              <Button variant="outline" size="icon" className="h-12 w-12" onClick={() => setCursor(1)}>
+                <RotateCcw className="w-4 h-4" />
+              </Button>
+            </div>
+
+            {/* Step selector */}
+            <div className="mt-2 flex items-center gap-1 overflow-x-auto scrollbar-none">
+              <span className="text-[10px] text-muted-foreground mr-1 shrink-0">Step</span>
+              {NUDGE_STEPS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setStep(s)}
+                  className={cn(
+                    'shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors',
+                    step === s ? 'bg-primary text-primary-foreground' : 'bg-muted/50 text-muted-foreground'
+                  )}
+                >
+                  {s}ms
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
-      {/* Rows */}
+      {mode === 'focus' ? (
+        <TimingTransitionFocus
+          surahNumber={surahNumber}
+          numberOfAyahs={numberOfAyahs}
+          timings={timings}
+          cursor={cursor}
+          onCursorChange={setCursor}
+          keyForEndOf={keyForEndOf}
+          onNudge={nudge}
+          onSetExact={setTiming}
+          ayahTexts={ayahTexts}
+        />
+      ) : (
+      /* Rows */
       <div ref={listRef} className="flex-1 overflow-y-auto scrollbar-none px-3 py-3 space-y-1.5">
+
         {rows.map((r) => {
           const v = timings[r.key];
           const isCursor = r.ayah === cursor;
@@ -343,6 +384,9 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, o
           );
         })}
       </div>
+      )}
+
+
 
       {/* Footer */}
       <div className="shrink-0 border-t border-border/40 bg-card/70 px-4 py-3 flex items-center gap-2">
