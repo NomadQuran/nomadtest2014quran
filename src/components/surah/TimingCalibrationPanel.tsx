@@ -13,11 +13,15 @@ import {
 } from '@/lib/timingCalibration';
 import { fetchChapterAudio, peekQuranComCache } from '@/lib/quranComTimings';
 
+import TimingTransitionFocus, { AyahText } from './TimingTransitionFocus';
+
 interface Props {
   surahNumber: number;
   numberOfAyahs: number;
+  ayahTexts?: AyahText[];
   onClose: () => void;
 }
+
 
 const NUDGE_STEPS = [10, 25, 50, 100, 250, 500];
 const END_KEY = '999';
