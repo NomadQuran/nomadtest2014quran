@@ -384,6 +384,9 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, a
           );
         })}
       </div>
+      )}
+
+
 
       {/* Footer */}
       <div className="shrink-0 border-t border-border/40 bg-card/70 px-4 py-3 flex items-center gap-2">
