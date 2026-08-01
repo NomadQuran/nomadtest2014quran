@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  X, Play, Pause, Square, Flag, Undo2, Save, Trash2, Copy, ChevronRight, RotateCcw,
+  X, Play, Pause, Square, Flag, Undo2, Save, Trash2, Copy, ChevronRight, RotateCcw, Minimize2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -25,7 +25,7 @@ const END_KEY = '999';
 const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, onClose }) => {
   const {
     isPlaying, isLoading, pauseAudio, resumePlayback, stopAudio,
-    startRangePlayback, getPlaybackTime, seekToTime, rangePlayback,
+    startRangePlayback, getPlaybackTime, seekToTime, rangePlayback, refreshTimings,
   } = useAudio();
   const { selectedReciter } = useQuran();
   const reciterId = selectedReciter.id;
@@ -72,15 +72,25 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, o
     setDirty(true);
   }, []);
 
-  // ── Mark: the currently playing position becomes the start of `cursor`
+  /**
+   * Markings are ENDS of ayahs. Ayah 1 always starts at 0, so the end of
+   * ayah N is stored as the start of ayah N+1 (and the end of the last
+   * ayah is stored under the special `999` key).
+   */
+  const keyForEndOf = useCallback(
+    (ayah: number) => (ayah >= numberOfAyahs ? END_KEY : String(ayah + 1)),
+    [numberOfAyahs]
+  );
+
+  // ── Mark: the currently playing position is the END of `cursor`
   const mark = useCallback(() => {
     const ms = Math.round(getPlaybackTime() * 1000);
-    const key = cursor > numberOfAyahs ? END_KEY : String(cursor);
+    const key = keyForEndOf(cursor);
     setTiming(key, ms);
     setMarkHistory((h) => [...h, key]);
-    setCursor((c) => Math.min(c + 1, numberOfAyahs + 1));
+    setCursor((c) => Math.min(c + 1, numberOfAyahs));
     if (navigator.vibrate) navigator.vibrate(15);
-  }, [cursor, numberOfAyahs, getPlaybackTime, setTiming]);
+  }, [cursor, numberOfAyahs, getPlaybackTime, setTiming, keyForEndOf]);
 
   const undoMark = useCallback(() => {
     setMarkHistory((h) => {
@@ -91,7 +101,7 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, o
         delete next[key];
         return next;
       });
-      setCursor(key === END_KEY ? numberOfAyahs + 1 : parseInt(key, 10));
+      setCursor(key === END_KEY ? numberOfAyahs : Math.max(1, parseInt(key, 10) - 1));
       setDirty(true);
       return h.slice(0, -1);
     });
@@ -113,10 +123,19 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, o
   }, [timings, seekToTime]);
 
   const persist = useCallback(() => {
-    saveCalibration(reciterId, surahNumber, timings);
+    // Ayah 1 always begins at the very start of the recitation.
+    const payload = { ...timings, '1': 0 };
+    saveCalibration(reciterId, surahNumber, payload);
+    setTimings(payload);
     setDirty(false);
-    toast.success('Timings saved — restart playback to apply');
-  }, [reciterId, surahNumber, timings]);
+    refreshTimings();
+    toast.success('Timings saved and applied');
+  }, [reciterId, surahNumber, timings, refreshTimings]);
+
+  const saveAndClose = useCallback(() => {
+    persist();
+    onClose();
+  }, [persist, onClose]);
 
   const reset = useCallback(() => {
     deleteCalibration(reciterId, surahNumber);
@@ -143,9 +162,14 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, o
   }, [reciterId, surahNumber, timings]);
 
   const rows = useMemo(() => {
-    const out: { key: string; label: string }[] = [];
-    for (let a = 1; a <= numberOfAyahs; a++) out.push({ key: String(a), label: `Ayah ${a}` });
-    out.push({ key: END_KEY, label: 'End of surah' });
+    const out: { key: string; label: string; ayah: number }[] = [];
+    for (let a = 1; a <= numberOfAyahs; a++) {
+      out.push({
+        key: a >= numberOfAyahs ? END_KEY : String(a + 1),
+        label: a >= numberOfAyahs ? `End of ayah ${a} (surah end)` : `End of ayah ${a}`,
+        ayah: a,
+      });
+    }
     return out;
   }, [numberOfAyahs]);
 
@@ -181,8 +205,13 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, o
               {selectedReciter.name} · {numberOfAyahs} ayahs · {missing} unset
             </p>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close timing mode">
-            <X className="w-5 h-5" />
+          <Button
+            variant="ghost" size="icon"
+            onClick={onClose}
+            aria-label="Close and return to surah"
+            title="Close (return to surah)"
+          >
+            <Minimize2 className="w-5 h-5" />
           </Button>
         </div>
 
@@ -219,7 +248,7 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, o
             onClick={mark}
           >
             <Flag className="w-5 h-5 mr-2" />
-            Mark {cursor > numberOfAyahs ? 'end' : `ayah ${cursor}`}
+            Mark end of ayah {cursor}
           </Button>
           <Button variant="outline" size="icon" className="h-12 w-12" onClick={undoMark} disabled={markHistory.length === 0}>
             <Undo2 className="w-4 h-4" />
@@ -252,12 +281,12 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, o
       <div ref={listRef} className="flex-1 overflow-y-auto scrollbar-none px-3 py-3 space-y-1.5">
         {rows.map((r) => {
           const v = timings[r.key];
-          const isCursor = (r.key === END_KEY ? numberOfAyahs + 1 : parseInt(r.key, 10)) === cursor;
-          const isActive = activeAyah !== undefined && String(activeAyah) === r.key;
+          const isCursor = r.ayah === cursor;
+          const isActive = activeAyah !== undefined && activeAyah === r.ayah;
           return (
             <div
               key={r.key}
-              data-row={r.key === END_KEY ? numberOfAyahs + 1 : r.key}
+              data-row={r.ayah}
               className={cn(
                 'flex items-center gap-2 rounded-xl border px-2.5 py-2 transition-colors',
                 isCursor ? 'border-primary/70 bg-primary/10' : 'border-border/40 bg-card/50',
@@ -266,8 +295,8 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, o
             >
               <button
                 type="button"
-                className="w-[86px] shrink-0 text-left"
-                onClick={() => setCursor(r.key === END_KEY ? numberOfAyahs + 1 : parseInt(r.key, 10))}
+                className="w-[104px] shrink-0 text-left"
+                onClick={() => setCursor(r.ayah)}
               >
                 <p className="text-xs font-semibold truncate">{r.label}</p>
                 <p className={cn(
@@ -319,6 +348,9 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, o
       <div className="shrink-0 border-t border-border/40 bg-card/70 px-4 py-3 flex items-center gap-2">
         <Button className="flex-1" onClick={persist} disabled={!dirty}>
           <Save className="w-4 h-4 mr-1" /> {dirty ? 'Save' : 'Saved'}
+        </Button>
+        <Button variant="secondary" className="flex-1" onClick={saveAndClose}>
+          <X className="w-4 h-4 mr-1" /> Save &amp; test
         </Button>
         <Button variant="outline" size="icon" onClick={copyJson} aria-label="Copy JSON">
           <Copy className="w-4 h-4" />

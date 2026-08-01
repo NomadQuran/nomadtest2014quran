@@ -79,6 +79,8 @@ interface AudioContextType {
   getPlaybackTime: () => number;
   /** Seek to an absolute position (seconds) inside the current chapter file. */
   seekToTime: (seconds: number) => void;
+  /** Re-read timings for the active surah (after admin calibration save). */
+  refreshTimings: () => void;
 
 }
 
@@ -695,14 +697,18 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, []);
 
 
+  const refreshTimings = useCallback(() => {
+    streamRef.current?.refreshTimings();
+  }, []);
+
   const contextValue = useMemo(() => ({
     isPlaying, isLoading, currentTrack,
     playAyah, pauseAudio, resumePlayback, stopAudio,
     rangePlayback, startRangePlayback, stopRangePlayback, updateRangeRepeat,
     skipNextAyah, skipPrevAyah,
     playbackRate, setPlaybackRate,
-    getDiagnostics, getPlaybackTime, seekToTime,
-  }), [isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback, startRangePlayback, stopRangePlayback, updateRangeRepeat, skipNextAyah, skipPrevAyah, playbackRate, setPlaybackRate, getDiagnostics, getPlaybackTime, seekToTime]);
+    getDiagnostics, getPlaybackTime, seekToTime, refreshTimings,
+  }), [isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback, startRangePlayback, stopRangePlayback, updateRangeRepeat, skipNextAyah, skipPrevAyah, playbackRate, setPlaybackRate, getDiagnostics, getPlaybackTime, seekToTime, refreshTimings]);
 
 
   return (
