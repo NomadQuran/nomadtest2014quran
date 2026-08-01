@@ -1261,8 +1261,10 @@ const SurahPage: React.FC = () => {
         <TimingCalibrationPanel
           surahNumber={surahNum}
           numberOfAyahs={surah.numberOfAyahs}
+          ayahTexts={ayahs.map((a) => ({ arabic: a.plainArabic || a.arabic, translation: a.translation }))}
           onClose={() => setTimingMode(false)}
         />
+
       )}
 
 
