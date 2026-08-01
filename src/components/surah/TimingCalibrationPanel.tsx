@@ -26,7 +26,7 @@ interface Props {
 const NUDGE_STEPS = [10, 25, 50, 100, 250, 500];
 const END_KEY = '999';
 
-const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, onClose }) => {
+const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, ayahTexts, onClose }) => {
   const {
     isPlaying, isLoading, pauseAudio, resumePlayback, stopAudio,
     startRangePlayback, getPlaybackTime, seekToTime, rangePlayback, refreshTimings,
