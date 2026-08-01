@@ -420,6 +420,21 @@ export class SurahStreamPlayer {
     this.audio.currentTime = Math.max(0, Math.min(seconds, max));
   }
 
+  /**
+   * Re-read timings for the currently loaded surah (e.g. after an admin
+   * saves a calibration) so highlighting/seeking updates without a restart.
+   */
+  refreshTimings(): void {
+    if (this.currentSurah == null) return;
+    const fresh = peekQuranComCache(this.opts.reciterId, this.currentSurah);
+    if (!fresh) return;
+    this.qcomAudio = {
+      audioUrl: this.qcomAudio?.audioUrl || fresh.audioUrl,
+      timestamps: fresh.timestamps,
+    };
+    this.qcomSurah = this.currentSurah;
+  }
+
 
   private seekToAyah(ayahNumber: number): void {
     if (!this.audio.duration) return;
