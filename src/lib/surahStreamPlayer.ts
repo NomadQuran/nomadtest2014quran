@@ -92,7 +92,9 @@ export class SurahStreamPlayer {
   /** How many full-range plays we've completed (1-based counter of current pass). */
   private currentRangeRepeat = 1;
   // Bound listener references so we can remove them on stop().
-  private onPlayListener = () => { if (!this.destroyed) this.opts.onPlay?.(); };
+  private everPlayed = false;
+  private onPlayListener = () => { this.everPlayed = true; if (!this.destroyed) this.opts.onPlay?.(); };
+
   private onPauseListener = () => { if (!this.destroyed) this.opts.onPause?.(); };
   private onTimeUpdateListener = () => this.handleTimeUpdate();
   private onEndedListener = () => this.handleEnded();
