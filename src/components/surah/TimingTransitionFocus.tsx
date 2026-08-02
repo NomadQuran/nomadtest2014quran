@@ -55,6 +55,29 @@ const TimingTransitionFocus: React.FC<Props> = ({
   const firstAyah = cursor;
   const secondAyah = Math.min(cursor + 1, numberOfAyahs);
 
+  // Baseline = the boundary value when this transition was first opened.
+  // Everything in the meter is measured relative to it so the cumulative
+  // effect of a run of nudges is always visible.
+  const baselineRef = useRef<{ key: string; ms: number | undefined }>({ key: boundaryKey, ms: boundaryMs });
+  if (baselineRef.current.key !== boundaryKey) {
+    baselineRef.current = { key: boundaryKey, ms: boundaryMs };
+  } else if (baselineRef.current.ms === undefined && typeof boundaryMs === 'number') {
+    baselineRef.current.ms = boundaryMs;
+  }
+  const baselineMs = baselineRef.current.ms;
+  const offsetMs =
+    typeof boundaryMs === 'number' && typeof baselineMs === 'number' ? boundaryMs - baselineMs : 0;
+
+  // Ayah lengths implied by the current boundaries — the sanity check that
+  // a nudge hasn't starved one ayah while padding the other.
+  const prevBoundaryMs = cursor > 1 ? timings[keyForEndOf(cursor - 1)] : 0;
+  const nextBoundaryMs = timings[keyForEndOf(Math.min(numberOfAyahs, cursor + 1))];
+  const firstLen =
+    typeof boundaryMs === 'number' && typeof prevBoundaryMs === 'number' ? boundaryMs - prevBoundaryMs : undefined;
+  const secondLen =
+    typeof boundaryMs === 'number' && typeof nextBoundaryMs === 'number' ? nextBoundaryMs - boundaryMs : undefined;
+
+
   // Live clock
   useEffect(() => {
     const id = window.setInterval(() => setNow(getPlaybackTime() * 1000), 50);
