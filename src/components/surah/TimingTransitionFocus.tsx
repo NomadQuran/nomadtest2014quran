@@ -28,6 +28,9 @@ interface Props {
 const STEPS = [5, 10, 25, 50, 100, 250];
 const PRE_ROLL_MS = 2500;
 const POST_ROLL_MS = 2500;
+/** Half-width of the offset meter scale (ms). */
+const METER_RANGE_MS = 500;
+
 
 const TimingTransitionFocus: React.FC<Props> = ({
   surahNumber, numberOfAyahs, timings, cursor, onCursorChange,
