@@ -215,7 +215,96 @@ const TimingTransitionFocus: React.FC<Props> = ({
         </div>
       </div>
 
+      {/* Live offset meter — cumulative nudge relative to the opening value */}
+      <div className="rounded-xl bg-muted/40 px-3 py-3">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            Offset meter
+          </span>
+          <span
+            className={cn(
+              'font-mono text-sm font-bold tabular-nums transition-colors',
+              offsetMs === 0
+                ? 'text-muted-foreground'
+                : Math.abs(offsetMs) <= 50
+                  ? 'text-emerald-400'
+                  : Math.abs(offsetMs) <= 200
+                    ? 'text-amber-400'
+                    : 'text-destructive'
+            )}
+          >
+            {offsetMs > 0 ? '+' : offsetMs < 0 ? '−' : '±'}
+            {Math.abs(Math.round(offsetMs))}ms
+          </span>
+        </div>
+
+        {/* Centre-zero scale */}
+        <div className="relative h-8 overflow-hidden rounded-lg bg-background/60">
+          {/* tick marks every 100ms */}
+          {[-400, -300, -200, -100, 100, 200, 300, 400].map((tick) => (
+            <div
+              key={tick}
+              className="absolute inset-y-2 w-px bg-border/70"
+              style={{ left: `${50 + (tick / METER_RANGE_MS) * 50}%` }}
+            />
+          ))}
+          {/* zero line */}
+          <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-foreground/40" />
+          {/* filled bar from zero toward the current offset */}
+          <div
+            className={cn(
+              'absolute inset-y-2 transition-[left,width] duration-150 ease-out rounded-sm',
+              offsetMs >= 0 ? 'bg-emerald-400/40' : 'bg-amber-400/40'
+            )}
+            style={{
+              left: `${50 + (Math.min(0, Math.max(-METER_RANGE_MS, offsetMs)) / METER_RANGE_MS) * 50}%`,
+              width: `${(Math.min(METER_RANGE_MS, Math.abs(offsetMs)) / METER_RANGE_MS) * 50}%`,
+            }}
+          />
+          {/* needle */}
+          <div
+            className="absolute inset-y-0 w-[3px] -translate-x-1/2 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))] transition-[left] duration-150 ease-out"
+            style={{
+              left: `${50 + (Math.max(-METER_RANGE_MS, Math.min(METER_RANGE_MS, offsetMs)) / METER_RANGE_MS) * 50}%`,
+            }}
+          />
+        </div>
+        <div className="mt-1 flex justify-between font-mono text-[9px] text-muted-foreground tabular-nums">
+          <span>−{METER_RANGE_MS}ms</span>
+          <span>0</span>
+          <span>+{METER_RANGE_MS}ms</span>
+        </div>
+
+        {/* Resulting ayah lengths + baseline reset */}
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <div className="flex gap-3 font-mono text-[10px] text-muted-foreground tabular-nums">
+            <span>
+              Ayah {firstAyah}:{' '}
+              <span className="text-foreground">
+                {typeof firstLen === 'number' ? `${(firstLen / 1000).toFixed(2)}s` : '—'}
+              </span>
+            </span>
+            <span>
+              Ayah {secondAyah}:{' '}
+              <span className="text-foreground">
+                {typeof secondLen === 'number' ? `${(secondLen / 1000).toFixed(2)}s` : '—'}
+              </span>
+            </span>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-6 px-2 text-[10px]"
+            disabled={offsetMs === 0 || typeof baselineMs !== 'number'}
+            onClick={() => { if (typeof baselineMs === 'number') onSetExact(boundaryKey, baselineMs); }}
+          >
+            Reset
+          </Button>
+        </div>
+      </div>
+
       {/* Transport */}
+
       <div className="flex items-center gap-2">
         <Button
           className="flex-1 h-12 active:scale-[0.98] transition-transform"
