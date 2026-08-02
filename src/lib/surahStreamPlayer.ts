@@ -281,6 +281,11 @@ export class SurahStreamPlayer {
       window.clearInterval(this.repeatBoundaryTimer);
       this.repeatBoundaryTimer = null;
     }
+    if (this.watchdogTimer !== null) {
+      window.clearTimeout(this.watchdogTimer);
+      this.watchdogTimer = null;
+
+    }
     try {
       this.audio.pause();
       this.audio.removeAttribute('src');
