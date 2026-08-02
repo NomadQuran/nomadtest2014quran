@@ -92,7 +92,9 @@ export class SurahStreamPlayer {
   /** How many full-range plays we've completed (1-based counter of current pass). */
   private currentRangeRepeat = 1;
   // Bound listener references so we can remove them on stop().
-  private onPlayListener = () => { if (!this.destroyed) this.opts.onPlay?.(); };
+  private everPlayed = false;
+  private onPlayListener = () => { this.everPlayed = true; if (!this.destroyed) this.opts.onPlay?.(); };
+
   private onPauseListener = () => { if (!this.destroyed) this.opts.onPause?.(); };
   private onTimeUpdateListener = () => this.handleTimeUpdate();
   private onEndedListener = () => this.handleEnded();
@@ -225,8 +227,20 @@ export class SurahStreamPlayer {
     // Bind a network source synchronously inside the user gesture so iOS
     // grants playback permission. We swap to the merged offline blob
     // moments later if the entire range turned out to be downloaded.
-    this.bindSource(immediateAudioUrl);
+    const bound = this.bindSource(immediateAudioUrl);
+    // If the element was already sitting on this exact src (e.g. a previous
+    // tap-play/range session of the same surah) it may be in an errored or
+    // ended state — force a fresh resource load, otherwise play() resolves
+    // (or rejects) without ever producing sound and the UI stalls on ayah 1.
+    if (!bound) {
+      try {
+        this.audio.load();
+        this.audio.currentTime = 0;
+      } catch {}
+    }
     this.playNow('initial range start');
+    this.startWatchdog(immediateAudioUrl);
+
 
     this.prepareUpcomingOfflineSurahs(this.currentSurah);
     void this.loadSurah(this.currentSurah, this.opts.ayahStart);
@@ -266,6 +280,11 @@ export class SurahStreamPlayer {
     if (this.repeatBoundaryTimer !== null) {
       window.clearInterval(this.repeatBoundaryTimer);
       this.repeatBoundaryTimer = null;
+    }
+    if (this.watchdogTimer !== null) {
+      window.clearTimeout(this.watchdogTimer);
+      this.watchdogTimer = null;
+
     }
     try {
       this.audio.pause();
@@ -374,16 +393,79 @@ export class SurahStreamPlayer {
           const msg = e instanceof Error ? e.message : `${reason} play failed`;
           this.diagnostics.lastError = msg;
           console.warn('[SurahStream] play() rejected:', msg);
+          if (this.destroyed) return;
           if (e instanceof Error && e.name === 'NotAllowedError') {
             this.opts.onError?.('Tap play to enable audio');
+            return;
           }
+          if (e instanceof Error && e.name === 'AbortError') {
+            // A newer load() interrupted this play() — the later call owns playback.
+            return;
+          }
+          // Any other rejection (NotSupportedError, decode failure, stale
+          // element state) previously failed silently. Recover once by
+          // reloading the element, then fall back to offline/report.
+          this.recoverPlayback(msg);
         });
       }
     } catch (e) {
       const msg = e instanceof Error ? e.message : `${reason} play failed`;
       this.diagnostics.lastError = msg;
+      this.recoverPlayback(msg);
     }
   }
+
+  private recoveryAttempted = false;
+  private watchdogTimer: number | null = null;
+
+  /** One-shot recovery: hard-reload the element and retry playback. */
+  private recoverPlayback(previousError: string): void {
+    if (this.destroyed) return;
+    if (this.recoveryAttempted) {
+      this.tryOfflineFallback(previousError);
+      return;
+    }
+    this.recoveryAttempted = true;
+    const url = getQuranComChapterAudioUrl(this.opts.reciterId, this.currentSurah);
+    try {
+      if (url) this.audio.src = url;
+      this.audio.preload = 'auto';
+      this.audio.load();
+      const p = this.audio.play();
+      if (p) {
+        p.catch(() => {
+          if (!this.destroyed) this.tryOfflineFallback(previousError);
+        });
+      }
+    } catch {
+      this.tryOfflineFallback(previousError);
+    }
+  }
+
+  /**
+   * Guard against the "silent stall": play() resolved but the decoder never
+   * produced progress (no `play` event, currentTime frozen at 0). Retry once,
+   * then surface a real error instead of leaving the UI stuck on ayah 1.
+   */
+  private startWatchdog(_url: string): void {
+    if (this.watchdogTimer != null) {
+      window.clearTimeout(this.watchdogTimer);
+      this.watchdogTimer = null;
+    }
+    this.watchdogTimer = window.setTimeout(() => {
+      this.watchdogTimer = null;
+      if (this.destroyed) return;
+      // Only intervene if playback never actually started — a user-initiated
+      // pause must not be overridden.
+      if (this.everPlayed || this.audio.currentTime > 0) return;
+      const msg = this.audio.error?.message || 'Playback did not start';
+      this.diagnostics.lastError = msg;
+      console.warn('[SurahStream] watchdog: stalled start —', msg);
+      this.recoverPlayback(msg);
+    }, 6000);
+  }
+
+
 
   private tryOfflineFallback(previousError: string): void {
     const networkUrl = getQuranComChapterAudioUrl(this.opts.reciterId, this.currentSurah);
