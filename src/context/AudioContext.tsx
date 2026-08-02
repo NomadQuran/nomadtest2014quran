@@ -428,7 +428,13 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       },
       onError: (msg) => {
         console.warn('[stream]', msg);
+        // Never fail silently: clear the loading state so the play button
+        // is usable again and tell the user what happened.
+        setIsLoading(false);
+        setIsPlaying(false);
+        toast.error(msg);
       },
+
     });
 
     streamRef.current = stream;
