@@ -225,8 +225,20 @@ export class SurahStreamPlayer {
     // Bind a network source synchronously inside the user gesture so iOS
     // grants playback permission. We swap to the merged offline blob
     // moments later if the entire range turned out to be downloaded.
-    this.bindSource(immediateAudioUrl);
+    const bound = this.bindSource(immediateAudioUrl);
+    // If the element was already sitting on this exact src (e.g. a previous
+    // tap-play/range session of the same surah) it may be in an errored or
+    // ended state — force a fresh resource load, otherwise play() resolves
+    // (or rejects) without ever producing sound and the UI stalls on ayah 1.
+    if (!bound) {
+      try {
+        this.audio.load();
+        this.audio.currentTime = 0;
+      } catch {}
+    }
     this.playNow('initial range start');
+    this.startWatchdog(immediateAudioUrl);
+
 
     this.prepareUpcomingOfflineSurahs(this.currentSurah);
     void this.loadSurah(this.currentSurah, this.opts.ayahStart);
