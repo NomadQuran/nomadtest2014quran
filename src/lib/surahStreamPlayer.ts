@@ -450,16 +450,16 @@ export class SurahStreamPlayer {
     this.watchdogTimer = window.setTimeout(() => {
       this.watchdogTimer = null;
       if (this.destroyed) return;
-      const stalled =
-        this.audio.paused ||
-        (!(this.audio.currentTime > 0) && this.audio.readyState < HTMLMediaElement.HAVE_CURRENT_DATA);
-      if (!stalled) return;
+      // Only intervene if playback never actually started — a user-initiated
+      // pause must not be overridden.
+      if (this.everPlayed || this.audio.currentTime > 0) return;
       const msg = this.audio.error?.message || 'Playback did not start';
       this.diagnostics.lastError = msg;
       console.warn('[SurahStream] watchdog: stalled start —', msg);
       this.recoverPlayback(msg);
     }, 6000);
   }
+
 
 
   private tryOfflineFallback(previousError: string): void {
