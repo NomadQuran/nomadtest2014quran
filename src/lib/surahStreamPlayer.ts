@@ -352,6 +352,9 @@ export class SurahStreamPlayer {
     }
     this.preparedAudioBlobs.clear();
     this.pendingBlobPrepares.clear();
+    this.prerollActive = false;
+    this.prerollTarget = null;
+
   }
 
   skipNext(): void {
