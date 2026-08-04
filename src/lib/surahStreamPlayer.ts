@@ -26,6 +26,8 @@ import {
   ayahFromTimestamps,
   timeFromAyahTimestamps,
   peekQuranComCache,
+  chapterIncludesBismillah,
+  getBismillahClipUrl,
   type ChapterAudio,
 } from '@/lib/quranComTimings';
 import { getCachedAudioBlob } from '@/lib/audioOfflineCache';
@@ -93,6 +95,9 @@ export class SurahStreamPlayer {
   private loopingRangeRestart = false;
   /** How many full-range plays we've completed (1-based counter of current pass). */
   private currentRangeRepeat = 1;
+  /** Bismillah pre-roll: playing the standalone 1:1 clip before a chapter file. */
+  private prerollActive = false;
+  private prerollTarget: { surah: number; ayah: number } | null = null;
   // Bound listener references so we can remove them on stop().
   private everPlayed = false;
   private onPlayListener = () => { this.everPlayed = true; if (!this.destroyed) this.opts.onPlay?.(); };
@@ -226,6 +231,16 @@ export class SurahStreamPlayer {
     }
 
     this.opts.onTrackChange?.({ surahNumber: this.currentSurah, ayahNumber: this.opts.ayahStart });
+
+    // Chapter files from the QDC mirrors start directly on ayah 1, so play
+    // the standalone Bismillah clip first (inside the user gesture) and hand
+    // off to the chapter file when it ends.
+    if (this.startBismillahPreroll(this.currentSurah, this.opts.ayahStart)) {
+      this.prepareUpcomingOfflineSurahs(this.currentSurah);
+      void fetchChapterAudio(this.opts.reciterId, this.currentSurah).catch(() => {});
+      return;
+    }
+
     // Bind a network source synchronously inside the user gesture so iOS
     // grants playback permission. We swap to the merged offline blob
     // moments later if the entire range turned out to be downloaded.
@@ -247,6 +262,44 @@ export class SurahStreamPlayer {
     this.prepareUpcomingOfflineSurahs(this.currentSurah);
     void this.loadSurah(this.currentSurah, this.opts.ayahStart);
   }
+
+  /**
+   * Play the standalone Bismillah (1:1) clip ahead of a chapter file that
+   * doesn't contain it. Returns true when a pre-roll was started.
+   */
+  private startBismillahPreroll(surahNumber: number, ayahStart: number): boolean {
+    if ((ayahStart ?? 1) > 1) return false;
+    if (surahNumber === 1 || surahNumber === 9 || surahNumber < 1 || surahNumber > 114) return false;
+    if (chapterIncludesBismillah(this.opts.reciterId, surahNumber)) return false;
+    const clip = getBismillahClipUrl(this.opts.reciterId);
+    if (!clip) return false;
+
+    this.currentSurah = surahNumber;
+    this.prerollActive = true;
+    this.prerollTarget = { surah: surahNumber, ayah: 1 };
+    this.lastReportedAyah = -1;
+    const bound = this.bindSource(clip);
+    if (!bound) {
+      try {
+        this.audio.load();
+        this.audio.currentTime = 0;
+      } catch {}
+    }
+    this.playNow('bismillah preroll');
+    this.startWatchdog();
+    return true;
+  }
+
+  /** Bismillah clip finished — hand off to the real chapter file. */
+  private finishBismillahPreroll(): void {
+    const target = this.prerollTarget;
+    this.prerollActive = false;
+    this.prerollTarget = null;
+    if (!target) return;
+    void this.loadSurah(target.surah, target.ayah);
+  }
+
+
 
   pause(): void {
     this.audio.pause();
@@ -299,6 +352,9 @@ export class SurahStreamPlayer {
     }
     this.preparedAudioBlobs.clear();
     this.pendingBlobPrepares.clear();
+    this.prerollActive = false;
+    this.prerollTarget = null;
+
   }
 
   skipNext(): void {
@@ -689,7 +745,8 @@ export class SurahStreamPlayer {
   }
 
   private handleTimeUpdate(): void {
-    if (this.destroyed) return;
+    if (this.destroyed || this.prerollActive) return;
+
 
     // Halfway-mark deeper prefetch — by this point the next surah's
     // timings + MP3 should already be cached, but reissue the request
@@ -743,6 +800,8 @@ export class SurahStreamPlayer {
     const repeatTotal = Math.max(1, this.opts.repeatCount ?? 1);
     if (
       this.destroyed ||
+      this.prerollActive ||
+
       (repeatTotal <= 1 && !this.opts.loop && (this.opts.rangeRepeatCount ?? 1) <= 1) ||
       this.audio.paused ||
       this.audio.seeking ||
@@ -846,6 +905,10 @@ export class SurahStreamPlayer {
 
   private handleEnded(): void {
     if (this.destroyed) return;
+    if (this.prerollActive) {
+      this.finishBismillahPreroll();
+      return;
+    }
     this.advanceToNextSurah();
   }
 
@@ -856,7 +919,9 @@ export class SurahStreamPlayer {
       if (this.opts.loop || this.currentRangeRepeat < rangeTotal) {
         this.currentRangeRepeat += 1;
         this.opts.onRangeRepeatChange?.(this.currentRangeRepeat, rangeTotal);
-        this.loadSurah(this.opts.surahStart, this.opts.ayahStart);
+        if (!this.startBismillahPreroll(this.opts.surahStart, this.opts.ayahStart)) {
+          this.loadSurah(this.opts.surahStart, this.opts.ayahStart);
+        }
       } else {
         this.opts.onEnded?.();
       }
@@ -869,6 +934,11 @@ export class SurahStreamPlayer {
     }
     // Synchronous load+play inside `ended` handler — browsers grant
     // continuation rights here, exactly like inside a user gesture.
+    if (this.startBismillahPreroll(next, 1)) {
+      this.opts.onTrackChange?.({ surahNumber: next, ayahNumber: 1 });
+      return;
+    }
     this.loadSurah(next, 1);
   }
+
 }

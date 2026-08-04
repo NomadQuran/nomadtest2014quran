@@ -204,6 +204,31 @@ export function getQuranComChapterAudioUrl(reciterId: string, surahNumber: numbe
   return `https://download.quranicaudio.com/qdc/${r.folder}/${fileName}.mp3`;
 }
 
+/**
+ * Does the full-chapter file for this reciter already contain the spoken
+ * Bismillah before ayah 1?
+ *
+ * The Android "gapless" masters (download.quranicaudio.com/quran/...) and
+ * our hand-calibrated chapter overrides do — their timings place ayah 1
+ * after a lead-in. The QDC mirrors (download.quranicaudio.com/qdc/...) do
+ * NOT: they start directly on ayah 1, so playback needs a Bismillah
+ * pre-roll to match the Quran.com apps.
+ */
+export function chapterIncludesBismillah(reciterId: string, surahNumber: number): boolean {
+  if (CHAPTER_OVERRIDES[reciterId]?.[surahNumber]) return true;
+  return Boolean(ANDROID_GAPLESS_CHAPTER_FOLDER[reciterId as keyof typeof ANDROID_GAPLESS_TIMINGS_MS]);
+}
+
+/**
+ * Standalone Bismillah clip (Al-Fatiha 1:1) for the given reciter, used as a
+ * pre-roll before chapter files that begin directly on ayah 1.
+ */
+export function getBismillahClipUrl(reciterId: string): string | null {
+  return getEveryAyahHqUrl(reciterId, 1, 1) || getQuranComAyahUrl(reciterId, 1, 1);
+}
+
+
+
 
 /**
  * Build the Quran.com per-ayah MP3 URL for the given reciter.
