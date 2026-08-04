@@ -76,6 +76,8 @@ export class SurahStreamPlayer {
   private qcomSurah: number = -1;
   /** Tracks which upcoming surahs we've already kicked off prefetches for. */
   private prefetchedSurahs = new Set<number>();
+  /** Invalidates async timing loads from an older chapter transition. */
+  private loadGeneration = 0;
   /** Have we triggered the deeper "halfway" prefetch for the current surah? */
   private deepPrefetchFired = false;
   /** Blob URL currently bound to the audio element (if served from offline cache). */
@@ -239,7 +241,7 @@ export class SurahStreamPlayer {
       } catch {}
     }
     this.playNow('initial range start');
-    this.startWatchdog(immediateAudioUrl);
+    this.startWatchdog();
 
 
     this.prepareUpcomingOfflineSurahs(this.currentSurah);
@@ -399,7 +401,9 @@ export class SurahStreamPlayer {
             return;
           }
           if (e instanceof Error && e.name === 'AbortError') {
-            // A newer load() interrupted this play() — the later call owns playback.
+            // Source changes intentionally abort an older play promise. Verify
+            // that the replacement really starts instead of assuming it did.
+            this.startWatchdog();
             return;
           }
           // Any other rejection (NotSupportedError, decode failure, stale
@@ -416,28 +420,41 @@ export class SurahStreamPlayer {
   }
 
   private recoveryAttempted = false;
+  private recoveryInFlight = false;
   private watchdogTimer: number | null = null;
 
   /** One-shot recovery: hard-reload the element and retry playback. */
   private recoverPlayback(previousError: string): void {
-    if (this.destroyed) return;
+    if (this.destroyed || this.recoveryInFlight) return;
     if (this.recoveryAttempted) {
       this.tryOfflineFallback(previousError);
       return;
     }
     this.recoveryAttempted = true;
+    this.recoveryInFlight = true;
     const url = getQuranComChapterAudioUrl(this.opts.reciterId, this.currentSurah);
     try {
+      this.audio.pause();
+      this.audio.removeAttribute('src');
+      this.audio.load();
       if (url) this.audio.src = url;
       this.audio.preload = 'auto';
       this.audio.load();
       const p = this.audio.play();
       if (p) {
-        p.catch(() => {
+        p.then(() => {
+          this.recoveryInFlight = false;
+          this.startWatchdog();
+        }).catch(() => {
+          this.recoveryInFlight = false;
           if (!this.destroyed) this.tryOfflineFallback(previousError);
         });
+      } else {
+        this.recoveryInFlight = false;
+        this.startWatchdog();
       }
     } catch {
+      this.recoveryInFlight = false;
       this.tryOfflineFallback(previousError);
     }
   }
@@ -447,22 +464,27 @@ export class SurahStreamPlayer {
    * produced progress (no `play` event, currentTime frozen at 0). Retry once,
    * then surface a real error instead of leaving the UI stuck on ayah 1.
    */
-  private startWatchdog(_url: string): void {
+  private startWatchdog(): void {
     if (this.watchdogTimer != null) {
       window.clearTimeout(this.watchdogTimer);
       this.watchdogTimer = null;
     }
+    const initialTime = Number.isFinite(this.audio.currentTime) ? this.audio.currentTime : 0;
     this.watchdogTimer = window.setTimeout(() => {
       this.watchdogTimer = null;
       if (this.destroyed) return;
-      // Only intervene if playback never actually started — a user-initiated
-      // pause must not be overridden.
-      if (this.everPlayed || this.audio.currentTime > 0) return;
+      // A `play` event only means playback was requested; browsers can emit it
+      // and then remain indefinitely at the first frame. Require measurable
+      // decoder progress before considering startup successful.
+      const progressed = this.audio.currentTime > initialTime + 0.05;
+      if (progressed) return;
+      // Do not override a deliberate pause after playback genuinely advanced.
+      if (this.audio.paused && this.everPlayed && initialTime > 0.05) return;
       const msg = this.audio.error?.message || 'Playback did not start';
       this.diagnostics.lastError = msg;
       console.warn('[SurahStream] watchdog: stalled start —', msg);
       this.recoverPlayback(msg);
-    }, 6000);
+    }, 8000);
   }
 
 
@@ -534,6 +556,7 @@ export class SurahStreamPlayer {
    */
   private async loadSurah(surahNumber: number, seekToAyah?: number): Promise<void> {
     if (this.destroyed) return;
+    const loadGeneration = ++this.loadGeneration;
 
     this.currentSurah = surahNumber;
     this.lastReportedAyah = -1;
@@ -555,18 +578,15 @@ export class SurahStreamPlayer {
     // browser still grants background continuation rights; awaiting Cache API
     // inside `ended` can miss that window after ~2 surahs on iOS/Android.
     let sourceToBind = immediateAudioUrl;
-    let blobUrlBound = this.takePreparedBlobUrl(immediateAudioUrl);
+    const blobUrlBound = this.takePreparedBlobUrl(immediateAudioUrl);
     if (blobUrlBound) {
       sourceToBind = blobUrlBound;
-    } else if (!this.audio.currentSrc) {
-      try {
-          const blobUrl = await this.createOfflineObjectUrl(immediateAudioUrl);
-        if (blobUrl && !this.destroyed) {
-          sourceToBind = blobUrl;
-          blobUrlBound = blobUrl;
-        }
-      } catch { /* fall through to network URL */ }
     } else {
+      // On initial startup `currentSrc` can remain empty briefly even though
+      // `src` is already assigned and play() is pending. Awaiting Cache API
+      // here and swapping the source races that first play request, causing
+      // intermittent AbortError/silent stalls. Keep the synchronously-bound
+      // source and only prepare cached blobs for later chapter handoffs.
       this.prepareOfflineBlobUrl(immediateAudioUrl, surahNumber);
     }
     if (this.destroyed) {
@@ -596,10 +616,12 @@ export class SurahStreamPlayer {
       // gate playback on it.
       try {
         const fetched = await fetchChapterAudio(this.opts.reciterId, surahNumber);
-        if (this.destroyed) return;
+        if (this.destroyed || loadGeneration !== this.loadGeneration) return;
         if (fetched) cached = fetched;
       } catch {}
     }
+
+    if (loadGeneration !== this.loadGeneration) return;
 
     if (!cached) {
       const msg = 'Audio is playing, but verse highlighting is unavailable.';
