@@ -231,6 +231,16 @@ export class SurahStreamPlayer {
     }
 
     this.opts.onTrackChange?.({ surahNumber: this.currentSurah, ayahNumber: this.opts.ayahStart });
+
+    // Chapter files from the QDC mirrors start directly on ayah 1, so play
+    // the standalone Bismillah clip first (inside the user gesture) and hand
+    // off to the chapter file when it ends.
+    if (this.startBismillahPreroll(this.currentSurah, this.opts.ayahStart)) {
+      this.prepareUpcomingOfflineSurahs(this.currentSurah);
+      void fetchChapterAudio(this.opts.reciterId, this.currentSurah).catch(() => {});
+      return;
+    }
+
     // Bind a network source synchronously inside the user gesture so iOS
     // grants playback permission. We swap to the merged offline blob
     // moments later if the entire range turned out to be downloaded.
@@ -251,6 +261,44 @@ export class SurahStreamPlayer {
 
     this.prepareUpcomingOfflineSurahs(this.currentSurah);
     void this.loadSurah(this.currentSurah, this.opts.ayahStart);
+  }
+
+  /**
+   * Play the standalone Bismillah (1:1) clip ahead of a chapter file that
+   * doesn't contain it. Returns true when a pre-roll was started.
+   */
+  private startBismillahPreroll(surahNumber: number, ayahStart: number): boolean {
+    if ((ayahStart ?? 1) > 1) return false;
+    if (surahNumber === 1 || surahNumber === 9 || surahNumber < 1 || surahNumber > 114) return false;
+    if (chapterIncludesBismillah(this.opts.reciterId, surahNumber)) return false;
+    const clip = getBismillahClipUrl(this.opts.reciterId);
+    if (!clip) return false;
+
+    this.currentSurah = surahNumber;
+    this.prerollActive = true;
+    this.prerollTarget = { surah: surahNumber, ayah: 1 };
+    this.lastReportedAyah = -1;
+    const bound = this.bindSource(clip);
+    if (!bound) {
+      try {
+        this.audio.load();
+        this.audio.currentTime = 0;
+      } catch {}
+    }
+    this.playNow('bismillah preroll');
+    this.startWatchdog();
+    return true;
+  }
+
+  /** Bismillah clip finished — hand off to the real chapter file. */
+  private finishBismillahPreroll(): void {
+    const target = this.prerollTarget;
+    this.prerollActive = false;
+    this.prerollTarget = null;
+    if (!target) return;
+    void this.loadSurah(target.surah, target.ayah);
+  }
+
   }
 
   pause(): void {
