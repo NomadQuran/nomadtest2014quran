@@ -742,7 +742,8 @@ export class SurahStreamPlayer {
   }
 
   private handleTimeUpdate(): void {
-    if (this.destroyed) return;
+    if (this.destroyed || this.prerollActive) return;
+
 
     // Halfway-mark deeper prefetch — by this point the next surah's
     // timings + MP3 should already be cached, but reissue the request
