@@ -899,6 +899,10 @@ export class SurahStreamPlayer {
 
   private handleEnded(): void {
     if (this.destroyed) return;
+    if (this.prerollActive) {
+      this.finishBismillahPreroll();
+      return;
+    }
     this.advanceToNextSurah();
   }
 
@@ -909,7 +913,9 @@ export class SurahStreamPlayer {
       if (this.opts.loop || this.currentRangeRepeat < rangeTotal) {
         this.currentRangeRepeat += 1;
         this.opts.onRangeRepeatChange?.(this.currentRangeRepeat, rangeTotal);
-        this.loadSurah(this.opts.surahStart, this.opts.ayahStart);
+        if (!this.startBismillahPreroll(this.opts.surahStart, this.opts.ayahStart)) {
+          this.loadSurah(this.opts.surahStart, this.opts.ayahStart);
+        }
       } else {
         this.opts.onEnded?.();
       }
@@ -922,6 +928,11 @@ export class SurahStreamPlayer {
     }
     // Synchronous load+play inside `ended` handler — browsers grant
     // continuation rights here, exactly like inside a user gesture.
+    if (this.startBismillahPreroll(next, 1)) {
+      this.opts.onTrackChange?.({ surahNumber: next, ayahNumber: 1 });
+      return;
+    }
     this.loadSurah(next, 1);
   }
+
 }
