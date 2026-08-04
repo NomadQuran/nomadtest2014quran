@@ -76,6 +76,8 @@ export class SurahStreamPlayer {
   private qcomSurah: number = -1;
   /** Tracks which upcoming surahs we've already kicked off prefetches for. */
   private prefetchedSurahs = new Set<number>();
+  /** Invalidates async timing loads from an older chapter transition. */
+  private loadGeneration = 0;
   /** Have we triggered the deeper "halfway" prefetch for the current surah? */
   private deepPrefetchFired = false;
   /** Blob URL currently bound to the audio element (if served from offline cache). */
@@ -554,6 +556,7 @@ export class SurahStreamPlayer {
    */
   private async loadSurah(surahNumber: number, seekToAyah?: number): Promise<void> {
     if (this.destroyed) return;
+    const loadGeneration = ++this.loadGeneration;
 
     this.currentSurah = surahNumber;
     this.lastReportedAyah = -1;
@@ -575,7 +578,7 @@ export class SurahStreamPlayer {
     // browser still grants background continuation rights; awaiting Cache API
     // inside `ended` can miss that window after ~2 surahs on iOS/Android.
     let sourceToBind = immediateAudioUrl;
-    let blobUrlBound = this.takePreparedBlobUrl(immediateAudioUrl);
+    const blobUrlBound = this.takePreparedBlobUrl(immediateAudioUrl);
     if (blobUrlBound) {
       sourceToBind = blobUrlBound;
     } else {
@@ -613,10 +616,12 @@ export class SurahStreamPlayer {
       // gate playback on it.
       try {
         const fetched = await fetchChapterAudio(this.opts.reciterId, surahNumber);
-        if (this.destroyed) return;
+        if (this.destroyed || loadGeneration !== this.loadGeneration) return;
         if (fetched) cached = fetched;
       } catch {}
     }
+
+    if (loadGeneration !== this.loadGeneration) return;
 
     if (!cached) {
       const msg = 'Audio is playing, but verse highlighting is unavailable.';
