@@ -95,6 +95,9 @@ export class SurahStreamPlayer {
   private loopingRangeRestart = false;
   /** How many full-range plays we've completed (1-based counter of current pass). */
   private currentRangeRepeat = 1;
+  /** Bismillah pre-roll: playing the standalone 1:1 clip before a chapter file. */
+  private prerollActive = false;
+  private prerollTarget: { surah: number; ayah: number } | null = null;
   // Bound listener references so we can remove them on stop().
   private everPlayed = false;
   private onPlayListener = () => { this.everPlayed = true; if (!this.destroyed) this.opts.onPlay?.(); };
