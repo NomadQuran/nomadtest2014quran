@@ -299,7 +299,7 @@ export class SurahStreamPlayer {
     void this.loadSurah(target.surah, target.ayah);
   }
 
-  }
+
 
   pause(): void {
     this.audio.pause();
