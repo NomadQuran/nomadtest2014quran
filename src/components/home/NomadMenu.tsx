@@ -503,11 +503,24 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
 
           {/* Daily Ayah */}
           <TabsContent value="daily" className="flex-1 overflow-y-auto pb-8 scrollbar-none">
-            {loadingAyah ? (
-              <div className="flex items-center justify-center py-20">
-                <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            {loadingAyah && !dailyAyah ? (
+              <div
+                className="rounded-2xl border border-border/60 p-6 max-w-sm mx-auto shadow-soft animate-pulse"
+                style={{
+                  backgroundColor: 'hsl(var(--card) / 0.55)',
+                  backdropFilter: 'blur(14px)',
+                  WebkitBackdropFilter: 'blur(14px)',
+                }}
+              >
+                <div className="h-3 w-20 rounded bg-muted/40 mb-2" />
+                <div className="h-4 w-40 rounded bg-muted/40 mb-6" />
+                <div className="h-6 w-full rounded bg-muted/30 mb-3" />
+                <div className="h-6 w-4/5 ml-auto rounded bg-muted/30 mb-6" />
+                <div className="h-3 w-full rounded bg-muted/25 mb-2" />
+                <div className="h-3 w-3/4 rounded bg-muted/25" />
               </div>
             ) : dailyAyah ? (
+
               <div
                 className="rounded-2xl border border-border/60 p-6 cursor-pointer hover:border-primary/30 transition-all max-w-sm mx-auto shadow-soft"
                 style={{
