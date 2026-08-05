@@ -128,7 +128,22 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
   const [loadingAyah, setLoadingAyah] = useState(false);
   const [folders, setFolders] = useState<BookmarkFolder[]>([]);
   const [folderItems, setFolderItems] = useState<FolderItem[]>([]);
-  const [openFolderIds, setOpenFolderIds] = useState<Set<string>>(new Set());
+  const [openFolderIds, setOpenFolderIds] = useState<Set<string>>(() => {
+    try {
+      const raw = localStorage.getItem('nomad-menu-open-folders');
+      return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+    } catch {
+      return new Set();
+    }
+  });
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    try {
+      return localStorage.getItem('nomad-menu-tab') || 'daily';
+    } catch {
+      return 'daily';
+    }
+  });
+
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [editingFolder, setEditingFolder] = useState<BookmarkFolder | null>(null);
