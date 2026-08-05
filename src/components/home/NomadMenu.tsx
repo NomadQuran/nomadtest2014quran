@@ -404,9 +404,13 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
       const next = new Set(prev);
       if (next.has(folderId)) next.delete(folderId);
       else next.add(folderId);
+      try {
+        localStorage.setItem('nomad-menu-open-folders', JSON.stringify([...next]));
+      } catch {}
       return next;
     });
   };
+
 
   if (!open) return null;
 
