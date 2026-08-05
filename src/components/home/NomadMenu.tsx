@@ -497,7 +497,14 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
         </div>
 
         {/* Tabs */}
-        <Tabs defaultValue="daily" className="flex-1 flex flex-col px-4 overflow-hidden">
+        <Tabs
+          value={activeTab}
+          onValueChange={(v) => {
+            setActiveTab(v);
+            try { localStorage.setItem('nomad-menu-tab', v); } catch {}
+          }}
+          className="flex-1 flex flex-col px-4 overflow-hidden"
+        >
           <TabsList
             className="w-full h-12 p-1 rounded-2xl border border-border/60 mb-4 shadow-soft"
             style={{
