@@ -219,9 +219,15 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     }
   }, [today]);
 
+  // Prefetch on mount (not just when opened) so the card is ready instantly
   useEffect(() => {
-    if (open) loadDailyAyah();
-  }, [open, loadDailyAyah]);
+    const idle = (cb: () => void) =>
+      'requestIdleCallback' in window
+        ? (window as unknown as { requestIdleCallback: (c: () => void) => number }).requestIdleCallback(cb)
+        : window.setTimeout(cb, 200);
+    idle(() => { loadDailyAyah(); });
+  }, [loadDailyAyah]);
+
 
   // History
   const history = useMemo(() => {
