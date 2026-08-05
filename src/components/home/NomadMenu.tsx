@@ -128,7 +128,22 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
   const [loadingAyah, setLoadingAyah] = useState(false);
   const [folders, setFolders] = useState<BookmarkFolder[]>([]);
   const [folderItems, setFolderItems] = useState<FolderItem[]>([]);
-  const [openFolderIds, setOpenFolderIds] = useState<Set<string>>(new Set());
+  const [openFolderIds, setOpenFolderIds] = useState<Set<string>>(() => {
+    try {
+      const raw = localStorage.getItem('nomad-menu-open-folders');
+      return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+    } catch {
+      return new Set();
+    }
+  });
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    try {
+      return localStorage.getItem('nomad-menu-tab') || 'daily';
+    } catch {
+      return 'daily';
+    }
+  });
+
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [editingFolder, setEditingFolder] = useState<BookmarkFolder | null>(null);
@@ -389,9 +404,13 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
       const next = new Set(prev);
       if (next.has(folderId)) next.delete(folderId);
       else next.add(folderId);
+      try {
+        localStorage.setItem('nomad-menu-open-folders', JSON.stringify([...next]));
+      } catch {}
       return next;
     });
   };
+
 
   if (!open) return null;
 
@@ -478,7 +497,14 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
         </div>
 
         {/* Tabs */}
-        <Tabs defaultValue="daily" className="flex-1 flex flex-col px-4 overflow-hidden">
+        <Tabs
+          value={activeTab}
+          onValueChange={(v) => {
+            setActiveTab(v);
+            try { localStorage.setItem('nomad-menu-tab', v); } catch {}
+          }}
+          className="flex-1 flex flex-col px-4 overflow-hidden"
+        >
           <TabsList
             className="w-full h-12 p-1 rounded-2xl border border-border/60 mb-4 shadow-soft"
             style={{
