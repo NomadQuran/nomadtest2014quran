@@ -6,6 +6,7 @@ import MiniPlayer from "@/components/layout/MiniPlayer";
 import { LessonSelector } from "@/components/noorani/LessonSelector";
 import { LessonViewer } from "@/components/noorani/LessonViewer";
 import { ProgressBar } from "@/components/noorani/ProgressBar";
+import { ResourceLibrary } from "@/components/noorani/ResourceLibrary";
 import { Button } from "@/components/ui/button";
 import { NOORANI_CURRICULUM } from "@/data/nooraniCurriculum";
 import { useNoorani } from "@/context/NooraniContext";
