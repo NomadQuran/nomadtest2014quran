@@ -539,15 +539,21 @@ const lesson15: NooraniLesson = {
   prerequisites: [4, 7],
   theory: [
     { id: "l15-t1", title: "Shaddah + Madd Letter", titleAr: "التَّشْدِيدُ مَعَ حُرُوفِ الْمَدِّ", content: "When a letter with Shaddah is followed by a Madd letter, pronounce the doubled letter, then extend the Madd for 2 counts.", example: "قَالَّ = qaalla (crisp ll + extended aa)", exampleAr: "قَالَّ", audioKey: "lesson-15/shaddah-madd" },
+    { id: "l15-t2", title: "Madd Before a Shaddah", titleAr: "الْمَدُّ قَبْلَ الشَّدَّةِ", content: "When a Madd letter is followed by a doubled letter, the Madd becomes Madd Lazim and is held for 6 counts.", example: "الضَّالِّينَ = ad-daalleen (6 counts)", exampleAr: "الضَّالِّينَ", audioKey: "lesson-15/madd-lazim" },
+    { id: "l15-t3", title: "Counting Consistently", titleAr: "ثَبَاتُ الْمِقْدَارِ", content: "Choose one counting speed and keep it for the whole recitation. Inconsistent madd lengths are the most common beginner error.", example: "2 counts everywhere for natural madd", exampleAr: "حَرَكَتَانِ", audioKey: "lesson-15/consistency" },
   ],
   practiceWords: [
     { arabic: "قَالَّ", transliteration: "qaalla", translation: "he said", audioKey: "lesson-15/qaalla" },
     { arabic: "صَامَّ", transliteration: "saamma", translation: "fasting", audioKey: "lesson-15/saamma" },
     { arabic: "كَرُومٌ", transliteration: "karoomun", translation: "generous", audioKey: "lesson-15/karoom" },
     { arabic: "قَدِيرٌ", transliteration: "qadeerun", translation: "powerful", audioKey: "lesson-15/qadeer" },
+    { arabic: "الضَّالِّينَ", transliteration: "ad-daalleen", translation: "the astray", audioKey: "lesson-15/daalleen", tajweedNotes: "Madd Lazim — 6 counts" },
+    { arabic: "الْحَاقَّةُ", transliteration: "al-haaqqatu", translation: "the inevitable", audioKey: "lesson-15/haaqqa", tajweedNotes: "Madd Lazim — 6 counts" },
   ],
   exercises: [
     { id: "l15-e1", type: "multiple-choice", question: "In 'قَالَّ', how many counts for the Madd?", questionAr: "في 'قال'، كم عدد حركات المد؟", options: [{ id: "a", text: "1 count", isCorrect: false }, { id: "b", text: "2 counts", isCorrect: true }, { id: "c", text: "4 counts", isCorrect: false }, { id: "d", text: "6 counts", isCorrect: false }], points: 10 },
+    { id: "l15-e2", type: "multiple-choice", question: "How long is the Madd in 'الضَّالِّينَ'?", questionAr: "كم مقدار المد في 'الضالّين'؟", options: [{ id: "a", text: "2 counts", isCorrect: false }, { id: "b", text: "4 counts", isCorrect: false }, { id: "c", text: "6 counts", isCorrect: true }, { id: "d", text: "No madd", isCorrect: false }], points: 10, hint: "A Madd letter followed by a Shaddah is Madd Lazim" },
+    { id: "l15-e3", type: "recite", question: "Recite 'الضَّالِّينَ' holding the madd for six counts", questionAr: "اقرأ 'الضالّين' بمد ست حركات", points: 15 },
   ],
 };
 
