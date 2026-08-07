@@ -477,15 +477,21 @@ const lesson13: NooraniLesson = {
   prerequisites: [7, 8],
   theory: [
     { id: "l13-t1", title: "Shaddah + Sukoon Combination", titleAr: "التَّشْدِيدُ مَعَ السُّكُونِ", content: "When a letter with Shaddah is followed by a Sukoon letter, pronounce the doubled letter crisply, then move to the next letter without vowel.", example: "قَدَّرَ = qaddara (crisp dd, then r with sukoon)", exampleAr: "قَدَّرَ", audioKey: "lesson-13/shaddah-sukoon" },
+    { id: "l13-t2", title: "Sukoon Before Shaddah", titleAr: "السُّكُونُ قَبْلَ الشَّدَّةِ", content: "A Sukoon letter can also come immediately before a doubled letter. Close the first letter fully, then press into the doubled letter without a pause.", example: "يَسْتَّهْزِئُ style: أَمْدَّ", exampleAr: "وَٱلْحَقُّ", audioKey: "lesson-13/sukoon-before" },
+    { id: "l13-t3", title: "Keep the Rhythm Even", titleAr: "المُحَافَظَةُ عَلَى الإِيقَاعِ", content: "Do not lengthen a Sukoon letter to \"make room\" for the Shaddah. Each letter keeps its own weight — only the doubled letter is held.", example: "شَكَّرَ, not شَاكَّرَ", exampleAr: "شَكَّرَ", audioKey: "lesson-13/rhythm" },
   ],
   practiceWords: [
     { arabic: "قَدَّرَ", transliteration: "qaddara", translation: "he decreed", audioKey: "lesson-13/qaddara" },
     { arabic: "شَكَّرَ", transliteration: "shakkara", translation: "he thanked", audioKey: "lesson-13/shakkara" },
     { arabic: "عَزَّزَ", transliteration: "azzaza", translation: "he strengthened", audioKey: "lesson-13/azzaza" },
     { arabic: "بَكَّرَ", transliteration: "bakkara", translation: "he came early", audioKey: "lesson-13/bakkara" },
+    { arabic: "وَٱلْحَقُّ", transliteration: "wal-haqqu", translation: "and the truth", audioKey: "lesson-13/walhaqq", tajweedNotes: "Sukoon on ل, Shaddah on ق" },
+    { arabic: "مُسْتَّقِرٌّ", transliteration: "mustaqirrun", translation: "settled", audioKey: "lesson-13/mustaqirr", tajweedNotes: "Sukoon then Shaddah at the end" },
   ],
   exercises: [
     { id: "l13-e1", type: "multiple-choice", question: "In 'قَدَّرَ', how is the second letter pronounced?", questionAr: "في 'قدر'، كيف ينطق الحرف الثاني؟", options: [{ id: "a", text: "Once with fatha", isCorrect: false }, { id: "b", text: "Twice: crisp then with fatha", isCorrect: true }, { id: "c", text: "Once with sukoon", isCorrect: false }, { id: "d", text: "Skipped", isCorrect: false }], points: 10 },
+    { id: "l13-e2", type: "multiple-choice", question: "Should a Sukoon letter be lengthened before a Shaddah?", questionAr: "هل يُمَدُّ الحرف الساكن قبل المشدد؟", options: [{ id: "a", text: "Yes, always", isCorrect: false }, { id: "b", text: "No, keep its normal weight", isCorrect: true }, { id: "c", text: "Only for Noon", isCorrect: false }, { id: "d", text: "Only when stopping", isCorrect: false }], points: 10 },
+    { id: "l13-e3", type: "recite", question: "Recite 'وَٱلْحَقُّ' with a clean sukoon and firm shaddah", questionAr: "اقرأ 'والحقّ' بسكون واضح وشدة قوية", points: 15 },
   ],
 };
 
