@@ -508,15 +508,21 @@ const lesson14: NooraniLesson = {
   prerequisites: [13],
   theory: [
     { id: "l14-t1", title: "Two Consecutive Shaddahs", titleAr: "تَشْدِيدَانِ مُتَتَالِيَانِ", content: "When two consecutive letters both have Shaddah, pronounce each one clearly: first doubled letter crisp+vowel, then second doubled letter crisp+vowel.", example: "يَتَبَدَّلُ = yatabaddalu", exampleAr: "يَتَبَدَّلُ", audioKey: "lesson-14/consecutive" },
+    { id: "l14-t2", title: "Breath Control", titleAr: "التَّحَكُّمُ فِي النَّفَسِ", content: "Consecutive doubled letters need steady airflow. Take a full breath before the word so you do not weaken the second Shaddah.", example: "إِنَّا كُلَّ", exampleAr: "إِنَّا كُلَّ", audioKey: "lesson-14/breath" },
+    { id: "l14-t3", title: "Doubled Noon and Meem Together", titleAr: "النُّونُ وَالمِيمُ المُشَدَّدَتَانِ", content: "When both doubled letters are Noon or Meem, each one gets its own two-count ghunnah. Do not merge them into a single long hum.", example: "إِنَّ مَّا style: عَمَّ / إِنَّ", exampleAr: "عَمَّ إِنَّ", audioKey: "lesson-14/double-ghunnah" },
   ],
   practiceWords: [
     { arabic: "يَتَبَدَّلُ", transliteration: "yatabaddalu", translation: "it changes", audioKey: "lesson-14/yatabaddalu" },
     { arabic: "يَتَكَرَّرُ", transliteration: "yatakarraru", translation: "it repeats", audioKey: "lesson-14/yatakarraru" },
     { arabic: "يَتَسَرَّعُ", transliteration: "yatasarra'u", translation: "it hastens", audioKey: "lesson-14/yatasarra" },
     { arabic: "يَتَقَدَّمُ", transliteration: "yataqaddamu", translation: "it advances", audioKey: "lesson-14/yataqaddamu" },
+    { arabic: "إِنَّا كُلَّ", transliteration: "innaa kulla", translation: "indeed We, every", audioKey: "lesson-14/innaa-kulla", tajweedNotes: "Ghunnah then doubled Laam" },
+    { arabic: "عَمَّ يَتَسَاءَلُونَ", transliteration: "'amma yatasaa'aloon", translation: "about what do they ask", audioKey: "lesson-14/amma", tajweedNotes: "Doubled Meem with ghunnah" },
   ],
   exercises: [
     { id: "l14-e1", type: "multiple-choice", question: "In 'يَتَبَدَّلُ', how many letters have Shaddah?", questionAr: "في 'يتبدل'، كم حرفاً مشدداً؟", options: [{ id: "a", text: "1", isCorrect: false }, { id: "b", text: "2", isCorrect: true }, { id: "c", text: "3", isCorrect: false }, { id: "d", text: "0", isCorrect: false }], points: 10 },
+    { id: "l14-e2", type: "multiple-choice", question: "Two doubled Noons in a row require:", questionAr: "النونان المشددتان المتتاليتان تتطلبان:", options: [{ id: "a", text: "One long ghunnah for both", isCorrect: false }, { id: "b", text: "A separate 2-count ghunnah for each", isCorrect: true }, { id: "c", text: "No ghunnah", isCorrect: false }, { id: "d", text: "A pause between them", isCorrect: false }], points: 10 },
+    { id: "l14-e3", type: "recite", question: "Recite 'عَمَّ يَتَسَاءَلُونَ' with a full ghunnah", questionAr: "اقرأ 'عمّ يتساءلون' بغنة كاملة", points: 15 },
   ],
 };
 
