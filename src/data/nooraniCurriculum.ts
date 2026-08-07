@@ -332,15 +332,22 @@ const lesson8: NooraniLesson = {
   estimatedMinutes: 15,
   prerequisites: [7],
   theory: [
-    { id: "l8-t1", title: "Practice Makes Perfect", titleAr: "التَّدْرِيبُ", content: "Read each word carefully, pronouncing the doubled letter clearly.", example: "يُصَلُّونَ = yusalloona", exampleAr: "يُصَلُّونَ", audioKey: "lesson-8/practice-intro" },
+    { id: "l8-t1", title: "Practice Makes Perfect", titleAr: "التَّدْرِيبُ", content: "Read each word carefully, pronouncing the doubled letter clearly without rushing.", example: "يُصَلُّونَ = yusalloona", exampleAr: "يُصَلُّونَ", audioKey: "lesson-8/practice-intro" },
+    { id: "l8-t2", title: "Shaddah in the Middle vs End", titleAr: "الشَّدَّةُ فِي الوَسَطِ وَالآخِرِ", content: "A Shaddah in the middle of a word is always released with a harakah. A Shaddah at the end of a word is read fully when you continue, but held firmly when you stop.", example: "الحَقّ → al-haqq (when pausing)", exampleAr: "الحَقّ", audioKey: "lesson-8/middle-end" },
+    { id: "l8-t3", title: "Common Mistakes", titleAr: "أَخْطَاءٌ شَائِعَةٌ", content: "Two frequent errors: (1) reading the doubled letter only once, and (2) inserting a vowel between the two halves. Both change the meaning of the word.", example: "كَتَبَ (he wrote) vs كَتَّبَ (he made write)", exampleAr: "كَتَبَ / كَتَّبَ", audioKey: "lesson-8/mistakes" },
   ],
   practiceWords: [
     { arabic: "يُصَلُّونَ", transliteration: "yusalloona", translation: "they pray", audioKey: "lesson-8/yusalloona" },
     { arabic: "كَبَّرَ", transliteration: "kabbara", translation: "magnified", audioKey: "lesson-8/kabbara" },
     { arabic: "قَرَّبَ", transliteration: "qarraba", translation: "brought near", audioKey: "lesson-8/qarraba" },
+    { arabic: "الحَقُّ", transliteration: "al-haqqu", translation: "the truth", audioKey: "lesson-8/alhaqq" },
+    { arabic: "يُسَبِّحُ", transliteration: "yusabbihu", translation: "he glorifies", audioKey: "lesson-8/yusabbihu" },
+    { arabic: "طَيِّبٌ", transliteration: "tayyibun", translation: "good, pure", audioKey: "lesson-8/tayyib", tajweedNotes: "Doubled Yaa" },
   ],
   exercises: [
     { id: "l8-e1", type: "multiple-choice", question: "Identify the word with Shaddah", questionAr: "حدد الكلمة التي تحتوي على تشديد", options: [{ id: "a", text: "كَتَبَ", isCorrect: false }, { id: "b", text: "كَتَّبَ", isCorrect: true }, { id: "c", text: "كُتِبَ", isCorrect: false }, { id: "d", text: "يَكْتُبُ", isCorrect: false }], points: 10 },
+    { id: "l8-e2", type: "multiple-choice", question: "Which reading of 'قَرَّبَ' is correct?", questionAr: "أي قراءة لـ 'قرّب' صحيحة؟", options: [{ id: "a", text: "qa-ra-ba", isCorrect: false }, { id: "b", text: "qar-raba", isCorrect: true }, { id: "c", text: "qaa-raba", isCorrect: false }, { id: "d", text: "qar-ba", isCorrect: false }], points: 10 },
+    { id: "l8-e3", type: "recite", question: "Recite 'يُسَبِّحُ' with a clear doubled Baa", questionAr: "اقرأ 'يسبّح' بإظهار الباء المشددة", points: 15 },
   ],
 };
 
