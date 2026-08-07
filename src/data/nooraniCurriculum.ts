@@ -299,15 +299,24 @@ const lesson7: NooraniLesson = {
   estimatedMinutes: 20,
   prerequisites: [2, 5],
   theory: [
-    { id: "l7-t1", title: "What is Shaddah?", titleAr: "مَا هُوَ التَّشْدِيدُ؟", content: "Shaddah (ـّ) means the letter is pronounced twice: first with Sukoon, then with the vowel.", example: "بَّ = bba", exampleAr: "بَّ", audioKey: "lesson-7/shaddah-intro" },
+    { id: "l7-t1", title: "What is Shaddah?", titleAr: "مَا هُوَ التَّشْدِيدُ؟", content: "Shaddah (ـّ) means the letter is pronounced twice: first with Sukoon, then with the vowel. It is one letter written once but read as two.", example: "بَّ = b + ba", exampleAr: "بَّ", audioKey: "lesson-7/shaddah-intro" },
+    { id: "l7-t2", title: "How to Read a Shaddah", titleAr: "كَيْفَ نَقْرَأُ الشَّدَّةَ؟", content: "Press on the letter and hold it for a moment before releasing it with its harakah. Never separate the two halves with a pause.", example: "رَبَّنَا = rab-banaa", exampleAr: "رَبَّنَا", audioKey: "lesson-7/how-to-read" },
+    { id: "l7-t3", title: "Ghunnah on Noon and Meem", titleAr: "الغُنَّةُ فِي النُّونِ وَالمِيمِ", content: "When Noon or Meem carries Shaddah, hold a nasal sound (ghunnah) for about two counts through the nose.", example: "إِنَّ = inna (2-count ghunnah)", exampleAr: "إِنَّ", audioKey: "lesson-7/ghunnah" },
+    { id: "l7-t4", title: "Shaddah with Tanween", titleAr: "الشَّدَّةُ مَعَ التَّنْوِينِ", content: "A letter can carry Shaddah and Tanween together. Read the doubled letter, then the nunation sound.", example: "حَقٌّ = haqqun", exampleAr: "حَقٌّ", audioKey: "lesson-7/shaddah-tanween" },
   ],
   practiceWords: [
     { arabic: "بَرَّ", transliteration: "barra", translation: "righteous", audioKey: "lesson-7/barra" },
     { arabic: "صَدَّقَ", transliteration: "saddaqa", translation: "believed", audioKey: "lesson-7/saddaqa" },
     { arabic: "عَلَّمَ", transliteration: "allama", translation: "taught", audioKey: "lesson-7/allama" },
+    { arabic: "إِنَّ", transliteration: "inna", translation: "indeed", audioKey: "lesson-7/inna", tajweedNotes: "Ghunnah — 2 counts through the nose" },
+    { arabic: "ثُمَّ", transliteration: "thumma", translation: "then", audioKey: "lesson-7/thumma", tajweedNotes: "Ghunnah on doubled Meem" },
+    { arabic: "حَقٌّ", transliteration: "haqqun", translation: "truth", audioKey: "lesson-7/haqq", tajweedNotes: "Shaddah + Dammatayn" },
   ],
   exercises: [
     { id: "l7-e1", type: "multiple-choice", question: "What does Shaddah mean?", questionAr: "ماذا يعني التشديد؟", options: [{ id: "a", text: "Lengthen the vowel", isCorrect: false }, { id: "b", text: "Double the letter", isCorrect: true }, { id: "c", text: "Add a nasal sound", isCorrect: false }, { id: "d", text: "Skip the letter", isCorrect: false }], points: 10 },
+    { id: "l7-e2", type: "multiple-choice", question: "Which letters require a 2-count ghunnah when doubled?", questionAr: "أي حرفين يجب فيهما الغنة عند التشديد؟", options: [{ id: "a", text: "ب and ت", isCorrect: false }, { id: "b", text: "ن and م", isCorrect: true }, { id: "c", text: "ل and ر", isCorrect: false }, { id: "d", text: "س and ش", isCorrect: false }], points: 10 },
+    { id: "l7-e3", type: "multiple-choice", question: "How is 'رَبَّنَا' read correctly?", questionAr: "كيف تقرأ 'ربنا' بشكل صحيح؟", options: [{ id: "a", text: "ra-ba-naa", isCorrect: false }, { id: "b", text: "rab-banaa", isCorrect: true }, { id: "c", text: "raa-banaa", isCorrect: false }, { id: "d", text: "rab-naa", isCorrect: false }], points: 10 },
+    { id: "l7-e4", type: "recite", question: "Recite 'إِنَّ' holding the ghunnah for two counts", questionAr: "اقرأ 'إنّ' بغنة مقدار حركتين", points: 15 },
   ],
 };
 
