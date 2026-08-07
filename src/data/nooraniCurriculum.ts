@@ -572,13 +572,19 @@ const lesson16: NooraniLesson = {
     { id: "l16-t1", title: "Hamzatul Wasl", titleAr: "هَمْزَةُ الوَصْلِ", content: "Hamzatul Wasl (ٱ) is a silent Hamzah at the beginning of some words. It is pronounced when starting the word, but silent when continuing from the previous word.", example: "ٱلرَّحْمَٰنِ = ar-rahman (silent when continuing)", exampleAr: "ٱلرَّحْمَٰنِ", audioKey: "lesson-16/hamzatul-wasl" },
     { id: "l16-t2", title: "Small Letters", titleAr: "الحُرُوفُ الصَّغِيرَةُ", content: "The Quran contains small letters (superscript) above certain words: س (seen), م (meem), ل (laam). These indicate special rulings for recitation.", example: "س = stop, م = mandatory stop, ل = do not stop", exampleAr: "س = قف، م = وقف لازم، ل = لا تقف", audioKey: "lesson-16/small-letters" },
     { id: "l16-t3", title: "Sajdah Symbol", titleAr: "عَلَامَةُ السُّجُودِ", content: "The Sajdah symbol (۩) indicates a verse of prostration. When reciting this verse, the reader should perform a prostration (sujud).", example: "۩ = perform sujud", exampleAr: "۩ = اسجد", audioKey: "lesson-16/sajdah" },
+    { id: "l16-t4", title: "Stopping Signs (Waqf)", titleAr: "عَلَامَاتُ الوَقْفِ", content: "The Mushaf marks where to stop: مـ obligatory stop, لا do not stop, ج permissible stop, صلى better to continue, قلى better to stop, and ∴ ∴ stop at one of the two.", example: "لا = continue reading", exampleAr: "مـ / لا / ج / صلى / قلى", audioKey: "lesson-16/waqf-signs" },
+    { id: "l16-t5", title: "Silent Letters", titleAr: "الحُرُوفُ المَحْذُوفَةُ", content: "Some letters are written but not pronounced, marked with a small circle above them (like the Alif in أَنَا when continuing).", example: "أَنَا۠ = ana (Alif not read when continuing)", exampleAr: "أَنَا۠", audioKey: "lesson-16/silent-letters" },
   ],
   practiceWords: [
     { arabic: "ٱلْحَمْدُ", transliteration: "alhamdu", translation: "praise", audioKey: "lesson-16/alhamdu", tajweedNotes: "Hamzatul Wasl — silent when continuing" },
     { arabic: "ٱلرَّحْمَٰنِ", transliteration: "ar-rahman", translation: "the Merciful", audioKey: "lesson-16/rahman", tajweedNotes: "Hamzatul Wasl + Madd" },
+    { arabic: "أَنَا۠", transliteration: "ana", translation: "I", audioKey: "lesson-16/ana", tajweedNotes: "Silent Alif when continuing" },
+    { arabic: "ٱهْدِنَا", transliteration: "ihdinaa", translation: "guide us", audioKey: "lesson-16/ihdinaa", tajweedNotes: "Hamzatul Wasl read with Kasra when starting" },
   ],
   exercises: [
     { id: "l16-e1", type: "multiple-choice", question: "What is Hamzatul Wasl?", questionAr: "ما هي همزة الوصل؟", options: [{ id: "a", text: "A loud Hamzah always pronounced", isCorrect: false }, { id: "b", text: "A silent Hamzah at word start", isCorrect: true }, { id: "c", text: "A letter for emphasis", isCorrect: false }, { id: "d", text: "A stop symbol", isCorrect: false }], points: 10 },
+    { id: "l16-e2", type: "multiple-choice", question: "What does the sign 'لا' mean in the Mushaf?", questionAr: "ماذا تعني علامة 'لا' في المصحف؟", options: [{ id: "a", text: "Obligatory stop", isCorrect: false }, { id: "b", text: "Do not stop", isCorrect: true }, { id: "c", text: "Prostrate here", isCorrect: false }, { id: "d", text: "Repeat the verse", isCorrect: false }], points: 10 },
+    { id: "l16-e3", type: "multiple-choice", question: "What does a small circle above a letter mean?", questionAr: "ماذا تعني الدائرة الصغيرة فوق الحرف؟", options: [{ id: "a", text: "Lengthen the letter", isCorrect: false }, { id: "b", text: "The letter is not pronounced", isCorrect: true }, { id: "c", text: "Double the letter", isCorrect: false }, { id: "d", text: "Prostrate here", isCorrect: false }], points: 10 },
   ],
 };
 
