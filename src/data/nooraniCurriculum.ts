@@ -234,14 +234,23 @@ const lesson5: NooraniLesson = {
   prerequisites: [2, 3, 4],
   theory: [
     { id: "l5-t1", title: "What is Sukoon?", titleAr: "مَا هُوَ السُّكُونُ؟", content: "Sukoon (ـْ) is a small circle placed above a letter to indicate that the letter has no vowel.", example: "بْ = b (crisp, no vowel)", exampleAr: "بْ", audioKey: "lesson-5/sukoon-intro" },
+    { id: "l5-t2", title: "Closed vs Open Syllables", titleAr: "المَقْطَعُ المُغْلَقُ وَالمَفْتُوحُ", content: "A letter with a harakah followed by a letter with Sukoon forms a closed syllable. Read the two letters together in one push of breath — never break between them.", example: "أَبْ = ab (one syllable, not a-ba)", exampleAr: "أَبْ", audioKey: "lesson-5/syllables" },
+    { id: "l5-t3", title: "Qalqalah Letters", titleAr: "حُرُوفُ القَلْقَلَةِ", content: "Five letters gathered in قُطْبُ جَدٍّ (ق ط ب ج د) produce a slight echo or bounce when they carry Sukoon. Do not add a vowel to the echo.", example: "يَجْعَلُ = yaj'alu (light bounce on ج)", exampleAr: "يَجْعَلُ", audioKey: "lesson-5/qalqalah" },
+    { id: "l5-t4", title: "Sukoon at the End of a Word", titleAr: "السُّكُونُ فِي آخِرِ الكَلِمَةِ", content: "When you stop (waqf) on a word, the final letter is read with Sukoon even if it is written with a harakah. This is why stopping changes the sound of the last letter.", example: "نَعْبُدُ → نَعْبُدْ when pausing", exampleAr: "نَعْبُدْ", audioKey: "lesson-5/waqf-sukoon" },
   ],
   practiceWords: [
-    { arabic: "قُلْ", transliteration: "qul", translation: "say", audioKey: "lesson-5/qul" },
-    { arabic: "رَبَّ", transliteration: "rabba", translation: "Lord", audioKey: "lesson-5/rabba" },
-    { arabic: "الْحَمْدُ", transliteration: "alhamdu", translation: "praise", audioKey: "lesson-5/alhamdu" },
+    { arabic: "قُلْ", transliteration: "qul", translation: "say", audioKey: "lesson-5/qul", tajweedNotes: "Qalqalah on the final ل? No — ل is not a Qalqalah letter, read it crisply" },
+    { arabic: "الْحَمْدُ", transliteration: "alhamdu", translation: "praise", audioKey: "lesson-5/alhamdu", tajweedNotes: "Two sukoons: ل and م" },
+    { arabic: "يَجْعَلُ", transliteration: "yaj'alu", translation: "he makes", audioKey: "lesson-5/yajalu", tajweedNotes: "Qalqalah on ج" },
+    { arabic: "أَقْرَبُ", transliteration: "aqrabu", translation: "nearer", audioKey: "lesson-5/aqrabu", tajweedNotes: "Qalqalah on ق" },
+    { arabic: "مَرْيَمَ", transliteration: "maryama", translation: "Maryam", audioKey: "lesson-5/maryam", tajweedNotes: "Sukoon on ر — no rolling" },
+    { arabic: "أَنْعَمْتَ", transliteration: "an'amta", translation: "You bestowed", audioKey: "lesson-5/anamta" },
   ],
   exercises: [
     { id: "l5-e1", type: "multiple-choice", question: "What does Sukoon indicate?", questionAr: "ماذا يُشير إليه السكون؟", options: [{ id: "a", text: "Long vowel", isCorrect: false }, { id: "b", text: "No vowel", isCorrect: true }, { id: "c", text: "Double letter", isCorrect: false }, { id: "d", text: "Nasal sound", isCorrect: false }], points: 10 },
+    { id: "l5-e2", type: "multiple-choice", question: "Which set contains the Qalqalah letters?", questionAr: "أي مجموعة تحتوي على حروف القلقلة؟", options: [{ id: "a", text: "ق ط ب ج د", isCorrect: true }, { id: "b", text: "ا و ي", isCorrect: false }, { id: "c", text: "ص ض ط ظ", isCorrect: false }, { id: "d", text: "ي ن م و", isCorrect: false }], points: 10, hint: "Remember the phrase قُطْبُ جَدٍّ" },
+    { id: "l5-e3", type: "multiple-choice", question: "In 'أَقْرَبُ', which letter carries Sukoon?", questionAr: "في 'أقرب'، أي حرف يحمل السكون؟", options: [{ id: "a", text: "أ", isCorrect: false }, { id: "b", text: "ق", isCorrect: true }, { id: "c", text: "ر", isCorrect: false }, { id: "d", text: "ب", isCorrect: false }], points: 10 },
+    { id: "l5-e4", type: "recite", question: "Recite 'الْحَمْدُ' with both sukoons clearly", questionAr: "اقرأ 'الحمد' بإظهار السكونين", points: 15 },
   ],
 };
 
