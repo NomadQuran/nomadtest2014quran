@@ -6,3 +6,4 @@ export { LessonSelector } from "./LessonSelector";
 export { ProgressBar } from "./ProgressBar";
 export { LessonViewer } from "./LessonViewer";
 export { ReciteMic } from "./ReciteMic";
+export { ResourceLibrary } from "./ResourceLibrary";
