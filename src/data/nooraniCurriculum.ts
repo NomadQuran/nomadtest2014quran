@@ -266,16 +266,24 @@ const lesson6: NooraniLesson = {
   estimatedMinutes: 15,
   prerequisites: [1, 2],
   theory: [
-    { id: "l6-t1", title: "4 Positional Forms", titleAr: "أَشْكَالُ الحُرُوفِ الأَرْبَعَةُ", content: "Arabic letters have 4 forms: Isolated, Initial, Medial, and Final.", example: "ب = بـ / ـبـ / ـب", exampleAr: "ب = بـ / ـبـ / ـب", audioKey: "lesson-6/forms" },
-    { id: "l6-t2", title: "Non-connecting Letters", titleAr: "الحُرُوفُ غَيْرُ المُتَصِّلَةِ", content: "Six Arabic letters do not connect to the letter that follows them: ا د ذ ر ز و.", example: "دَارٌ = daarun", exampleAr: "دَارٌ", audioKey: "lesson-6/non-connecting" },
+    { id: "l6-t1", title: "4 Positional Forms", titleAr: "أَشْكَالُ الحُرُوفِ الأَرْبَعَةُ", content: "Arabic letters have 4 forms: Isolated, Initial, Medial, and Final. The skeleton of the letter stays the same — only the connectors change.", example: "ب = بـ / ـبـ / ـب", exampleAr: "ب = بـ / ـبـ / ـب", audioKey: "lesson-6/forms" },
+    { id: "l6-t2", title: "Non-connecting Letters", titleAr: "الحُرُوفُ غَيْرُ المُتَصِّلَةِ", content: "Six Arabic letters do not connect to the letter that follows them: ا د ذ ر ز و. They still connect to the letter before them.", example: "دَارٌ = daarun", exampleAr: "دَارٌ", audioKey: "lesson-6/non-connecting" },
+    { id: "l6-t3", title: "Letters That Change Shape Most", titleAr: "الحُرُوفُ الأَكْثَرُ تَغَيُّرًا", content: "Letters such as ه، ك، م، ي change noticeably between positions. Recognise the dots and the base shape rather than the whole outline.", example: "هـ / ـهـ / ـه / ه", exampleAr: "هـ ـهـ ـه ه", audioKey: "lesson-6/changing-shapes" },
+    { id: "l6-t4", title: "Reading Without Guessing", titleAr: "القِرَاءَةُ بِلَا تَخْمِينٍ", content: "Read letter by letter from right to left, sounding each letter with its harakah before joining them. Speed comes after accuracy.", example: "مَـ + كْـ + تَـ + بٌ = مَكْتَبٌ", exampleAr: "مَكْتَبٌ", audioKey: "lesson-6/no-guessing" },
   ],
   practiceWords: [
     { arabic: "مَكْتَبٌ", transliteration: "maktabun", translation: "desk", audioKey: "lesson-6/maktab" },
-    { arabic: "دَارٌ", transliteration: "daarun", translation: "house", audioKey: "lesson-6/daar" },
+    { arabic: "دَارٌ", transliteration: "daarun", translation: "house", audioKey: "lesson-6/daar", tajweedNotes: "د does not connect forward" },
     { arabic: "بَابٌ", transliteration: "baabun", translation: "door", audioKey: "lesson-6/baab" },
+    { arabic: "رَزَقَ", transliteration: "razaqa", translation: "he provided", audioKey: "lesson-6/razaqa", tajweedNotes: "ر and ز both break the join" },
+    { arabic: "وَرَدَ", transliteration: "warada", translation: "it came", audioKey: "lesson-6/warada", tajweedNotes: "Three non-connecting letters in a row" },
+    { arabic: "يَذْهَبُ", transliteration: "yadhhabu", translation: "he goes", audioKey: "lesson-6/yadhhabu" },
   ],
   exercises: [
     { id: "l6-e1", type: "multiple-choice", question: "Which of these is a non-connecting letter?", questionAr: "أي من هذه حرف غير متصل؟", options: [{ id: "a", text: "ب", isCorrect: false }, { id: "b", text: "د", isCorrect: true }, { id: "c", text: "ك", isCorrect: false }, { id: "d", text: "س", isCorrect: false }], points: 10 },
+    { id: "l6-e2", type: "multiple-choice", question: "How many positional forms does a connecting letter have?", questionAr: "كم شكلاً للحرف المتصل؟", options: [{ id: "a", text: "2", isCorrect: false }, { id: "b", text: "3", isCorrect: false }, { id: "c", text: "4", isCorrect: true }, { id: "d", text: "5", isCorrect: false }], points: 10 },
+    { id: "l6-e3", type: "multiple-choice", question: "In 'وَرَدَ', how many letters refuse to join the next letter?", questionAr: "في 'ورد'، كم حرفاً لا يتصل بما بعده؟", options: [{ id: "a", text: "1", isCorrect: false }, { id: "b", text: "2", isCorrect: false }, { id: "c", text: "3", isCorrect: true }, { id: "d", text: "0", isCorrect: false }], points: 10, hint: "و، ر، and د are all in the group ا د ذ ر ز و" },
+    { id: "l6-e4", type: "recite", question: "Read 'يَذْهَبُ' letter by letter, then joined", questionAr: "اقرأ 'يذهب' حرفاً حرفاً ثم موصولة", points: 15 },
   ],
 };
 
