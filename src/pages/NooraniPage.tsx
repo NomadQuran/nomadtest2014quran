@@ -103,6 +103,8 @@ export default function NooraniPage() {
           totalScore={totalScore}
         />
 
+        <ResourceLibrary />
+
         <LessonSelector
           lessons={NOORANI_CURRICULUM}
           activeLesson={activeLesson}
