@@ -431,6 +431,8 @@ const lesson11: NooraniLesson = {
   ],
   exercises: [
     { id: "l11-e1", type: "multiple-choice", question: "What happens when Meem Sakinah is followed by another Meem?", questionAr: "ماذا يحدث عندما تكون الميم الساكنة متبوعة بميم أخرى؟", options: [{ id: "a", text: "Izhar (clear)", isCorrect: false }, { id: "b", text: "Idgham (merge with ghunnah)", isCorrect: true }, { id: "c", text: "Ikhfa (hide)", isCorrect: false }, { id: "d", text: "Iqlab (change to noon)", isCorrect: false }], points: 10 },
+    { id: "l11-e2", type: "multiple-choice", question: "Which rule applies to Meem Sakinah before ب?", questionAr: "ما الحكم في الميم الساكنة قبل الباء؟", options: [{ id: "a", text: "Izhar Shafawi", isCorrect: false }, { id: "b", text: "Idgham Shafawi", isCorrect: false }, { id: "c", text: "Ikhfa Shafawi", isCorrect: true }, { id: "d", text: "Iqlab", isCorrect: false }], points: 10 },
+    { id: "l11-e3", type: "multiple-choice", question: "How many rules does Meem Sakinah have?", questionAr: "كم حكماً للميم الساكنة؟", options: [{ id: "a", text: "2", isCorrect: false }, { id: "b", text: "3", isCorrect: true }, { id: "c", text: "4", isCorrect: false }, { id: "d", text: "5", isCorrect: false }], points: 10 },
   ],
 };
 
