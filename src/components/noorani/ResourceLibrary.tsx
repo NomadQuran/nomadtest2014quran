@@ -32,10 +32,11 @@ export function ResourceLibrary() {
           <div>
             <h3 className="text-sm font-semibold text-foreground">Free Qa&apos;idah Library</h3>
             <p className="text-[11px] text-muted-foreground">
-              {NOORANI_RESOURCES.length} free books &amp; readers to study alongside the lessons
+              The complete Qa&apos;idah book, included in the app
             </p>
           </div>
         </div>
+
         {open ? (
           <ChevronUp className="w-4 h-4 text-muted-foreground" />
         ) : (
@@ -91,7 +92,10 @@ export function ResourceLibrary() {
                   </Button>
                   {res.downloadUrl && (
                     <Button asChild size="sm" variant="ghost" className="h-8 text-xs">
-                      <a href={res.downloadUrl} target="_blank" rel="noopener noreferrer">
+                      <a
+                        href={res.downloadUrl}
+                        download={`${res.id}.pdf`}
+                      >
                         <FileText className="w-3 h-3 mr-1.5" />
                         Download PDF
                       </a>
@@ -103,9 +107,10 @@ export function ResourceLibrary() {
           })}
 
           <p className="text-[10px] text-muted-foreground leading-relaxed pt-1">
-            All items are hosted externally and freely distributed by their publishers. Opening a link
-            leaves the app.
+            Freely distributed by its publisher and served from the app, so it works even on a slow
+            connection.
           </p>
+
         </div>
       </div>
     </Card>
