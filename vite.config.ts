@@ -184,6 +184,25 @@ export default defineConfig(({ mode }) => ({
               cacheableResponse: { statuses: [0, 200] },
             },
           },
+          {
+            // Lovable-hosted static assets (e.g. the Markaz al-Furqan
+            // Qa'idah PDF). Immutable URLs, so cache them permanently the
+            // first time the learner opens or downloads the book.
+            urlPattern: ({ url }) =>
+              url.pathname.startsWith("/__l5e/assets-v1/"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "lovable-assets-v1",
+              rangeRequests: true,
+              expiration: {
+                maxEntries: 50,
+                maxAgeSeconds: 60 * 60 * 24 * 365,
+              },
+              cacheableResponse: { statuses: [0, 200, 206] },
+            },
+          },
+
+
 
         ],
       },
