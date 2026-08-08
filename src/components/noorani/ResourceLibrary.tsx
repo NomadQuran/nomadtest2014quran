@@ -107,9 +107,10 @@ export function ResourceLibrary() {
           })}
 
           <p className="text-[10px] text-muted-foreground leading-relaxed pt-1">
-            Freely distributed by its publisher and served from the app, so it works even on a slow
-            connection.
+            Freely distributed by its publisher and served from the app. Once you open it the first
+            time it is cached on your device, so it keeps working offline.
           </p>
+
 
         </div>
       </div>
