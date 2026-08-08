@@ -92,7 +92,10 @@ export function ResourceLibrary() {
                   </Button>
                   {res.downloadUrl && (
                     <Button asChild size="sm" variant="ghost" className="h-8 text-xs">
-                      <a href={res.downloadUrl} target="_blank" rel="noopener noreferrer">
+                      <a
+                        href={res.downloadUrl}
+                        download={`${res.id}.pdf`}
+                      >
                         <FileText className="w-3 h-3 mr-1.5" />
                         Download PDF
                       </a>
@@ -104,9 +107,10 @@ export function ResourceLibrary() {
           })}
 
           <p className="text-[10px] text-muted-foreground leading-relaxed pt-1">
-            All items are hosted externally and freely distributed by their publishers. Opening a link
-            leaves the app.
+            Freely distributed by its publisher and served from the app, so it works even on a slow
+            connection.
           </p>
+
         </div>
       </div>
     </Card>
