@@ -73,10 +73,14 @@ export function ResourceLibrary() {
                       </p>
                     )}
                     <p className="text-[11px] text-muted-foreground mt-1">{res.publisher}</p>
+                    {res.quality && (
+                      <p className="text-[10px] text-primary/80 mt-0.5">{res.quality}</p>
+                    )}
                   </div>
                 </div>
 
                 <p className="text-xs text-foreground/80 leading-relaxed">{res.description}</p>
+
 
                 <div className="flex flex-wrap gap-2 pt-1">
                   <Button asChild size="sm" variant="secondary" className="h-8 text-xs">
