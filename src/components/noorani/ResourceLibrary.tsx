@@ -32,10 +32,11 @@ export function ResourceLibrary() {
           <div>
             <h3 className="text-sm font-semibold text-foreground">Free Qa&apos;idah Library</h3>
             <p className="text-[11px] text-muted-foreground">
-              {NOORANI_RESOURCES.length} free books &amp; readers to study alongside the lessons
+              The complete Qa&apos;idah book, included in the app
             </p>
           </div>
         </div>
+
         {open ? (
           <ChevronUp className="w-4 h-4 text-muted-foreground" />
         ) : (
