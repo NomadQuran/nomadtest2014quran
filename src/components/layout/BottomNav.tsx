@@ -50,14 +50,36 @@ const BottomNav: React.FC = () => {
               href={path}
               onClick={(e) => handleNav(e, path, idx)}
               className={cn(
-                "flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200",
-                isActive 
-                  ? "text-primary" 
+                "relative flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 rounded-xl select-none",
+                "transition-[color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                "active:scale-[0.92]",
+                isActive
+                  ? "text-primary"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Icon className="w-5 h-5" />
-              <span className="text-[10px] font-medium leading-none">{label}</span>
+              <span
+                className={cn(
+                  "pointer-events-none absolute inset-0 rounded-xl bg-primary/10",
+                  "transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  isActive ? "opacity-100 scale-100" : "opacity-0 scale-75"
+                )}
+              />
+              <Icon
+                className={cn(
+                  "w-5 h-5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
+                  isActive ? "-translate-y-px scale-110" : "scale-100"
+                )}
+                strokeWidth={isActive ? 2.4 : 2}
+              />
+              <span
+                className={cn(
+                  "text-[10px] leading-none transition-all duration-300",
+                  isActive ? "font-semibold opacity-100" : "font-medium opacity-80"
+                )}
+              >
+                {label}
+              </span>
             </a>
           );
         })}
