@@ -8,6 +8,7 @@ import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { cn } from '@/lib/utils';
 import { RangePlaybackState } from '@/context/AudioContext';
 import { applyTajweedMode } from '@/lib/tajweedRender';
+import { useTajweedFontVersion } from '@/hooks/useTajweedRender';
 
 interface AyahData {
   plainArabic: string;
