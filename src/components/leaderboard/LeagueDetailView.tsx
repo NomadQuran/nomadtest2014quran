@@ -18,7 +18,7 @@ import { CreateChallengeDialog } from './CreateChallengeDialog';
 import { LeagueChallengeCard } from './LeagueChallengeCard';
 import { PromoteMemberDialog } from './PromoteMemberDialog';
 import { supabase } from '@/integrations/supabase/client';
-import DOMPurify from 'dompurify';
+import { sanitizePlainText } from '@/lib/sanitizeText';
 import { cn } from '@/lib/utils';
 import {
   AlertDialog,
@@ -196,7 +196,7 @@ export const LeagueDetailView = ({
 
   const handleSendMessage = async () => {
     if (!chatInput.trim()) return;
-    const sanitized = DOMPurify.sanitize(chatInput.trim(), { ALLOWED_TAGS: [] });
+    const sanitized = sanitizePlainText(chatInput);
     if (!sanitized) return;
 
     const { error } = await supabase
