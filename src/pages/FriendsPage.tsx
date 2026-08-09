@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Users, UserPlus, Search, Share2, Copy, MessageCircle, Swords, Activity, Trophy, Flame, Zap, BookOpen, Check, X, Clock, ArrowLeft, Send, UserX, UserCheck, Flag, Star, Heart } from 'lucide-react';
 import Header from '@/components/layout/Header';
@@ -19,23 +19,33 @@ import { useLeagues } from '@/hooks/useLeagues';
 import { CreateLeagueDialog } from '@/components/leaderboard/CreateLeagueDialog';
 import { JoinLeagueDialog } from '@/components/leaderboard/JoinLeagueDialog';
 import { LeagueCardCompact } from '@/components/leaderboard/LeagueCardCompact';
-import { LeagueDetailView } from '@/components/leaderboard/LeagueDetailView';
 import { HalaqaActiveBanner } from '@/components/halaqa/HalaqaActiveBanner';
-import ChallengeQuiz from '@/components/social/ChallengeQuiz';
-import NamesOfAllahChallengeQuiz from '@/components/social/NamesOfAllahChallengeQuiz';
-import PillarsChallengeQuiz from '@/components/social/PillarsChallengeQuiz';
-import ImanChallengeQuiz from '@/components/social/ImanChallengeQuiz';
 import { surahList, surahMap } from '@/data/surahs';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useSearchParams } from 'react-router-dom';
-import { formatDistanceToNow } from 'date-fns';
-import DOMPurify from 'dompurify';
+import { formatRelativeTime } from '@/lib/relativeTime';
+import { sanitizePlainText } from '@/lib/sanitizeText';
 import ReportUserDialog from '@/components/social/ReportUserDialog';
 import ThemeMessageCard from '@/components/social/ThemeMessageCard';
 import { isThemeMessage } from '@/lib/themeShare';
 import AyahMessageCard from '@/components/social/AyahMessageCard';
 import { decodeAyahMessage, isAyahMessage } from '@/lib/ayahShare';
+
+/* Heavy, rarely-mounted fullscreen views load on demand so they stay out of
+   the Friends tab chunk (quizzes pull in course data, LeagueDetailView pulls
+   in DOMPurify + chat UI). */
+const ChallengeQuiz = lazy(() => import('@/components/social/ChallengeQuiz'));
+const NamesOfAllahChallengeQuiz = lazy(() => import('@/components/social/NamesOfAllahChallengeQuiz'));
+const PillarsChallengeQuiz = lazy(() => import('@/components/social/PillarsChallengeQuiz'));
+const ImanChallengeQuiz = lazy(() => import('@/components/social/ImanChallengeQuiz'));
+const LeagueDetailView = lazy(() =>
+  import('@/components/leaderboard/LeagueDetailView').then((m) => ({ default: m.LeagueDetailView }))
+);
+
+const LazyFullscreen: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <Suspense fallback={<div className="min-h-screen bg-background" />}>{children}</Suspense>
+);
 
 const FriendsPage: React.FC = () => {
   const { user, profile, isAuthenticated } = useProfile();
@@ -205,47 +215,47 @@ const FriendsPage: React.FC = () => {
     // 99 Names challenge (surah_number = 0)
     if (activeChallenge.surah_number === 0) {
       return (
-        <NamesOfAllahChallengeQuiz
+        <LazyFullscreen><NamesOfAllahChallengeQuiz
           sessionLimit={activeChallenge.session_limit}
           opponentName={opponent?.username || 'Opponent'}
           onComplete={async (finalScore) => {
             await submitScore(activeChallenge.id, finalScore);
           }}
           onClose={() => setActiveChallenge(null)}
-        />
+        /></LazyFullscreen>
       );
     }
 
     // 5 Pillars challenge (surah_number = -1)
     if (activeChallenge.surah_number === -1) {
       return (
-        <PillarsChallengeQuiz
+        <LazyFullscreen><PillarsChallengeQuiz
           sessionLimit={activeChallenge.session_limit}
           opponentName={opponent?.username || 'Opponent'}
           onComplete={async (finalScore) => {
             await submitScore(activeChallenge.id, finalScore);
           }}
           onClose={() => setActiveChallenge(null)}
-        />
+        /></LazyFullscreen>
       );
     }
 
     // 6 Articles of Iman challenge (surah_number = -2)
     if (activeChallenge.surah_number === -2) {
       return (
-        <ImanChallengeQuiz
+        <LazyFullscreen><ImanChallengeQuiz
           sessionLimit={activeChallenge.session_limit}
           opponentName={opponent?.username || 'Opponent'}
           onComplete={async (finalScore) => {
             await submitScore(activeChallenge.id, finalScore);
           }}
           onClose={() => setActiveChallenge(null)}
-        />
+        /></LazyFullscreen>
       );
     }
 
     return (
-      <ChallengeQuiz
+      <LazyFullscreen><ChallengeQuiz
         surahNumber={activeChallenge.surah_number}
         sessionLimit={activeChallenge.session_limit}
         opponentName={opponent?.username || 'Opponent'}
@@ -253,14 +263,14 @@ const FriendsPage: React.FC = () => {
           await submitScore(activeChallenge.id, finalScore);
         }}
         onClose={() => setActiveChallenge(null)}
-      />
+      /></LazyFullscreen>
     );
   }
 
   // League detail fullscreen view
   if (selectedLeague) {
     return (
-      <LeagueDetailView
+      <LazyFullscreen><LeagueDetailView
         league={selectedLeague}
         currentUserId={user!.id}
         onClose={() => setSelectedLeague(null)}
@@ -276,7 +286,7 @@ const FriendsPage: React.FC = () => {
         }}
         getMembers={getLeagueMembers}
         getLeaderboard={getLeagueLeaderboard}
-      />
+      /></LazyFullscreen>
     );
   }
 
@@ -586,7 +596,7 @@ const FriendsPage: React.FC = () => {
                         {getEventText(a.event_type, a.event_data)}
                       </p>
                       <p className="text-[10px] mt-1" style={{ color: 'hsl(var(--friends-studio-act-timestamp))' }}>
-                        {formatDistanceToNow(new Date(a.created_at), { addSuffix: true })}
+                        {formatRelativeTime(a.created_at)}
                       </p>
                     </div>
                     <span style={{ color: 'hsl(var(--friends-studio-act-icon))' }}>{getEventIcon(a.event_type)}</span>
@@ -997,7 +1007,7 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
 
   const handleSend = async () => {
     if (!input.trim()) return;
-    const sanitized = DOMPurify.sanitize(input.trim(), { ALLOWED_TAGS: [] });
+    const sanitized = sanitizePlainText(input);
     if (!sanitized) return;
     await sendMessage(sanitized);
     setInput('');
