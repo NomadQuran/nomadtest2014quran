@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { applyTajweedMode } from '@/lib/tajweedRender';
+import { useTajweedFontVersion } from '@/hooks/useTajweedRender';
 import ShareAyahDialog from './ShareAyahDialog';
 
 interface AyahCardProps {
