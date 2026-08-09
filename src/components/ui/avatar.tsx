@@ -2,6 +2,7 @@ import * as React from "react";
 import * as AvatarPrimitive from "@radix-ui/react-avatar";
 
 import { cn } from "@/lib/utils";
+import { isImagePreloaded, preloadImage } from "@/lib/imagePreload";
 
 const Avatar = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Root>,
@@ -15,13 +16,41 @@ const Avatar = React.forwardRef<
 ));
 Avatar.displayName = AvatarPrimitive.Root.displayName;
 
+/**
+ * Progressive avatar image: already-warmed bitmaps appear instantly, while
+ * first-time loads cross-fade in over the fallback instead of popping.
+ */
 const AvatarImage = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Image>,
   React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>
->(({ className, ...props }, ref) => (
-  <AvatarPrimitive.Image ref={ref} className={cn("aspect-square h-full w-full", className)} {...props} />
-));
-AvatarImage.displayName = AvatarPrimitive.Image.displayName;
+>(({ className, src, ...props }, ref) => {
+  const warm = typeof src === "string" && isImagePreloaded(src);
+  const [shown, setShown] = React.useState(warm);
+
+  React.useEffect(() => {
+    setShown(typeof src === "string" && isImagePreloaded(src));
+    if (typeof src === "string") void preloadImage(src);
+  }, [src]);
+
+  return (
+    <AvatarPrimitive.Image
+      ref={ref}
+      src={src}
+      loading="eager"
+      decoding="async"
+      onLoadingStatusChange={(status) => {
+        if (status === "loaded") setShown(true);
+      }}
+      className={cn(
+        "aspect-square h-full w-full transition-opacity duration-300 ease-out will-change-[opacity]",
+        shown ? "opacity-100" : "opacity-0",
+        className,
+      )}
+      {...props}
+    />
+  );
+});
+
 
 const AvatarFallback = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Fallback>,
