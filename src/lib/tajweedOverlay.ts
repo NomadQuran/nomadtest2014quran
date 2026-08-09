@@ -89,6 +89,7 @@ async function loadPageFont(pageNumber: number, mode: TajweedVariant = 'colrv1')
     document.fonts.add(fontFace);
 
     loadedFonts.add(fontName);
+    notifyTajweedFontsLoaded();
   } catch (err) {
     console.error(`Failed to load QCF V4 font for page ${pageNumber} (${mode}):`, err);
   } finally {
