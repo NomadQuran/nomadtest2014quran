@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { resolveAvatarUrl } from '@/lib/avatarPresets';
+import { preloadImages, warmPresetAvatars } from '@/lib/imagePreload';
 import { Users, UserPlus, Search, Share2, Copy, MessageCircle, Swords, Activity, Trophy, Flame, Zap, BookOpen, Check, X, Clock, ArrowLeft, Send, UserX, UserCheck, Flag, Star, Heart } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import { Button } from '@/components/ui/button';
@@ -67,6 +68,18 @@ const FriendsPage: React.FC = () => {
   const { leagues, loading: leaguesLoading, createLeague, joinLeague, leaveLeague, deleteLeague, getLeagueMembers, getLeagueLeaderboard } = useLeagues(user?.id);
   const { count: unreadCount, refetch: refetchTotalUnread } = useUnreadCount(user?.id);
   const { counts: unreadPerFriend, refetch: refetchUnread } = useUnreadPerFriend(user?.id);
+
+  // Warm every avatar referenced by the page's data as soon as it arrives, so
+  // faces are decoded before the list paints instead of popping in one by one.
+  useEffect(() => { warmPresetAvatars(); }, []);
+  useEffect(() => {
+    preloadImages([
+      ...friends.map(f => resolveAvatarUrl(f.avatar_url)),
+      ...pendingReceived.map(r => resolveAvatarUrl(r.profile?.avatar_url)),
+      ...pendingSent.map(r => resolveAvatarUrl(r.profile?.avatar_url)),
+      ...activities.map(a => resolveAvatarUrl(a.profile?.avatar_url)),
+    ]);
+  }, [friends, pendingReceived, pendingSent, activities]);
 
   const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
