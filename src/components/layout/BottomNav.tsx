@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { BookOpen, GraduationCap, Settings, BarChart3, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { prefetchRoute, prefetchTabRoutes } from '@/lib/routePrefetch';
+import { warmPresetAvatars } from '@/lib/imagePreload';
 
 const navItems = [
   { icon: BookOpen, label: 'Quran', path: '/' },
@@ -20,6 +21,7 @@ const BottomNav: React.FC = () => {
 
   React.useEffect(() => {
     prefetchTabRoutes();
+    warmPresetAvatars();
   }, []);
 
   const currentIdx = TAB_PATHS.indexOf(
