@@ -8,6 +8,7 @@ import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { cn } from '@/lib/utils';
 import { RangePlaybackState } from '@/context/AudioContext';
 import { applyTajweedMode } from '@/lib/tajweedRender';
+import { useTajweedFontVersion } from '@/hooks/useTajweedRender';
 
 interface AyahData {
   plainArabic: string;
@@ -68,11 +69,12 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
   const currentAyahNumber = focusedAyahIndex + 1;
   const currentAyah = ayahs[focusedAyahIndex];
   const isFatihaBismillah = surahNumber === 1 && currentAyahNumber === 1;
+  const tajweedFontVersion = useTajweedFontVersion();
   const focusTajweedHtml = useMemo(() => {
     if (!currentAyah?.tajweedHtml) return '';
     if (!currentAyah.hasTajweed || !useTajweed) return currentAyah.tajweedHtml;
     return applyTajweedMode(currentAyah.tajweedHtml, surahNumber, tajweedColorMode);
-  }, [currentAyah?.tajweedHtml, currentAyah?.hasTajweed, useTajweed, surahNumber, tajweedColorMode]);
+  }, [currentAyah?.tajweedHtml, currentAyah?.hasTajweed, useTajweed, surahNumber, tajweedColorMode, tajweedFontVersion]);
 
   const swipeHandlers = useSwipeGesture({
     onSwipeLeft: onGoNext,

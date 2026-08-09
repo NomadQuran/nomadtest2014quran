@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { applyTajweedMode } from '@/lib/tajweedRender';
+import { useTajweedFontVersion } from '@/hooks/useTajweedRender';
 import ShareAyahDialog from './ShareAyahDialog';
 
 interface AyahCardProps {
@@ -216,10 +217,11 @@ const AyahCard: React.FC<AyahCardProps> = ({
   //   bright background.
   // Routed through the centralized applyTajweedMode helper so every Quranic
   // ayah in the app uses the same render pipeline.
+  const tajweedFontVersion = useTajweedFontVersion();
   const tajweedHtml = useMemo(() => {
     if (!isTajweed || !useTajweed) return arabicText;
     return applyTajweedMode(arabicText, surahNumber, tajweedColorMode, { forceLight: isSolidOverride });
-  }, [isTajweed, useTajweed, arabicText, surahNumber, tajweedColorMode, isSolidOverride]);
+  }, [isTajweed, useTajweed, arabicText, surahNumber, tajweedColorMode, isSolidOverride, tajweedFontVersion]);
 
   // Staggered fade-in caused visible "cards popping in" stutter on surah open,
   // especially with content-visibility reflow + backdrop-blur. Disable it.
