@@ -12,6 +12,27 @@ const API_BASE = 'https://api.quran.com/api/v4';
 const loadedFonts = new Set<string>();
 const registeredFontFaces = new Set<string>();
 const fontLoadPromises = new Map<string, Promise<string>>();
+
+/**
+ * Subscribers notified whenever a new tajweed page font finishes loading.
+ * Needed because `toColrv2TajweedHtml` falls back to the light palette until
+ * the dark (COLRv2) font is actually loaded — consumers must re-render once
+ * it becomes available, otherwise dark mode silently shows light colors on a
+ * cold start.
+ */
+const fontLoadListeners = new Set<() => void>();
+
+export function subscribeTajweedFonts(cb: () => void): () => void {
+  fontLoadListeners.add(cb);
+  return () => fontLoadListeners.delete(cb);
+}
+
+function notifyTajweedFontsLoaded() {
+  fontLoadListeners.forEach((cb) => {
+    try { cb(); } catch { /* no-op */ }
+  });
+}
+
 /**
  * Font variant identifier:
  * - 'colrv1' (default): COLRv1 from /colrv1/ — quran.com light-theme palette.
