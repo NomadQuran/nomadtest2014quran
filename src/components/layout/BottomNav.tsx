@@ -2,6 +2,7 @@ import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BookOpen, GraduationCap, Settings, BarChart3, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { prefetchRoute, prefetchTabRoutes } from '@/lib/routePrefetch';
 
 const navItems = [
   { icon: BookOpen, label: 'Quran', path: '/' },
@@ -16,6 +17,10 @@ const TAB_PATHS = navItems.map((i) => i.path);
 const BottomNav: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
+
+  React.useEffect(() => {
+    prefetchTabRoutes();
+  }, []);
 
   const currentIdx = TAB_PATHS.indexOf(
     location.pathname.startsWith('/surah') ? '/' : location.pathname
@@ -49,6 +54,8 @@ const BottomNav: React.FC = () => {
               key={path}
               href={path}
               onClick={(e) => handleNav(e, path, idx)}
+              onPointerDown={() => prefetchRoute(path)}
+              onMouseEnter={() => prefetchRoute(path)}
               className={cn(
                 "relative flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 rounded-xl select-none",
                 "transition-[color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
