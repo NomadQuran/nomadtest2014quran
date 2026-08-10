@@ -201,12 +201,32 @@ export default defineConfig(({ mode }) => ({
               cacheableResponse: { statuses: [0, 200, 206] },
             },
           },
-
-
-
+          {
+            // Avatar images. Bundled presets live under /assets/ with
+            // content-hashed, immutable names; uploaded avatars come from
+            // the backend storage bucket. Both are cached persistently so
+            // Friends, leaderboards and leagues paint faces instantly on
+            // every subsequent open (survives reloads and app restarts).
+            urlPattern: ({ url, request }) =>
+              (request.destination === "image" ||
+                /\.(?:png|jpe?g|webp|avif|gif|svg)$/i.test(url.pathname)) &&
+              (url.pathname.startsWith("/assets/") ||
+                url.pathname.includes("/storage/v1/object/public/")),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "avatar-images-v1",
+              expiration: {
+                maxEntries: 400,
+                maxAgeSeconds: 60 * 60 * 24 * 180,
+                purgeOnQuotaError: true,
+              },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
         ],
       },
     }),
+
   ].filter(Boolean),
   resolve: {
     alias: {
