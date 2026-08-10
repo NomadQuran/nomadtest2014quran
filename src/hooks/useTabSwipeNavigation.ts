@@ -103,12 +103,20 @@ export const useTabSwipeNavigation = () => {
       if (dx < 0 && currentIdx < TAB_ORDER.length - 1) {
         // swipe left → next tab (forward animation)
         triggerHaptic('light');
-        navigate(TAB_ORDER[currentIdx + 1], { state: { swipeDir: 'forward' } });
+        // startTransition keeps the current page on screen while the next
+        // route's lazy chunk resolves, instead of flashing the Suspense
+        // fallback (which read as the page "popping out and back in").
+        startTransition(() => {
+          navigate(TAB_ORDER[currentIdx + 1], { state: { swipeDir: 'forward' } });
+        });
       } else if (dx > 0 && currentIdx > 0) {
         // swipe right → previous tab (back animation)
         triggerHaptic('light');
-        navigate(TAB_ORDER[currentIdx - 1], { state: { swipeDir: 'back' } });
+        startTransition(() => {
+          navigate(TAB_ORDER[currentIdx - 1], { state: { swipeDir: 'back' } });
+        });
       }
+
     };
 
     window.addEventListener('touchstart', onTouchStart, { passive: true });
