@@ -1607,18 +1607,16 @@ body:has(.fixed.inset-0.z-50) {
 
 /* ── Route / tab transitions ─────────────────────────────────────
    The wrapper is only present while the animation runs (see
-   PageTransition.tsx) and paints an opaque background so frosted
-   children keep blurring against a real surface. */
+   PageTransition.tsx). It stays fully transparent so the app's global
+   background image is never covered mid-animation. */
 .page-anim {
-  background-color: hsl(var(--background));
+  background-color: transparent;
   will-change: opacity, transform;
   transform: translateZ(0);
   backface-visibility: hidden;
-  /* Compositor-only animation: never let the transition trigger layout of
-     descendants (which is what produced the visible stutter). */
-  contain: paint;
   min-height: 100svh;
 }
+
 
 /* Small, purely translational movement + fade. No scale — scaling the whole
    page forces text re-rasterisation on every frame, the main source of jank
