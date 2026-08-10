@@ -223,8 +223,10 @@ export default defineConfig(({ mode }) => ({
               cacheableResponse: { statuses: [0, 200] },
             },
           },
-
+        ],
+      },
     }),
+
   ].filter(Boolean),
   resolve: {
     alias: {
