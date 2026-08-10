@@ -34,8 +34,15 @@ const BottomNav: React.FC = () => {
     // Match swipe behavior: tabs to the LEFT animate as 'back', tabs to the RIGHT as 'forward'.
     const swipeDir =
       currentIdx !== -1 && targetIdx < currentIdx ? 'back' : 'forward';
-    navigate(path, { state: { swipeDir } });
+    // Mark the route change as a transition so React keeps the current page
+    // painted while the target tab's lazy chunk resolves. Without this the
+    // Suspense fallback blanks the screen for a frame or two, which is what
+    // made tab switches feel like they popped in and out.
+    React.startTransition(() => {
+      navigate(path, { state: { swipeDir } });
+    });
   };
+
 
   return (
     <nav data-bottom-nav className="fixed bottom-4 left-0 right-0 z-[100] px-4" style={{ touchAction: 'manipulation' }}>
