@@ -24,7 +24,7 @@ const PageTransition: React.FC<{ children: React.ReactNode }> = ({ children }) =
       prevKey.current = key;
     }
     setAnimating(true);
-    const id = window.setTimeout(() => setAnimating(false), 340);
+    const id = window.setTimeout(() => setAnimating(false), 280);
     return () => window.clearTimeout(id);
   }, [key]);
 
