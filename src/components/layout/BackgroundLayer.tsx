@@ -26,24 +26,22 @@ const FIXED_LAYER: React.CSSProperties = {
 
 
 const BackgroundLayer: React.FC = () => (
-  <>
-    <div
-      className="bg-center"
-      style={{
-        ...FIXED_LAYER,
-        backgroundImage: 'var(--app-background-image)',
-        backgroundColor: 'hsl(var(--custom-background))',
-        backgroundSize: 'var(--app-background-size, cover)',
-        backgroundRepeat: 'var(--app-background-repeat, no-repeat)',
-      }}
-    />
-    <div
-      style={{
-        ...FIXED_LAYER,
-        backgroundColor: 'hsl(var(--custom-background) / var(--app-background-overlay, 0))',
-      }}
-    />
-  </>
+  <div
+    className="bg-center"
+    style={{
+      ...FIXED_LAYER,
+      // Veil is painted in the SAME layer as the image (gradient stacked on
+      // top of the url()) so the dimming can never arrive a frame/paint late
+      // — a separate overlay div used to flash bright before it composited.
+      backgroundImage:
+        'linear-gradient(hsl(var(--custom-background) / var(--app-background-overlay, 0)), hsl(var(--custom-background) / var(--app-background-overlay, 0))), var(--app-background-image)',
+      backgroundColor: 'hsl(var(--custom-background))',
+      backgroundSize: 'cover, var(--app-background-size, cover)',
+      backgroundRepeat: 'no-repeat, var(--app-background-repeat, no-repeat)',
+      backgroundPosition: 'center, center',
+    }}
+  />
 );
+
 
 export default React.memo(BackgroundLayer);

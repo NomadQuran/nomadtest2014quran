@@ -1631,11 +1631,17 @@ body:has(.fixed.inset-0.z-50) {
   height: 100lvh;
   z-index: -1;
   pointer-events: none;
-  background-image: var(--app-background-image);
+  /* Veil must be baked into this layer too, otherwise the transition backdrop
+     paints the raw (bright) image for a moment before the real background
+     layer composites over it. */
+  background-image:
+    linear-gradient(hsl(var(--custom-background) / var(--app-background-overlay, 0)), hsl(var(--custom-background) / var(--app-background-overlay, 0))),
+    var(--app-background-image);
   background-color: hsl(var(--custom-background));
-  background-size: var(--app-background-size, cover);
-  background-repeat: var(--app-background-repeat, no-repeat);
-  background-position: center;
+  background-size: cover, var(--app-background-size, cover);
+  background-repeat: no-repeat, var(--app-background-repeat, no-repeat);
+  background-position: center, center;
+
 }
 
 
