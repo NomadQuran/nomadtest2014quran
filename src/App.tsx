@@ -70,13 +70,15 @@ const App = () => (
           <TooltipProvider>
             <Toaster />
             <Sonner />
+            {/* Mounted above the Router so route changes never touch it. */}
+            <BackgroundLayer />
             <BrowserRouter>
               <AudioProvider>
-                <BackgroundLayer />
                 <ScrollToTop />
                 <TabSwipeNavigator />
                 <MiniPlayer />
                 <GlobalBottomNav />
+
                 <Suspense fallback={<div className="min-h-screen bg-background" />}>
                   <Routes>
                     <Route path="/" element={<PageTransition><Index /></PageTransition>} />

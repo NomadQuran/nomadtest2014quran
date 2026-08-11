@@ -18,7 +18,12 @@ const FIXED_LAYER: React.CSSProperties = {
   height: '100lvh',
   zIndex: -10,
   pointerEvents: 'none',
+  // Isolate from page content so navigation repaints never invalidate this layer.
+  contain: 'strict',
+  transform: 'translateZ(0)',
+  backfaceVisibility: 'hidden',
 };
+
 
 const BackgroundLayer: React.FC = () => (
   <>
