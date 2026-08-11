@@ -1607,15 +1607,37 @@ body:has(.fixed.inset-0.z-50) {
 
 /* ── Route / tab transitions ─────────────────────────────────────
    The wrapper is only present while the animation runs (see
-   PageTransition.tsx). It stays fully transparent so the app's global
-   background image is never covered mid-animation. */
+   PageTransition.tsx). Because it animates transform + opacity it becomes
+   a backdrop root, so descendant `backdrop-filter` cards would have nothing
+   to blur against (they read as flat/translucent until the class is removed).
+   To fix that we repaint the app background image inside the wrapper via
+   ::before — identical to the global BackgroundLayer, so it is visually
+   seamless while giving frosted cards a real surface to blur. */
 .page-anim {
+  position: relative;
   background-color: transparent;
   will-change: opacity, transform;
   transform: translateZ(0);
   backface-visibility: hidden;
   min-height: 100svh;
 }
+
+.page-anim::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--app-background-image);
+  background-color: hsl(var(--custom-background));
+  background-size: var(--app-background-size, cover);
+  background-repeat: var(--app-background-repeat, no-repeat);
+  background-position: center;
+}
+
 
 
 /* Small, purely translational movement + fade. No scale — scaling the whole
