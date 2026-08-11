@@ -28,7 +28,15 @@
     background-color: hsl(var(--card) / 0.55) !important;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
+    /* Promote to its own composited layer up-front so the blur is ready on the
+       very first painted frame of a page transition instead of one frame late
+       (which reads as a flash of plain translucency). */
+    transform: translateZ(0);
+    /* Never animate the blur itself — inherited transitions on `all` would
+       ramp it in over time. */
+    transition-property: background-color, border-color, box-shadow, opacity;
   }
+
 
   .bg-card.border,
   .bg-card[class*="border-border"] {
