@@ -18,6 +18,7 @@ import PWAUpdatePrompt from "@/components/PWAUpdatePrompt";
 import PageTransition from "@/components/PageTransition";
 import TabSwipeNavigator from "@/components/TabSwipeNavigator";
 import BackgroundLayer from "@/components/layout/BackgroundLayer";
+import BackdropWarmer from "@/components/layout/BackdropWarmer";
 import GlobalBottomNav from "@/components/layout/GlobalBottomNav";
 
 const lazyWithReload = <T extends ComponentType<unknown>>(loader: () => Promise<{ default: T }>) =>
@@ -72,6 +73,7 @@ const App = () => (
             <Sonner />
             {/* Mounted above the Router so route changes never touch it. */}
             <BackgroundLayer />
+            <BackdropWarmer />
             <BrowserRouter>
               <AudioProvider>
                 <ScrollToTop />
