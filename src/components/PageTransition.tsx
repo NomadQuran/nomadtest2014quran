@@ -21,9 +21,9 @@ const PageTransition: React.FC<{ children: React.ReactNode }> = ({ children }) =
   // the incoming page happens on its own frame. "run" = animation playing.
   const [phase, setPhase] = useState<"hold" | "run" | "done">("hold");
 
-  // Heavy routes get an opacity-only animation: transforms on these subtrees
-  // (hundreds of ayah cards / frosted surfaces) are what made them feel janky.
-  // /learn hosts the course overlays, which run their own entrance animation.
+  // Heavy routes render immediately without a wrapper animation. Even an
+  // opacity-only animation can expose a compositor frame between the old and
+  // new large trees on mobile, which reads as an intermittent flash.
   const heavy = key.startsWith("/surah") || key.startsWith("/learn");
 
   useEffect(() => {
@@ -34,9 +34,8 @@ const PageTransition: React.FC<{ children: React.ReactNode }> = ({ children }) =
     // opacity 0 read as a blank flash when swapping between two heavy pages
     // (surah <-> course).
     if (heavy) {
-      setPhase("run");
-      const fb = window.setTimeout(() => setPhase("done"), 600);
-      return () => window.clearTimeout(fb);
+      setPhase("done");
+      return;
     }
     setPhase("hold");
     let raf2 = 0;
@@ -52,13 +51,11 @@ const PageTransition: React.FC<{ children: React.ReactNode }> = ({ children }) =
   }, [key]);
 
   const animClass =
-    phase === "done"
+    heavy || phase === "done"
       ? undefined
       : phase === "hold"
         ? "page-anim page-anim-hold"
-        : heavy
-          ? "page-anim page-anim-soft"
-          : dir === "back"
+        : dir === "back"
             ? "page-anim page-anim-back"
             : dir === "forward"
               ? "page-anim page-anim-forward"

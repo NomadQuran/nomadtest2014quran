@@ -81,7 +81,7 @@ const App = () => (
                 <MiniPlayer />
                 <GlobalBottomNav />
 
-                <Suspense fallback={<div className="min-h-screen bg-background" />}>
+                <Suspense fallback={<div className="min-h-screen bg-transparent" />}>
                   <Routes>
                     <Route path="/" element={<PageTransition><Index /></PageTransition>} />
                     <Route path="/auth" element={<PageTransition><AuthPage /></PageTransition>} />

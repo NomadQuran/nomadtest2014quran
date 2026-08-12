@@ -41,7 +41,7 @@ const CourseShell: React.FC<CourseShellProps> = ({
   children,
 }) => {
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto scrollbar-none course-enter">
+    <div className="fixed inset-0 z-50 overflow-y-auto scrollbar-none">
       {/* App background image + legibility veil baked into ONE layer. Two
           stacked fixed layers used to composite separately, which made the
           overlay flash bright/translucent on open. */}
@@ -50,7 +50,7 @@ const CourseShell: React.FC<CourseShellProps> = ({
         className="pointer-events-none fixed inset-0 -z-10"
         style={{
           backgroundImage:
-            'linear-gradient(180deg, hsl(var(--background) / 0.55) 0%, hsl(var(--background) / 0.78) 60%, hsl(var(--background) / 0.88) 100%), var(--app-background-image)',
+            'linear-gradient(hsl(var(--custom-background) / var(--app-background-overlay, 0)), hsl(var(--custom-background) / var(--app-background-overlay, 0))), var(--app-background-image)',
           backgroundColor: 'hsl(var(--custom-background))',
           backgroundSize: 'cover, var(--app-background-size, cover)',
           backgroundRepeat: 'no-repeat, var(--app-background-repeat, no-repeat)',
