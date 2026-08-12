@@ -1698,6 +1698,9 @@ body:has(.fixed.inset-0.z-50) {
 @media (prefers-reduced-motion: reduce) {
   .page-anim-forward,
   .page-anim-back,
+  .page-anim-soft,
+  .course-enter,
   .page-anim-fade { animation: none; }
+  .page-anim-hold { opacity: 1; }
 }
 
