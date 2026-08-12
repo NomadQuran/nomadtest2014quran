@@ -23,11 +23,20 @@ const PageTransition: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
   // Heavy routes get an opacity-only animation: transforms on these subtrees
   // (hundreds of ayah cards / frosted surfaces) are what made them feel janky.
-  const heavy = key.startsWith("/surah");
+  // /learn hosts the course overlays, which run their own entrance animation.
+  const heavy = key.startsWith("/surah") || key.startsWith("/learn");
 
   useEffect(() => {
     if (prevKey.current !== key) {
       prevKey.current = key;
+    }
+    // Heavy routes start fading immediately: the extra "hold" frames at
+    // opacity 0 read as a blank flash when swapping between two heavy pages
+    // (surah <-> course).
+    if (heavy) {
+      setPhase("run");
+      const fb = window.setTimeout(() => setPhase("done"), 600);
+      return () => window.clearTimeout(fb);
     }
     setPhase("hold");
     let raf2 = 0;
