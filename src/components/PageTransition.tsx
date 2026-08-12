@@ -15,35 +15,52 @@ import { useLocation } from "react-router-dom";
 const PageTransition: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
   const dir = (location.state as { swipeDir?: "back" | "forward" } | null)?.swipeDir;
-  const [animating, setAnimating] = useState(true);
   const key = location.pathname;
   const prevKey = useRef(key);
+  // "hold" = mounted but not yet animating, so the first (expensive) layout of
+  // the incoming page happens on its own frame. "run" = animation playing.
+  const [phase, setPhase] = useState<"hold" | "run" | "done">("hold");
+
+  // Heavy routes get an opacity-only animation: transforms on these subtrees
+  // (hundreds of ayah cards / frosted surfaces) are what made them feel janky.
+  const heavy = key.startsWith("/surah");
 
   useEffect(() => {
     if (prevKey.current !== key) {
       prevKey.current = key;
     }
-    setAnimating(true);
-    const id = window.setTimeout(() => setAnimating(false), 280);
-    return () => window.clearTimeout(id);
+    setPhase("hold");
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => setPhase("run"));
+    });
+    const fallback = window.setTimeout(() => setPhase("done"), 600);
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      window.clearTimeout(fallback);
+    };
   }, [key]);
 
-  return (
-    <div
-      className={
-        animating
-          ? dir === "back"
+  const animClass =
+    phase === "done"
+      ? undefined
+      : phase === "hold"
+        ? "page-anim page-anim-hold"
+        : heavy
+          ? "page-anim page-anim-soft"
+          : dir === "back"
             ? "page-anim page-anim-back"
             : dir === "forward"
               ? "page-anim page-anim-forward"
-              : "page-anim page-anim-fade"
-          : undefined
-      }
-      onAnimationEnd={() => setAnimating(false)}
-    >
+              : "page-anim page-anim-fade";
+
+  return (
+    <div className={animClass} onAnimationEnd={() => setPhase("done")}>
       {children}
     </div>
   );
 };
+
 
 export default PageTransition;
