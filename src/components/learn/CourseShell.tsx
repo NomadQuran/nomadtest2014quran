@@ -41,7 +41,7 @@ const CourseShell: React.FC<CourseShellProps> = ({
   children,
 }) => {
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto scrollbar-none course-enter">
+    <div className="fixed inset-0 z-50 overflow-y-auto scrollbar-none">
       {/* App background image + legibility veil baked into ONE layer. Two
           stacked fixed layers used to composite separately, which made the
           overlay flash bright/translucent on open. */}
