@@ -41,31 +41,27 @@ const CourseShell: React.FC<CourseShellProps> = ({
   children,
 }) => {
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto scrollbar-none">
-      {/* App background image — repainted inside the overlay so the
-          intermediate Learn page no longer occludes the global
-          BackgroundLayer (which sits at z-index -10). */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10 bg-center"
-        style={{
-          backgroundImage: 'var(--app-background-image)',
-          backgroundColor: 'hsl(var(--custom-background))',
-          backgroundSize: 'var(--app-background-size, cover)',
-          backgroundRepeat: 'var(--app-background-repeat, no-repeat)',
-        }}
-      />
-      {/* Legibility veil */}
+    <div className="fixed inset-0 z-50 overflow-y-auto scrollbar-none course-enter">
+      {/* App background image + legibility veil baked into ONE layer. Two
+          stacked fixed layers used to composite separately, which made the
+          overlay flash bright/translucent on open. */}
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 -z-10"
         style={{
-          background:
-            'linear-gradient(180deg, hsl(var(--background) / 0.55) 0%, hsl(var(--background) / 0.78) 60%, hsl(var(--background) / 0.88) 100%)',
+          backgroundImage:
+            'linear-gradient(180deg, hsl(var(--background) / 0.55) 0%, hsl(var(--background) / 0.78) 60%, hsl(var(--background) / 0.88) 100%), var(--app-background-image)',
+          backgroundColor: 'hsl(var(--custom-background))',
+          backgroundSize: 'cover, var(--app-background-size, cover)',
+          backgroundRepeat: 'no-repeat, var(--app-background-repeat, no-repeat)',
+          backgroundPosition: 'center, center',
+          transform: 'translateZ(0)',
+          backfaceVisibility: 'hidden',
         }}
       />
 
       <div className="max-w-lg mx-auto px-4 pt-6 pb-10">
+
         {/* Back row */}
         <div className="mb-4 flex items-center justify-between">
           <Button
