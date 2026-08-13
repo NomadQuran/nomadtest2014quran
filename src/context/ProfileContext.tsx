@@ -4,6 +4,7 @@ import { User } from '@supabase/supabase-js';
 import { Json } from '@/integrations/supabase/types';
 import { applyLearnTheme, parseLearnThemeFromJson, saveLearnTheme } from '@/lib/learnTheme';
 import { hydrateBookmarksFromProfile } from '@/lib/bookmarkCloudSync';
+import { getPendingSignupProfile, clearPendingSignupProfile } from '@/lib/pendingSignupProfile';
 
 export interface UserSettings {
   reciter_id: string;
