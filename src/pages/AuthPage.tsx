@@ -163,11 +163,11 @@ const AuthPage: React.FC = () => {
       } else {
         const avatarSrc = PRESET_AVATARS.find(a => a.id === selectedAvatar)?.src || '';
         
-        // Store profile data to apply after auth state change
-        pendingProfileUpdate.current = {
+        // Persist choice so it applies even after email confirmation
+        savePendingSignupProfile({
           username: username.trim(),
           avatar_url: avatarSrc,
-        };
+        });
         
         const { error } = await supabase.auth.signUp({
           email,
