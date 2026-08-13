@@ -1,21 +1,25 @@
 import React from 'react';
-import { X, Play } from 'lucide-react';
+import { X, Play, Shuffle, ArrowDownUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import ModeSelector from './ModeSelector';
 
 type GameMode = 'mixed' | 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
+export type AyahOrder = 'random' | 'sequential';
+
+const ORDER_STORAGE_KEY = 'quran-practice-ayah-order';
 
 interface QuizModeSelectionDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onStart: (mode: GameMode, sessionSize?: number) => void;
+  onStart: (mode: GameMode, sessionSize?: number, order?: AyahOrder) => void;
   title: string;
   subtitle?: string;
   showSessionSlider?: boolean;
   totalAyahs?: number;
   sessionSize?: number;
   onSessionSizeChange?: (size: number) => void;
+  showOrderToggle?: boolean;
 }
 
 const QuizModeSelectionDialog: React.FC<QuizModeSelectionDialogProps> = ({
@@ -28,8 +32,17 @@ const QuizModeSelectionDialog: React.FC<QuizModeSelectionDialogProps> = ({
   totalAyahs = 0,
   sessionSize = 5,
   onSessionSizeChange,
+  showOrderToggle = false,
 }) => {
   const [selectedMode, setSelectedMode] = React.useState<GameMode>('mixed');
+  const [order, setOrder] = React.useState<AyahOrder>(() =>
+    (localStorage.getItem(ORDER_STORAGE_KEY) as AyahOrder) === 'sequential' ? 'sequential' : 'random'
+  );
+
+  const selectOrder = (value: AyahOrder) => {
+    setOrder(value);
+    localStorage.setItem(ORDER_STORAGE_KEY, value);
+  };
 
   if (!isOpen) return null;
 
