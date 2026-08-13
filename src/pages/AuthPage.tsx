@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { Loader2, BookOpen, Mail, Lock, User, Check } from 'lucide-react';
 import { z } from 'zod';
 import { isUsernameClean } from '@/lib/usernameFilter';
+import { savePendingSignupProfile, getPendingSignupProfile, clearPendingSignupProfile } from '@/lib/pendingSignupProfile';
 
 import cherryBlossoms from '@/assets/avatars/cherry-blossoms.jpg';
 import oceanSunset from '@/assets/avatars/ocean-sunset.jpg';
