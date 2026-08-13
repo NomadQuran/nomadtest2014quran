@@ -184,7 +184,7 @@ const AuthPage: React.FC = () => {
         toast.success('Account created successfully!');
       }
     } catch (error: any) {
-      pendingProfileUpdate.current = null;
+      clearPendingSignupProfile();
       if (error.message.includes('User already registered')) {
         toast.error('This email is already registered. Please sign in.');
       } else if (error.message.includes('Invalid login credentials')) {
