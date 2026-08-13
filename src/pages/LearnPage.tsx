@@ -965,13 +965,14 @@ const LearnPage: React.FC = () => {
                 setShowSurahModeSelector(false);
                 setPendingSurah(null);
               }}
-              onStart={(mode) => {
+              onStart={(mode, _size, order) => {
                 if (pendingSurah) {
-                  startSurahSession(pendingSurah, mode);
+                  startSurahSession(pendingSurah, mode, order);
                 }
               }}
               title={`Practice ${surahMap.get(pendingSurah!)?.englishName || 'Surah'}`}
               subtitle={`${surahMap.get(pendingSurah!)?.numberOfAyahs || 0} verses`}
+              showOrderToggle
             />
 
             {/* Review Mode Selection Dialog */}
