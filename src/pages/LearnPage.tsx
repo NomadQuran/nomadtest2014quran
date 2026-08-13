@@ -308,7 +308,7 @@ const LearnPage: React.FC = () => {
   };
 
   // Start session from a specific surah with selected mode
-  const startSurahSession = async (surahNumber: number, mode: GameMode) => {
+  const startSurahSession = async (surahNumber: number, mode: GameMode, order: 'random' | 'sequential' = 'random') => {
     setGameMode(mode);
     setSelectedSurah(surahNumber);
     setPracticeMode('surah');
@@ -342,14 +342,15 @@ const LearnPage: React.FC = () => {
           }
         }
 
-        const sessionData = shuffleArray(data.arabic.map((arabic, index) => ({
+        const orderedData = data.arabic.map((arabic, index) => ({
           surahNumber,
           ayahNumber: index + 1,
           arabic: arabic.text,
           tajweedHtml: tajweedMap?.get(index + 1) || undefined,
           translation: data.translation[index]?.text || '',
           transliteration: data.transliteration[index]?.text || '',
-        })));
+        }));
+        const sessionData = order === 'sequential' ? orderedData : shuffleArray(orderedData);
 
         setSession(sessionData);
         setCurrentIndex(0);
@@ -964,13 +965,14 @@ const LearnPage: React.FC = () => {
                 setShowSurahModeSelector(false);
                 setPendingSurah(null);
               }}
-              onStart={(mode) => {
+              onStart={(mode, _size, order) => {
                 if (pendingSurah) {
-                  startSurahSession(pendingSurah, mode);
+                  startSurahSession(pendingSurah, mode, order);
                 }
               }}
               title={`Practice ${surahMap.get(pendingSurah!)?.englishName || 'Surah'}`}
               subtitle={`${surahMap.get(pendingSurah!)?.numberOfAyahs || 0} verses`}
+              showOrderToggle
             />
 
             {/* Review Mode Selection Dialog */}
