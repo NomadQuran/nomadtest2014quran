@@ -125,20 +125,40 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
   const fetchProfile = async (userId: string) => {
     try {
       // Use maybeSingle() to handle case where profile doesn't exist yet
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', userId)
         .maybeSingle();
 
       if (error) throw error;
-      
+
+      // Apply the username/avatar chosen at signup (survives email confirmation)
+      const pending = getPendingSignupProfile();
+      if (pending && data && !data.username) {
+        const { data: patched } = await supabase
+          .from('profiles')
+          .update({ username: pending.username, avatar_url: pending.avatar_url || null })
+          .eq('id', userId)
+          .select()
+          .maybeSingle();
+        if (patched) {
+          data = patched;
+          clearPendingSignupProfile();
+        }
+      } else if (pending && data?.username) {
+        clearPendingSignupProfile();
+      }
+
       // If no profile exists, create one
       if (!data) {
         console.log('No profile found, creating one...');
         const { data: newProfile, error: insertError } = await supabase
           .from('profiles')
-          .insert({ id: userId })
+          .insert({
+            id: userId,
+            ...(pending ? { username: pending.username, avatar_url: pending.avatar_url || null } : {}),
+          })
           .select()
           .single();
         
@@ -147,6 +167,8 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
           setLoading(false);
           return;
         }
+        if (pending) clearPendingSignupProfile();
+        
         
         // Use the newly created profile
         const profileData: Profile = {
