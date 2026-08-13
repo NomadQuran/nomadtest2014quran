@@ -87,12 +87,38 @@ const QuizModeSelectionDialog: React.FC<QuizModeSelectionDialogProps> = ({
             </div>
           </div>
         )}
-        
+
+        {showOrderToggle && (
+          <div className="mt-5 space-y-2">
+            <label className="text-sm font-medium">Ayah order</label>
+            <div className="grid grid-cols-2 gap-2">
+              {([
+                { value: 'random' as AyahOrder, label: 'Random', icon: Shuffle },
+                { value: 'sequential' as AyahOrder, label: 'In order', icon: ArrowDownUp },
+              ]).map(({ value, label, icon: Icon }) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => selectOrder(value)}
+                  className={`flex items-center justify-center gap-2 h-12 rounded-2xl border text-sm font-medium transition-colors ${
+                    order === value
+                      ? 'border-primary bg-primary/15 text-primary'
+                      : 'border-border/50 bg-muted/30 text-muted-foreground'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <Button 
           variant="gold" 
           size="lg" 
           className="w-full mt-6 h-14 text-base"
-          onClick={() => onStart(selectedMode, showSessionSlider ? sessionSize : undefined)}
+          onClick={() => onStart(selectedMode, showSessionSlider ? sessionSize : undefined, order)}
         >
           <Play className="w-5 h-5 mr-2" />
           Start Practice
