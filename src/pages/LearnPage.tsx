@@ -342,14 +342,15 @@ const LearnPage: React.FC = () => {
           }
         }
 
-        const sessionData = shuffleArray(data.arabic.map((arabic, index) => ({
+        const orderedData = data.arabic.map((arabic, index) => ({
           surahNumber,
           ayahNumber: index + 1,
           arabic: arabic.text,
           tajweedHtml: tajweedMap?.get(index + 1) || undefined,
           translation: data.translation[index]?.text || '',
           transliteration: data.transliteration[index]?.text || '',
-        })));
+        }));
+        const sessionData = order === 'sequential' ? orderedData : shuffleArray(orderedData);
 
         setSession(sessionData);
         setCurrentIndex(0);
