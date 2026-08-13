@@ -46,9 +46,6 @@ const AuthPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [honeypot, setHoneypot] = useState(''); // Bot trap
   const [errors, setErrors] = useState<{ email?: string; password?: string; username?: string; avatar?: string }>({});
-  
-  // Track pending profile updates after signup
-  const pendingProfileUpdate = useRef<{ username: string; avatar_url: string } | null>(null);
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
@@ -66,50 +63,41 @@ const AuthPage: React.FC = () => {
           return;
         }
 
-        // If we have pending profile data from signup, apply it now
-        if (pendingProfileUpdate.current) {
-          const profileData = pendingProfileUpdate.current;
-          pendingProfileUpdate.current = null;
-          
-          setTimeout(async () => {
-            // Wait for the trigger to create the profile first
-            await new Promise(resolve => setTimeout(resolve, 1500));
-            
-            const { error } = await supabase
+        // Ensure the username/avatar chosen at signup is written before landing
+        const pending = getPendingSignupProfile();
+        if (pending) {
+          const userId = session.user.id;
+          for (let attempt = 0; attempt < 4; attempt++) {
+            const { data: existing } = await supabase
               .from('profiles')
-              .update({
-                username: profileData.username,
-                avatar_url: profileData.avatar_url,
-              })
-              .eq('id', session.user.id);
+              .select('id, username')
+              .eq('id', userId)
+              .maybeSingle();
 
-            if (error) {
-              console.error('Failed to update profile after signup:', error);
+            if (existing) {
+              if (!existing.username) {
+                const { error } = await supabase
+                  .from('profiles')
+                  .update({ username: pending.username, avatar_url: pending.avatar_url || null })
+                  .eq('id', userId);
+                if (error) console.error('Failed to set signup profile:', error);
+              }
+              clearPendingSignupProfile();
+              break;
             }
-            
-            // Verify the profile is readable with correct data
-            const { data: verified } = await supabase
+
+            const { error: insertError } = await supabase
               .from('profiles')
-              .select('id, username, avatar_url')
-              .eq('id', session.user.id)
-              .single();
-            
-            if (!verified || verified.username !== profileData.username) {
-              // Retry once if verification failed
-              await supabase
-                .from('profiles')
-                .update({
-                  username: profileData.username,
-                  avatar_url: profileData.avatar_url,
-                })
-                .eq('id', session.user.id);
+              .insert({ id: userId, username: pending.username, avatar_url: pending.avatar_url || null });
+            if (!insertError) {
+              clearPendingSignupProfile();
+              break;
             }
-            
-            navigate('/');
-          }, 0);
-        } else {
-          navigate('/');
+            await new Promise(resolve => setTimeout(resolve, 400));
+          }
         }
+
+        navigate('/');
       }
     });
 
