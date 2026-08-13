@@ -308,7 +308,7 @@ const LearnPage: React.FC = () => {
   };
 
   // Start session from a specific surah with selected mode
-  const startSurahSession = async (surahNumber: number, mode: GameMode) => {
+  const startSurahSession = async (surahNumber: number, mode: GameMode, order: 'random' | 'sequential' = 'random') => {
     setGameMode(mode);
     setSelectedSurah(surahNumber);
     setPracticeMode('surah');
