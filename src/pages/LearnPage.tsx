@@ -140,6 +140,26 @@ const LearnPage: React.FC = () => {
     practiceMode, showSurahModeSelector, showReviewModeSelector, showModeSelector,
   ]);
 
+  // Practice sessions must always begin at the very top of the page.
+  // Content (tajweed fonts, images) loads async and can shift layout, so we
+  // re-assert the scroll position over a few frames instead of once.
+  useEffect(() => {
+    if (!practiceMode) return;
+    let cancelled = false;
+    let attempts = 0;
+    const pin = () => {
+      if (cancelled) return;
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      if (++attempts < 8) requestAnimationFrame(pin);
+    };
+    pin();
+    const t = setTimeout(pin, 220);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [practiceMode, currentIndex, currentQuizMode, sessionPreparing]);
+
+
   // Sync game state with profile when authenticated
   useEffect(() => {
     if (profile) {
@@ -1077,7 +1097,7 @@ const LearnPage: React.FC = () => {
             </div>
           </div>
         ) : session.length > 0 ? (
-          <div key={`quiz-${currentIndex}`} className="py-4 animate-fade-in">
+          <div key={`quiz-${currentIndex}`} className="pt-1 pb-8 animate-fade-in">
             {/* Combo Indicator */}
             {!isSessionComplete && gameState.streak >= 2 && (
               <div className="mb-4 flex justify-center">
