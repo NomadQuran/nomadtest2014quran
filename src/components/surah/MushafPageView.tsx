@@ -17,6 +17,7 @@ import { toggleAyahBookmark, isAyahBookmarked } from '@/components/home/NomadMen
 import { isPageBookmarked, togglePageBookmark, MUSHAF_PAGE_BOOKMARKS_KEY } from '@/lib/mushafPageBookmarks';
 import RangePlayerControls, { type RangeEndAtPreset } from './RangePlayerControls';
 import MushafRangePanel from './MushafRangePanel';
+import { mushafPageUrl, prefetchMushafPages } from '@/lib/mushafPageCache';
 
 
 interface MushafPageViewProps {
