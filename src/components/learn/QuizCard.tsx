@@ -249,11 +249,11 @@ const QuizCard: React.FC<QuizCardProps> = ({
         style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / calc(0.95 * var(--opacity-learn-quiz, 1)))', borderColor: 'hsl(var(--learn-studio-quiz-border) / calc(0.6 * var(--opacity-learn-quiz, 1)))' }}
       >
         {/* Hero: prompt + play button */}
-        <div className="flex flex-col items-center text-center mb-6">
+        <div className="flex flex-col items-center text-center mb-4">
           <p className="text-xs uppercase tracking-[0.18em] mb-1" style={{ color: 'hsl(var(--learn-studio-quiz-header))' }}>
             Audio Quiz
           </p>
-          <p className="text-base font-medium mb-5" style={{ color: 'hsl(var(--learn-studio-quiz-prompt))' }}>
+          <p className="text-base font-medium mb-4" style={{ color: 'hsl(var(--learn-studio-quiz-prompt))' }}>
             Listen and pick the matching ayah
           </p>
           <button
@@ -261,7 +261,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
             disabled={isLoading}
             aria-label={isPlaying ? 'Stop audio' : 'Play audio'}
             className={cn(
-              "relative w-28 h-28 rounded-full flex items-center justify-center transition-transform active:scale-95 shadow-lg",
+              "relative w-24 h-24 rounded-full flex items-center justify-center transition-transform active:scale-95 shadow-lg",
               "hover:brightness-110 disabled:opacity-70"
             )}
             style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-play-bg))', color: 'hsl(var(--learn-studio-quiz-play-icon))' }}
@@ -294,7 +294,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                 onClick={() => handleChoice(index)}
                 disabled={showResult}
                 className={cn(
-                  "w-full px-4 py-5 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-2 min-h-[78px]",
+                  "w-full px-4 py-4 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-2 min-h-[68px]",
                   isCorrect && "border-primary",
                   isWrong && "border-destructive",
                   !showResult && "border-border/60 hover:border-primary/60 active:scale-[0.99]",
@@ -378,7 +378,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
       >
         <div className="text-center">
           <span className="text-xs uppercase tracking-[0.14em]" style={{ color: 'hsl(var(--learn-studio-quiz-header))' }}>{surahName} : {ayahNumber}</span>
-          <div className="mt-3 max-h-[34vh] overflow-y-auto no-scrollbar px-1">
+          <div className="mt-3 max-h-[34vh] overflow-y-auto scrollbar-none px-1">
             {useTajweed ? (
               <p
                 className="tajweed-text text-center break-words"
