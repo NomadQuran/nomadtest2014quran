@@ -137,13 +137,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [debugOverlay, setDebugOverlay] = useState<boolean>(() => localStorage.getItem('mushaf-debug-overlay') === '1');
   useEffect(() => { localStorage.setItem('mushaf-debug-overlay', debugOverlay ? '1' : '0'); }, [debugOverlay]);
 
+  // Warm a window of neighbouring pages both into the browser image decoder
+  // and into Cache Storage, so rapid swiping never waits on the network.
   useEffect(() => {
-    [page - 1, page + 1].forEach((p) => {
-      if (p >= 1 && p <= TOTAL_PAGES) {
-        const img = new Image();
-        img.src = pageUrl(p);
-      }
+    const neighbours = [page - 3, page - 2, page - 1, page + 1, page + 2, page + 3].filter(
+      (p) => p >= 1 && p <= TOTAL_PAGES,
+    );
+    neighbours.forEach((p) => {
+      const img = new Image();
+      img.src = pageUrl(p);
     });
+    prefetchMushafPages(neighbours);
   }, [page]);
 
   useEffect(() => { setLoaded(false); }, [page]);
