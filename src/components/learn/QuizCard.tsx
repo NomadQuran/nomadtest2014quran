@@ -373,41 +373,49 @@ const QuizCard: React.FC<QuizCardProps> = ({
     return (
       <div
         data-opc="learn-quiz"
-        className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
+        className="w-full max-w-md mx-auto rounded-3xl p-4 sm:p-5 shadow-card border backdrop-blur-md flex flex-col"
         style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / calc(0.95 * var(--opacity-learn-quiz, 1)))', borderColor: 'hsl(var(--learn-studio-quiz-border) / calc(0.6 * var(--opacity-learn-quiz, 1)))' }}
       >
-        <div className="text-center mb-6">
-          <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-quiz-header))' }}>{surahName} : {ayahNumber}</span>
-          {useTajweed ? (
-            <p 
-              className="tajweed-text text-center mt-4 mb-6"
-              style={{ fontSize: '1.5rem', lineHeight: '2.4', color: 'hsl(var(--learn-studio-quiz-arabic))' }}
-              dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(arabicText), surahNumber) }}
-            />
-          ) : (
-            <p className="arabic-text text-2xl leading-loose mt-4 mb-6" style={{ color: 'hsl(var(--learn-studio-quiz-arabic))' }}>
-              {arabicText}
-            </p>
-          )}
-          {showTransliteration && transliteration && (
-            <p className="text-sm italic text-center break-words text-muted-foreground mb-4 px-2">
-              {transliteration}
-            </p>
-          )}
-          <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-quiz-prompt))' }}>Select the correct translation:</p>
+        <div className="text-center">
+          <span className="text-xs uppercase tracking-[0.14em]" style={{ color: 'hsl(var(--learn-studio-quiz-header))' }}>{surahName} : {ayahNumber}</span>
+          <div className="mt-3 max-h-[34vh] overflow-y-auto no-scrollbar px-1">
+            {useTajweed ? (
+              <p
+                className="tajweed-text text-center break-words"
+                style={{ fontSize: 'clamp(1.25rem, 4.6vw, 1.55rem)', lineHeight: '2.3', color: 'hsl(var(--learn-studio-quiz-arabic))' }}
+                dir="rtl"
+                dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(arabicText), surahNumber) }}
+              />
+            ) : (
+              <p
+                className="arabic-text text-center break-words"
+                style={{ fontSize: 'clamp(1.35rem, 5vw, 1.7rem)', lineHeight: '2.2', color: 'hsl(var(--learn-studio-quiz-arabic))' }}
+                dir="rtl"
+              >
+                {arabicText}
+              </p>
+            )}
+            {showTransliteration && transliteration && (
+              <p className="text-xs italic text-center break-words text-muted-foreground mt-2 px-2">
+                {transliteration}
+              </p>
+            )}
+          </div>
+          <p className="text-xs mt-3 mb-3" style={{ color: 'hsl(var(--learn-studio-quiz-prompt))' }}>Select the correct translation:</p>
         </div>
-        
-        <div className="grid grid-cols-1 gap-3">
+
+        <div className="grid grid-cols-1 gap-2.5">
           {choices.map((choice, index) => (
             <button
               key={index}
               onClick={() => handleChoice(index)}
               disabled={showResult}
               className={cn(
-                "p-4 rounded-xl border-2 text-left transition-all text-sm",
+                "px-4 py-3 rounded-xl border-2 text-left transition-all text-sm leading-snug",
                 showResult && index === correctChoice && "border-primary bg-primary/10",
                 showResult && index === selectedChoice && index !== correctChoice && "border-destructive bg-destructive/10",
-                !showResult && "border-border hover:border-primary/50"
+                showResult && index !== correctChoice && index !== selectedChoice && "opacity-60",
+                !showResult && "border-border hover:border-primary/50 active:scale-[0.99]"
               )}
               style={{ color: 'hsl(var(--learn-studio-quiz-choice-text))', backgroundColor: 'hsl(var(--learn-studio-quiz-choice-bg) / 0.5)', borderColor: 'hsl(var(--learn-studio-quiz-choice-border) / 0.6)' }}
             >
