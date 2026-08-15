@@ -127,6 +127,22 @@ export default defineConfig(({ mode }) => ({
             },
           },
           {
+            // HiIAmMoot tajweed mushaf page PNGs (604 immutable images).
+            // CacheFirst so viewed pages persist and the explicit
+            // Settings → Mushaf pages download (which writes straight into
+            // `mushaf-pages-v1`) makes page swipes instant and offline-safe.
+            urlPattern: ({ url }) =>
+              url.host === 'raw.githubusercontent.com' &&
+              url.pathname.includes('/quran-android-tajweed-page-provider/') &&
+              url.pathname.endsWith('.png'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'mushaf-pages-v1',
+              expiration: { maxEntries: 700, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             // Fawaz Ahmed translation editions (raw GitHub + jsDelivr mirror)
             // and KFGQPC dataset JSON. Whole-edition files are large but we
             // only fetch each one once and reuse it across all surahs.
