@@ -29,11 +29,9 @@ interface MushafPageViewProps {
 
 const TOTAL_PAGES = 604;
 
-const pageUrl = (n: number) => {
-  // HiIAmMoot's tajweed mushaf: 604 pre-rendered pages (1340×1890 PNG)
-  // with matching per-word bounding-box metadata in glyphs.sql.
-  return `https://raw.githubusercontent.com/HiIAmMoot/quran-android-tajweed-page-provider/main/images/${String(n).padStart(3, '0')}.png`;
-};
+// HiIAmMoot's tajweed mushaf: 604 pre-rendered pages (1340×1890 PNG)
+// with matching per-word bounding-box metadata in glyphs.sql.
+const pageUrl = mushafPageUrl;
 
 const aspectRatioFor = () => '1340 / 1890';
 

@@ -6,6 +6,7 @@ import Header from '@/components/layout/Header';
 import ReciterSelector from '@/components/settings/ReciterSelector';
 import LanguageSelector from '@/components/settings/LanguageSelector';
 import OfflineDownload from '@/components/settings/OfflineDownload';
+import MushafPagesDownload from '@/components/settings/MushafPagesDownload';
 import TajweedThemeSelector from '@/components/settings/TajweedThemeSelector';
 import FontSizeSelector from '@/components/settings/FontSizeSelector';
 import ExtendedThemeSelector from '@/components/settings/ExtendedThemeSelector';
@@ -347,6 +348,11 @@ const SettingsPage: React.FC = () => {
               {/* Offline Download */}
               <div className="bg-card rounded-2xl p-5 border border-border">
                 <OfflineDownload />
+              </div>
+
+              {/* Mushaf page images */}
+              <div className="bg-card rounded-2xl p-5 border border-border">
+                <MushafPagesDownload />
               </div>
 
               {/* App Update Checker */}
