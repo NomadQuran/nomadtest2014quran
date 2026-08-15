@@ -17,6 +17,7 @@ import { toggleAyahBookmark, isAyahBookmarked } from '@/components/home/NomadMen
 import { isPageBookmarked, togglePageBookmark, MUSHAF_PAGE_BOOKMARKS_KEY } from '@/lib/mushafPageBookmarks';
 import RangePlayerControls, { type RangeEndAtPreset } from './RangePlayerControls';
 import MushafRangePanel from './MushafRangePanel';
+import { mushafPageUrl, prefetchMushafPages } from '@/lib/mushafPageCache';
 
 
 interface MushafPageViewProps {
@@ -28,11 +29,9 @@ interface MushafPageViewProps {
 
 const TOTAL_PAGES = 604;
 
-const pageUrl = (n: number) => {
-  // HiIAmMoot's tajweed mushaf: 604 pre-rendered pages (1340×1890 PNG)
-  // with matching per-word bounding-box metadata in glyphs.sql.
-  return `https://raw.githubusercontent.com/HiIAmMoot/quran-android-tajweed-page-provider/main/images/${String(n).padStart(3, '0')}.png`;
-};
+// HiIAmMoot's tajweed mushaf: 604 pre-rendered pages (1340×1890 PNG)
+// with matching per-word bounding-box metadata in glyphs.sql.
+const pageUrl = mushafPageUrl;
 
 const aspectRatioFor = () => '1340 / 1890';
 
@@ -137,13 +136,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [debugOverlay, setDebugOverlay] = useState<boolean>(() => localStorage.getItem('mushaf-debug-overlay') === '1');
   useEffect(() => { localStorage.setItem('mushaf-debug-overlay', debugOverlay ? '1' : '0'); }, [debugOverlay]);
 
+  // Warm a window of neighbouring pages both into the browser image decoder
+  // and into Cache Storage, so rapid swiping never waits on the network.
   useEffect(() => {
-    [page - 1, page + 1].forEach((p) => {
-      if (p >= 1 && p <= TOTAL_PAGES) {
-        const img = new Image();
-        img.src = pageUrl(p);
-      }
+    const neighbours = [page - 3, page - 2, page - 1, page + 1, page + 2, page + 3].filter(
+      (p) => p >= 1 && p <= TOTAL_PAGES,
+    );
+    neighbours.forEach((p) => {
+      const img = new Image();
+      img.src = pageUrl(p);
     });
+    prefetchMushafPages(neighbours);
   }, [page]);
 
   useEffect(() => { setLoaded(false); }, [page]);
