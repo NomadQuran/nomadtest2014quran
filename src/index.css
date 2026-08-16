@@ -1614,75 +1614,18 @@ body:has(.fixed.inset-0.z-50) {
    text, avatars and icons inside the card remain fully visible. */
 
 /* ── Route / tab transitions ─────────────────────────────────────
-   The wrapper is only present while the animation runs (see
-   PageTransition.tsx). Because it animates transform + opacity it becomes
-   a backdrop root, so descendant `backdrop-filter` cards would have nothing
-   to blur against (they read as flat/translucent until the class is removed).
-   To fix that we repaint the app background image inside the wrapper via
-   ::before — identical to the global BackgroundLayer, so it is visually
-   seamless while giving frosted cards a real surface to blur. */
-.page-anim {
-  position: relative;
-  background-color: transparent;
-  will-change: opacity, transform;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  min-height: 100svh;
+   One short opacity fade, nothing else. No transform / will-change:transform
+   so the wrapper never becomes a backdrop root and frosted cards blur against
+   the real global background from the very first frame. */
+@keyframes page-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-.page-anim::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100lvh;
-  z-index: -1;
-  pointer-events: none;
-  /* Veil must be baked into this layer too, otherwise the transition backdrop
-     paints the raw (bright) image for a moment before the real background
-     layer composites over it. */
-  background-image:
-    linear-gradient(hsl(var(--custom-background) / var(--app-background-overlay, 0)), hsl(var(--custom-background) / var(--app-background-overlay, 0))),
-    var(--app-background-image);
-  background-color: hsl(var(--custom-background));
-  background-size: cover, var(--app-background-size, cover);
-  background-repeat: no-repeat, var(--app-background-repeat, no-repeat);
-  background-position: center, center;
-
-}
-
-
-
-/* Small, purely translational movement + fade. No scale — scaling the whole
-   page forces text re-rasterisation on every frame, the main source of jank
-   on mobile. */
-@keyframes page-slide-forward {
-  from { opacity: 0; transform: translate3d(14px, 0, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-@keyframes page-slide-back {
-  from { opacity: 0; transform: translate3d(-14px, 0, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-@keyframes page-fade-up {
-  from { opacity: 0; transform: translate3d(0, 6px, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-.page-anim-forward { animation: page-slide-forward 260ms cubic-bezier(0.33, 1, 0.68, 1) both; }
-.page-anim-back    { animation: page-slide-back 260ms cubic-bezier(0.33, 1, 0.68, 1) both; }
-.page-anim-fade    { animation: page-fade-up 220ms cubic-bezier(0.33, 1, 0.68, 1) both; }
-
-/* Held for one paint after mount so the animation never competes with the
-   incoming page's first layout. */
-.page-anim-hold { opacity: 0; }
-
+.page-fade { animation: page-fade 120ms linear both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-anim-forward,
-  .page-anim-back,
-  .page-anim-fade { animation: none; }
-  .page-anim-hold { opacity: 1; }
+  .page-fade { animation: none; }
 }
+
 
