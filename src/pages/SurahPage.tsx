@@ -1013,11 +1013,8 @@ const SurahPage: React.FC = () => {
           onTitleClick={() => setNomadMenuOpen(true)}
           rightAction={
             <div className="flex items-center gap-1">
-              {isAdmin && (
-                <Button variant="ghost" size="icon" onClick={() => { triggerHaptic('medium'); setTimingMode(true); }} aria-label="Timing mode (admin)">
-                  <Timer className="w-5 h-5 text-destructive" />
-                </Button>
-              )}
+
+
 
               <Button variant="ghost" size="icon" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
                 <ArrowUp className="w-5 h-5" />
