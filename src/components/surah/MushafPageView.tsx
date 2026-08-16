@@ -24,7 +24,9 @@ interface MushafPageViewProps {
   initialPage: number;
   onExit: () => void;
   onOpenNomadMenu?: () => void;
+  onOpenTimingTool?: () => void;
 }
+
 
 
 const TOTAL_PAGES = 604;
