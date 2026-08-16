@@ -932,6 +932,8 @@ const SurahPage: React.FC = () => {
           initialPage={mushafInitialPage ?? getSurahFirstPage(surahNum)}
           onExit={() => { setMushafMode(false); setMushafInitialPage(null); }}
           onOpenNomadMenu={() => setNomadMenuOpen(true)}
+          onOpenTimingTool={isAdmin ? () => { triggerHaptic('medium'); setMushafMode(false); setMushafInitialPage(null); setTimingMode(true); } : undefined}
+
         />
         <NomadMenu open={nomadMenuOpen} onClose={() => setNomadMenuOpen(false)} />
       </>
