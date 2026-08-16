@@ -1613,19 +1613,5 @@ body:has(.fixed.inset-0.z-50) {
    We intentionally do NOT set the CSS `opacity` property here so that
    text, avatars and icons inside the card remain fully visible. */
 
-/* ── Route / tab transitions ─────────────────────────────────────
-   One short opacity fade, nothing else. No transform / will-change:transform
-   so the wrapper never becomes a backdrop root and frosted cards blur against
-   the real global background from the very first frame. */
-@keyframes page-fade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-.page-fade { animation: page-fade 120ms linear both; }
-
-@media (prefers-reduced-motion: reduce) {
-  .page-fade { animation: none; }
-}
 
 
