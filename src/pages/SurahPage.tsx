@@ -932,6 +932,8 @@ const SurahPage: React.FC = () => {
           initialPage={mushafInitialPage ?? getSurahFirstPage(surahNum)}
           onExit={() => { setMushafMode(false); setMushafInitialPage(null); }}
           onOpenNomadMenu={() => setNomadMenuOpen(true)}
+          onOpenTimingTool={isAdmin ? () => { triggerHaptic('medium'); setMushafMode(false); setMushafInitialPage(null); setTimingMode(true); } : undefined}
+
         />
         <NomadMenu open={nomadMenuOpen} onClose={() => setNomadMenuOpen(false)} />
       </>
@@ -990,7 +992,7 @@ const SurahPage: React.FC = () => {
           "url": `https://nomadquran.com/surah/${surah.number}`
         })}</script>
       </Helmet>
-      <div className={cn("min-h-screen", !showRangeHeader && "pb-4")}>
+      <div className={cn("min-h-screen overflow-x-hidden overscroll-x-none touch-pan-y", !showRangeHeader && "pb-4")}>
       {showRangeHeader ? (
         <RangePlaybackHeader
           currentAyah={currentRangeAyah}
@@ -1013,11 +1015,8 @@ const SurahPage: React.FC = () => {
           onTitleClick={() => setNomadMenuOpen(true)}
           rightAction={
             <div className="flex items-center gap-1">
-              {isAdmin && (
-                <Button variant="ghost" size="icon" onClick={() => { triggerHaptic('medium'); setTimingMode(true); }} aria-label="Timing mode (admin)">
-                  <Timer className="w-5 h-5 text-destructive" />
-                </Button>
-              )}
+
+
 
               <Button variant="ghost" size="icon" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
                 <ArrowUp className="w-5 h-5" />

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, Bookmark, Globe, MoreVertical, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug } from 'lucide-react';
+import { Loader2, Bookmark, Globe, Timer, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
@@ -24,7 +24,9 @@ interface MushafPageViewProps {
   initialPage: number;
   onExit: () => void;
   onOpenNomadMenu?: () => void;
+  onOpenTimingTool?: () => void;
 }
+
 
 
 const TOTAL_PAGES = 604;
@@ -80,7 +82,7 @@ function juzForPage(page: number): number {
 const LONG_PRESS_MS = 300;
 const LONG_PRESS_MOVE_TOLERANCE = 14; // px — allow small finger drift
 
-const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, onOpenNomadMenu }) => {
+const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, onOpenNomadMenu, onOpenTimingTool }) => {
   const [page, setPage] = useState(initialPage);
   const [showChrome, setShowChrome] = useState(true);
   const [loaded, setLoaded] = useState(false);
@@ -567,13 +569,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             >
               <Globe className="w-5 h-5" />
             </button>
-            <button
-              className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
-              aria-label="More"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <MoreVertical className="w-5 h-5" />
-            </button>
+            {onOpenTimingTool && (
+              <button
+                className="p-2 -mr-1 text-destructive hover:opacity-80"
+                aria-label="Timing calibration (admin)"
+                title="Timing calibration (admin)"
+                onClick={(e) => { e.stopPropagation(); onOpenTimingTool(); }}
+              >
+                <Timer className="w-5 h-5" />
+              </button>
+            )}
+
           </div>
         </div>
       </div>
