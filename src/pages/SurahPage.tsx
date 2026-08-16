@@ -990,7 +990,7 @@ const SurahPage: React.FC = () => {
           "url": `https://nomadquran.com/surah/${surah.number}`
         })}</script>
       </Helmet>
-      <div className={cn("min-h-screen", !showRangeHeader && "pb-4")}>
+      <div className={cn("min-h-screen overflow-x-hidden overscroll-x-none touch-pan-y", !showRangeHeader && "pb-4")}>
       {showRangeHeader ? (
         <RangePlaybackHeader
           currentAyah={currentRangeAyah}
