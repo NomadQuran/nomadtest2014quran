@@ -569,13 +569,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             >
               <Globe className="w-5 h-5" />
             </button>
-            <button
-              className="p-2 -mr-1 text-foreground/80 hover:text-foreground"
-              aria-label="More"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <MoreVertical className="w-5 h-5" />
-            </button>
+            {onOpenTimingTool && (
+              <button
+                className="p-2 -mr-1 text-destructive hover:opacity-80"
+                aria-label="Timing calibration (admin)"
+                title="Timing calibration (admin)"
+                onClick={(e) => { e.stopPropagation(); onOpenTimingTool(); }}
+              >
+                <Timer className="w-5 h-5" />
+              </button>
+            )}
+
           </div>
         </div>
       </div>
