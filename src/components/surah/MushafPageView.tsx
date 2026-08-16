@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, Bookmark, Globe, MoreVertical, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug } from 'lucide-react';
+import { Loader2, Bookmark, Globe, Timer, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
