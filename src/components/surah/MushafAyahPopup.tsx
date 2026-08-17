@@ -229,24 +229,26 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative flex flex-col rounded-xl shadow-2xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] ring-1 ring-black/10">
-          <div className="flex items-center gap-0.5 px-1.5 py-1.5">
-            {actions.map(({ label, icon: Icon, onClick, active, fill, spin }) => (
-              <button
-                key={label}
-                onClick={onClick}
-                aria-label={label}
-                className={cn(
-                  'w-10 h-10 flex items-center justify-center rounded-lg transition-colors',
-                  'hover:bg-white/15 active:bg-white/25',
-                  active && 'bg-white/20',
-                )}
-              >
-                <Icon className={cn('w-[18px] h-[18px]', spin && 'animate-spin', fill && active && Icon === Bookmark && 'fill-current')} />
-              </button>
-            ))}
-          </div>
+          {!showTranslation && (
+            <div className="flex items-center gap-0.5 px-1.5 py-1.5">
+              {actions.map(({ label, icon: Icon, onClick, active, fill, spin }) => (
+                <button
+                  key={label}
+                  onClick={onClick}
+                  aria-label={label}
+                  className={cn(
+                    'w-10 h-10 flex items-center justify-center rounded-lg transition-colors',
+                    'hover:bg-white/15 active:bg-white/25',
+                    active && 'bg-white/20',
+                  )}
+                >
+                  <Icon className={cn('w-[18px] h-[18px]', spin && 'animate-spin', fill && active && Icon === Bookmark && 'fill-current')} />
+                </button>
+              ))}
+            </div>
+          )}
           {showTranslation && (
-            <div className="px-3 pb-3 pt-1 max-w-[280px] text-[13px] leading-snug border-t border-white/15">
+            <div className="px-3 py-3 max-w-[300px] text-[13px] leading-snug">
               {translationLoading ? (
                 <div className="flex items-center gap-2 py-1 text-primary-foreground/80">
                   <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading translation…
@@ -256,6 +258,7 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
               )}
             </div>
           )}
+
           {showNote && (
             <div className="px-2.5 pb-2.5 pt-2 w-[280px] border-t border-white/15 space-y-2">
               <textarea
