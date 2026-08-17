@@ -59,6 +59,8 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const [leftPct, setLeftPct] = useState<number | null>(null);
   const [caretLeftPx, setCaretLeftPx] = useState<number | null>(null);
+  const [topPx, setTopPx] = useState<number | null>(null);
+  const [placeAbove, setPlaceAbove] = useState(true);
 
   useEffect(() => {
     if (!target) return;
