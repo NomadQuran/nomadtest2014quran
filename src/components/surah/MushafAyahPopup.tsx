@@ -71,23 +71,40 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
     setTranslationText(null);
   }, [target]);
 
-  // Clamp horizontal position so popup never renders off-screen.
+  // Clamp position so the popup (including note/translation panels) never clips.
   useLayoutEffect(() => {
     if (!target || !popupRef.current) return;
     const el = popupRef.current;
     const parent = el.offsetParent as HTMLElement | null;
-    const parentW = parent?.getBoundingClientRect().width ?? window.innerWidth;
-    const popupW = el.getBoundingClientRect().width;
+    const parentRect = parent?.getBoundingClientRect();
+    const parentW = parentRect?.width ?? window.innerWidth;
+    const parentH = parentRect?.height ?? window.innerHeight;
+    const parentTopVp = parentRect?.top ?? 0;
+    const rect = el.getBoundingClientRect();
+    const popupW = rect.width;
+    const popupH = rect.height;
     const margin = 8;
+
+    // Horizontal
     const centerXpct = target.x + target.width / 2;
     const desiredLeftPx = (centerXpct / 100) * parentW - popupW / 2;
-    const clampedLeftPx = Math.max(margin, Math.min(parentW - popupW - margin, desiredLeftPx));
-    const clampedCenterPx = clampedLeftPx + popupW / 2;
+    const clampedLeftPx = Math.max(margin, Math.min(Math.max(margin, parentW - popupW - margin), desiredLeftPx));
     setLeftPct((clampedLeftPx / parentW) * 100);
-    // Caret should point at ayah center, relative to popup's left edge.
     const anchorPx = (centerXpct / 100) * parentW;
-    const caretPx = Math.max(10, Math.min(popupW - 10, anchorPx - clampedLeftPx));
-    setCaretLeftPx(caretPx);
+    setCaretLeftPx(Math.max(10, Math.min(Math.max(10, popupW - 10), anchorPx - clampedLeftPx)));
+
+    // Vertical: prefer the side with enough room in the viewport.
+    const boxTopPx = (target.y / 100) * parentH;
+    const boxBottomPx = ((target.y + target.height) / 100) * parentH;
+    const spaceAbove = parentTopVp + boxTopPx - margin;
+    const spaceBelow = window.innerHeight - (parentTopVp + boxBottomPx) - margin;
+    const above = spaceAbove >= popupH + margin || spaceAbove > spaceBelow;
+    const rawTopPx = above ? boxTopPx - popupH - margin : boxBottomPx + margin;
+    // Clamp within the viewport.
+    const minTopPx = margin - parentTopVp;
+    const maxTopPx = window.innerHeight - popupH - margin - parentTopVp;
+    setTopPx(Math.max(minTopPx, Math.min(Math.max(minTopPx, maxTopPx), rawTopPx)));
+    setPlaceAbove(above);
   }, [target, showTranslation, translationText, translationLoading, showNote]);
 
   if (!target) return null;
@@ -98,26 +115,19 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
   const showPause = isThisTrack && isPlaying;
   const loadingThis = isLoading && isThisTrack;
 
-  // Place above the box if there's room, otherwise below.
-  const placeAbove = y > 18;
-  const usingClamp = leftPct !== null;
-  const popupStyle: React.CSSProperties = placeAbove
-    ? {
-        left: usingClamp ? `${leftPct}%` : `${x + width / 2}%`,
-        top: `${y}%`,
-        transform: usingClamp ? 'translateY(calc(-100% - 8px))' : 'translate(-50%, calc(-100% - 8px))',
-        visibility: usingClamp ? 'visible' : 'hidden',
-      }
-    : {
-        left: usingClamp ? `${leftPct}%` : `${x + width / 2}%`,
-        top: `${y + height}%`,
-        transform: usingClamp ? 'translateY(8px)' : 'translate(-50%, 8px)',
-        visibility: usingClamp ? 'visible' : 'hidden',
-      };
+  const usingClamp = leftPct !== null && topPx !== null;
+  const popupStyle: React.CSSProperties = {
+    left: usingClamp ? `${leftPct}%` : `${x + width / 2}%`,
+    top: usingClamp ? `${topPx}px` : `${y}%`,
+    transform: usingClamp ? undefined : 'translate(-50%, -100%)',
+    visibility: usingClamp ? 'visible' : 'hidden',
+    maxHeight: `calc(100vh - 16px)`,
+  };
 
   const caretStyle: React.CSSProperties = placeAbove
     ? { left: caretLeftPx ?? 0, bottom: -5, transform: 'translateX(-50%) rotate(45deg)' }
     : { left: caretLeftPx ?? 0, top: -5, transform: 'translateX(-50%) rotate(45deg)' };
+
 
   const handlePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
