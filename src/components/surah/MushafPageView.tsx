@@ -404,7 +404,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
         {!loaded && <Loader2 className="w-7 h-7 animate-spin text-foreground/50 absolute z-10" />}
 
         <div
-          className="relative w-full bg-[#fbf5e6] overflow-hidden"
+          className="relative w-full bg-[#fbf5e6] overflow-visible"
           style={{ aspectRatio: aspectRatioFor() }}
         >
           <div
