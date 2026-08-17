@@ -517,12 +517,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             </div>
           </div>
 
-      {/* Top chrome overlay — frosted app theme */}
+      {/* Top chrome overlay — frosted app theme (hidden while the ayah popup is open) */}
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
           'absolute top-0 left-0 right-0 z-20 transform-gpu will-change-transform transition-transform duration-250 ease-out',
-          showChrome ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
+          (showChrome && !popupTarget) ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
         )}
 
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
@@ -584,16 +584,16 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
         </div>
       </div>
 
-      {/* Bottom chrome overlay — frosted app theme.
-          During active playback the transport bar stays pinned (Quran.com-style)
-          so play/skip/repeat/speed remain one tap away without a chrome cycle.
-          The inactive "Reciter · Play" bar auto-hides with the top chrome. */}
+      {/* Bottom chrome overlay — frosted app theme (hidden while the ayah popup is open).
+           During active playback the transport bar stays pinned (Quran.com-style)
+           so play/skip/repeat/speed remain one tap away without a chrome cycle.
+           The inactive "Reciter · Play" bar auto-hides with the top chrome. */}
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
           'absolute bottom-0 left-0 right-0 z-20 transform-gpu will-change-transform',
           'transition-transform duration-250 ease-out',
-          (showChrome || hasActiveAudio) ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
+          ((showChrome || hasActiveAudio) && !popupTarget) ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
         )}
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
