@@ -229,7 +229,7 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
         style={popupStyle}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative flex flex-col rounded-xl shadow-2xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] ring-1 ring-black/10 overflow-hidden">
+        <div className="relative flex flex-col rounded-xl shadow-2xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] ring-1 ring-black/10 overflow-y-auto scrollbar-hide max-h-[calc(100vh-16px)]">
           <div className="flex items-center gap-0.5 px-1.5 py-1.5">
             {actions.map(({ label, icon: Icon, onClick, active, fill, spin }) => (
               <button
