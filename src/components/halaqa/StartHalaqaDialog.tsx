@@ -206,8 +206,8 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className={cn('h-7 gap-1 text-xs', buttonClassName)}>
-          <Radio className="w-3 h-3" />
+        <Button size="sm" variant="outline" className={cn('h-8 gap-2 text-xs', buttonClassName)}>
+          <Radio className="w-4 h-4" />
           Start Halaqa
         </Button>
       </DialogTrigger>
