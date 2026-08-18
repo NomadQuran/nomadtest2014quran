@@ -215,8 +215,11 @@ export const LeagueDetailView = ({
       <div className="fixed inset-0 -z-10" style={{ backgroundColor: `hsl(var(--custom-background) / var(--app-background-overlay, 0))` }} />
 
       <div className="min-h-screen flex flex-col">
-        {/* Header */}
-        <div className="flex items-center gap-3 p-4 border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-10">
+        {/* Frosted floating panel: header + info bar */}
+        <div className="sticky top-0 z-10 px-3 pt-3 pb-1">
+        <div className="card-frosted rounded-2xl border border-border/40 shadow-lg overflow-hidden">
+        <div className="flex items-center gap-3 px-3 py-3">
+
           <Button variant="ghost" size="icon" onClick={onClose}>
             <ArrowLeft className="w-5 h-5" />
           </Button>
