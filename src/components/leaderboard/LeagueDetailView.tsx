@@ -285,7 +285,8 @@ export const LeagueDetailView = ({
         </div>
 
         {/* Info bar */}
-        <div className="flex items-center gap-2 px-4 py-2 bg-card/50 border-b border-border flex-wrap">
+        <div className="flex items-center gap-2 px-3 py-2 border-t border-border/30 flex-wrap">
+
           <Badge variant="secondary" className="gap-1">
             <Users className="w-3 h-3" />
             {members.length} members
