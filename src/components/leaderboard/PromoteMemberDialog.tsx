@@ -73,9 +73,8 @@ export const PromoteMemberDialog = ({ members, currentUserId, onUpdate }: Promot
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="ghost" className="gap-1 h-7 px-2 text-xs">
-          <Shield className="w-3 h-3" />
-          Manage
+        <Button size="icon" variant="ghost" className="h-9 w-9" title="Manage members">
+          <Shield className="w-4 h-4" />
         </Button>
       </DialogTrigger>
       <DialogContent>
