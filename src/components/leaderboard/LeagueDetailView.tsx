@@ -294,11 +294,12 @@ export const LeagueDetailView = ({
           <Button
             size="sm"
             variant="ghost"
-            className="h-6 px-2 text-xs gap-1"
+            className="h-8 px-2 text-xs gap-1"
             onClick={copyInviteCode}
           >
-            <Copy className="w-3 h-3" />
-            {league.invite_code}
+            <Copy className="w-3.5 h-3.5" />
+            <span className="text-muted-foreground">League Code:</span>
+            <span className="font-mono">{league.invite_code}</span>
           </Button>
           {isAdminOrLeader && (
             <CreateChallengeDialog
