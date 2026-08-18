@@ -312,6 +312,9 @@ export const LeagueDetailView = ({
             canStart={isAdminOrLeader}
           />
         </div>
+        </div>
+        </div>
+
 
         {/* Tabs content */}
         <div className="flex-1 flex flex-col">
