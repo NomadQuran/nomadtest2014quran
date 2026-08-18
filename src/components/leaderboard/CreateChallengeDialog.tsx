@@ -52,7 +52,7 @@ export const CreateChallengeDialog = ({ onCreateChallenge, hasActiveChallenge }:
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="gap-2">
+        <Button size="sm" variant="outline" className="h-8 gap-2 text-xs">
           <Swords className="w-4 h-4" />
           New Challenge
         </Button>
