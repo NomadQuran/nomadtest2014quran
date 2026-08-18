@@ -98,7 +98,16 @@ const FriendsPage: React.FC = () => {
   const [selectedLeague, setSelectedLeague] = useState<typeof leagues[0] | null>(null);
   const [activeTab, setActiveTab] = useState('friends');
 
+  // League detail is an immersive view — hide the global bottom nav so it
+  // doesn't overlap the league chat composer.
+  useEffect(() => {
+    if (selectedLeague) document.body.dataset.hideBottomNav = '1';
+    else delete document.body.dataset.hideBottomNav;
+    return () => { delete document.body.dataset.hideBottomNav; };
+  }, [selectedLeague]);
+
   // Handle invite code from URL — sends a friend request
+
   useEffect(() => {
     const invite = searchParams.get('invite');
     if (invite && isAuthenticated && user) {
