@@ -218,13 +218,13 @@ export const LeagueDetailView = ({
         {/* Frosted floating panel: header + info bar */}
         <div className="sticky top-0 z-10 px-3 pt-3 pb-1">
         <div className="card-frosted rounded-2xl border border-border/40 shadow-lg overflow-hidden">
-        <div className="flex items-center gap-3 px-3 py-3">
+        <div className="flex items-center gap-3 px-3 py-2.5">
 
-          <Button variant="ghost" size="icon" onClick={onClose}>
+          <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" onClick={onClose}>
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <div className="flex-1 min-w-0">
-            <h2 className="font-semibold truncate flex items-center gap-2">
+          <div className="flex-1 min-w-0 text-center">
+            <h2 className="font-semibold truncate flex items-center justify-center gap-2">
               <Trophy className="w-4 h-4 text-primary shrink-0" />
               {league.name}
             </h2>
@@ -232,7 +232,7 @@ export const LeagueDetailView = ({
               <p className="text-xs text-muted-foreground truncate">{league.description}</p>
             )}
           </div>
-          <div className="flex gap-1 shrink-0">
+          <div className="flex gap-1 shrink-0 items-center">
             {isAdmin && (
               <PromoteMemberDialog
                 members={members}
@@ -243,7 +243,7 @@ export const LeagueDetailView = ({
             {isAdmin ? (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button size="icon" variant="destructive" className="h-8 w-8">
+                  <Button size="icon" variant="destructive" className="h-9 w-9">
                     <Trash2 className="w-4 h-4" />
                   </Button>
                 </AlertDialogTrigger>
@@ -263,7 +263,7 @@ export const LeagueDetailView = ({
             ) : (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button size="icon" variant="outline" className="h-8 w-8">
+                  <Button size="icon" variant="outline" className="h-9 w-9">
                     <LogOut className="w-4 h-4" />
                   </Button>
                 </AlertDialogTrigger>
