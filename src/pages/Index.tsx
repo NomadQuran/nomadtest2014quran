@@ -16,6 +16,7 @@ import { syncBookmarkField } from '@/lib/bookmarkCloudSync';
 const BOOKMARKS_KEY = 'surah-bookmarks';
 
 const Index: React.FC = () => {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
   const [bookmarkedSurahs, setBookmarkedSurahs] = useState<Set<number>>(new Set());
