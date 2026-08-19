@@ -1,5 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { Search } from 'lucide-react';
+import { Search, ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+
 
 
 import SurahCard from '@/components/surah/SurahCard';
@@ -14,6 +16,7 @@ import { syncBookmarkField } from '@/lib/bookmarkCloudSync';
 const BOOKMARKS_KEY = 'surah-bookmarks';
 
 const Index: React.FC = () => {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
   const [bookmarkedSurahs, setBookmarkedSurahs] = useState<Set<number>>(new Set());
@@ -68,8 +71,24 @@ const Index: React.FC = () => {
   }, []);
 
 
+  // Parse references like "110:3", "110 3", "110.3"
+  const ayahRef = useMemo(() => {
+    const m = searchQuery.trim().match(/^(\d{1,3})\s*[:.\-\s]\s*(\d{1,3})$/);
+    if (!m) return null;
+    const surahNumber = parseInt(m[1], 10);
+    const ayahNumber = parseInt(m[2], 10);
+    const surah = surahList.find((s) => s.number === surahNumber);
+    if (!surah || ayahNumber < 1 || ayahNumber > surah.numberOfAyahs) return null;
+    return { surah, ayahNumber };
+  }, [searchQuery]);
+
+  const goToRef = useCallback(() => {
+    if (ayahRef) navigate(`/surah/${ayahRef.surah.number}?ayah=${ayahRef.ayahNumber}`);
+  }, [ayahRef, navigate]);
+
   const filteredSurahs = useMemo(() => {
     if (!searchQuery.trim()) return surahList;
+    if (ayahRef) return [ayahRef.surah];
     
     const query = searchQuery.toLowerCase();
     return surahList.filter(surah => 
@@ -77,7 +96,8 @@ const Index: React.FC = () => {
       surah.name.includes(searchQuery) ||
       surah.number.toString().includes(query)
     );
-  }, [searchQuery]);
+  }, [searchQuery, ayahRef]);
+
 
   // Pre-compute progress for all surahs once (O(n) instead of O(n*m))
   const surahProgressMap = useMemo(() => {
@@ -149,16 +169,33 @@ const Index: React.FC = () => {
           </div>
 
           {/* Search */}
-          <div className="relative mb-6">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground z-10 pointer-events-none" />
-            <Input
-              type="text"
-              placeholder="Search surahs..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-12 h-12 rounded-xl bg-card/90 backdrop-blur-sm border-border focus:border-primary"
-            />
+          <div className="mb-6">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground z-10 pointer-events-none" />
+              <Input
+                type="text"
+                inputMode="text"
+                placeholder="Search surahs or 110:3..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') goToRef(); }}
+                className="pl-12 h-12 rounded-xl bg-card/90 backdrop-blur-sm border-border focus:border-primary"
+              />
+            </div>
+            {ayahRef && (
+              <button
+                type="button"
+                onClick={goToRef}
+                className="mt-2 w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-primary/15 border border-primary/30 text-left active:scale-[0.99] transition-transform"
+              >
+                <span className="text-sm text-foreground">
+                  Go to <span className="font-semibold">{ayahRef.surah.englishName}</span> · Ayah {ayahRef.ayahNumber}
+                </span>
+                <ArrowRight className="w-4 h-4 text-primary shrink-0" />
+              </button>
+            )}
           </div>
+
 
           {/* Surah List */}
           <div ref={virtualContainerRef} className="space-y-3">
