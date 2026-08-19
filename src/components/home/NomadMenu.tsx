@@ -832,26 +832,6 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                         </div>
                         <div className="flex items-center gap-0.5 shrink-0">
                           <span
-                            onClick={(e) => { e.stopPropagation(); moveFolder(folder.id, -1); }}
-                            className={cn(
-                              "p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors",
-                              folderIdx === 0 && "opacity-25 pointer-events-none"
-                            )}
-                            title="Move folder up"
-                          >
-                            <ArrowUp className="w-3.5 h-3.5" />
-                          </span>
-                          <span
-                            onClick={(e) => { e.stopPropagation(); moveFolder(folder.id, 1); }}
-                            className={cn(
-                              "p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors",
-                              folderIdx === folders.length - 1 && "opacity-25 pointer-events-none"
-                            )}
-                            title="Move folder down"
-                          >
-                            <ArrowDown className="w-3.5 h-3.5" />
-                          </span>
-                          <span
                             onClick={(e) => {
                               e.stopPropagation();
                               setFolderMenuId(folderMenuId === folder.id ? null : folder.id);
