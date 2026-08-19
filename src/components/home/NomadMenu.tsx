@@ -485,11 +485,12 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     surahData: any,
     ayahNumber?: number,
     inFolder = false,
+    reorder?: { folderId: string; canUp: boolean; canDown: boolean },
   ) => (
     <button
       key={`${type}-${surahNumber}-${ayahNumber ?? 0}`}
       onClick={() => navigateToSurah(surahNumber, ayahNumber)}
-      className="w-full flex items-center gap-3 p-3 rounded-2xl border border-border/60 hover:border-primary/30 transition-all text-left shadow-soft"
+      className="w-full flex items-center gap-2 p-3 rounded-2xl border border-border/60 hover:border-primary/30 transition-all text-left shadow-soft"
       style={{
         backgroundColor: 'hsl(var(--card) / 0.55)',
         backdropFilter: 'blur(14px)',
@@ -507,15 +508,44 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
         </p>
         <p className="text-xs text-muted-foreground">{surahData.englishNameTranslation}</p>
       </div>
-      <div className="flex items-center gap-1.5 shrink-0">
-        <Bookmark className="w-4 h-4 fill-primary text-primary" />
+      <div className="flex items-center gap-0.5 shrink-0">
+        {reorder && (
+          <>
+            <span
+              onClick={(e) => {
+                e.stopPropagation();
+                moveItemInFolder(reorder.folderId, type, surahNumber, ayahNumber, -1);
+              }}
+              className={cn(
+                "p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors",
+                !reorder.canUp && "opacity-25 pointer-events-none"
+              )}
+              title="Move up"
+            >
+              <ArrowUp className="w-3.5 h-3.5" />
+            </span>
+            <span
+              onClick={(e) => {
+                e.stopPropagation();
+                moveItemInFolder(reorder.folderId, type, surahNumber, ayahNumber, 1);
+              }}
+              className={cn(
+                "p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors",
+                !reorder.canDown && "opacity-25 pointer-events-none"
+              )}
+              title="Move down"
+            >
+              <ArrowDown className="w-3.5 h-3.5" />
+            </span>
+          </>
+        )}
         {inFolder ? (
           <span
             onClick={(e) => { e.stopPropagation(); handleRemoveFromFolder(type, surahNumber, ayahNumber); }}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 transition-colors"
             title="Remove from folder"
           >
-            <X className="w-3.5 h-3.5" />
+            <FolderMinus className="w-3.5 h-3.5" />
           </span>
         ) : (
           <span
@@ -535,6 +565,15 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
             <FolderPlus className="w-3.5 h-3.5" />
           </span>
         )}
+        <span
+          onClick={(e) => { e.stopPropagation(); handleDeleteBookmark(type, surahNumber, ayahNumber); }}
+          className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+          title="Delete bookmark"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </span>
+      </div>
+
       </div>
     </button>
   );
