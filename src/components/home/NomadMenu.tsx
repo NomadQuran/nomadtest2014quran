@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, BookOpen, History, Bookmark, ChevronRight, RefreshCw, FolderPlus, Folder, FolderOpen, MoreVertical, Pencil, Trash2, ChevronDown, Plus } from 'lucide-react';
+import { X, BookOpen, History, Bookmark, ChevronRight, RefreshCw, FolderPlus, FolderMinus, Folder, FolderOpen, MoreVertical, Pencil, Trash2, ChevronDown, Plus, ArrowUp, ArrowDown } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { surahList, surahMap } from '@/data/surahs';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
