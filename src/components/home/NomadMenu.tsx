@@ -846,7 +846,27 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
 
                       {/* Folder menu */}
                       {folderMenuId === folder.id && (
-                        <div className="flex gap-2 px-3 pb-2">
+                        <div className="flex gap-2 px-3 pb-2 flex-wrap items-center">
+                          <button
+                            onClick={() => { moveFolder(folder.id, -1); }}
+                            disabled={folderIdx === 0}
+                            className={cn(
+                              "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-primary/10 hover:bg-primary/20 text-foreground transition-colors",
+                              folderIdx === 0 && "opacity-40 pointer-events-none"
+                            )}
+                          >
+                            <ArrowUp className="w-3 h-3" /> Up
+                          </button>
+                          <button
+                            onClick={() => { moveFolder(folder.id, 1); }}
+                            disabled={folderIdx === folders.length - 1}
+                            className={cn(
+                              "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-primary/10 hover:bg-primary/20 text-foreground transition-colors",
+                              folderIdx === folders.length - 1 && "opacity-40 pointer-events-none"
+                            )}
+                          >
+                            <ArrowDown className="w-3 h-3" /> Down
+                          </button>
                           <button
                             onClick={() => {
                               setEditingFolder(folder);
@@ -858,7 +878,14 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                             <Pencil className="w-3 h-3" /> Rename
                           </button>
                           <button
-                            onClick={() => handleDeleteFolder(folder.id)}
+                            onClick={() => {
+                              setConfirmAction({
+                                title: 'Delete folder',
+                                description: `Delete folder "${folder.name}"? Bookmarks inside will return to the unfiled list.`,
+                                confirmLabel: 'Delete',
+                                onConfirm: () => handleDeleteFolder(folder.id),
+                              });
+                            }}
                             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-destructive/10 hover:bg-destructive/20 text-destructive transition-colors"
                           >
                             <Trash2 className="w-3 h-3" /> Delete
