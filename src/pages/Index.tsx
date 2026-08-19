@@ -1,5 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { Search } from 'lucide-react';
+import { Search, ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+
 
 
 import SurahCard from '@/components/surah/SurahCard';
