@@ -149,8 +149,17 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
   const [editingFolder, setEditingFolder] = useState<BookmarkFolder | null>(null);
   const [editFolderName, setEditFolderName] = useState('');
   const [folderMenuId, setFolderMenuId] = useState<string | null>(null);
+  // Per-item three-dots toggle (reveals reorder arrows)
+  const [itemMenuId, setItemMenuId] = useState<string | null>(null);
   // Move-to-folder state
   const [moveItem, setMoveItem] = useState<{ type: 'surah' | 'ayah'; surahNumber: number; ayahNumber?: number } | null>(null);
+  // Confirmation dialog for destructive bookmark actions
+  const [confirmAction, setConfirmAction] = useState<null | {
+    title: string;
+    description: string;
+    confirmLabel?: string;
+    onConfirm: () => void;
+  }>(null);
   // Bumped whenever bookmarks change so lists re-read localStorage
   const [bmVersion, setBmVersion] = useState(0);
 
