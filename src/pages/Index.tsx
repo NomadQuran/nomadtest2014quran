@@ -70,8 +70,24 @@ const Index: React.FC = () => {
   }, []);
 
 
+  // Parse references like "110:3", "110 3", "110.3"
+  const ayahRef = useMemo(() => {
+    const m = searchQuery.trim().match(/^(\d{1,3})\s*[:.\-\s]\s*(\d{1,3})$/);
+    if (!m) return null;
+    const surahNumber = parseInt(m[1], 10);
+    const ayahNumber = parseInt(m[2], 10);
+    const surah = surahList.find((s) => s.number === surahNumber);
+    if (!surah || ayahNumber < 1 || ayahNumber > surah.numberOfAyahs) return null;
+    return { surah, ayahNumber };
+  }, [searchQuery]);
+
+  const goToRef = useCallback(() => {
+    if (ayahRef) navigate(`/surah/${ayahRef.surah.number}?ayah=${ayahRef.ayahNumber}`);
+  }, [ayahRef, navigate]);
+
   const filteredSurahs = useMemo(() => {
     if (!searchQuery.trim()) return surahList;
+    if (ayahRef) return [ayahRef.surah];
     
     const query = searchQuery.toLowerCase();
     return surahList.filter(surah => 
@@ -79,7 +95,8 @@ const Index: React.FC = () => {
       surah.name.includes(searchQuery) ||
       surah.number.toString().includes(query)
     );
-  }, [searchQuery]);
+  }, [searchQuery, ayahRef]);
+
 
   // Pre-compute progress for all surahs once (O(n) instead of O(n*m))
   const surahProgressMap = useMemo(() => {
