@@ -757,10 +757,10 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                 </button>
 
                 {/* Folders */}
-                {folders.map(folder => {
+                {folders.map((folder, folderIdx) => {
                   const isOpen = openFolderIds.has(folder.id);
                   const contents = getFolderContents(folder.id);
-                  const itemCount = contents.surahs.length + contents.ayahs.length;
+                  const itemCount = contents.length;
 
                   return (
                     <div
@@ -785,8 +785,28 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                           <p className="text-sm font-medium text-foreground truncate">{folder.name}</p>
                           <p className="text-[10px] text-muted-foreground">{itemCount} item{itemCount !== 1 ? 's' : ''}</p>
                         </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <span
+                            onClick={(e) => { e.stopPropagation(); moveFolder(folder.id, -1); }}
+                            className={cn(
+                              "p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors",
+                              folderIdx === 0 && "opacity-25 pointer-events-none"
+                            )}
+                            title="Move folder up"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </span>
+                          <span
+                            onClick={(e) => { e.stopPropagation(); moveFolder(folder.id, 1); }}
+                            className={cn(
+                              "p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors",
+                              folderIdx === folders.length - 1 && "opacity-25 pointer-events-none"
+                            )}
+                            title="Move folder down"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </span>
+                          <span
                             onClick={(e) => {
                               e.stopPropagation();
                               setFolderMenuId(folderMenuId === folder.id ? null : folder.id);
@@ -794,7 +814,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 transition-colors"
                           >
                             <MoreVertical className="w-3.5 h-3.5" />
-                          </button>
+                          </span>
                           <ChevronDown className={cn("w-3.5 h-3.5 text-muted-foreground transition-transform", isOpen && "rotate-180")} />
                         </div>
                       </button>
@@ -829,8 +849,18 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                               Tap <FolderPlus className="w-3 h-3 inline" /> on a bookmark to add it here
                             </p>
                           )}
-                          {contents.surahs.map(s => renderBookmarkItem('surah', s!.number, s, undefined, true))}
-                          {contents.ayahs.map(a => renderBookmarkItem('ayah', a.surahNumber, a.surah, a.ayahNumber, true))}
+                          {contents.map((item, i) => renderBookmarkItem(
+                            item.type,
+                            item.surahNumber,
+                            item.surah,
+                            item.ayahNumber,
+                            true,
+                            { folderId: folder.id, canUp: i > 0, canDown: i < itemCount - 1 },
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
                         </div>
                       )}
                     </div>
