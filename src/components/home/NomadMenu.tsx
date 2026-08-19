@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, BookOpen, History, Bookmark, ChevronRight, RefreshCw, FolderPlus, Folder, FolderOpen, MoreVertical, Pencil, Trash2, ChevronDown, Plus } from 'lucide-react';
+import { X, BookOpen, History, Bookmark, ChevronRight, RefreshCw, FolderPlus, FolderMinus, Folder, FolderOpen, MoreVertical, Pencil, Trash2, ChevronDown, Plus, ArrowUp, ArrowDown } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { surahList, surahMap } from '@/data/surahs';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
@@ -151,6 +151,8 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
   const [folderMenuId, setFolderMenuId] = useState<string | null>(null);
   // Move-to-folder state
   const [moveItem, setMoveItem] = useState<{ type: 'surah' | 'ayah'; surahNumber: number; ayahNumber?: number } | null>(null);
+  // Bumped whenever bookmarks change so lists re-read localStorage
+  const [bmVersion, setBmVersion] = useState(0);
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -270,7 +272,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     } catch {
       return [];
     }
-  }, [open]);
+  }, [open, bmVersion]);
 
   // Bookmarked ayahs
   const bookmarkedAyahs = useMemo(() => {
@@ -285,7 +287,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     } catch {
       return [];
     }
-  }, [open]);
+  }, [open, bmVersion]);
 
   // Determine which items are in folders vs unfiled
   const itemInFolder = useCallback((type: 'surah' | 'ayah', surahNumber: number, ayahNumber?: number) => {
@@ -302,16 +304,79 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     return bookmarkedAyahs.filter(b => !itemInFolder('ayah', b.surahNumber, b.ayahNumber));
   }, [bookmarkedAyahs, itemInFolder]);
 
+  /** Ordered contents of a folder (respects folderItems order) */
   const getFolderContents = useCallback((folderId: string) => {
-    const items = folderItems.filter(fi => fi.folderId === folderId);
-    const surahs = items.filter(fi => fi.type === 'surah').map(fi => surahMap.get(fi.surahNumber)).filter(Boolean);
-    const ayahs = items.filter(fi => fi.type === 'ayah').map(fi => ({
-      surahNumber: fi.surahNumber,
-      ayahNumber: fi.ayahNumber!,
-      surah: surahMap.get(fi.surahNumber),
-    })).filter(a => a.surah);
-    return { surahs, ayahs };
+    return folderItems
+      .filter(fi => fi.folderId === folderId)
+      .map(fi => ({ ...fi, surah: surahMap.get(fi.surahNumber) }))
+      .filter(fi => fi.surah);
   }, [folderItems]);
+
+  /** Reorder folders */
+  const moveFolder = (folderId: string, dir: -1 | 1) => {
+    const idx = folders.findIndex(f => f.id === folderId);
+    const target = idx + dir;
+    if (idx < 0 || target < 0 || target >= folders.length) return;
+    const updated = [...folders];
+    [updated[idx], updated[target]] = [updated[target], updated[idx]];
+    setFolders(updated);
+    saveFolders(updated);
+  };
+
+  /** Reorder an item inside its folder */
+  const moveItemInFolder = (
+    folderId: string,
+    type: 'surah' | 'ayah',
+    surahNumber: number,
+    ayahNumber: number | undefined,
+    dir: -1 | 1,
+  ) => {
+    const sameFolderIdx = folderItems
+      .map((fi, i) => ({ fi, i }))
+      .filter(({ fi }) => fi.folderId === folderId)
+      .map(({ i }) => i);
+    const posInFolder = sameFolderIdx.findIndex(i => {
+      const fi = folderItems[i];
+      return fi.type === type && fi.surahNumber === surahNumber && (type === 'surah' || fi.ayahNumber === ayahNumber);
+    });
+    const targetPos = posInFolder + dir;
+    if (posInFolder < 0 || targetPos < 0 || targetPos >= sameFolderIdx.length) return;
+    const a = sameFolderIdx[posInFolder];
+    const b = sameFolderIdx[targetPos];
+    const updated = [...folderItems];
+    [updated[a], updated[b]] = [updated[b], updated[a]];
+    setFolderItems(updated);
+    saveFolderItems(updated);
+  };
+
+  /** Permanently delete a bookmark (from list and any folder) */
+  const handleDeleteBookmark = (type: 'surah' | 'ayah', surahNumber: number, ayahNumber?: number) => {
+    try {
+      if (type === 'surah') {
+        const raw = localStorage.getItem(BOOKMARKS_KEY);
+        const nums: number[] = raw ? JSON.parse(raw) : [];
+        const next = nums.filter(n => n !== surahNumber);
+        localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+        syncBookmarkField('surah_bookmarks', next);
+      } else {
+        const raw = localStorage.getItem(AYAH_BOOKMARKS_KEY);
+        const list: AyahBookmark[] = raw ? JSON.parse(raw) : [];
+        const next = list.filter(b => !(b.surahNumber === surahNumber && b.ayahNumber === ayahNumber));
+        localStorage.setItem(AYAH_BOOKMARKS_KEY, JSON.stringify(next));
+        syncBookmarkField('ayah_bookmarks', next);
+      }
+    } catch {}
+
+    const updatedItems = folderItems.filter(fi =>
+      !(fi.type === type && fi.surahNumber === surahNumber && (type === 'surah' || fi.ayahNumber === ayahNumber))
+    );
+    setFolderItems(updatedItems);
+    saveFolderItems(updatedItems);
+    setBmVersion(v => v + 1);
+    window.dispatchEvent(new Event('bookmarks-hydrated'));
+    toast.info('Bookmark deleted');
+  };
+
 
   const navigateToSurah = (surahNumber: number, ayahNumber?: number) => {
     onClose();
@@ -420,11 +485,12 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     surahData: any,
     ayahNumber?: number,
     inFolder = false,
+    reorder?: { folderId: string; canUp: boolean; canDown: boolean },
   ) => (
     <button
       key={`${type}-${surahNumber}-${ayahNumber ?? 0}`}
       onClick={() => navigateToSurah(surahNumber, ayahNumber)}
-      className="w-full flex items-center gap-3 p-3 rounded-2xl border border-border/60 hover:border-primary/30 transition-all text-left shadow-soft"
+      className="w-full flex items-center gap-2 p-3 rounded-2xl border border-border/60 hover:border-primary/30 transition-all text-left shadow-soft"
       style={{
         backgroundColor: 'hsl(var(--card) / 0.55)',
         backdropFilter: 'blur(14px)',
@@ -442,15 +508,44 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
         </p>
         <p className="text-xs text-muted-foreground">{surahData.englishNameTranslation}</p>
       </div>
-      <div className="flex items-center gap-1.5 shrink-0">
-        <Bookmark className="w-4 h-4 fill-primary text-primary" />
+      <div className="flex items-center gap-0.5 shrink-0">
+        {reorder && (
+          <>
+            <span
+              onClick={(e) => {
+                e.stopPropagation();
+                moveItemInFolder(reorder.folderId, type, surahNumber, ayahNumber, -1);
+              }}
+              className={cn(
+                "p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors",
+                !reorder.canUp && "opacity-25 pointer-events-none"
+              )}
+              title="Move up"
+            >
+              <ArrowUp className="w-3.5 h-3.5" />
+            </span>
+            <span
+              onClick={(e) => {
+                e.stopPropagation();
+                moveItemInFolder(reorder.folderId, type, surahNumber, ayahNumber, 1);
+              }}
+              className={cn(
+                "p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors",
+                !reorder.canDown && "opacity-25 pointer-events-none"
+              )}
+              title="Move down"
+            >
+              <ArrowDown className="w-3.5 h-3.5" />
+            </span>
+          </>
+        )}
         {inFolder ? (
           <span
             onClick={(e) => { e.stopPropagation(); handleRemoveFromFolder(type, surahNumber, ayahNumber); }}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 transition-colors"
             title="Remove from folder"
           >
-            <X className="w-3.5 h-3.5" />
+            <FolderMinus className="w-3.5 h-3.5" />
           </span>
         ) : (
           <span
@@ -470,6 +565,13 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
             <FolderPlus className="w-3.5 h-3.5" />
           </span>
         )}
+        <span
+          onClick={(e) => { e.stopPropagation(); handleDeleteBookmark(type, surahNumber, ayahNumber); }}
+          className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+          title="Delete bookmark"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </span>
       </div>
     </button>
   );
@@ -655,10 +757,10 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                 </button>
 
                 {/* Folders */}
-                {folders.map(folder => {
+                {folders.map((folder, folderIdx) => {
                   const isOpen = openFolderIds.has(folder.id);
                   const contents = getFolderContents(folder.id);
-                  const itemCount = contents.surahs.length + contents.ayahs.length;
+                  const itemCount = contents.length;
 
                   return (
                     <div
@@ -683,8 +785,28 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                           <p className="text-sm font-medium text-foreground truncate">{folder.name}</p>
                           <p className="text-[10px] text-muted-foreground">{itemCount} item{itemCount !== 1 ? 's' : ''}</p>
                         </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <span
+                            onClick={(e) => { e.stopPropagation(); moveFolder(folder.id, -1); }}
+                            className={cn(
+                              "p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors",
+                              folderIdx === 0 && "opacity-25 pointer-events-none"
+                            )}
+                            title="Move folder up"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </span>
+                          <span
+                            onClick={(e) => { e.stopPropagation(); moveFolder(folder.id, 1); }}
+                            className={cn(
+                              "p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors",
+                              folderIdx === folders.length - 1 && "opacity-25 pointer-events-none"
+                            )}
+                            title="Move folder down"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </span>
+                          <span
                             onClick={(e) => {
                               e.stopPropagation();
                               setFolderMenuId(folderMenuId === folder.id ? null : folder.id);
@@ -692,7 +814,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 transition-colors"
                           >
                             <MoreVertical className="w-3.5 h-3.5" />
-                          </button>
+                          </span>
                           <ChevronDown className={cn("w-3.5 h-3.5 text-muted-foreground transition-transform", isOpen && "rotate-180")} />
                         </div>
                       </button>
@@ -727,11 +849,18 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                               Tap <FolderPlus className="w-3 h-3 inline" /> on a bookmark to add it here
                             </p>
                           )}
-                          {contents.surahs.map(s => renderBookmarkItem('surah', s!.number, s, undefined, true))}
-                          {contents.ayahs.map(a => renderBookmarkItem('ayah', a.surahNumber, a.surah, a.ayahNumber, true))}
+                          {contents.map((item, i) => renderBookmarkItem(
+                            item.type,
+                            item.surahNumber,
+                            item.surah,
+                            item.ayahNumber,
+                            true,
+                            { folderId: folder.id, canUp: i > 0, canDown: i < itemCount - 1 },
+                          ))}
                         </div>
                       )}
                     </div>
+
                   );
                 })}
 
