@@ -270,7 +270,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     } catch {
       return [];
     }
-  }, [open]);
+  }, [open, bmVersion]);
 
   // Bookmarked ayahs
   const bookmarkedAyahs = useMemo(() => {
@@ -285,7 +285,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     } catch {
       return [];
     }
-  }, [open]);
+  }, [open, bmVersion]);
 
   // Determine which items are in folders vs unfiled
   const itemInFolder = useCallback((type: 'surah' | 'ayah', surahNumber: number, ayahNumber?: number) => {
@@ -302,16 +302,79 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     return bookmarkedAyahs.filter(b => !itemInFolder('ayah', b.surahNumber, b.ayahNumber));
   }, [bookmarkedAyahs, itemInFolder]);
 
+  /** Ordered contents of a folder (respects folderItems order) */
   const getFolderContents = useCallback((folderId: string) => {
-    const items = folderItems.filter(fi => fi.folderId === folderId);
-    const surahs = items.filter(fi => fi.type === 'surah').map(fi => surahMap.get(fi.surahNumber)).filter(Boolean);
-    const ayahs = items.filter(fi => fi.type === 'ayah').map(fi => ({
-      surahNumber: fi.surahNumber,
-      ayahNumber: fi.ayahNumber!,
-      surah: surahMap.get(fi.surahNumber),
-    })).filter(a => a.surah);
-    return { surahs, ayahs };
+    return folderItems
+      .filter(fi => fi.folderId === folderId)
+      .map(fi => ({ ...fi, surah: surahMap.get(fi.surahNumber) }))
+      .filter(fi => fi.surah);
   }, [folderItems]);
+
+  /** Reorder folders */
+  const moveFolder = (folderId: string, dir: -1 | 1) => {
+    const idx = folders.findIndex(f => f.id === folderId);
+    const target = idx + dir;
+    if (idx < 0 || target < 0 || target >= folders.length) return;
+    const updated = [...folders];
+    [updated[idx], updated[target]] = [updated[target], updated[idx]];
+    setFolders(updated);
+    saveFolders(updated);
+  };
+
+  /** Reorder an item inside its folder */
+  const moveItemInFolder = (
+    folderId: string,
+    type: 'surah' | 'ayah',
+    surahNumber: number,
+    ayahNumber: number | undefined,
+    dir: -1 | 1,
+  ) => {
+    const sameFolderIdx = folderItems
+      .map((fi, i) => ({ fi, i }))
+      .filter(({ fi }) => fi.folderId === folderId)
+      .map(({ i }) => i);
+    const posInFolder = sameFolderIdx.findIndex(i => {
+      const fi = folderItems[i];
+      return fi.type === type && fi.surahNumber === surahNumber && (type === 'surah' || fi.ayahNumber === ayahNumber);
+    });
+    const targetPos = posInFolder + dir;
+    if (posInFolder < 0 || targetPos < 0 || targetPos >= sameFolderIdx.length) return;
+    const a = sameFolderIdx[posInFolder];
+    const b = sameFolderIdx[targetPos];
+    const updated = [...folderItems];
+    [updated[a], updated[b]] = [updated[b], updated[a]];
+    setFolderItems(updated);
+    saveFolderItems(updated);
+  };
+
+  /** Permanently delete a bookmark (from list and any folder) */
+  const handleDeleteBookmark = (type: 'surah' | 'ayah', surahNumber: number, ayahNumber?: number) => {
+    try {
+      if (type === 'surah') {
+        const raw = localStorage.getItem(BOOKMARKS_KEY);
+        const nums: number[] = raw ? JSON.parse(raw) : [];
+        const next = nums.filter(n => n !== surahNumber);
+        localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+        syncBookmarkField('surah_bookmarks', next);
+      } else {
+        const raw = localStorage.getItem(AYAH_BOOKMARKS_KEY);
+        const list: AyahBookmark[] = raw ? JSON.parse(raw) : [];
+        const next = list.filter(b => !(b.surahNumber === surahNumber && b.ayahNumber === ayahNumber));
+        localStorage.setItem(AYAH_BOOKMARKS_KEY, JSON.stringify(next));
+        syncBookmarkField('ayah_bookmarks', next);
+      }
+    } catch {}
+
+    const updatedItems = folderItems.filter(fi =>
+      !(fi.type === type && fi.surahNumber === surahNumber && (type === 'surah' || fi.ayahNumber === ayahNumber))
+    );
+    setFolderItems(updatedItems);
+    saveFolderItems(updatedItems);
+    setBmVersion(v => v + 1);
+    window.dispatchEvent(new Event('bookmarks-hydrated'));
+    toast.info('Bookmark deleted');
+  };
+
 
   const navigateToSurah = (surahNumber: number, ayahNumber?: number) => {
     onClose();
