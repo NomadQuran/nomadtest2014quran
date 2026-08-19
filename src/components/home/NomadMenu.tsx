@@ -861,9 +861,6 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
                       )}
                     </div>
 
-                        </div>
-                      )}
-                    </div>
                   );
                 })}
 
