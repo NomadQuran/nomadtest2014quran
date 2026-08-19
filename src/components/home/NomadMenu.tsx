@@ -518,39 +518,66 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
         <p className="text-xs text-muted-foreground">{surahData.englishNameTranslation}</p>
       </div>
       <div className="flex items-center gap-0.5 shrink-0">
-        {reorder && (
-          <>
-            <span
-              onClick={(e) => {
-                e.stopPropagation();
-                moveItemInFolder(reorder.folderId, type, surahNumber, ayahNumber, -1);
-              }}
-              className={cn(
-                "p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors",
-                !reorder.canUp && "opacity-25 pointer-events-none"
+        {reorder && (() => {
+          const itemKey = `${type}-${surahNumber}-${ayahNumber ?? 0}`;
+          const open = itemMenuId === itemKey;
+          return (
+            <>
+              <span
+                onClick={(e) => { e.stopPropagation(); setItemMenuId(open ? null : itemKey); }}
+                className={cn(
+                  "p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 transition-colors",
+                  open && "text-primary bg-primary/10"
+                )}
+                title="Reorder"
+              >
+                <MoreVertical className="w-3.5 h-3.5" />
+              </span>
+              {open && (
+                <>
+                  <span
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      moveItemInFolder(reorder.folderId, type, surahNumber, ayahNumber, -1);
+                    }}
+                    className={cn(
+                      "p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors",
+                      !reorder.canUp && "opacity-25 pointer-events-none"
+                    )}
+                    title="Move up"
+                  >
+                    <ArrowUp className="w-3.5 h-3.5" />
+                  </span>
+                  <span
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      moveItemInFolder(reorder.folderId, type, surahNumber, ayahNumber, 1);
+                    }}
+                    className={cn(
+                      "p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors",
+                      !reorder.canDown && "opacity-25 pointer-events-none"
+                    )}
+                    title="Move down"
+                  >
+                    <ArrowDown className="w-3.5 h-3.5" />
+                  </span>
+                </>
               )}
-              title="Move up"
-            >
-              <ArrowUp className="w-3.5 h-3.5" />
-            </span>
-            <span
-              onClick={(e) => {
-                e.stopPropagation();
-                moveItemInFolder(reorder.folderId, type, surahNumber, ayahNumber, 1);
-              }}
-              className={cn(
-                "p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors",
-                !reorder.canDown && "opacity-25 pointer-events-none"
-              )}
-              title="Move down"
-            >
-              <ArrowDown className="w-3.5 h-3.5" />
-            </span>
-          </>
-        )}
+            </>
+          );
+        })()}
         {inFolder ? (
           <span
-            onClick={(e) => { e.stopPropagation(); handleRemoveFromFolder(type, surahNumber, ayahNumber); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              const label = `${surahData.englishName}${type === 'ayah' ? ` :${ayahNumber}` : ''}`;
+              setConfirmAction({
+                title: 'Remove from folder',
+                description: `Remove "${label}" from this folder? It will return to the unfiled list.`,
+                confirmLabel: 'Remove',
+                onConfirm: () => handleRemoveFromFolder(type, surahNumber, ayahNumber),
+              });
+            }}
             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 transition-colors"
             title="Remove from folder"
           >
@@ -575,7 +602,16 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
           </span>
         )}
         <span
-          onClick={(e) => { e.stopPropagation(); handleDeleteBookmark(type, surahNumber, ayahNumber); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            const label = `${surahData.englishName}${type === 'ayah' ? ` :${ayahNumber}` : ''}`;
+            setConfirmAction({
+              title: 'Delete bookmark',
+              description: `Permanently delete the bookmark for "${label}"? This cannot be undone.`,
+              confirmLabel: 'Delete',
+              onConfirm: () => handleDeleteBookmark(type, surahNumber, ayahNumber),
+            });
+          }}
           className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
           title="Delete bookmark"
         >
