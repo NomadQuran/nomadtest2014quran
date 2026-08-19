@@ -1070,6 +1070,29 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Confirmation dialog for destructive bookmark actions */}
+      <Dialog open={!!confirmAction} onOpenChange={v => !v && setConfirmAction(null)}>
+        <DialogContent className="max-w-[320px] rounded-2xl z-[300]">
+          <DialogHeader>
+            <DialogTitle className="text-base">{confirmAction?.title}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground pt-1">{confirmAction?.description}</p>
+          <div className="flex gap-2 justify-end pt-3">
+            <Button variant="ghost" size="sm" onClick={() => setConfirmAction(null)}>Cancel</Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={() => {
+                confirmAction?.onConfirm();
+                setConfirmAction(null);
+              }}
+            >
+              {confirmAction?.confirmLabel ?? 'Confirm'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
