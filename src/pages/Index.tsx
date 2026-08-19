@@ -169,16 +169,33 @@ const Index: React.FC = () => {
           </div>
 
           {/* Search */}
-          <div className="relative mb-6">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground z-10 pointer-events-none" />
-            <Input
-              type="text"
-              placeholder="Search surahs..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-12 h-12 rounded-xl bg-card/90 backdrop-blur-sm border-border focus:border-primary"
-            />
+          <div className="mb-6">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground z-10 pointer-events-none" />
+              <Input
+                type="text"
+                inputMode="text"
+                placeholder="Search surahs or 110:3..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') goToRef(); }}
+                className="pl-12 h-12 rounded-xl bg-card/90 backdrop-blur-sm border-border focus:border-primary"
+              />
+            </div>
+            {ayahRef && (
+              <button
+                type="button"
+                onClick={goToRef}
+                className="mt-2 w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-primary/15 border border-primary/30 text-left active:scale-[0.99] transition-transform"
+              >
+                <span className="text-sm text-foreground">
+                  Go to <span className="font-semibold">{ayahRef.surah.englishName}</span> · Ayah {ayahRef.ayahNumber}
+                </span>
+                <ArrowRight className="w-4 h-4 text-primary shrink-0" />
+              </button>
+            )}
           </div>
+
 
           {/* Surah List */}
           <div ref={virtualContainerRef} className="space-y-3">
