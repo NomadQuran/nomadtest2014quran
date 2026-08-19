@@ -151,6 +151,8 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
   const [folderMenuId, setFolderMenuId] = useState<string | null>(null);
   // Move-to-folder state
   const [moveItem, setMoveItem] = useState<{ type: 'surah' | 'ayah'; surahNumber: number; ayahNumber?: number } | null>(null);
+  // Bumped whenever bookmarks change so lists re-read localStorage
+  const [bmVersion, setBmVersion] = useState(0);
 
   const today = new Date().toISOString().slice(0, 10);
 
