@@ -250,6 +250,33 @@ const SurahPage: React.FC = () => {
   const [showRangeControls, setShowRangeControls] = useState(false);
   const { isAdmin } = useAdmin();
   const [timingMode, setTimingMode] = useState(false);
+  const [headerVisible, setHeaderVisible] = useState(true);
+
+  // Auto-hide the top bar when scrolling down, reveal it when scrolling up.
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const y = window.scrollY;
+        const delta = y - lastY;
+        if (Math.abs(delta) < 6) return;
+        lastY = y;
+        if (y < 80) setHeaderVisible(true);
+        else if (delta > 0) setHeaderVisible(false);
+        else setHeaderVisible(true);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+
 
   const [rangeRepeatCount, setRangeRepeatCount] = useState(1);
   const [rangeLoopCount, setRangeLoopCount] = useState(1);
