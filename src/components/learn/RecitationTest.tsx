@@ -79,8 +79,8 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
   return (
     <div className="flex flex-col items-center gap-6 w-full max-w-lg mx-auto">
       {/* Instructions */}
-      <div className="w-full rounded-xl p-4 text-center" style={{ backgroundColor: 'hsl(var(--learn-studio-rec-instr-bg))' }}>
-        <p className="text-sm font-medium" style={{ color: 'hsl(var(--learn-studio-rec-instr-text))' }}>
+      <div className="w-full rounded-xl p-4 text-center" style={{ backgroundColor: 'hsl(var(--learn-studio-rec-instr-bg) / var(--learn-studio-rec-instr-bg-a, 1))' }}>
+        <p className="text-sm font-medium" style={{ color: 'hsl(var(--learn-studio-rec-instr-text) / var(--learn-studio-rec-instr-text-a, 1))' }}>
           {!hasListened 
             ? "Read the verse out loud, then listen to check your recitation"
             : "Grade yourself: Did you recite it correctly?"}
@@ -91,25 +91,25 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
       <div
         data-opc="learn-recitation"
         className="w-full rounded-2xl p-6 shadow-soft border backdrop-blur-md"
-        style={{ backgroundColor: 'hsl(var(--learn-studio-rec-bg) / calc(0.95 * var(--opacity-learn-recitation, 1)))', borderColor: 'hsl(var(--learn-studio-rec-border) / calc(0.6 * var(--opacity-learn-recitation, 1)))' }}
+        style={{ backgroundColor: 'hsl(var(--learn-studio-rec-bg) / calc(calc(0.95 * var(--opacity-learn-recitation, 1)) * var(--learn-studio-rec-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-rec-border) / calc(calc(0.6 * var(--opacity-learn-recitation, 1)) * var(--learn-studio-rec-border-a, 1)))' }}
       >
         {useTajweed ? (
           <p 
             className="tajweed-text text-center"
-            style={{ fontSize: '1.85rem', lineHeight: '2.8', color: 'hsl(var(--learn-studio-rec-arabic))' }}
+            style={{ fontSize: '1.85rem', lineHeight: '2.8', color: 'hsl(var(--learn-studio-rec-arabic) / var(--learn-studio-rec-arabic-a, 1))' }}
             dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(arabicText), surahNumber) }}
           />
         ) : (
           <p
             className="arabic-text text-2xl md:text-3xl leading-loose text-center"
-            style={{ color: 'hsl(var(--learn-studio-rec-arabic))' }}
+            style={{ color: 'hsl(var(--learn-studio-rec-arabic) / var(--learn-studio-rec-arabic-a, 1))' }}
           >
             {arabicText}
           </p>
         )}
         
         {showTransliteration && transliteration && (
-          <p className="text-sm italic mt-4 text-center" style={{ color: 'hsl(var(--learn-studio-rec-transliteration))' }}>
+          <p className="text-sm italic mt-4 text-center" style={{ color: 'hsl(var(--learn-studio-rec-transliteration) / var(--learn-studio-rec-transliteration-a, 1))' }}>
             {transliteration}
           </p>
         )}
@@ -122,7 +122,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
         onClick={playAudio}
         disabled={isPlaying || isLoading}
         className={cn("gap-2 min-w-[200px] border-transparent", isPlaying && "animate-pulse")}
-        style={{ backgroundColor: 'hsl(var(--learn-studio-rec-listen-bg))', color: 'hsl(var(--learn-studio-rec-listen-text))' }}
+        style={{ backgroundColor: 'hsl(var(--learn-studio-rec-listen-bg) / var(--learn-studio-rec-listen-bg-a, 1))', color: 'hsl(var(--learn-studio-rec-listen-text) / var(--learn-studio-rec-listen-text-a, 1))' }}
       >
         {isLoading ? (
           <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -142,7 +142,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
             <button
               onClick={handleIncorrect}
               className="inline-flex items-center justify-center gap-2 flex-1 max-w-[150px] px-4 py-3 rounded-md text-base font-medium text-white"
-              style={{ backgroundColor: 'hsl(var(--learn-studio-rec-again-bg))' }}
+              style={{ backgroundColor: 'hsl(var(--learn-studio-rec-again-bg) / var(--learn-studio-rec-again-bg-a, 1))' }}
             >
               <XCircle className="w-5 h-5" />
               Try Again
@@ -150,7 +150,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
             <button
               onClick={handleCorrect}
               className="inline-flex items-center justify-center gap-2 flex-1 max-w-[150px] px-4 py-3 rounded-md text-base font-medium"
-              style={{ backgroundColor: 'hsl(var(--learn-studio-rec-gotit-bg))', color: 'hsl(var(--learn-studio-rec-listen-text))' }}
+              style={{ backgroundColor: 'hsl(var(--learn-studio-rec-gotit-bg) / var(--learn-studio-rec-gotit-bg-a, 1))', color: 'hsl(var(--learn-studio-rec-listen-text) / var(--learn-studio-rec-listen-text-a, 1))' }}
             >
               <CheckCircle className="w-5 h-5" />
               Got It!
@@ -160,7 +160,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
       )}
 
       {/* Footer Actions */}
-      <div className="flex items-center justify-between w-full pt-4 border-t border-border" style={{ color: 'hsl(var(--learn-studio-rec-footer))' }}>
+      <div className="flex items-center justify-between w-full pt-4 border-t border-border" style={{ color: 'hsl(var(--learn-studio-rec-footer) / var(--learn-studio-rec-footer-a, 1))' }}>
         <Button
           variant="secondary"
           size="sm"

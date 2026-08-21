@@ -668,25 +668,25 @@ const LearnPage: React.FC = () => {
                   data-opc="learn-review"
                   className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border backdrop-blur-md"
                   style={{
-                    backgroundColor: 'hsl(var(--learn-studio-review-bg) / calc(0.95 * var(--opacity-learn-review, 1)))',
-                    borderColor: 'hsl(var(--learn-studio-review-border) / calc(0.6 * var(--opacity-learn-review, 1)))',
-                    color: 'hsl(var(--learn-studio-review-subtitle))',
+                    backgroundColor: 'hsl(var(--learn-studio-review-bg) / calc(calc(0.95 * var(--opacity-learn-review, 1)) * var(--learn-studio-review-bg-a, 1)))',
+                    borderColor: 'hsl(var(--learn-studio-review-border) / calc(calc(0.6 * var(--opacity-learn-review, 1)) * var(--learn-studio-review-border-a, 1)))',
+                    color: 'hsl(var(--learn-studio-review-subtitle) / var(--learn-studio-review-subtitle-a, 1))',
                   }}
                 >
                   
                   <div className="flex items-center gap-4 w-full relative z-10">
                     <div className="text-left flex-1">
                       <div className="flex items-center gap-2">
-                        <p className="text-lg font-semibold" style={{ color: 'hsl(var(--learn-studio-review-title))' }}>Review Due!</p>
-                        <span className="text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: 'hsl(var(--learn-studio-review-badge-bg) / 0.18)', color: 'hsl(var(--learn-studio-review-badge-text))' }}>
+                        <p className="text-lg font-semibold" style={{ color: 'hsl(var(--learn-studio-review-title) / var(--learn-studio-review-title-a, 1))' }}>Review Due!</p>
+                        <span className="text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: 'hsl(var(--learn-studio-review-badge-bg) / calc(0.18 * var(--learn-studio-review-badge-bg-a, 1)))', color: 'hsl(var(--learn-studio-review-badge-text) / var(--learn-studio-review-badge-text-a, 1))' }}>
                           {ayahsDueForReview.length}
                         </span>
                       </div>
-                      <p className="text-sm opacity-90" style={{ color: 'hsl(var(--learn-studio-review-subtitle))' }}>
+                      <p className="text-sm opacity-90" style={{ color: 'hsl(var(--learn-studio-review-subtitle) / var(--learn-studio-review-subtitle-a, 1))' }}>
                         {ayahsDueForReview.length} ayah{ayahsDueForReview.length !== 1 ? 's' : ''} ready for spaced review
                       </p>
                     </div>
-                    <RotateCcw className="w-6 h-6" style={{ color: 'hsl(var(--learn-studio-review-icon))' }} />
+                    <RotateCcw className="w-6 h-6" style={{ color: 'hsl(var(--learn-studio-review-icon) / var(--learn-studio-review-icon-a, 1))' }} />
                   </div>
                 </Button>
               </div>
@@ -700,17 +700,17 @@ const LearnPage: React.FC = () => {
                   data-opc="learn-practice"
                   className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border backdrop-blur-md"
                   style={{
-                    backgroundColor: 'hsl(var(--learn-studio-practice-bg) / calc(0.95 * var(--opacity-learn-practice, 1)))',
-                    borderColor: 'hsl(var(--learn-studio-practice-border) / calc(0.6 * var(--opacity-learn-practice, 1)))',
-                    color: 'hsl(var(--learn-studio-practice-subtitle))',
+                    backgroundColor: 'hsl(var(--learn-studio-practice-bg) / calc(calc(0.95 * var(--opacity-learn-practice, 1)) * var(--learn-studio-practice-bg-a, 1)))',
+                    borderColor: 'hsl(var(--learn-studio-practice-border) / calc(calc(0.6 * var(--opacity-learn-practice, 1)) * var(--learn-studio-practice-border-a, 1)))',
+                    color: 'hsl(var(--learn-studio-practice-subtitle) / var(--learn-studio-practice-subtitle-a, 1))',
                   }}
                 >
                   <div className="flex items-center gap-4 w-full relative z-10">
                     <div className="text-left flex-1">
-                      <p className="text-lg font-semibold" style={{ color: 'hsl(var(--learn-studio-practice-title))' }}>Practice All Memorized</p>
-                      <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-practice-subtitle))' }}>{memorizedAyahs.length} verses</p>
+                      <p className="text-lg font-semibold" style={{ color: 'hsl(var(--learn-studio-practice-title) / var(--learn-studio-practice-title-a, 1))' }}>Practice All Memorized</p>
+                      <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-practice-subtitle) / var(--learn-studio-practice-subtitle-a, 1))' }}>{memorizedAyahs.length} verses</p>
                     </div>
-                    <Play className="w-6 h-6" style={{ color: 'hsl(var(--learn-studio-practice-icon))' }} />
+                    <Play className="w-6 h-6" style={{ color: 'hsl(var(--learn-studio-practice-icon) / var(--learn-studio-practice-icon-a, 1))' }} />
                   </div>
                 </Button>
               </div>
@@ -723,14 +723,14 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowAlphabetCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>Learn Arabic for Quran</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle))' }}>Master the alphabet with lessons & quizzes</p>
+                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Learn Arabic for Quran</p>
+                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Master the alphabet with lessons & quizzes</p>
                   </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow))' }} />
+                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
                 </div>
               </Button>
             </div>
@@ -741,14 +741,14 @@ const LearnPage: React.FC = () => {
                 onClick={() => navigate('/noorani')}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>Noorani Qa'idah</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle))' }}>17 lessons — Tajweed foundations & pronunciation</p>
+                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Noorani Qa'idah</p>
+                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>17 lessons — Tajweed foundations & pronunciation</p>
                   </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow))' }} />
+                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
                 </div>
               </Button>
             </div>
@@ -759,14 +759,14 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowHarakatCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>Harakat & Vowels</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle))' }}>Learn Quranic Arabic vowel marks</p>
+                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Harakat & Vowels</p>
+                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Learn Quranic Arabic vowel marks</p>
                   </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow))' }} />
+                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
                 </div>
               </Button>
             </div>
@@ -777,14 +777,14 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowPopularVerses(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>Popular Verses</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle))' }}>Ayatul Kursi, Amana Rasool & more</p>
+                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Popular Verses</p>
+                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Ayatul Kursi, Amana Rasool & more</p>
                   </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow))' }} />
+                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
                 </div>
               </Button>
             </div>
@@ -795,14 +795,14 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowDhikrCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>Dhikr & Adhkar</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle))' }}>Daily remembrance with counter</p>
+                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Dhikr & Adhkar</p>
+                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Daily remembrance with counter</p>
                   </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow))' }} />
+                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
                 </div>
               </Button>
             </div>
@@ -813,14 +813,14 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowWuduCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>Learn Wudu</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle))' }}>Step-by-step ablution guide</p>
+                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Learn Wudu</p>
+                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Step-by-step ablution guide</p>
                   </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow))' }} />
+                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
                 </div>
               </Button>
             </div>
@@ -831,14 +831,14 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowHisnCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>Hisn al-Muslim</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle))' }}>Fortress of the Muslim - 77+ duas</p>
+                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Hisn al-Muslim</p>
+                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Fortress of the Muslim - 77+ duas</p>
                   </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow))' }} />
+                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
                 </div>
               </Button>
             </div>
@@ -849,14 +849,14 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowNamesCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>99 Names of Allah</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle))' }}>Learn & quiz the Beautiful Names</p>
+                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>99 Names of Allah</p>
+                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Learn & quiz the Beautiful Names</p>
                   </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow))' }} />
+                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
                 </div>
               </Button>
             </div>
@@ -867,14 +867,14 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowPillarsCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>5 Pillars of Islam</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle))' }}>The foundations of Muslim life</p>
+                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>5 Pillars of Islam</p>
+                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>The foundations of Muslim life</p>
                   </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow))' }} />
+                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
                 </div>
               </Button>
             </div>
@@ -885,14 +885,14 @@ const LearnPage: React.FC = () => {
                 onClick={() => setShowImanCourse(true)}
                 variant="ghost"
                 className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(0.95 * var(--opacity-learn-course, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(0.6 * var(--opacity-learn-course, 1)))' }}
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
               >
                 <div className="flex items-center gap-4 w-full">
                   <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title))' }}>6 Articles of Iman</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle))' }}>The pillars of faith</p>
+                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>6 Articles of Iman</p>
+                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>The pillars of faith</p>
                   </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow))' }} />
+                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
                 </div>
               </Button>
             </div>
@@ -1062,18 +1062,18 @@ const LearnPage: React.FC = () => {
                       data-opc="learn-surah"
                       className="relative rounded-xl p-4 border transition-all text-left overflow-hidden group"
                       style={{
-                        backgroundColor: 'hsl(var(--learn-studio-surah-bg) / calc(0.95 * var(--opacity-learn-surah, 1)))',
-                        borderColor: 'hsl(var(--learn-studio-surah-border) / calc(0.6 * var(--opacity-learn-surah, 1)))',
+                        backgroundColor: 'hsl(var(--learn-studio-surah-bg) / calc(calc(0.95 * var(--opacity-learn-surah, 1)) * var(--learn-studio-surah-bg-a, 1)))',
+                        borderColor: 'hsl(var(--learn-studio-surah-border) / calc(calc(0.6 * var(--opacity-learn-surah, 1)) * var(--learn-studio-surah-border-a, 1)))',
                       }}
                     >
                       <div
                         className="absolute bottom-0 left-0 h-1"
-                        style={{ width: `${progressPercent}%`, backgroundColor: 'hsl(var(--learn-studio-surah-progress))' }}
+                        style={{ width: `${progressPercent}%`, backgroundColor: 'hsl(var(--learn-studio-surah-progress) / var(--learn-studio-surah-progress-a, 1))' }}
                       />
-                      <p className="font-arabic text-lg mb-1" style={{ color: 'hsl(var(--learn-studio-surah-arabic))' }}>{surah.name}</p>
-                      <p className="text-sm font-medium" style={{ color: 'hsl(var(--learn-studio-surah-english))' }}>{surah.englishName}</p>
-                      <p className="text-xs" style={{ color: 'hsl(var(--learn-studio-surah-verses))' }}>{surah.numberOfAyahs} verses</p>
-                      <ArrowRight className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: 'hsl(var(--learn-studio-surah-arrow))' }} />
+                      <p className="font-arabic text-lg mb-1" style={{ color: 'hsl(var(--learn-studio-surah-arabic) / var(--learn-studio-surah-arabic-a, 1))' }}>{surah.name}</p>
+                      <p className="text-sm font-medium" style={{ color: 'hsl(var(--learn-studio-surah-english) / var(--learn-studio-surah-english-a, 1))' }}>{surah.englishName}</p>
+                      <p className="text-xs" style={{ color: 'hsl(var(--learn-studio-surah-verses) / var(--learn-studio-surah-verses-a, 1))' }}>{surah.numberOfAyahs} verses</p>
+                      <ArrowRight className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: 'hsl(var(--learn-studio-surah-arrow) / var(--learn-studio-surah-arrow-a, 1))' }} />
                     </button>
                     {activeChallenge && (
                       <button

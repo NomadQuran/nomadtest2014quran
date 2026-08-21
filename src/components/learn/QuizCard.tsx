@@ -154,10 +154,10 @@ const QuizCard: React.FC<QuizCardProps> = ({
           {/* Front */}
           <div
             className="col-start-1 row-start-1 w-full min-h-[420px] rounded-3xl p-5 sm:p-6 shadow-card border border-border backdrop-blur-md flex flex-col"
-            style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--learn-studio-ff-bg) / 0.95)', borderColor: 'hsl(var(--learn-studio-ff-border) / 0.6)' }}
+            style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--learn-studio-ff-bg) / calc(0.95 * var(--learn-studio-ff-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-ff-border) / calc(0.6 * var(--learn-studio-ff-border-a, 1)))' }}
           >
           <div className="flex items-center justify-between gap-3 mb-4 shrink-0">
-              <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-ff-header))' }}>{displayedContent.surahName} : {displayedContent.ayahNumber}</span>
+              <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-ff-header) / var(--learn-studio-ff-header-a, 1))' }}>{displayedContent.surahName} : {displayedContent.ayahNumber}</span>
               <Button 
                 variant="ghost" 
                 size="icon"
@@ -177,25 +177,25 @@ const QuizCard: React.FC<QuizCardProps> = ({
               {useTajweed ? (
                 <p 
                   className="tajweed-text text-center break-words"
-                  style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.4', color: 'hsl(var(--learn-studio-ff-arabic))' }}
+                  style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.4', color: 'hsl(var(--learn-studio-ff-arabic) / var(--learn-studio-ff-arabic-a, 1))' }}
                   dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(displayedContent.arabicText), surahNumber) }}
                 />
               ) : (
                 <p
                   className="arabic-text text-[clamp(1.7rem,6vw,2rem)] leading-[2.35] text-center break-words"
-                  style={{ color: 'hsl(var(--learn-studio-ff-arabic))' }}
+                  style={{ color: 'hsl(var(--learn-studio-ff-arabic) / var(--learn-studio-ff-arabic-a, 1))' }}
                 >
                   {displayedContent.arabicText}
                 </p>
               )}
               {showTransliteration && displayedContent.transliteration && (
-                <p className="text-sm italic text-center break-words px-2" style={{ color: 'hsl(var(--learn-studio-ff-transliteration))' }}>
+                <p className="text-sm italic text-center break-words px-2" style={{ color: 'hsl(var(--learn-studio-ff-transliteration) / var(--learn-studio-ff-transliteration-a, 1))' }}>
                   {displayedContent.transliteration}
                 </p>
               )}
             </div>
             
-            <p className="text-center text-sm mt-4 shrink-0" style={{ color: 'hsl(var(--learn-studio-ff-hint))' }}>Tap to reveal</p>
+            <p className="text-center text-sm mt-4 shrink-0" style={{ color: 'hsl(var(--learn-studio-ff-hint) / var(--learn-studio-ff-hint-a, 1))' }}>Tap to reveal</p>
           </div>
 
           {/* Back */}
@@ -204,23 +204,23 @@ const QuizCard: React.FC<QuizCardProps> = ({
             style={{ 
               backfaceVisibility: 'hidden',
               transform: 'rotateY(180deg)',
-              backgroundColor: 'hsl(var(--learn-studio-fb-bg))',
+              backgroundColor: 'hsl(var(--learn-studio-fb-bg) / var(--learn-studio-fb-bg-a, 1))',
             }}
           >
-            <span className="text-sm mb-4 shrink-0" style={{ color: 'hsl(var(--learn-studio-fb-header))' }}>{displayedContent.surahName} : {displayedContent.ayahNumber}</span>
+            <span className="text-sm mb-4 shrink-0" style={{ color: 'hsl(var(--learn-studio-fb-header) / var(--learn-studio-fb-header-a, 1))' }}>{displayedContent.surahName} : {displayedContent.ayahNumber}</span>
             
             <div className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center gap-4 px-1">
               {showTransliteration && displayedContent.transliteration && (
-                <p className="text-sm italic text-center break-words" style={{ color: 'hsl(var(--learn-studio-fb-transliteration))' }}>{displayedContent.transliteration}</p>
+                <p className="text-sm italic text-center break-words" style={{ color: 'hsl(var(--learn-studio-fb-transliteration) / var(--learn-studio-fb-transliteration-a, 1))' }}>{displayedContent.transliteration}</p>
               )}
-              <p className="text-base sm:text-lg leading-relaxed text-center break-words" style={{ color: 'hsl(var(--learn-studio-fb-translation))' }}>{displayedContent.translation}</p>
+              <p className="text-base sm:text-lg leading-relaxed text-center break-words" style={{ color: 'hsl(var(--learn-studio-fb-translation) / var(--learn-studio-fb-translation-a, 1))' }}>{displayedContent.translation}</p>
             </div>
             
             <div className="flex items-center justify-center gap-4 mt-4 shrink-0">
               <button
                 onClick={(e) => { e.stopPropagation(); handleFlashcardAnswer(false); }}
                 className="inline-flex items-center justify-center px-4 py-2 rounded-md text-sm font-medium transition-colors"
-                style={{ backgroundColor: 'hsl(var(--learn-studio-fb-again-bg))', color: 'hsl(var(--learn-studio-fb-again-text))' }}
+                style={{ backgroundColor: 'hsl(var(--learn-studio-fb-again-bg) / var(--learn-studio-fb-again-bg-a, 1))', color: 'hsl(var(--learn-studio-fb-again-text) / var(--learn-studio-fb-again-text-a, 1))' }}
               >
                 <X className="w-5 h-5 mr-2" />
                 Again
@@ -228,7 +228,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
               <button
                 onClick={(e) => { e.stopPropagation(); handleFlashcardAnswer(true); }}
                 className="inline-flex items-center justify-center px-4 py-2 rounded-md text-sm font-medium transition-colors"
-                style={{ backgroundColor: 'hsl(var(--learn-studio-fb-gotit-bg))', color: 'hsl(var(--learn-studio-fb-gotit-text))' }}
+                style={{ backgroundColor: 'hsl(var(--learn-studio-fb-gotit-bg) / var(--learn-studio-fb-gotit-bg-a, 1))', color: 'hsl(var(--learn-studio-fb-gotit-text) / var(--learn-studio-fb-gotit-text-a, 1))' }}
               >
                 <Check className="w-5 h-5 mr-2" />
                 Got it!
@@ -246,14 +246,14 @@ const QuizCard: React.FC<QuizCardProps> = ({
       <div
         data-opc="learn-quiz"
         className="w-full max-w-md mx-auto rounded-3xl p-5 sm:p-7 shadow-card border backdrop-blur-md flex flex-col"
-        style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / calc(0.95 * var(--opacity-learn-quiz, 1)))', borderColor: 'hsl(var(--learn-studio-quiz-border) / calc(0.6 * var(--opacity-learn-quiz, 1)))' }}
+        style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / calc(calc(0.95 * var(--opacity-learn-quiz, 1)) * var(--learn-studio-quiz-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-quiz-border) / calc(calc(0.6 * var(--opacity-learn-quiz, 1)) * var(--learn-studio-quiz-border-a, 1)))' }}
       >
         {/* Hero: prompt + play button */}
         <div className="flex flex-col items-center text-center mb-4">
-          <p className="text-xs uppercase tracking-[0.18em] mb-1" style={{ color: 'hsl(var(--learn-studio-quiz-header))' }}>
+          <p className="text-xs uppercase tracking-[0.18em] mb-1" style={{ color: 'hsl(var(--learn-studio-quiz-header) / var(--learn-studio-quiz-header-a, 1))' }}>
             Audio Quiz
           </p>
-          <p className="text-base font-medium mb-4" style={{ color: 'hsl(var(--learn-studio-quiz-prompt))' }}>
+          <p className="text-base font-medium mb-4" style={{ color: 'hsl(var(--learn-studio-quiz-prompt) / var(--learn-studio-quiz-prompt-a, 1))' }}>
             Listen and pick the matching ayah
           </p>
           <button
@@ -264,7 +264,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
               "relative w-24 h-24 rounded-full flex items-center justify-center transition-transform active:scale-95 shadow-lg",
               "hover:brightness-110 disabled:opacity-70"
             )}
-            style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-play-bg))', color: 'hsl(var(--learn-studio-quiz-play-icon))' }}
+            style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-play-bg) / var(--learn-studio-quiz-play-bg-a, 1))', color: 'hsl(var(--learn-studio-quiz-play-icon) / var(--learn-studio-quiz-play-icon-a, 1))' }}
           >
             {isPlaying && (
               <span className="absolute inset-0 rounded-full bg-gold/40 animate-ping" />
@@ -275,7 +275,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
               <Volume2 className={cn("w-12 h-12 relative", isPlaying && "animate-pulse")} />
             )}
           </button>
-          <p className="text-xs mt-3" style={{ color: 'hsl(var(--learn-studio-quiz-prompt))' }}>
+          <p className="text-xs mt-3" style={{ color: 'hsl(var(--learn-studio-quiz-prompt) / var(--learn-studio-quiz-prompt-a, 1))' }}>
             Tap to {isPlaying ? 'stop' : 'play'} • Replay anytime
           </p>
         </div>
@@ -305,7 +305,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                     ? 'hsl(var(--primary) / 0.18)'
                     : isWrong
                     ? 'hsl(var(--destructive) / 0.18)'
-                    : 'hsl(var(--learn-studio-quiz-choice-bg) / 0.95)',
+                    : 'hsl(var(--learn-studio-quiz-choice-bg) / calc(0.95 * var(--learn-studio-quiz-choice-bg-a, 1)))',
                 }}
               >
                 {isTajweedChoice ? (
@@ -314,7 +314,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                     style={{
                       fontSize: 'clamp(1.45rem, 5.5vw, 1.85rem)',
                       lineHeight: '2.4',
-                      color: 'hsl(var(--learn-studio-quiz-arabic))',
+                      color: 'hsl(var(--learn-studio-quiz-arabic) / var(--learn-studio-quiz-arabic-a, 1))',
                     }}
                     dir="rtl"
                     dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(choiceText), choiceSurahNumber) }}
@@ -325,7 +325,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                     style={{
                       fontSize: 'clamp(1.45rem, 5.5vw, 1.85rem)',
                       lineHeight: '2.2',
-                      color: 'hsl(var(--learn-studio-quiz-arabic))',
+                      color: 'hsl(var(--learn-studio-quiz-arabic) / var(--learn-studio-quiz-arabic-a, 1))',
                     }}
                     dir="rtl"
                   >
@@ -333,7 +333,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                   </p>
                 )}
                 {showTransliteration && typeof choice !== 'string' && choice.transliteration && (
-                  <p className="text-xs italic text-center break-words px-2" style={{ color: 'hsl(var(--learn-studio-quiz-transliteration))' }}>
+                  <p className="text-xs italic text-center break-words px-2" style={{ color: 'hsl(var(--learn-studio-quiz-transliteration) / var(--learn-studio-quiz-transliteration-a, 1))' }}>
                     {choice.transliteration}
                   </p>
                 )}
@@ -349,7 +349,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
             size="sm"
             onClick={() => setShowHint(true)}
             className="w-full mt-5"
-            style={{ color: 'hsl(var(--learn-studio-quiz-hint))' }}
+            style={{ color: 'hsl(var(--learn-studio-quiz-hint) / var(--learn-studio-quiz-hint-a, 1))' }}
           >
             <Lightbulb className="w-4 h-4 mr-2" />
             {showHint ? 'Hint shown' : 'Show Hint'}
@@ -358,7 +358,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
         {showHint && (
           <p
             className="text-center mt-3 italic"
-            style={{ fontSize: '0.95rem', color: 'hsl(var(--learn-studio-quiz-hint))' }}
+            style={{ fontSize: '0.95rem', color: 'hsl(var(--learn-studio-quiz-hint) / var(--learn-studio-quiz-hint-a, 1))' }}
             dir="rtl"
           >
             {arabicText.replace(/<[^>]*>/g, '').split(' ')[0]}…
@@ -374,22 +374,22 @@ const QuizCard: React.FC<QuizCardProps> = ({
       <div
         data-opc="learn-quiz"
         className="w-full max-w-md mx-auto rounded-3xl p-4 sm:p-5 shadow-card border backdrop-blur-md flex flex-col"
-        style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / calc(0.95 * var(--opacity-learn-quiz, 1)))', borderColor: 'hsl(var(--learn-studio-quiz-border) / calc(0.6 * var(--opacity-learn-quiz, 1)))' }}
+        style={{ backgroundColor: 'hsl(var(--learn-studio-quiz-bg) / calc(calc(0.95 * var(--opacity-learn-quiz, 1)) * var(--learn-studio-quiz-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-quiz-border) / calc(calc(0.6 * var(--opacity-learn-quiz, 1)) * var(--learn-studio-quiz-border-a, 1)))' }}
       >
         <div className="text-center">
-          <span className="text-xs uppercase tracking-[0.14em]" style={{ color: 'hsl(var(--learn-studio-quiz-header))' }}>{surahName} : {ayahNumber}</span>
+          <span className="text-xs uppercase tracking-[0.14em]" style={{ color: 'hsl(var(--learn-studio-quiz-header) / var(--learn-studio-quiz-header-a, 1))' }}>{surahName} : {ayahNumber}</span>
           <div className="mt-3 max-h-[34vh] overflow-y-auto scrollbar-none px-1">
             {useTajweed ? (
               <p
                 className="tajweed-text text-center break-words"
-                style={{ fontSize: 'clamp(1.25rem, 4.6vw, 1.55rem)', lineHeight: '2.3', color: 'hsl(var(--learn-studio-quiz-arabic))' }}
+                style={{ fontSize: 'clamp(1.25rem, 4.6vw, 1.55rem)', lineHeight: '2.3', color: 'hsl(var(--learn-studio-quiz-arabic) / var(--learn-studio-quiz-arabic-a, 1))' }}
                 dir="rtl"
                 dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(arabicText), surahNumber) }}
               />
             ) : (
               <p
                 className="arabic-text text-center break-words"
-                style={{ fontSize: 'clamp(1.35rem, 5vw, 1.7rem)', lineHeight: '2.2', color: 'hsl(var(--learn-studio-quiz-arabic))' }}
+                style={{ fontSize: 'clamp(1.35rem, 5vw, 1.7rem)', lineHeight: '2.2', color: 'hsl(var(--learn-studio-quiz-arabic) / var(--learn-studio-quiz-arabic-a, 1))' }}
                 dir="rtl"
               >
                 {arabicText}
@@ -401,7 +401,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
               </p>
             )}
           </div>
-          <p className="text-xs mt-3 mb-3" style={{ color: 'hsl(var(--learn-studio-quiz-prompt))' }}>Select the correct translation:</p>
+          <p className="text-xs mt-3 mb-3" style={{ color: 'hsl(var(--learn-studio-quiz-prompt) / var(--learn-studio-quiz-prompt-a, 1))' }}>Select the correct translation:</p>
         </div>
 
         <div className="grid grid-cols-1 gap-2.5">
@@ -417,7 +417,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                 showResult && index !== correctChoice && index !== selectedChoice && "opacity-60",
                 !showResult && "border-border hover:border-primary/50 active:scale-[0.99]"
               )}
-              style={{ color: 'hsl(var(--learn-studio-quiz-choice-text))', backgroundColor: 'hsl(var(--learn-studio-quiz-choice-bg) / 0.5)', borderColor: 'hsl(var(--learn-studio-quiz-choice-border) / 0.6)' }}
+              style={{ color: 'hsl(var(--learn-studio-quiz-choice-text) / var(--learn-studio-quiz-choice-text-a, 1))', backgroundColor: 'hsl(var(--learn-studio-quiz-choice-bg) / calc(0.5 * var(--learn-studio-quiz-choice-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-quiz-choice-border) / calc(0.6 * var(--learn-studio-quiz-choice-border-a, 1)))' }}
             >
               {getChoiceText(choice)}
             </button>
@@ -460,21 +460,21 @@ const QuizCard: React.FC<QuizCardProps> = ({
     <div
       data-opc="learn-fill"
       className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
-      style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / calc(0.95 * var(--opacity-learn-fill, 1)))', borderColor: 'hsl(var(--learn-studio-fill-border) / calc(0.6 * var(--opacity-learn-fill, 1)))' }}
+      style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / calc(calc(0.95 * var(--opacity-learn-fill, 1)) * var(--learn-studio-fill-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-fill-border) / calc(calc(0.6 * var(--opacity-learn-fill, 1)) * var(--learn-studio-fill-border-a, 1)))' }}
     >
-      <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-fill-header))' }}>{surahName} : {ayahNumber}</span>
+      <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-fill-header) / var(--learn-studio-fill-header-a, 1))' }}>{surahName} : {ayahNumber}</span>
       
       <div className="my-6">
-        <p className="text-center mb-4" style={{ color: 'hsl(var(--learn-studio-fill-prompt))' }}>Complete the verse:</p>
+        <p className="text-center mb-4" style={{ color: 'hsl(var(--learn-studio-fill-prompt) / var(--learn-studio-fill-prompt-a, 1))' }}>Complete the verse:</p>
         {useTajweed ? (
           <p 
             className="tajweed-text leading-loose text-center"
-            style={{ fontSize: '1.5rem', lineHeight: '2.5', color: 'hsl(var(--learn-studio-fill-word-text))' }}
+            style={{ fontSize: '1.5rem', lineHeight: '2.5', color: 'hsl(var(--learn-studio-fill-word-text) / var(--learn-studio-fill-word-text-a, 1))' }}
             dir="rtl"
             dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(displayText), surahNumber) }}
           />
         ) : (
-          <p className="arabic-text text-2xl leading-loose text-center" dir="rtl" style={{ color: 'hsl(var(--learn-studio-fill-word-text))' }}>
+          <p className="arabic-text text-2xl leading-loose text-center" dir="rtl" style={{ color: 'hsl(var(--learn-studio-fill-word-text) / var(--learn-studio-fill-word-text-a, 1))' }}>
             {displayText}
           </p>
         )}
@@ -494,7 +494,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                 showResult && index === selectedChoice && index !== correctChoice && "border-destructive bg-destructive/10",
                 !showResult && "border-border hover:border-primary/50"
               )}
-              style={{ color: 'hsl(var(--learn-studio-quiz-choice-text))' }}
+              style={{ color: 'hsl(var(--learn-studio-quiz-choice-text) / var(--learn-studio-quiz-choice-text-a, 1))' }}
             >
               {cleanChoice}
             </button>
