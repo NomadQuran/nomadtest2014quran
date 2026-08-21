@@ -1,3 +1,4 @@
+import { setThemeColorVar, removeThemeColorVar } from '@/lib/themeUtils';
 /**
  * Learn-page Theme Studio — granular per-element color control for every
  * surface on the Learn experience.
@@ -321,7 +322,7 @@ export function applyLearnStudioThemeToDom(
   root: HTMLElement = document.documentElement
 ): void {
   (Object.keys(LEARN_STUDIO_VAR_MAP) as (keyof LearnStudioTheme)[]).forEach((key) => {
-    root.style.setProperty(LEARN_STUDIO_VAR_MAP[key], theme[key]);
+    setThemeColorVar(root, LEARN_STUDIO_VAR_MAP[key], theme[key]);
   });
 }
 

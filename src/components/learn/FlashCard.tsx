@@ -49,10 +49,10 @@ const FlashCard: React.FC<FlashCardProps> = ({
         <div
           data-opc="learn-flash-front"
           className="w-full rounded-3xl p-6 shadow-card border border-border backdrop-blur-md flex flex-col min-h-[420px]"
-          style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--learn-studio-ff-bg) / calc(0.95 * var(--opacity-learn-flash-front, 1)))', borderColor: 'hsl(var(--learn-studio-ff-border) / calc(0.6 * var(--opacity-learn-flash-front, 1)))' }}
+          style={{ backfaceVisibility: 'hidden', backgroundColor: 'hsl(var(--learn-studio-ff-bg) / calc(calc(0.95 * var(--opacity-learn-flash-front, 1)) * var(--learn-studio-ff-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-ff-border) / calc(calc(0.6 * var(--opacity-learn-flash-front, 1)) * var(--learn-studio-ff-border-a, 1)))' }}
         >
           <div className="flex items-center justify-between mb-4">
-            <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-ff-header))' }}>
+            <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-ff-header) / var(--learn-studio-ff-header-a, 1))' }}>
               {surahName} : {ayahNumber}
             </span>
             <Button variant="ghost" size="icon">
@@ -64,27 +64,27 @@ const FlashCard: React.FC<FlashCardProps> = ({
             {useTajweed ? (
               <p 
                 className="tajweed-text text-center break-words"
-                style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.8', color: 'hsl(var(--learn-studio-ff-arabic))' }}
+                style={{ fontSize: 'clamp(1.5rem, 5vw, 1.85rem)', lineHeight: '2.8', color: 'hsl(var(--learn-studio-ff-arabic) / var(--learn-studio-ff-arabic-a, 1))' }}
                 dir="rtl"
                 dangerouslySetInnerHTML={{ __html: renderTajweed(sanitizeTajweedHTML(arabicText), surahNumber) }}
               />
             ) : (
               <p
                 className="arabic-text text-3xl leading-loose text-center"
-                style={{ color: 'hsl(var(--learn-studio-ff-arabic))' }}
+                style={{ color: 'hsl(var(--learn-studio-ff-arabic) / var(--learn-studio-ff-arabic-a, 1))' }}
               >
                 {arabicText}
               </p>
             )}
             {showTransliteration && transliteration && (
-              <p className="text-sm italic text-center break-words px-2" style={{ color: 'hsl(var(--learn-studio-ff-transliteration))' }}>
+              <p className="text-sm italic text-center break-words px-2" style={{ color: 'hsl(var(--learn-studio-ff-transliteration) / var(--learn-studio-ff-transliteration-a, 1))' }}>
                 {transliteration}
               </p>
             )}
           </div>
           
           <div className="text-center mt-4">
-            <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-ff-hint))' }}>Tap to reveal</p>
+            <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-ff-hint) / var(--learn-studio-ff-hint-a, 1))' }}>Tap to reveal</p>
           </div>
         </div>
 
@@ -95,11 +95,11 @@ const FlashCard: React.FC<FlashCardProps> = ({
           style={{ 
             backfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
-            backgroundColor: 'hsl(var(--learn-studio-fb-bg) / calc(1 * var(--opacity-learn-flash-back, 1)))',
+            backgroundColor: 'hsl(var(--learn-studio-fb-bg) / calc(calc(1 * var(--opacity-learn-flash-back, 1)) * var(--learn-studio-fb-bg-a, 1)))',
           }}
         >
           <div className="flex items-center justify-between mb-4">
-            <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-fb-header))' }}>
+            <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-fb-header) / var(--learn-studio-fb-header-a, 1))' }}>
               {surahName} : {ayahNumber}
             </span>
             <Button 
@@ -114,11 +114,11 @@ const FlashCard: React.FC<FlashCardProps> = ({
           
           <div className="flex-1 flex flex-col items-center justify-center gap-4 overflow-y-auto">
             {showTransliteration && transliteration && (
-              <p className="text-sm italic text-center" style={{ color: 'hsl(var(--learn-studio-fb-transliteration))' }}>
+              <p className="text-sm italic text-center" style={{ color: 'hsl(var(--learn-studio-fb-transliteration) / var(--learn-studio-fb-transliteration-a, 1))' }}>
                 {transliteration}
               </p>
             )}
-            <p className="text-lg leading-relaxed text-center" style={{ color: 'hsl(var(--learn-studio-fb-translation))' }}>
+            <p className="text-lg leading-relaxed text-center" style={{ color: 'hsl(var(--learn-studio-fb-translation) / var(--learn-studio-fb-translation-a, 1))' }}>
               {translation}
             </p>
           </div>
@@ -131,7 +131,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
                 setTimeout(() => onIncorrect(), 500);
               }}
               className="inline-flex items-center justify-center px-4 py-2 rounded-md text-sm font-medium transition-colors"
-              style={{ backgroundColor: 'hsl(var(--learn-studio-fb-again-bg))', color: 'hsl(var(--learn-studio-fb-again-text))' }}
+              style={{ backgroundColor: 'hsl(var(--learn-studio-fb-again-bg) / var(--learn-studio-fb-again-bg-a, 1))', color: 'hsl(var(--learn-studio-fb-again-text) / var(--learn-studio-fb-again-text-a, 1))' }}
             >
               <XCircle className="w-5 h-5 mr-2" />
               Again
@@ -143,7 +143,7 @@ const FlashCard: React.FC<FlashCardProps> = ({
                 setTimeout(() => onCorrect(), 500);
               }}
               className="inline-flex items-center justify-center px-4 py-2 rounded-md text-sm font-medium transition-colors"
-              style={{ backgroundColor: 'hsl(var(--learn-studio-fb-gotit-bg))', color: 'hsl(var(--learn-studio-fb-gotit-text))' }}
+              style={{ backgroundColor: 'hsl(var(--learn-studio-fb-gotit-bg) / var(--learn-studio-fb-gotit-bg-a, 1))', color: 'hsl(var(--learn-studio-fb-gotit-text) / var(--learn-studio-fb-gotit-text-a, 1))' }}
             >
               <CheckCircle className="w-5 h-5 mr-2" />
               Got it!

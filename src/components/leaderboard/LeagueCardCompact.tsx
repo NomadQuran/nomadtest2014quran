@@ -31,19 +31,19 @@ export const LeagueCardCompact = ({ league, getMembers, onClick }: LeagueCardCom
       className="p-4 cursor-pointer hover:border-primary/40 transition-all active:scale-[0.98] border"
       onClick={onClick}
       style={{
-        backgroundColor: 'hsl(var(--friends-studio-lg-bg) / calc(0.95 * var(--opacity-friends-league, 1)))',
-        borderColor: 'hsl(var(--friends-studio-lg-border) / calc(0.6 * var(--opacity-friends-league, 1)))',
+        backgroundColor: 'hsl(var(--friends-studio-lg-bg) / calc(calc(0.95 * var(--opacity-friends-league, 1)) * var(--friends-studio-lg-bg-a, 1)))',
+        borderColor: 'hsl(var(--friends-studio-lg-border) / calc(calc(0.6 * var(--opacity-friends-league, 1)) * var(--friends-studio-lg-border-a, 1)))',
       }}
     >
       <div className="flex items-center gap-3">
         <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style={{
-          backgroundColor: 'hsl(var(--friends-studio-lg-icon-bg) / 0.25)',
+          backgroundColor: 'hsl(var(--friends-studio-lg-icon-bg) / calc(0.25 * var(--friends-studio-lg-icon-bg-a, 1)))',
         }}>
-          <Trophy className="w-5 h-5" style={{ color: 'hsl(var(--friends-studio-lg-icon))' }} />
+          <Trophy className="w-5 h-5" style={{ color: 'hsl(var(--friends-studio-lg-icon) / var(--friends-studio-lg-icon-a, 1))' }} />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-sm truncate" style={{ color: 'hsl(var(--friends-studio-lg-name))' }}>{league.name}</h3>
-          <p className="text-xs truncate" style={{ color: 'hsl(var(--friends-studio-lg-meta))' }}>
+          <h3 className="font-semibold text-sm truncate" style={{ color: 'hsl(var(--friends-studio-lg-name) / var(--friends-studio-lg-name-a, 1))' }}>{league.name}</h3>
+          <p className="text-xs truncate" style={{ color: 'hsl(var(--friends-studio-lg-meta) / var(--friends-studio-lg-meta-a, 1))' }}>
             by {creatorName}
           </p>
         </div>
@@ -58,13 +58,13 @@ export const LeagueCardCompact = ({ league, getMembers, onClick }: LeagueCardCom
             ))}
           </div>
           <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full" style={{
-            backgroundColor: 'hsl(var(--friends-studio-lg-badge-bg) / 0.5)',
-            color: 'hsl(var(--friends-studio-lg-badge-text))',
+            backgroundColor: 'hsl(var(--friends-studio-lg-badge-bg) / calc(0.5 * var(--friends-studio-lg-badge-bg-a, 1)))',
+            color: 'hsl(var(--friends-studio-lg-badge-text) / var(--friends-studio-lg-badge-text-a, 1))',
           }}>
             <Users className="w-3 h-3" />
             {memberCount}
           </span>
-          <ChevronRight className="w-4 h-4" style={{ color: 'hsl(var(--friends-studio-lg-meta))' }} />
+          <ChevronRight className="w-4 h-4" style={{ color: 'hsl(var(--friends-studio-lg-meta) / var(--friends-studio-lg-meta-a, 1))' }} />
         </div>
       </div>
     </Card>

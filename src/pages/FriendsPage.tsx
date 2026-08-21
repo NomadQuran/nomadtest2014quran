@@ -387,19 +387,19 @@ const FriendsPage: React.FC = () => {
                     const state = getSearchButtonState(p.id);
                     return (
                       <Card key={p.id} data-opc="friends-friend" className="p-3 flex items-center gap-3 border" style={{
-                        backgroundColor: 'hsl(var(--friends-studio-friend-bg) / calc(0.95 * var(--opacity-friends-friend, 1)))',
-                        borderColor: 'hsl(var(--friends-studio-friend-border) / calc(0.6 * var(--opacity-friends-friend, 1)))',
+                        backgroundColor: 'hsl(var(--friends-studio-friend-bg) / calc(calc(0.95 * var(--opacity-friends-friend, 1)) * var(--friends-studio-friend-bg-a, 1)))',
+                        borderColor: 'hsl(var(--friends-studio-friend-border) / calc(calc(0.6 * var(--opacity-friends-friend, 1)) * var(--friends-studio-friend-border-a, 1)))',
                       }}>
                         <Avatar className="w-10 h-10">
                           <AvatarImage src={resolveAvatarUrl(p.avatar_url)} />
                           <AvatarFallback style={{
-                            backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
-                            color: 'hsl(var(--friends-studio-friend-avatar-text))',
+                            backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / calc(0.25 * var(--friends-studio-friend-avatar-bg-a, 1)))',
+                            color: 'hsl(var(--friends-studio-friend-avatar-text) / var(--friends-studio-friend-avatar-text-a, 1))',
                           }}>{p.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm truncate" style={{ color: 'hsl(var(--friends-studio-friend-username))' }}>{p.username || 'Anonymous'}</p>
-                          <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-friend-meta))' }}>Lvl {p.level} • {p.xp} XP</p>
+                          <p className="font-medium text-sm truncate" style={{ color: 'hsl(var(--friends-studio-friend-username) / var(--friends-studio-friend-username-a, 1))' }}>{p.username || 'Anonymous'}</p>
+                          <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-friend-meta) / var(--friends-studio-friend-meta-a, 1))' }}>Lvl {p.level} • {p.xp} XP</p>
                         </div>
                         <div className="flex items-center gap-1">
                           {state === 'friend' ? (
@@ -418,13 +418,13 @@ const FriendsPage: React.FC = () => {
                               await sendRequest(p.id);
                               toast.success('Friend request sent!');
                             }} style={{
-                              backgroundColor: 'hsl(var(--friends-studio-friend-add-bg))',
-                              color: 'hsl(var(--friends-studio-friend-add-text))',
+                              backgroundColor: 'hsl(var(--friends-studio-friend-add-bg) / var(--friends-studio-friend-add-bg-a, 1))',
+                              color: 'hsl(var(--friends-studio-friend-add-text) / var(--friends-studio-friend-add-text-a, 1))',
                             }}>
                               <UserPlus className="w-4 h-4 mr-1" /> Add Friend
                             </Button>
                           )}
-                          <Button size="icon" variant="ghost" className="h-8 w-8" style={{ color: 'hsl(var(--friends-studio-friend-icon-report))' }} onClick={() => setReportTarget({ id: p.id, username: p.username })}>
+                          <Button size="icon" variant="ghost" className="h-8 w-8" style={{ color: 'hsl(var(--friends-studio-friend-icon-report) / var(--friends-studio-friend-icon-report-a, 1))' }} onClick={() => setReportTarget({ id: p.id, username: p.username })}>
                             <Flag className="w-3.5 h-3.5" />
                           </Button>
                         </div>
@@ -443,24 +443,24 @@ const FriendsPage: React.FC = () => {
                   <div className="space-y-2">
                     {pendingReceived.map(req => (
                       <Card key={req.id} data-opc="friends-request" className="p-3 flex items-center gap-3 border" style={{
-                        backgroundColor: 'hsl(var(--friends-studio-req-bg) / calc(0.95 * var(--opacity-friends-request, 1)))',
-                        borderColor: 'hsl(var(--friends-studio-req-border) / calc(0.6 * var(--opacity-friends-request, 1)))',
+                        backgroundColor: 'hsl(var(--friends-studio-req-bg) / calc(calc(0.95 * var(--opacity-friends-request, 1)) * var(--friends-studio-req-bg-a, 1)))',
+                        borderColor: 'hsl(var(--friends-studio-req-border) / calc(calc(0.6 * var(--opacity-friends-request, 1)) * var(--friends-studio-req-border-a, 1)))',
                       }}>
                         <Avatar className="w-10 h-10">
                           <AvatarImage src={resolveAvatarUrl(req.profile?.avatar_url)} />
                           <AvatarFallback style={{
-                            backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
-                            color: 'hsl(var(--friends-studio-friend-avatar-text))',
+                            backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / calc(0.25 * var(--friends-studio-friend-avatar-bg-a, 1)))',
+                            color: 'hsl(var(--friends-studio-friend-avatar-text) / var(--friends-studio-friend-avatar-text-a, 1))',
                           }}>{req.profile?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm truncate" style={{ color: 'hsl(var(--friends-studio-req-username))' }}>{req.profile?.username || 'Anonymous'}</p>
-                          <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-req-subtitle))' }}>Wants to be your friend</p>
+                          <p className="font-medium text-sm truncate" style={{ color: 'hsl(var(--friends-studio-req-username) / var(--friends-studio-req-username-a, 1))' }}>{req.profile?.username || 'Anonymous'}</p>
+                          <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-req-subtitle) / var(--friends-studio-req-subtitle-a, 1))' }}>Wants to be your friend</p>
                         </div>
                         <div className="flex gap-1">
                           <Button size="sm" style={{
-                            backgroundColor: 'hsl(var(--friends-studio-req-accept-bg))',
-                            color: 'hsl(var(--friends-studio-req-accept-icon))',
+                            backgroundColor: 'hsl(var(--friends-studio-req-accept-bg) / var(--friends-studio-req-accept-bg-a, 1))',
+                            color: 'hsl(var(--friends-studio-req-accept-icon) / var(--friends-studio-req-accept-icon-a, 1))',
                           }} onClick={async () => {
                             await acceptRequest(req.id);
                             toast.success(`You and ${req.profile?.username || 'user'} are now friends!`);
@@ -468,8 +468,8 @@ const FriendsPage: React.FC = () => {
                             <Check className="w-4 h-4" />
                           </Button>
                           <Button size="sm" variant="outline" style={{
-                            borderColor: 'hsl(var(--friends-studio-req-decline-bg))',
-                            color: 'hsl(var(--friends-studio-req-decline-icon))',
+                            borderColor: 'hsl(var(--friends-studio-req-decline-bg) / var(--friends-studio-req-decline-bg-a, 1))',
+                            color: 'hsl(var(--friends-studio-req-decline-icon) / var(--friends-studio-req-decline-icon-a, 1))',
                           }} onClick={async () => {
                             await declineRequest(req.id);
                             toast.info('Request declined');
@@ -522,34 +522,34 @@ const FriendsPage: React.FC = () => {
                   <div className="space-y-2">
                     {friends.map(friend => (
                       <Card key={friend.id} data-opc="friends-friend" className="p-3 flex items-center gap-3 border" style={{
-                        backgroundColor: 'hsl(var(--friends-studio-friend-bg) / calc(0.95 * var(--opacity-friends-friend, 1)))',
-                        borderColor: 'hsl(var(--friends-studio-friend-border) / calc(0.6 * var(--opacity-friends-friend, 1)))',
+                        backgroundColor: 'hsl(var(--friends-studio-friend-bg) / calc(calc(0.95 * var(--opacity-friends-friend, 1)) * var(--friends-studio-friend-bg-a, 1)))',
+                        borderColor: 'hsl(var(--friends-studio-friend-border) / calc(calc(0.6 * var(--opacity-friends-friend, 1)) * var(--friends-studio-friend-border-a, 1)))',
                       }}>
                         <Avatar className="w-10 h-10">
                           <AvatarImage src={resolveAvatarUrl(friend.avatar_url)} />
                           <AvatarFallback style={{
-                            backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
-                            color: 'hsl(var(--friends-studio-friend-avatar-text))',
+                            backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / calc(0.25 * var(--friends-studio-friend-avatar-bg-a, 1)))',
+                            color: 'hsl(var(--friends-studio-friend-avatar-text) / var(--friends-studio-friend-avatar-text-a, 1))',
                           }}>{friend.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm truncate" style={{ color: 'hsl(var(--friends-studio-friend-username))' }}>{friend.username || 'Anonymous'}</p>
-                          <div className="flex items-center gap-2 text-xs" style={{ color: 'hsl(var(--friends-studio-friend-meta))' }}>
+                          <p className="font-medium text-sm truncate" style={{ color: 'hsl(var(--friends-studio-friend-username) / var(--friends-studio-friend-username-a, 1))' }}>{friend.username || 'Anonymous'}</p>
+                          <div className="flex items-center gap-2 text-xs" style={{ color: 'hsl(var(--friends-studio-friend-meta) / var(--friends-studio-friend-meta-a, 1))' }}>
                             <span>Lvl {friend.level}</span>
                             <span>•</span>
                             <span>{friend.xp} XP</span>
                             <span>•</span>
-                            <span className="flex items-center gap-0.5"><Flame className="w-3 h-3" style={{ color: 'hsl(var(--friends-studio-friend-streak))' }} />{friend.streak}</span>
+                            <span className="flex items-center gap-0.5"><Flame className="w-3 h-3" style={{ color: 'hsl(var(--friends-studio-friend-streak) / var(--friends-studio-friend-streak-a, 1))' }} />{friend.streak}</span>
                           </div>
                         </div>
                         <div className="flex gap-1">
-                          <Button size="icon" variant="ghost" className="h-8 w-8" style={{ color: 'hsl(var(--friends-studio-friend-icon-msg))' }} onClick={() => setChatFriendId(friend.id)}>
+                          <Button size="icon" variant="ghost" className="h-8 w-8" style={{ color: 'hsl(var(--friends-studio-friend-icon-msg) / var(--friends-studio-friend-icon-msg-a, 1))' }} onClick={() => setChatFriendId(friend.id)}>
                             <MessageCircle className="w-4 h-4" />
                           </Button>
-                          <Button size="icon" variant="ghost" className="h-8 w-8" style={{ color: 'hsl(var(--friends-studio-friend-icon-challenge))' }} onClick={() => { setChallengeTarget(friend.id); setShowChallengeDialog(true); }}>
+                          <Button size="icon" variant="ghost" className="h-8 w-8" style={{ color: 'hsl(var(--friends-studio-friend-icon-challenge) / var(--friends-studio-friend-icon-challenge-a, 1))' }} onClick={() => { setChallengeTarget(friend.id); setShowChallengeDialog(true); }}>
                             <Swords className="w-4 h-4" />
                           </Button>
-                          <Button size="icon" variant="ghost" className="h-8 w-8" style={{ color: 'hsl(var(--friends-studio-friend-icon-report))' }} onClick={() => setReportTarget({ id: friend.id, username: friend.username })}>
+                          <Button size="icon" variant="ghost" className="h-8 w-8" style={{ color: 'hsl(var(--friends-studio-friend-icon-report) / var(--friends-studio-friend-icon-report-a, 1))' }} onClick={() => setReportTarget({ id: friend.id, username: friend.username })}>
                             <Flag className="w-3.5 h-3.5" />
                           </Button>
                         </div>
@@ -602,26 +602,26 @@ const FriendsPage: React.FC = () => {
               ) : (
                 activities.map(a => (
                   <Card key={a.id} data-opc="friends-activity" className="p-3 flex items-start gap-3 border" style={{
-                    backgroundColor: 'hsl(var(--friends-studio-act-bg) / calc(0.95 * var(--opacity-friends-activity, 1)))',
-                    borderColor: 'hsl(var(--friends-studio-act-border) / calc(0.6 * var(--opacity-friends-activity, 1)))',
+                    backgroundColor: 'hsl(var(--friends-studio-act-bg) / calc(calc(0.95 * var(--opacity-friends-activity, 1)) * var(--friends-studio-act-bg-a, 1)))',
+                    borderColor: 'hsl(var(--friends-studio-act-border) / calc(calc(0.6 * var(--opacity-friends-activity, 1)) * var(--friends-studio-act-border-a, 1)))',
                   }}>
                     <Avatar className="w-8 h-8 mt-0.5">
                       <AvatarImage src={resolveAvatarUrl(a.profile?.avatar_url)} />
                       <AvatarFallback className="text-xs" style={{
-                        backgroundColor: 'hsl(var(--friends-studio-act-avatar-bg) / 0.25)',
-                        color: 'hsl(var(--friends-studio-friend-avatar-text))',
+                        backgroundColor: 'hsl(var(--friends-studio-act-avatar-bg) / calc(0.25 * var(--friends-studio-act-avatar-bg-a, 1)))',
+                        color: 'hsl(var(--friends-studio-friend-avatar-text) / var(--friends-studio-friend-avatar-text-a, 1))',
                       }}>{a.profile?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm" style={{ color: 'hsl(var(--friends-studio-act-text))' }}>
-                        <span className="font-medium" style={{ color: 'hsl(var(--friends-studio-act-username))' }}>{a.profile?.username || 'User'}</span>{' '}
+                      <p className="text-sm" style={{ color: 'hsl(var(--friends-studio-act-text) / var(--friends-studio-act-text-a, 1))' }}>
+                        <span className="font-medium" style={{ color: 'hsl(var(--friends-studio-act-username) / var(--friends-studio-act-username-a, 1))' }}>{a.profile?.username || 'User'}</span>{' '}
                         {getEventText(a.event_type, a.event_data)}
                       </p>
-                      <p className="text-[10px] mt-1" style={{ color: 'hsl(var(--friends-studio-act-timestamp))' }}>
+                      <p className="text-[10px] mt-1" style={{ color: 'hsl(var(--friends-studio-act-timestamp) / var(--friends-studio-act-timestamp-a, 1))' }}>
                         {formatRelativeTime(a.created_at)}
                       </p>
                     </div>
-                    <span style={{ color: 'hsl(var(--friends-studio-act-icon))' }}>{getEventIcon(a.event_type)}</span>
+                    <span style={{ color: 'hsl(var(--friends-studio-act-icon) / var(--friends-studio-act-icon-a, 1))' }}>{getEventIcon(a.event_type)}</span>
                   </Card>
                 ))
               )}
@@ -644,26 +644,26 @@ const FriendsPage: React.FC = () => {
 
                   return (
                     <Card key={c.id} data-opc="friends-challenge" className="p-4 border" style={{
-                      backgroundColor: 'hsl(var(--friends-studio-ch-bg) / calc(0.95 * var(--opacity-friends-challenge, 1)))',
-                      borderColor: 'hsl(var(--friends-studio-ch-border) / calc(0.6 * var(--opacity-friends-challenge, 1)))',
+                      backgroundColor: 'hsl(var(--friends-studio-ch-bg) / calc(calc(0.95 * var(--opacity-friends-challenge, 1)) * var(--friends-studio-ch-bg-a, 1)))',
+                      borderColor: 'hsl(var(--friends-studio-ch-border) / calc(calc(0.6 * var(--opacity-friends-challenge, 1)) * var(--friends-studio-ch-border-a, 1)))',
                     }}>
                       <div className="flex items-center gap-3 mb-2">
                         <Avatar className="w-8 h-8">
                           <AvatarImage src={resolveAvatarUrl(opponent?.avatar_url)} />
                           <AvatarFallback className="text-xs" style={{
-                            backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
-                            color: 'hsl(var(--friends-studio-friend-avatar-text))',
+                            backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / calc(0.25 * var(--friends-studio-friend-avatar-bg-a, 1)))',
+                            color: 'hsl(var(--friends-studio-friend-avatar-text) / var(--friends-studio-friend-avatar-text-a, 1))',
                           }}>{opponent?.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1">
-                          <p className="font-medium text-sm" style={{ color: 'hsl(var(--friends-studio-ch-username))' }}>{opponent?.username || 'User'}</p>
-                          <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-ch-subtitle))' }}>
+                          <p className="font-medium text-sm" style={{ color: 'hsl(var(--friends-studio-ch-username) / var(--friends-studio-ch-username-a, 1))' }}>{opponent?.username || 'User'}</p>
+                          <p className="text-xs" style={{ color: 'hsl(var(--friends-studio-ch-subtitle) / var(--friends-studio-ch-subtitle-a, 1))' }}>
                             {c.surah_number === 0 ? '99 Names of Allah' : c.surah_number === -1 ? '5 Pillars of Islam' : c.surah_number === -2 ? '6 Articles of Iman' : surah?.englishName} • {c.session_limit} questions
                           </p>
                         </div>
                         <span className="text-[10px] px-2 py-0.5 rounded-full" style={{
-                          backgroundColor: 'hsl(var(--friends-studio-ch-badge-bg) / 0.25)',
-                          color: 'hsl(var(--friends-studio-ch-badge-text))',
+                          backgroundColor: 'hsl(var(--friends-studio-ch-badge-bg) / calc(0.25 * var(--friends-studio-ch-badge-bg-a, 1)))',
+                          color: 'hsl(var(--friends-studio-ch-badge-text) / var(--friends-studio-ch-badge-text-a, 1))',
                         }}>
                           {status === 'incoming' ? 'New!' : status === 'sent' ? 'Sent' : status === 'active' ? 'Active' : status === 'completed' ? 'Done' : c.status}
                         </span>
@@ -672,8 +672,8 @@ const FriendsPage: React.FC = () => {
                       {status === 'incoming' && (
                         <div className="flex gap-2 mt-2">
                           <Button size="sm" className="flex-1" style={{
-                            backgroundColor: 'hsl(var(--friends-studio-ch-cta-bg))',
-                            color: 'hsl(var(--friends-studio-ch-cta-text))',
+                            backgroundColor: 'hsl(var(--friends-studio-ch-cta-bg) / var(--friends-studio-ch-cta-bg-a, 1))',
+                            color: 'hsl(var(--friends-studio-ch-cta-text) / var(--friends-studio-ch-cta-text-a, 1))',
                           }} onClick={() => respondToChallenge(c.id, true)}>
                             <Check className="w-4 h-4 mr-1" /> Accept
                           </Button>
@@ -686,14 +686,14 @@ const FriendsPage: React.FC = () => {
                       {status === 'active' && (
                         <div className="mt-2">
                           {myScore !== null ? (
-                            <div className="p-2 rounded-lg text-center" style={{ backgroundColor: 'hsl(var(--friends-studio-ch-score-bg) / 0.5)' }}>
-                              <p className="text-sm" style={{ color: 'hsl(var(--friends-studio-ch-score-label))' }}>Your score: <span className="font-bold" style={{ color: 'hsl(var(--friends-studio-ch-score-text))' }}>{myScore}</span></p>
-                              <p className="text-xs mt-1" style={{ color: 'hsl(var(--friends-studio-ch-score-label))' }}>Waiting for {opponent?.username || 'opponent'}...</p>
+                            <div className="p-2 rounded-lg text-center" style={{ backgroundColor: 'hsl(var(--friends-studio-ch-score-bg) / calc(0.5 * var(--friends-studio-ch-score-bg-a, 1)))' }}>
+                              <p className="text-sm" style={{ color: 'hsl(var(--friends-studio-ch-score-label) / var(--friends-studio-ch-score-label-a, 1))' }}>Your score: <span className="font-bold" style={{ color: 'hsl(var(--friends-studio-ch-score-text) / var(--friends-studio-ch-score-text-a, 1))' }}>{myScore}</span></p>
+                              <p className="text-xs mt-1" style={{ color: 'hsl(var(--friends-studio-ch-score-label) / var(--friends-studio-ch-score-label-a, 1))' }}>Waiting for {opponent?.username || 'opponent'}...</p>
                             </div>
                           ) : (
                             <Button size="sm" className="w-full" style={{
-                              backgroundColor: 'hsl(var(--friends-studio-ch-cta-bg))',
-                              color: 'hsl(var(--friends-studio-ch-cta-text))',
+                              backgroundColor: 'hsl(var(--friends-studio-ch-cta-bg) / var(--friends-studio-ch-cta-bg-a, 1))',
+                              color: 'hsl(var(--friends-studio-ch-cta-text) / var(--friends-studio-ch-cta-text-a, 1))',
                             }} onClick={() => setActiveChallenge(c)}>
                               <Swords className="w-4 h-4 mr-1" /> Play Now
                             </Button>
@@ -702,15 +702,15 @@ const FriendsPage: React.FC = () => {
                       )}
 
                       {status === 'completed' && (
-                        <div className="flex items-center justify-between mt-2 p-2 rounded-lg" style={{ backgroundColor: 'hsl(var(--friends-studio-ch-score-bg) / 0.5)' }}>
+                        <div className="flex items-center justify-between mt-2 p-2 rounded-lg" style={{ backgroundColor: 'hsl(var(--friends-studio-ch-score-bg) / calc(0.5 * var(--friends-studio-ch-score-bg-a, 1)))' }}>
                           <div className="text-center flex-1">
-                            <p className="text-lg font-bold" style={{ color: 'hsl(var(--friends-studio-ch-score-text))' }}>{myScore ?? '-'}</p>
-                            <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-ch-score-label))' }}>You</p>
+                            <p className="text-lg font-bold" style={{ color: 'hsl(var(--friends-studio-ch-score-text) / var(--friends-studio-ch-score-text-a, 1))' }}>{myScore ?? '-'}</p>
+                            <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-ch-score-label) / var(--friends-studio-ch-score-label-a, 1))' }}>You</p>
                           </div>
-                          <span className="text-sm" style={{ color: 'hsl(var(--friends-studio-ch-score-label))' }}>vs</span>
+                          <span className="text-sm" style={{ color: 'hsl(var(--friends-studio-ch-score-label) / var(--friends-studio-ch-score-label-a, 1))' }}>vs</span>
                           <div className="text-center flex-1">
-                            <p className="text-lg font-bold" style={{ color: 'hsl(var(--friends-studio-ch-username))' }}>{theirScore ?? '-'}</p>
-                            <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-ch-score-label))' }}>{opponent?.username}</p>
+                            <p className="text-lg font-bold" style={{ color: 'hsl(var(--friends-studio-ch-username) / var(--friends-studio-ch-username-a, 1))' }}>{theirScore ?? '-'}</p>
+                            <p className="text-[10px]" style={{ color: 'hsl(var(--friends-studio-ch-score-label) / var(--friends-studio-ch-score-label-a, 1))' }}>{opponent?.username}</p>
                           </div>
                         </div>
                       )}
@@ -1039,20 +1039,20 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
     <>
       <div className="min-h-screen flex flex-col">
         <div className="flex items-center gap-3 p-4 border-b backdrop-blur-md sticky top-0 z-10" style={{
-          backgroundColor: 'hsl(var(--friends-studio-chat-header-bg) / 0.9)',
-          borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)',
+          backgroundColor: 'hsl(var(--friends-studio-chat-header-bg) / calc(0.9 * var(--friends-studio-chat-header-bg-a, 1)))',
+          borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / calc(0.6 * var(--friends-studio-chat-theirs-border-a, 1)))',
         }}>
-          <Button variant="ghost" size="icon" onClick={onClose} style={{ color: 'hsl(var(--friends-studio-chat-header-text))' }}>
+          <Button variant="ghost" size="icon" onClick={onClose} style={{ color: 'hsl(var(--friends-studio-chat-header-text) / var(--friends-studio-chat-header-text-a, 1))' }}>
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <Avatar className="w-8 h-8">
             <AvatarImage src={resolveAvatarUrl(friend.avatar_url)} />
             <AvatarFallback className="text-xs" style={{
-              backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / 0.25)',
-              color: 'hsl(var(--friends-studio-friend-avatar-text))',
+              backgroundColor: 'hsl(var(--friends-studio-friend-avatar-bg) / calc(0.25 * var(--friends-studio-friend-avatar-bg-a, 1)))',
+              color: 'hsl(var(--friends-studio-friend-avatar-text) / var(--friends-studio-friend-avatar-text-a, 1))',
             }}>{friend.username?.charAt(0).toUpperCase() || '?'}</AvatarFallback>
           </Avatar>
-          <p className="font-medium" style={{ color: 'hsl(var(--friends-studio-chat-header-text))' }}>{friend.username || 'Anonymous'}</p>
+          <p className="font-medium" style={{ color: 'hsl(var(--friends-studio-chat-header-text) / var(--friends-studio-chat-header-text-a, 1))' }}>{friend.username || 'Anonymous'}</p>
         </div>
 
         <div className="flex-1 overflow-auto p-4 space-y-2">
@@ -1083,12 +1083,12 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
                         !isSharedAyah && (isMine ? "rounded-br-sm" : "border rounded-bl-sm")
                       )}
                       style={isSharedAyah ? undefined : (isMine ? {
-                        backgroundColor: 'hsl(var(--friends-studio-chat-mine-bg) / calc(1 * var(--opacity-friends-chat, 1)))',
-                        color: 'hsl(var(--friends-studio-chat-mine-text))',
+                        backgroundColor: 'hsl(var(--friends-studio-chat-mine-bg) / calc(calc(1 * var(--opacity-friends-chat, 1)) * var(--friends-studio-chat-mine-bg-a, 1)))',
+                        color: 'hsl(var(--friends-studio-chat-mine-text) / var(--friends-studio-chat-mine-text-a, 1))',
                       } : {
-                        backgroundColor: 'hsl(var(--friends-studio-chat-theirs-bg) / calc(1 * var(--opacity-friends-chat, 1)))',
-                        color: 'hsl(var(--friends-studio-chat-theirs-text))',
-                        borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / calc(0.6 * var(--opacity-friends-chat, 1)))',
+                        backgroundColor: 'hsl(var(--friends-studio-chat-theirs-bg) / calc(calc(1 * var(--opacity-friends-chat, 1)) * var(--friends-studio-chat-theirs-bg-a, 1)))',
+                        color: 'hsl(var(--friends-studio-chat-theirs-text) / var(--friends-studio-chat-theirs-text-a, 1))',
+                        borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / calc(calc(0.6 * var(--opacity-friends-chat, 1)) * var(--friends-studio-chat-theirs-border-a, 1)))',
                       })}
                     >
                       <div>{renderMessageContent(msg.content)}</div>
@@ -1096,8 +1096,8 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
                         className="text-[10px] mt-1"
                         style={isSharedAyah ? { color: 'hsl(var(--muted-foreground))' } : {
                           color: isMine
-                            ? 'hsl(var(--friends-studio-chat-mine-ts))'
-                            : 'hsl(var(--friends-studio-chat-theirs-ts))',
+                            ? 'hsl(var(--friends-studio-chat-mine-ts) / var(--friends-studio-chat-mine-ts-a, 1))'
+                            : 'hsl(var(--friends-studio-chat-theirs-ts) / var(--friends-studio-chat-theirs-ts-a, 1))',
                         }}
                       >
                         {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -1112,8 +1112,8 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
         </div>
 
         <div className="p-4 border-t backdrop-blur-md" style={{
-          backgroundColor: 'hsl(var(--friends-studio-chat-header-bg) / 0.9)',
-          borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / 0.6)',
+          backgroundColor: 'hsl(var(--friends-studio-chat-header-bg) / calc(0.9 * var(--friends-studio-chat-header-bg-a, 1)))',
+          borderColor: 'hsl(var(--friends-studio-chat-theirs-border) / calc(0.6 * var(--friends-studio-chat-theirs-border-a, 1)))',
         }}>
           <div className="flex gap-2 max-w-lg mx-auto">
             <Input
@@ -1123,13 +1123,13 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
               maxLength={500}
               style={{
-                backgroundColor: 'hsl(var(--friends-studio-chat-input-bg))',
-                color: 'hsl(var(--friends-studio-chat-input-text))',
+                backgroundColor: 'hsl(var(--friends-studio-chat-input-bg) / var(--friends-studio-chat-input-bg-a, 1))',
+                color: 'hsl(var(--friends-studio-chat-input-text) / var(--friends-studio-chat-input-text-a, 1))',
               }}
             />
             <Button size="icon" onClick={handleSend} disabled={!input.trim()} style={{
-              backgroundColor: 'hsl(var(--friends-studio-chat-send-bg))',
-              color: 'hsl(var(--friends-studio-chat-send-icon))',
+              backgroundColor: 'hsl(var(--friends-studio-chat-send-bg) / var(--friends-studio-chat-send-bg-a, 1))',
+              color: 'hsl(var(--friends-studio-chat-send-icon) / var(--friends-studio-chat-send-icon-a, 1))',
             }}>
               <Send className="w-4 h-4" />
             </Button>

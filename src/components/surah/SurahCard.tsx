@@ -30,8 +30,8 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
         data-opc="surah-card"
         className="group relative rounded-xl p-3 shadow-soft hover-lift border overflow-hidden"
         style={{ 
-          backgroundColor: 'hsl(var(--surah-theme-card-bg, var(--custom-surah-card, var(--custom-card))) / calc(0.95 * var(--opacity-surah-card, 1)))',
-          borderColor: 'hsl(var(--surah-theme-card-border, var(--border)) / calc(0.6 * var(--opacity-surah-card, 1)))',
+          backgroundColor: 'hsl(var(--surah-theme-card-bg, var(--custom-surah-card, var(--custom-card))) / calc(calc(0.95 * var(--opacity-surah-card, 1)) * var(--surah-theme-card-bg-a, 1)))',
+          borderColor: 'hsl(var(--surah-theme-card-border, var(--border)) / calc(calc(0.6 * var(--opacity-surah-card, 1)) * var(--surah-theme-card-border-a, 1)))',
         }}
       >
         {/* Progress indicator */}
@@ -49,13 +49,13 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
               className="absolute inset-0 rounded-lg rotate-45 group-hover:rotate-[55deg] transition-transform duration-300"
               style={{
                 backgroundColor: isBookmarked
-                  ? 'hsl(var(--surah-theme-card-badge-bm, var(--gold)))'
-                  : 'hsl(var(--surah-theme-card-badge, var(--primary)))',
+                  ? 'hsl(var(--surah-theme-card-badge-bm, var(--gold)) / var(--surah-theme-card-badge-bm-a, 1))'
+                  : 'hsl(var(--surah-theme-card-badge, var(--primary)) / var(--surah-theme-card-badge-a, 1))',
               }}
             />
             <span
               className="relative font-semibold text-xs"
-              style={{ color: 'hsl(var(--surah-theme-card-badge-text, var(--primary-foreground)))' }}
+              style={{ color: 'hsl(var(--surah-theme-card-badge-text, var(--primary-foreground)) / var(--surah-theme-card-badge-text-a, 1))' }}
             >
               {surah.number}
             </span>
@@ -65,13 +65,13 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
           <div className="flex-1 min-w-0">
             <h3
               className="font-semibold text-sm leading-tight"
-              style={{ color: 'hsl(var(--surah-theme-card-title, var(--foreground)))' }}
+              style={{ color: 'hsl(var(--surah-theme-card-title, var(--foreground)) / var(--surah-theme-card-title-a, 1))' }}
             >
               {surah.englishName}
             </h3>
             <p
               className="text-xs leading-snug"
-              style={{ color: 'hsl(var(--surah-theme-card-subtitle, var(--muted-foreground)))' }}
+              style={{ color: 'hsl(var(--surah-theme-card-subtitle, var(--muted-foreground)) / var(--surah-theme-card-subtitle-a, 1))' }}
             >
               {surah.englishNameTranslation} • {surah.numberOfAyahs} verses
             </p>
@@ -84,8 +84,8 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
                 className="font-arabic text-lg transition-colors leading-tight"
                 style={{
                   color: isBookmarked
-                    ? 'hsl(var(--surah-theme-card-arabic-bm, var(--gold)))'
-                    : 'hsl(var(--surah-theme-card-arabic, var(--primary)))',
+                    ? 'hsl(var(--surah-theme-card-arabic-bm, var(--gold)) / var(--surah-theme-card-arabic-bm-a, 1))'
+                    : 'hsl(var(--surah-theme-card-arabic, var(--primary)) / var(--surah-theme-card-arabic-a, 1))',
                 }}
               >
                 {surah.name}
@@ -94,8 +94,8 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
                 variant="secondary" 
                 className="text-[9px] px-1.5 py-0 h-3.5 border-0"
                 style={{
-                  backgroundColor: 'hsl(var(--surah-theme-card-rev-bg, var(--primary)) / 0.18)',
-                  color: 'hsl(var(--surah-theme-card-rev-text, var(--primary)))',
+                  backgroundColor: 'hsl(var(--surah-theme-card-rev-bg, var(--primary)) / calc(0.18 * var(--surah-theme-card-rev-bg-a, 1)))',
+                  color: 'hsl(var(--surah-theme-card-rev-text, var(--primary)) / var(--surah-theme-card-rev-text-a, 1))',
                 }}
               >
                 {surah.revelationType}
@@ -109,8 +109,8 @@ const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBoo
                 className={cn("w-4 h-4 transition-all duration-300", isBookmarked && "fill-current")}
                 style={{
                   color: isBookmarked
-                    ? 'hsl(var(--surah-theme-card-bookmark-active, var(--gold)))'
-                    : 'hsl(var(--surah-theme-card-bookmark, var(--muted-foreground)))',
+                    ? 'hsl(var(--surah-theme-card-bookmark-active, var(--gold)) / var(--surah-theme-card-bookmark-active-a, 1))'
+                    : 'hsl(var(--surah-theme-card-bookmark, var(--muted-foreground)) / var(--surah-theme-card-bookmark-a, 1))',
                 }}
               />
             </button>

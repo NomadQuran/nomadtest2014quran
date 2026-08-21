@@ -108,7 +108,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
     return (
       <div
         className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
-        data-opc="learn-fill" style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / calc(0.95 * var(--opacity-learn-fill, 1)))', borderColor: 'hsl(var(--learn-studio-fill-border) / calc(0.6 * var(--opacity-learn-fill, 1)))' }}
+        data-opc="learn-fill" style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / calc(calc(0.95 * var(--opacity-learn-fill, 1)) * var(--learn-studio-fill-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-fill-border) / calc(calc(0.6 * var(--opacity-learn-fill, 1)) * var(--learn-studio-fill-border-a, 1)))' }}
       >
         <div className="flex flex-col items-center justify-center h-48 gap-3">
           <p className="text-muted-foreground text-sm text-center">
@@ -126,7 +126,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
     return (
       <div
         className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
-        data-opc="learn-fill" style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / calc(0.95 * var(--opacity-learn-fill, 1)))', borderColor: 'hsl(var(--learn-studio-fill-border) / calc(0.6 * var(--opacity-learn-fill, 1)))' }}
+        data-opc="learn-fill" style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / calc(calc(0.95 * var(--opacity-learn-fill, 1)) * var(--learn-studio-fill-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-fill-border) / calc(calc(0.6 * var(--opacity-learn-fill, 1)) * var(--learn-studio-fill-border-a, 1)))' }}
       >
         <div className="flex flex-col items-center justify-center h-48 gap-3">
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -146,17 +146,17 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
   return (
     <div
       className="w-full max-w-md mx-auto rounded-3xl p-6 shadow-card border backdrop-blur-md"
-      data-opc="learn-fill" style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / calc(0.95 * var(--opacity-learn-fill, 1)))', borderColor: 'hsl(var(--learn-studio-fill-border) / calc(0.6 * var(--opacity-learn-fill, 1)))' }}
+      data-opc="learn-fill" style={{ backgroundColor: 'hsl(var(--learn-studio-fill-bg) / calc(calc(0.95 * var(--opacity-learn-fill, 1)) * var(--learn-studio-fill-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-fill-border) / calc(calc(0.6 * var(--opacity-learn-fill, 1)) * var(--learn-studio-fill-border-a, 1)))' }}
     >
       <div className="flex items-center justify-between mb-4">
-        <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-fill-header))' }}>{surahName} : {ayahNumber}</span>
+        <span className="text-sm" style={{ color: 'hsl(var(--learn-studio-fill-header) / var(--learn-studio-fill-header-a, 1))' }}>{surahName} : {ayahNumber}</span>
         <Button 
           variant="ghost" 
           size="icon"
           onClick={playAudio}
           disabled={audioLoading}
           className={cn(isPlaying && "text-primary")}
-          style={{ color: !isPlaying ? 'hsl(var(--learn-studio-fill-icon))' : undefined }}
+          style={{ color: !isPlaying ? 'hsl(var(--learn-studio-fill-icon) / var(--learn-studio-fill-icon-a, 1))' : undefined }}
         >
           {audioLoading ? (
             <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -166,7 +166,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
         </Button>
       </div>
 
-      <p className="text-center mb-4 text-sm" style={{ color: 'hsl(var(--learn-studio-fill-prompt))' }}>Complete the verse:</p>
+      <p className="text-center mb-4 text-sm" style={{ color: 'hsl(var(--learn-studio-fill-prompt) / var(--learn-studio-fill-prompt-a, 1))' }}>Complete the verse:</p>
 
       {/* Word-by-word display with hidden word - Arabic only */}
       <div className="flex flex-wrap gap-2 justify-center py-4 mb-6" dir="rtl">
@@ -191,7 +191,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
                   isHidden && !isRevealed && "opacity-0 select-none",
                   isRevealed && "text-primary font-semibold"
                 )}
-                style={!isRevealed && !isHidden ? { color: 'hsl(var(--learn-studio-fill-word-text))' } : undefined}
+                style={!isRevealed && !isHidden ? { color: 'hsl(var(--learn-studio-fill-word-text) / var(--learn-studio-fill-word-text-a, 1))' } : undefined}
               >
                 {isHidden && !isRevealed ? '؟' : word.text}
               </span>
@@ -201,7 +201,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
       </div>
 
       {showTransliteration && transliteration && (
-        <p className="text-sm italic text-center mb-4 px-2" style={{ color: 'hsl(var(--learn-studio-fill-transliteration))' }}>
+        <p className="text-sm italic text-center mb-4 px-2" style={{ color: 'hsl(var(--learn-studio-fill-transliteration) / var(--learn-studio-fill-transliteration-a, 1))' }}>
           {transliteration}
         </p>
       )}
@@ -224,7 +224,7 @@ const FillInBlankCard: React.FC<FillInBlankCardProps> = ({
                 showResult && isSelected && !isCorrect && "border-destructive bg-destructive/10 text-destructive",
                 !showResult && "border-border hover:border-primary/50 active:scale-95"
               )}
-              style={!showResult ? { color: 'hsl(var(--learn-studio-fill-choice-text))', backgroundColor: 'hsl(var(--learn-studio-fill-choice-bg) / 0.5)', borderColor: 'hsl(var(--learn-studio-fill-choice-border) / 0.6)' } : undefined}
+              style={!showResult ? { color: 'hsl(var(--learn-studio-fill-choice-text) / var(--learn-studio-fill-choice-text-a, 1))', backgroundColor: 'hsl(var(--learn-studio-fill-choice-bg) / calc(0.5 * var(--learn-studio-fill-choice-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-fill-choice-border) / calc(0.6 * var(--learn-studio-fill-choice-border-a, 1)))' } : undefined}
             >
               {choice}
             </button>

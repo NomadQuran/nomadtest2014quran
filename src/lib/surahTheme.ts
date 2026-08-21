@@ -1,3 +1,4 @@
+import { setThemeColorVar, removeThemeColorVar } from '@/lib/themeUtils';
 /**
  * Surah Theme — granular per-element color control for the Surah experience.
  *
@@ -175,13 +176,13 @@ export function saveSurahTheme(theme: SurahThemeColors): void {
 
 export function applySurahThemeToDom(theme: SurahThemeColors, root: HTMLElement = document.documentElement): void {
   (Object.keys(SURAH_THEME_VAR_MAP) as (keyof SurahThemeColors)[]).forEach((key) => {
-    root.style.setProperty(SURAH_THEME_VAR_MAP[key], theme[key]);
+    setThemeColorVar(root, SURAH_THEME_VAR_MAP[key], theme[key]);
   });
 }
 
 export function clearSurahThemeFromDom(root: HTMLElement = document.documentElement): void {
   (Object.keys(SURAH_THEME_VAR_MAP) as (keyof SurahThemeColors)[]).forEach((key) => {
-    root.style.removeProperty(SURAH_THEME_VAR_MAP[key]);
+    removeThemeColorVar(root, SURAH_THEME_VAR_MAP[key]);
   });
 }
 
