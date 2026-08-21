@@ -58,7 +58,7 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
   const renderSurahCard = (name: string, arabic: string, verses: number, index: number) => (
     <div
       key={index}
-      className="rounded-lg p-2.5 border flex items-center gap-2"
+      className="rounded-lg p-2.5 border flex items-center gap-2 backdrop-blur-xl"
       style={{
         backgroundColor: `hsl(${theme.surahCard} / 0.85)`,
         borderColor: `hsl(${theme.border})`,
@@ -93,7 +93,7 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
 
   const renderSurahHeader = () => (
     <div
-      className="rounded-xl p-4 text-center"
+      className="rounded-xl p-4 text-center backdrop-blur-xl"
       style={{ background: `linear-gradient(135deg, hsl(${theme.surahHeader}), hsl(${theme.surahHeader} / 0.85))` }}
     >
       <p className="font-arabic text-2xl mb-1" style={{ color: `hsl(${theme.surahHeaderText})` }}>
@@ -113,7 +113,7 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
 
   const renderAyahCard = (number: number, arabic: string, translation: string, transliteration: string) => (
     <div
-      className="rounded-xl p-3 border"
+      className="rounded-xl p-3 border backdrop-blur-xl"
       style={{
         backgroundColor: `hsl(${theme.ayahCard} / 0.85)`,
         borderColor: `hsl(${theme.border})`,
@@ -155,7 +155,7 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
   const renderFullPage = () => (
     <div className="space-y-2">
       {/* Mini header bar */}
-      <div className="flex items-center justify-between px-2 py-1.5 rounded-lg" style={{ backgroundColor: `hsl(${theme.card})` }}>
+      <div className="flex items-center justify-between px-2 py-1.5 rounded-lg backdrop-blur-xl" style={{ backgroundColor: `hsl(${theme.card} / 0.6)` }}>
         <div className="flex items-center gap-1.5">
           <ChevronLeft className="w-3 h-3" style={{ color: `hsl(${theme.foreground})` }} />
           <span className="text-[10px] font-medium" style={{ color: `hsl(${theme.foreground})` }}>Al-Fatihah</span>
@@ -205,7 +205,7 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
         </div>
         {surface === 'quiz' && (
           <div
-            className="rounded-xl p-3 border"
+            className="rounded-xl p-3 border backdrop-blur-xl"
             style={{ backgroundColor: `hsl(${s.card})`, borderColor: `hsl(${theme.border})` }}
           >
             <p className="text-[9px] mb-1.5" style={{ color: `hsl(${s.translation})` }}>
@@ -233,7 +233,7 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
         )}
         {surface === 'practice' && (
           <div
-            className="rounded-xl p-3 border flex items-center gap-2.5"
+            className="rounded-xl p-3 border flex items-center gap-2.5 backdrop-blur-xl"
             style={{ backgroundColor: `hsl(${s.card})`, borderColor: `hsl(${theme.border})` }}
           >
             <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: `hsl(${s.arabic} / 0.18)` }}>
@@ -251,7 +251,7 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
         )}
         {surface === 'review' && (
           <div
-            className="rounded-xl p-3 border flex items-center gap-2.5"
+            className="rounded-xl p-3 border flex items-center gap-2.5 backdrop-blur-xl"
             style={{ backgroundColor: `hsl(${s.card})`, borderColor: `hsl(${theme.border})` }}
           >
             <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: `hsl(${s.arabic} / 0.18)` }}>
