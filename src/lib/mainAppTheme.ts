@@ -1,3 +1,4 @@
+import { setThemeColorVar, removeThemeColorVar } from '@/lib/themeUtils';
 /**
  * Main App Theme — global design tokens (brand colors, surfaces, text).
  *
@@ -73,7 +74,7 @@ export function saveMainAppTheme(theme: MainAppTheme): void {
 
 export function applyMainAppThemeToDom(theme: MainAppTheme, root: HTMLElement = document.documentElement): void {
   (Object.keys(MAIN_APP_VAR_MAP) as (keyof MainAppTheme)[]).forEach((key) => {
-    MAIN_APP_VAR_MAP[key].forEach((cssVar) => root.style.setProperty(cssVar, theme[key]));
+    MAIN_APP_VAR_MAP[key].forEach((cssVar) => setThemeColorVar(root, cssVar, theme[key]));
   });
 }
 

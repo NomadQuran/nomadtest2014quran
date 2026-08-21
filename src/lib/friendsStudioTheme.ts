@@ -1,3 +1,4 @@
+import { setThemeColorVar, removeThemeColorVar } from '@/lib/themeUtils';
 /**
  * Friends-page Theme Studio — granular per-element color control for the
  * Friends/Social experience. Persisted to localStorage and applied as
@@ -255,7 +256,7 @@ export function applyFriendsStudioThemeToDom(
   root: HTMLElement = document.documentElement
 ): void {
   (Object.keys(FRIENDS_STUDIO_VAR_MAP) as (keyof FriendsStudioTheme)[]).forEach((key) => {
-    root.style.setProperty(FRIENDS_STUDIO_VAR_MAP[key], theme[key]);
+    setThemeColorVar(root, FRIENDS_STUDIO_VAR_MAP[key], theme[key]);
   });
 }
 

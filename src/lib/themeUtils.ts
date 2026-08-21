@@ -40,3 +40,27 @@ export function clearInlineThemeStyles() {
   }
   localStorage.removeItem('unified-theme-colors');
 }
+
+/**
+ * Theme color values may carry an alpha channel ("H S% L% / A").
+ * Consumers often append their own alpha (`hsl(var(--tok) / calc(...))`),
+ * which produces an invalid double-slash color. To keep both working we
+ * store the pure HSL triplet in the variable and expose the picked alpha
+ * as a companion `<var>-a` multiplier.
+ */
+export function setThemeColorVar(root: HTMLElement, cssVar: string, value: string): void {
+  if (!value) return;
+  const [colorPart, alphaPart] = value.split('/').map((s) => s.trim());
+  root.style.setProperty(cssVar, colorPart);
+  if (alphaPart) {
+    const a = alphaPart.endsWith('%') ? (parseFloat(alphaPart) || 0) / 100 : parseFloat(alphaPart);
+    root.style.setProperty(`${cssVar}-a`, String(Number.isNaN(a) ? 1 : Math.max(0, Math.min(1, a))));
+  } else {
+    root.style.setProperty(`${cssVar}-a`, '1');
+  }
+}
+
+export function removeThemeColorVar(root: HTMLElement, cssVar: string): void {
+  root.style.removeProperty(cssVar);
+  root.style.removeProperty(`${cssVar}-a`);
+}
