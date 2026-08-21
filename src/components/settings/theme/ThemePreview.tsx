@@ -293,7 +293,7 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
       </div>
 
       {/* Tab selector */}
-      <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-muted/50 border border-border">
+      <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-card/60 backdrop-blur-xl border border-border">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -310,10 +310,16 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
         ))}
       </div>
 
-      {/* Preview frame */}
+      {/* Preview frame — shows the real app background picture behind the themed cards */}
       <div
         className="rounded-xl p-3 border-2 border-border overflow-hidden"
-        style={{ backgroundColor: `hsl(${theme.background})` }}
+        style={{
+          backgroundImage: `linear-gradient(hsl(${theme.background} / var(--app-background-overlay, 0)), hsl(${theme.background} / var(--app-background-overlay, 0))), var(--app-background-image, none)`,
+          backgroundColor: `hsl(${theme.background})`,
+          backgroundSize: 'cover, var(--app-background-size, cover)',
+          backgroundRepeat: 'no-repeat, var(--app-background-repeat, no-repeat)',
+          backgroundPosition: 'center, center',
+        }}
       >
         {activeTab === 'full' && renderFullPage()}
         {activeTab === 'surah-list' && renderSurahList()}
