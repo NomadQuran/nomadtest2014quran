@@ -196,12 +196,13 @@ const HSLColorPicker: React.FC<HSLColorPickerProps> = ({ label, icon, value, onC
             <div className="relative">
               <div
                 className="absolute inset-0 rounded-full h-2 top-1/2 -translate-y-1/2 overflow-hidden"
-                style={{ background: checkerboard }}
+                style={{ background: 'linear-gradient(to right, #000 0%, #fff 100%)' }}
               />
               <div
                 className="absolute inset-0 rounded-full h-2 top-1/2 -translate-y-1/2"
                 style={{ background: alphaGradient }}
               />
+
               <Slider
                 value={[Math.round(hsl.a * 100)]}
                 onValueChange={updateAlpha}
