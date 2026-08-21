@@ -200,7 +200,7 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, a
   }, [rows, timings]);
 
   return (
-    <div className="fixed inset-0 z-[400] flex flex-col bg-background/80 backdrop-blur-xl">
+    <div className="fixed inset-0 z-[400] flex flex-col bg-app">
       {/* Header */}
       <div className="shrink-0 border-b border-border/40 bg-card/70 px-4 py-3">
         <div className="flex items-center gap-2">
