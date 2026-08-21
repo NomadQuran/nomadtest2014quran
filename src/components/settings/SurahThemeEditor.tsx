@@ -569,11 +569,11 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[300] bg-background flex flex-col scrollbar-none"
+      className="fixed inset-0 z-[300] bg-app flex flex-col scrollbar-none"
       style={{ overscrollBehavior: 'contain' }}
     >
       {/* Top bar */}
-      <div className="flex items-center gap-2 px-3 py-3 border-b border-border/60 bg-background/95 backdrop-blur">
+      <div className="flex items-center gap-2 px-3 py-3 border-b border-border/60 bg-card/50 backdrop-blur-xl">
         <button onClick={onClose} className="p-2 -ml-1 rounded-lg hover:bg-muted/60 transition-colors" aria-label="Back">
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -588,7 +588,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
       </div>
 
       {/* Main tabs */}
-      <div className="grid grid-cols-4 gap-1 p-2 border-b border-border/60 bg-background/95">
+      <div className="grid grid-cols-4 gap-1 p-2 border-b border-border/60 bg-card/40 backdrop-blur-xl">
         {mainTabs.map((tab) => (
           <button
             key={tab.id}
@@ -608,7 +608,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
 
       {mainTab === 'surah' && (
         <>
-          <div className="grid grid-cols-3 gap-1 px-2 pt-2 bg-background/95">
+          <div className="grid grid-cols-3 gap-1 px-2 pt-2 bg-card/40 backdrop-blur-xl">
             {surahSubTabs.map((t) => (
               <button
                 key={t.id}
@@ -624,7 +624,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
               </button>
             ))}
           </div>
-          <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
+          <div className="sticky top-0 z-10 bg-card/50 backdrop-blur-xl px-3 pt-3 pb-3 border-b border-border/60">
             <PreviewHeading />
             <div data-opc={getCurrentOpacityKey() ?? undefined} style={{ ["--opc" as any]: `var(--opacity-${getCurrentOpacityKey() ?? "none"}, 1)` }}>
               <SurahPreview surface={surahSubTab} />
@@ -646,7 +646,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
 
       {mainTab === 'learn' && (
         <>
-          <div className="overflow-x-auto scrollbar-none px-2 pt-2 bg-background/95">
+          <div className="overflow-x-auto scrollbar-none px-2 pt-2 bg-card/40 backdrop-blur-xl">
             <div className="flex gap-1 min-w-max pb-1">
               {learnSubTabs.map((t) => (
                 <button
@@ -664,7 +664,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
               ))}
             </div>
           </div>
-          <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
+          <div className="sticky top-0 z-10 bg-card/50 backdrop-blur-xl px-3 pt-3 pb-3 border-b border-border/60">
             <PreviewHeading />
             <div data-opc={getCurrentOpacityKey() ?? undefined} style={{ ["--opc" as any]: `var(--opacity-${getCurrentOpacityKey() ?? "none"}, 1)` }}>
               <LearnPreview surface={learnSubTab} />
@@ -686,7 +686,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
 
       {mainTab === 'friends' && (
         <>
-          <div className="overflow-x-auto scrollbar-none px-2 pt-2 bg-background/95">
+          <div className="overflow-x-auto scrollbar-none px-2 pt-2 bg-card/40 backdrop-blur-xl">
             <div className="flex gap-1 min-w-max pb-1">
               {friendsSubTabs.map((t) => (
                 <button
@@ -704,7 +704,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
               ))}
             </div>
           </div>
-          <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
+          <div className="sticky top-0 z-10 bg-card/50 backdrop-blur-xl px-3 pt-3 pb-3 border-b border-border/60">
             <PreviewHeading />
             <div data-opc={getCurrentOpacityKey() ?? undefined} style={{ ["--opc" as any]: `var(--opacity-${getCurrentOpacityKey() ?? "none"}, 1)` }}>
               <FriendsPreview surface={friendsSubTab} />
@@ -726,7 +726,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
 
       {mainTab === 'main' && (
         <>
-          <div className="grid grid-cols-3 gap-1 px-2 pt-2 bg-background/95">
+          <div className="grid grid-cols-3 gap-1 px-2 pt-2 bg-card/40 backdrop-blur-xl">
             {mainSubTabs.map((t) => (
               <button
                 key={t.id}
@@ -742,7 +742,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
               </button>
             ))}
           </div>
-          <div className="sticky top-0 z-10 bg-background/95 backdrop-blur px-3 pt-3 pb-3 border-b border-border/60">
+          <div className="sticky top-0 z-10 bg-card/50 backdrop-blur-xl px-3 pt-3 pb-3 border-b border-border/60">
             <PreviewHeading />
             <MainAppPreview theme={mainAppTheme} surface={mainSubTab} />
           </div>
@@ -775,7 +775,7 @@ const OpacityPanel: React.FC<OpacityPanelProps> = ({ opacityKey, value, onChange
   if (!opacityKey) return null;
   const pct = Math.round((value ?? 1) * 100);
   return (
-    <div className="px-3 pt-3 pb-2 border-b border-border/60 bg-background/95">
+    <div className="px-3 pt-3 pb-2 border-b border-border/60 bg-card/40 backdrop-blur-xl">
       <div className="flex items-center justify-between mb-1.5">
         <p className="text-[11px] font-medium text-muted-foreground">Component opacity</p>
         <div className="flex items-center gap-2">
