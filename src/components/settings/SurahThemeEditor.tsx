@@ -852,38 +852,38 @@ const PreviewSurahCards: React.FC = () => {
     <div className="space-y-2">
       {samples.map((s) => (
         <div key={s.num} className="rounded-xl p-3 border" style={{
-          backgroundColor: 'hsl(var(--surah-theme-card-bg) / calc(0.95 * var(--opc, 1)))',
-          borderColor: 'hsl(var(--surah-theme-card-border) / calc(0.6 * var(--opc, 1)))',
+          backgroundColor: 'hsl(var(--surah-theme-card-bg) / calc(calc(0.95 * var(--opc, 1)) * var(--surah-theme-card-bg-a, 1)))',
+          borderColor: 'hsl(var(--surah-theme-card-border) / calc(calc(0.6 * var(--opc, 1)) * var(--surah-theme-card-border-a, 1)))',
         }}>
           <div className="flex items-center gap-3">
             <div className="relative flex items-center justify-center w-8 h-8 shrink-0">
               <div className="absolute inset-0 rounded-lg rotate-45" style={{
                 backgroundColor: s.bookmarked
-                  ? 'hsl(var(--surah-theme-card-badge-bm))'
-                  : 'hsl(var(--surah-theme-card-badge))',
+                  ? 'hsl(var(--surah-theme-card-badge-bm) / var(--surah-theme-card-badge-bm-a, 1))'
+                  : 'hsl(var(--surah-theme-card-badge) / var(--surah-theme-card-badge-a, 1))',
               }} />
-              <span className="relative font-semibold text-xs" style={{ color: 'hsl(var(--surah-theme-card-badge-text))' }}>{s.num}</span>
+              <span className="relative font-semibold text-xs" style={{ color: 'hsl(var(--surah-theme-card-badge-text) / var(--surah-theme-card-badge-text-a, 1))' }}>{s.num}</span>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm leading-tight" style={{ color: 'hsl(var(--surah-theme-card-title))' }}>{s.name}</p>
-              <p className="text-xs leading-snug" style={{ color: 'hsl(var(--surah-theme-card-subtitle))' }}>{s.tr} • {s.verses} verses</p>
+              <p className="font-semibold text-sm leading-tight" style={{ color: 'hsl(var(--surah-theme-card-title) / var(--surah-theme-card-title-a, 1))' }}>{s.name}</p>
+              <p className="text-xs leading-snug" style={{ color: 'hsl(var(--surah-theme-card-subtitle) / var(--surah-theme-card-subtitle-a, 1))' }}>{s.tr} • {s.verses} verses</p>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <div className="flex flex-col items-end gap-0.5">
                 <p className="font-arabic text-lg leading-tight" style={{
                   color: s.bookmarked
-                    ? 'hsl(var(--surah-theme-card-arabic-bm))'
-                    : 'hsl(var(--surah-theme-card-arabic))',
+                    ? 'hsl(var(--surah-theme-card-arabic-bm) / var(--surah-theme-card-arabic-bm-a, 1))'
+                    : 'hsl(var(--surah-theme-card-arabic) / var(--surah-theme-card-arabic-a, 1))',
                 }}>{s.arabic}</p>
                 <span className="text-[9px] px-1.5 py-0 h-3.5 rounded inline-flex items-center" style={{
-                  backgroundColor: 'hsl(var(--surah-theme-card-rev-bg) / calc(0.18 * var(--opc, 1)))',
-                  color: 'hsl(var(--surah-theme-card-rev-text))',
+                  backgroundColor: 'hsl(var(--surah-theme-card-rev-bg) / calc(calc(0.18 * var(--opc, 1)) * var(--surah-theme-card-rev-bg-a, 1)))',
+                  color: 'hsl(var(--surah-theme-card-rev-text) / var(--surah-theme-card-rev-text-a, 1))',
                 }}>Meccan</span>
               </div>
               <Bookmark className={cn('w-4 h-4', s.bookmarked && 'fill-current')} style={{
                 color: s.bookmarked
-                  ? 'hsl(var(--surah-theme-card-bookmark-active))'
-                  : 'hsl(var(--surah-theme-card-bookmark))',
+                  ? 'hsl(var(--surah-theme-card-bookmark-active) / var(--surah-theme-card-bookmark-active-a, 1))'
+                  : 'hsl(var(--surah-theme-card-bookmark) / var(--surah-theme-card-bookmark-a, 1))',
               }} />
             </div>
           </div>
@@ -905,37 +905,37 @@ const PreviewAyahCards: React.FC = () => {
         const isMastered = s.state === 'mastered';
         return (
           <div key={s.num} className="rounded-xl p-3 border-2" style={{
-            backgroundColor: 'hsl(var(--surah-theme-ayah-bg) / calc(0.95 * var(--opc, 1)))',
-            borderColor: 'hsl(var(--surah-theme-ayah-border) / calc(0.6 * var(--opc, 1)))',
+            backgroundColor: 'hsl(var(--surah-theme-ayah-bg) / calc(calc(0.95 * var(--opc, 1)) * var(--surah-theme-ayah-bg-a, 1)))',
+            borderColor: 'hsl(var(--surah-theme-ayah-border) / calc(calc(0.6 * var(--opc, 1)) * var(--surah-theme-ayah-border-a, 1)))',
           }}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-1.5">
                 <span className="flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-medium" style={{
                   backgroundColor: isMem
-                    ? 'hsl(var(--surah-theme-ayah-num-bg-mem) / 0.2)'
-                    : 'hsl(var(--surah-theme-ayah-num-bg) / 0.15)',
+                    ? 'hsl(var(--surah-theme-ayah-num-bg-mem) / calc(0.2 * var(--surah-theme-ayah-num-bg-mem-a, 1)))'
+                    : 'hsl(var(--surah-theme-ayah-num-bg) / calc(0.15 * var(--surah-theme-ayah-num-bg-a, 1)))',
                   color: isMem
-                    ? 'hsl(var(--surah-theme-ayah-num-text-mem))'
-                    : 'hsl(var(--surah-theme-ayah-num-text))',
+                    ? 'hsl(var(--surah-theme-ayah-num-text-mem) / var(--surah-theme-ayah-num-text-mem-a, 1))'
+                    : 'hsl(var(--surah-theme-ayah-num-text) / var(--surah-theme-ayah-num-text-a, 1))',
                 }}>{s.num}</span>
-                {isMastered && <CheckCircle2 className="w-4 h-4" style={{ color: 'hsl(var(--surah-theme-ayah-mastered))' }} />}
+                {isMastered && <CheckCircle2 className="w-4 h-4" style={{ color: 'hsl(var(--surah-theme-ayah-mastered) / var(--surah-theme-ayah-mastered-a, 1))' }} />}
                 {isMem && !isMastered && (
                   <span className="text-[9px] px-1.5 py-0.5 rounded-full" style={{
-                    color: 'hsl(var(--surah-theme-ayah-mem-badge-text))',
-                    backgroundColor: 'hsl(var(--surah-theme-ayah-mem-badge-bg) / calc(0.18 * var(--opc, 1)))',
+                    color: 'hsl(var(--surah-theme-ayah-mem-badge-text) / var(--surah-theme-ayah-mem-badge-text-a, 1))',
+                    backgroundColor: 'hsl(var(--surah-theme-ayah-mem-badge-bg) / calc(calc(0.18 * var(--opc, 1)) * var(--surah-theme-ayah-mem-badge-bg-a, 1)))',
                   }}>Memorized</span>
                 )}
               </div>
               <div className="flex items-center gap-0.5">
-                <CheckCircle2 className="w-3.5 h-3.5" style={{ color: isMem ? 'hsl(var(--surah-theme-ayah-icon-memorize-active))' : 'hsl(var(--surah-theme-ayah-icon-memorize))' }} />
-                <Pin className="w-3.5 h-3.5" style={{ color: 'hsl(var(--surah-theme-ayah-icon-pin))' }} />
-                <Share2 className="w-3.5 h-3.5" style={{ color: 'hsl(var(--surah-theme-ayah-icon-share))' }} />
-                <Play className="w-3.5 h-3.5" style={{ color: 'hsl(var(--surah-theme-ayah-icon-play))' }} />
+                <CheckCircle2 className="w-3.5 h-3.5" style={{ color: isMem ? 'hsl(var(--surah-theme-ayah-icon-memorize-active) / var(--surah-theme-ayah-icon-memorize-active-a, 1))' : 'hsl(var(--surah-theme-ayah-icon-memorize) / var(--surah-theme-ayah-icon-memorize-a, 1))' }} />
+                <Pin className="w-3.5 h-3.5" style={{ color: 'hsl(var(--surah-theme-ayah-icon-pin) / var(--surah-theme-ayah-icon-pin-a, 1))' }} />
+                <Share2 className="w-3.5 h-3.5" style={{ color: 'hsl(var(--surah-theme-ayah-icon-share) / var(--surah-theme-ayah-icon-share-a, 1))' }} />
+                <Play className="w-3.5 h-3.5" style={{ color: 'hsl(var(--surah-theme-ayah-icon-play) / var(--surah-theme-ayah-icon-play-a, 1))' }} />
               </div>
             </div>
-            <p className="font-arabic text-base text-right leading-loose mb-1.5" style={{ color: 'hsl(var(--surah-theme-ayah-arabic))' }}>{s.arabic}</p>
-            <p className="text-[10px] italic mb-1 leading-snug" style={{ color: 'hsl(var(--surah-theme-ayah-transliteration))' }}>{s.tl}</p>
-            <p className="text-[11px] leading-snug" style={{ color: 'hsl(var(--surah-theme-ayah-translation))' }}>{s.tr}</p>
+            <p className="font-arabic text-base text-right leading-loose mb-1.5" style={{ color: 'hsl(var(--surah-theme-ayah-arabic) / var(--surah-theme-ayah-arabic-a, 1))' }}>{s.arabic}</p>
+            <p className="text-[10px] italic mb-1 leading-snug" style={{ color: 'hsl(var(--surah-theme-ayah-transliteration) / var(--surah-theme-ayah-transliteration-a, 1))' }}>{s.tl}</p>
+            <p className="text-[11px] leading-snug" style={{ color: 'hsl(var(--surah-theme-ayah-translation) / var(--surah-theme-ayah-translation-a, 1))' }}>{s.tr}</p>
           </div>
         );
       })}
@@ -945,13 +945,13 @@ const PreviewAyahCards: React.FC = () => {
 
 const PreviewHeader: React.FC = () => (
   <div className="rounded-2xl p-4 text-center" style={{
-    background: 'linear-gradient(135deg, hsl(var(--surah-theme-header-bg) / var(--opc, 1)), hsl(var(--surah-theme-header-bg) / calc(0.85 * var(--opc, 1))))',
+    background: 'linear-gradient(135deg, hsl(var(--surah-theme-header-bg) / calc(var(--opc, 1) * var(--surah-theme-header-bg-a, 1))), hsl(var(--surah-theme-header-bg) / calc(calc(0.85 * var(--opc, 1)) * var(--surah-theme-header-bg-a, 1))))',
   }}>
-    <p className="font-arabic text-3xl mb-1" style={{ color: 'hsl(var(--surah-theme-header-arabic))' }}>الفاتحة</p>
-    <p className="text-xs" style={{ color: 'hsl(var(--surah-theme-header-summary))' }}>The Opening • 7 verses, Meccan</p>
-    <div className="mt-3 pt-2 border-t flex items-center justify-center gap-1.5" style={{ borderColor: 'hsl(var(--surah-theme-header-summary) / calc(0.25 * var(--opc, 1)))' }}>
-      <Play className="w-3 h-3" style={{ color: 'hsl(var(--surah-theme-header-summary))' }} />
-      <span className="text-[10px]" style={{ color: 'hsl(var(--surah-theme-header-summary))' }}>Range Player: 1 → 7</span>
+    <p className="font-arabic text-3xl mb-1" style={{ color: 'hsl(var(--surah-theme-header-arabic) / var(--surah-theme-header-arabic-a, 1))' }}>الفاتحة</p>
+    <p className="text-xs" style={{ color: 'hsl(var(--surah-theme-header-summary) / var(--surah-theme-header-summary-a, 1))' }}>The Opening • 7 verses, Meccan</p>
+    <div className="mt-3 pt-2 border-t flex items-center justify-center gap-1.5" style={{ borderColor: 'hsl(var(--surah-theme-header-summary) / calc(calc(0.25 * var(--opc, 1)) * var(--surah-theme-header-summary-a, 1)))' }}>
+      <Play className="w-3 h-3" style={{ color: 'hsl(var(--surah-theme-header-summary) / var(--surah-theme-header-summary-a, 1))' }} />
+      <span className="text-[10px]" style={{ color: 'hsl(var(--surah-theme-header-summary) / var(--surah-theme-header-summary-a, 1))' }}>Range Player: 1 → 7</span>
     </div>
   </div>
 );

@@ -1037,7 +1037,7 @@ const SurahPage: React.FC = () => {
 
       <main className="max-w-lg mx-auto px-4 py-4">
         {/* Surah Header Card */}
-        <div data-opc="surah-header" className="rounded-2xl p-6 mb-6" style={{ background: `linear-gradient(135deg, hsl(var(--surah-theme-header-bg, var(--custom-surah-header, var(--primary))) / calc(1 * var(--opacity-surah-header, 1))), hsl(var(--surah-theme-header-bg, var(--custom-surah-header, var(--primary))) / calc(0.85 * var(--opacity-surah-header, 1))))` }}>
+        <div data-opc="surah-header" className="rounded-2xl p-6 mb-6" style={{ background: `linear-gradient(135deg, hsl(var(--surah-theme-header-bg, var(--custom-surah-header, var(--primary))) / calc(calc(1 * var(--opacity-surah-header, 1)) * var(--surah-theme-header-bg-a, 1))), hsl(var(--surah-theme-header-bg, var(--custom-surah-header, var(--primary))) / calc(calc(0.85 * var(--opacity-surah-header, 1)) * var(--surah-theme-header-bg-a, 1))))` }}>
           <SurahDisplayToggles
             showTranslation={showTranslation}
             showTransliteration={showTransliteration}
@@ -1051,10 +1051,10 @@ const SurahPage: React.FC = () => {
             onToggleSolidBeige={applySolidBeige}
             trigger={
               <button type="button" className="block w-full text-center rounded-xl -m-2 p-2 transition-colors hover:bg-white/5 active:bg-white/10 cursor-pointer">
-                <p className="font-arabic text-4xl mb-2" style={{ color: 'hsl(var(--surah-theme-header-arabic, var(--custom-surah-header-text, var(--primary-foreground))))' }}>
+                <p className="font-arabic text-4xl mb-2" style={{ color: 'hsl(var(--surah-theme-header-arabic, var(--custom-surah-header-text, var(--primary-foreground))) / var(--surah-theme-header-arabic-a, 1))' }}>
                   {surah.name}
                 </p>
-                <p className="text-sm" style={{ color: 'hsl(var(--surah-theme-header-summary, var(--custom-surah-header-text, var(--primary-foreground))) / 0.85)' }}>
+                <p className="text-sm" style={{ color: 'hsl(var(--surah-theme-header-summary, var(--custom-surah-header-text, var(--primary-foreground))) / calc(0.85 * var(--surah-theme-header-summary-a, 1)))' }}>
                   {surah.summary}
                 </p>
               </button>
