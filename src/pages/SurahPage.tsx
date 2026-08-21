@@ -1036,9 +1036,14 @@ const SurahPage: React.FC = () => {
         />
       ) : (
         <Header
+          className={cn(
+            "transition-transform duration-300 will-change-transform",
+            headerVisible ? "translate-y-0" : "-translate-y-full"
+          )}
           title={surah.englishName}
           subtitle={`${surah.numberOfAyahs} verses`}
           showBack
+
           onTitleClick={() => setNomadMenuOpen(true)}
           rightAction={
             <div className="flex items-center gap-1">
