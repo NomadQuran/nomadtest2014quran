@@ -1053,7 +1053,7 @@ const SurahPage: React.FC = () => {
       ) : (
         <Header
           className={cn(
-            "transition-transform duration-300 will-change-transform",
+            "fixed top-0 left-0 w-full transition-transform duration-300 will-change-transform",
             headerVisible ? "translate-y-0" : "-translate-y-full"
           )}
           title={surah.englishName}
