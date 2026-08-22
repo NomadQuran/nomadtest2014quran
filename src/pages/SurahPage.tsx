@@ -255,26 +255,42 @@ const SurahPage: React.FC = () => {
   // Auto-hide the top bar when scrolling down, reveal it when scrolling up.
   useEffect(() => {
     let lastY = window.scrollY;
+    let accum = 0;
     let raf = 0;
+    const apply = () => {
+      raf = 0;
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastY;
+      lastY = y;
+      if (y < 80) {
+        accum = 0;
+        setHeaderVisible(true);
+        return;
+      }
+      // Accumulate direction so momentum jitter doesn't flip the header.
+      if ((delta > 0 && accum < 0) || (delta < 0 && accum > 0)) accum = 0;
+      accum += delta;
+      if (accum > 24) {
+        accum = 0;
+        setHeaderVisible(false);
+      } else if (accum < -24) {
+        accum = 0;
+        setHeaderVisible(true);
+      }
+    };
     const onScroll = () => {
       if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const y = window.scrollY;
-        const delta = y - lastY;
-        if (Math.abs(delta) < 6) return;
-        lastY = y;
-        if (y < 80) setHeaderVisible(true);
-        else if (delta > 0) setHeaderVisible(false);
-        else setHeaderVisible(true);
-      });
+      raf = requestAnimationFrame(apply);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('touchmove', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('touchmove', onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
+
 
 
 
@@ -1066,6 +1082,18 @@ const SurahPage: React.FC = () => {
           }
         />
       )}
+
+      {!showRangeHeader && !headerVisible && (
+        <button
+          type="button"
+          aria-label="Scroll to top"
+          onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); setHeaderVisible(true); }}
+          className="fixed right-4 bottom-24 z-40 h-11 w-11 rounded-full card-frosted flex items-center justify-center text-foreground shadow-lg active:scale-95 transition-transform"
+        >
+          <ArrowUp className="w-5 h-5" />
+        </button>
+      )}
+
 
       <main className="max-w-lg mx-auto px-4 py-4">
         {/* Surah Header Card */}
