@@ -252,7 +252,7 @@ const SurahPage: React.FC = () => {
   const [timingMode, setTimingMode] = useState(false);
   const [headerVisible, setHeaderVisible] = useState(true);
 
-  // Auto-hide the top bar when scrolling down, reveal it when scrolling up.
+  // Hide the top bar when scrolling up, reveal it when scrolling down.
   useEffect(() => {
     let lastY = window.scrollY;
     let accum = 0;
@@ -272,10 +272,10 @@ const SurahPage: React.FC = () => {
       accum += delta;
       if (accum > 24) {
         accum = 0;
-        setHeaderVisible(false);
+        setHeaderVisible(true);
       } else if (accum < -24) {
         accum = 0;
-        setHeaderVisible(true);
+        setHeaderVisible(false);
       }
     };
     const onScroll = () => {
