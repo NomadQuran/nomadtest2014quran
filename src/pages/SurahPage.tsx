@@ -252,7 +252,7 @@ const SurahPage: React.FC = () => {
   const [timingMode, setTimingMode] = useState(false);
   const [headerVisible, setHeaderVisible] = useState(true);
 
-  // Hide the top bar when scrolling up, reveal it when scrolling down.
+  // Hide the top bar when scrolling down, reveal it when scrolling up.
   useEffect(() => {
     let lastY = window.scrollY;
     let accum = 0;
@@ -272,10 +272,10 @@ const SurahPage: React.FC = () => {
       accum += delta;
       if (accum > 24) {
         accum = 0;
-        setHeaderVisible(true);
+        setHeaderVisible(false);
       } else if (accum < -24) {
         accum = 0;
-        setHeaderVisible(false);
+        setHeaderVisible(true);
       }
     };
     const onScroll = () => {
@@ -1053,7 +1053,7 @@ const SurahPage: React.FC = () => {
       ) : (
         <Header
           className={cn(
-            "transition-transform duration-300 will-change-transform",
+            "fixed top-0 left-0 w-full transition-transform duration-300 will-change-transform",
             headerVisible ? "translate-y-0" : "-translate-y-full"
           )}
           title={surah.englishName}
@@ -1087,7 +1087,7 @@ const SurahPage: React.FC = () => {
 
 
 
-      <main className="max-w-lg mx-auto px-4 py-4">
+      <main className={cn("max-w-lg mx-auto px-4 pb-4", showRangeHeader ? "pt-4" : "pt-20")}>
         {/* Surah Header Card */}
         <div data-opc="surah-header" className="rounded-2xl p-6 mb-6" style={{ background: `linear-gradient(135deg, hsl(var(--surah-theme-header-bg, var(--custom-surah-header, var(--primary))) / calc(calc(1 * var(--opacity-surah-header, 1)) * var(--surah-theme-header-bg-a, 1))), hsl(var(--surah-theme-header-bg, var(--custom-surah-header, var(--primary))) / calc(calc(0.85 * var(--opacity-surah-header, 1)) * var(--surah-theme-header-bg-a, 1))))` }}>
           <SurahDisplayToggles
