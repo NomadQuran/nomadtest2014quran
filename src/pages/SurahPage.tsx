@@ -1087,7 +1087,7 @@ const SurahPage: React.FC = () => {
 
 
 
-      <main className="max-w-lg mx-auto px-4 py-4">
+      <main className="max-w-lg mx-auto px-4 pt-20 pb-4">
         {/* Surah Header Card */}
         <div data-opc="surah-header" className="rounded-2xl p-6 mb-6" style={{ background: `linear-gradient(135deg, hsl(var(--surah-theme-header-bg, var(--custom-surah-header, var(--primary))) / calc(calc(1 * var(--opacity-surah-header, 1)) * var(--surah-theme-header-bg-a, 1))), hsl(var(--surah-theme-header-bg, var(--custom-surah-header, var(--primary))) / calc(calc(0.85 * var(--opacity-surah-header, 1)) * var(--surah-theme-header-bg-a, 1))))` }}>
           <SurahDisplayToggles
