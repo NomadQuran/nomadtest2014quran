@@ -16,9 +16,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Outfit', 'system-ui', 'sans-serif'],
-        arabic: ['KFGQPC HAFS Uthmanic Script', 'Traditional Arabic', 'serif'],
-        dua: ['KFGQPC Uthman Taha Naskh', 'Traditional Arabic', 'serif'],
+        sans: ['Outfit', 'Noto Naskh Arabic', 'Scheherazade New', 'system-ui', 'sans-serif'],
+        arabic: ['KFGQPC HAFS Uthmanic Script', 'Scheherazade New', 'Noto Naskh Arabic', 'Traditional Arabic', 'serif'],
+        dua: ['KFGQPC Uthman Taha Naskh', 'KFGQPC HAFS Uthmanic Script', 'Scheherazade New', 'Noto Naskh Arabic', 'Traditional Arabic', 'serif'],
       },
       colors: {
         border: "hsl(var(--border))",
