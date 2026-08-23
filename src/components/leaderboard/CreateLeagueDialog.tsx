@@ -6,6 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useHideBottomNav } from '@/hooks/useHideBottomNav';
 
 interface CreateLeagueDialogProps {
   onCreateLeague: (name: string, description?: string) => Promise<{ error: unknown; data: unknown }>;
@@ -17,6 +18,7 @@ export const CreateLeagueDialog = ({ onCreateLeague }: CreateLeagueDialogProps) 
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  useHideBottomNav(open);
 
   const handleCreate = async () => {
     if (!name.trim()) {

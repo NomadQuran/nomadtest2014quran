@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { UserPlus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useHideBottomNav } from '@/hooks/useHideBottomNav';
 
 interface JoinLeagueDialogProps {
   onJoinLeague: (inviteCode: string) => Promise<{ error: unknown }>;
@@ -15,6 +16,7 @@ export const JoinLeagueDialog = ({ onJoinLeague }: JoinLeagueDialogProps) => {
   const [inviteCode, setInviteCode] = useState('');
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  useHideBottomNav(open);
 
   const handleJoin = async () => {
     if (!inviteCode.trim()) {

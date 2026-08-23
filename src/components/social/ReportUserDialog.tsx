@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { useHideBottomNav } from '@/hooks/useHideBottomNav';
 
 const REPORT_REASONS = [
   { id: 'foul_name', label: 'Inappropriate Username', icon: '🚫' },
@@ -35,6 +36,7 @@ const ReportUserDialog: React.FC<ReportUserDialogProps> = ({
   const [selectedReason, setSelectedReason] = useState<string | null>(null);
   const [details, setDetails] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  useHideBottomNav(open);
 
   const handleSubmit = async () => {
     if (!selectedReason) {
