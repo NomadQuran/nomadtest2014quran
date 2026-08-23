@@ -16,6 +16,7 @@ import { useProfile } from '@/context/ProfileContext';
 import { useFriends } from '@/hooks/useFriends';
 import { useActivityFeed, useChallenges, useMessages, useUnreadCount, useUnreadPerFriend, getInviteLink, findUserByInviteCode, Challenge } from '@/hooks/useSocial';
 import { supabase } from '@/integrations/supabase/client';
+import { useHideBottomNav } from '@/hooks/useHideBottomNav';
 import { useLeagues } from '@/hooks/useLeagues';
 import { CreateLeagueDialog } from '@/components/leaderboard/CreateLeagueDialog';
 import { JoinLeagueDialog } from '@/components/leaderboard/JoinLeagueDialog';
@@ -86,6 +87,7 @@ const FriendsPage: React.FC = () => {
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
   const [showChallengeDialog, setShowChallengeDialog] = useState(false);
+  useHideBottomNav(showChallengeDialog);
   const [challengeTarget, setChallengeTarget] = useState<string | null>(null);
   const [challengeSurah, setChallengeSurah] = useState('1');
   const [challengeType, setChallengeType] = useState<'surah' | 'names' | 'pillars' | 'iman'>('surah');
