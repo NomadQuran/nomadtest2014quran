@@ -1222,7 +1222,7 @@ const SurahPage: React.FC = () => {
             </Button>
           </div>
         ) : (
-          <div ref={virtualContainerRef} className="space-y-4" style={{ overflowAnchor: 'none' }}>
+          <div ref={virtualContainerRef} className="space-y-4">
             {ayahs.slice(0, renderLimit).map((ayah, index) => {
               const ayahNum = index + 1;
               const isAyahPlaying = rangePlaybackActive && currentRangeAyah === ayahNum;
