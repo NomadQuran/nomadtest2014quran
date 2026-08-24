@@ -72,21 +72,6 @@
   font-display: swap;
 }
 
-/* Full-coverage Arabic fallback: guarantees Quranic annotation symbols render
-   (sajdah ۩, small letters, waqf marks, superscript alif, silent-letter circles).
-   The subsetted Google Fonts webfonts omit several of these code points, and the
-   KFGQPC Naskh webfont is served without CORS headers, so this face is the
-   last-resort family in every Arabic font stack. */
-@font-face {
-  font-family: 'Quran Symbols Fallback';
-  src: url('https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoNaskhArabic/NotoNaskhArabic-Regular.ttf') format('truetype');
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-
-
 /* Smooth scrolling & iOS overscroll jitter fix */
 html {
   scroll-behavior: smooth;
