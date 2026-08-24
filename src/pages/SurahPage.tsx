@@ -291,6 +291,67 @@ const SurahPage: React.FC = () => {
     };
   }, []);
 
+  // ── Scroll-anchor compensation.
+  // Ayah cards grow after mount (translations, transliteration, tajweed fonts,
+  // progressive batches). iOS Safari has no native scroll anchoring, so those
+  // late height changes above the viewport make the page jump under the finger.
+  // We keep a reference to the topmost visible card and re-align the scroll
+  // position whenever the list resizes.
+  useEffect(() => {
+    const container = virtualContainerRef.current;
+    if (!container || focusMode) return;
+
+    let anchorEl: HTMLElement | null = null;
+    let anchorTop = 0;
+    let raf = 0;
+
+    const pickAnchor = () => {
+      raf = 0;
+      const cards = container.children;
+      for (let i = 0; i < cards.length; i++) {
+        const el = cards[i] as HTMLElement;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom > 0) {
+          anchorEl = el;
+          anchorTop = rect.top;
+          return;
+        }
+      }
+      anchorEl = null;
+    };
+
+    const schedulePick = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(pickAnchor);
+    };
+
+    const ro = new ResizeObserver(() => {
+      if (!anchorEl || !anchorEl.isConnected) {
+        pickAnchor();
+        return;
+      }
+      const delta = anchorEl.getBoundingClientRect().top - anchorTop;
+      if (Math.abs(delta) > 1) {
+        // 'instant' bypasses the global smooth scroll-behavior.
+        window.scrollBy({ top: delta, left: 0, behavior: 'instant' as ScrollBehavior });
+      }
+      anchorTop = anchorEl.getBoundingClientRect().top;
+    });
+    ro.observe(container);
+
+    pickAnchor();
+    window.addEventListener('scroll', schedulePick, { passive: true });
+    window.addEventListener('touchmove', schedulePick, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('scroll', schedulePick);
+      window.removeEventListener('touchmove', schedulePick);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [focusMode, surahNum, surahReady, loading]);
+
+
+
 
 
 
