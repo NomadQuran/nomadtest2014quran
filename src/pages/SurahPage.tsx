@@ -291,6 +291,50 @@ const SurahPage: React.FC = () => {
     };
   }, []);
 
+
+
+
+
+
+
+  const [rangeRepeatCount, setRangeRepeatCount] = useState(1);
+  const [rangeLoopCount, setRangeLoopCount] = useState(1);
+  const [rangeEndAtPreset, setRangeEndAtPreset] = useState<'custom' | 'surah' | 'juz' | 'quran'>('custom');
+  const [wordByWordMode, setWordByWordMode] = useState(() => {
+    const saved = localStorage.getItem('quran-wbw-mode');
+    return saved ? JSON.parse(saved) : false;
+  });
+  
+  // Pinned ayahs state (multiple pins per surah)
+  const [skipAnimation, setSkipAnimation] = useState(false);
+  const [pinnedAyahs, setPinnedAyahs] = useState<Set<number>>(() => {
+    if (!surahNumber) return new Set();
+    try {
+      const stored = localStorage.getItem(`pinned-ayahs-${surahNumber}`);
+      return stored ? new Set(JSON.parse(stored) as number[]) : new Set();
+    } catch { return new Set(); }
+  });
+  
+  const ayahRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  
+  
+  // Lift DOM reads out of render - compute once per surah load
+  const [solidWhiteCard, setSolidWhiteCard] = useState(false);
+  const [solidBeigeCard, setSolidBeigeCard] = useState(false);
+  const [ayahCardOpacity, setAyahCardOpacity] = useState(() => {
+    return parseFloat(localStorage.getItem('ayah-card-opacity') || '0.85');
+  });
+  
+  useEffect(() => {
+    setSolidWhiteCard(document.documentElement.dataset.solidWhiteCard === '1');
+    setSolidBeigeCard(document.documentElement.dataset.solidBeigeCard === '1');
+    setAyahCardOpacity(parseFloat(localStorage.getItem('ayah-card-opacity') || '0.85'));
+  }, [surahNumber]);
+
+  const { loading, error, fetchSurah, fetchBismillahTranslation } = useQuranData();
+
+  const virtualContainerRef = useRef<HTMLDivElement>(null);
+
   // ── Scroll-anchor compensation.
   // Ayah cards grow after mount (translations, transliteration, tajweed fonts,
   // progressive batches). iOS Safari has no native scroll anchoring, so those
@@ -349,50 +393,6 @@ const SurahPage: React.FC = () => {
       if (raf) cancelAnimationFrame(raf);
     };
   }, [focusMode, surahNum, surahReady, loading]);
-
-
-
-
-
-
-  const [rangeRepeatCount, setRangeRepeatCount] = useState(1);
-  const [rangeLoopCount, setRangeLoopCount] = useState(1);
-  const [rangeEndAtPreset, setRangeEndAtPreset] = useState<'custom' | 'surah' | 'juz' | 'quran'>('custom');
-  const [wordByWordMode, setWordByWordMode] = useState(() => {
-    const saved = localStorage.getItem('quran-wbw-mode');
-    return saved ? JSON.parse(saved) : false;
-  });
-  
-  // Pinned ayahs state (multiple pins per surah)
-  const [skipAnimation, setSkipAnimation] = useState(false);
-  const [pinnedAyahs, setPinnedAyahs] = useState<Set<number>>(() => {
-    if (!surahNumber) return new Set();
-    try {
-      const stored = localStorage.getItem(`pinned-ayahs-${surahNumber}`);
-      return stored ? new Set(JSON.parse(stored) as number[]) : new Set();
-    } catch { return new Set(); }
-  });
-  
-  const ayahRefs = useRef<Map<number, HTMLDivElement>>(new Map());
-  
-  
-  // Lift DOM reads out of render - compute once per surah load
-  const [solidWhiteCard, setSolidWhiteCard] = useState(false);
-  const [solidBeigeCard, setSolidBeigeCard] = useState(false);
-  const [ayahCardOpacity, setAyahCardOpacity] = useState(() => {
-    return parseFloat(localStorage.getItem('ayah-card-opacity') || '0.85');
-  });
-  
-  useEffect(() => {
-    setSolidWhiteCard(document.documentElement.dataset.solidWhiteCard === '1');
-    setSolidBeigeCard(document.documentElement.dataset.solidBeigeCard === '1');
-    setAyahCardOpacity(parseFloat(localStorage.getItem('ayah-card-opacity') || '0.85'));
-  }, [surahNumber]);
-
-  const { loading, error, fetchSurah, fetchBismillahTranslation } = useQuranData();
-
-  const virtualContainerRef = useRef<HTMLDivElement>(null);
-
   const { useTajweed, setUseTajweed, tajweedColorMode, selectedEdition, progress, updateProgress, showTranslation, setShowTranslation, showTransliteration, setShowTransliteration, arabicFontSize, tajweedFontSize } = useQuran();
 
   // Persist + broadcast solid card toggles. Mirrors logic in
