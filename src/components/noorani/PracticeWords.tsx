@@ -84,6 +84,8 @@ export function PracticeWords({ words, audioBasePath = "/audio/noorani" }: Pract
 
           const notesRevealed = revealedNotes.has(word.audioKey);
 
+          const audio = resolveNooraniAudio(word.audioKey);
+
 
 
           return (
@@ -122,6 +124,10 @@ export function PracticeWords({ words, audioBasePath = "/audio/noorani" }: Pract
 
                   )}
 
+                  disabled={!audio}
+
+                  title={audio ? `Recitation — Qur'an ${audio.reference}` : "Recitation coming soon"}
+
                   onClick={() => playAudio(word.audioKey)}
 
                 >
@@ -148,6 +154,30 @@ export function PracticeWords({ words, audioBasePath = "/audio/noorani" }: Pract
                     <span className="w-px h-3 bg-border/50" />
 
                     <span>{word.translation}</span>
+
+                    {audio && (
+
+                      <>
+
+                        <span className="w-px h-3 bg-border/50" />
+
+                        <span className="text-[10px] text-primary/70">{audio.reference}</span>
+
+                      </>
+
+                    )}
+
+                    {!audio && (
+
+                      <>
+
+                        <span className="w-px h-3 bg-border/50" />
+
+                        <span className="text-[10px] text-muted-foreground/60">audio coming</span>
+
+                      </>
+
+                    )}
 
                   </div>
 
