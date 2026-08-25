@@ -38,25 +38,13 @@ export function LetterGrid({ grid, audioBasePath = "/audio/noorani" }: LetterGri
   const [playingCell, setPlayingCell] = useState<string | null>(null);
 
   const playAudio = async (audioKey: string) => {
-    const audioUrl = `${audioBasePath}/${audioKey}.mp3`;
+    const resolved = resolveNooraniAudio(audioKey);
+    if (!resolved) return;
     setPlayingCell(audioKey);
-    
-    try {
-      const audio = new Audio(audioUrl);
-      audio.onended = () => setPlayingCell(null);
-      audio.onerror = () => setPlayingCell(null);
-      await audio.play();
-    } catch {
-      if ("speechSynthesis" in window) {
-        const utterance = new SpeechSynthesisUtterance(audioKey);
-        utterance.lang = "ar-SA";
-        utterance.onend = () => setPlayingCell(null);
-        speechSynthesis.speak(utterance);
-      } else {
-        setPlayingCell(null);
-      }
-    }
+    await playNooraniAudio(resolved);
+    setPlayingCell((prev) => (prev === audioKey ? null : prev));
   };
+
 
   if (!grid || grid.length === 0) return null;
 

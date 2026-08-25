@@ -31,30 +31,13 @@ export function PracticeWords({ words, audioBasePath = "/audio/noorani" }: Pract
 
 
   const playAudio = async (audioKey: string) => {
-
-    const audioUrl = `${audioBasePath}/${audioKey}.mp3`;
-
+    const resolved = resolveNooraniAudio(audioKey);
+    if (!resolved) return;
     setPlayingKey(audioKey);
-
-    
-
-    try {
-
-      const audio = new Audio(audioUrl);
-
-      audio.onended = () => setPlayingKey(null);
-
-      audio.onerror = () => setPlayingKey(null);
-
-      await audio.play();
-
-    } catch {
-
-      setPlayingKey(null);
-
-    }
-
+    await playNooraniAudio(resolved);
+    setPlayingKey((prev) => (prev === audioKey ? null : prev));
   };
+
 
 
 
