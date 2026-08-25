@@ -90,7 +90,7 @@ export function TheoryCardComponent({ card, index, audioBasePath = "/audio/noora
 
         <div className="flex items-center gap-2">
 
-          {card.audioKey && (
+          {resolveNooraniAudio(card.audioKey) && (
 
             <Button
 
