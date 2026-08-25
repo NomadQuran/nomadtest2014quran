@@ -9,6 +9,7 @@ import { Volume2, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import type { PracticeWord } from "@/data/nooraniCurriculum";
+import { resolveNooraniAudio, playNooraniAudio } from "@/lib/nooraniAudio";
 
 
 

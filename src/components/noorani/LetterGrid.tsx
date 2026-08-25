@@ -2,6 +2,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Volume2 } from "lucide-react";
 import type { LetterGridItem } from "@/data/nooraniCurriculum";
+import { resolveNooraniAudio, playNooraniAudio } from "@/lib/nooraniAudio";
 
 interface LetterGridProps {
   grid: LetterGridItem[][];
