@@ -34,32 +34,13 @@ export function TheoryCardComponent({ card, index, audioBasePath = "/audio/noora
 
 
   const playAudio = async () => {
-
-    if (!card.audioKey) return;
-
-    const audioUrl = `${audioBasePath}/${card.audioKey}.mp3`;
-
+    const resolved = resolveNooraniAudio(card.audioKey);
+    if (!resolved) return;
     setIsPlaying(true);
-
-    
-
-    try {
-
-      const audio = new Audio(audioUrl);
-
-      audio.onended = () => setIsPlaying(false);
-
-      audio.onerror = () => setIsPlaying(false);
-
-      await audio.play();
-
-    } catch {
-
-      setIsPlaying(false);
-
-    }
-
+    await playNooraniAudio(resolved);
+    setIsPlaying(false);
   };
+
 
 
 
