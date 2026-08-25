@@ -2,15 +2,17 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Grid3X3, Dumbbell, Trophy, Lock } from "lucide-react";
+import { BookOpen, Grid3X3, Dumbbell, Trophy, Lock, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LetterGrid } from "./LetterGrid";
 import { TheoryCardComponent } from "./TheoryCard";
 import { PracticeWords } from "./PracticeWords";
 import { ExerciseCard } from "./ExerciseCard";
 import type { NooraniLesson } from "@/data/nooraniCurriculum";
+import { NOORANI_DRILLS } from "@/data/nooraniDrills";
+import { DRILL_LABEL, DrillRenderer } from "./drills/DrillRenderer";
 
-type TabType = "theory" | "grid" | "practice" | "exercises";
+type TabType = "theory" | "grid" | "drills" | "practice" | "exercises";
 
 interface LessonViewerProps {
   lesson: NooraniLesson;
@@ -20,6 +22,8 @@ interface LessonViewerProps {
 
 export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonViewerProps) {
   const [activeTab, setActiveTab] = useState<TabType>("theory");
+  const [activeDrill, setActiveDrill] = useState(0);
+  const drills = NOORANI_DRILLS[lesson.id] ?? [];
   const [exerciseScores, setExerciseScores] = useState<Record<string, number>>({});
   const totalLessonScore = Object.values(exerciseScores).reduce((a, b) => a + b, 0);
 
@@ -34,6 +38,7 @@ export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonVie
   const tabs: { id: TabType; label: string; icon: typeof BookOpen; count?: number }[] = [
     { id: "theory", label: "Theory", icon: BookOpen, count: lesson.theory.length },
     ...(lesson.letterGrid ? [{ id: "grid" as TabType, label: "Letter Grid", icon: Grid3X3, count: lesson.letterGrid.flat().length }] : []),
+    ...(drills.length ? [{ id: "drills" as TabType, label: "Drills", icon: Target, count: drills.length }] : []),
     { id: "practice", label: "Practice", icon: Dumbbell, count: lesson.practiceWords.length },
     { id: "exercises", label: "Quiz", icon: Trophy, count: lesson.exercises.length },
   ];
@@ -121,6 +126,34 @@ export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonVie
               </span>
             </div>
             <LetterGrid grid={lesson.letterGrid} />
+          </div>
+        )}
+
+        {activeTab === "drills" && drills.length > 0 && (
+          <div className="space-y-3">
+            <div className="flex gap-1.5 overflow-x-auto scrollbar-none -mx-1 px-1">
+              {drills.map((drill, idx) => (
+                <button
+                  key={`${drill.kind}-${idx}`}
+                  onClick={() => setActiveDrill(idx)}
+                  className={cn(
+                    "shrink-0 px-3 py-1.5 rounded-full text-[11px] border transition-colors",
+                    activeDrill === idx
+                      ? "bg-primary/15 border-primary/40 text-primary"
+                      : "bg-background/30 border-border/40 text-muted-foreground",
+                  )}
+                >
+                  {DRILL_LABEL[drill.kind]}
+                </button>
+              ))}
+            </div>
+
+            <DrillRenderer
+              key={`${lesson.id}-${activeDrill}`}
+              drill={drills[activeDrill]}
+              lessonId={lesson.id}
+              onComplete={handleExerciseComplete(`drill-${activeDrill}`)}
+            />
           </div>
         )}
 
