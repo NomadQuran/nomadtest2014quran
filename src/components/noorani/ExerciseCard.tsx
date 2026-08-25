@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Volume2, CheckCircle2, XCircle, Lightbulb, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Exercise } from "@/data/nooraniCurriculum";
+import { resolveNooraniAudio, playNooraniAudio } from "@/lib/nooraniAudio";
 
 interface ExerciseCardProps {
   exercise: Exercise;
@@ -18,18 +19,11 @@ export function ExerciseCard({ exercise, audioBasePath = "/audio/noorani", onCom
   const [isPlaying, setIsPlaying] = useState(false);
 
   const playAudio = async () => {
-    if (!exercise.audioKey) return;
-    const audioUrl = `${audioBasePath}/${exercise.audioKey}.mp3`;
+    const resolved = resolveNooraniAudio(exercise.audioKey);
+    if (!resolved) return;
     setIsPlaying(true);
-    
-    try {
-      const audio = new Audio(audioUrl);
-      audio.onended = () => setIsPlaying(false);
-      audio.onerror = () => setIsPlaying(false);
-      await audio.play();
-    } catch {
-      setIsPlaying(false);
-    }
+    await playNooraniAudio(resolved);
+    setIsPlaying(false);
   };
 
   const handleSelect = (optionId: string) => {
@@ -65,7 +59,7 @@ export function ExerciseCard({ exercise, audioBasePath = "/audio/noorani", onCom
           )}
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          {exercise.audioKey && (
+          {resolveNooraniAudio(exercise.audioKey) && (
             <Button
               variant="ghost"
               size="icon"

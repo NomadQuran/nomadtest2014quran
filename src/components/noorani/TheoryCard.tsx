@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Volume2, ChevronDown, ChevronUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { resolveNooraniAudio, playNooraniAudio } from "@/lib/nooraniAudio";
 
 import type { TheoryCard as TheoryCardType } from "@/data/nooraniCurriculum";
 
@@ -33,32 +34,13 @@ export function TheoryCardComponent({ card, index, audioBasePath = "/audio/noora
 
 
   const playAudio = async () => {
-
-    if (!card.audioKey) return;
-
-    const audioUrl = `${audioBasePath}/${card.audioKey}.mp3`;
-
+    const resolved = resolveNooraniAudio(card.audioKey);
+    if (!resolved) return;
     setIsPlaying(true);
-
-    
-
-    try {
-
-      const audio = new Audio(audioUrl);
-
-      audio.onended = () => setIsPlaying(false);
-
-      audio.onerror = () => setIsPlaying(false);
-
-      await audio.play();
-
-    } catch {
-
-      setIsPlaying(false);
-
-    }
-
+    await playNooraniAudio(resolved);
+    setIsPlaying(false);
   };
+
 
 
 
@@ -108,7 +90,7 @@ export function TheoryCardComponent({ card, index, audioBasePath = "/audio/noora
 
         <div className="flex items-center gap-2">
 
-          {card.audioKey && (
+          {resolveNooraniAudio(card.audioKey) && (
 
             <Button
 

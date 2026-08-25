@@ -9,6 +9,7 @@ import { Volume2, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import type { PracticeWord } from "@/data/nooraniCurriculum";
+import { resolveNooraniAudio, playNooraniAudio } from "@/lib/nooraniAudio";
 
 
 
@@ -31,30 +32,13 @@ export function PracticeWords({ words, audioBasePath = "/audio/noorani" }: Pract
 
 
   const playAudio = async (audioKey: string) => {
-
-    const audioUrl = `${audioBasePath}/${audioKey}.mp3`;
-
+    const resolved = resolveNooraniAudio(audioKey);
+    if (!resolved) return;
     setPlayingKey(audioKey);
-
-    
-
-    try {
-
-      const audio = new Audio(audioUrl);
-
-      audio.onended = () => setPlayingKey(null);
-
-      audio.onerror = () => setPlayingKey(null);
-
-      await audio.play();
-
-    } catch {
-
-      setPlayingKey(null);
-
-    }
-
+    await playNooraniAudio(resolved);
+    setPlayingKey((prev) => (prev === audioKey ? null : prev));
   };
+
 
 
 
@@ -100,6 +84,8 @@ export function PracticeWords({ words, audioBasePath = "/audio/noorani" }: Pract
 
           const notesRevealed = revealedNotes.has(word.audioKey);
 
+          const audio = resolveNooraniAudio(word.audioKey);
+
 
 
           return (
@@ -138,6 +124,10 @@ export function PracticeWords({ words, audioBasePath = "/audio/noorani" }: Pract
 
                   )}
 
+                  disabled={!audio}
+
+                  title={audio ? `Recitation — Qur'an ${audio.reference}` : "Recitation coming soon"}
+
                   onClick={() => playAudio(word.audioKey)}
 
                 >
@@ -164,6 +154,30 @@ export function PracticeWords({ words, audioBasePath = "/audio/noorani" }: Pract
                     <span className="w-px h-3 bg-border/50" />
 
                     <span>{word.translation}</span>
+
+                    {audio && (
+
+                      <>
+
+                        <span className="w-px h-3 bg-border/50" />
+
+                        <span className="text-[10px] text-primary/70">{audio.reference}</span>
+
+                      </>
+
+                    )}
+
+                    {!audio && (
+
+                      <>
+
+                        <span className="w-px h-3 bg-border/50" />
+
+                        <span className="text-[10px] text-muted-foreground/60">audio coming</span>
+
+                      </>
+
+                    )}
 
                   </div>
 
