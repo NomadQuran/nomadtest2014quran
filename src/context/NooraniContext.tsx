@@ -13,6 +13,8 @@ interface NooraniProgress {
 interface NooraniContextType {
   completedLessons: NooraniProgress[];
   totalScore: number;
+  /** Admins bypass lesson prerequisites entirely. */
+  unlockAll: boolean;
   completeLesson: (lessonId: number, score: number) => void;
   isLessonUnlocked: (lessonId: number) => boolean;
   isLessonCompleted: (lessonId: number) => boolean;
@@ -36,6 +38,7 @@ export function NooraniProvider({ children }: { children: ReactNode }) {
   });
 
   const totalScore = completedLessons.reduce((sum, l) => sum + l.score, 0);
+  const [unlockAll, setUnlockAll] = useState(false);
 
   const userIdRef = useRef<string | null>(null);
   const hydratedRef = useRef(false);
@@ -66,6 +69,15 @@ export function NooraniProvider({ children }: { children: ReactNode }) {
 
     const hydrate = async (userId: string) => {
       userIdRef.current = userId;
+      supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .eq("role", "admin")
+        .maybeSingle()
+        .then(({ data: roleRow }) => {
+          if (!cancelled) setUnlockAll(!!roleRow);
+        });
       const { data } = await supabase
         .from("noorani_progress")
         .select("completed_lessons, review_items")
@@ -105,6 +117,7 @@ export function NooraniProvider({ children }: { children: ReactNode }) {
       else {
         userIdRef.current = null;
         hydratedRef.current = false;
+        setUnlockAll(false);
       }
     });
 
@@ -137,8 +150,9 @@ export function NooraniProvider({ children }: { children: ReactNode }) {
   }, [scheduleSync]);
 
   const isLessonUnlocked = useCallback((lessonId: number) => {
+    if (unlockAll) return true;
     return getPrerequisitesMet(lessonId, completedLessons.map(l => l.lessonId));
-  }, [completedLessons]);
+  }, [completedLessons, unlockAll]);
 
   const isLessonCompleted = useCallback((lessonId: number) => {
     return completedLessons.some(l => l.lessonId === lessonId);
@@ -158,6 +172,7 @@ export function NooraniProvider({ children }: { children: ReactNode }) {
     <NooraniContext.Provider value={{
       completedLessons,
       totalScore,
+      unlockAll,
       completeLesson,
       isLessonUnlocked,
       isLessonCompleted,
