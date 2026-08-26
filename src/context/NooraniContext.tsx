@@ -13,6 +13,8 @@ interface NooraniProgress {
 interface NooraniContextType {
   completedLessons: NooraniProgress[];
   totalScore: number;
+  /** Admins bypass lesson prerequisites entirely. */
+  unlockAll: boolean;
   completeLesson: (lessonId: number, score: number) => void;
   isLessonUnlocked: (lessonId: number) => boolean;
   isLessonCompleted: (lessonId: number) => boolean;
