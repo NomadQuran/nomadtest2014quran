@@ -501,6 +501,33 @@ export type Database = {
         }
         Relationships: []
       }
+      noorani_progress: {
+        Row: {
+          completed_lessons: Json
+          created_at: string
+          review_items: Json
+          total_score: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_lessons?: Json
+          created_at?: string
+          review_items?: Json
+          total_score?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_lessons?: Json
+          created_at?: string
+          review_items?: Json
+          total_score?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           arabic_font_size: number | null

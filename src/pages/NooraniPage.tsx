@@ -7,6 +7,8 @@ import { LessonSelector } from "@/components/noorani/LessonSelector";
 import { LessonViewer } from "@/components/noorani/LessonViewer";
 import { ProgressBar } from "@/components/noorani/ProgressBar";
 import { ResourceLibrary } from "@/components/noorani/ResourceLibrary";
+import { ReviewQueue } from "@/components/noorani/ReviewQueue";
+import { NooraniAudioDownload } from "@/components/noorani/NooraniAudioDownload";
 import { Button } from "@/components/ui/button";
 import { NOORANI_CURRICULUM } from "@/data/nooraniCurriculum";
 import { useNoorani } from "@/context/NooraniContext";
@@ -102,6 +104,10 @@ export default function NooraniPage() {
           completedLessonIds={completedIds}
           totalScore={totalScore}
         />
+
+        <ReviewQueue onSelectLesson={setActiveLesson} />
+
+        <NooraniAudioDownload />
 
         <ResourceLibrary />
 

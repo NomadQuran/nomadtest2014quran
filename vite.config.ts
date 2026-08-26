@@ -143,6 +143,21 @@ export default defineConfig(({ mode }) => ({
             },
           },
           {
+            // Noorani Qa'idah recitation clips (Quran.com word-by-word audio).
+            // CacheFirst, shared with the explicit Qa'idah audio download so
+            // the whole course works offline.
+            urlPattern: ({ url }) =>
+              url.host === 'audio.qurancdn.com' && url.pathname.startsWith('/wbw/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'noorani-audio-v1',
+              expiration: { maxEntries: 4000, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200, 206] },
+              rangeRequests: true,
+            },
+          },
+
+          {
             // Fawaz Ahmed translation editions (raw GitHub + jsDelivr mirror)
             // and KFGQPC dataset JSON. Whole-edition files are large but we
             // only fetch each one once and reuse it across all surahs.
