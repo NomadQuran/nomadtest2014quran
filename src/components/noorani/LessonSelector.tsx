@@ -7,17 +7,18 @@ interface LessonSelectorProps {
   lessons: NooraniLesson[];
   activeLesson: number;
   completedLessonIds: number[];
+  unlockAll?: boolean;
   onSelect: (id: number) => void;
 }
 
-export function LessonSelector({ lessons, activeLesson, completedLessonIds, onSelect }: LessonSelectorProps) {
+export function LessonSelector({ lessons, activeLesson, completedLessonIds, unlockAll = false, onSelect }: LessonSelectorProps) {
   return (
     <ScrollArea className="w-full whitespace-nowrap">
       <div className="flex gap-2 pb-3">
         {lessons.map((lesson) => {
           const isActive = lesson.id === activeLesson;
           const isCompleted = completedLessonIds.includes(lesson.id);
-          const isLocked = lesson.prerequisites.length > 0 &&
+          const isLocked = !unlockAll && lesson.prerequisites.length > 0 &&
             !lesson.prerequisites.every(p => completedLessonIds.includes(p));
 
           return (

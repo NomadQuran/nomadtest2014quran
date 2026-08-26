@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 
 export default function NooraniPage() {
   const [activeLesson, setActiveLesson] = useState(1);
-  const { completedLessons, totalScore, completeLesson, isLessonUnlocked, resetProgress } = useNoorani();
+  const { completedLessons, totalScore, completeLesson, isLessonUnlocked, unlockAll, resetProgress } = useNoorani();
   const navigate = useNavigate();
 
   const completedIds = completedLessons.map(l => l.lessonId);
@@ -115,6 +115,7 @@ export default function NooraniPage() {
           lessons={NOORANI_CURRICULUM}
           activeLesson={activeLesson}
           completedLessonIds={completedIds}
+          unlockAll={unlockAll}
           onSelect={setActiveLesson}
         />
 
