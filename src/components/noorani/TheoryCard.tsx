@@ -166,12 +166,11 @@ export function TheoryCardComponent({ card, index, audioBasePath = "/audio/noora
 
             <div className="flex items-center gap-4">
 
-              <span
-                className="font-arabic text-2xl text-foreground leading-loose"
-                dir="rtl"
-              >
-                {card.exampleAr}
-              </span>
+              <TajweedText
+                audioKey={card.audioKey}
+                fallback={card.exampleAr}
+                className="text-2xl leading-loose"
+              />
 
               <span className="text-sm text-muted-foreground">{card.example}</span>
 
