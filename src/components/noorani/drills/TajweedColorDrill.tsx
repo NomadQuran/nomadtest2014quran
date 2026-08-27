@@ -54,7 +54,7 @@ export function TajweedColorDrill({ drill, lessonId, onComplete }: DrillProps<Dr
 
       <div className="text-center space-y-1">
         <p
-          className="font-dua text-4xl leading-loose"
+          className="font-arabic text-4xl leading-loose"
           dir="rtl"
           style={{ color: picked ? rule?.color ?? "hsl(var(--primary))" : "hsl(var(--foreground))" }}
         >
@@ -93,7 +93,7 @@ export function TajweedColorDrill({ drill, lessonId, onComplete }: DrillProps<Dr
           {rule && (
             <div className="rounded-lg bg-muted/20 p-3 space-y-1">
               <p className="text-xs font-medium" style={{ color: rule.color ?? undefined }}>
-                {rule.name} — <span className="font-dua" dir="rtl">{rule.arabicName}</span>
+                {rule.name} — <span className="font-arabic" dir="rtl">{rule.arabicName}</span>
               </p>
               <p className="text-[11px] text-muted-foreground">{rule.definition}</p>
             </div>

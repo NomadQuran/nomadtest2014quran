@@ -98,7 +98,7 @@ export function LetterGrid({ grid, audioBasePath = "/audio/noorani" }: LetterGri
 
                 <span
                   className={cn(
-                    "font-dua text-lg sm:text-xl md:text-2xl leading-none",
+                    "font-arabic text-lg sm:text-xl md:text-2xl leading-none",
                     "text-foreground transition-colors",
                     isPlaying && "text-primary"
                   )}

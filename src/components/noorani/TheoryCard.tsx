@@ -8,6 +8,7 @@ import { Volume2, ChevronDown, ChevronUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { resolveNooraniAudio, playNooraniAudio } from "@/lib/nooraniAudio";
+import { TajweedText } from "./TajweedText";
 
 import type { TheoryCard as TheoryCardType } from "@/data/nooraniCurriculum";
 
@@ -166,12 +167,11 @@ export function TheoryCardComponent({ card, index, audioBasePath = "/audio/noora
 
             <div className="flex items-center gap-4">
 
-              <span
-                className="font-dua text-2xl text-foreground leading-loose"
-                dir="rtl"
-              >
-                {card.exampleAr}
-              </span>
+              <TajweedText
+                audioKey={card.audioKey}
+                fallback={card.exampleAr}
+                className="text-2xl leading-loose"
+              />
 
               <span className="text-sm text-muted-foreground">{card.example}</span>
 

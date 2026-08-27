@@ -44,7 +44,7 @@ export function MistakeSpottingDrill({ drill, lessonId, onComplete }: DrillProps
               disabled={revealed}
               onClick={() => pick(idx)}
               className={cn(
-                "font-dua text-2xl leading-loose px-3 py-1.5 rounded-lg border transition-all active:scale-95",
+                "font-arabic text-2xl leading-loose px-3 py-1.5 rounded-lg border transition-all active:scale-95",
                 "border-border/40 bg-background/30 text-foreground",
                 isWrongOne && "bg-red-500/15 border-red-500/40 text-red-300",
                 isBadPick && "opacity-50",

@@ -98,7 +98,7 @@ export function MakhrajMapDrill({ drill, lessonId, onComplete }: DrillProps<Dril
               style={{ left: `${p.x}%`, top: `${p.y}%` }}
               className={cn(
                 "absolute -translate-x-1/2 -translate-y-1/2 rounded-full border transition-all",
-                "h-7 min-w-7 px-1 flex items-center justify-center text-[10px] font-dua",
+                "h-7 min-w-7 px-1 flex items-center justify-center text-[10px] font-arabic",
                 "bg-card/70 border-border/50 text-foreground/80 active:scale-95",
                 isSelected && "ring-2 ring-primary/60 text-primary",
                 isTarget && "bg-emerald-500/25 border-emerald-500/50 text-emerald-300",
@@ -119,7 +119,7 @@ export function MakhrajMapDrill({ drill, lessonId, onComplete }: DrillProps<Dril
             <>
               <div className="rounded-lg bg-muted/20 p-3 space-y-1">
                 <p className="text-xs font-medium text-foreground">{activePoint.label}</p>
-                <p className="font-dua text-2xl text-primary" dir="rtl">{activePoint.letters.join(" ")}</p>
+                <p className="font-arabic text-2xl text-primary" dir="rtl">{activePoint.letters.join(" ")}</p>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {activePoint.letters.map((l) => {
@@ -134,7 +134,7 @@ export function MakhrajMapDrill({ drill, lessonId, onComplete }: DrillProps<Dril
                       onClick={() => playNooraniAudio(audio)}
                     >
                       <Volume2 className="w-3 h-3 mr-1" />
-                      <span className="font-dua" dir="rtl">{l}</span>
+                      <span className="font-arabic" dir="rtl">{l}</span>
                     </Button>
                   );
                 })}
@@ -156,7 +156,7 @@ export function MakhrajMapDrill({ drill, lessonId, onComplete }: DrillProps<Dril
       {mode === "quiz" && question && (
         <div className="text-center space-y-1">
           <p className="text-xs text-muted-foreground">
-            Where is <span className="font-dua text-xl text-foreground" dir="rtl">{question.letter}</span> articulated?
+            Where is <span className="font-arabic text-xl text-foreground" dir="rtl">{question.letter}</span> articulated?
           </p>
           <span className="text-[10px] text-muted-foreground">
             {index + 1} / {questions.length}

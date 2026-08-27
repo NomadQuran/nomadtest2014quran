@@ -386,6 +386,40 @@ export async function buildTajweedForSurah(
 }
 
 /**
+ * Build colour-coded QCF V4 HTML for a single word range inside one ayah.
+ *
+ * Used by the Noorani course so that every Arabic string a learner sees is the
+ * real tajweed-coloured mushaf glyph (colours baked into the COLRv1 font) and
+ * never a flat monochrome typeface. `from`/`to` are 1-based word positions as
+ * used by the Quran.com word-by-word API; omit them for the whole ayah.
+ */
+export async function buildQcfWordsHtml(
+  surahNumber: number,
+  ayahNumber: number,
+  from?: number,
+  to?: number,
+): Promise<string | null> {
+  const verses = await fetchQcfV4Data(surahNumber);
+  if (!verses) return null;
+  const verse = verses.find((v) => v.verse_number === ayahNumber);
+  if (!verse) return null;
+
+  const words = verse.words.filter((w) => w.char_type_name === 'word');
+  const start = typeof from === 'number' ? Math.max(1, from) : 1;
+  const end = typeof to === 'number' ? Math.min(words.length, to) : words.length;
+  const slice = words.slice(start - 1, end);
+  if (!slice.length) return null;
+
+  const pageNumbers = new Set(slice.map((w) => w.page_number).filter(Boolean) as number[]);
+  for (const p of pageNumbers) ensurePageFontFaceStyle(p);
+  await Promise.all([...pageNumbers].map((p) => loadPageFont(p).catch(() => null)));
+
+  return slice
+    .map((w) => `<span class="qcf-word" style="font-family:'p${w.page_number}-v4',serif">${w.code_v2}</span>`)
+    .join(' ');
+}
+
+/**
  * Pre-fetch QCF V4 data for a surah (call early for faster rendering).
  */
 export function prefetchTajweedData(surahNumber: number): void {

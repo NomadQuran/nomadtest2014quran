@@ -71,10 +71,10 @@ export function JoiningFormsDrill({ drill, lessonId, onComplete }: DrillProps<Dr
       </div>
 
       <div className="flex flex-col items-center gap-1 py-2">
-        <span className="font-dua text-5xl leading-none text-foreground" dir="rtl">
+        <span className="font-arabic text-5xl leading-none text-foreground" dir="rtl">
           {shape}
         </span>
-        <span className="font-dua text-base text-muted-foreground/70 mt-2" dir="rtl">
+        <span className="font-arabic text-base text-muted-foreground/70 mt-2" dir="rtl">
           {round.set.word}
         </span>
       </div>

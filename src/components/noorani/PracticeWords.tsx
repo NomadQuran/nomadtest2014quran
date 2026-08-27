@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 import type { PracticeWord } from "@/data/nooraniCurriculum";
 import { resolveNooraniAudio, playNooraniAudio } from "@/lib/nooraniAudio";
+import { TajweedText } from "./TajweedText";
 
 
 
@@ -140,11 +141,8 @@ export function PracticeWords({ words, audioBasePath = "/audio/noorani" }: Pract
 
                 <div className="min-w-0">
 
-                  <p
-                    className="font-dua text-xl text-foreground leading-loose"
-                    dir="rtl"
-                  >
-                    {word.arabic}
+                  <p className="text-xl leading-loose">
+                    <TajweedText audioKey={word.audioKey} fallback={word.arabic} />
                   </p>
 
                   <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">

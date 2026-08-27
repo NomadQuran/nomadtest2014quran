@@ -60,7 +60,7 @@ export function LetterRecognitionDrill({ drill, lessonId, onComplete }: DrillPro
       </div>
 
       <div className="flex flex-col items-center gap-2 py-2">
-        <span className="font-dua text-6xl leading-none text-foreground" dir="rtl">
+        <span className="font-arabic text-6xl leading-none text-foreground" dir="rtl">
           {current.letter}
         </span>
         {audio && (
