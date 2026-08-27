@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import type { NooraniDrill } from "@/data/nooraniDrillTypes";
 import { playNooraniAudio, resolveNooraniAudio } from "@/lib/nooraniAudio";
 import { reportAnswer, type DrillProps } from "./drillShared";
+import { TajweedText } from "../TajweedText";
 
 type Drill = Extract<NooraniDrill, { kind: "madd-duration" }>;
 
