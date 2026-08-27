@@ -8,6 +8,7 @@ import { Volume2, ChevronDown, ChevronUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { resolveNooraniAudio, playNooraniAudio } from "@/lib/nooraniAudio";
+import { TajweedText } from "./TajweedText";
 
 import type { TheoryCard as TheoryCardType } from "@/data/nooraniCurriculum";
 
