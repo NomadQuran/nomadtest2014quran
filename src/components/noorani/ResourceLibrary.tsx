@@ -69,7 +69,7 @@ export function ResourceLibrary() {
                     </div>
                     <h4 className="text-sm font-medium text-foreground leading-snug">{res.title}</h4>
                     {res.titleAr && (
-                      <p className="text-xs text-muted-foreground font-dua leading-loose" dir="rtl">
+                      <p className="text-xs text-muted-foreground font-arabic leading-loose" dir="rtl">
                         {res.titleAr}
                       </p>
                     )}

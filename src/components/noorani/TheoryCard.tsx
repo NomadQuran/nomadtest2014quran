@@ -167,7 +167,7 @@ export function TheoryCardComponent({ card, index, audioBasePath = "/audio/noora
             <div className="flex items-center gap-4">
 
               <span
-                className="font-dua text-2xl text-foreground leading-loose"
+                className="font-arabic text-2xl text-foreground leading-loose"
                 dir="rtl"
               >
                 {card.exampleAr}

@@ -68,7 +68,7 @@ export function HarakatMatrixDrill({ drill, onComplete }: DrillProps<Drill>) {
                     active?.text === text && "border-primary/50",
                   )}
                 >
-                  <span className="font-dua text-2xl leading-none" dir="rtl">{text}</span>
+                  <span className="font-arabic text-2xl leading-none" dir="rtl">{text}</span>
                   <span className="text-[9px] text-muted-foreground mt-0.5">{VOWEL[h]}</span>
                   {hasAudio && (
                     <Volume2 className="absolute bottom-1 right-1 w-2.5 h-2.5 text-muted-foreground/40" />
@@ -83,7 +83,7 @@ export function HarakatMatrixDrill({ drill, onComplete }: DrillProps<Drill>) {
       {active && (
         <div className="space-y-2">
           <p className="text-xs text-muted-foreground">
-            Now repeat <span className="font-dua text-base text-foreground" dir="rtl">{active.text}</span>
+            Now repeat <span className="font-arabic text-base text-foreground" dir="rtl">{active.text}</span>
           </p>
           <ReciteMic
             targetWord={active.text}

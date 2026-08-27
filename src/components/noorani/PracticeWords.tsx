@@ -141,7 +141,7 @@ export function PracticeWords({ words, audioBasePath = "/audio/noorani" }: Pract
                 <div className="min-w-0">
 
                   <p
-                    className="font-dua text-xl text-foreground leading-loose"
+                    className="font-arabic text-xl text-foreground leading-loose"
                     dir="rtl"
                   >
                     {word.arabic}

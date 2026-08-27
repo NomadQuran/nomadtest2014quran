@@ -50,7 +50,7 @@ export function MarkSoundDrill({ drill, lessonId, onComplete }: DrillProps<Drill
         </span>
       </div>
 
-      <p className="font-dua text-5xl text-center text-foreground leading-loose" dir="rtl">
+      <p className="font-arabic text-5xl text-center text-foreground leading-loose" dir="rtl">
         {item.arabic}
       </p>
 

@@ -83,7 +83,7 @@ export function MaddDurationDrill({ drill, lessonId, onComplete }: DrillProps<Dr
       </div>
 
       <div className="text-center space-y-1">
-        <p className="font-dua text-4xl text-foreground leading-loose" dir="rtl">{item.arabic}</p>
+        <p className="font-arabic text-4xl text-foreground leading-loose" dir="rtl">{item.arabic}</p>
         <p className="text-[11px] text-primary/80">{item.label}</p>
         {audio && (
           <Button

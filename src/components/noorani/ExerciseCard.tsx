@@ -123,7 +123,7 @@ export function ExerciseCard({ exercise, audioBasePath = "/audio/noorani", onCom
                   {showCorrect && <CheckCircle2 className="w-4 h-4" />}
                   {showWrong && <XCircle className="w-4 h-4" />}
                   <span
-                    className="font-dua"
+                    className="font-arabic"
                     dir="rtl"
                   >
                     {option.text}

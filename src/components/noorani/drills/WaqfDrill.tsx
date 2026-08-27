@@ -61,7 +61,7 @@ export function WaqfDrill({ drill, lessonId, onComplete }: DrillProps<Drill>) {
               onClick={() => toggle(idx)}
               disabled={checked}
               className={cn(
-                "relative font-dua text-2xl leading-loose px-3 py-1.5 rounded-lg border transition-all active:scale-95",
+                "relative font-arabic text-2xl leading-loose px-3 py-1.5 rounded-lg border transition-all active:scale-95",
                 picked ? "border-primary/50 bg-primary/10 text-foreground" : "border-border/40 bg-background/30 text-foreground",
                 good && "border-emerald-500/50 bg-emerald-500/15 text-emerald-300",
                 bad && "border-red-500/50 bg-red-500/15 text-red-300",
