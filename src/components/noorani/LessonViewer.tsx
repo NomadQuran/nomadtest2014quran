@@ -155,9 +155,7 @@ export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonVie
           </div>
         )}
 
-        {activeTab === "practice" && (
-          <PracticeWords words={lesson.practiceWords} />
-        )}
+
 
         {activeTab === "exercises" && (
           <div className="space-y-4">
