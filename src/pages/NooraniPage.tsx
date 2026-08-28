@@ -108,9 +108,10 @@ export default function NooraniPage() {
 
         <ReviewQueue onSelectLesson={setActiveLesson} />
 
-        <NooraniAudioDownload />
+        <NooraniPageDownload />
 
         <ResourceLibrary />
+
 
         <LessonSelector
           lessons={NOORANI_CURRICULUM}
