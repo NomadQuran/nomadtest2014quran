@@ -94,6 +94,7 @@ const App = () => (
                     <Route path="/friends" element={<PageTransition><FriendsPage /></PageTransition>} />
                     <Route path="/admin" element={<PageTransition><AdminPage /></PageTransition>} />
                     <Route path="/admin/mushaf-annotator" element={<PageTransition><MushafAnnotatorPage /></PageTransition>} />
+                    <Route path="/admin/noorani-annotator" element={<PageTransition><NooraniAnnotatorPage /></PageTransition>} />
                     <Route path="/halaqa/:sessionId" element={<PageTransition><HalaqaPage /></PageTransition>} />
                     <Route path="/noorani" element={<PageTransition><NooraniPage /></PageTransition>} />
                     <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
