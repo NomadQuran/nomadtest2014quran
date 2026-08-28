@@ -2,17 +2,17 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Grid3X3, Dumbbell, Trophy, Lock, Target } from "lucide-react";
+import { BookOpen, Dumbbell, Trophy, Lock, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { LetterGrid } from "./LetterGrid";
 import { TheoryCardComponent } from "./TheoryCard";
-import { PracticeWords } from "./PracticeWords";
 import { ExerciseCard } from "./ExerciseCard";
+import { NooraniPageView } from "./NooraniPageView";
 import type { NooraniLesson } from "@/data/nooraniCurriculum";
+import { NOORANI_LESSON_PAGES } from "@/data/nooraniPages.generated";
 import { NOORANI_DRILLS } from "@/data/nooraniDrills";
 import { DRILL_LABEL, DrillRenderer } from "./drills/DrillRenderer";
 
-type TabType = "theory" | "grid" | "drills" | "practice" | "exercises";
+type TabType = "book" | "theory" | "drills" | "exercises";
 
 interface LessonViewerProps {
   lesson: NooraniLesson;
@@ -21,9 +21,10 @@ interface LessonViewerProps {
 }
 
 export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonViewerProps) {
-  const [activeTab, setActiveTab] = useState<TabType>("theory");
+  const [activeTab, setActiveTab] = useState<TabType>("book");
   const [activeDrill, setActiveDrill] = useState(0);
   const drills = NOORANI_DRILLS[lesson.id] ?? [];
+  const bookPages = NOORANI_LESSON_PAGES[lesson.id] ?? [];
   const [exerciseScores, setExerciseScores] = useState<Record<string, number>>({});
   const totalLessonScore = Object.values(exerciseScores).reduce((a, b) => a + b, 0);
 
@@ -36,12 +37,12 @@ export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonVie
   };
 
   const tabs: { id: TabType; label: string; icon: typeof BookOpen; count?: number }[] = [
-    { id: "theory", label: "Theory", icon: BookOpen, count: lesson.theory.length },
-    ...(lesson.letterGrid ? [{ id: "grid" as TabType, label: "Letter Grid", icon: Grid3X3, count: lesson.letterGrid.flat().length }] : []),
+    ...(bookPages.length ? [{ id: "book" as TabType, label: "Book", icon: Dumbbell, count: bookPages.length }] : []),
+    { id: "theory", label: "Notes", icon: BookOpen, count: lesson.theory.length },
     ...(drills.length ? [{ id: "drills" as TabType, label: "Drills", icon: Target, count: drills.length }] : []),
-    { id: "practice", label: "Practice", icon: Dumbbell, count: lesson.practiceWords.length },
     { id: "exercises", label: "Quiz", icon: Trophy, count: lesson.exercises.length },
   ];
+
 
   if (isLocked) {
     return (
