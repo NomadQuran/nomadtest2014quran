@@ -108,6 +108,16 @@ export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonVie
       </div>
 
       <div className="space-y-4 animate-fade-in-up">
+        {activeTab === "book" && bookPages.length > 0 && (
+          <div className="space-y-3">
+            <p className="text-xs text-muted-foreground">
+              The lesson exactly as printed in the Qa&apos;idah. Tap a cell to highlight and hear it,
+              or play a whole row.
+            </p>
+            <NooraniPageView pages={bookPages} />
+          </div>
+        )}
+
         {activeTab === "theory" && (
           <div className="space-y-3">
             {lesson.theory.map((card, idx) => (
@@ -116,19 +126,6 @@ export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonVie
           </div>
         )}
 
-        {activeTab === "grid" && lesson.letterGrid && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <p className="text-xs text-muted-foreground">
-                Tap any letter to hear its pronunciation
-              </p>
-              <span className="text-[10px] text-muted-foreground bg-muted/30 px-2 py-0.5 rounded-full">
-                {lesson.letterGrid.flat().length} items
-              </span>
-            </div>
-            <LetterGrid grid={lesson.letterGrid} />
-          </div>
-        )}
 
         {activeTab === "drills" && drills.length > 0 && (
           <div className="space-y-3">
