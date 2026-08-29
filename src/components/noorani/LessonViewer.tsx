@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Dumbbell, Trophy, Lock, Target } from "lucide-react";
+import { BookOpen, BookMarked, Trophy, Lock, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TheoryCardComponent } from "./TheoryCard";
 import { ExerciseCard } from "./ExerciseCard";
@@ -37,7 +37,7 @@ export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonVie
   };
 
   const tabs: { id: TabType; label: string; icon: typeof BookOpen; count?: number }[] = [
-    ...(bookPages.length ? [{ id: "book" as TabType, label: "Book", icon: Dumbbell, count: bookPages.length }] : []),
+    ...(bookPages.length ? [{ id: "book" as TabType, label: "Book", icon: BookMarked, count: bookPages.length }] : []),
     { id: "theory", label: "Notes", icon: BookOpen, count: lesson.theory.length },
     ...(drills.length ? [{ id: "drills" as TabType, label: "Drills", icon: Target, count: drills.length }] : []),
     { id: "exercises", label: "Quiz", icon: Trophy, count: lesson.exercises.length },
