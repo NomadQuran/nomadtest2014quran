@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Dumbbell, Trophy, Lock, Target } from "lucide-react";
+import { BookOpen, BookMarked, Trophy, Lock, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TheoryCardComponent } from "./TheoryCard";
 import { ExerciseCard } from "./ExerciseCard";
