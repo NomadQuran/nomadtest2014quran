@@ -190,11 +190,13 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
             <img
               src={meta.imageUrl}
               alt={`Qa'idah ${meta.label}`}
-              className="block w-full h-auto rounded-lg select-none"
+              className="block w-full rounded-lg select-none bg-background/20"
+              style={{ aspectRatio: "1 / 1.414", height: "auto", objectFit: "contain" }}
               draggable={false}
               loading="eager"
             />
           )}
+
 
           {cells.map((cell) => {
             const key = cellKey(page, cell);
