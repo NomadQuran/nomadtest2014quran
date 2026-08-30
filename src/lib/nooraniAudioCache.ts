@@ -1,11 +1,11 @@
 /**
- * Offline cache for the Noorani course recitation clips.
- *
- * Clips are written into the Cache Storage bucket `noorani-audio-v1`, mirroring
- * the mushaf page cache, so the whole Qa'idah works with no connection.
+ * Offline cache for the Noorani course recitation clips and verified Qa'idah
+ * page tracks. All recordings share one cache so a downloaded lesson is
+ * available to the cell player without a network round trip.
  */
 
 import { NOORANI_AUDIO_CACHE, allNooraniAudioUrls } from "@/lib/nooraniAudio";
+import { allCellAudioUrls } from "@/lib/nooraniCellAudio";
 
 /** Word clips are tiny (~15 KB); ayah clips are larger, so average generously. */
 const AVG_CLIP_BYTES = 40 * 1024;
@@ -17,7 +17,9 @@ export interface NooraniAudioProgress {
 
 const cacheAvailable = () => typeof caches !== "undefined";
 
-export const totalNooraniClips = () => allNooraniAudioUrls().length;
+const allAudioUrls = () => [...new Set([...allNooraniAudioUrls(), ...allCellAudioUrls()])];
+
+export const totalNooraniClips = () => allAudioUrls().length;
 
 export function estimateNooraniAudioBytes(): number {
   return totalNooraniClips() * AVG_CLIP_BYTES;
@@ -41,7 +43,7 @@ export async function downloadNooraniAudio(
   if (!cacheAvailable()) throw new Error("Offline storage is not available in this browser.");
 
   const cache = await caches.open(NOORANI_AUDIO_CACHE);
-  const urls = allNooraniAudioUrls();
+  const urls = allAudioUrls();
   let completed = 0;
   let failed = 0;
   const CONCURRENCY = 6;

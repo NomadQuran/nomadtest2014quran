@@ -295,7 +295,6 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
                   else cellRefs.current.delete(key);
                 }}
                 onClick={() => void playCell(cell)}
-                onDoubleClick={() => setRecordKey(key)}
                 aria-label={`Row ${cell.row}, cell ${cell.col}`}
                 className={cn(
                   "absolute rounded-[3px] transition-[background-color,box-shadow] duration-200 will-change-[background-color]",
@@ -415,9 +414,22 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
         )}
       </p>
 
-      <p className="text-[10px] text-muted-foreground/70">
-        Double-tap a cell to record yourself and compare with the reciter.
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[10px] text-muted-foreground/70">
+          Record yourself and compare with the reference when a cell has verified audio.
+        </p>
+        {activeKey && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 shrink-0 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5"
+            onClick={() => setRecordKey(activeKey)}
+            disabled={!activeHasAudio}
+          >
+            <Mic className="w-3 h-3" /> Record
+          </Button>
+        )}
+      </div>
 
       {recordKey && (
         <CellRecorder cellKey={recordKey} onClose={() => setRecordKey(null)} />
