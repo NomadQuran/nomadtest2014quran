@@ -4,7 +4,7 @@
  * available to the cell player without a network round trip.
  */
 
-import { NOORANI_AUDIO_CACHE, allNooraniAudioUrls } from "@/lib/nooraniAudio";
+import { NOORANI_AUDIO_CACHE } from "@/lib/nooraniAudio";
 import { allCellAudioUrls } from "@/lib/nooraniCellAudio";
 import { allQaidaLessonAudioUrls } from "@/data/nooraniQaidaAudioCatalog";
 
