@@ -64,11 +64,11 @@ export function NooraniAudioDownload() {
           </span>
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-              Offline recitation
+              Offline Qa&apos;idah audio
               {complete && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
             </h3>
             <p className="text-[11px] text-muted-foreground">
-              {cached} / {total} clips · ~{formatMushafBytes(estimateNooraniAudioBytes())}
+              {cached} / {total} lesson tracks · ~{formatMushafBytes(estimateNooraniAudioBytes())}
             </p>
           </div>
         </div>
@@ -116,10 +116,10 @@ export function NooraniAudioDownload() {
       {busy && progress && (
         <div className="space-y-1.5">
           <Progress value={pct} className="h-1.5" />
-          <p className="text-[10px] text-muted-foreground flex items-center gap-1.5">
-            <Loader2 className="w-3 h-3 animate-spin" />
-            {progress.completed} / {progress.total} clips
-          </p>
+            <p className="text-[10px] text-muted-foreground flex items-center gap-1.5">
+              <Loader2 className="w-3 h-3 animate-spin" />
+              {progress.completed} / {progress.total} tracks
+            </p>
         </div>
       )}
     </Card>

@@ -6,6 +6,7 @@
 
 import { NOORANI_AUDIO_CACHE, allNooraniAudioUrls } from "@/lib/nooraniAudio";
 import { allCellAudioUrls } from "@/lib/nooraniCellAudio";
+import { allQaidaLessonAudioUrls } from "@/data/nooraniQaidaAudioCatalog";
 
 /** Word clips are tiny (~15 KB); ayah clips are larger, so average generously. */
 const AVG_CLIP_BYTES = 40 * 1024;
@@ -17,7 +18,7 @@ export interface NooraniAudioProgress {
 
 const cacheAvailable = () => typeof caches !== "undefined";
 
-const allAudioUrls = () => [...new Set([...allNooraniAudioUrls(), ...allCellAudioUrls()])];
+const allAudioUrls = () => [...new Set([...allNooraniAudioUrls(), ...allCellAudioUrls(), ...allQaidaLessonAudioUrls()])];
 
 export const totalNooraniClips = () => allAudioUrls().length;
 
