@@ -2,17 +2,12 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, BookMarked, Trophy, Lock, Target } from "lucide-react";
+import { BookMarked, Lock, Target, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { TheoryCardComponent } from "./TheoryCard";
-import { ExerciseCard } from "./ExerciseCard";
 import { NooraniPageView } from "./NooraniPageView";
+import { QaidaLessonTest } from "./QaidaLessonTest";
 import type { NooraniLesson } from "@/data/nooraniCurriculum";
 import { NOORANI_LESSON_PAGES } from "@/data/nooraniPages.generated";
-import { NOORANI_DRILLS } from "@/data/nooraniDrills";
-import { DRILL_LABEL, DrillRenderer } from "./drills/DrillRenderer";
-
-type TabType = "book" | "theory" | "drills" | "exercises";
 
 interface LessonViewerProps {
   lesson: NooraniLesson;
@@ -21,46 +16,16 @@ interface LessonViewerProps {
 }
 
 export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonViewerProps) {
-  const [activeTab, setActiveTab] = useState<TabType>("book");
-  const [activeDrill, setActiveDrill] = useState(0);
-  const drills = NOORANI_DRILLS[lesson.id] ?? [];
+  const [activeTab, setActiveTab] = useState<"book" | "test">("book");
   const bookPages = NOORANI_LESSON_PAGES[lesson.id] ?? [];
-  const [exerciseScores, setExerciseScores] = useState<Record<string, number>>({});
-  const totalLessonScore = Object.values(exerciseScores).reduce((a, b) => a + b, 0);
-
-  const handleExerciseComplete = (exerciseId: string) => (score: number) => {
-    setExerciseScores(prev => {
-      // Only record the first attempt per exercise so progression is deterministic.
-      if (prev[exerciseId] !== undefined) return prev;
-      return { ...prev, [exerciseId]: score };
-    });
-  };
-
-  const tabs: { id: TabType; label: string; icon: typeof BookOpen; count?: number }[] = [
-    ...(bookPages.length ? [{ id: "book" as TabType, label: "Book", icon: BookMarked, count: bookPages.length }] : []),
-    { id: "theory", label: "Notes", icon: BookOpen, count: lesson.theory.length },
-    ...(drills.length ? [{ id: "drills" as TabType, label: "Drills", icon: Target, count: drills.length }] : []),
-    { id: "exercises", label: "Quiz", icon: Trophy, count: lesson.exercises.length },
-  ];
-
 
   if (isLocked) {
     return (
       <Card className="bg-card/50 backdrop-blur-md border-border/40 p-8 text-center space-y-4">
-        <div className="w-16 h-16 rounded-full bg-muted/30 flex items-center justify-center mx-auto">
-          <Lock className="w-8 h-8 text-muted-foreground/50" />
-        </div>
+        <div className="w-16 h-16 rounded-full bg-muted/30 flex items-center justify-center mx-auto"><Lock className="w-8 h-8 text-muted-foreground/50" /></div>
         <h3 className="text-lg font-semibold text-foreground">Lesson Locked</h3>
-        <p className="text-sm text-muted-foreground max-w-xs mx-auto">
-          Complete the prerequisite lessons to unlock this content.
-        </p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {lesson.prerequisites.map(prereqId => (
-            <Badge key={prereqId} variant="secondary" className="text-xs">
-              Lesson {prereqId}
-            </Badge>
-          ))}
-        </div>
+        <p className="text-sm text-muted-foreground max-w-xs mx-auto">Complete the prerequisite lessons to unlock this content.</p>
+        <div className="flex flex-wrap justify-center gap-2">{lesson.prerequisites.map((id) => <Badge key={id} variant="secondary" className="text-xs">Lesson {id}</Badge>)}</div>
       </Card>
     );
   }
@@ -69,122 +34,25 @@ export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonVie
     <div className="space-y-4">
       <div className="flex items-start justify-between">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Badge variant="outline" className="text-[10px] border-primary/30 text-primary">
-              {lesson.cdTrack}
-            </Badge>
-            <span className="text-[10px] text-muted-foreground">{lesson.estimatedMinutes} min</span>
-          </div>
+          <div className="flex items-center gap-2 mb-1"><Badge variant="outline" className="text-[10px] border-primary/30 text-primary">Lesson {lesson.id}</Badge><span className="text-[10px] text-muted-foreground">{lesson.estimatedMinutes} min</span></div>
           <h2 className="text-xl font-bold text-foreground">{lesson.title}</h2>
           <p className="text-sm font-arabic text-muted-foreground" dir="rtl">{lesson.titleAr}</p>
           <p className="text-xs text-muted-foreground mt-1">{lesson.description}</p>
         </div>
-        {totalLessonScore > 0 && (
-          <Badge className="bg-primary/10 text-primary border-primary/20">
-            {totalLessonScore} XP
-          </Badge>
-        )}
       </div>
 
       <div className="flex gap-1 bg-muted/20 p-1 rounded-lg">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={cn(
-              "flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-md text-xs font-medium transition-all",
-              activeTab === tab.id
-                ? "bg-card/80 text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground/70"
-            )}
-          >
-            <tab.icon className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{tab.label}</span>
-            {tab.count !== undefined && (
-              <span className="text-[10px] bg-muted/50 px-1.5 py-0.5 rounded-full">{tab.count}</span>
-            )}
-          </button>
-        ))}
+        <Button variant={activeTab === "book" ? "secondary" : "ghost"} className="flex-1 h-9 text-xs" onClick={() => setActiveTab("book")}><BookMarked className="w-3.5 h-3.5 mr-1.5" /> Book {bookPages.length ? `· ${bookPages.length}` : ""}</Button>
+        <Button variant={activeTab === "test" ? "secondary" : "ghost"} className="flex-1 h-9 text-xs" onClick={() => setActiveTab("test")}><Trophy className="w-3.5 h-3.5 mr-1.5" /> Test</Button>
       </div>
 
-      <div className="space-y-4 animate-fade-in-up">
-        {activeTab === "book" && bookPages.length > 0 && (
-          <div className="space-y-3">
-            <p className="text-xs text-muted-foreground">
-              The lesson exactly as printed in the Qa&apos;idah. Tap a cell to highlight and hear it,
-              or play a whole row.
-            </p>
-            <NooraniPageView pages={bookPages} />
-          </div>
-        )}
-
-        {activeTab === "theory" && (
-          <div className="space-y-3">
-            {lesson.theory.map((card, idx) => (
-              <TheoryCardComponent key={card.id} card={card} index={idx} />
-            ))}
-          </div>
-        )}
-
-
-        {activeTab === "drills" && drills.length > 0 && (
-          <div className="space-y-3">
-            <div className="flex gap-1.5 overflow-x-auto scrollbar-none -mx-1 px-1">
-              {drills.map((drill, idx) => (
-                <button
-                  key={`${drill.kind}-${idx}`}
-                  onClick={() => setActiveDrill(idx)}
-                  className={cn(
-                    "shrink-0 px-3 py-1.5 rounded-full text-[11px] border transition-colors",
-                    activeDrill === idx
-                      ? "bg-primary/15 border-primary/40 text-primary"
-                      : "bg-background/30 border-border/40 text-muted-foreground",
-                  )}
-                >
-                  {DRILL_LABEL[drill.kind]}
-                </button>
-              ))}
-            </div>
-
-            <DrillRenderer
-              key={`${lesson.id}-${activeDrill}`}
-              drill={drills[activeDrill]}
-              lessonId={lesson.id}
-              onComplete={handleExerciseComplete(`drill-${activeDrill}`)}
-            />
-          </div>
-        )}
-
-
-
-        {activeTab === "exercises" && (
-          <div className="space-y-4">
-            {lesson.exercises.map((exercise, idx) => (
-              <div key={exercise.id}>
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[10px] font-bold text-muted-foreground bg-muted/30 px-2 py-0.5 rounded-full">
-                    Q{idx + 1}
-                  </span>
-                </div>
-                <ExerciseCard
-                  exercise={exercise}
-                  onComplete={handleExerciseComplete(exercise.id)}
-                />
-              </div>
-            ))}
-
-            {Object.keys(exerciseScores).length >= lesson.exercises.length && onComplete && (
-              <Button
-                onClick={onComplete}
-                className="w-full h-12 text-sm font-semibold bg-gradient-to-r from-primary to-primary/80"
-              >
-                <Trophy className="w-4 h-4 mr-2" />
-                Complete Lesson — Earn {totalLessonScore} XP
-              </Button>
-            )}
-          </div>
-        )}
+      <div className={cn("space-y-4", activeTab === "book" && "animate-fade-in-up")}>
+        {activeTab === "book" && bookPages.length > 0 && <NooraniPageView pages={bookPages} />}
+        {activeTab === "book" && bookPages.length === 0 && <Card className="card-frosted border-border/40 p-5 text-sm text-muted-foreground">Book pages for this lesson are being prepared.</Card>}
+        {activeTab === "test" && <QaidaLessonTest lessonId={lesson.id} onComplete={onComplete ? () => onComplete() : undefined} />}
       </div>
+
+      <p className="text-[10px] text-muted-foreground flex items-center gap-1.5"><Target className="w-3 h-3" /> The test uses the exact printed cells from this lesson&apos;s scanned page.</p>
     </div>
   );
 }

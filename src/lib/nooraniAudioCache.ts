@@ -18,7 +18,7 @@ export interface NooraniAudioProgress {
 
 const cacheAvailable = () => typeof caches !== "undefined";
 
-const allAudioUrls = () => [...new Set([...allNooraniAudioUrls(), ...allCellAudioUrls(), ...allQaidaLessonAudioUrls()])];
+const allAudioUrls = () => [...new Set([...allCellAudioUrls(), ...allQaidaLessonAudioUrls()])];
 
 export const totalNooraniClips = () => allAudioUrls().length;
 
