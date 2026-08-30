@@ -1,12 +1,33 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Play, Square, Volume2, VolumeX, ZoomIn, ZoomOut } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Ear,
+  Gauge,
+  Mic,
+  Play,
+  Repeat,
+  Square,
+  Volume2,
+  VolumeX,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getNooraniPage } from "@/data/nooraniPages.generated";
 import { cellKey, getPageCells, getPageRows, type NooraniCell } from "@/lib/nooraniCellMap";
 import { warmQaidaPages } from "@/lib/nooraniPageCache";
-import { pageHasAnyCellAudio, playCellAudio, resolveCellAudio, stopCellAudio } from "@/lib/nooraniCellAudio";
+import {
+  hasCellAudio,
+  pageHasAnyCellAudio,
+  playCellAudio,
+  resolveCellAudio,
+  stopCellAudio,
+} from "@/lib/nooraniCellAudio";
+import { playQaidaSequence, type QaidaSequence } from "@/lib/qaidaPlayer";
+import { CellRecorder } from "./CellRecorder";
 
 interface NooraniPageViewProps {
   /** Printed page numbers that make up the lesson, in order. */
@@ -14,41 +35,49 @@ interface NooraniPageViewProps {
 }
 
 const ZOOM_STEPS = [1, 1.5, 2];
-/** Read-along pacing when a cell has no verified recording. */
-const SILENT_CELL_MS = 900;
+const RATES = [0.75, 1];
+const REPEATS = [1, 2, 3];
 
 /**
  * The lesson reader: the real printed Qa'idah page, with every mapped cell as a
  * tap target. Tapping a cell highlights it and plays its recitation when a
- * recording verified for that exact cell exists; row play walks the row with
- * the highlight gliding across, the same feel as the mushaf range player.
+ * recording verified for that exact cell exists; row and page play walk the
+ * cells with the highlight gliding across, optionally leaving an echo gap so the
+ * learner repeats after the reciter — the Qa'idah teaching loop.
  */
 export function NooraniPageView({ pages }: NooraniPageViewProps) {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(0);
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [echoing, setEchoing] = useState(false);
   const [playingRow, setPlayingRow] = useState<number | null>(null);
-  const [cellsVersion, setCellsVersion] = useState(0);
-  const stopRef = useRef(false);
+  const [playingPage, setPlayingPage] = useState(false);
+  const [rateIdx, setRateIdx] = useState(1);
+  const [repeatIdx, setRepeatIdx] = useState(0);
+  const [echo, setEcho] = useState(false);
+  const [version, setVersion] = useState(0);
+  const [recordKey, setRecordKey] = useState<string | null>(null);
+
+  const seqRef = useRef<QaidaSequence | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const cellRefs = useRef(new Map<string, HTMLButtonElement>());
 
   const pageList = useMemo(() => (pages.length ? pages : []), [pages]);
   const page = pageList[Math.min(index, pageList.length - 1)] ?? pageList[0];
   const meta = page ? getNooraniPage(page) : undefined;
 
-  // Admin cell corrections are stored per page; re-read when they change.
-  const cells = useMemo(
-    () => (page ? getPageCells(page) : []),
-    [page, cellsVersion],
-  );
-  const rows = useMemo(
-    () => (page ? getPageRows(page) : []),
-    [page, cellsVersion],
-  );
+  // Admin cell/audio corrections are stored per page; re-read when they change.
+  const cells = useMemo(() => (page ? getPageCells(page) : []), [page, version]);
+  const rows = useMemo(() => (page ? getPageRows(page) : []), [page, version]);
 
   useEffect(() => {
-    const onChange = () => setCellsVersion((v) => v + 1);
+    const onChange = () => setVersion((v) => v + 1);
     window.addEventListener("qaida-cells-changed", onChange);
-    return () => window.removeEventListener("qaida-cells-changed", onChange);
+    window.addEventListener("qaida-audio-changed", onChange);
+    return () => {
+      window.removeEventListener("qaida-cells-changed", onChange);
+      window.removeEventListener("qaida-audio-changed", onChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -60,56 +89,108 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
   }, [page]);
 
   // Never leave audio running when the learner leaves the lesson.
-  useEffect(() => () => {
-    stopRef.current = true;
-    stopCellAudio();
-  }, []);
+  useEffect(
+    () => () => {
+      seqRef.current?.stop();
+      stopCellAudio();
+    },
+    [],
+  );
 
   const stopPlayback = useCallback(() => {
-    stopRef.current = true;
+    seqRef.current?.stop();
+    seqRef.current = null;
     stopCellAudio();
     setPlayingRow(null);
+    setPlayingPage(false);
     setActiveKey(null);
+    setEchoing(false);
   }, []);
 
   // Changing page must never leave a highlight or a voice from the old page.
-  const goToIndex = useCallback((next: number) => {
-    stopPlayback();
-    setIndex(next);
-  }, [stopPlayback]);
+  const goToIndex = useCallback(
+    (next: number) => {
+      stopPlayback();
+      setIndex(next);
+    },
+    [stopPlayback],
+  );
 
-  const playCell = useCallback(async (cell: NooraniCell) => {
-    if (!page) return;
-    stopPlayback();
-    stopRef.current = false;
-    const key = cellKey(page, cell);
-    setActiveKey(key);
-    const audio = resolveCellAudio(key);
-    if (audio) await playCellAudio(audio);
-  }, [page, stopPlayback]);
+  /** Keeps the cell being recited in view during row/page play. */
+  const revealCell = useCallback((key: string) => {
+    const node = cellRefs.current.get(key);
+    const container = scrollRef.current;
+    if (!node || !container) return;
+    const nodeBox = node.getBoundingClientRect();
+    const box = container.getBoundingClientRect();
+    const offset = nodeBox.top - box.top - box.height / 2 + nodeBox.height / 2;
+    if (Math.abs(offset) > 24) container.scrollBy({ top: offset, behavior: "smooth" });
+  }, []);
 
-  const playRow = useCallback(async (row: NooraniCell[], rowNumber: number) => {
-    if (!page) return;
-    stopPlayback();
-    stopRef.current = false;
-    setPlayingRow(rowNumber);
-    for (const cell of row) {
-      if (stopRef.current) break;
+  const runSequence = useCallback(
+    (keys: string[], onDone: () => void) => {
+      stopPlayback();
+      seqRef.current = playQaidaSequence(
+        keys,
+        {
+          rate: RATES[rateIdx],
+          repeatEach: REPEATS[repeatIdx],
+          echo,
+        },
+        {
+          onCell: (key, state) => {
+            setActiveKey(key);
+            setEchoing(state.echoing);
+            if (!state.echoing) revealCell(key);
+          },
+          onDone: () => {
+            setActiveKey(null);
+            setEchoing(false);
+            onDone();
+          },
+        },
+      );
+    },
+    [echo, rateIdx, repeatIdx, revealCell, stopPlayback],
+  );
+
+  const playCell = useCallback(
+    async (cell: NooraniCell) => {
+      if (!page) return;
+      stopPlayback();
       const key = cellKey(page, cell);
       setActiveKey(key);
       const audio = resolveCellAudio(key);
-      if (audio) await playCellAudio(audio);
-      else await new Promise((r) => setTimeout(r, SILENT_CELL_MS));
-    }
-    if (!stopRef.current) {
-      setPlayingRow(null);
-      setActiveKey(null);
-    }
-  }, [page, stopPlayback]);
+      if (audio) await playCellAudio(audio, { rate: RATES[rateIdx] });
+    },
+    [page, rateIdx, stopPlayback],
+  );
+
+  const playRow = useCallback(
+    (row: NooraniCell[], rowNumber: number) => {
+      if (!page) return;
+      setPlayingRow(rowNumber);
+      runSequence(
+        row.map((c) => cellKey(page, c)),
+        () => setPlayingRow(null),
+      );
+    },
+    [page, runSequence],
+  );
+
+  const playPage = useCallback(() => {
+    if (!page) return;
+    setPlayingPage(true);
+    runSequence(
+      rows.flat().map((c) => cellKey(page, c)),
+      () => setPlayingPage(false),
+    );
+  }, [page, rows, runSequence]);
 
   const scale = ZOOM_STEPS[zoom];
   const pageHasAudio = page ? pageHasAnyCellAudio(page) : false;
-  const activeHasAudio = !!resolveCellAudio(activeKey);
+  const activeHasAudio = hasCellAudio(activeKey);
+  const isBusy = playingPage || playingRow !== null || !!activeKey;
 
   if (!page) return null;
 
@@ -131,7 +212,10 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
           <span className="text-xs text-muted-foreground tabular-nums px-1">
             {meta?.label ?? `Page ${page}`}
             {pageList.length > 1 && (
-              <span className="text-muted-foreground/60"> · {index + 1}/{pageList.length}</span>
+              <span className="text-muted-foreground/60">
+                {" "}
+                · {index + 1}/{pageList.length}
+              </span>
             )}
           </span>
           <Button
@@ -167,7 +251,7 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
           >
             <ZoomIn className="w-4 h-4" />
           </Button>
-          {(playingRow !== null || activeKey) && (
+          {isBusy && (
             <Button
               variant="ghost"
               size="icon"
@@ -181,7 +265,10 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
         </div>
       </div>
 
-      <Card className="card-frosted border-border/40 overflow-auto scrollbar-none p-2">
+      <Card
+        ref={scrollRef}
+        className="card-frosted border-border/40 overflow-auto scrollbar-none p-2 max-h-[70vh]"
+      >
         <div
           className="relative mx-auto origin-top"
           style={{ width: `${scale * 100}%`, transition: "width 200ms ease-out" }}
@@ -197,20 +284,25 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
             />
           )}
 
-
           {cells.map((cell) => {
             const key = cellKey(page, cell);
             const isActive = key === activeKey;
             return (
               <button
                 key={key}
+                ref={(node) => {
+                  if (node) cellRefs.current.set(key, node);
+                  else cellRefs.current.delete(key);
+                }}
                 onClick={() => void playCell(cell)}
                 aria-label={`Row ${cell.row}, cell ${cell.col}`}
                 className={cn(
                   "absolute rounded-[3px] transition-[background-color,box-shadow] duration-200 will-change-[background-color]",
-                  isActive
-                    ? "bg-amber-400/35 ring-2 ring-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.45)]"
-                    : "bg-transparent hover:bg-primary/15 active:bg-primary/25",
+                  isActive && echoing
+                    ? "bg-emerald-400/25 ring-2 ring-emerald-400 shadow-[0_0_18px_rgba(52,211,153,0.4)]"
+                    : isActive
+                      ? "bg-amber-400/35 ring-2 ring-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.45)]"
+                      : "bg-transparent hover:bg-primary/15 active:bg-primary/25",
                 )}
                 style={{
                   left: `${cell.x}%`,
@@ -225,27 +317,78 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
       </Card>
 
       {rows.length > 0 ? (
-        <div className="flex flex-wrap gap-1.5">
-          {rows.map((row, i) => {
-            const rowNumber = row[0]?.row ?? i + 1;
-            const isPlaying = playingRow === rowNumber;
-            return (
-              <Button
-                key={rowNumber}
-                variant="outline"
-                size="sm"
-                className={cn(
-                  "h-8 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5",
-                  isPlaying && "border-primary/50 text-primary",
-                )}
-                onClick={() => (isPlaying ? stopPlayback() : void playRow(row, rowNumber))}
-              >
-                <Play className="w-3 h-3" />
-                Row {rowNumber}
-              </Button>
-            );
-          })}
-        </div>
+        <>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              size="sm"
+              className="h-8 rounded-full text-[11px] gap-1.5"
+              onClick={() => (playingPage ? stopPlayback() : playPage())}
+            >
+              {playingPage ? <Square className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+              {playingPage ? "Stop" : "Play page"}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5"
+              onClick={() => setRateIdx((i) => (i + 1) % RATES.length)}
+              aria-label="Playback speed"
+            >
+              <Gauge className="w-3 h-3" />
+              {RATES[rateIdx] === 1 ? "Normal" : "Slow"}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              className={cn(
+                "h-8 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5",
+                REPEATS[repeatIdx] > 1 && "border-primary/50 text-primary",
+              )}
+              onClick={() => setRepeatIdx((i) => (i + 1) % REPEATS.length)}
+              aria-label="Repeat each cell"
+            >
+              <Repeat className="w-3 h-3" />×{REPEATS[repeatIdx]}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              className={cn(
+                "h-8 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5",
+                echo && "border-emerald-400/50 text-emerald-400",
+              )}
+              onClick={() => setEcho((e) => !e)}
+              aria-label="Repeat after me"
+            >
+              <Ear className="w-3 h-3" />
+              Echo
+            </Button>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {rows.map((row, i) => {
+              const rowNumber = row[0]?.row ?? i + 1;
+              const isPlaying = playingRow === rowNumber;
+              return (
+                <Button
+                  key={rowNumber}
+                  variant="outline"
+                  size="sm"
+                  className={cn(
+                    "h-8 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5",
+                    isPlaying && "border-primary/50 text-primary",
+                  )}
+                  onClick={() => (isPlaying ? stopPlayback() : playRow(row, rowNumber))}
+                >
+                  <Play className="w-3 h-3" />
+                  Row {rowNumber}
+                </Button>
+              );
+            })}
+          </div>
+        </>
       ) : (
         <p className="text-[11px] text-muted-foreground">
           This page is an instructional spread — read it through; there are no drill cells to tap.
@@ -253,17 +396,44 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
       )}
 
       <p className="text-[10px] text-muted-foreground flex items-start gap-1.5">
-        {activeHasAudio ? (
-          <><Volume2 className="w-3 h-3 mt-0.5 shrink-0" /> Playing the verified recording for this cell</>
+        {echoing ? (
+          <>
+            <Mic className="w-3 h-3 mt-0.5 shrink-0 text-emerald-400" /> Your turn — repeat this cell
+          </>
+        ) : activeHasAudio ? (
+          <>
+            <Volume2 className="w-3 h-3 mt-0.5 shrink-0" /> Playing the verified recording for this cell
+          </>
         ) : (
           <>
             <VolumeX className="w-3 h-3 mt-0.5 shrink-0" />
             {pageHasAudio
               ? "This cell has no verified recording yet — tapping highlights it so you can read along."
-              : "Recitation for this page is not available yet. Tapping or playing a row walks the cells so you can read along at a steady pace."}
+              : "Recitation for this page is not available yet. Tapping or playing walks the cells so you can read along at a steady pace."}
           </>
         )}
       </p>
+
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[10px] text-muted-foreground/70">
+          Record yourself and compare with the reference when a cell has verified audio.
+        </p>
+        {activeKey && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 shrink-0 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5"
+            onClick={() => setRecordKey(activeKey)}
+            disabled={!activeHasAudio}
+          >
+            <Mic className="w-3 h-3" /> Record
+          </Button>
+        )}
+      </div>
+
+      {recordKey && (
+        <CellRecorder cellKey={recordKey} onClose={() => setRecordKey(null)} />
+      )}
     </div>
   );
 }

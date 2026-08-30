@@ -64,13 +64,9 @@ export function ReciteMic({ targetWord, transliteration, audioBasePath = "/audio
   const playTarget = useCallback(() => {
     const audio = new Audio(`${audioBasePath}/target.mp3`);
     audio.play().catch(() => {
-      if ("speechSynthesis" in window) {
-        const u = new SpeechSynthesisUtterance(transliteration);
-        u.lang = "ar-SA";
-        window.speechSynthesis.speak(u);
-      }
+      setFeedback({ type: "neutral", text: "A verified reference recording is not available for this exercise yet." });
     });
-  }, [audioBasePath, transliteration]);
+  }, [audioBasePath]);
 
   const reset = useCallback(() => {
     if (recordedUrlRef.current) {

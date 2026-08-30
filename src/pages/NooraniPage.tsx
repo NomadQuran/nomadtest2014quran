@@ -8,8 +8,8 @@ import { LessonViewer } from "@/components/noorani/LessonViewer";
 import { ProgressBar } from "@/components/noorani/ProgressBar";
 import { ResourceLibrary } from "@/components/noorani/ResourceLibrary";
 import { NooraniPageDownload } from "@/components/noorani/NooraniPageDownload";
-import { ReviewQueue } from "@/components/noorani/ReviewQueue";
 import { NooraniAudioDownload } from "@/components/noorani/NooraniAudioDownload";
+import { ReviewQueue } from "@/components/noorani/ReviewQueue";
 import { Button } from "@/components/ui/button";
 import { NOORANI_CURRICULUM } from "@/data/nooraniCurriculum";
 import { useNoorani } from "@/context/NooraniContext";
@@ -109,9 +109,19 @@ export default function NooraniPage() {
         <ReviewQueue onSelectLesson={setActiveLesson} />
 
         <NooraniPageDownload />
+        <NooraniAudioDownload />
 
         <ResourceLibrary />
 
+        {unlockAll && (
+          <Button
+            variant="outline"
+            className="w-full border-primary/30 bg-background/30"
+            onClick={() => navigate("/admin/noorani-audio")}
+          >
+            Open audio timing tool
+          </Button>
+        )}
 
         <LessonSelector
           lessons={NOORANI_CURRICULUM}

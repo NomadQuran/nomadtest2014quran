@@ -8,3 +8,4 @@ export { LessonViewer } from "./LessonViewer";
 export { ReciteMic } from "./ReciteMic";
 export { ResourceLibrary } from "./ResourceLibrary";
 export { TajweedText } from "./TajweedText";
+export { CellRecorder } from "./CellRecorder";
