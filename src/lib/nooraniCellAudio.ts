@@ -145,8 +145,11 @@ export function pageAudioCoverage(page: number, keys: string[]): number {
 /** Every distinct recording URL, for offline download. */
 export function allCellAudioUrls(): string[] {
   const urls = Object.values(QAIDA_CELL_AUDIO).map((a) => a.url);
-  const tracks = { ...QAIDA_PAGE_TRACKS, ...read<TrackMap>(TRACK_KEY) };
-  for (const t of Object.values(tracks)) urls.push(t.url);
+  const tracks: QaidaPageTrack[] = [
+    ...Object.values(QAIDA_PAGE_TRACKS),
+    ...Object.values(read<TrackMap>(TRACK_KEY)),
+  ];
+  for (const t of tracks) urls.push(t.url);
   return [...new Set(urls)];
 }
 
