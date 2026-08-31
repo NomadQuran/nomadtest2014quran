@@ -2,13 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
+  CheckCheck,
   ChevronLeft,
   ChevronRight,
   Ear,
+  ListMusic,
   Gauge,
   Mic,
   Play,
   Repeat,
+  RotateCw,
   Square,
   Volume2,
   VolumeX,
