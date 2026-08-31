@@ -373,6 +373,7 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
           {cells.map((cell) => {
             const key = cellKey(page, cell);
             const isActive = key === activeKey;
+            const isRead = progressVersion >= 0 && isCellLearned(key);
             return (
               <button
                 key={key}
@@ -380,15 +381,29 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
                   if (node) cellRefs.current.set(key, node);
                   else cellRefs.current.delete(key);
                 }}
-                onClick={() => void playCell(cell)}
-                aria-label={`Row ${cell.row}, cell ${cell.col}`}
+                onClick={() => {
+                  // A long press marked the cell — don't also play it.
+                  if (longPressRef.current.fired) {
+                    longPressRef.current.fired = false;
+                    return;
+                  }
+                  void playCell(cell);
+                }}
+                onPointerDown={() => startLongPress(key)}
+                onPointerUp={endLongPress}
+                onPointerLeave={endLongPress}
+                onPointerCancel={endLongPress}
+                onContextMenu={(e) => e.preventDefault()}
+                aria-label={`Row ${cell.row}, cell ${cell.col}${isRead ? " — read" : ""}`}
                 className={cn(
                   "absolute rounded-[3px] transition-[background-color,box-shadow] duration-200 will-change-[background-color]",
                   isActive && echoing
                     ? "bg-emerald-400/25 ring-2 ring-emerald-400 shadow-[0_0_18px_rgba(52,211,153,0.4)]"
                     : isActive
                       ? "bg-amber-400/35 ring-2 ring-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.45)]"
-                      : "bg-transparent hover:bg-primary/15 active:bg-primary/25",
+                      : isRead
+                        ? "bg-emerald-400/10 ring-1 ring-emerald-400/40"
+                        : "bg-transparent hover:bg-primary/15 active:bg-primary/25",
                 )}
                 style={{
                   left: `${cell.x}%`,
@@ -399,6 +414,7 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
               />
             );
           })}
+
         </div>
       </Card>
 
