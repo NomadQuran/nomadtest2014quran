@@ -27,7 +27,17 @@ import {
   stopCellAudio,
 } from "@/lib/nooraniCellAudio";
 import { playQaidaSequence, type QaidaSequence } from "@/lib/qaidaPlayer";
+import {
+  QAIDA_PROGRESS_EVENT,
+  getResume,
+  isCellLearned,
+  learnedCount,
+  markCellsLearned,
+  setResume,
+  toggleCellLearned,
+} from "@/lib/qaidaCellProgress";
 import { CellRecorder } from "./CellRecorder";
+
 
 interface NooraniPageViewProps {
   /** Printed page numbers that make up the lesson, in order. */
