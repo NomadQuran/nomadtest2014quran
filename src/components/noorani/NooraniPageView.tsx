@@ -32,6 +32,8 @@ import { CellRecorder } from "./CellRecorder";
 interface NooraniPageViewProps {
   /** Printed page numbers that make up the lesson, in order. */
   pages: number[];
+  /** Used for the resume bookmark, so the lesson reopens where it was left. */
+  lessonId?: number;
 }
 
 const ZOOM_STEPS = [1, 1.5, 2];
@@ -41,26 +43,33 @@ const REPEATS = [1, 2, 3];
 /**
  * The lesson reader: the real printed Qa'idah page, with every mapped cell as a
  * tap target. Tapping a cell highlights it and plays its recitation when a
- * recording verified for that exact cell exists; row and page play walk the
- * cells with the highlight gliding across, optionally leaving an echo gap so the
- * learner repeats after the reciter — the Qa'idah teaching loop.
+ * recording verified for that exact cell exists; row, page and whole-lesson play
+ * walk the cells with the highlight gliding across, optionally looping or
+ * leaving an echo gap so the learner repeats after the reciter — the Qa'idah
+ * teaching loop. Long-pressing a cell ticks it off as read.
  */
-export function NooraniPageView({ pages }: NooraniPageViewProps) {
+export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(0);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [echoing, setEchoing] = useState(false);
   const [playingRow, setPlayingRow] = useState<number | null>(null);
   const [playingPage, setPlayingPage] = useState(false);
+  const [playingLesson, setPlayingLesson] = useState(false);
+  const [loop, setLoop] = useState(false);
   const [rateIdx, setRateIdx] = useState(1);
   const [repeatIdx, setRepeatIdx] = useState(0);
   const [echo, setEcho] = useState(false);
   const [version, setVersion] = useState(0);
+  const [progressVersion, setProgressVersion] = useState(0);
   const [recordKey, setRecordKey] = useState<string | null>(null);
 
   const seqRef = useRef<QaidaSequence | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const cellRefs = useRef(new Map<string, HTMLButtonElement>());
+  const longPressRef = useRef<{ timer?: ReturnType<typeof setTimeout>; fired: boolean }>({ fired: false });
+  const lessonPlayRef = useRef(false);
+
 
   const pageList = useMemo(() => (pages.length ? pages : []), [pages]);
   const page = pageList[Math.min(index, pageList.length - 1)] ?? pageList[0];
