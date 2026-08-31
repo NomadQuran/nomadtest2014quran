@@ -219,10 +219,64 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
     );
   }, [page, rows, runSequence]);
 
+  /**
+   * Whole-lesson read-through: walks every page of the lesson in order, turning
+   * the page itself when its cells are done — the "play all" of the Qa'idah apps.
+   */
+  const playLesson = useCallback(() => {
+    if (!pageList.length) return;
+    stopPlayback();
+    lessonPlayRef.current = true;
+    setPlayingLesson(true);
+
+    const step = (at: number) => {
+      if (!lessonPlayRef.current) return;
+      if (at >= pageList.length) {
+        if (loop) return step(0);
+        lessonPlayRef.current = false;
+        setPlayingLesson(false);
+        return;
+      }
+      setIndex(at);
+      const target = pageList[at];
+      const keys = getPageRows(target)
+        .flat()
+        .map((c) => cellKey(target, c));
+      if (!keys.length) return step(at + 1);
+      runSequence(keys, () => step(at + 1));
+    };
+
+    step(index);
+  }, [index, loop, pageList, runSequence, stopPlayback]);
+
+  /** Long press ticks a cell off as read (or un-ticks it). */
+  const startLongPress = useCallback((key: string) => {
+    longPressRef.current.fired = false;
+    longPressRef.current.timer = setTimeout(() => {
+      longPressRef.current.fired = true;
+      toggleCellLearned(key);
+    }, 500);
+  }, []);
+
+  const endLongPress = useCallback(() => {
+    if (longPressRef.current.timer) clearTimeout(longPressRef.current.timer);
+    longPressRef.current.timer = undefined;
+  }, []);
+
   const scale = ZOOM_STEPS[zoom];
   const pageHasAudio = page ? pageHasAnyCellAudio(page) : false;
   const activeHasAudio = hasCellAudio(activeKey);
-  const isBusy = playingPage || playingRow !== null || !!activeKey;
+  const isBusy = playingPage || playingLesson || playingRow !== null || !!activeKey;
+
+  const pageKeys = useMemo(
+    () => (page ? cells.map((c) => cellKey(page, c)) : []),
+    [cells, page],
+  );
+  const readCount = useMemo(
+    () => learnedCount(pageKeys),
+    [pageKeys, progressVersion],
+  );
+
 
   if (!page) return null;
 
