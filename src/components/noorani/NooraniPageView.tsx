@@ -81,17 +81,27 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
 
   useEffect(() => {
     const onChange = () => setVersion((v) => v + 1);
+    const onProgress = () => setProgressVersion((v) => v + 1);
     window.addEventListener("qaida-cells-changed", onChange);
     window.addEventListener("qaida-audio-changed", onChange);
+    window.addEventListener(QAIDA_PROGRESS_EVENT, onProgress);
     return () => {
       window.removeEventListener("qaida-cells-changed", onChange);
       window.removeEventListener("qaida-audio-changed", onChange);
+      window.removeEventListener(QAIDA_PROGRESS_EVENT, onProgress);
     };
   }, []);
 
+  // Reopen the lesson on the page the learner left off on.
   useEffect(() => {
-    setIndex(0);
-  }, [pageList]);
+    const resume = lessonId ? getResume() : null;
+    const at = resume && resume.lessonId === lessonId ? pageList.indexOf(resume.page) : -1;
+    setIndex(at >= 0 ? at : 0);
+  }, [pageList, lessonId]);
+
+  useEffect(() => {
+    if (page && lessonId) setResume(lessonId, page);
+  }, [page, lessonId]);
 
   useEffect(() => {
     if (page) void warmQaidaPages(page);
@@ -107,11 +117,13 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
   );
 
   const stopPlayback = useCallback(() => {
+    lessonPlayRef.current = false;
     seqRef.current?.stop();
     seqRef.current = null;
     stopCellAudio();
     setPlayingRow(null);
     setPlayingPage(false);
+    setPlayingLesson(false);
     setActiveKey(null);
     setEchoing(false);
   }, []);
@@ -124,6 +136,7 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
     },
     [stopPlayback],
   );
+
 
   /** Keeps the cell being recited in view during row/page play. */
   const revealCell = useCallback((key: string) => {
