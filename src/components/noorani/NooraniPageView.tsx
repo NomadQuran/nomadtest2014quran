@@ -163,7 +163,7 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
   }, []);
 
   const runSequence = useCallback(
-    (keys: string[], onDone: () => void) => {
+    (keys: string[], onDone: () => void, opts: { loop?: boolean } = {}) => {
       stopPlayback();
       seqRef.current = playQaidaSequence(
         keys,
@@ -171,6 +171,7 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
           rate: RATES[rateIdx],
           repeatEach: REPEATS[repeatIdx],
           echo,
+          loop: opts.loop,
         },
         {
           onCell: (key, state) => {
@@ -208,9 +209,10 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
       runSequence(
         row.map((c) => cellKey(page, c)),
         () => setPlayingRow(null),
+        { loop },
       );
     },
-    [page, runSequence],
+    [loop, page, runSequence],
   );
 
   const playPage = useCallback(() => {
@@ -219,8 +221,9 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
     runSequence(
       rows.flat().map((c) => cellKey(page, c)),
       () => setPlayingPage(false),
+      { loop },
     );
-  }, [page, rows, runSequence]);
+  }, [loop, page, rows, runSequence]);
 
   /**
    * Whole-lesson read-through: walks every page of the lesson in order, turning
