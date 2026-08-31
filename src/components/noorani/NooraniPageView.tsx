@@ -420,6 +420,27 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
 
       {rows.length > 0 ? (
         <>
+          {/* Cell-by-cell progress through the printed page. */}
+          <div className="flex items-center gap-2">
+            <div className="h-1.5 flex-1 rounded-full bg-muted/30 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-emerald-400/70 transition-[width] duration-300"
+                style={{ width: `${pageKeys.length ? (readCount / pageKeys.length) * 100 : 0}%` }}
+              />
+            </div>
+            <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
+              {readCount}/{pageKeys.length} read
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 shrink-0 rounded-full text-[10px] gap-1 text-emerald-400 hover:text-emerald-300"
+              onClick={() => markCellsLearned(pageKeys)}
+            >
+              <CheckCheck className="w-3 h-3" /> Page done
+            </Button>
+          </div>
+
           <div className="flex flex-wrap items-center gap-1.5">
             <Button
               size="sm"
@@ -429,6 +450,35 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
               {playingPage ? <Square className="w-3 h-3" /> : <Play className="w-3 h-3" />}
               {playingPage ? "Stop" : "Play page"}
             </Button>
+
+            {pageList.length > 1 && (
+              <Button
+                variant="outline"
+                size="sm"
+                className={cn(
+                  "h-8 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5",
+                  playingLesson && "border-primary/50 text-primary",
+                )}
+                onClick={() => (playingLesson ? stopPlayback() : playLesson())}
+              >
+                {playingLesson ? <Square className="w-3 h-3" /> : <ListMusic className="w-3 h-3" />}
+                {playingLesson ? "Stop lesson" : "Play lesson"}
+              </Button>
+            )}
+
+            <Button
+              variant="outline"
+              size="sm"
+              className={cn(
+                "h-8 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5",
+                loop && "border-primary/50 text-primary",
+              )}
+              onClick={() => setLoop((l) => !l)}
+              aria-label="Loop"
+            >
+              <RotateCw className="w-3 h-3" /> Loop
+            </Button>
+
 
             <Button
               variant="outline"
