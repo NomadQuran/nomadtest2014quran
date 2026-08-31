@@ -13,12 +13,15 @@ import { ReviewQueue } from "@/components/noorani/ReviewQueue";
 import { Button } from "@/components/ui/button";
 import { NOORANI_CURRICULUM } from "@/data/nooraniCurriculum";
 import { useNoorani } from "@/context/NooraniContext";
-import { BookOpen, ArrowLeft, RotateCcw, Sparkles } from "lucide-react";
+import { BookOpen, ArrowLeft, RotateCcw, Sparkles, PlayCircle } from "lucide-react";
+import { getResume } from "@/lib/qaidaCellProgress";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 export default function NooraniPage() {
-  const [activeLesson, setActiveLesson] = useState(1);
+  // Reopen on the lesson the learner last had open, like the Qa'idah apps do.
+  const [activeLesson, setActiveLesson] = useState(() => getResume()?.lessonId ?? 1);
+  const [resume] = useState(() => getResume());
   const { completedLessons, totalScore, completeLesson, isLessonUnlocked, unlockAll, resetProgress } = useNoorani();
   const navigate = useNavigate();
 
@@ -105,6 +108,17 @@ export default function NooraniPage() {
           completedLessonIds={completedIds}
           totalScore={totalScore}
         />
+
+        {resume && resume.lessonId !== activeLesson && (
+          <Button
+            variant="outline"
+            className="w-full justify-start gap-2 border-primary/30 bg-background/30"
+            onClick={() => setActiveLesson(resume.lessonId)}
+          >
+            <PlayCircle className="w-4 h-4 text-primary" />
+            Continue Lesson {resume.lessonId} — page {resume.page}
+          </Button>
+        )}
 
         <ReviewQueue onSelectLesson={setActiveLesson} />
 

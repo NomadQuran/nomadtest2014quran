@@ -574,7 +574,7 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
 
       <div className="flex items-center justify-between gap-2">
         <p className="text-[10px] text-muted-foreground/70">
-          Record yourself and compare with the reference when a cell has verified audio.
+          Long-press a cell to tick it off as read. Record yourself to compare with the reference when a cell has verified audio.
         </p>
         {activeKey && (
           <Button
