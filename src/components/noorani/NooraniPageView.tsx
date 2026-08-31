@@ -2,13 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
+  CheckCheck,
   ChevronLeft,
   ChevronRight,
   Ear,
+  ListMusic,
   Gauge,
   Mic,
   Play,
   Repeat,
+  RotateCw,
   Square,
   Volume2,
   VolumeX,
@@ -27,11 +30,23 @@ import {
   stopCellAudio,
 } from "@/lib/nooraniCellAudio";
 import { playQaidaSequence, type QaidaSequence } from "@/lib/qaidaPlayer";
+import {
+  QAIDA_PROGRESS_EVENT,
+  getResume,
+  isCellLearned,
+  learnedCount,
+  markCellsLearned,
+  setResume,
+  toggleCellLearned,
+} from "@/lib/qaidaCellProgress";
 import { CellRecorder } from "./CellRecorder";
+
 
 interface NooraniPageViewProps {
   /** Printed page numbers that make up the lesson, in order. */
   pages: number[];
+  /** Used for the resume bookmark, so the lesson reopens where it was left. */
+  lessonId?: number;
 }
 
 const ZOOM_STEPS = [1, 1.5, 2];
@@ -41,26 +56,33 @@ const REPEATS = [1, 2, 3];
 /**
  * The lesson reader: the real printed Qa'idah page, with every mapped cell as a
  * tap target. Tapping a cell highlights it and plays its recitation when a
- * recording verified for that exact cell exists; row and page play walk the
- * cells with the highlight gliding across, optionally leaving an echo gap so the
- * learner repeats after the reciter — the Qa'idah teaching loop.
+ * recording verified for that exact cell exists; row, page and whole-lesson play
+ * walk the cells with the highlight gliding across, optionally looping or
+ * leaving an echo gap so the learner repeats after the reciter — the Qa'idah
+ * teaching loop. Long-pressing a cell ticks it off as read.
  */
-export function NooraniPageView({ pages }: NooraniPageViewProps) {
+export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(0);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [echoing, setEchoing] = useState(false);
   const [playingRow, setPlayingRow] = useState<number | null>(null);
   const [playingPage, setPlayingPage] = useState(false);
+  const [playingLesson, setPlayingLesson] = useState(false);
+  const [loop, setLoop] = useState(false);
   const [rateIdx, setRateIdx] = useState(1);
   const [repeatIdx, setRepeatIdx] = useState(0);
   const [echo, setEcho] = useState(false);
   const [version, setVersion] = useState(0);
+  const [progressVersion, setProgressVersion] = useState(0);
   const [recordKey, setRecordKey] = useState<string | null>(null);
 
   const seqRef = useRef<QaidaSequence | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const cellRefs = useRef(new Map<string, HTMLButtonElement>());
+  const longPressRef = useRef<{ timer?: ReturnType<typeof setTimeout>; fired: boolean }>({ fired: false });
+  const lessonPlayRef = useRef(false);
+
 
   const pageList = useMemo(() => (pages.length ? pages : []), [pages]);
   const page = pageList[Math.min(index, pageList.length - 1)] ?? pageList[0];
@@ -72,17 +94,27 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
 
   useEffect(() => {
     const onChange = () => setVersion((v) => v + 1);
+    const onProgress = () => setProgressVersion((v) => v + 1);
     window.addEventListener("qaida-cells-changed", onChange);
     window.addEventListener("qaida-audio-changed", onChange);
+    window.addEventListener(QAIDA_PROGRESS_EVENT, onProgress);
     return () => {
       window.removeEventListener("qaida-cells-changed", onChange);
       window.removeEventListener("qaida-audio-changed", onChange);
+      window.removeEventListener(QAIDA_PROGRESS_EVENT, onProgress);
     };
   }, []);
 
+  // Reopen the lesson on the page the learner left off on.
   useEffect(() => {
-    setIndex(0);
-  }, [pageList]);
+    const resume = lessonId ? getResume() : null;
+    const at = resume && resume.lessonId === lessonId ? pageList.indexOf(resume.page) : -1;
+    setIndex(at >= 0 ? at : 0);
+  }, [pageList, lessonId]);
+
+  useEffect(() => {
+    if (page && lessonId) setResume(lessonId, page);
+  }, [page, lessonId]);
 
   useEffect(() => {
     if (page) void warmQaidaPages(page);
@@ -98,11 +130,13 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
   );
 
   const stopPlayback = useCallback(() => {
+    lessonPlayRef.current = false;
     seqRef.current?.stop();
     seqRef.current = null;
     stopCellAudio();
     setPlayingRow(null);
     setPlayingPage(false);
+    setPlayingLesson(false);
     setActiveKey(null);
     setEchoing(false);
   }, []);
@@ -116,6 +150,7 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
     [stopPlayback],
   );
 
+
   /** Keeps the cell being recited in view during row/page play. */
   const revealCell = useCallback((key: string) => {
     const node = cellRefs.current.get(key);
@@ -128,7 +163,7 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
   }, []);
 
   const runSequence = useCallback(
-    (keys: string[], onDone: () => void) => {
+    (keys: string[], onDone: () => void, opts: { loop?: boolean } = {}) => {
       stopPlayback();
       seqRef.current = playQaidaSequence(
         keys,
@@ -136,6 +171,7 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
           rate: RATES[rateIdx],
           repeatEach: REPEATS[repeatIdx],
           echo,
+          loop: opts.loop,
         },
         {
           onCell: (key, state) => {
@@ -173,9 +209,10 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
       runSequence(
         row.map((c) => cellKey(page, c)),
         () => setPlayingRow(null),
+        { loop },
       );
     },
-    [page, runSequence],
+    [loop, page, runSequence],
   );
 
   const playPage = useCallback(() => {
@@ -184,13 +221,68 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
     runSequence(
       rows.flat().map((c) => cellKey(page, c)),
       () => setPlayingPage(false),
+      { loop },
     );
-  }, [page, rows, runSequence]);
+  }, [loop, page, rows, runSequence]);
+
+  /**
+   * Whole-lesson read-through: walks every page of the lesson in order, turning
+   * the page itself when its cells are done — the "play all" of the Qa'idah apps.
+   */
+  const playLesson = useCallback(() => {
+    if (!pageList.length) return;
+    stopPlayback();
+    lessonPlayRef.current = true;
+    setPlayingLesson(true);
+
+    const step = (at: number) => {
+      if (!lessonPlayRef.current) return;
+      if (at >= pageList.length) {
+        if (loop) return step(0);
+        lessonPlayRef.current = false;
+        setPlayingLesson(false);
+        return;
+      }
+      setIndex(at);
+      const target = pageList[at];
+      const keys = getPageRows(target)
+        .flat()
+        .map((c) => cellKey(target, c));
+      if (!keys.length) return step(at + 1);
+      runSequence(keys, () => step(at + 1));
+    };
+
+    step(index);
+  }, [index, loop, pageList, runSequence, stopPlayback]);
+
+  /** Long press ticks a cell off as read (or un-ticks it). */
+  const startLongPress = useCallback((key: string) => {
+    longPressRef.current.fired = false;
+    longPressRef.current.timer = setTimeout(() => {
+      longPressRef.current.fired = true;
+      toggleCellLearned(key);
+    }, 500);
+  }, []);
+
+  const endLongPress = useCallback(() => {
+    if (longPressRef.current.timer) clearTimeout(longPressRef.current.timer);
+    longPressRef.current.timer = undefined;
+  }, []);
 
   const scale = ZOOM_STEPS[zoom];
   const pageHasAudio = page ? pageHasAnyCellAudio(page) : false;
   const activeHasAudio = hasCellAudio(activeKey);
-  const isBusy = playingPage || playingRow !== null || !!activeKey;
+  const isBusy = playingPage || playingLesson || playingRow !== null || !!activeKey;
+
+  const pageKeys = useMemo(
+    () => (page ? cells.map((c) => cellKey(page, c)) : []),
+    [cells, page],
+  );
+  const readCount = useMemo(
+    () => learnedCount(pageKeys),
+    [pageKeys, progressVersion],
+  );
+
 
   if (!page) return null;
 
@@ -287,6 +379,7 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
           {cells.map((cell) => {
             const key = cellKey(page, cell);
             const isActive = key === activeKey;
+            const isRead = progressVersion >= 0 && isCellLearned(key);
             return (
               <button
                 key={key}
@@ -294,15 +387,29 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
                   if (node) cellRefs.current.set(key, node);
                   else cellRefs.current.delete(key);
                 }}
-                onClick={() => void playCell(cell)}
-                aria-label={`Row ${cell.row}, cell ${cell.col}`}
+                onClick={() => {
+                  // A long press marked the cell — don't also play it.
+                  if (longPressRef.current.fired) {
+                    longPressRef.current.fired = false;
+                    return;
+                  }
+                  void playCell(cell);
+                }}
+                onPointerDown={() => startLongPress(key)}
+                onPointerUp={endLongPress}
+                onPointerLeave={endLongPress}
+                onPointerCancel={endLongPress}
+                onContextMenu={(e) => e.preventDefault()}
+                aria-label={`Row ${cell.row}, cell ${cell.col}${isRead ? " — read" : ""}`}
                 className={cn(
                   "absolute rounded-[3px] transition-[background-color,box-shadow] duration-200 will-change-[background-color]",
                   isActive && echoing
                     ? "bg-emerald-400/25 ring-2 ring-emerald-400 shadow-[0_0_18px_rgba(52,211,153,0.4)]"
                     : isActive
                       ? "bg-amber-400/35 ring-2 ring-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.45)]"
-                      : "bg-transparent hover:bg-primary/15 active:bg-primary/25",
+                      : isRead
+                        ? "bg-emerald-400/10 ring-1 ring-emerald-400/40"
+                        : "bg-transparent hover:bg-primary/15 active:bg-primary/25",
                 )}
                 style={{
                   left: `${cell.x}%`,
@@ -313,11 +420,33 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
               />
             );
           })}
+
         </div>
       </Card>
 
       {rows.length > 0 ? (
         <>
+          {/* Cell-by-cell progress through the printed page. */}
+          <div className="flex items-center gap-2">
+            <div className="h-1.5 flex-1 rounded-full bg-muted/30 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-emerald-400/70 transition-[width] duration-300"
+                style={{ width: `${pageKeys.length ? (readCount / pageKeys.length) * 100 : 0}%` }}
+              />
+            </div>
+            <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
+              {readCount}/{pageKeys.length} read
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 shrink-0 rounded-full text-[10px] gap-1 text-emerald-400 hover:text-emerald-300"
+              onClick={() => markCellsLearned(pageKeys)}
+            >
+              <CheckCheck className="w-3 h-3" /> Page done
+            </Button>
+          </div>
+
           <div className="flex flex-wrap items-center gap-1.5">
             <Button
               size="sm"
@@ -327,6 +456,35 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
               {playingPage ? <Square className="w-3 h-3" /> : <Play className="w-3 h-3" />}
               {playingPage ? "Stop" : "Play page"}
             </Button>
+
+            {pageList.length > 1 && (
+              <Button
+                variant="outline"
+                size="sm"
+                className={cn(
+                  "h-8 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5",
+                  playingLesson && "border-primary/50 text-primary",
+                )}
+                onClick={() => (playingLesson ? stopPlayback() : playLesson())}
+              >
+                {playingLesson ? <Square className="w-3 h-3" /> : <ListMusic className="w-3 h-3" />}
+                {playingLesson ? "Stop lesson" : "Play lesson"}
+              </Button>
+            )}
+
+            <Button
+              variant="outline"
+              size="sm"
+              className={cn(
+                "h-8 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5",
+                loop && "border-primary/50 text-primary",
+              )}
+              onClick={() => setLoop((l) => !l)}
+              aria-label="Loop"
+            >
+              <RotateCw className="w-3 h-3" /> Loop
+            </Button>
+
 
             <Button
               variant="outline"
@@ -416,7 +574,7 @@ export function NooraniPageView({ pages }: NooraniPageViewProps) {
 
       <div className="flex items-center justify-between gap-2">
         <p className="text-[10px] text-muted-foreground/70">
-          Record yourself and compare with the reference when a cell has verified audio.
+          Long-press a cell to tick it off as read. Record yourself to compare with the reference when a cell has verified audio.
         </p>
         {activeKey && (
           <Button

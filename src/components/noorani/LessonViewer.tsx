@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BookMarked, Lock, Target, Trophy } from "lucide-react";
+import { BookMarked, Dumbbell, Lock, PenLine, Target, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NooraniPageView } from "./NooraniPageView";
 import { QaidaLessonTest } from "./QaidaLessonTest";
+import { QaidaWriting } from "./QaidaWriting";
+import { DRILL_LABEL, DrillRenderer } from "./drills/DrillRenderer";
+import { NOORANI_DRILLS } from "@/data/nooraniDrills";
 import type { NooraniLesson } from "@/data/nooraniCurriculum";
 import { NOORANI_LESSON_PAGES } from "@/data/nooraniPages.generated";
 
@@ -15,9 +18,14 @@ interface LessonViewerProps {
   onComplete?: () => void;
 }
 
+type Tab = "book" | "write" | "drills" | "test";
+
 export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonViewerProps) {
-  const [activeTab, setActiveTab] = useState<"book" | "test">("book");
+  const [activeTab, setActiveTab] = useState<Tab>("book");
+  const [drillIndex, setDrillIndex] = useState(0);
   const bookPages = NOORANI_LESSON_PAGES[lesson.id] ?? [];
+  const drills = useMemo(() => NOORANI_DRILLS[lesson.id] ?? [], [lesson.id]);
+  const drill = drills[Math.min(drillIndex, Math.max(0, drills.length - 1))];
 
   if (isLocked) {
     return (
@@ -42,13 +50,41 @@ export function LessonViewer({ lesson, isLocked = false, onComplete }: LessonVie
       </div>
 
       <div className="flex gap-1 bg-muted/20 p-1 rounded-lg">
-        <Button variant={activeTab === "book" ? "secondary" : "ghost"} className="flex-1 h-9 text-xs" onClick={() => setActiveTab("book")}><BookMarked className="w-3.5 h-3.5 mr-1.5" /> Book {bookPages.length ? `· ${bookPages.length}` : ""}</Button>
-        <Button variant={activeTab === "test" ? "secondary" : "ghost"} className="flex-1 h-9 text-xs" onClick={() => setActiveTab("test")}><Trophy className="w-3.5 h-3.5 mr-1.5" /> Test</Button>
+        <Button variant={activeTab === "book" ? "secondary" : "ghost"} className="flex-1 h-9 px-1 text-[11px]" onClick={() => setActiveTab("book")}><BookMarked className="w-3.5 h-3.5 mr-1" /> Book{bookPages.length ? ` ${bookPages.length}` : ""}</Button>
+        <Button variant={activeTab === "write" ? "secondary" : "ghost"} className="flex-1 h-9 px-1 text-[11px]" onClick={() => setActiveTab("write")}><PenLine className="w-3.5 h-3.5 mr-1" /> Write</Button>
+        {drills.length > 0 && (
+          <Button variant={activeTab === "drills" ? "secondary" : "ghost"} className="flex-1 h-9 px-1 text-[11px]" onClick={() => setActiveTab("drills")}><Dumbbell className="w-3.5 h-3.5 mr-1" /> Drills</Button>
+        )}
+        <Button variant={activeTab === "test" ? "secondary" : "ghost"} className="flex-1 h-9 px-1 text-[11px]" onClick={() => setActiveTab("test")}><Trophy className="w-3.5 h-3.5 mr-1" /> Test</Button>
       </div>
 
       <div className={cn("space-y-4", activeTab === "book" && "animate-fade-in-up")}>
-        {activeTab === "book" && bookPages.length > 0 && <NooraniPageView pages={bookPages} />}
+        {activeTab === "book" && bookPages.length > 0 && <NooraniPageView lessonId={lesson.id} pages={bookPages} />}
         {activeTab === "book" && bookPages.length === 0 && <Card className="card-frosted border-border/40 p-5 text-sm text-muted-foreground">Book pages for this lesson are being prepared.</Card>}
+        {activeTab === "write" && <QaidaWriting lesson={lesson} />}
+        {activeTab === "drills" && drill && (
+          <div className="space-y-3">
+            {drills.length > 1 && (
+              <div className="flex flex-wrap gap-1.5">
+                {drills.map((d, i) => (
+                  <Button
+                    key={`${d.kind}-${i}`}
+                    variant="outline"
+                    size="sm"
+                    className={cn(
+                      "h-8 rounded-full border-border/40 bg-background/30 text-[11px]",
+                      i === drillIndex && "border-primary/50 text-primary",
+                    )}
+                    onClick={() => setDrillIndex(i)}
+                  >
+                    {DRILL_LABEL[d.kind]}
+                  </Button>
+                ))}
+              </div>
+            )}
+            <DrillRenderer key={`${lesson.id}-${drillIndex}`} drill={drill} lessonId={lesson.id} />
+          </div>
+        )}
         {activeTab === "test" && <QaidaLessonTest lessonId={lesson.id} onComplete={onComplete ? () => onComplete() : undefined} />}
       </div>
 
