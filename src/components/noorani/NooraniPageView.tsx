@@ -10,6 +10,8 @@ import {
   Gauge,
   Mic,
   Play,
+  Maximize2,
+  Minimize2,
   Repeat,
   RotateCw,
   Square,
@@ -39,6 +41,7 @@ import {
   setResume,
   toggleCellLearned,
 } from "@/lib/qaidaCellProgress";
+import { useHideBottomNav } from "@/hooks/useHideBottomNav";
 import { CellRecorder } from "./CellRecorder";
 
 
@@ -335,6 +338,15 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
           <Button
             variant="ghost"
             size="icon"
+            className={cn("h-9 w-9 rounded-full", fullscreen && "text-primary")}
+            aria-label={fullscreen ? "Exit full screen" : "Full screen"}
+            onClick={() => setFullscreen((f) => !f)}
+          >
+            {fullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             className="h-9 w-9 rounded-full"
             disabled={zoom === 0}
             aria-label="Zoom out"
@@ -368,7 +380,10 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
 
       <Card
         ref={scrollRef}
-        className="card-frosted border-border/40 overflow-auto scrollbar-none p-2 max-h-[70vh]"
+        className={cn(
+          "card-frosted border-border/40 overflow-auto scrollbar-none p-2",
+          fullscreen ? "max-h-[82vh] bg-transparent border-0 shadow-none p-0" : "max-h-[70vh]",
+        )}
       >
         <div
           className="relative mx-auto origin-top"
