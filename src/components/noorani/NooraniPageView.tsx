@@ -287,8 +287,14 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
   if (!page) return null;
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
+    <div
+      className={cn(
+        "space-y-3",
+        fullscreen &&
+          "fixed inset-0 z-[150] overflow-y-auto scrollbar-none bg-background/95 backdrop-blur-xl px-3 pt-[env(safe-area-inset-top)] pb-6",
+      )}
+    >
+      <div className={cn("flex items-center justify-between gap-2", fullscreen && "pt-3")}>
         {/* Right-to-left book: the right chevron steps backwards. */}
         <div className="flex items-center gap-1">
           <Button
