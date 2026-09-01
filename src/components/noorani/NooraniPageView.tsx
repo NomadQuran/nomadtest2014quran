@@ -297,7 +297,7 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
       className={cn(
         "space-y-3",
         fullscreen &&
-          "fixed inset-0 z-[150] overflow-y-auto scrollbar-none bg-background/95 backdrop-blur-xl px-3 pt-[env(safe-area-inset-top)] pb-6",
+          "fixed inset-0 z-[150] flex min-h-[100dvh] flex-col overflow-y-auto scrollbar-none bg-background/95 px-3 pt-[env(safe-area-inset-top)] pb-6 backdrop-blur-xl",
       )}
     >
       <div className={cn("flex items-center justify-between gap-2", fullscreen && "pt-3")}>
@@ -382,7 +382,9 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
         ref={scrollRef}
         className={cn(
           "card-frosted border-border/40 overflow-auto scrollbar-none p-2",
-          fullscreen ? "max-h-[82vh] bg-transparent border-0 shadow-none p-0" : "max-h-[70vh]",
+          fullscreen
+            ? "max-h-[82dvh] shrink-0 bg-transparent border-0 shadow-none p-0"
+            : "max-h-[70vh]",
         )}
       >
         <div
