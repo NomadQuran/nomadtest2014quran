@@ -128,13 +128,22 @@ export default function NooraniPage() {
         <ResourceLibrary />
 
         {unlockAll && (
-          <Button
-            variant="outline"
-            className="w-full border-primary/30 bg-background/30"
-            onClick={() => navigate("/admin/noorani-audio")}
-          >
-            Open audio timing tool
-          </Button>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <Button
+              variant="outline"
+              className="w-full border-primary/30 bg-background/30"
+              onClick={() => navigate("/admin/noorani-annotator")}
+            >
+              Open annotation boxes
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full border-primary/30 bg-background/30"
+              onClick={() => navigate("/admin/noorani-audio")}
+            >
+              Open audio timing tool
+            </Button>
+          </div>
         )}
 
         <LessonSelector

@@ -10,6 +10,8 @@ import {
   Gauge,
   Mic,
   Play,
+  Maximize2,
+  Minimize2,
   Repeat,
   RotateCw,
   Square,
@@ -39,6 +41,7 @@ import {
   setResume,
   toggleCellLearned,
 } from "@/lib/qaidaCellProgress";
+import { useHideBottomNav } from "@/hooks/useHideBottomNav";
 import { CellRecorder } from "./CellRecorder";
 
 
@@ -76,6 +79,9 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
   const [version, setVersion] = useState(0);
   const [progressVersion, setProgressVersion] = useState(0);
   const [recordKey, setRecordKey] = useState<string | null>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  useHideBottomNav(fullscreen);
 
   const seqRef = useRef<QaidaSequence | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -287,8 +293,14 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
   if (!page) return null;
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
+    <div
+      className={cn(
+        "space-y-3",
+        fullscreen &&
+          "fixed inset-0 z-[150] flex min-h-[100dvh] flex-col overflow-y-auto scrollbar-none bg-background/95 px-3 pt-[env(safe-area-inset-top)] pb-6 backdrop-blur-xl",
+      )}
+    >
+      <div className={cn("flex items-center justify-between gap-2", fullscreen && "pt-3")}>
         {/* Right-to-left book: the right chevron steps backwards. */}
         <div className="flex items-center gap-1">
           <Button
@@ -326,6 +338,15 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
           <Button
             variant="ghost"
             size="icon"
+            className={cn("h-9 w-9 rounded-full", fullscreen && "text-primary")}
+            aria-label={fullscreen ? "Exit full screen" : "Full screen"}
+            onClick={() => setFullscreen((f) => !f)}
+          >
+            {fullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             className="h-9 w-9 rounded-full"
             disabled={zoom === 0}
             aria-label="Zoom out"
@@ -359,7 +380,12 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
 
       <Card
         ref={scrollRef}
-        className="card-frosted border-border/40 overflow-auto scrollbar-none p-2 max-h-[70vh]"
+        className={cn(
+          "card-frosted border-border/40 overflow-auto scrollbar-none p-2",
+          fullscreen
+            ? "max-h-[82dvh] shrink-0 bg-transparent border-0 shadow-none p-0"
+            : "max-h-[70vh]",
+        )}
       >
         <div
           className="relative mx-auto origin-top"
