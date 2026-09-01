@@ -76,6 +76,9 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
   const [version, setVersion] = useState(0);
   const [progressVersion, setProgressVersion] = useState(0);
   const [recordKey, setRecordKey] = useState<string | null>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  useHideBottomNav(fullscreen);
 
   const seqRef = useRef<QaidaSequence | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
