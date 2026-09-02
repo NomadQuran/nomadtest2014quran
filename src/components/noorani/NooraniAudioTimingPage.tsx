@@ -478,6 +478,14 @@ export default function NooraniAudioTimingPage() {
               </Button>
             </div>
             <Button
+              variant="outline"
+              size="sm"
+              className="w-full"
+              onClick={chainStarts}
+            >
+              Chain starts to previous ends
+            </Button>
+            <Button
               variant="ghost"
               size="sm"
               className="w-full"
@@ -491,6 +499,7 @@ export default function NooraniAudioTimingPage() {
             >
               <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Clear timing
             </Button>
+
           </Card>
         </div>
       </main>
