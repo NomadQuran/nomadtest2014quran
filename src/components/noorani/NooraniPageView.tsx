@@ -283,14 +283,23 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
 
   if (!page) return null;
 
-  return (
+  const body = (
     <div
       className={cn(
         "space-y-3",
         fullscreen &&
-          "fixed inset-0 z-[150] flex min-h-[100dvh] flex-col overflow-y-auto scrollbar-none bg-background/95 px-3 pt-[env(safe-area-inset-top)] pb-6 backdrop-blur-xl",
+          "fixed inset-0 z-[300] flex h-[100dvh] w-screen flex-col gap-2 space-y-0 overflow-hidden bg-background px-2 backdrop-blur-xl",
       )}
+      style={
+        fullscreen
+          ? {
+              paddingTop: "calc(env(safe-area-inset-top) + 0.5rem)",
+              paddingBottom: "calc(env(safe-area-inset-bottom) + 0.5rem)",
+            }
+          : undefined
+      }
     >
+
       <div className={cn("flex items-center justify-between gap-2", fullscreen && "pt-3")}>
         {/* Right-to-left book: the right chevron steps backwards. */}
         <div className="flex items-center gap-1">
