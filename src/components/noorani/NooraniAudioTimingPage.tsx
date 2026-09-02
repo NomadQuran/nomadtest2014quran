@@ -255,8 +255,10 @@ export default function NooraniAudioTimingPage() {
     setSelectedKey(next);
     setStart(String(boundary));
     setEnd(String(Math.round((boundary + 1) * 100) / 100));
+  };
 
   /**
+
    * Repairs pages marked before the carry-over fix: every cell that starts at 0
    * (other than the first) is re-anchored to the previous cell's end, so cells
    * play only their own window instead of the whole track up to that point.
