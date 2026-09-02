@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -283,14 +285,23 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
 
   if (!page) return null;
 
-  return (
+  const body = (
     <div
       className={cn(
         "space-y-3",
         fullscreen &&
-          "fixed inset-0 z-[150] flex min-h-[100dvh] flex-col overflow-y-auto scrollbar-none bg-background/95 px-3 pt-[env(safe-area-inset-top)] pb-6 backdrop-blur-xl",
+          "fixed inset-0 z-[300] flex h-[100dvh] w-screen flex-col gap-2 space-y-0 overflow-hidden bg-background px-2 backdrop-blur-xl",
       )}
+      style={
+        fullscreen
+          ? {
+              paddingTop: "calc(env(safe-area-inset-top) + 0.5rem)",
+              paddingBottom: "calc(env(safe-area-inset-bottom) + 0.5rem)",
+            }
+          : undefined
+      }
     >
+
       <div className={cn("flex items-center justify-between gap-2", fullscreen && "pt-3")}>
         {/* Right-to-left book: the right chevron steps backwards. */}
         <div className="flex items-center gap-1">
@@ -374,9 +385,10 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
         className={cn(
           "card-frosted border-border/40 overflow-auto scrollbar-none p-2",
           fullscreen
-            ? "max-h-[82dvh] shrink-0 bg-transparent border-0 shadow-none p-0"
+            ? "min-h-0 flex-1 rounded-none border-0 bg-transparent p-0 shadow-none"
             : "max-h-[70vh]",
         )}
+
       >
         <div
           className="relative mx-auto origin-top"
@@ -549,45 +561,55 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
         </p>
       )}
 
-      <p className="text-[10px] text-muted-foreground flex items-start gap-1.5">
-        {echoing ? (
-          <>
-            <Mic className="w-3 h-3 mt-0.5 shrink-0 text-emerald-400" /> Your turn — repeat this cell
-          </>
-        ) : activeHasAudio ? (
-          <>
-            <Volume2 className="w-3 h-3 mt-0.5 shrink-0" /> Playing the verified recording for this cell
-          </>
-        ) : (
-          <>
-            <VolumeX className="w-3 h-3 mt-0.5 shrink-0" />
-            {pageHasAudio
-              ? "This cell has no verified recording yet — tapping highlights it so you can read along."
-              : "Recitation for this page is not available yet. Tapping or playing walks the cells so you can read along at a steady pace."}
-          </>
-        )}
-      </p>
-
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[10px] text-muted-foreground/70">
-          Long-press a cell to tick it off as read. Record yourself to compare with the reference when a cell has verified audio.
+      {!fullscreen && (
+        <p className="text-[10px] text-muted-foreground flex items-start gap-1.5">
+          {echoing ? (
+            <>
+              <Mic className="w-3 h-3 mt-0.5 shrink-0 text-emerald-400" /> Your turn — repeat this cell
+            </>
+          ) : activeHasAudio ? (
+            <>
+              <Volume2 className="w-3 h-3 mt-0.5 shrink-0" /> Playing the verified recording for this cell
+            </>
+          ) : (
+            <>
+              <VolumeX className="w-3 h-3 mt-0.5 shrink-0" />
+              {pageHasAudio
+                ? "This cell has no verified recording yet — tapping highlights it so you can read along."
+                : "Recitation for this page is not available yet. Tapping or playing walks the cells so you can read along at a steady pace."}
+            </>
+          )}
         </p>
-        {activeKey && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 shrink-0 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5"
-            onClick={() => setRecordKey(activeKey)}
-            disabled={!activeHasAudio}
-          >
-            <Mic className="w-3 h-3" /> Record
-          </Button>
-        )}
-      </div>
+      )}
+
+      {!fullscreen && (
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[10px] text-muted-foreground/70">
+            Long-press a cell to tick it off as read. Record yourself to compare with the reference when a cell has verified audio.
+          </p>
+          {activeKey && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 shrink-0 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5"
+              onClick={() => setRecordKey(activeKey)}
+              disabled={!activeHasAudio}
+            >
+              <Mic className="w-3 h-3" /> Record
+            </Button>
+          )}
+        </div>
+      )}
 
       {recordKey && (
         <CellRecorder cellKey={recordKey} onClose={() => setRecordKey(null)} />
       )}
     </div>
   );
+
+  // Portalled so ancestor transforms/filters can't trap the fixed overlay.
+  return fullscreen && typeof document !== "undefined"
+    ? createPortal(body, document.body)
+    : body;
 }
+
