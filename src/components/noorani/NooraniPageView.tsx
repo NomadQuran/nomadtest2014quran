@@ -559,45 +559,55 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
         </p>
       )}
 
-      <p className="text-[10px] text-muted-foreground flex items-start gap-1.5">
-        {echoing ? (
-          <>
-            <Mic className="w-3 h-3 mt-0.5 shrink-0 text-emerald-400" /> Your turn — repeat this cell
-          </>
-        ) : activeHasAudio ? (
-          <>
-            <Volume2 className="w-3 h-3 mt-0.5 shrink-0" /> Playing the verified recording for this cell
-          </>
-        ) : (
-          <>
-            <VolumeX className="w-3 h-3 mt-0.5 shrink-0" />
-            {pageHasAudio
-              ? "This cell has no verified recording yet — tapping highlights it so you can read along."
-              : "Recitation for this page is not available yet. Tapping or playing walks the cells so you can read along at a steady pace."}
-          </>
-        )}
-      </p>
-
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[10px] text-muted-foreground/70">
-          Long-press a cell to tick it off as read. Record yourself to compare with the reference when a cell has verified audio.
+      {!fullscreen && (
+        <p className="text-[10px] text-muted-foreground flex items-start gap-1.5">
+          {echoing ? (
+            <>
+              <Mic className="w-3 h-3 mt-0.5 shrink-0 text-emerald-400" /> Your turn — repeat this cell
+            </>
+          ) : activeHasAudio ? (
+            <>
+              <Volume2 className="w-3 h-3 mt-0.5 shrink-0" /> Playing the verified recording for this cell
+            </>
+          ) : (
+            <>
+              <VolumeX className="w-3 h-3 mt-0.5 shrink-0" />
+              {pageHasAudio
+                ? "This cell has no verified recording yet — tapping highlights it so you can read along."
+                : "Recitation for this page is not available yet. Tapping or playing walks the cells so you can read along at a steady pace."}
+            </>
+          )}
         </p>
-        {activeKey && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 shrink-0 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5"
-            onClick={() => setRecordKey(activeKey)}
-            disabled={!activeHasAudio}
-          >
-            <Mic className="w-3 h-3" /> Record
-          </Button>
-        )}
-      </div>
+      )}
+
+      {!fullscreen && (
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[10px] text-muted-foreground/70">
+            Long-press a cell to tick it off as read. Record yourself to compare with the reference when a cell has verified audio.
+          </p>
+          {activeKey && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 shrink-0 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5"
+              onClick={() => setRecordKey(activeKey)}
+              disabled={!activeHasAudio}
+            >
+              <Mic className="w-3 h-3" /> Record
+            </Button>
+          )}
+        </div>
+      )}
 
       {recordKey && (
         <CellRecorder cellKey={recordKey} onClose={() => setRecordKey(null)} />
       )}
     </div>
   );
+
+  // Portalled so ancestor transforms/filters can't trap the fixed overlay.
+  return fullscreen && typeof document !== "undefined"
+    ? createPortal(body, document.body)
+    : body;
 }
+
