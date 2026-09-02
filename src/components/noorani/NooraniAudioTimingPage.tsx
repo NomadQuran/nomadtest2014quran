@@ -247,9 +247,15 @@ export default function NooraniAudioTimingPage() {
       toast.success("Last cell on this page marked");
       return;
     }
+    carriedStartRef.current = {
+      key: next,
+      start: boundary,
+      end: Math.round((boundary + 1) * 100) / 100,
+    };
     setSelectedKey(next);
     setStart(String(boundary));
     setEnd(String(Math.round((boundary + 1) * 100) / 100));
+
   };
 
   const nudge = (field: "start" | "end", amount: number) => {
