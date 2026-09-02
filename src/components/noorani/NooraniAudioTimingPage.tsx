@@ -284,7 +284,6 @@ export default function NooraniAudioTimingPage() {
   };
 
 
-  };
 
   const nudge = (field: "start" | "end", amount: number) => {
     const setter = field === "start" ? setStart : setEnd;
