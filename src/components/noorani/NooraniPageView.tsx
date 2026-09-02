@@ -383,9 +383,10 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
         className={cn(
           "card-frosted border-border/40 overflow-auto scrollbar-none p-2",
           fullscreen
-            ? "max-h-[82dvh] shrink-0 bg-transparent border-0 shadow-none p-0"
+            ? "min-h-0 flex-1 rounded-none border-0 bg-transparent p-0 shadow-none"
             : "max-h-[70vh]",
         )}
+
       >
         <div
           className="relative mx-auto origin-top"
