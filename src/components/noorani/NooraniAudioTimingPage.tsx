@@ -119,12 +119,24 @@ export default function NooraniAudioTimingPage() {
   const selectedIndex = selectedKey ? keys.indexOf(selectedKey) : -1;
   const selected = selectedIndex >= 0 ? cells[selectedIndex] : undefined;
 
+  // Set by "Mark end → next cell" so the carried-over start is not overwritten
+  // by the slice-loading effect below when the selection advances.
+  const carriedStartRef = useRef<{ key: string; start: number; end: number } | null>(null);
+
   useEffect(() => {
     if (!selectedKey) return;
+    const carried = carriedStartRef.current;
+    if (carried && carried.key === selectedKey) {
+      carriedStartRef.current = null;
+      setStart(String(carried.start));
+      setEnd(String(carried.end));
+      return;
+    }
     const slice = getCellSlice(selectedKey);
     setStart(String(slice?.start ?? 0));
     setEnd(String(slice?.end ?? 1));
   }, [selectedKey]);
+
 
   const chooseCatalogTrack = (lessonId: number) => {
     const track = QAIDA_LESSON_AUDIO.find((item) => item.lesson === lessonId);
@@ -235,10 +247,43 @@ export default function NooraniAudioTimingPage() {
       toast.success("Last cell on this page marked");
       return;
     }
+    carriedStartRef.current = {
+      key: next,
+      start: boundary,
+      end: Math.round((boundary + 1) * 100) / 100,
+    };
     setSelectedKey(next);
     setStart(String(boundary));
     setEnd(String(Math.round((boundary + 1) * 100) / 100));
   };
+
+  /**
+
+   * Repairs pages marked before the carry-over fix: every cell that starts at 0
+   * (other than the first) is re-anchored to the previous cell's end, so cells
+   * play only their own window instead of the whole track up to that point.
+   */
+  const chainStarts = () => {
+    let previousEnd = 0;
+    let fixed = 0;
+    for (const key of keys) {
+      const slice = getCellSlice(key);
+      if (!slice) continue;
+      if (slice.start !== previousEnd && slice.end > previousEnd) {
+        setCellSlice(key, { start: previousEnd, end: slice.end });
+        fixed++;
+      }
+      previousEnd = slice.end;
+    }
+    if (selectedKey) {
+      const slice = getCellSlice(selectedKey);
+      setStart(String(slice?.start ?? 0));
+      setEnd(String(slice?.end ?? 1));
+    }
+    toast.success(fixed ? `Re-anchored ${fixed} cell timings` : "All timings already chained");
+  };
+
+
 
   const nudge = (field: "start" | "end", amount: number) => {
     const setter = field === "start" ? setStart : setEnd;
@@ -460,6 +505,14 @@ export default function NooraniAudioTimingPage() {
               </Button>
             </div>
             <Button
+              variant="outline"
+              size="sm"
+              className="w-full"
+              onClick={chainStarts}
+            >
+              Chain starts to previous ends
+            </Button>
+            <Button
               variant="ghost"
               size="sm"
               className="w-full"
@@ -473,6 +526,7 @@ export default function NooraniAudioTimingPage() {
             >
               <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Clear timing
             </Button>
+
           </Card>
         </div>
       </main>
