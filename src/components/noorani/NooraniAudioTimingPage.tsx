@@ -256,6 +256,32 @@ export default function NooraniAudioTimingPage() {
     setStart(String(boundary));
     setEnd(String(Math.round((boundary + 1) * 100) / 100));
 
+  /**
+   * Repairs pages marked before the carry-over fix: every cell that starts at 0
+   * (other than the first) is re-anchored to the previous cell's end, so cells
+   * play only their own window instead of the whole track up to that point.
+   */
+  const chainStarts = () => {
+    let previousEnd = 0;
+    let fixed = 0;
+    for (const key of keys) {
+      const slice = getCellSlice(key);
+      if (!slice) continue;
+      if (slice.start !== previousEnd && slice.end > previousEnd) {
+        setCellSlice(key, { start: previousEnd, end: slice.end });
+        fixed++;
+      }
+      previousEnd = slice.end;
+    }
+    if (selectedKey) {
+      const slice = getCellSlice(selectedKey);
+      setStart(String(slice?.start ?? 0));
+      setEnd(String(slice?.end ?? 1));
+    }
+    toast.success(fixed ? `Re-anchored ${fixed} cell timings` : "All timings already chained");
+  };
+
+
   };
 
   const nudge = (field: "start" | "end", amount: number) => {
