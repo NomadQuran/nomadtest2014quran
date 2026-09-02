@@ -217,6 +217,13 @@ const NooraniAnnotatorPage: React.FC = () => {
           </Button>
         </div>
 
+        <div className="max-w-4xl mx-auto px-4 pb-2">
+          <Button size="sm" className="w-full gap-2" disabled={saving} onClick={save}>
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            Save page {page} for everyone
+          </Button>
+        </div>
+
         <div className="max-w-4xl mx-auto px-4 pb-3 grid grid-cols-2 md:grid-cols-3 gap-2 items-end">
           <div>
             <label className="text-xs text-muted-foreground">Page</label>
