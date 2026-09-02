@@ -119,12 +119,24 @@ export default function NooraniAudioTimingPage() {
   const selectedIndex = selectedKey ? keys.indexOf(selectedKey) : -1;
   const selected = selectedIndex >= 0 ? cells[selectedIndex] : undefined;
 
+  // Set by "Mark end → next cell" so the carried-over start is not overwritten
+  // by the slice-loading effect below when the selection advances.
+  const carriedStartRef = useRef<{ key: string; start: number; end: number } | null>(null);
+
   useEffect(() => {
     if (!selectedKey) return;
+    const carried = carriedStartRef.current;
+    if (carried && carried.key === selectedKey) {
+      carriedStartRef.current = null;
+      setStart(String(carried.start));
+      setEnd(String(carried.end));
+      return;
+    }
     const slice = getCellSlice(selectedKey);
     setStart(String(slice?.start ?? 0));
     setEnd(String(slice?.end ?? 1));
   }, [selectedKey]);
+
 
   const chooseCatalogTrack = (lessonId: number) => {
     const track = QAIDA_LESSON_AUDIO.find((item) => item.lesson === lessonId);
