@@ -39,6 +39,7 @@ const NooraniAnnotatorPage: React.FC = () => {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [row, setRow] = useState("1");
   const [dragging, setDragging] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const imgRef = useRef<HTMLDivElement>(null);
   const [drawStart, setDrawStart] = useState<{ x: number; y: number } | null>(null);
