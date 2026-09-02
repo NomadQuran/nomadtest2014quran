@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, RotateCcw, Shield, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, RotateCcw, Save, Shield, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/context/ProfileContext";
@@ -39,6 +39,7 @@ const NooraniAnnotatorPage: React.FC = () => {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [row, setRow] = useState("1");
   const [dragging, setDragging] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const imgRef = useRef<HTMLDivElement>(null);
   const [drawStart, setDrawStart] = useState<{ x: number; y: number } | null>(null);
@@ -71,6 +72,19 @@ const NooraniAnnotatorPage: React.FC = () => {
   const persist = (next: NooraniCell[]) => {
     setCells(next);
     setPageCells(page, next);
+  };
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const { publishPageCells } = await import("@/lib/qaidaCloud");
+      await publishPageCells(page, cells);
+      toast.success(`Page ${page} annotations saved for everyone`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not save annotations");
+    } finally {
+      setSaving(false);
+    }
   };
 
   // ── Draw ──────────────────────────────────
@@ -214,6 +228,13 @@ const NooraniAnnotatorPage: React.FC = () => {
           <Button size="sm" variant="outline" className="gap-1"
             onClick={() => { resetPageCells(page); load(); toast.info("Page reset to detection"); }}>
             <RotateCcw className="w-4 h-4" /> Reset
+          </Button>
+        </div>
+
+        <div className="max-w-4xl mx-auto px-4 pb-2">
+          <Button size="sm" className="w-full gap-2" disabled={saving} onClick={save}>
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            Save page {page} for everyone
           </Button>
         </div>
 

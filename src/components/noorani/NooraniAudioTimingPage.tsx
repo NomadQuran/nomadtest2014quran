@@ -23,6 +23,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { NOORANI_PAGES } from "@/data/nooraniPages.generated";
 import { QAIDA_LESSON_AUDIO } from "@/data/nooraniQaidaAudioCatalog";
 import { cellKey, getPageCells, type NooraniCell } from "@/lib/nooraniCellMap";
+import { publishPageAudio } from "@/lib/qaidaCloud";
 import {
   exportAudioOverrides,
   getCellSlice,
@@ -57,6 +58,7 @@ export default function NooraniAudioTimingPage() {
   const [start, setStart] = useState("0");
   const [end, setEnd] = useState("1");
   const [testing, setTesting] = useState(false);
+  const [publishing, setPublishing] = useState(false);
 
   // ── Continuous track transport ───────────────────────────────────────────
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -162,6 +164,27 @@ export default function NooraniAudioTimingPage() {
     };
     setPageTrack(page, track);
     toast.success(`Saved page ${page} track`);
+  };
+
+  const publishAudio = async () => {
+    if (!url.trim()) {
+      toast.error("Attach a track before publishing audio");
+      return;
+    }
+    setPageTrack(page, {
+      url: url.trim(),
+      source: source.trim() || "Unspecified source",
+      license: "unclear",
+    });
+    setPublishing(true);
+    try {
+      const count = await publishPageAudio(page);
+      toast.success(`Published page ${page} audio and ${count} cell timings`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not publish audio");
+    } finally {
+      setPublishing(false);
+    }
   };
 
   const saveSliceValues = (key: string, from: number, to: number) => {
@@ -374,11 +397,17 @@ export default function NooraniAudioTimingPage() {
             </select>
             <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Verified MP3 URL" />
             <Input value={source} onChange={(e) => setSource(e.target.value)} placeholder="Source / attribution" />
-            <Button variant="outline" className="w-full" onClick={saveTrack}>
-              <Save className="w-3.5 h-3.5 mr-1.5" /> Attach track to page {page}
-            </Button>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Button variant="outline" onClick={saveTrack}>
+                <Save className="w-3.5 h-3.5 mr-1.5" /> Save track locally
+              </Button>
+              <Button onClick={() => void publishAudio()} disabled={publishing}>
+                {publishing ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <Save className="w-3.5 h-3.5 mr-1.5" />}
+                Publish audio
+              </Button>
+            </div>
             <p className="text-[10px] text-muted-foreground">
-              Playback works as soon as a URL is loaded; attaching stores it for the reader.
+              Publish after marking timings so the track and all timings are available to learners on every device.
             </p>
           </Card>
 
