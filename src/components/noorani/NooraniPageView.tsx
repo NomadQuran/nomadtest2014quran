@@ -69,7 +69,6 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
   const [zoom, setZoom] = useState(0);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [echoing, setEchoing] = useState(false);
-  const [playingRow, setPlayingRow] = useState<number | null>(null);
   const [playingPage, setPlayingPage] = useState(false);
   const [playingLesson, setPlayingLesson] = useState(false);
   const [loop, setLoop] = useState(false);
@@ -140,7 +139,6 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
     seqRef.current?.stop();
     seqRef.current = null;
     stopCellAudio();
-    setPlayingRow(null);
     setPlayingPage(false);
     setPlayingLesson(false);
     setActiveKey(null);
@@ -203,22 +201,15 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
       const key = cellKey(page, cell);
       setActiveKey(key);
       const audio = resolveCellAudio(key);
-      if (audio) await playCellAudio(audio, { rate: RATES[rateIdx] });
+      if (!audio) return;
+      const times = REPEATS[repeatIdx];
+      for (let i = 0; i < times; i++) {
+        const ok = await playCellAudio(audio, { rate: RATES[rateIdx] });
+        if (!ok) break;
+      }
+      setActiveKey((k) => (k === key ? null : k));
     },
-    [page, rateIdx, stopPlayback],
-  );
-
-  const playRow = useCallback(
-    (row: NooraniCell[], rowNumber: number) => {
-      if (!page) return;
-      setPlayingRow(rowNumber);
-      runSequence(
-        row.map((c) => cellKey(page, c)),
-        () => setPlayingRow(null),
-        { loop },
-      );
-    },
-    [loop, page, runSequence],
+    [page, rateIdx, repeatIdx, stopPlayback],
   );
 
   const playPage = useCallback(() => {
@@ -278,7 +269,7 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
   const scale = ZOOM_STEPS[zoom];
   const pageHasAudio = page ? pageHasAnyCellAudio(page) : false;
   const activeHasAudio = hasCellAudio(activeKey);
-  const isBusy = playingPage || playingLesson || playingRow !== null || !!activeKey;
+  const isBusy = playingPage || playingLesson || !!activeKey;
 
   const pageKeys = useMemo(
     () => (page ? cells.map((c) => cellKey(page, c)) : []),
@@ -551,27 +542,6 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
             </Button>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {rows.map((row, i) => {
-              const rowNumber = row[0]?.row ?? i + 1;
-              const isPlaying = playingRow === rowNumber;
-              return (
-                <Button
-                  key={rowNumber}
-                  variant="outline"
-                  size="sm"
-                  className={cn(
-                    "h-8 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5",
-                    isPlaying && "border-primary/50 text-primary",
-                  )}
-                  onClick={() => (isPlaying ? stopPlayback() : playRow(row, rowNumber))}
-                >
-                  <Play className="w-3 h-3" />
-                  Row {rowNumber}
-                </Button>
-              );
-            })}
-          </div>
         </>
       ) : (
         <p className="text-[11px] text-muted-foreground">
