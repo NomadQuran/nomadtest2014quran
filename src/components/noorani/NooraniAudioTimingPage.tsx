@@ -61,7 +61,7 @@ export default function NooraniAudioTimingPage() {
   const [publishing, setPublishing] = useState(false);
 
   // ── Continuous track transport ───────────────────────────────────────────
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -97,7 +97,7 @@ export default function NooraniAudioTimingPage() {
 
   // Keep the transport element in sync with the URL field, no save required.
   useEffect(() => {
-    const el = audioRef.current;
+    const el = audioEl;
     if (!el) return;
     setLoaded(false);
     setPlaying(false);
@@ -109,11 +109,11 @@ export default function NooraniAudioTimingPage() {
     }
     el.src = url.trim();
     el.load();
-  }, [url]);
+  }, [url, audioEl]);
 
   useEffect(() => {
-    if (audioRef.current) audioRef.current.playbackRate = rate;
-  }, [rate, loaded]);
+    if (audioEl) audioEl.playbackRate = rate;
+  }, [rate, loaded, audioEl]);
 
   const keys = useMemo(() => cells.map((cell) => cellKey(page, cell)), [cells, page]);
   const selectedIndex = selectedKey ? keys.indexOf(selectedKey) : -1;
@@ -147,8 +147,8 @@ export default function NooraniAudioTimingPage() {
   };
 
   const toggleTransport = () => {
-    const el = audioRef.current;
-    if (!el || !el.src) {
+    const el = audioEl;
+    if (!el || !url.trim()) {
       toast.error("Load a lesson track first");
       return;
     }
@@ -158,7 +158,7 @@ export default function NooraniAudioTimingPage() {
   };
 
   const seek = (to: number) => {
-    const el = audioRef.current;
+    const el = audioEl;
     if (!el || !loaded) return;
     el.currentTime = Math.max(0, Math.min(duration || 0, to));
     setTime(el.currentTime);
@@ -293,7 +293,7 @@ export default function NooraniAudioTimingPage() {
 
   const test = async () => {
     if (!selectedKey) return;
-    audioRef.current?.pause();
+    audioEl?.pause();
     setTesting(true);
     await playCellAudio(resolveCellAudio(selectedKey), { rate });
     setTesting(false);
@@ -304,7 +304,7 @@ export default function NooraniAudioTimingPage() {
     const from = Number(start);
     const to = Number(end);
     if (!(to > from)) return toast.error("End must be greater than start");
-    audioRef.current?.pause();
+    audioEl?.pause();
     setTesting(true);
     await playCellAudio({ url: url.trim(), start: from, end: to }, { rate });
     setTesting(false);
@@ -342,7 +342,7 @@ export default function NooraniAudioTimingPage() {
   return (
     <div className="min-h-screen pb-40">
       <audio
-        ref={audioRef}
+        ref={setAudioEl}
         preload="auto"
         crossOrigin="anonymous"
         onLoadedMetadata={(e) => {
