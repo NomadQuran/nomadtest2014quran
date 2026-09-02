@@ -639,6 +639,57 @@ export type Database = {
         }
         Relationships: []
       }
+      qaida_cell_maps: {
+        Row: {
+          cells: Json
+          created_at: string
+          page: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          cells?: Json
+          created_at?: string
+          page: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cells?: Json
+          created_at?: string
+          page?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      qaida_page_audio: {
+        Row: {
+          created_at: string
+          page: number
+          slices: Json
+          track: Json | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          page: number
+          slices?: Json
+          track?: Json | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          page?: number
+          slices?: Json
+          track?: Json | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       user_follows: {
         Row: {
           created_at: string
