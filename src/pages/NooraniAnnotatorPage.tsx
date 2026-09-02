@@ -74,6 +74,19 @@ const NooraniAnnotatorPage: React.FC = () => {
     setPageCells(page, next);
   };
 
+  const save = async () => {
+    setSaving(true);
+    try {
+      const { publishPageCells } = await import("@/lib/qaidaCloud");
+      await publishPageCells(page, cells);
+      toast.success(`Page ${page} annotations saved for everyone`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not save annotations");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   // ── Draw ──────────────────────────────────
   const onCanvasPointerDown = (e: React.PointerEvent) => {
     if (mode !== "draw") return;
