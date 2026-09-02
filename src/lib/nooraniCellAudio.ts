@@ -215,9 +215,18 @@ export async function playCellAudio(
     el.onended = () => done(true);
     el.onerror = () => done(false);
     if (audio.end !== undefined) {
+      // A repeat re-plays the same window, so the element can still report the
+      // previous pass's position for a tick or two after the seek. Wait until
+      // playback is actually back inside the window before watching for the end.
+      let entered = false;
       el.ontimeupdate = () => {
         if (mine !== token) return done(false);
-        if (el.currentTime >= (audio.end as number)) done(true);
+        const t = el.currentTime;
+        if (!entered) {
+          if (t < (audio.end as number)) entered = true;
+          return;
+        }
+        if (t >= (audio.end as number)) done(true);
       };
     }
 
