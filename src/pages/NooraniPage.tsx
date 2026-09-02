@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import BackgroundLayer from "@/components/layout/BackgroundLayer";
 
@@ -17,6 +17,7 @@ import { BookOpen, ArrowLeft, RotateCcw, Sparkles, PlayCircle } from "lucide-rea
 import { getResume } from "@/lib/qaidaCellProgress";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { hydrateQaidaCloud } from "@/lib/qaidaCloud";
 
 export default function NooraniPage() {
   // Reopen on the lesson the learner last had open, like the Qa'idah apps do.
@@ -24,6 +25,10 @@ export default function NooraniPage() {
   const [resume] = useState(() => getResume());
   const { completedLessons, totalScore, completeLesson, isLessonUnlocked, unlockAll, resetProgress } = useNoorani();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    void hydrateQaidaCloud();
+  }, []);
 
   const completedIds = completedLessons.map(l => l.lessonId);
   const currentLesson = NOORANI_CURRICULUM.find(l => l.id === activeLesson);
