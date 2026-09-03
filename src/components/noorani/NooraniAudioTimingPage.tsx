@@ -115,6 +115,42 @@ export default function NooraniAudioTimingPage() {
     if (audioEl) audioEl.playbackRate = rate;
   }, [rate, loaded, audioEl]);
 
+  // Bumped whenever a track or timing changes, so the coverage strip stays live.
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const bump = () => setRevision((v) => v + 1);
+    window.addEventListener("qaida-audio-changed", bump);
+    window.addEventListener("qaida-cells-changed", bump);
+    return () => {
+      window.removeEventListener("qaida-audio-changed", bump);
+      window.removeEventListener("qaida-cells-changed", bump);
+    };
+  }, []);
+
+  /** Per-page mapping progress across the whole book, for the coverage strip. */
+  const coverage = useMemo(() => {
+    void revision;
+    return NOORANI_PAGES.map((_, index) => {
+      const pageNumber = index + 1;
+      const pageCells = getPageCells(pageNumber);
+      const marked = pageCells.filter((cell) => getCellSlice(cellKey(pageNumber, cell))).length;
+      return {
+        page: pageNumber,
+        cells: pageCells.length,
+        marked,
+        hasTrack: !!getPageTrack(pageNumber),
+      };
+    });
+  }, [revision]);
+
+  const totals = useMemo(() => {
+    const cellsTotal = coverage.reduce((sum, p) => sum + p.cells, 0);
+    const markedTotal = coverage.reduce((sum, p) => sum + p.marked, 0);
+    const done = coverage.filter((p) => p.cells > 0 && p.marked === p.cells).length;
+    const unmapped = coverage.filter((p) => p.cells === 0).length;
+    return { cellsTotal, markedTotal, done, unmapped };
+  }, [coverage]);
+
   const keys = useMemo(() => cells.map((cell) => cellKey(page, cell)), [cells, page]);
   const selectedIndex = selectedKey ? keys.indexOf(selectedKey) : -1;
   const selected = selectedIndex >= 0 ? cells[selectedIndex] : undefined;
