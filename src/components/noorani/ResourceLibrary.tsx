@@ -107,8 +107,13 @@ export function ResourceLibrary() {
           })}
 
           <p className="text-[10px] text-muted-foreground leading-relaxed pt-1">
-            Freely distributed by its publisher and served from the app. Once you open it the first
-            time it is cached on your device, so it keeps working offline.
+            The book is freely distributed by its publisher and served from the app. Once you open it
+            the first time it is cached on your device, so it keeps working offline.
+          </p>
+          <p className="text-[10px] text-muted-foreground leading-relaxed">
+            Lesson audio is streamed from the Internet Archive and credited to its uploader. The
+            archive item states no licence, so it is used here for study only — no recording in this
+            course is the app&apos;s own work.
           </p>
 
 

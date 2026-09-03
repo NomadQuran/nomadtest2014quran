@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Download,
   Loader2,
   Pause,
@@ -114,6 +116,42 @@ export default function NooraniAudioTimingPage() {
   useEffect(() => {
     if (audioEl) audioEl.playbackRate = rate;
   }, [rate, loaded, audioEl]);
+
+  // Bumped whenever a track or timing changes, so the coverage strip stays live.
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const bump = () => setRevision((v) => v + 1);
+    window.addEventListener("qaida-audio-changed", bump);
+    window.addEventListener("qaida-cells-changed", bump);
+    return () => {
+      window.removeEventListener("qaida-audio-changed", bump);
+      window.removeEventListener("qaida-cells-changed", bump);
+    };
+  }, []);
+
+  /** Per-page mapping progress across the whole book, for the coverage strip. */
+  const coverage = useMemo(() => {
+    void revision;
+    return NOORANI_PAGES.map((_, index) => {
+      const pageNumber = index + 1;
+      const pageCells = getPageCells(pageNumber);
+      const marked = pageCells.filter((cell) => getCellSlice(cellKey(pageNumber, cell))).length;
+      return {
+        page: pageNumber,
+        cells: pageCells.length,
+        marked,
+        hasTrack: !!getPageTrack(pageNumber),
+      };
+    });
+  }, [revision]);
+
+  const totals = useMemo(() => {
+    const cellsTotal = coverage.reduce((sum, p) => sum + p.cells, 0);
+    const markedTotal = coverage.reduce((sum, p) => sum + p.marked, 0);
+    const done = coverage.filter((p) => p.cells > 0 && p.marked === p.cells).length;
+    const unmapped = coverage.filter((p) => p.cells === 0).length;
+    return { cellsTotal, markedTotal, done, unmapped };
+  }, [coverage]);
 
   const keys = useMemo(() => cells.map((cell) => cellKey(page, cell)), [cells, page]);
   const selectedIndex = selectedKey ? keys.indexOf(selectedKey) : -1;
@@ -375,9 +413,77 @@ export default function NooraniAudioTimingPage() {
       </div>
 
       <main className="max-w-5xl mx-auto p-4 grid gap-4 lg:grid-cols-[1fr_320px]">
+        <Card className="card-frosted border-border/40 p-3 lg:col-span-2 space-y-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h2 className="text-sm font-semibold">Book coverage</h2>
+            <span className="text-[11px] text-muted-foreground">
+              {totals.markedTotal}/{totals.cellsTotal} cells timed · {totals.done}/{NOORANI_PAGES.length} pages complete
+              {totals.unmapped > 0 && ` · ${totals.unmapped} pages have no cell boxes yet`}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              className="ml-auto h-7 text-[11px]"
+              onClick={() => navigate("/admin/noorani-annotator")}
+            >
+              Cell boxes
+            </Button>
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {coverage.map((p) => {
+              const state =
+                p.cells === 0
+                  ? "none"
+                  : p.marked === 0
+                    ? "empty"
+                    : p.marked === p.cells
+                      ? "done"
+                      : "partial";
+              return (
+                <button
+                  key={p.page}
+                  type="button"
+                  onClick={() => setPage(p.page)}
+                  title={
+                    p.cells === 0
+                      ? `Page ${p.page} — no cell boxes drawn yet`
+                      : `Page ${p.page} — ${p.marked}/${p.cells} cells timed${p.hasTrack ? ", track attached" : ", no track"}`
+                  }
+                  className={`w-8 h-8 rounded-md text-[11px] font-mono border transition-colors ${
+                    p.page === page ? "ring-2 ring-primary " : ""
+                  }${
+                    state === "done"
+                      ? "border-emerald-400/60 bg-emerald-400/20 text-emerald-200"
+                      : state === "partial"
+                        ? "border-amber-400/60 bg-amber-400/20 text-amber-100"
+                        : state === "empty"
+                          ? "border-border bg-background/40 text-muted-foreground"
+                          : "border-dashed border-border/60 bg-background/20 text-muted-foreground/50"
+                  }`}
+                >
+                  {p.page}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[10px] text-muted-foreground">
+            Green = fully timed, amber = partly timed, plain = boxes drawn but nothing timed, dashed = no cell boxes yet
+            (draw them first in the cell box editor).
+          </p>
+        </Card>
+
         <Card className="card-frosted border-border/40 p-3">
           <div className="flex items-center gap-2 mb-3">
-            <label className="text-xs text-muted-foreground">Page</label>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-8 w-8"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page <= 1}
+              aria-label="Previous page"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </Button>
             <Input
               type="number"
               min={1}
@@ -386,10 +492,21 @@ export default function NooraniAudioTimingPage() {
               onChange={(e) => setPage(Math.max(1, Math.min(NOORANI_PAGES.length, Number(e.target.value) || 1)))}
               className="w-20"
             />
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-8 w-8"
+              onClick={() => setPage((p) => Math.min(NOORANI_PAGES.length, p + 1))}
+              disabled={page >= NOORANI_PAGES.length}
+              aria-label="Next page"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </Button>
             <span className="text-[11px] text-muted-foreground">
               {markedCount}/{cells.length} cells marked
             </span>
           </div>
+
           <div className="relative w-full rounded-lg overflow-hidden bg-background/30">
             <img
               src={NOORANI_PAGES[page - 1]?.imageUrl}

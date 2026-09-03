@@ -37,6 +37,17 @@ export const NOORANI_RESOURCES: NooraniResource[] = [
     url: qaidahPdf.url,
     downloadUrl: qaidahPdf.url,
   },
+  {
+    id: "nurani-qaida-lesson-tapes",
+    title: "Nurani Qaida lesson recordings (17 tapes)",
+    publisher: "Internet Archive — NuraniQaida",
+    language: "Arabic",
+    kind: "audio",
+    quality: "17 lesson tracks, MP3",
+    description:
+      "The teaching tapes the app cuts into per-cell audio, one track per lesson. Streamed and cached from the Internet Archive. The item states no licence, so these are used for study with attribution only and are never presented as the app's own recordings.",
+    url: "https://archive.org/details/NuraniQaida",
+  },
 ];
 
 export const RESOURCE_KIND_LABEL: Record<NooraniResource["kind"], string> = {
