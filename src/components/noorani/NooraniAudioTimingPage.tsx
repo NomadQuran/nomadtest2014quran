@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Download,
   Loader2,
   Pause,
