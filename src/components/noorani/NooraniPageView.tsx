@@ -555,7 +555,18 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
               <Ear className="w-3 h-3" />
               Echo
             </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5"
+              onClick={() => setRecordKey(activeKey ?? pageKeys[0] ?? null)}
+              aria-label="Record yourself"
+            >
+              <Mic className="w-3 h-3" /> Record
+            </Button>
           </div>
+          )}
 
         </>
       ) : (
@@ -564,7 +575,7 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
         </p>
       )}
 
-      {!fullscreen && (
+      {!fullscreen && !recordKey && (
         <p className="text-[10px] text-muted-foreground flex items-start gap-1.5">
           {echoing ? (
             <>
@@ -585,28 +596,12 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
         </p>
       )}
 
-      {!fullscreen && (
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[10px] text-muted-foreground/70">
-            Long-press a cell to tick it off as read. Record yourself to compare with the reference when a cell has verified audio.
-          </p>
-          {activeKey && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 shrink-0 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5"
-              onClick={() => setRecordKey(activeKey)}
-              disabled={!activeHasAudio}
-            >
-              <Mic className="w-3 h-3" /> Record
-            </Button>
-          )}
-        </div>
+      {!fullscreen && !recordKey && (
+        <p className="text-[10px] text-muted-foreground/70">
+          Long-press a cell to tick it off as read. Record yourself to compare with the reference.
+        </p>
       )}
 
-      {recordKey && (
-        <CellRecorder cellKey={recordKey} onClose={() => setRecordKey(null)} />
-      )}
     </div>
   );
 
