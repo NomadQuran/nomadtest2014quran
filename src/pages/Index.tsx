@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import IslamicFrame, { getStoredFrameVariant, FrameVariant, getStoredFrameColor, FrameColor } from '@/components/ui/IslamicFrame';
 import { surahList } from '@/data/surahs';
 import { useQuran } from '@/context/QuranContext';
-import { useVirtualizedList } from '@/hooks/useVirtualizedList';
+
 import NomadMenu from '@/components/home/NomadMenu';
 import { syncBookmarkField } from '@/lib/bookmarkCloudSync';
 
@@ -120,14 +120,10 @@ const Index: React.FC = () => {
     return map;
   }, [progress]);
 
-  // Virtualize the surah list to reduce DOM nodes
-  const { containerRef: virtualContainerRef, visibleRange, shouldVirtualize, spacerTopHeight, spacerBottomHeight } = useVirtualizedList({
-    itemCount: filteredSurahs.length,
-    estimatedItemHeight: 80,
-    overscan: 6,
-    threshold: 30,
-    enabled: true,
-  });
+  // No JS virtualization: on iOS the scroll-driven range updates re-created rows
+  // mid-scroll (visible as stutter). Pure CSS skipping (`content-visibility`)
+  // keeps the DOM stable while still avoiding paint work off-screen — the same
+  // approach that made the inline ayah cards smooth.
 
   // Throttled scroll position save
   useEffect(() => {
@@ -198,30 +194,25 @@ const Index: React.FC = () => {
 
 
           {/* Surah List */}
-          <div ref={virtualContainerRef} className="space-y-3">
-            {shouldVirtualize && <div style={{ height: spacerTopHeight }} />}
-            {(shouldVirtualize
-              ? filteredSurahs.slice(visibleRange.start, visibleRange.end)
-              : filteredSurahs
-            ).map((surah, i) => {
-              const index = shouldVirtualize ? visibleRange.start + i : i;
-              return (
-                <div
-                  key={surah.number}
-                  style={{ contentVisibility: 'auto', containIntrinsicSize: '80px' } as React.CSSProperties}
-                >
-                  <SurahCard
-                    surah={surah}
-                    progress={surahProgressMap.get(surah.number) || 0}
-                    index={index}
-                    isBookmarked={bookmarkedSurahs.has(surah.number)}
-                    onToggleBookmark={toggleBookmark}
-                  />
-                </div>
-
-              );
-            })}
-            {shouldVirtualize && <div style={{ height: spacerBottomHeight }} />}
+          <div className="space-y-3">
+            {filteredSurahs.map((surah, index) => (
+              <div
+                key={surah.number}
+                style={
+                  index < 8
+                    ? undefined
+                    : ({ contentVisibility: 'auto', containIntrinsicSize: '80px' } as React.CSSProperties)
+                }
+              >
+                <SurahCard
+                  surah={surah}
+                  progress={surahProgressMap.get(surah.number) || 0}
+                  index={index}
+                  isBookmarked={bookmarkedSurahs.has(surah.number)}
+                  onToggleBookmark={toggleBookmark}
+                />
+              </div>
+            ))}
           </div>
 
           {filteredSurahs.length === 0 && (
