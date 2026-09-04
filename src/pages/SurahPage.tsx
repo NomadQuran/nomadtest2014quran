@@ -45,7 +45,11 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
   children: React.ReactNode;
 }) => {
   const innerRef = useRef<HTMLDivElement | null>(null);
-  const useCssVirtualization = index >= 12;
+  // Skip painting off-screen verses sooner. iOS Safari repaints the whole
+  // translucent list against the fixed background photo on every scroll frame,
+  // so keeping the painted set small is what makes scrolling smooth there.
+  const useCssVirtualization = index >= 6;
+
 
   const refCb = useCallback((el: HTMLDivElement | null) => {
     innerRef.current = el;
