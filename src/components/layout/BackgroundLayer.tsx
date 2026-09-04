@@ -20,9 +20,14 @@ const FIXED_LAYER: React.CSSProperties = {
   pointerEvents: 'none',
   // Isolate from page content so navigation repaints never invalidate this layer.
   contain: 'strict',
-  transform: 'translateZ(0)',
+  // translate3d + will-change keeps this on its own compositor layer, so iOS
+  // Safari never re-rasterises the photo while translucent cards scroll over it.
+  transform: 'translate3d(0,0,0)',
+  willChange: 'transform',
+  isolation: 'isolate',
   backfaceVisibility: 'hidden',
 };
+
 
 
 const BackgroundLayer: React.FC = () => (

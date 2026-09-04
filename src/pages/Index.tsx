@@ -206,7 +206,10 @@ const Index: React.FC = () => {
             ).map((surah, i) => {
               const index = shouldVirtualize ? visibleRange.start + i : i;
               return (
-                <div key={surah.number}>
+                <div
+                  key={surah.number}
+                  style={{ contentVisibility: 'auto', containIntrinsicSize: '80px' } as React.CSSProperties}
+                >
                   <SurahCard
                     surah={surah}
                     progress={surahProgressMap.get(surah.number) || 0}
@@ -215,6 +218,7 @@ const Index: React.FC = () => {
                     onToggleBookmark={toggleBookmark}
                   />
                 </div>
+
               );
             })}
             {shouldVirtualize && <div style={{ height: spacerBottomHeight }} />}

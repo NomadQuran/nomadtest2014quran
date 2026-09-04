@@ -25,22 +25,27 @@ export function useVirtualizedList({
 
   const updateVisibleRange = useCallback(() => {
     if (!shouldVirtualize || !containerRef.current) return;
-    
+
     const scrollTop = window.scrollY;
     const viewportHeight = window.innerHeight;
     const containerTop = containerRef.current.offsetTop;
-    
-    // Calculate which items are visible
+
+    // Calculate which items are visible, snapped to blocks so the rendered
+    // window only changes every few rows instead of on every scroll frame
+    // (Safari/iOS repaints the whole translucent list on each change).
+    const BLOCK = 5;
     const relativeScrollTop = Math.max(0, scrollTop - containerTop);
-    const startIndex = Math.max(0, Math.floor(relativeScrollTop / estimatedItemHeight) - overscan);
-    const visibleCount = Math.ceil(viewportHeight / estimatedItemHeight) + overscan * 2;
+    const rawStart = Math.floor(relativeScrollTop / estimatedItemHeight) - overscan;
+    const startIndex = Math.max(0, Math.floor(rawStart / BLOCK) * BLOCK);
+    const visibleCount = Math.ceil(viewportHeight / estimatedItemHeight) + overscan * 2 + BLOCK;
     const endIndex = Math.min(itemCount, startIndex + visibleCount);
-    
+
     setVisibleRange(prev => {
       if (prev.start === startIndex && prev.end === endIndex) return prev;
       return { start: startIndex, end: endIndex };
     });
   }, [shouldVirtualize, itemCount, estimatedItemHeight, overscan]);
+
 
   useEffect(() => {
     if (!shouldVirtualize) {
