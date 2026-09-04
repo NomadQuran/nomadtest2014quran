@@ -476,6 +476,9 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
             </Button>
           </div>
 
+          {recordKey ? (
+            <CellRecorder cellKey={recordKey} onClose={() => setRecordKey(null)} />
+          ) : (
           <div className="flex flex-wrap items-center gap-1.5">
             <Button
               size="sm"
