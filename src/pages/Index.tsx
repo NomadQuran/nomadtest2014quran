@@ -120,14 +120,10 @@ const Index: React.FC = () => {
     return map;
   }, [progress]);
 
-  // Virtualize the surah list to reduce DOM nodes
-  const { containerRef: virtualContainerRef, visibleRange, shouldVirtualize, spacerTopHeight, spacerBottomHeight } = useVirtualizedList({
-    itemCount: filteredSurahs.length,
-    estimatedItemHeight: 80,
-    overscan: 6,
-    threshold: 30,
-    enabled: true,
-  });
+  // No JS virtualization: on iOS the scroll-driven range updates re-created rows
+  // mid-scroll (visible as stutter). Pure CSS skipping (`content-visibility`)
+  // keeps the DOM stable while still avoiding paint work off-screen — the same
+  // approach that made the inline ayah cards smooth.
 
   // Throttled scroll position save
   useEffect(() => {
