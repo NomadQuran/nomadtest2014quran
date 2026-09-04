@@ -194,30 +194,25 @@ const Index: React.FC = () => {
 
 
           {/* Surah List */}
-          <div ref={virtualContainerRef} className="space-y-3">
-            {shouldVirtualize && <div style={{ height: spacerTopHeight }} />}
-            {(shouldVirtualize
-              ? filteredSurahs.slice(visibleRange.start, visibleRange.end)
-              : filteredSurahs
-            ).map((surah, i) => {
-              const index = shouldVirtualize ? visibleRange.start + i : i;
-              return (
-                <div
-                  key={surah.number}
-                  style={{ contentVisibility: 'auto', containIntrinsicSize: '80px' } as React.CSSProperties}
-                >
-                  <SurahCard
-                    surah={surah}
-                    progress={surahProgressMap.get(surah.number) || 0}
-                    index={index}
-                    isBookmarked={bookmarkedSurahs.has(surah.number)}
-                    onToggleBookmark={toggleBookmark}
-                  />
-                </div>
-
-              );
-            })}
-            {shouldVirtualize && <div style={{ height: spacerBottomHeight }} />}
+          <div className="space-y-3">
+            {filteredSurahs.map((surah, index) => (
+              <div
+                key={surah.number}
+                style={
+                  index < 8
+                    ? undefined
+                    : ({ contentVisibility: 'auto', containIntrinsicSize: '80px' } as React.CSSProperties)
+                }
+              >
+                <SurahCard
+                  surah={surah}
+                  progress={surahProgressMap.get(surah.number) || 0}
+                  index={index}
+                  isBookmarked={bookmarkedSurahs.has(surah.number)}
+                  onToggleBookmark={toggleBookmark}
+                />
+              </div>
+            ))}
           </div>
 
           {filteredSurahs.length === 0 && (
