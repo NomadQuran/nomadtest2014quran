@@ -16,6 +16,7 @@
  * over the generated slices, so a mis-marked page can be fixed in place.
  */
 
+import { hostedUrl, playableUrl } from "@/lib/qaidaAudioHost";
 import {
   QAIDA_CELL_SLICES,
   QAIDA_PAGE_TRACKS,
