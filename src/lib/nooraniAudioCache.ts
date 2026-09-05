@@ -85,6 +85,7 @@ export async function downloadNooraniAudio(
 }
 
 export async function clearNooraniAudioCache(): Promise<void> {
+  releasePlayableUrls();
   if (!cacheAvailable()) return;
   try {
     await caches.delete(NOORANI_AUDIO_CACHE);
