@@ -151,8 +151,9 @@ export function allCellAudioUrls(): string[] {
     ...Object.values(read<TrackMap>(TRACK_KEY)),
   ];
   for (const t of tracks) urls.push(t.url);
-  return [...new Set(urls)];
+  return [...new Set(urls.map(hostedUrl))];
 }
+
 
 // ── Playback ────────────────────────────────────────────────────────────────
 // One element so overlapping taps never stack voices.
