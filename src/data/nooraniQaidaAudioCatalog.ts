@@ -47,10 +47,12 @@ export const QAIDA_LESSON_AUDIO: QaidaLessonAudioTrack[] = [
 ].map(([lesson, file, durationSeconds]) => ({
   lesson: lesson as number,
   label: file as string,
-  url: archive(file as string),
+  url: hostedLessonUrl(lesson as number),
+  archiveUrl: archive(file as string),
   durationSeconds: durationSeconds as number,
   source,
   license: "unclear" as const,
 }));
+
 
 export const allQaidaLessonAudioUrls = () => QAIDA_LESSON_AUDIO.map((track) => track.url);
