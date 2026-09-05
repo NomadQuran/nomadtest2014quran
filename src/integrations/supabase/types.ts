@@ -393,6 +393,39 @@ export type Database = {
           },
         ]
       }
+      lesson_plans: {
+        Row: {
+          ayahs_per_day: number
+          completed_days: Json
+          created_at: string
+          id: string
+          start_date: string
+          surah_number: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ayahs_per_day?: number
+          completed_days?: Json
+          created_at?: string
+          id?: string
+          start_date?: string
+          surah_number: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ayahs_per_day?: number
+          completed_days?: Json
+          created_at?: string
+          id?: string
+          start_date?: string
+          surah_number?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       memorization_progress: {
         Row: {
           ayah_number: number

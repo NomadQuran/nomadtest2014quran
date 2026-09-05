@@ -717,8 +717,27 @@ const LearnPage: React.FC = () => {
             )}
 
 
+            {/* Lesson Plan builder */}
+            <div className="mb-4">
+              <Button
+                onClick={() => navigate('/plan')}
+                variant="ghost"
+                className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
+                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
+              >
+                <div className="flex items-center gap-4 w-full">
+                  <div className="text-left flex-1">
+                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Lesson Plan</p>
+                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Pick a surah and get a daily schedule with audio</p>
+                  </div>
+                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
+                </div>
+              </Button>
+            </div>
+
             {/* Learn Arabic for Quran Course */}
             <div className="mb-4">
+
               <Button
                 onClick={() => setShowAlphabetCourse(true)}
                 variant="ghost"
