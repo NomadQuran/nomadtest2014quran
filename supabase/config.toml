@@ -1,1 +1,4 @@
 project_id = "kwvwzmaxfowupcnrktfz"
+
+[functions.qaida-audio]
+verify_jwt = false

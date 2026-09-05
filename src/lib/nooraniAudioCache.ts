@@ -6,7 +6,8 @@
 
 import { NOORANI_AUDIO_CACHE } from "@/lib/nooraniAudio";
 import { allCellAudioUrls } from "@/lib/nooraniCellAudio";
-import { allQaidaLessonAudioUrls } from "@/data/nooraniQaidaAudioCatalog";
+import { QAIDA_LESSON_AUDIO, allQaidaLessonAudioUrls } from "@/data/nooraniQaidaAudioCatalog";
+import { hostedUrl, releasePlayableUrls } from "@/lib/qaidaAudioHost";
 
 /** Word clips are tiny (~15 KB); ayah clips are larger, so average generously. */
 const AVG_CLIP_BYTES = 40 * 1024;
@@ -18,13 +19,23 @@ export interface NooraniAudioProgress {
 
 const cacheAvailable = () => typeof caches !== "undefined";
 
-const allAudioUrls = () => [...new Set([...allCellAudioUrls(), ...allQaidaLessonAudioUrls()])];
+const allAudioUrls = () => [
+  ...new Set([...allCellAudioUrls(), ...allQaidaLessonAudioUrls()].map(hostedUrl)),
+];
+
 
 export const totalNooraniClips = () => allAudioUrls().length;
 
 export function estimateNooraniAudioBytes(): number {
-  return totalNooraniClips() * AVG_CLIP_BYTES;
+  // Lesson tapes are ~40 kbps, so seconds × 5 KB is close to the real size.
+  const lessonBytes = QAIDA_LESSON_AUDIO.reduce(
+    (sum, track) => sum + track.durationSeconds * 5 * 1024,
+    0,
+  );
+  const otherClips = Math.max(0, totalNooraniClips() - QAIDA_LESSON_AUDIO.length);
+  return lessonBytes + otherClips * AVG_CLIP_BYTES;
 }
+
 
 export async function getCachedNooraniClipCount(): Promise<number> {
   if (!cacheAvailable()) return 0;
@@ -74,6 +85,7 @@ export async function downloadNooraniAudio(
 }
 
 export async function clearNooraniAudioCache(): Promise<void> {
+  releasePlayableUrls();
   if (!cacheAvailable()) return;
   try {
     await caches.delete(NOORANI_AUDIO_CACHE);

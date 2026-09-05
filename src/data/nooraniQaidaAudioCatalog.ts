@@ -8,10 +8,15 @@
  * Archive.org with redistribution status unclear; keep attribution visible.
  */
 
+import { hostedLessonUrl } from "@/lib/qaidaAudioHost";
+
 export interface QaidaLessonAudioTrack {
   lesson: number;
   label: string;
+  /** Our own hosted copy, served on a stable URL and cacheable for offline use. */
   url: string;
+  /** Original Archive.org location, kept for attribution and re-verification. */
+  archiveUrl: string;
   durationSeconds: number;
   source: string;
   license: "unclear";
@@ -21,6 +26,7 @@ const archive = (file: string) =>
   `https://archive.org/download/NuraniQaida/${encodeURIComponent(file)}`;
 
 const source = "Internet Archive — NuraniQaida";
+
 
 export const QAIDA_LESSON_AUDIO: QaidaLessonAudioTrack[] = [
   [1, "02 - Tape # 1 - qnorania-2A - lesson 1.mp3", 73.77],
@@ -43,10 +49,12 @@ export const QAIDA_LESSON_AUDIO: QaidaLessonAudioTrack[] = [
 ].map(([lesson, file, durationSeconds]) => ({
   lesson: lesson as number,
   label: file as string,
-  url: archive(file as string),
+  url: hostedLessonUrl(lesson as number),
+  archiveUrl: archive(file as string),
   durationSeconds: durationSeconds as number,
   source,
   license: "unclear" as const,
 }));
+
 
 export const allQaidaLessonAudioUrls = () => QAIDA_LESSON_AUDIO.map((track) => track.url);
