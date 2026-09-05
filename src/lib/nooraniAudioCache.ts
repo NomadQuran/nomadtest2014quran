@@ -6,7 +6,7 @@
 
 import { NOORANI_AUDIO_CACHE } from "@/lib/nooraniAudio";
 import { allCellAudioUrls } from "@/lib/nooraniCellAudio";
-import { allQaidaLessonAudioUrls } from "@/data/nooraniQaidaAudioCatalog";
+import { QAIDA_LESSON_AUDIO, allQaidaLessonAudioUrls } from "@/data/nooraniQaidaAudioCatalog";
 import { hostedUrl, releasePlayableUrls } from "@/lib/qaidaAudioHost";
 
 /** Word clips are tiny (~15 KB); ayah clips are larger, so average generously. */
