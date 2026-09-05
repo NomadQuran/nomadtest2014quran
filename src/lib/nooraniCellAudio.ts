@@ -239,18 +239,23 @@ export async function playCellAudio(
       el.play().catch(() => done(false));
     };
 
-    if (el.src !== audio.url) {
-      el.src = audio.url;
-      el.onloadedmetadata = () => {
-        el.onloadedmetadata = null;
+    // Prefers a downloaded copy, so a saved lesson plays with no connection.
+    playableUrl(audio.url).then((src) => {
+      if (mine !== token) return done(false);
+      if (el.src !== src) {
+        el.src = src;
+        el.onloadedmetadata = () => {
+          el.onloadedmetadata = null;
+          start();
+        };
+        el.load();
+      } else {
         start();
-      };
-      el.load();
-    } else {
-      start();
-    }
+      }
+    });
   });
 }
+
 
 /** Duration of a cell slice in seconds, for echo-back pacing. */
 export const cellAudioDuration = (audio: QaidaCellAudio | null): number | null =>
