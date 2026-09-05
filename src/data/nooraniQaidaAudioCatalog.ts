@@ -11,7 +11,10 @@
 export interface QaidaLessonAudioTrack {
   lesson: number;
   label: string;
+  /** Our own hosted copy, served on a stable URL and cacheable for offline use. */
   url: string;
+  /** Original Archive.org location, kept for attribution and re-verification. */
+  archiveUrl: string;
   durationSeconds: number;
   source: string;
   license: "unclear";
@@ -21,6 +24,7 @@ const archive = (file: string) =>
   `https://archive.org/download/NuraniQaida/${encodeURIComponent(file)}`;
 
 const source = "Internet Archive — NuraniQaida";
+
 
 export const QAIDA_LESSON_AUDIO: QaidaLessonAudioTrack[] = [
   [1, "02 - Tape # 1 - qnorania-2A - lesson 1.mp3", 73.77],
