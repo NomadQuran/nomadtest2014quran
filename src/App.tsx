@@ -53,6 +53,7 @@ const AuthPage = lazyWithReload(() => import("./pages/AuthPage"));
 const AdminPage = lazyWithReload(() => import("./pages/AdminPage"));
 const HalaqaPage = lazyWithReload(() => import("./pages/HalaqaPage"));
 const NooraniPage = lazyWithReload(() => import("./pages/NooraniPage"));
+const LessonPlanPage = lazyWithReload(() => import("./pages/LessonPlanPage"));
 const NooraniAudioTimingPage = lazyWithReload(() => import("./components/noorani/NooraniAudioTimingPage"));
 const NotFound = lazyWithReload(() => import("./pages/NotFound"));
 const MushafAnnotatorPage = lazyWithReload(() => import("./pages/MushafAnnotatorPage"));
@@ -99,6 +100,8 @@ const App = () => (
                      <Route path="/admin/noorani-audio" element={<PageTransition><NooraniAudioTimingPage /></PageTransition>} />
                     <Route path="/halaqa/:sessionId" element={<PageTransition><HalaqaPage /></PageTransition>} />
                     <Route path="/noorani" element={<PageTransition><NooraniPage /></PageTransition>} />
+                    <Route path="/plan" element={<PageTransition><LessonPlanPage /></PageTransition>} />
+
                     <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
                   </Routes>
                 </Suspense>
