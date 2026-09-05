@@ -41,13 +41,18 @@ Deno.serve(async (req) => {
   }
 
   const out = new Headers(cors);
-  for (const key of ["content-type", "content-length", "content-range", "accept-ranges", "etag"]) {
+  for (const key of ["content-length", "content-range", "accept-ranges", "etag"]) {
     const value = res.headers.get(key);
     if (value) out.set(key, value);
   }
   out.set("cache-control", "public, max-age=31536000, immutable");
-  if (!out.has("content-type")) out.set("content-type", "audio/mpeg");
+  const upstreamType = res.headers.get("content-type");
+  out.set(
+    "content-type",
+    upstreamType && upstreamType !== "application/octet-stream" ? upstreamType : "audio/mpeg",
+  );
   if (!out.has("accept-ranges")) out.set("accept-ranges", "bytes");
+
 
   return new Response(req.method === "HEAD" ? null : res.body, { status: res.status, headers: out });
 });

@@ -27,8 +27,15 @@ const allAudioUrls = () => [
 export const totalNooraniClips = () => allAudioUrls().length;
 
 export function estimateNooraniAudioBytes(): number {
-  return totalNooraniClips() * AVG_CLIP_BYTES;
+  // Lesson tapes are ~40 kbps, so seconds × 5 KB is close to the real size.
+  const lessonBytes = QAIDA_LESSON_AUDIO.reduce(
+    (sum, track) => sum + track.durationSeconds * 5 * 1024,
+    0,
+  );
+  const otherClips = Math.max(0, totalNooraniClips() - QAIDA_LESSON_AUDIO.length);
+  return lessonBytes + otherClips * AVG_CLIP_BYTES;
 }
+
 
 export async function getCachedNooraniClipCount(): Promise<number> {
   if (!cacheAvailable()) return 0;
