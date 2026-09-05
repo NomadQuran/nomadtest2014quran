@@ -75,14 +75,15 @@ const LessonPlanPage: React.FC = () => {
   const playDay = (from: number, to: number) => {
     const active =
       rangePlayback &&
-      rangePlayback.surahStart === surahNumber &&
-      rangePlayback.ayahStart === from;
+      rangePlayback.surahNumber === surahNumber &&
+      rangePlayback.start === from;
     if (active && isPlaying) {
       stopRangePlayback();
       return;
     }
     startRangePlayback(surahNumber, from, surahNumber, to, false);
   };
+
 
   return (
     <div className="min-h-screen pb-28">
@@ -173,8 +174,9 @@ const LessonPlanPage: React.FC = () => {
             <div className="space-y-2">
               {days.map((d) => {
                 const active =
-                  rangePlayback?.surahStart === surahNumber &&
-                  rangePlayback?.ayahStart === d.from;
+                  rangePlayback?.surahNumber === surahNumber &&
+                  rangePlayback?.start === d.from;
+
                 return (
                   <div
                     key={d.day}
