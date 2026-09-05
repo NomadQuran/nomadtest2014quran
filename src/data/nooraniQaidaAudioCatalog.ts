@@ -8,6 +8,8 @@
  * Archive.org with redistribution status unclear; keep attribution visible.
  */
 
+import { hostedLessonUrl } from "@/lib/qaidaAudioHost";
+
 export interface QaidaLessonAudioTrack {
   lesson: number;
   label: string;
