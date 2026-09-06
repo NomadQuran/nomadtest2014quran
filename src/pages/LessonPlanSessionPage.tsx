@@ -5,11 +5,11 @@
  * memorisation plan. Playing the day's range moves the card along with the
  * audio, ayah by ayah.
  */
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import AyahCard from "@/components/surah/AyahCard";
 import { Progress } from "@/components/ui/progress";
 import { surahMap } from "@/data/surahs";
 import { useAudio } from "@/context/AudioContext";
