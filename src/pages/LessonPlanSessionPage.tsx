@@ -232,59 +232,62 @@ const LessonPlanSessionPage: React.FC = () => {
 
       {/* Single ayah card */}
       <main className="flex-1 flex flex-col items-center justify-center p-4">
-        <Card className="w-full max-w-xl card-frosted border-border/50 p-6 sm:p-8">
+        <div className="w-full max-w-xl">
           {textLoading ? (
-            <div className="space-y-4 animate-pulse">
+            <div className="space-y-4 animate-pulse card-frosted border border-border/50 rounded-lg p-6 sm:p-8">
               <div className="h-8 bg-muted/50 rounded" />
               <div className="h-8 bg-muted/50 rounded w-5/6 mx-auto" />
               <div className="h-4 bg-muted/30 rounded mt-6" />
               <div className="h-4 bg-muted/30 rounded w-3/4" />
             </div>
-          ) : (
+          ) : row ? (
             <>
-              <div className="flex items-center justify-between mb-4 text-xs text-muted-foreground">
+              <div className="flex items-center justify-between mb-2 text-xs text-muted-foreground px-1">
                 <span>
                   Ayah {current} · {position} of {total}
                 </span>
                 {rangeActive && isPlaying && <span className="text-primary">Playing</span>}
               </div>
-
-              {isTajweed ? (
-                <div
-                  className="tajweed-text text-center block"
-                  style={{ fontSize: fontSizeRem, direction: "rtl", maxWidth: "100%" }}
-                  lang="ar"
-                  dangerouslySetInnerHTML={{
-                    __html: renderTajweed(arabicText, surahNumber) || "...",
-                  }}
-                />
-              ) : (
-                <p
-                  className="text-right leading-loose font-arabic"
-                  style={{ fontSize: fontSizeRem, direction: "rtl" }}
-                  lang="ar"
-                >
-                  {arabicText || "..."}
-                </p>
-              )}
-
-              {showTransliteration && row?.transliteration && (
-                <p
-                  className="mt-4 text-sm italic leading-relaxed text-center"
-                  style={{ color: "hsl(var(--custom-transliteration-text))" }}
-                >
-                  {row.transliteration}
-                </p>
-              )}
-
-              {showTranslation && row?.translation && (
-                <p className="mt-6 text-base leading-relaxed text-foreground/90">
-                  {row.translation}
-                </p>
-              )}
+              <AyahCard
+                key={row.number}
+                surahNumber={surahNumber}
+                ayahNumber={row.number}
+                arabicText={isTajweed ? row.tajweedHtml : row.plainArabic}
+                translation={row.translation}
+                transliteration={row.transliteration}
+                isTajweed={isTajweed}
+                index={position - 1}
+                skipAnimation
+                isPinned={pinnedAyahs.has(row.number)}
+                onTogglePin={togglePin}
+                ayahCardOpacity={ayahCardOpacity}
+                showTransliteration={showTransliteration}
+                showTranslation={showTranslation}
+                useTajweed={useTajweed}
+                tajweedColorMode={tajweedColorMode}
+                arabicFontSize={arabicFontSize}
+                tajweedFontSize={tajweedFontSize}
+                onUpdateProgress={updateProgress}
+                isThisPlaying={
+                  isPlaying &&
+                  currentTrack?.surahNumber === surahNumber &&
+                  currentTrack?.ayahNumber === row.number
+                }
+                isThisLoading={
+                  isLoading &&
+                  currentTrack?.surahNumber === surahNumber &&
+                  currentTrack?.ayahNumber === row.number
+                }
+                isCurrentAyah={
+                  currentTrack?.surahNumber === surahNumber &&
+                  currentTrack?.ayahNumber === row.number
+                }
+                onPlayAyah={playAyah}
+                onStopAudio={stopAudio}
+              />
             </>
-          )}
-        </Card>
+          ) : null}
+        </div>
 
         <Progress value={(position / total) * 100} className="h-1.5 mt-4 w-full max-w-xl" />
       </main>
