@@ -207,7 +207,7 @@ const LessonPlanPage: React.FC = () => {
 
                     <button
                       type="button"
-                      onClick={() => navigate(`/surah/${surahNumber}?ayah=${d.from}`)}
+                      onClick={() => navigate(`/plan/${surahNumber}/day/${d.day}`)}
                       className="min-w-0 flex-1 text-left"
                     >
                       <span className="block text-sm font-medium text-foreground">

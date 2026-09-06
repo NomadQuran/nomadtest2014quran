@@ -1,0 +1,312 @@
+/**
+ * Lesson plan study session.
+ *
+ * One ayah on screen at a time (Halaqa-style), covering a single day of a
+ * memorisation plan. Playing the day's range moves the card along with the
+ * audio, ayah by ayah.
+ */
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { surahMap } from "@/data/surahs";
+import { useAudio } from "@/context/AudioContext";
+import { useQuran } from "@/context/QuranContext";
+import { useQuranData } from "@/hooks/useQuranData";
+import { useTajweedRender } from "@/hooks/useTajweedRender";
+import { buildTajweedForSurah, prefetchTajweedData } from "@/lib/tajweedOverlay";
+import { useHideBottomNav } from "@/hooks/useHideBottomNav";
+import { buildPlanDays, useLessonPlans } from "@/hooks/useLessonPlan";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+
+interface AyahRow {
+  number: number;
+  plainArabic: string;
+  tajweedHtml: string;
+  hasTajweed: boolean;
+  translation: string;
+  transliteration: string;
+}
+
+const LessonPlanSessionPage: React.FC = () => {
+  const { surahNumber: surahParam, day: dayParam } = useParams();
+  const surahNumber = Number(surahParam);
+  const dayNumber = Number(dayParam);
+  const navigate = useNavigate();
+
+  useHideBottomNav(true);
+
+  const { plans, toggleDay } = useLessonPlans();
+  const {
+    selectedEdition,
+    useTajweed,
+    showTranslation,
+    showTransliteration,
+    arabicFontSize,
+    tajweedFontSize,
+  } = useQuran();
+  const { render: renderTajweed } = useTajweedRender();
+  const { fetchSurah } = useQuranData();
+  const {
+    rangePlayback,
+    startRangePlayback,
+    stopRangePlayback,
+    currentTrack,
+    isPlaying,
+    isLoading,
+    pauseAudio,
+    resumePlayback,
+  } = useAudio();
+
+  const surah = surahMap.get(surahNumber);
+  const plan = plans[String(surahNumber)];
+  const days = useMemo(() => (plan ? buildPlanDays(plan) : []), [plan]);
+  const planDay = days.find((d) => d.day === dayNumber);
+
+  const from = planDay?.from ?? 1;
+  const to = planDay?.to ?? surah?.numberOfAyahs ?? 1;
+
+  const [ayahs, setAyahs] = useState<AyahRow[]>([]);
+  const [textLoading, setTextLoading] = useState(true);
+  const [current, setCurrent] = useState(from);
+
+  useEffect(() => setCurrent(from), [from]);
+
+  useEffect(() => {
+    if (useTajweed && surahNumber) prefetchTajweedData(surahNumber);
+  }, [surahNumber, useTajweed]);
+
+  // ── Load the surah text once, respecting the user's display prefs ──────
+  useEffect(() => {
+    if (!surahNumber) return;
+    let cancelled = false;
+    setTextLoading(true);
+    setAyahs([]);
+    const lang = selectedEdition?.languageCode || "en";
+    fetchSurah(surahNumber, false, lang, selectedEdition, { skipTransliteration: false })
+      .then(async (data) => {
+        if (cancelled || !data) return;
+        const tr = new Map(data.translation.map((a) => [a.numberInSurah, a.text] as const));
+        const tl = new Map(data.transliteration.map((a) => [a.numberInSurah, a.text] as const));
+        const rows: AyahRow[] = data.arabic.map((a) => ({
+          number: a.numberInSurah,
+          plainArabic: a.text,
+          tajweedHtml: a.text,
+          hasTajweed: false,
+          translation: tr.get(a.numberInSurah) || "",
+          transliteration: tl.get(a.numberInSurah) || "",
+        }));
+        setAyahs(rows);
+        if (useTajweed) {
+          const map = await buildTajweedForSurah(
+            surahNumber,
+            data.arabic.map((a) => ({ verse: a.numberInSurah, text: a.text })),
+          );
+          if (cancelled || map.size === 0) return;
+          setAyahs((prev) =>
+            prev.map((r) => {
+              const html = map.get(r.number);
+              return html ? { ...r, tajweedHtml: html, hasTajweed: true } : r;
+            }),
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setTextLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [surahNumber, selectedEdition, fetchSurah, useTajweed]);
+
+  // ── Follow the audio: the card tracks whatever ayah is being recited ──
+  const rangeActive =
+    rangePlayback?.surahNumber === surahNumber &&
+    rangePlayback?.start === from &&
+    rangePlayback?.end === to;
+
+  const lastTracked = useRef<number | null>(null);
+  useEffect(() => {
+    if (!rangeActive || !currentTrack) return;
+    if (currentTrack.surahNumber !== surahNumber) return;
+    const n = currentTrack.ayahNumber;
+    if (n < from || n > to) return;
+    if (lastTracked.current === n) return;
+    lastTracked.current = n;
+    setCurrent(n);
+  }, [rangeActive, currentTrack, surahNumber, from, to]);
+
+  const row = ayahs.find((a) => a.number === current);
+  const position = current - from + 1;
+  const total = to - from + 1;
+
+  const togglePlay = () => {
+    if (rangeActive) {
+      if (isPlaying) {
+        pauseAudio();
+      } else {
+        resumePlayback();
+      }
+      return;
+    }
+    startRangePlayback(surahNumber, from, surahNumber, to, false);
+  };
+
+  const step = (delta: number) => {
+    const next = current + delta;
+    if (next < from || next > to) return;
+    if (rangeActive) stopRangePlayback();
+    setCurrent(next);
+  };
+
+  if (!surah || !planDay) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6">
+        <p className="text-muted-foreground text-center">This lesson day isn't available.</p>
+        <Button onClick={() => navigate("/plan")}>Back to plans</Button>
+      </div>
+    );
+  }
+
+  const isTajweed = !!(useTajweed && row?.hasTajweed);
+  const arabicText = isTajweed ? row?.tajweedHtml ?? "" : row?.plainArabic ?? "";
+  const fontSizeRem = isTajweed ? `${2.1 * tajweedFontSize}rem` : `${2.1 * arabicFontSize}rem`;
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      {/* Header */}
+      <div className="flex items-center gap-3 p-4 border-b border-border/40 bg-card/80 backdrop-blur-md sticky top-0 z-20">
+        <Button variant="ghost" size="icon" onClick={() => navigate("/plan")} aria-label="Back">
+          <ArrowLeft className="w-5 h-5" />
+        </Button>
+        <div className="flex-1 min-w-0">
+          <h1 className="font-semibold truncate">
+            Day {planDay.day} · {surah.englishName}
+          </h1>
+          <p className="text-xs text-muted-foreground truncate">
+            Ayahs {from}–{to}
+          </p>
+        </div>
+        <Button
+          variant={planDay.completed ? "default" : "outline"}
+          size="sm"
+          className="h-8 gap-1 px-2 rounded-full shrink-0"
+          onClick={() => {
+            toggleDay(surahNumber, planDay.day);
+            toast.success(planDay.completed ? "Day reopened" : "Day marked done");
+          }}
+        >
+          <Check className="w-3.5 h-3.5" />
+          <span className="text-xs">{planDay.completed ? "Done" : "Mark done"}</span>
+        </Button>
+      </div>
+
+      {/* Single ayah card */}
+      <main className="flex-1 flex flex-col items-center justify-center p-4">
+        <Card className="w-full max-w-xl card-frosted border-border/50 p-6 sm:p-8">
+          {textLoading ? (
+            <div className="space-y-4 animate-pulse">
+              <div className="h-8 bg-muted/50 rounded" />
+              <div className="h-8 bg-muted/50 rounded w-5/6 mx-auto" />
+              <div className="h-4 bg-muted/30 rounded mt-6" />
+              <div className="h-4 bg-muted/30 rounded w-3/4" />
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between mb-4 text-xs text-muted-foreground">
+                <span>
+                  Ayah {current} · {position} of {total}
+                </span>
+                {rangeActive && isPlaying && <span className="text-primary">Playing</span>}
+              </div>
+
+              {isTajweed ? (
+                <div
+                  className="tajweed-text text-center block"
+                  style={{ fontSize: fontSizeRem, direction: "rtl", maxWidth: "100%" }}
+                  lang="ar"
+                  dangerouslySetInnerHTML={{
+                    __html: renderTajweed(arabicText, surahNumber) || "...",
+                  }}
+                />
+              ) : (
+                <p
+                  className="text-right leading-loose font-arabic"
+                  style={{ fontSize: fontSizeRem, direction: "rtl" }}
+                  lang="ar"
+                >
+                  {arabicText || "..."}
+                </p>
+              )}
+
+              {showTransliteration && row?.transliteration && (
+                <p
+                  className="mt-4 text-sm italic leading-relaxed text-center"
+                  style={{ color: "hsl(var(--custom-transliteration-text))" }}
+                >
+                  {row.transliteration}
+                </p>
+              )}
+
+              {showTranslation && row?.translation && (
+                <p className="mt-6 text-base leading-relaxed text-foreground/90">
+                  {row.translation}
+                </p>
+              )}
+            </>
+          )}
+        </Card>
+
+        <Progress value={(position / total) * 100} className="h-1.5 mt-4 w-full max-w-xl" />
+      </main>
+
+      {/* Bottom controls */}
+      <div className="border-t border-border/40 bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
+        <div className="max-w-xl mx-auto flex items-center justify-center gap-3">
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-11 w-11 rounded-full"
+            disabled={current <= from}
+            onClick={() => step(-1)}
+            aria-label="Previous ayah"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </Button>
+
+          <Button
+            size="icon"
+            className={cn("h-14 w-14 rounded-full")}
+            onClick={togglePlay}
+            disabled={isLoading}
+            aria-label={rangeActive && isPlaying ? "Pause" : "Play this day"}
+          >
+            {isLoading ? (
+              <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+            ) : rangeActive && isPlaying ? (
+              <Pause className="w-6 h-6" />
+            ) : (
+              <Play className="w-6 h-6 ml-0.5" />
+            )}
+          </Button>
+
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-11 w-11 rounded-full"
+            disabled={current >= to}
+            onClick={() => step(1)}
+            aria-label="Next ayah"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default LessonPlanSessionPage;
