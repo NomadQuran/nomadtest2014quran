@@ -47,8 +47,9 @@ const LessonPlanSessionPage: React.FC = () => {
     showTransliteration,
     arabicFontSize,
     tajweedFontSize,
+    tajweedColorMode,
+    updateProgress,
   } = useQuran();
-  const { render: renderTajweed } = useTajweedRender();
   const { fetchSurah } = useQuranData();
   const {
     rangePlayback,
@@ -59,7 +60,32 @@ const LessonPlanSessionPage: React.FC = () => {
     isLoading,
     pauseAudio,
     resumePlayback,
+    playAyah,
+    stopAudio,
   } = useAudio();
+
+  const [ayahCardOpacity] = useState(() =>
+    parseFloat(localStorage.getItem("ayah-card-opacity") || "0.85"),
+  );
+  const [pinnedAyahs, setPinnedAyahs] = useState<Set<number>>(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(`pinned-ayahs-${surahNumber}`) || "[]"));
+    } catch {
+      return new Set();
+    }
+  });
+  const togglePin = useCallback(
+    (n: number) => {
+      setPinnedAyahs((prev) => {
+        const next = new Set(prev);
+        if (next.has(n)) next.delete(n);
+        else next.add(n);
+        localStorage.setItem(`pinned-ayahs-${surahNumber}`, JSON.stringify([...next]));
+        return next;
+      });
+    },
+    [surahNumber],
+  );
 
   const surah = surahMap.get(surahNumber);
   const plan = plans[String(surahNumber)];
