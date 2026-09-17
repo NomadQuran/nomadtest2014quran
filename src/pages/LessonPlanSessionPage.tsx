@@ -269,7 +269,7 @@ const LessonPlanSessionPage: React.FC = () => {
                 <span>
                   Ayah {current} · {position} of {total}
                 </span>
-                {rangeActive && isPlaying && <span className="text-primary">Playing</span>}
+                {playActive && isPlaying && <span className="text-primary">Playing</span>}
               </div>
               <AyahCard
                 key={row.number}
