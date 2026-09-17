@@ -7,7 +7,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, ListVideo, Mic, Pause, Play } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Mic, Pause, Play } from "lucide-react";
 import { AyahRecorder } from "@/components/learn/AyahRecorder";
 import { Button } from "@/components/ui/button";
 import AyahCard from "@/components/surah/AyahCard";
@@ -335,7 +335,17 @@ const LessonPlanSessionPage: React.FC = () => {
             aria-label={rangeMode ? "Range play on: plays all ayahs of this day" : "Range play off: plays only the visible ayah"}
             title={rangeMode ? "Range play: whole day" : "Single ayah play"}
           >
-            <ListVideo className="w-5 h-5" />
+            <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round">
+              {rangeMode ? (
+                <>
+                  <line x1="5" y1="7" x2="19" y2="7" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <line x1="5" y1="17" x2="19" y2="17" />
+                </>
+              ) : (
+                <line x1="5" y1="12" x2="19" y2="12" />
+              )}
+            </svg>
           </Button>
 
           <div className="flex items-center justify-center gap-3">
