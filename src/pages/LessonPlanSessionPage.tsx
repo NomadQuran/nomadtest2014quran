@@ -295,6 +295,15 @@ const LessonPlanSessionPage: React.FC = () => {
 
       {/* Bottom controls */}
       <div className="border-t border-border/40 bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
+        {recording && (
+          <div className="max-w-xl mx-auto mb-3">
+            <AyahRecorder
+              surahNumber={surahNumber}
+              ayahNumber={current}
+              onClose={() => setRecording(false)}
+            />
+          </div>
+        )}
         <div className="max-w-xl mx-auto flex items-center justify-center gap-3">
           <Button
             variant="outline"
