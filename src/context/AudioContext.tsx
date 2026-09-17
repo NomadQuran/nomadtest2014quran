@@ -442,6 +442,9 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           streamRef.current = null;
         }
         engineRef.current = 'idle';
+        // Same reason as tap playback: the torn-down stream leaves the
+        // element empty/errored, so the next tap would fail.
+        discardAudioElement();
         toast.success('Finished playing selected range');
       },
       onError: (msg) => {
