@@ -179,6 +179,8 @@ const LessonPlanSessionPage: React.FC = () => {
     currentTrack?.surahNumber === surahNumber &&
     currentTrack?.ayahNumber === current;
 
+  const playActive = rangeMode ? rangeActive : singleActive;
+
   const togglePlay = () => {
     if (rangeMode) {
       if (rangeActive) {
