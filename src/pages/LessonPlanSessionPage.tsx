@@ -324,49 +324,68 @@ const LessonPlanSessionPage: React.FC = () => {
             />
           </div>
         )}
-        <div className="max-w-xl mx-auto flex items-center justify-center gap-3">
+        <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
           <Button
-            variant="outline"
+            variant={rangeMode ? "default" : "outline"}
             size="icon"
-            className="h-11 w-11 rounded-full"
-            disabled={current <= from}
-            onClick={() => step(-1)}
-            aria-label="Previous ayah"
+            className="h-11 w-11 rounded-full shrink-0"
+            onClick={() => setRangeMode((v) => !v)}
+            aria-label={rangeMode ? "Range play on: plays all ayahs of this day" : "Range play off: plays only the visible ayah"}
+            title={rangeMode ? "Range play: whole day" : "Single ayah play"}
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ListVideo className="w-5 h-5" />
           </Button>
 
-          <Button
-            size="icon"
-            className={cn("h-14 w-14 rounded-full")}
-            onClick={togglePlay}
-            disabled={isLoading}
-            aria-label={rangeActive && isPlaying ? "Pause" : "Play this day"}
-          >
-            {isLoading ? (
-              <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-            ) : rangeActive && isPlaying ? (
-              <Pause className="w-6 h-6" />
-            ) : (
-              <Play className="w-6 h-6 ml-0.5" />
-            )}
-          </Button>
+          <div className="flex items-center justify-center gap-3">
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-11 w-11 rounded-full"
+              disabled={current <= from}
+              onClick={() => step(-1)}
+              aria-label="Previous ayah"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </Button>
 
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-11 w-11 rounded-full"
-            disabled={current >= to}
-            onClick={() => step(1)}
-            aria-label="Next ayah"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </Button>
+            <Button
+              size="icon"
+              className={cn("h-14 w-14 rounded-full")}
+              onClick={togglePlay}
+              disabled={isLoading}
+              aria-label={
+                playActive && isPlaying
+                  ? "Pause"
+                  : rangeMode
+                    ? "Play this day"
+                    : "Play this ayah"
+              }
+            >
+              {isLoading ? (
+                <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+              ) : playActive && isPlaying ? (
+                <Pause className="w-6 h-6" />
+              ) : (
+                <Play className="w-6 h-6 ml-0.5" />
+              )}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-11 w-11 rounded-full"
+              disabled={current >= to}
+              onClick={() => step(1)}
+              aria-label="Next ayah"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </Button>
+          </div>
 
           <Button
             variant={recording ? "default" : "outline"}
             size="icon"
-            className="h-11 w-11 rounded-full"
+            className="h-11 w-11 rounded-full shrink-0"
             onClick={() => setRecording((v) => !v)}
             aria-label="Record your recitation"
           >
