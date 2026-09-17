@@ -7,7 +7,8 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Mic, Pause, Play } from "lucide-react";
+import { AyahRecorder } from "@/components/learn/AyahRecorder";
 import { Button } from "@/components/ui/button";
 import AyahCard from "@/components/surah/AyahCard";
 import { Progress } from "@/components/ui/progress";
@@ -98,6 +99,8 @@ const LessonPlanSessionPage: React.FC = () => {
   const [ayahs, setAyahs] = useState<AyahRow[]>([]);
   const [textLoading, setTextLoading] = useState(true);
   const [current, setCurrent] = useState(from);
+  const [recording, setRecording] = useState(false);
+
 
   useEffect(() => setCurrent(from), [from]);
 
@@ -294,6 +297,15 @@ const LessonPlanSessionPage: React.FC = () => {
 
       {/* Bottom controls */}
       <div className="border-t border-border/40 bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
+        {recording && (
+          <div className="max-w-xl mx-auto mb-3">
+            <AyahRecorder
+              surahNumber={surahNumber}
+              ayahNumber={current}
+              onClose={() => setRecording(false)}
+            />
+          </div>
+        )}
         <div className="max-w-xl mx-auto flex items-center justify-center gap-3">
           <Button
             variant="outline"
@@ -331,6 +343,16 @@ const LessonPlanSessionPage: React.FC = () => {
             aria-label="Next ayah"
           >
             <ChevronRight className="w-5 h-5" />
+          </Button>
+
+          <Button
+            variant={recording ? "default" : "outline"}
+            size="icon"
+            className="h-11 w-11 rounded-full"
+            onClick={() => setRecording((v) => !v)}
+            aria-label="Record your recitation"
+          >
+            <Mic className="w-5 h-5" />
           </Button>
         </div>
       </div>

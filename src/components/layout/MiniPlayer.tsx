@@ -24,6 +24,9 @@ const MiniPlayer: React.FC = () => {
   const currentSurahPath = `/surah/${currentTrack.surahNumber}`;
   if (location.pathname === currentSurahPath) return null;
 
+  // Lesson plan study screens have their own transport controls
+  if (location.pathname.startsWith('/plan')) return null;
+
   const surah = surahMap.get(currentTrack.surahNumber);
   const hasRange = rangePlayback !== null;
 
