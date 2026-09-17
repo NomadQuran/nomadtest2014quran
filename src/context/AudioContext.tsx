@@ -510,6 +510,12 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           streamRef.current = null;
         }
         engineRef.current = 'idle';
+        setCurrentTrack(null);
+        // stop() empties the element's src, which leaves it in an errored /
+        // empty media state. Reusing it makes the NEXT tap fail silently
+        // ("every other tap works"), so discard it and let ensureAudio()
+        // build a fresh element inside the next user gesture.
+        discardAudioElement();
         // No toast — this is single-tap playback, not a range session.
       },
       onError: (msg) => { console.warn('[tap-play stream]', msg); },
