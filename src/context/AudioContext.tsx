@@ -222,6 +222,24 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return audioRef.current;
   }, []);
 
+  // Drop the current <audio> element so the next playback starts from a
+  // clean one. Needed after a stream ends, because tearing a stream down
+  // empties the element's src and leaves it in an errored media state.
+  const discardAudioElement = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    try {
+      audio.pause();
+      audio.onended = null;
+      audio.onplay = null;
+      audio.onpause = null;
+      audio.oncanplay = null;
+      audio.onerror = null;
+    } catch {}
+    audioRef.current = null;
+  }, []);
+
+
   // Forward refs so action handlers can call the latest implementations.
   // We declare the actual functions below, then assign the refs in an effect.
   const pauseAudioInternalRef = useRef<() => void>(() => {});
@@ -322,7 +340,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       audio.addEventListener('ended', cleanup);
       audio.addEventListener('emptied', cleanup);
     }
-  }, [ensureAudio, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
+  }, [ensureAudio, discardAudioElement, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
 
   // ─────────────────────────────────────────────────────────────────────
   // Dual-audio range playback (PRIMARY path for screen-off reliability)
@@ -424,6 +442,9 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           streamRef.current = null;
         }
         engineRef.current = 'idle';
+        // Same reason as tap playback: the torn-down stream leaves the
+        // element empty/errored, so the next tap would fail.
+        discardAudioElement();
         toast.success('Finished playing selected range');
       },
       onError: (msg) => {
@@ -446,7 +467,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setIsPlaying(false);
       toast.error('Tap play to enable audio');
     });
-  }, [ensureAudio, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
+  }, [ensureAudio, discardAudioElement, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
 
   // ─────────────────────────────────────────────────────────────────────
   // Chapter-file single-ayah playback (mirrors quran_android "gapless
@@ -510,6 +531,12 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           streamRef.current = null;
         }
         engineRef.current = 'idle';
+        setCurrentTrack(null);
+        // stop() empties the element's src, which leaves it in an errored /
+        // empty media state. Reusing it makes the NEXT tap fail silently
+        // ("every other tap works"), so discard it and let ensureAudio()
+        // build a fresh element inside the next user gesture.
+        discardAudioElement();
         // No toast — this is single-tap playback, not a range session.
       },
       onError: (msg) => { console.warn('[tap-play stream]', msg); },
@@ -522,7 +549,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setIsPlaying(false);
       toast.error('Tap play to enable audio');
     });
-  }, [ensureAudio, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
+  }, [ensureAudio, discardAudioElement, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
 
   // ─────────────────────────────────────────────────────────────────────
   // Public API
