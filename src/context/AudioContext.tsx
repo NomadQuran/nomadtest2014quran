@@ -340,7 +340,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       audio.addEventListener('ended', cleanup);
       audio.addEventListener('emptied', cleanup);
     }
-  }, [ensureAudio, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
+  }, [ensureAudio, discardAudioElement, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
 
   // ─────────────────────────────────────────────────────────────────────
   // Dual-audio range playback (PRIMARY path for screen-off reliability)
@@ -467,7 +467,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setIsPlaying(false);
       toast.error('Tap play to enable audio');
     });
-  }, [ensureAudio, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
+  }, [ensureAudio, discardAudioElement, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
 
   // ─────────────────────────────────────────────────────────────────────
   // Chapter-file single-ayah playback (mirrors quran_android "gapless
@@ -549,7 +549,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setIsPlaying(false);
       toast.error('Tap play to enable audio');
     });
-  }, [ensureAudio, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
+  }, [ensureAudio, discardAudioElement, startPositionTicker, stopPositionTicker, updateMediaMetadata, updateMediaPosition]);
 
   // ─────────────────────────────────────────────────────────────────────
   // Public API
