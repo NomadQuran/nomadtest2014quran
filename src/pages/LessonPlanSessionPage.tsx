@@ -344,6 +344,16 @@ const LessonPlanSessionPage: React.FC = () => {
           >
             <ChevronRight className="w-5 h-5" />
           </Button>
+
+          <Button
+            variant={recording ? "default" : "outline"}
+            size="icon"
+            className="h-11 w-11 rounded-full"
+            onClick={() => setRecording((v) => !v)}
+            aria-label="Record your recitation"
+          >
+            <Mic className="w-5 h-5" />
+          </Button>
         </div>
       </div>
     </div>
