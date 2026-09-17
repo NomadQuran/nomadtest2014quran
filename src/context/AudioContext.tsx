@@ -222,6 +222,24 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return audioRef.current;
   }, []);
 
+  // Drop the current <audio> element so the next playback starts from a
+  // clean one. Needed after a stream ends, because tearing a stream down
+  // empties the element's src and leaves it in an errored media state.
+  const discardAudioElement = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    try {
+      audio.pause();
+      audio.onended = null;
+      audio.onplay = null;
+      audio.onpause = null;
+      audio.oncanplay = null;
+      audio.onerror = null;
+    } catch {}
+    audioRef.current = null;
+  }, []);
+
+
   // Forward refs so action handlers can call the latest implementations.
   // We declare the actual functions below, then assign the refs in an effect.
   const pauseAudioInternalRef = useRef<() => void>(() => {});
