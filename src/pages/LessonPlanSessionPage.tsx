@@ -174,16 +174,32 @@ const LessonPlanSessionPage: React.FC = () => {
   const position = current - from + 1;
   const total = to - from + 1;
 
+  const singleActive =
+    !rangeActive &&
+    currentTrack?.surahNumber === surahNumber &&
+    currentTrack?.ayahNumber === current;
+
   const togglePlay = () => {
-    if (rangeActive) {
-      if (isPlaying) {
-        pauseAudio();
-      } else {
-        resumePlayback();
+    if (rangeMode) {
+      if (rangeActive) {
+        if (isPlaying) {
+          pauseAudio();
+        } else {
+          resumePlayback();
+        }
+        return;
       }
+      startRangePlayback(surahNumber, from, surahNumber, to, false);
       return;
     }
-    startRangePlayback(surahNumber, from, surahNumber, to, false);
+    // Single-ayah mode: the middle button recites only the visible ayah
+    if (rangeActive) stopRangePlayback();
+    if (singleActive) {
+      if (isPlaying) pauseAudio();
+      else resumePlayback();
+      return;
+    }
+    playAyah(surahNumber, current);
   };
 
   const step = (delta: number) => {
