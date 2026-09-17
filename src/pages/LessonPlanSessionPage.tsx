@@ -7,7 +7,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Mic, Pause, Play } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, ListVideo, Mic, Pause, Play } from "lucide-react";
 import { AyahRecorder } from "@/components/learn/AyahRecorder";
 import { Button } from "@/components/ui/button";
 import AyahCard from "@/components/surah/AyahCard";
@@ -100,6 +100,8 @@ const LessonPlanSessionPage: React.FC = () => {
   const [textLoading, setTextLoading] = useState(true);
   const [current, setCurrent] = useState(from);
   const [recording, setRecording] = useState(false);
+  // false = the play button recites only the visible ayah; true = the full day range
+  const [rangeMode, setRangeMode] = useState(false);
 
 
   useEffect(() => setCurrent(from), [from]);
