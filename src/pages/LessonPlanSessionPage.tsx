@@ -99,6 +99,8 @@ const LessonPlanSessionPage: React.FC = () => {
   const [ayahs, setAyahs] = useState<AyahRow[]>([]);
   const [textLoading, setTextLoading] = useState(true);
   const [current, setCurrent] = useState(from);
+  const [recording, setRecording] = useState(false);
+
 
   useEffect(() => setCurrent(from), [from]);
 
