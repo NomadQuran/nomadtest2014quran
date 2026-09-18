@@ -37,6 +37,7 @@ export const AI_PROVIDERS: Record<AiProvider, ProviderInfo> = {
     models: [
       { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash', note: 'Fast and cheap — good default.' },
       { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro', note: 'Slower, more careful with Arabic detail.' },
+      { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash Lite', note: 'Cheapest — quick rough checks.' },
     ],
   },
   openai: {
