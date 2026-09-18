@@ -98,7 +98,6 @@ interface AyahRowProps {
   arabicFontSize: number;
   tajweedFontSize: number;
   ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
-  onEnterFocusMode: (i: number) => void;
   onTogglePin: (n: number) => void;
   onUpdateProgress: (s: number, a: number, l: number) => void;
   onPlayAyah: (s: number, a: number) => Promise<void>;
