@@ -313,6 +313,7 @@ const LessonPlanSessionPage: React.FC = () => {
                 }
                 onPlayAyah={playAyah}
                 onStopAudio={stopAudio}
+                hideActions
               />
             </>
           ) : null}

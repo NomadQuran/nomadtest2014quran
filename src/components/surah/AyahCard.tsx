@@ -43,6 +43,8 @@ interface AyahCardProps {
   isCurrentAyah: boolean;
   onPlayAyah: (surahNumber: number, ayahNumber: number) => Promise<void>;
   onStopAudio: () => void;
+  /** Hide the memorize/pin/share/play icon row (used in lesson plan). */
+  hideActions?: boolean;
 }
 
 const AyahCard: React.FC<AyahCardProps> = ({
@@ -74,6 +76,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   isCurrentAyah,
   onPlayAyah,
   onStopAudio,
+  hideActions = false,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [shareOpen, setShareOpen] = useState(false);
@@ -293,6 +296,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
           )}
         </div>
         
+        {!hideActions && (
         <div className="flex items-center gap-0.5">
           <Button
             variant="ghost"
@@ -352,6 +356,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
             )}
           </Button>
         </div>
+        )}
       </div>
 
       {/* Arabic text */}
