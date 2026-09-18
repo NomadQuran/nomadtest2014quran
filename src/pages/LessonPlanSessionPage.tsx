@@ -223,7 +223,7 @@ const LessonPlanSessionPage: React.FC = () => {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6">
         <p className="text-muted-foreground text-center">This lesson day isn't available.</p>
-        <Button onClick={() => navigate("/plan")}>Back to plans</Button>
+        <Button onClick={() => navigate(`/plan?surah=${surahNumber}`)}>Back to plan</Button>
       </div>
     );
   }
@@ -234,7 +234,7 @@ const LessonPlanSessionPage: React.FC = () => {
     <div className="min-h-screen flex flex-col">
       {/* Header */}
       <div className="flex items-center gap-3 p-4 border-b border-border/40 bg-card/80 backdrop-blur-md sticky top-0 z-20">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/plan")} aria-label="Back">
+        <Button variant="ghost" size="icon" onClick={() => navigate(`/plan?surah=${surahNumber}`)} aria-label="Back">
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <div className="flex-1 min-w-0">
