@@ -148,7 +148,7 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose }: AyahRecorderP
       const result = await checkRecitation({
         surah: surahNumber,
         ayah: ayahNumber,
-        audio: recording.blob,
+        audio: recording.checkBlob ?? recording.blob,
         aiKey,
       });
       setReport(result.report);
