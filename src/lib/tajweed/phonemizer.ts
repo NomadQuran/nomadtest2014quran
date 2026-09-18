@@ -286,8 +286,8 @@ function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
       continue;
     }
 
-    // A bare alif with no preceding fatha (e.g. alif wasl) is silent.
-    if (u.letter === ALIF && !vowelOf(u)) continue;
+    // A bare alif with no preceding fatha (e.g. alif waṣl) is silent.
+    if (ALIF_FORMS.has(u.letter) && !vowelOf(u)) continue;
 
     /* The consonant itself --------------------------------------------- */
     const base = CONSONANTS[u.letter as keyof typeof CONSONANTS] ?? '';
@@ -300,7 +300,7 @@ function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
     if (TAFKHEEM_LETTERS.has(u.letter)) rules.push('tafkheem');
 
     /* Definite-article lām --------------------------------------------- */
-    if (u.letter === '\u0644' && prev && prev.letter === ALIF && next) {
+    if (u.letter === '\u0644' && prev && ALIF_FORMS.has(prev.letter) && !vowelOf(prev) && next) {
       if (SUN_LETTERS.has(next.letter)) {
         rules.push('lam_shamsiyyah');
         continue; // silent lām, the next letter carries the stress
@@ -324,15 +324,16 @@ function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
     const nasalSource = nunSakin || !!tanween;
 
     if (nasalSource) {
-      const v = tanween ?? null;
-      if (v) {
-        // the short vowel of the tanwīn is pronounced before the nūn sound
-        push(w, v);
-      }
       const target = next?.letter;
-      if (!target || (isWordEnd && isLastOfAyah && tanween)) {
+      const stopping = !target || (isWordEnd && isLastOfAyah && !!tanween);
+      if (tanween && !stopping) {
+        // the short vowel of the tanwīn is pronounced before the nūn sound
+        push(w, tanween);
+      }
+      if (stopping) {
         // Stopping on a tanwīn: madd ʿiwaḍ (fathatan) or plain stop.
         if (tanween === 'a') push(w, 'ā', ['madd_iwad']);
+        else if (tanween) push(w, tanween);
         push(w, '#', ['waqf']);
         continue;
       }
