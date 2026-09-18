@@ -83,6 +83,23 @@ export async function testAiKey(aiKey: StoredAiKey): Promise<void> {
   }
 }
 
+/** The models this key really has access to, for the settings menu. */
+export async function listAiModels(aiKey: StoredAiKey): Promise<{ id: string; label: string }[]> {
+  const { data, error } = await supabase.functions.invoke('recitation-check', {
+    body: { mode: 'models', provider: aiKey.provider, model: aiKey.model, apiKey: aiKey.key },
+  });
+  const payload = data as { models?: { id: string; label: string }[]; error?: unknown } | null;
+  if (error || payload?.error) {
+    throw new Error(
+      messageFrom(payload?.error) ??
+        (await errorMessageFromResponse(error)) ??
+        error?.message ??
+        'Could not read the model list from your provider.',
+    );
+  }
+  return payload?.models ?? [];
+}
+
 function messageFrom(error: unknown): string | null {
   if (!error) return null;
   if (typeof error === 'string') return error;
