@@ -103,15 +103,11 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
-  // Require a signed-in user: this endpoint reaches out to the internet on their behalf.
-  const authHeader = req.headers.get('Authorization') ?? '';
-  const supabase = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_ANON_KEY')!,
-    { global: { headers: { Authorization: authHeader } } },
-  );
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth?.user) return json({ error: 'Please sign in to use recitation feedback.' }, 401);
+  // No sign-in required: this endpoint stores nothing and touches no project data.
+  // It forwards the caller's own audio to the caller's own AI provider using the
+  // key they supplied in the request, so the request carries its own credential.
+
+
 
   let parsed;
   try {
