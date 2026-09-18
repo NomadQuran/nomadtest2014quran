@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   BookOpen,
@@ -55,7 +55,12 @@ const LessonPlanPage: React.FC = () => {
   const { rangePlayback, startRangePlayback, stopRangePlayback, isPlaying } = useAudio();
 
   // null = the simple overview of all plans; a number = focused on that one surah.
-  const [selected, setSelected] = useState<number | null>(null);
+  // ?surah=N opens the focused view directly (e.g. back from a day session).
+  const [searchParams, setSearchParams] = useSearchParams();
+  const surahParam = Number(searchParams.get("surah"));
+  const [selected, setSelected] = useState<number | null>(
+    surahParam >= 1 && surahParam <= 114 ? surahParam : null,
+  );
   const [pace, setPace] = useState(5);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
