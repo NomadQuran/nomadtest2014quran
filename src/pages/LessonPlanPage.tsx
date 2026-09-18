@@ -330,7 +330,7 @@ const LessonPlanPage: React.FC = () => {
         onOpenChange={setPickerOpen}
         selectedSurah={selected ?? 1}
         onSelect={(n) => {
-          setSelected(n);
+          select(n);
           setPickerOpen(false);
         }}
         title="Plan a surah"
@@ -354,7 +354,7 @@ const LessonPlanPage: React.FC = () => {
               onClick={() => {
                 if (confirmDelete !== null) void deletePlan(confirmDelete);
                 setConfirmDelete(null);
-                setSelected(null);
+                select(null);
                 toast.info("Plan deleted");
               }}
             >
