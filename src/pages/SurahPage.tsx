@@ -109,7 +109,7 @@ const AyahRow = React.memo(({
   isThisPlaying, isThisLoading, isCurrentAyah, rangePlaybackActive,
   isPinned, skipAnimation, solidWhiteCard, solidBeigeCard, ayahCardOpacity,
   memorizedLevel, showTransliteration, showTranslation, useTajweed, tajweedColorMode,
-  arabicFontSize, tajweedFontSize, ayahRefs, onEnterFocusMode,
+  arabicFontSize, tajweedFontSize, ayahRefs,
   onTogglePin, onUpdateProgress, onPlayAyah, onStopAudio,
 }: AyahRowProps) => (
   <div>
