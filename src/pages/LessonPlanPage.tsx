@@ -61,6 +61,13 @@ const LessonPlanPage: React.FC = () => {
   const [selected, setSelected] = useState<number | null>(
     surahParam >= 1 && surahParam <= 114 ? surahParam : null,
   );
+
+  // Keep the URL in step so the day session's back arrow returns here.
+  const select = (n: number | null) => {
+    setSelected(n);
+    if (n == null) setSearchParams({}, { replace: true });
+    else setSearchParams({ surah: String(n) }, { replace: true });
+  };
   const [pace, setPace] = useState(5);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
