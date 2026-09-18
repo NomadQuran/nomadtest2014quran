@@ -37,11 +37,9 @@ import SurahDisplayToggles from '@/components/surah/SurahDisplayToggles';
 // This keeps the document height stable on iPhone, avoiding JS spacer
 // corrections that can fight natural scroll and deep-link alignment.
 
-const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusMode, children }: {
+const AyahWrapper = React.memo(({ index, ayahRefs, children }: {
   index: number;
   ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
-  wordByWordMode: boolean;
-  onEnterFocusMode: (i: number) => void;
   children: React.ReactNode;
 }) => {
   const innerRef = useRef<HTMLDivElement | null>(null);
