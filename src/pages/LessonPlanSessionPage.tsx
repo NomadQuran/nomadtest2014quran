@@ -16,8 +16,11 @@ import { surahMap } from "@/data/surahs";
 import { useAudio } from "@/context/AudioContext";
 import { useQuran } from "@/context/QuranContext";
 import { useQuranData } from "@/hooks/useQuranData";
-import { useTajweedRender } from "@/hooks/useTajweedRender";
-import { buildTajweedForSurah, prefetchTajweedData } from "@/lib/tajweedOverlay";
+import {
+  buildTajweedForSurah,
+  ensureColrv2TajweedForSurah,
+  prefetchTajweedData,
+} from "@/lib/tajweedOverlay";
 import { useHideBottomNav } from "@/hooks/useHideBottomNav";
 import { buildPlanDays, useLessonPlans } from "@/hooks/useLessonPlan";
 import { cn } from "@/lib/utils";
@@ -132,10 +135,15 @@ const LessonPlanSessionPage: React.FC = () => {
         }));
         setAyahs(rows);
         if (useTajweed) {
+          const needsDarkTajweedFont = tajweedColorMode === "dark";
           const map = await buildTajweedForSurah(
             surahNumber,
             data.arabic.map((a) => ({ verse: a.numberInSurah, text: a.text })),
+            { loadFonts: needsDarkTajweedFont ? "none" : "await" },
           );
+          if (needsDarkTajweedFont) {
+            await ensureColrv2TajweedForSurah(surahNumber, { loadFonts: "await" });
+          }
           if (cancelled || map.size === 0) return;
           setAyahs((prev) =>
             prev.map((r) => {
@@ -151,7 +159,7 @@ const LessonPlanSessionPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [surahNumber, selectedEdition, fetchSurah, useTajweed]);
+  }, [surahNumber, selectedEdition, fetchSurah, useTajweed, tajweedColorMode]);
 
   // ── Follow the audio: the card tracks whatever ayah is being recited ──
   const rangeActive =
@@ -221,8 +229,6 @@ const LessonPlanSessionPage: React.FC = () => {
   }
 
   const isTajweed = !!(useTajweed && row?.hasTajweed);
-  const arabicText = isTajweed ? row?.tajweedHtml ?? "" : row?.plainArabic ?? "";
-  const fontSizeRem = isTajweed ? `${2.1 * tajweedFontSize}rem` : `${2.1 * arabicFontSize}rem`;
 
   return (
     <div className="min-h-screen flex flex-col">
