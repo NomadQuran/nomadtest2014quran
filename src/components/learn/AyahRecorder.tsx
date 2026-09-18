@@ -1,9 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Mic, Play, Square, RotateCcw, Volume2, X } from "lucide-react";
+import { Mic, Play, Square, RotateCcw, Volume2, X, Sparkles, Loader2, Eye } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useAudio } from "@/context/AudioContext";
+import { useProfile } from "@/context/ProfileContext";
+import { WavRecorder, isTooQuiet, type WavRecording } from "@/lib/audio/wavRecorder";
+import { resolveAiKey, type StoredAiKey } from "@/lib/ai/userAiKey";
+import { checkRecitation, getExpectedAyah, saveAttempt } from "@/lib/ai/recitationCheck";
+import type { PhonemizedAyah } from "@/lib/tajweed/phonemizer";
+import type { RecitationReportData } from "@/lib/tajweed/recitationScore";
+import ExpectedPronunciation from "./ExpectedPronunciation";
+import RecitationReport from "./RecitationReport";
 
 interface AyahRecorderProps {
   surahNumber: number;
@@ -14,36 +23,57 @@ interface AyahRecorderProps {
 type RecordingState = "idle" | "recording" | "recorded" | "playing";
 
 /**
- * Records the learner's recitation of one ayah locally so they can compare it
- * against the reciter's audio — the same flow as the Qa'idah cell recorder.
+ * Records the learner's recitation of one ayah so they can compare it against the
+ * reciter — and, when they have connected their own AI key, get word-by-word
+ * pronunciation and Tajweed feedback. No AI is used unless their key is present.
  */
 export function AyahRecorder({ surahNumber, ayahNumber, onClose }: AyahRecorderProps) {
   const { playAyah, stopAudio } = useAudio();
+  const { user } = useProfile();
   const [state, setState] = useState<RecordingState>("idle");
   const [message, setMessage] = useState("Hear the reciter, then record yourself.");
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
+  const [aiKey, setAiKey] = useState<StoredAiKey | null>(null);
+  const [expected, setExpected] = useState<PhonemizedAyah | null>(null);
+  const [showExpected, setShowExpected] = useState(false);
+  const [report, setReport] = useState<RecitationReportData | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  const recorderRef = useRef<WavRecorder | null>(null);
+  const recordingRef = useRef<WavRecording | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const recordingUrlRef = useRef<string | null>(null);
+
+  const releaseRecording = useCallback(() => {
+    if (recordingRef.current) URL.revokeObjectURL(recordingRef.current.url);
+    recordingRef.current = null;
+  }, []);
 
   // Reset whenever the ayah changes
   useEffect(() => {
-    if (recordingUrlRef.current) {
-      URL.revokeObjectURL(recordingUrlRef.current);
-      recordingUrlRef.current = null;
-    }
+    releaseRecording();
     setState("idle");
+    setReport(null);
     setMessage("Hear the reciter, then record yourself.");
+  }, [surahNumber, ayahNumber, releaseRecording]);
+
+  useEffect(() => {
+    void resolveAiKey(user?.id).then(setAiKey);
+  }, [user?.id]);
+
+  useEffect(() => {
+    let active = true;
+    void getExpectedAyah(surahNumber, ayahNumber).then((value) => {
+      if (active) setExpected(value);
+    });
+    return () => { active = false; };
   }, [surahNumber, ayahNumber]);
 
   useEffect(() => () => {
-    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
-    streamRef.current?.getTracks().forEach((track) => track.stop());
+    recorderRef.current?.cancel();
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current = null;
     }
-    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+    if (recordingRef.current) URL.revokeObjectURL(recordingRef.current.url);
   }, []);
 
   const hearReference = useCallback(() => {
@@ -53,41 +83,46 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose }: AyahRecorderP
 
   const start = useCallback(async () => {
     stopAudio();
+    setReport(null);
+    const recorder = new WavRecorder();
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-      const recorder = new MediaRecorder(stream);
-      const chunks: Blob[] = [];
-      recorder.ondataavailable = (event) => {
-        if (event.data.size > 0) chunks.push(event.data);
-      };
-      recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-        if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
-        recordingUrlRef.current = URL.createObjectURL(blob);
-        stream.getTracks().forEach((track) => track.stop());
-        streamRef.current = null;
-        setState("recorded");
-        setMessage("Saved on this device. Compare yours with the reciter.");
-      };
+      await recorder.start();
       recorderRef.current = recorder;
-      recorder.start();
       setState("recording");
       setMessage("Recording… recite this ayah now.");
     } catch {
+      recorder.cancel();
       setMessage("Microphone permission was denied or is unavailable here.");
     }
   }, [stopAudio]);
 
-  const stop = useCallback(() => {
-    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
-  }, []);
+  const stop = useCallback(async () => {
+    const recorder = recorderRef.current;
+    if (!recorder?.recording) return;
+    const result = await recorder.stop();
+    recorderRef.current = null;
+    releaseRecording();
+
+    if (isTooQuiet(result.blob, result.durationSeconds)) {
+      setState("idle");
+      setMessage("That recording came out empty — try again a little closer to the microphone.");
+      return;
+    }
+
+    recordingRef.current = result;
+    setState("recorded");
+    setMessage(
+      aiKey
+        ? "Saved on this device. Compare by ear, or check your recitation."
+        : "Saved on this device. Compare yours with the reciter.",
+    );
+  }, [aiKey, releaseRecording]);
 
   const playMine = useCallback(() => {
-    const url = recordingUrlRef.current;
-    if (!url) return;
+    const recording = recordingRef.current;
+    if (!recording) return;
     stopAudio();
-    const audio = new Audio(url);
+    const audio = new Audio(recording.url);
     audioRef.current?.pause();
     audioRef.current = audio;
     setState("playing");
@@ -98,11 +133,38 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose }: AyahRecorderP
 
   const reset = useCallback(() => {
     audioRef.current?.pause();
-    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
-    recordingUrlRef.current = null;
+    releaseRecording();
+    setReport(null);
     setState("idle");
     setMessage("Hear the reciter, then record yourself.");
-  }, []);
+  }, [releaseRecording]);
+
+  const runCheck = useCallback(async () => {
+    const recording = recordingRef.current;
+    if (!recording || !aiKey) return;
+    setChecking(true);
+    setMessage("Checking your recitation with your own AI account…");
+    try {
+      const result = await checkRecitation({
+        surah: surahNumber,
+        ayah: ayahNumber,
+        audio: recording.blob,
+        aiKey,
+      });
+      setReport(result.report);
+      setExpected(result.expected);
+      setMessage("Here is how it compared.");
+      if (user?.id) {
+        await saveAttempt({ userId: user.id, surah: surahNumber, ayah: ayahNumber, report: result.report })
+          .catch(() => undefined);
+      }
+    } catch (error) {
+      toast.error((error as Error).message);
+      setMessage("The check could not be completed.");
+    } finally {
+      setChecking(false);
+    }
+  }, [aiKey, ayahNumber, surahNumber, user?.id]);
 
   return (
     <Card className="card-frosted border-primary/30 p-4 space-y-3">
@@ -127,7 +189,7 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose }: AyahRecorderP
           <Volume2 className="w-3.5 h-3.5 mr-1.5" /> Hear reciter
         </Button>
         {state === "recording" ? (
-          <Button size="sm" variant="destructive" onClick={stop}>
+          <Button size="sm" variant="destructive" onClick={() => void stop()}>
             <Square className="w-3.5 h-3.5 mr-1.5" /> Stop
           </Button>
         ) : state === "idle" ? (
@@ -139,6 +201,16 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose }: AyahRecorderP
             <Button size="sm" variant="secondary" onClick={playMine} disabled={state === "playing"}>
               <Play className="w-3.5 h-3.5 mr-1.5" /> Play yours
             </Button>
+            {aiKey && !report ? (
+              <Button size="sm" onClick={() => void runCheck()} disabled={checking}>
+                {checking ? (
+                  <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+                )}
+                Check my recitation
+              </Button>
+            ) : null}
             <Button size="sm" variant="ghost" onClick={reset}>
               <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Retry
             </Button>
@@ -149,6 +221,36 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose }: AyahRecorderP
       <p className={cn("text-[11px]", state === "recording" ? "text-primary" : "text-muted-foreground")}>
         {message}
       </p>
+
+      {report && expected ? (
+        <RecitationReport
+          expected={expected}
+          report={report}
+          onHearReciter={hearReference}
+          onRetry={reset}
+        />
+      ) : (
+        <>
+          {expected ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="px-0 text-[11px] text-primary hover:bg-transparent"
+              onClick={() => setShowExpected((value) => !value)}
+            >
+              <Eye className="w-3.5 h-3.5 mr-1.5" />
+              {showExpected ? "Hide expected pronunciation" : "Show expected pronunciation"}
+            </Button>
+          ) : null}
+          {showExpected && expected ? <ExpectedPronunciation expected={expected} /> : null}
+          {!aiKey ? (
+            <p className="text-[10px] text-muted-foreground leading-relaxed">
+              Connect your own AI key in Settings to get word-by-word pronunciation and Tajweed
+              feedback on your recording.
+            </p>
+          ) : null}
+        </>
+      )}
     </Card>
   );
 }

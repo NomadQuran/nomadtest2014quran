@@ -5,6 +5,7 @@ import HafizTestCourse from '@/components/learn/HafizTestCourse';
 import { Progress } from '@/components/ui/progress';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import RecitationTrendCard from '@/components/progress/RecitationTrendCard';
 import { useQuran } from '@/context/QuranContext';
 import { surahList, surahMap } from '@/data/surahs';
 import { achievements } from '@/data/achievements';
@@ -293,6 +294,10 @@ const ProgressPage: React.FC = () => {
               completed={dailyChallenge.completed}
               onClick={() => navigate('/learn')}
             />
+
+            <RecitationTrendCard />
+
+
 
             {/* Quick Stats - 4 cards */}
             <div className="grid grid-cols-4 gap-2">
