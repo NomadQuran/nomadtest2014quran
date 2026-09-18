@@ -31,6 +31,10 @@ const json = (body: unknown, status = 200) =>
 
 /** Turn a provider failure into something a learner can act on. */
 function explain(status: number, provider: string, raw: string): string {
+  // Google reports a bad key as a 400 with API_KEY_INVALID rather than a 401.
+  if (/API_KEY_INVALID|api key not valid|invalid_api_key/i.test(raw)) {
+    return 'That API key was refused. Check it is correct and still active.';
+  }
   if (status === 400) return 'The provider rejected the request. Check that the chosen model supports audio.';
   if (status === 401 || status === 403) return 'That API key was refused. Check it is correct and still active.';
   if (status === 402) return 'The provider reports no remaining credit on your account.';
