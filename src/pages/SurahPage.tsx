@@ -37,11 +37,9 @@ import SurahDisplayToggles from '@/components/surah/SurahDisplayToggles';
 // This keeps the document height stable on iPhone, avoiding JS spacer
 // corrections that can fight natural scroll and deep-link alignment.
 
-const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusMode, children }: {
+const AyahWrapper = React.memo(({ index, ayahRefs, children }: {
   index: number;
   ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
-  wordByWordMode: boolean;
-  onEnterFocusMode: (i: number) => void;
   children: React.ReactNode;
 }) => {
   const innerRef = useRef<HTMLDivElement | null>(null);
@@ -52,15 +50,9 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
     else ayahRefs.current.delete(index);
   }, [index, ayahRefs]);
 
-  const handleClick = useCallback(() => {
-    if (!wordByWordMode) onEnterFocusMode(index);
-  }, [wordByWordMode, onEnterFocusMode, index]);
-
   return (
     <div
       ref={refCb}
-      onClick={handleClick}
-      className={cn(!wordByWordMode && "cursor-pointer")}
       style={{
         contain: 'layout paint style',
         scrollMarginTop: '96px',
@@ -106,7 +98,6 @@ interface AyahRowProps {
   arabicFontSize: number;
   tajweedFontSize: number;
   ayahRefs: React.MutableRefObject<Map<number, HTMLDivElement>>;
-  onEnterFocusMode: (i: number) => void;
   onTogglePin: (n: number) => void;
   onUpdateProgress: (s: number, a: number, l: number) => void;
   onPlayAyah: (s: number, a: number) => Promise<void>;
@@ -118,15 +109,13 @@ const AyahRow = React.memo(({
   isThisPlaying, isThisLoading, isCurrentAyah, rangePlaybackActive,
   isPinned, skipAnimation, solidWhiteCard, solidBeigeCard, ayahCardOpacity,
   memorizedLevel, showTransliteration, showTranslation, useTajweed, tajweedColorMode,
-  arabicFontSize, tajweedFontSize, ayahRefs, onEnterFocusMode,
+  arabicFontSize, tajweedFontSize, ayahRefs,
   onTogglePin, onUpdateProgress, onPlayAyah, onStopAudio,
 }: AyahRowProps) => (
   <div>
     <AyahWrapper
       index={index}
       ayahRefs={ayahRefs}
-      wordByWordMode={wordByWordMode}
-      onEnterFocusMode={onEnterFocusMode}
     >
       {wordByWordMode ? (
         <AyahWordByWord
@@ -1309,7 +1298,6 @@ const SurahPage: React.FC = () => {
                   arabicFontSize={arabicFontSize}
                   tajweedFontSize={tajweedFontSize}
                   ayahRefs={ayahRefs}
-                  onEnterFocusMode={enterFocusMode}
                   onTogglePin={togglePinnedAyah}
                   onUpdateProgress={updateProgress}
                   onPlayAyah={playAyah}
