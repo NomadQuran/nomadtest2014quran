@@ -1298,7 +1298,6 @@ const SurahPage: React.FC = () => {
                   arabicFontSize={arabicFontSize}
                   tajweedFontSize={tajweedFontSize}
                   ayahRefs={ayahRefs}
-                  onEnterFocusMode={enterFocusMode}
                   onTogglePin={togglePinnedAyah}
                   onUpdateProgress={updateProgress}
                   onPlayAyah={playAyah}
