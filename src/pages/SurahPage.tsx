@@ -52,15 +52,9 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
     else ayahRefs.current.delete(index);
   }, [index, ayahRefs]);
 
-  const handleClick = useCallback(() => {
-    if (!wordByWordMode) onEnterFocusMode(index);
-  }, [wordByWordMode, onEnterFocusMode, index]);
-
   return (
     <div
       ref={refCb}
-      onClick={handleClick}
-      className={cn(!wordByWordMode && "cursor-pointer")}
       style={{
         contain: 'layout paint style',
         scrollMarginTop: '96px',
