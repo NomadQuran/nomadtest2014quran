@@ -13,7 +13,7 @@ import { z } from 'npm:zod@3.23.8';
 const MAX_AUDIO_BYTES = 8 * 1024 * 1024; // ~8 MB of base64-decoded audio
 
 const BodySchema = z.object({
-  mode: z.enum(['transcribe', 'test']),
+  mode: z.enum(['transcribe', 'test', 'models']),
   provider: z.enum(['google', 'openai']),
   model: z.string().min(1).max(120),
   apiKey: z.string().min(10).max(400),
