@@ -136,6 +136,12 @@ const MyAiKeySection: React.FC = () => {
             {AI_PROVIDERS[saved.provider].label} connected
           </div>
           <p className="text-[11px] text-muted-foreground">Key {maskKey(saved.key)}</p>
+          <p className="text-[11px] text-muted-foreground">
+            Model{' '}
+            <span className="text-foreground font-medium">
+              {AI_PROVIDERS[saved.provider].models.find((m) => m.id === saved.model)?.label ?? saved.model}
+            </span>
+          </p>
         </div>
       ) : null}
 
@@ -177,6 +183,16 @@ const MyAiKeySection: React.FC = () => {
               <span className="block text-[11px] text-muted-foreground">{entry.note}</span>
             </button>
           ))}
+        </div>
+        <div className="space-y-1 pt-1">
+          <p className="text-[11px] text-muted-foreground">Or type another model name from your provider</p>
+          <Input
+            value={info.models.some((m) => m.id === model) ? '' : model}
+            placeholder={info.models[0].id}
+            onChange={(event) => handleModelChange(event.target.value.trim())}
+            autoComplete="off"
+            spellCheck={false}
+          />
         </div>
       </div>
 
