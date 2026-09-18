@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Volume2, CheckCircle, XCircle, SkipForward, RotateCcw } from 'lucide-react';
+import { Volume2, CheckCircle, XCircle, SkipForward, RotateCcw, Mic } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import AyahRecorder from './AyahRecorder';
 import { useQuran } from '@/context/QuranContext';
 import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { cn } from '@/lib/utils';
