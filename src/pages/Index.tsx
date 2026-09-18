@@ -196,14 +196,7 @@ const Index: React.FC = () => {
           {/* Surah List */}
           <div className="space-y-3">
             {filteredSurahs.map((surah, index) => (
-              <div
-                key={surah.number}
-                style={
-                  index < 8
-                    ? undefined
-                    : ({ contentVisibility: 'auto', containIntrinsicSize: '80px' } as React.CSSProperties)
-                }
-              >
+              <div key={surah.number}>
                 <SurahCard
                   surah={surah}
                   progress={surahProgressMap.get(surah.number) || 0}
