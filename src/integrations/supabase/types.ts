@@ -723,6 +723,72 @@ export type Database = {
         }
         Relationships: []
       }
+      recitation_attempts: {
+        Row: {
+          ayah_number: number
+          created_at: string
+          flags: Json
+          id: string
+          letter_score: number
+          rule_score: number
+          surah_number: number
+          transcript: string | null
+          user_id: string
+        }
+        Insert: {
+          ayah_number: number
+          created_at?: string
+          flags?: Json
+          id?: string
+          letter_score: number
+          rule_score: number
+          surah_number: number
+          transcript?: string | null
+          user_id: string
+        }
+        Update: {
+          ayah_number?: number
+          created_at?: string
+          flags?: Json
+          id?: string
+          letter_score?: number
+          rule_score?: number
+          surah_number?: number
+          transcript?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_ai_keys: {
+        Row: {
+          created_at: string
+          key_ciphertext: string
+          key_hint: string | null
+          model: string
+          provider: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          key_ciphertext: string
+          key_hint?: string | null
+          model: string
+          provider: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          key_ciphertext?: string
+          key_hint?: string | null
+          model?: string
+          provider?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_follows: {
         Row: {
           created_at: string

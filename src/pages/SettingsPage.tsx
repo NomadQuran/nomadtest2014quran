@@ -15,6 +15,7 @@ import ThemeSelector from '@/components/settings/ThemeSelector';
 import FrameSelector from '@/components/settings/FrameSelector';
 import NotificationSettings from '@/components/settings/NotificationSettings';
 import AudioDiagnostics from '@/components/settings/AudioDiagnostics';
+import MyAiKeySection from '@/components/settings/MyAiKeySection';
 import AppUpdateChecker from '@/components/settings/AppUpdateChecker';
 import ProfileEditor from '@/components/profile/ProfileEditor';
 import { Switch } from '@/components/ui/switch';
@@ -291,6 +292,8 @@ const SettingsPage: React.FC = () => {
               <div className="bg-card rounded-2xl p-5 border border-border">
                 <ReciterSelector />
               </div>
+
+              <MyAiKeySection />
             </TabsContent>
 
             {/* Friends */}
