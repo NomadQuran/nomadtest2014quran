@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   BookOpen,
@@ -55,7 +55,19 @@ const LessonPlanPage: React.FC = () => {
   const { rangePlayback, startRangePlayback, stopRangePlayback, isPlaying } = useAudio();
 
   // null = the simple overview of all plans; a number = focused on that one surah.
-  const [selected, setSelected] = useState<number | null>(null);
+  // ?surah=N opens the focused view directly (e.g. back from a day session).
+  const [searchParams, setSearchParams] = useSearchParams();
+  const surahParam = Number(searchParams.get("surah"));
+  const [selected, setSelected] = useState<number | null>(
+    surahParam >= 1 && surahParam <= 114 ? surahParam : null,
+  );
+
+  // Keep the URL in step so the day session's back arrow returns here.
+  const select = (n: number | null) => {
+    setSelected(n);
+    if (n == null) setSearchParams({}, { replace: true });
+    else setSearchParams({ surah: String(n) }, { replace: true });
+  };
   const [pace, setPace] = useState(5);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
@@ -318,7 +330,7 @@ const LessonPlanPage: React.FC = () => {
         onOpenChange={setPickerOpen}
         selectedSurah={selected ?? 1}
         onSelect={(n) => {
-          setSelected(n);
+          select(n);
           setPickerOpen(false);
         }}
         title="Plan a surah"
@@ -342,7 +354,7 @@ const LessonPlanPage: React.FC = () => {
               onClick={() => {
                 if (confirmDelete !== null) void deletePlan(confirmDelete);
                 setConfirmDelete(null);
-                setSelected(null);
+                select(null);
                 toast.info("Plan deleted");
               }}
             >
