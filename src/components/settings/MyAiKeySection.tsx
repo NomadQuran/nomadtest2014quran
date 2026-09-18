@@ -184,6 +184,16 @@ const MyAiKeySection: React.FC = () => {
             </button>
           ))}
         </div>
+        <div className="space-y-1 pt-1">
+          <p className="text-[11px] text-muted-foreground">Or type another model name from your provider</p>
+          <Input
+            value={info.models.some((m) => m.id === model) ? '' : model}
+            placeholder={info.models[0].id}
+            onChange={(event) => handleModelChange(event.target.value.trim())}
+            autoComplete="off"
+            spellCheck={false}
+          />
+        </div>
       </div>
 
       <div className="space-y-2">
