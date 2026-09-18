@@ -88,7 +88,7 @@ AyahWrapper.displayName = 'AyahWrapper';
 // props + React.memo means only rows whose inputs actually changed re-render.
 type AyahData = { plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean };
 
-const INITIAL_RENDER_COUNT = 10;
+const INITIAL_RENDER_COUNT = 20;
 const RENDER_BATCH_SIZE = 24;
 
 interface AyahRowProps {
