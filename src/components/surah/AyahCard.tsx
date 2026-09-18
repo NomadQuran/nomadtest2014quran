@@ -43,6 +43,8 @@ interface AyahCardProps {
   isCurrentAyah: boolean;
   onPlayAyah: (surahNumber: number, ayahNumber: number) => Promise<void>;
   onStopAudio: () => void;
+  /** Hide the memorize/pin/share/play icon row (used in lesson plan). */
+  hideActions?: boolean;
 }
 
 const AyahCard: React.FC<AyahCardProps> = ({
