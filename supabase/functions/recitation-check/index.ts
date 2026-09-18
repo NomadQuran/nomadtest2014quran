@@ -91,6 +91,34 @@ async function openaiTranscribe(model: string, apiKey: string, audio: string, mi
   return { ok: true as const, transcript: String(data?.text ?? '').trim() };
 }
 
+/** The models this key can actually use, so the settings menu only offers real options. */
+async function listModels(provider: string, apiKey: string) {
+  if (provider === 'google') {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {
+      headers: { 'x-goog-api-key': apiKey },
+    });
+    const raw = await res.text();
+    if (!res.ok) return { ok: false as const, status: res.status, message: explain(res.status, 'Google', raw) };
+    const data = JSON.parse(raw) as {
+      models?: { name?: string; displayName?: string; supportedGenerationMethods?: string[] }[];
+    };
+    const models = (data.models ?? [])
+      .filter((m) => (m.supportedGenerationMethods ?? []).includes('generateContent'))
+      .map((m) => ({ id: String(m.name ?? '').replace(/^models\//, ''), label: m.displayName ?? '' }))
+      .filter((m) => m.id && !/embedding|aqa|imagen|veo|tts/i.test(m.id));
+    return { ok: true as const, models };
+  }
+
+  const res = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${apiKey}` } });
+  const raw = await res.text();
+  if (!res.ok) return { ok: false as const, status: res.status, message: explain(res.status, 'OpenAI', raw) };
+  const data = JSON.parse(raw) as { data?: { id?: string }[] };
+  const models = (data.data ?? [])
+    .map((m) => ({ id: String(m.id ?? ''), label: '' }))
+    .filter((m) => /transcribe|whisper|audio/i.test(m.id));
+  return { ok: true as const, models };
+}
+
 async function testKey(provider: string, model: string, apiKey: string) {
   const res = provider === 'google'
     ? await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}?key=${encodeURIComponent(apiKey)}`)
