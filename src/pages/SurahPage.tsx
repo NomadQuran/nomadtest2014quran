@@ -45,11 +45,6 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
   children: React.ReactNode;
 }) => {
   const innerRef = useRef<HTMLDivElement | null>(null);
-  // Skip painting off-screen verses sooner. iOS Safari repaints the whole
-  // translucent list against the fixed background photo on every scroll frame,
-  // so keeping the painted set small is what makes scrolling smooth there.
-  const useCssVirtualization = index >= 6;
-
 
   const refCb = useCallback((el: HTMLDivElement | null) => {
     innerRef.current = el;
@@ -68,10 +63,6 @@ const AyahWrapper = React.memo(({ index, ayahRefs, wordByWordMode, onEnterFocusM
       className={cn(!wordByWordMode && "cursor-pointer")}
       style={{
         contain: 'layout paint style',
-        ...(useCssVirtualization ? {
-          contentVisibility: 'auto',
-          containIntrinsicSize: 'auto 560px',
-        } : {}),
         scrollMarginTop: '96px',
         overflowAnchor: 'none',
       }}
@@ -88,7 +79,7 @@ AyahWrapper.displayName = 'AyahWrapper';
 // props + React.memo means only rows whose inputs actually changed re-render.
 type AyahData = { plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean };
 
-const INITIAL_RENDER_COUNT = 10;
+const INITIAL_RENDER_COUNT = 20;
 const RENDER_BATCH_SIZE = 24;
 
 interface AyahRowProps {
