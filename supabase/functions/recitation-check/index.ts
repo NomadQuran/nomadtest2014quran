@@ -9,7 +9,6 @@
 
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3.23.8';
-import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const MAX_AUDIO_BYTES = 8 * 1024 * 1024; // ~8 MB of base64-decoded audio
 

@@ -84,6 +84,21 @@ function messageFrom(error: unknown): string | null {
   return null;
 }
 
+/**
+ * On a non-2xx reply the client library hands back an error with the response
+ * attached and no data, so the readable message has to be read from the body.
+ */
+async function errorMessageFromResponse(error: unknown): Promise<string | null> {
+  const response = (error as { context?: Response } | null)?.context;
+  if (!(response instanceof Response)) return null;
+  try {
+    const body = await response.clone().json();
+    return messageFrom((body as { error?: unknown })?.error);
+  } catch {
+    return null;
+  }
+}
+
 /** Save an attempt so progress over time is visible. */
 export async function saveAttempt(params: {
   userId: string;
