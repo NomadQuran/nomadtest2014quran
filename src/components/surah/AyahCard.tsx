@@ -76,6 +76,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   isCurrentAyah,
   onPlayAyah,
   onStopAudio,
+  hideActions = false,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [shareOpen, setShareOpen] = useState(false);
