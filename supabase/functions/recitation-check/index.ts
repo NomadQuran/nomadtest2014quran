@@ -52,14 +52,14 @@ const TRANSCRIBE_PROMPT = [
 ].join(' ');
 
 async function googleTranscribe(model: string, apiKey: string, audio: string, mime: string, expected?: string) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const prompt = expected
     ? `${TRANSCRIBE_PROMPT}\nFor reference, the verse being attempted is: ${expected}\nStill transcribe only what is actually recited.`
     : TRANSCRIBE_PROMPT;
 
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: mime, data: audio } }] }],
       generationConfig: { temperature: 0 },
@@ -121,7 +121,7 @@ async function listModels(provider: string, apiKey: string) {
 
 async function testKey(provider: string, model: string, apiKey: string) {
   const res = provider === 'google'
-    ? await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}?key=${encodeURIComponent(apiKey)}`)
+    ? await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}`, { headers: { 'x-goog-api-key': apiKey } })
     : await fetch('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${apiKey}` } });
   if (!res.ok) {
     const raw = await res.text();
@@ -151,6 +151,11 @@ Deno.serve(async (req) => {
   const { mode, provider, model, apiKey, audioBase64, mimeType, expectedText } = parsed.data;
 
   try {
+    if (mode === 'models') {
+      const result = await listModels(provider, apiKey);
+      return result.ok ? json({ models: result.models }) : json({ error: result.message }, result.status);
+    }
+
     if (mode === 'test') {
       const result = await testKey(provider, model, apiKey);
       return result.ok ? json({ ok: true }) : json({ error: result.message }, result.status);
