@@ -55,7 +55,12 @@ export async function checkRecitation(params: {
 
   const payload = data as { transcript?: string; error?: unknown } | null;
   if (error || payload?.error) {
-    throw new Error(messageFrom(payload?.error) ?? error?.message ?? 'The check could not be completed.');
+    throw new Error(
+      messageFrom(payload?.error) ??
+        (await errorMessageFromResponse(error)) ??
+        error?.message ??
+        'The check could not be completed.',
+    );
   }
 
   const report = scoreRecitation(expected, payload?.transcript ?? '');
@@ -69,7 +74,12 @@ export async function testAiKey(aiKey: StoredAiKey): Promise<void> {
   });
   const payload = data as { ok?: boolean; error?: unknown } | null;
   if (error || payload?.error) {
-    throw new Error(messageFrom(payload?.error) ?? error?.message ?? 'That key could not be verified.');
+    throw new Error(
+      messageFrom(payload?.error) ??
+        (await errorMessageFromResponse(error)) ??
+        error?.message ??
+        'That key could not be verified.',
+    );
   }
 }
 
