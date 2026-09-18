@@ -71,6 +71,7 @@ const LessonPlanPage: React.FC = () => {
   const [pace, setPace] = useState(5);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
+  const [planBuilderOpen, setPlanBuilderOpen] = useState(false);
 
   const surah = selected ? surahMap.get(selected) : undefined;
   const savedPlan = selected != null ? plans[String(selected)] : undefined;
