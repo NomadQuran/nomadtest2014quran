@@ -183,40 +183,64 @@ const LessonPlanPage: React.FC = () => {
         {/* ── Focused view: one surah only ───────────────────────────────── */}
         {!overview && selected != null && (
           <>
-            {/* Build / adjust the plan for this surah */}
-            <Card className="card-frosted border-border/40 p-4 space-y-4">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-muted-foreground">Ayahs per day</span>
-                  <span className="text-sm font-semibold text-foreground">{pace}</span>
+            {/* Build / adjust the plan for this surah — collapsed by default */}
+            {planBuilderOpen ? (
+              <Card className="card-frosted border-border/40 p-4 space-y-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-muted-foreground">Ayahs per day</span>
+                    <span className="text-sm font-semibold text-foreground">{pace}</span>
+                  </div>
+                  <Slider
+                    value={[Math.min(pace, maxPace)]}
+                    min={1}
+                    max={Math.min(20, maxPace)}
+                    step={1}
+                    onValueChange={([v]) => setPace(v)}
+                  />
+                  <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                    <CalendarDays className="w-3 h-3" />
+                    {previewDays} day{previewDays === 1 ? "" : "s"} to finish{" "}
+                    {surah?.englishName ?? ""}
+                  </p>
                 </div>
-                <Slider
-                  value={[Math.min(pace, maxPace)]}
-                  min={1}
-                  max={Math.min(20, maxPace)}
-                  step={1}
-                  onValueChange={([v]) => setPace(v)}
-                />
-                <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                  <CalendarDays className="w-3 h-3" />
-                  {previewDays} day{previewDays === 1 ? "" : "s"} to finish{" "}
-                  {surah?.englishName ?? ""}
-                </p>
-              </div>
 
-              <Button
-                className="w-full h-11 rounded-full"
-                onClick={() => {
-                  createPlan(selected, pace);
-                  toast.success(
-                    savedPlan ? "Plan updated" : `Plan created — ${previewDays} days`,
-                  );
-                }}
+                <div className="flex gap-2">
+                  <Button
+                    variant="ghost"
+                    className="flex-1 h-11 rounded-full"
+                    onClick={() => setPlanBuilderOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    className="flex-1 h-11 rounded-full"
+                    onClick={() => {
+                      createPlan(selected, pace);
+                      toast.success(
+                        savedPlan ? "Plan updated" : `Plan created — ${previewDays} days`,
+                      );
+                      setPlanBuilderOpen(false);
+                    }}
+                  >
+                    <Sparkles className="w-4 h-4 mr-2" />
+                    {savedPlan ? "Update plan" : "Build my plan"}
+                  </Button>
+                </div>
+              </Card>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setPlanBuilderOpen(true)}
+                className="w-full flex items-center justify-between gap-3 rounded-2xl border border-border/40 bg-background/30 p-4 text-left transition-colors active:bg-background/50"
               >
-                <Sparkles className="w-4 h-4 mr-2" />
-                {savedPlan ? "Update plan" : "Build my plan"}
-              </Button>
-            </Card>
+                <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                  <Sparkles className="w-4 h-4" />
+                  {savedPlan ? "Update plan" : "Build my plan"}
+                </span>
+                <ChevronDown className="w-4 h-4 text-muted-foreground" />
+              </button>
+            )}
 
             {/* The schedule */}
             {savedPlan && (
@@ -313,15 +337,6 @@ const LessonPlanPage: React.FC = () => {
               </Card>
             )}
 
-            {/* Switch to a different surah */}
-            <button
-              type="button"
-              onClick={() => setPickerOpen(true)}
-              className="w-full flex items-center justify-center gap-2 rounded-full border border-border/40 bg-background/30 h-11 text-sm font-medium text-muted-foreground"
-            >
-              <ChevronDown className="w-4 h-4" />
-              Plan a different surah
-            </button>
           </>
         )}
       </div>
