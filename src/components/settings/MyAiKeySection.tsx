@@ -136,6 +136,12 @@ const MyAiKeySection: React.FC = () => {
             {AI_PROVIDERS[saved.provider].label} connected
           </div>
           <p className="text-[11px] text-muted-foreground">Key {maskKey(saved.key)}</p>
+          <p className="text-[11px] text-muted-foreground">
+            Model{' '}
+            <span className="text-foreground font-medium">
+              {AI_PROVIDERS[saved.provider].models.find((m) => m.id === saved.model)?.label ?? saved.model}
+            </span>
+          </p>
         </div>
       ) : null}
 
