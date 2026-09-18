@@ -33,6 +33,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
   const { render: renderTajweed } = useTajweedRender();
   const [hasListened, setHasListened] = useState(false);
   const [showGrading, setShowGrading] = useState(false);
+  const [showRecorder, setShowRecorder] = useState(false);
 
   const { isPlaying, isLoading, play, stop, cleanup } = useQuranAudio({
     onEnded: () => {
