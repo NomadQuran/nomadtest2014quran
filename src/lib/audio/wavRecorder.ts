@@ -3,16 +3,25 @@
  *
  * MediaRecorder output is unreliable for transcription: iOS Safari writes
  * fragmented MP4 and chunked recordings lose their container header. Capturing
- * raw PCM through the Web Audio API and writing a standard 16 kHz mono WAV works
- * on every browser and is what the provider expects.
+ * raw PCM through the Web Audio API and writing a standard WAV works everywhere.
+ *
+ * Two WAVs come out of one take:
+ *  - `blob`  — full quality (native rate, up to 48 kHz), gently normalised. Used
+ *              for listening back and comparing with the reciter.
+ *  - `checkBlob` — 16 kHz mono, what speech models expect and far smaller.
  */
 
-const TARGET_RATE = 16_000;
+const CHECK_RATE = 16_000;
+const CAPTURE_RATE = 48_000;
 
 export interface WavRecording {
+  /** High fidelity WAV for playback. */
   blob: Blob;
+  /** 16 kHz WAV for sending to a speech model. */
+  checkBlob: Blob;
   url: string;
   durationSeconds: number;
+  sampleRate: number;
 }
 
 export class WavRecorder {
@@ -20,54 +29,88 @@ export class WavRecorder {
   private ctx: AudioContext | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
   private processor: ScriptProcessorNode | null = null;
+  private silent: GainNode | null = null;
   private chunks: Float32Array[] = [];
-  private sampleRate = TARGET_RATE;
+  private sampleRate = CAPTURE_RATE;
 
   get recording(): boolean {
     return this.processor !== null;
   }
 
   async start(): Promise<void> {
+    // Voice-processing filters colour recitation and dull the tail of long
+    // vowels, so they stay off; a bare, high-rate signal sounds far truer.
     this.stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+      audio: {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false,
+        channelCount: 1,
+        sampleRate: CAPTURE_RATE,
+      },
     });
-    const ctx = new AudioContext();
+    let ctx: AudioContext;
+    try {
+      ctx = new AudioContext({ sampleRate: CAPTURE_RATE, latencyHint: 'interactive' });
+    } catch {
+      ctx = new AudioContext();
+    }
     await ctx.resume();
     this.ctx = ctx;
     this.sampleRate = ctx.sampleRate;
     this.chunks = [];
     this.source = ctx.createMediaStreamSource(this.stream);
-    this.processor = ctx.createScriptProcessor(4096, 1, 1);
+    this.processor = ctx.createScriptProcessor(16384, 1, 1);
     this.processor.onaudioprocess = (event) => {
       this.chunks.push(new Float32Array(event.inputBuffer.getChannelData(0)));
     };
+    // Route through a muted gain node: the processor needs a destination to run,
+    // but the microphone must never be echoed back to the speaker.
+    this.silent = ctx.createGain();
+    this.silent.gain.value = 0;
     this.source.connect(this.processor);
-    this.processor.connect(ctx.destination);
+    this.processor.connect(this.silent);
+    this.silent.connect(ctx.destination);
   }
 
   async stop(): Promise<WavRecording> {
     this.processor?.disconnect();
+    this.silent?.disconnect();
     this.source?.disconnect();
     this.stream?.getTracks().forEach((track) => track.stop());
     this.processor = null;
+    this.silent = null;
     this.source = null;
     this.stream = null;
 
-    const samples = downsample(concat(this.chunks), this.sampleRate, TARGET_RATE);
+    const captured = normalize(trimSilence(concat(this.chunks)));
+    const rate = this.sampleRate;
     await this.ctx?.close().catch(() => undefined);
     this.ctx = null;
     this.chunks = [];
 
-    const blob = encodeWav(samples, TARGET_RATE);
-    return { blob, url: URL.createObjectURL(blob), durationSeconds: samples.length / TARGET_RATE };
+    const blob = encodeWav(captured, rate);
+    const checkBlob =
+      rate > CHECK_RATE
+        ? encodeWav(resample(captured, rate, CHECK_RATE), CHECK_RATE)
+        : blob;
+    return {
+      blob,
+      checkBlob,
+      url: URL.createObjectURL(blob),
+      durationSeconds: captured.length / rate,
+      sampleRate: rate,
+    };
   }
 
   cancel(): void {
     this.processor?.disconnect();
+    this.silent?.disconnect();
     this.source?.disconnect();
     this.stream?.getTracks().forEach((track) => track.stop());
     void this.ctx?.close().catch(() => undefined);
     this.processor = null;
+    this.silent = null;
     this.source = null;
     this.stream = null;
     this.ctx = null;
@@ -91,20 +134,49 @@ function concat(chunks: Float32Array[]): Float32Array {
   return out;
 }
 
-function downsample(input: Float32Array, from: number, to: number): Float32Array {
+/** Drop dead air at both ends so playback starts on the voice. */
+function trimSilence(input: Float32Array): Float32Array {
+  const threshold = 0.006;
+  let start = 0;
+  let end = input.length;
+  while (start < end && Math.abs(input[start]) < threshold) start++;
+  while (end > start && Math.abs(input[end - 1]) < threshold) end--;
+  if (end - start < 512) return input;
+  const pad = 800;
+  return input.subarray(Math.max(0, start - pad), Math.min(input.length, end + pad));
+}
+
+/** Lift a quiet take to a comfortable level without clipping. */
+function normalize(input: Float32Array): Float32Array {
+  let peak = 0;
+  for (let i = 0; i < input.length; i++) {
+    const value = Math.abs(input[i]);
+    if (value > peak) peak = value;
+  }
+  if (peak < 0.0005) return input;
+  const gain = Math.min(6, 0.95 / peak);
+  if (gain < 1.05) return input;
+  const out = new Float32Array(input.length);
+  for (let i = 0; i < input.length; i++) out[i] = input[i] * gain;
+  return out;
+}
+
+/** Linear-interpolated downsample — smoother than block averaging. */
+function resample(input: Float32Array, from: number, to: number): Float32Array {
   if (from <= to) return input;
   const ratio = from / to;
   const length = Math.floor(input.length / ratio);
   const out = new Float32Array(length);
   for (let i = 0; i < length; i++) {
-    const start = Math.floor(i * ratio);
-    const end = Math.min(input.length, Math.floor((i + 1) * ratio));
-    let sum = 0;
-    for (let j = start; j < end; j++) sum += input[j];
-    out[i] = sum / Math.max(1, end - start);
+    const position = i * ratio;
+    const index = Math.floor(position);
+    const next = Math.min(input.length - 1, index + 1);
+    const fraction = position - index;
+    out[i] = input[index] * (1 - fraction) + input[next] * fraction;
   }
   return out;
 }
+
 
 function encodeWav(samples: Float32Array, rate: number): Blob {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
