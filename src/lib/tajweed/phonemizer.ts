@@ -478,7 +478,10 @@ export function phonemeClass(symbol: string): string {
   const base = symbol.replace(/[ː46]/g, '').replace('ˤ', '');
   if (base === 'ñ' || base === 'ŋ') return 'n';
   if (base === 'm̃') return 'm';
-  if (base === 'ī') return 'ī';
-  if (base === 'ū') return 'ū';
+  // Speech transcripts rarely carry harakat, so short vowels are not compared
+  // and long vowels collapse onto their carrier letters.
+  if (base === 'a' || base === 'i' || base === 'u') return '';
+  if (base === 'ī') return 'y';
+  if (base === 'ū') return 'w';
   return base;
 }
