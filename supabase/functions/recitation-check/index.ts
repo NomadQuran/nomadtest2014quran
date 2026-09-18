@@ -9,7 +9,6 @@
 
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3.23.8';
-import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const MAX_AUDIO_BYTES = 8 * 1024 * 1024; // ~8 MB of base64-decoded audio
 
@@ -32,6 +31,10 @@ const json = (body: unknown, status = 200) =>
 
 /** Turn a provider failure into something a learner can act on. */
 function explain(status: number, provider: string, raw: string): string {
+  // Google reports a bad key as a 400 with API_KEY_INVALID rather than a 401.
+  if (/API_KEY_INVALID|api key not valid|invalid_api_key/i.test(raw)) {
+    return 'That API key was refused. Check it is correct and still active.';
+  }
   if (status === 400) return 'The provider rejected the request. Check that the chosen model supports audio.';
   if (status === 401 || status === 403) return 'That API key was refused. Check it is correct and still active.';
   if (status === 402) return 'The provider reports no remaining credit on your account.';
@@ -103,15 +106,11 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
-  // Require a signed-in user: this endpoint reaches out to the internet on their behalf.
-  const authHeader = req.headers.get('Authorization') ?? '';
-  const supabase = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_ANON_KEY')!,
-    { global: { headers: { Authorization: authHeader } } },
-  );
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth?.user) return json({ error: 'Please sign in to use recitation feedback.' }, 401);
+  // No sign-in required: this endpoint stores nothing and touches no project data.
+  // It forwards the caller's own audio to the caller's own AI provider using the
+  // key they supplied in the request, so the request carries its own credential.
+
+
 
   let parsed;
   try {

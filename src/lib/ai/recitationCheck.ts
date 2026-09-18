@@ -55,7 +55,12 @@ export async function checkRecitation(params: {
 
   const payload = data as { transcript?: string; error?: unknown } | null;
   if (error || payload?.error) {
-    throw new Error(messageFrom(payload?.error) ?? error?.message ?? 'The check could not be completed.');
+    throw new Error(
+      messageFrom(payload?.error) ??
+        (await errorMessageFromResponse(error)) ??
+        error?.message ??
+        'The check could not be completed.',
+    );
   }
 
   const report = scoreRecitation(expected, payload?.transcript ?? '');
@@ -69,7 +74,12 @@ export async function testAiKey(aiKey: StoredAiKey): Promise<void> {
   });
   const payload = data as { ok?: boolean; error?: unknown } | null;
   if (error || payload?.error) {
-    throw new Error(messageFrom(payload?.error) ?? error?.message ?? 'That key could not be verified.');
+    throw new Error(
+      messageFrom(payload?.error) ??
+        (await errorMessageFromResponse(error)) ??
+        error?.message ??
+        'That key could not be verified.',
+    );
   }
 }
 
@@ -82,6 +92,21 @@ function messageFrom(error: unknown): string | null {
     if (first) return String(first);
   }
   return null;
+}
+
+/**
+ * On a non-2xx reply the client library hands back an error with the response
+ * attached and no data, so the readable message has to be read from the body.
+ */
+async function errorMessageFromResponse(error: unknown): Promise<string | null> {
+  const response = (error as { context?: Response } | null)?.context;
+  if (!(response instanceof Response)) return null;
+  try {
+    const body = await response.clone().json();
+    return messageFrom((body as { error?: unknown })?.error);
+  } catch {
+    return null;
+  }
 }
 
 /** Save an attempt so progress over time is visible. */
