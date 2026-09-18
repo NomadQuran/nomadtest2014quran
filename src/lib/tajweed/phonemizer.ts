@@ -78,6 +78,9 @@ const CONSONANTS = {
 } as const satisfies Record<string, string>;
 
 const ALIF = '\u0627';
+const ALIF_MAQSURA = '\u0649';
+/** Plain alif, alif waṣla and the superscript forms all behave as one carrier. */
+const ALIF_FORMS = new Set([ALIF, '\u0671', ALIF_MAQSURA]);
 const HARAKAT = {
   FATHA: '\u064E', KASRA: '\u0650', DAMMA: '\u064F', SUKUN: '\u0652',
   SHADDA: '\u0651', FATHATAN: '\u064B', KASRATAN: '\u064D', DAMMATAN: '\u064C',
@@ -224,6 +227,8 @@ const emphatic = (symbol: string, letter: string) =>
 
 function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
   const perWord: PhonemeSegment[][] = words.map(() => []);
+  /** Letters already absorbed by a preceding merge (idghām). */
+  const merged = new Set<number>();
 
   const push = (wordIndex: number, symbol: string, rules: TajweedRuleId[] = []) => {
     if (!symbol) return;
@@ -238,11 +243,23 @@ function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
     const isLastOfAyah = i === units.length - 1;
     const isWordEnd = !next || next.wordIndex !== w;
 
+    // Consonant already merged into the previous letter: only its vowel remains.
+    if (merged.has(i)) {
+      const v = vowelOf(u);
+      if (v) push(w, v);
+      if (isLastOfAyah) push(w, '#', ['waqf']);
+      continue;
+    }
+
     /* Long vowels: alif / waw / yaa acting as madd letters ------------- */
-    const isMaddAlif = u.letter === ALIF && !vowelOf(u) && prev && vowelOf(prev) === 'a';
+    const isMaddAlif =
+      (u.letter === ALIF || u.letter === '\u0671' || u.letter === ALIF_MAQSURA) &&
+      !vowelOf(u) && prev && vowelOf(prev) === 'a';
     const isDaggerAlif = prev && hasMark(prev, HARAKAT.DAGGER_ALIF);
     const isMaddWaw = u.letter === '\u0648' && isSilent(u) && prev && vowelOf(prev) === 'u';
-    const isMaddYaa = u.letter === '\u064A' && isSilent(u) && prev && vowelOf(prev) === 'i';
+    const isMaddYaa =
+      (u.letter === '\u064A' || u.letter === ALIF_MAQSURA) &&
+      isSilent(u) && prev && vowelOf(prev) === 'i';
 
     if (isMaddAlif || isMaddWaw || isMaddYaa) {
       const base = isMaddAlif ? 'ā' : isMaddWaw ? 'ū' : 'ī';
