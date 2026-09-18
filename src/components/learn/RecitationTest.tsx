@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Volume2, CheckCircle, XCircle, SkipForward, RotateCcw } from 'lucide-react';
+import { Volume2, CheckCircle, XCircle, SkipForward, RotateCcw, Mic } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import AyahRecorder from './AyahRecorder';
 import { useQuran } from '@/context/QuranContext';
 import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { cn } from '@/lib/utils';
@@ -32,6 +33,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
   const { render: renderTajweed } = useTajweedRender();
   const [hasListened, setHasListened] = useState(false);
   const [showGrading, setShowGrading] = useState(false);
+  const [showRecorder, setShowRecorder] = useState(false);
 
   const { isPlaying, isLoading, play, stop, cleanup } = useQuranAudio({
     onEnded: () => {
@@ -44,6 +46,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
   useEffect(() => {
     setHasListened(false);
     setShowGrading(false);
+    setShowRecorder(false);
     stop();
   }, [arabicText, ayahNumber, surahNumber, stop]);
 
@@ -131,6 +134,22 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
         )}
         {isLoading ? "Loading..." : isPlaying ? "Playing..." : hasListened ? "Listen Again" : "Listen to Audio"}
       </Button>
+
+      {/* Record yourself */}
+      {!showRecorder ? (
+        <Button variant="secondary" size="sm" className="gap-2" onClick={() => setShowRecorder(true)}>
+          <Mic className="w-4 h-4" />
+          Record my recitation
+        </Button>
+      ) : (
+        <div className="w-full animate-fade-in">
+          <AyahRecorder
+            surahNumber={surahNumber}
+            ayahNumber={ayahNumber}
+            onClose={() => setShowRecorder(false)}
+          />
+        </div>
+      )}
 
       {/* Grading Buttons */}
       {showGrading && (
