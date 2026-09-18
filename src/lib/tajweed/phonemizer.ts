@@ -378,6 +378,7 @@ function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
     if (isSilent(u) && next && next.letter === u.letter && !QALQALAH_LETTERS.has(u.letter)) {
       rules.push('idgham_mutamathilayn');
       push(w, `${base}ː`, rules);
+      merged.add(i + 1); // the second letter is absorbed; only its vowel is left
       continue;
     }
 
