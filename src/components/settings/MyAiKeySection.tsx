@@ -19,7 +19,7 @@ import {
   type AiProvider,
   type StoredAiKey,
 } from '@/lib/ai/userAiKey';
-import { testAiKey } from '@/lib/ai/recitationCheck';
+import { listAiModels, testAiKey } from '@/lib/ai/recitationCheck';
 
 /**
  * Lets a learner connect their own AI provider for recitation feedback. The app
@@ -34,6 +34,8 @@ const MyAiKeySection: React.FC = () => {
   const [keyInput, setKeyInput] = useState('');
   const [syncToAccount, setSyncToAccount] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [liveModels, setLiveModels] = useState<{ id: string; label: string }[] | null>(null);
+  const [loadingModels, setLoadingModels] = useState(false);
 
   useEffect(() => {
     void resolveAiKey(user?.id).then((existing) => {
@@ -42,10 +44,34 @@ const MyAiKeySection: React.FC = () => {
       setProvider(existing.provider);
       setModel(existing.model);
       setSyncToAccount(existing.synced);
+      void refreshModels(existing);
     });
   }, [user?.id]);
 
   const info = AI_PROVIDERS[provider];
+
+  /** Ask the provider which models the key can use — the catalogue differs per account. */
+  const refreshModels = async (candidate?: StoredAiKey) => {
+    const source = candidate ?? saved;
+    if (!source) return;
+    setLoadingModels(true);
+    try {
+      const models = await listAiModels(source);
+      setLiveModels(models);
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      setLoadingModels(false);
+    }
+  };
+
+  const modelChoices = liveModels?.length
+    ? liveModels.map((m) => ({
+        id: m.id,
+        label: m.label || m.id,
+        note: info.models.find((known) => known.id === m.id)?.note ?? m.id,
+      }))
+    : info.models;
 
   const selectProvider = (next: AiProvider) => {
     setProvider(next);
@@ -67,6 +93,7 @@ const MyAiKeySection: React.FC = () => {
       setSaved(candidate);
       setKeyInput('');
       toast.success('Key verified and saved');
+      void refreshModels(candidate);
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
@@ -167,9 +194,21 @@ const MyAiKeySection: React.FC = () => {
       </div>
 
       <div className="space-y-2">
-        <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">Model</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">Model</p>
+          {saved ? (
+            <button
+              type="button"
+              onClick={() => void refreshModels()}
+              disabled={loadingModels}
+              className="text-[11px] text-primary disabled:opacity-60"
+            >
+              {loadingModels ? 'Checking…' : 'Refresh list'}
+            </button>
+          ) : null}
+        </div>
         <div className="space-y-2">
-          {info.models.map((entry) => (
+          {modelChoices.map((entry) => (
             <button
               key={entry.id}
               type="button"
@@ -187,8 +226,8 @@ const MyAiKeySection: React.FC = () => {
         <div className="space-y-1 pt-1">
           <p className="text-[11px] text-muted-foreground">Or type another model name from your provider</p>
           <Input
-            value={info.models.some((m) => m.id === model) ? '' : model}
-            placeholder={info.models[0].id}
+            value={modelChoices.some((m) => m.id === model) ? '' : model}
+            placeholder={modelChoices[0]?.id ?? info.models[0].id}
             onChange={(event) => handleModelChange(event.target.value.trim())}
             autoComplete="off"
             spellCheck={false}
