@@ -296,6 +296,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
           )}
         </div>
         
+        {!hideActions && (
         <div className="flex items-center gap-0.5">
           <Button
             variant="ghost"
@@ -355,6 +356,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
             )}
           </Button>
         </div>
+        )}
       </div>
 
       {/* Arabic text */}
