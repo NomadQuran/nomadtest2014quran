@@ -96,7 +96,8 @@ const VERIFIABLE: ReadonlySet<TajweedRuleId> = new Set([
   'idgham_ghunnah',
   'idgham_no_ghunnah',
   'idgham_mutamathilayn',
-  'iqlab',
+  // iqlāb is deliberately excluded: a word-level transcript writes the nūn it
+  // is spelled with, so grading it would flag correct recitations as wrong.
   'lam_shamsiyyah',
   'lam_qamariyyah',
 ]);
