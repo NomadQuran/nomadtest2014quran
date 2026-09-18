@@ -117,8 +117,6 @@ const AyahRow = React.memo(({
     <AyahWrapper
       index={index}
       ayahRefs={ayahRefs}
-      wordByWordMode={wordByWordMode}
-      onEnterFocusMode={onEnterFocusMode}
     >
       {wordByWordMode ? (
         <AyahWordByWord
