@@ -18,6 +18,7 @@ interface AyahRecorderProps {
   surahNumber: number;
   ayahNumber: number;
   onClose: () => void;
+  hideHearReciter?: boolean;
 }
 
 type RecordingState = "idle" | "recording" | "recorded" | "playing";
@@ -27,7 +28,7 @@ type RecordingState = "idle" | "recording" | "recorded" | "playing";
  * reciter — and, when they have connected their own AI key, get word-by-word
  * pronunciation and Tajweed feedback. No AI is used unless their key is present.
  */
-export function AyahRecorder({ surahNumber, ayahNumber, onClose }: AyahRecorderProps) {
+export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter = false }: AyahRecorderProps) {
   const { playAyah, stopAudio } = useAudio();
   const { user } = useProfile();
   const [state, setState] = useState<RecordingState>("idle");
@@ -185,9 +186,11 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose }: AyahRecorderP
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="outline" onClick={hearReference}>
-          <Volume2 className="w-3.5 h-3.5 mr-1.5" /> Hear reciter
-        </Button>
+        {hideHearReciter ? null : (
+          <Button size="sm" variant="outline" onClick={hearReference}>
+            <Volume2 className="w-3.5 h-3.5 mr-1.5" /> Hear reciter
+          </Button>
+        )}
         {state === "recording" ? (
           <Button size="sm" variant="destructive" onClick={() => void stop()}>
             <Square className="w-3.5 h-3.5 mr-1.5" /> Stop
@@ -226,7 +229,7 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose }: AyahRecorderP
         <RecitationReport
           expected={expected}
           report={report}
-          onHearReciter={hearReference}
+          onHearReciter={hideHearReciter ? undefined : hearReference}
           onRetry={reset}
         />
       ) : (

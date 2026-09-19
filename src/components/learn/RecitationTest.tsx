@@ -147,6 +147,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
             surahNumber={surahNumber}
             ayahNumber={ayahNumber}
             onClose={() => setShowRecorder(false)}
+            hideHearReciter
           />
         </div>
       )}
