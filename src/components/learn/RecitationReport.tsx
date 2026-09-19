@@ -9,7 +9,7 @@ import ExpectedPronunciation from './ExpectedPronunciation';
 interface RecitationReportProps {
   expected: PhonemizedAyah;
   report: RecitationReportData;
-  onHearReciter: () => void;
+  onHearReciter?: () => void;
   onRetry: () => void;
 }
 
@@ -40,9 +40,11 @@ export const RecitationReport: React.FC<RecitationReportProps> = ({
     <ExpectedPronunciation expected={expected} reports={report.words} />
 
     <div className="flex flex-wrap gap-2">
-      <Button size="sm" variant="outline" onClick={onHearReciter}>
-        <Volume2 className="w-3.5 h-3.5 mr-1.5" /> Hear reciter
-      </Button>
+      {onHearReciter ? (
+        <Button size="sm" variant="outline" onClick={onHearReciter}>
+          <Volume2 className="w-3.5 h-3.5 mr-1.5" /> Hear reciter
+        </Button>
+      ) : null}
       <Button size="sm" onClick={onRetry}>
         Record again
       </Button>
