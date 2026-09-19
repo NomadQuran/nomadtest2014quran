@@ -33,7 +33,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
   const { render: renderTajweed } = useTajweedRender();
   const [hasListened, setHasListened] = useState(false);
   const [showGrading, setShowGrading] = useState(false);
-  const [showRecorder, setShowRecorder] = useState(false);
+  const [hasRecorded, setHasRecorded] = useState(false);
 
   const { isPlaying, isLoading, play, stop, cleanup } = useQuranAudio({
     onEnded: () => {
@@ -46,7 +46,7 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
   useEffect(() => {
     setHasListened(false);
     setShowGrading(false);
-    setShowRecorder(false);
+    setHasRecorded(false);
     stop();
   }, [arabicText, ayahNumber, surahNumber, stop]);
 
@@ -76,8 +76,11 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
   const resetTest = () => {
     setHasListened(false);
     setShowGrading(false);
+    setHasRecorded(false);
     stop();
   };
+
+  const step: 'record' | 'listen' | 'grade' = showGrading ? 'grade' : hasRecorded ? 'listen' : 'record';
 
   return (
     <div className="flex flex-col items-center gap-6 w-full max-w-lg mx-auto">
