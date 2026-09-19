@@ -17,8 +17,9 @@ import RecitationReport from "./RecitationReport";
 interface AyahRecorderProps {
   surahNumber: number;
   ayahNumber: number;
-  onClose: () => void;
+  onClose?: () => void;
   hideHearReciter?: boolean;
+  onRecorded?: () => void;
 }
 
 type RecordingState = "idle" | "recording" | "recorded" | "playing";
@@ -28,7 +29,7 @@ type RecordingState = "idle" | "recording" | "recorded" | "playing";
  * reciter — and, when they have connected their own AI key, get word-by-word
  * pronunciation and Tajweed feedback. No AI is used unless their key is present.
  */
-export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter = false }: AyahRecorderProps) {
+export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter = false, onRecorded }: AyahRecorderProps) {
   const { playAyah, stopAudio } = useAudio();
   const { user } = useProfile();
   const [state, setState] = useState<RecordingState>("idle");
@@ -117,7 +118,8 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
         ? "Saved on this device. Compare by ear, or check your recitation."
         : "Saved on this device. Compare yours with the reciter.",
     );
-  }, [aiKey, releaseRecording]);
+    onRecorded?.();
+  }, [aiKey, releaseRecording, onRecorded]);
 
   const playMine = useCallback(() => {
     const recording = recordingRef.current;
@@ -174,15 +176,17 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
           <h3 className="text-sm font-semibold text-foreground">Recite ayah {ayahNumber}</h3>
           <p className="text-[11px] text-muted-foreground">Your recording stays on this device.</p>
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 rounded-full"
-          onClick={onClose}
-          aria-label="Close recorder"
-        >
-          <X className="w-4 h-4" />
-        </Button>
+        {onClose && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 rounded-full"
+            onClick={onClose}
+            aria-label="Close recorder"
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-2">
