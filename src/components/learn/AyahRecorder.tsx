@@ -19,6 +19,7 @@ interface AyahRecorderProps {
   ayahNumber: number;
   onClose: () => void;
   hideHearReciter?: boolean;
+  onRecorded?: () => void;
 }
 
 type RecordingState = "idle" | "recording" | "recorded" | "playing";
@@ -28,7 +29,7 @@ type RecordingState = "idle" | "recording" | "recorded" | "playing";
  * reciter — and, when they have connected their own AI key, get word-by-word
  * pronunciation and Tajweed feedback. No AI is used unless their key is present.
  */
-export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter = false }: AyahRecorderProps) {
+export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter = false, onRecorded }: AyahRecorderProps) {
   const { playAyah, stopAudio } = useAudio();
   const { user } = useProfile();
   const [state, setState] = useState<RecordingState>("idle");
@@ -117,7 +118,8 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
         ? "Saved on this device. Compare by ear, or check your recitation."
         : "Saved on this device. Compare yours with the reciter.",
     );
-  }, [aiKey, releaseRecording]);
+    onRecorded?.();
+  }, [aiKey, releaseRecording, onRecorded]);
 
   const playMine = useCallback(() => {
     const recording = recordingRef.current;
