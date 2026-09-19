@@ -87,9 +87,11 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
       {/* Instructions */}
       <div className="w-full rounded-xl p-4 text-center" style={{ backgroundColor: 'hsl(var(--learn-studio-rec-instr-bg) / var(--learn-studio-rec-instr-bg-a, 1))' }}>
         <p className="text-sm font-medium" style={{ color: 'hsl(var(--learn-studio-rec-instr-text) / var(--learn-studio-rec-instr-text-a, 1))' }}>
-          {!hasListened 
-            ? "Read the verse out loud, then listen to check your recitation"
-            : "Grade yourself: Did you recite it correctly?"}
+          {step === 'record'
+            ? "Step 1: Record yourself reciting this verse"
+            : step === 'listen'
+            ? "Step 2: Listen to the reciter and compare with your recording"
+            : "Step 3: Grade yourself — did you recite it correctly?"}
         </p>
       </div>
 
@@ -121,39 +123,38 @@ const RecitationTest: React.FC<RecitationTestProps> = ({
         )}
       </div>
 
-      {/* Listen Button */}
-      <Button
-        variant="outline"
-        size="lg"
-        onClick={playAudio}
-        disabled={isPlaying || isLoading}
-        className={cn("gap-2 min-w-[200px] border-transparent", isPlaying && "animate-pulse")}
-        style={{ backgroundColor: 'hsl(var(--learn-studio-rec-listen-bg) / var(--learn-studio-rec-listen-bg-a, 1))', color: 'hsl(var(--learn-studio-rec-listen-text) / var(--learn-studio-rec-listen-text-a, 1))' }}
-      >
-        {isLoading ? (
-          <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-        ) : (
-          <Volume2 className="w-5 h-5" />
-        )}
-        {isLoading ? "Loading..." : isPlaying ? "Playing..." : hasListened ? "Listen Again" : "Listen to Audio"}
-      </Button>
+      {/* Step 1: Record yourself */}
+      <div className="w-full animate-fade-in">
+        <AyahRecorder
+          surahNumber={surahNumber}
+          ayahNumber={ayahNumber}
+          onClose={() => {}}
+          hideHearReciter
+          onRecorded={() => setHasRecorded(true)}
+        />
+      </div>
 
-      {/* Record yourself */}
-      {!showRecorder ? (
-        <Button variant="secondary" size="sm" className="gap-2" onClick={() => setShowRecorder(true)}>
-          <Mic className="w-4 h-4" />
-          Record my recitation
+      {/* Step 2: Listen & compare — unlocked after recording */}
+      <div className="flex flex-col items-center gap-1.5">
+        <Button
+          variant="outline"
+          size="lg"
+          onClick={playAudio}
+          disabled={!hasRecorded || isPlaying || isLoading}
+          className={cn("gap-2 min-w-[200px] border-transparent", isPlaying && "animate-pulse", !hasRecorded && "opacity-50")}
+          style={{ backgroundColor: 'hsl(var(--learn-studio-rec-listen-bg) / var(--learn-studio-rec-listen-bg-a, 1))', color: 'hsl(var(--learn-studio-rec-listen-text) / var(--learn-studio-rec-listen-text-a, 1))' }}
+        >
+          {isLoading ? (
+            <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <Volume2 className="w-5 h-5" />
+          )}
+          {isLoading ? "Loading..." : isPlaying ? "Playing..." : hasListened ? "Listen Again" : "Listen to Audio"}
         </Button>
-      ) : (
-        <div className="w-full animate-fade-in">
-          <AyahRecorder
-            surahNumber={surahNumber}
-            ayahNumber={ayahNumber}
-            onClose={() => setShowRecorder(false)}
-            hideHearReciter
-          />
-        </div>
-      )}
+        {!hasRecorded && (
+          <p className="text-[11px] text-muted-foreground">Record your recitation first to unlock listening</p>
+        )}
+      </div>
 
       {/* Grading Buttons */}
       {showGrading && (
