@@ -363,19 +363,31 @@ const LessonPlanSessionPage: React.FC = () => {
         )}
         <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
           <Button
-            variant={rangeMode ? "default" : "outline"}
+            variant={playMode !== 'single' ? "default" : "outline"}
             size="icon"
             className="h-11 w-11 rounded-full shrink-0"
-            onClick={() => setRangeMode((v) => !v)}
-            aria-label={rangeMode ? "Range play on: plays all ayahs of this day" : "Range play off: plays only the visible ayah"}
-            title={rangeMode ? "Range play: whole day" : "Single ayah play"}
+            onClick={() => setPlayMode((m) => (m === 'single' ? 'range' : m === 'range' ? 'loop' : 'single'))}
+            aria-label={
+              playMode === 'range'
+                ? "Range play on: plays from this ayah to the end of the day — tap again for loop mode"
+                : playMode === 'loop'
+                  ? "Loop play on: repeats this ayah until you stop it — tap again for single ayah mode"
+                  : "Single ayah play — tap for range play"
+            }
+            title={playMode === 'range' ? "Range play: from here to end of day" : playMode === 'loop' ? "Loop play: repeat this ayah" : "Single ayah play"}
           >
             <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round">
-              {rangeMode ? (
+              {playMode === 'range' ? (
                 <>
                   <line x1="5" y1="7" x2="19" y2="7" />
                   <line x1="5" y1="12" x2="19" y2="12" />
                   <line x1="5" y1="17" x2="19" y2="17" />
+                </>
+              ) : playMode === 'loop' ? (
+                <>
+                  {/* one line for the single ayah, an infinite loop above it */}
+                  <line x1="5" y1="16" x2="19" y2="16" />
+                  <path d="M8.5 9.5c-1.6 0-2.75-1.12-2.75-2.5S6.9 4.5 8.5 4.5c1.9 0 2.6 2.5 3.5 2.5s1.6-2.5 3.5-2.5c1.6 0 2.75 1.12 2.75 2.5s-1.15 2.5-2.75 2.5c-1.9 0-2.6-2.5-3.5-2.5s-1.6 2.5-3.5 2.5z" strokeWidth={2} />
                 </>
               ) : (
                 <line x1="5" y1="12" x2="19" y2="12" />
