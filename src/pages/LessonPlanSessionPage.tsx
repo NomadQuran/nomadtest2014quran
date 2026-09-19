@@ -196,13 +196,14 @@ const LessonPlanSessionPage: React.FC = () => {
 
   const singleActive =
     !rangeActive &&
+    !loopActive &&
     currentTrack?.surahNumber === surahNumber &&
     currentTrack?.ayahNumber === current;
 
-  const playActive = rangeMode ? rangeActive : singleActive;
+  const playActive = playMode === 'range' ? rangeActive : playMode === 'loop' ? loopActive : singleActive;
 
   const togglePlay = () => {
-    if (rangeMode) {
+    if (playMode === 'range') {
       if (rangeActive) {
         if (isPlaying) {
           pauseAudio();
@@ -216,8 +217,21 @@ const LessonPlanSessionPage: React.FC = () => {
       startRangePlayback(surahNumber, current, surahNumber, to, false);
       return;
     }
+    if (playMode === 'loop') {
+      if (loopActive) {
+        if (isPlaying) {
+          pauseAudio();
+        } else {
+          resumePlayback();
+        }
+        return;
+      }
+      // Loop the visible ayah indefinitely until the user stops it.
+      startRangePlayback(surahNumber, current, surahNumber, current, true);
+      return;
+    }
     // Single-ayah mode: the middle button recites only the visible ayah
-    if (rangeActive) stopRangePlayback();
+    if (rangeActive || loopActive) stopRangePlayback();
     if (singleActive) {
       if (isPlaying) pauseAudio();
       else resumePlayback();
