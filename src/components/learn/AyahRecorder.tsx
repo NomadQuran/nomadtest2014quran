@@ -17,7 +17,7 @@ import RecitationReport from "./RecitationReport";
 interface AyahRecorderProps {
   surahNumber: number;
   ayahNumber: number;
-  onClose: () => void;
+  onClose?: () => void;
   hideHearReciter?: boolean;
   onRecorded?: () => void;
 }
@@ -176,15 +176,17 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
           <h3 className="text-sm font-semibold text-foreground">Recite ayah {ayahNumber}</h3>
           <p className="text-[11px] text-muted-foreground">Your recording stays on this device.</p>
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 rounded-full"
-          onClick={onClose}
-          aria-label="Close recorder"
-        >
-          <X className="w-4 h-4" />
-        </Button>
+        {onClose && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 rounded-full"
+            onClick={onClose}
+            aria-label="Close recorder"
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-2">
