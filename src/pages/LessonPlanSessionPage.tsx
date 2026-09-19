@@ -164,7 +164,9 @@ const LessonPlanSessionPage: React.FC = () => {
   // ── Follow the audio: the card tracks whatever ayah is being recited ──
   const rangeActive =
     rangePlayback?.surahNumber === surahNumber &&
-    rangePlayback?.start === from &&
+    rangePlayback != null &&
+    rangePlayback.start >= from &&
+    rangePlayback.start <= to &&
     rangePlayback?.end === to;
 
   const lastTracked = useRef<number | null>(null);
@@ -199,7 +201,9 @@ const LessonPlanSessionPage: React.FC = () => {
         }
         return;
       }
-      startRangePlayback(surahNumber, from, surahNumber, to, false);
+      // Start from the ayah card currently on screen, then continue to the
+      // end of the day — never jump back to the first ayah of the day.
+      startRangePlayback(surahNumber, current, surahNumber, to, false);
       return;
     }
     // Single-ayah mode: the middle button recites only the visible ayah
