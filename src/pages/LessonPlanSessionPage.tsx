@@ -103,8 +103,9 @@ const LessonPlanSessionPage: React.FC = () => {
   const [textLoading, setTextLoading] = useState(true);
   const [current, setCurrent] = useState(from);
   const [recording, setRecording] = useState(false);
-  // false = the play button recites only the visible ayah; true = the full day range
-  const [rangeMode, setRangeMode] = useState(false);
+  // single = only the visible ayah · range = from the visible ayah to the end
+  // of the day · loop = repeat the visible ayah indefinitely until stopped
+  const [playMode, setPlayMode] = useState<'single' | 'range' | 'loop'>('single');
 
 
   useEffect(() => setCurrent(from), [from]);
@@ -165,9 +166,18 @@ const LessonPlanSessionPage: React.FC = () => {
   const rangeActive =
     rangePlayback?.surahNumber === surahNumber &&
     rangePlayback != null &&
+    !rangePlayback.loop &&
     rangePlayback.start >= from &&
     rangePlayback.start <= to &&
     rangePlayback?.end === to;
+
+  const loopActive =
+    rangePlayback?.surahNumber === surahNumber &&
+    rangePlayback != null &&
+    rangePlayback.loop &&
+    rangePlayback.start === rangePlayback.end &&
+    rangePlayback.start >= from &&
+    rangePlayback.start <= to;
 
   const lastTracked = useRef<number | null>(null);
   useEffect(() => {
