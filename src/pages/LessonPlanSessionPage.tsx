@@ -103,8 +103,9 @@ const LessonPlanSessionPage: React.FC = () => {
   const [textLoading, setTextLoading] = useState(true);
   const [current, setCurrent] = useState(from);
   const [recording, setRecording] = useState(false);
-  // false = the play button recites only the visible ayah; true = the full day range
-  const [rangeMode, setRangeMode] = useState(false);
+  // single = only the visible ayah · range = from the visible ayah to the end
+  // of the day · loop = repeat the visible ayah indefinitely until stopped
+  const [playMode, setPlayMode] = useState<'single' | 'range' | 'loop'>('single');
 
 
   useEffect(() => setCurrent(from), [from]);
@@ -165,13 +166,22 @@ const LessonPlanSessionPage: React.FC = () => {
   const rangeActive =
     rangePlayback?.surahNumber === surahNumber &&
     rangePlayback != null &&
+    !rangePlayback.loop &&
     rangePlayback.start >= from &&
     rangePlayback.start <= to &&
     rangePlayback?.end === to;
 
+  const loopActive =
+    rangePlayback?.surahNumber === surahNumber &&
+    rangePlayback != null &&
+    rangePlayback.loop &&
+    rangePlayback.start === rangePlayback.end &&
+    rangePlayback.start >= from &&
+    rangePlayback.start <= to;
+
   const lastTracked = useRef<number | null>(null);
   useEffect(() => {
-    if (!rangeActive || !currentTrack) return;
+    if ((!rangeActive && !loopActive) || !currentTrack) return;
     if (currentTrack.surahNumber !== surahNumber) return;
     const n = currentTrack.ayahNumber;
     if (n < from || n > to) return;
@@ -186,13 +196,14 @@ const LessonPlanSessionPage: React.FC = () => {
 
   const singleActive =
     !rangeActive &&
+    !loopActive &&
     currentTrack?.surahNumber === surahNumber &&
     currentTrack?.ayahNumber === current;
 
-  const playActive = rangeMode ? rangeActive : singleActive;
+  const playActive = playMode === 'range' ? rangeActive : playMode === 'loop' ? loopActive : singleActive;
 
   const togglePlay = () => {
-    if (rangeMode) {
+    if (playMode === 'range') {
       if (rangeActive) {
         if (isPlaying) {
           pauseAudio();
@@ -206,8 +217,21 @@ const LessonPlanSessionPage: React.FC = () => {
       startRangePlayback(surahNumber, current, surahNumber, to, false);
       return;
     }
+    if (playMode === 'loop') {
+      if (loopActive) {
+        if (isPlaying) {
+          pauseAudio();
+        } else {
+          resumePlayback();
+        }
+        return;
+      }
+      // Loop the visible ayah indefinitely until the user stops it.
+      startRangePlayback(surahNumber, current, surahNumber, current, true);
+      return;
+    }
     // Single-ayah mode: the middle button recites only the visible ayah
-    if (rangeActive) stopRangePlayback();
+    if (rangeActive || loopActive) stopRangePlayback();
     if (singleActive) {
       if (isPlaying) pauseAudio();
       else resumePlayback();
@@ -339,19 +363,31 @@ const LessonPlanSessionPage: React.FC = () => {
         )}
         <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
           <Button
-            variant={rangeMode ? "default" : "outline"}
+            variant={playMode !== 'single' ? "default" : "outline"}
             size="icon"
             className="h-11 w-11 rounded-full shrink-0"
-            onClick={() => setRangeMode((v) => !v)}
-            aria-label={rangeMode ? "Range play on: plays all ayahs of this day" : "Range play off: plays only the visible ayah"}
-            title={rangeMode ? "Range play: whole day" : "Single ayah play"}
+            onClick={() => setPlayMode((m) => (m === 'single' ? 'range' : m === 'range' ? 'loop' : 'single'))}
+            aria-label={
+              playMode === 'range'
+                ? "Range play on: plays from this ayah to the end of the day — tap again for loop mode"
+                : playMode === 'loop'
+                  ? "Loop play on: repeats this ayah until you stop it — tap again for single ayah mode"
+                  : "Single ayah play — tap for range play"
+            }
+            title={playMode === 'range' ? "Range play: from here to end of day" : playMode === 'loop' ? "Loop play: repeat this ayah" : "Single ayah play"}
           >
             <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round">
-              {rangeMode ? (
+              {playMode === 'range' ? (
                 <>
                   <line x1="5" y1="7" x2="19" y2="7" />
                   <line x1="5" y1="12" x2="19" y2="12" />
                   <line x1="5" y1="17" x2="19" y2="17" />
+                </>
+              ) : playMode === 'loop' ? (
+                <>
+                  {/* one line for the single ayah, an infinite loop above it */}
+                  <line x1="5" y1="16" x2="19" y2="16" />
+                  <path d="M8.5 9.5c-1.6 0-2.75-1.12-2.75-2.5S6.9 4.5 8.5 4.5c1.9 0 2.6 2.5 3.5 2.5s1.6-2.5 3.5-2.5c1.6 0 2.75 1.12 2.75 2.5s-1.15 2.5-2.75 2.5c-1.9 0-2.6-2.5-3.5-2.5s-1.6 2.5-3.5 2.5z" strokeWidth={2} />
                 </>
               ) : (
                 <line x1="5" y1="12" x2="19" y2="12" />
@@ -379,9 +415,11 @@ const LessonPlanSessionPage: React.FC = () => {
               aria-label={
                 playActive && isPlaying
                   ? "Pause"
-                  : rangeMode
-                    ? "Play this day"
-                    : "Play this ayah"
+                  : playMode === 'range'
+                    ? "Play from this ayah to the end of the day"
+                    : playMode === 'loop'
+                      ? "Loop this ayah"
+                      : "Play this ayah"
               }
             >
               {isLoading ? (
