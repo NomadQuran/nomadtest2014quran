@@ -415,9 +415,11 @@ const LessonPlanSessionPage: React.FC = () => {
               aria-label={
                 playActive && isPlaying
                   ? "Pause"
-                  : rangeMode
-                    ? "Play this day"
-                    : "Play this ayah"
+                  : playMode === 'range'
+                    ? "Play from this ayah to the end of the day"
+                    : playMode === 'loop'
+                      ? "Loop this ayah"
+                      : "Play this ayah"
               }
             >
               {isLoading ? (
