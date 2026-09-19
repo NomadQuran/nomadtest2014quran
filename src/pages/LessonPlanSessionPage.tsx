@@ -181,7 +181,7 @@ const LessonPlanSessionPage: React.FC = () => {
 
   const lastTracked = useRef<number | null>(null);
   useEffect(() => {
-    if (!rangeActive || !currentTrack) return;
+    if ((!rangeActive && !loopActive) || !currentTrack) return;
     if (currentTrack.surahNumber !== surahNumber) return;
     const n = currentTrack.ayahNumber;
     if (n < from || n > to) return;
