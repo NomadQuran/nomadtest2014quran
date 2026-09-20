@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
-import { ArrowLeft, Copy, Users, Trophy, LogOut, Trash2, Send, MessageCircle, Radio } from 'lucide-react';
+import { ArrowLeft, Copy, Users, Trophy, LogOut, Trash2, Send, MessageCircle, Radio, ListChecks } from 'lucide-react';
 import { FriendLeague, LeagueMemberWithProfile } from '@/hooks/useLeagues';
 import { useLeagueChallenges } from '@/hooks/useLeagueChallenges';
 import { useActiveHalaqasForLeagues } from '@/hooks/useHalaqa';
@@ -16,6 +16,7 @@ import { Profile } from '@/context/ProfileContext';
 import { useToast } from '@/hooks/use-toast';
 import { CreateChallengeDialog } from './CreateChallengeDialog';
 import { LeagueChallengeCard } from './LeagueChallengeCard';
+import { LeaguePlanPanel } from './LeaguePlanPanel';
 import { PromoteMemberDialog } from './PromoteMemberDialog';
 import { supabase } from '@/integrations/supabase/client';
 import { sanitizePlainText } from '@/lib/sanitizeText';
@@ -64,7 +65,7 @@ export const LeagueDetailView = ({
   const [members, setMembers] = useState<LeagueMemberWithProfile[]>([]);
   const [leaderboard, setLeaderboard] = useState<(Profile & { weeklyXp?: number })[]>([]);
   const [period, setPeriod] = useState<'weekly' | 'allTime'>('weekly');
-  const [activeTab, setActiveTab] = useState<'leaderboard' | 'challenge' | 'chat'>('leaderboard');
+  const [activeTab, setActiveTab] = useState<'leaderboard' | 'plan' | 'challenge' | 'chat'>('leaderboard');
   const [loading, setLoading] = useState(true);
   const [messages, setMessages] = useState<LeagueMessage[]>([]);
   const [chatInput, setChatInput] = useState('');
@@ -321,15 +322,28 @@ export const LeagueDetailView = ({
         <div className="flex-1 flex flex-col">
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="flex-1 flex flex-col">
             <TabsList className="w-full shrink-0 mx-4 mt-3" style={{ width: 'calc(100% - 2rem)' }}>
-              <TabsTrigger value="leaderboard" className="flex-1">Leaderboard</TabsTrigger>
-              <TabsTrigger value="challenge" className="flex-1">
+              <TabsTrigger value="leaderboard" className="flex-1 text-xs">Board</TabsTrigger>
+              <TabsTrigger value="plan" className="flex-1 text-xs gap-1">
+                <ListChecks className="w-3 h-3" />
+                Plan
+              </TabsTrigger>
+              <TabsTrigger value="challenge" className="flex-1 text-xs">
                 Challenge {challenge?.status === 'active' && '🔥'}
               </TabsTrigger>
-              <TabsTrigger value="chat" className="flex-1 gap-1">
+              <TabsTrigger value="chat" className="flex-1 text-xs gap-1">
                 <MessageCircle className="w-3 h-3" />
                 Chat
               </TabsTrigger>
             </TabsList>
+
+            <TabsContent value="plan" className="flex-1 overflow-auto px-4 pb-4 mt-3">
+              <LeaguePlanPanel
+                leagueId={league.id}
+                canManage={isAdminOrLeader}
+                members={members}
+              />
+            </TabsContent>
+
 
             <TabsContent value="leaderboard" className="flex-1 overflow-auto px-4 pb-4 mt-3">
               <Tabs value={period} onValueChange={(v) => setPeriod(v as 'weekly' | 'allTime')}>

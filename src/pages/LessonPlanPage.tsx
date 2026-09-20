@@ -12,6 +12,7 @@ import {
   Plus,
   Sparkles,
   Trash2,
+  Trophy,
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import SurahPickerSheet from "@/components/surah/SurahPickerSheet";
@@ -32,6 +33,7 @@ import {
 import { surahMap } from "@/data/surahs";
 import { useAudio } from "@/context/AudioContext";
 import { buildPlanDays, daysNeeded, useLessonPlans } from "@/hooks/useLessonPlan";
+import { asLessonPlan, useLeagueLessonPlans } from "@/hooks/useLeagueLessonPlans";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -62,11 +64,22 @@ const LessonPlanPage: React.FC = () => {
     surahParam >= 1 && surahParam <= 114 ? surahParam : null,
   );
 
+  // ?league=<plan id> focuses a league's shared plan instead of a personal one.
+  const { leaguePlans, toggleDay: toggleLeagueDay } = useLeagueLessonPlans();
+  const [selectedLeague, setSelectedLeague] = useState<string | null>(searchParams.get("league"));
+
   // Keep the URL in step so the day session's back arrow returns here.
   const select = (n: number | null) => {
     setSelected(n);
+    setSelectedLeague(null);
     if (n == null) setSearchParams({}, { replace: true });
     else setSearchParams({ surah: String(n) }, { replace: true });
+  };
+  const selectLeaguePlan = (id: string | null) => {
+    setSelectedLeague(id);
+    setSelected(null);
+    if (id == null) setSearchParams({}, { replace: true });
+    else setSearchParams({ league: id }, { replace: true });
   };
   const [pace, setPace] = useState(5);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -89,31 +102,49 @@ const LessonPlanPage: React.FC = () => {
   const previewDays = selected != null ? daysNeeded(selected, pace) : 0;
   const maxPace = Math.max(1, surah?.numberOfAyahs ?? 1);
 
-  const playDay = (from: number, to: number) => {
-    if (selected == null) return;
+  // The league plan being viewed, if any, and its day list.
+  const leaguePlan = selectedLeague ? leaguePlans.find((p) => p.id === selectedLeague) : undefined;
+  const leagueSurah = leaguePlan ? surahMap.get(leaguePlan.surahNumber) : undefined;
+  const leagueDays = useMemo(
+    () => (leaguePlan ? buildPlanDays(asLessonPlan(leaguePlan)) : []),
+    [leaguePlan],
+  );
+  const leagueDone = leagueDays.filter((d) => d.completed).length;
+  const leaguePct = leagueDays.length
+    ? Math.round((leagueDone / leagueDays.length) * 100)
+    : 0;
+
+  const playDay = (surahNumber: number, from: number, to: number) => {
     const active =
       rangePlayback &&
-      rangePlayback.surahNumber === selected &&
+      rangePlayback.surahNumber === surahNumber &&
       rangePlayback.start === from;
     if (active && isPlaying) {
       stopRangePlayback();
       return;
     }
-    startRangePlayback(selected, from, selected, to, false);
+    startRangePlayback(surahNumber, from, surahNumber, to, false);
   };
 
-  const overview = selected == null;
+  const overview = selected == null && selectedLeague == null;
 
   return (
     <div className="min-h-screen pb-28">
       {overview ? (
         <Header title="Lesson Plan" subtitle="Your daily memorisation schedules" showBack />
+      ) : leaguePlan ? (
+        <Header
+          title={leagueSurah?.englishName ?? "League plan"}
+          subtitle={`${leaguePlan.leagueName} · ${leagueDone} / ${leagueDays.length} days done`}
+          showBack
+          onBack={() => selectLeaguePlan(null)}
+        />
       ) : (
         <Header
           title={surah?.englishName ?? "Lesson Plan"}
           subtitle={savedPlan ? `${doneCount} / ${days.length} days done` : "Set up this plan"}
           showBack
-          onBack={() => setSelected(null)}
+          onBack={() => select(null)}
         />
       )}
 
@@ -158,7 +189,7 @@ const LessonPlanPage: React.FC = () => {
                     <button
                       key={p.surahNumber}
                       type="button"
-                      onClick={() => setSelected(p.surahNumber)}
+                      onClick={() => select(p.surahNumber)}
                       className="w-full flex items-center justify-between gap-3 rounded-2xl border border-border/40 bg-background/30 p-3 text-left"
                     >
                       <span className="min-w-0">
@@ -177,7 +208,137 @@ const LessonPlanPage: React.FC = () => {
                 })}
               </Card>
             )}
+
+            {/* Plans set by a league admin */}
+            {leaguePlans.length > 0 && (
+              <Card className="card-frosted border-border/40 p-4 space-y-2">
+                <h2 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                  <Trophy className="w-4 h-4 text-primary" />
+                  League plans
+                </h2>
+                {leaguePlans.map((p) => {
+                  const pDays = buildPlanDays(asLessonPlan(p));
+                  const pDone = pDays.filter((d) => d.completed).length;
+                  const pPct = pDays.length ? Math.round((pDone / pDays.length) * 100) : 0;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => selectLeaguePlan(p.id)}
+                      className="w-full flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-3 text-left"
+                    >
+                      <span className="min-w-0">
+                        <span className="flex items-center gap-1.5">
+                          <span className="text-sm font-medium text-foreground truncate">
+                            {surahMap.get(p.surahNumber)?.englishName}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-primary/20 text-primary px-1.5 py-0.5 text-[10px] font-medium shrink-0">
+                            <Trophy className="w-2.5 h-2.5" />
+                            {p.leagueName}
+                          </span>
+                        </span>
+                        <span className="block text-[11px] text-muted-foreground">
+                          {p.ayahsPerDay} a day · {pDone}/{pDays.length} days done
+                        </span>
+                      </span>
+                      <span className="text-xs font-semibold text-primary shrink-0">{pPct}%</span>
+                    </button>
+                  );
+                })}
+              </Card>
+            )}
           </>
+        )}
+
+        {/* ── Focused view: a league's shared plan ───────────────────────── */}
+        {leaguePlan && (
+          <Card className="card-frosted border-border/40 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                  <ListChecks className="w-4 h-4 text-primary" />
+                  {leagueDone} / {leagueDays.length} days done
+                </h2>
+                <p className="text-[11px] text-muted-foreground">
+                  Set by {leaguePlan.leagueName} · {leaguePlan.ayahsPerDay} ayahs a day
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary/20 text-primary px-2 py-0.5 text-[10px] font-medium shrink-0">
+                <Trophy className="w-3 h-3" />
+                League
+              </span>
+            </div>
+
+            <Progress value={leaguePct} className="h-1.5" />
+
+            <div className="space-y-2">
+              {leagueDays.map((d) => {
+                const active =
+                  rangePlayback?.surahNumber === leaguePlan.surahNumber &&
+                  rangePlayback?.start === d.from;
+                return (
+                  <div
+                    key={d.day}
+                    className={cn(
+                      "flex items-center gap-2 rounded-2xl border p-3 transition-colors",
+                      d.completed
+                        ? "border-primary/40 bg-primary/10"
+                        : "border-border/40 bg-background/30",
+                    )}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => void toggleLeagueDay(leaguePlan.id, d.day)}
+                      aria-label={d.completed ? `Undo day ${d.day}` : `Mark day ${d.day} done`}
+                      className={cn(
+                        "flex items-center justify-center w-8 h-8 rounded-full border shrink-0 transition-colors",
+                        d.completed
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border/60 text-muted-foreground",
+                      )}
+                    >
+                      {d.completed ? (
+                        <Check className="w-4 h-4" />
+                      ) : (
+                        <span className="text-xs font-semibold">{d.day}</span>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate(
+                          `/plan/${leaguePlan.surahNumber}/day/${d.day}?league=${leaguePlan.id}`,
+                        )
+                      }
+                      className="min-w-0 flex-1 text-left"
+                    >
+                      <span className="block text-sm font-medium text-foreground">
+                        Ayahs {d.from}–{d.to}
+                      </span>
+                      <span className="block text-[11px] text-muted-foreground">
+                        {dayLabel(d.date)} · {d.ayahCount} ayah{d.ayahCount === 1 ? "" : "s"}
+                      </span>
+                    </button>
+
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-9 w-9 rounded-full shrink-0"
+                      aria-label={`Play ayahs ${d.from} to ${d.to}`}
+                      onClick={() => playDay(leaguePlan.surahNumber, d.from, d.to)}
+                    >
+                      {active && isPlaying ? (
+                        <Pause className="w-4 h-4 text-primary" />
+                      ) : (
+                        <Play className="w-4 h-4" />
+                      )}
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
         )}
 
         {/* ── Focused view: one surah only ───────────────────────────────── */}
@@ -322,7 +483,7 @@ const LessonPlanPage: React.FC = () => {
                           size="icon"
                           className="h-9 w-9 rounded-full shrink-0"
                           aria-label={`Play ayahs ${d.from} to ${d.to}`}
-                          onClick={() => playDay(d.from, d.to)}
+                          onClick={() => playDay(selected, d.from, d.to)}
                         >
                           {active && isPlaying ? (
                             <Pause className="w-4 h-4 text-primary" />

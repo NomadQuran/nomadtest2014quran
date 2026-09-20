@@ -6,8 +6,8 @@
  * audio, ayah by ayah.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Mic, Pause, Play } from "lucide-react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Mic, Pause, Play, Trophy } from "lucide-react";
 import { AyahRecorder } from "@/components/learn/AyahRecorder";
 import { Button } from "@/components/ui/button";
 import AyahCard from "@/components/surah/AyahCard";
@@ -23,6 +23,7 @@ import {
 } from "@/lib/tajweedOverlay";
 import { useHideBottomNav } from "@/hooks/useHideBottomNav";
 import { buildPlanDays, useLessonPlans } from "@/hooks/useLessonPlan";
+import { asLessonPlan, useLeagueLessonPlans } from "@/hooks/useLeagueLessonPlans";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -43,7 +44,11 @@ const LessonPlanSessionPage: React.FC = () => {
 
   useHideBottomNav(true);
 
+  // ?league=<plan id> studies a league's shared plan instead of a personal one.
+  const [searchParams] = useSearchParams();
+  const leaguePlanId = searchParams.get("league");
   const { plans, toggleDay } = useLessonPlans();
+  const { byId: leaguePlansById, toggleDay: toggleLeagueDay } = useLeagueLessonPlans();
   const {
     selectedEdition,
     useTajweed,
@@ -92,9 +97,14 @@ const LessonPlanSessionPage: React.FC = () => {
   );
 
   const surah = surahMap.get(surahNumber);
-  const plan = plans[String(surahNumber)];
+  const leaguePlan = leaguePlanId ? leaguePlansById.get(leaguePlanId) : undefined;
+  const plan = leaguePlan ? asLessonPlan(leaguePlan) : plans[String(surahNumber)];
   const days = useMemo(() => (plan ? buildPlanDays(plan) : []), [plan]);
   const planDay = days.find((d) => d.day === dayNumber);
+  const markDone = () => {
+    if (leaguePlan) void toggleLeagueDay(leaguePlan.id, dayNumber);
+    else toggleDay(surahNumber, dayNumber);
+  };
 
   const from = planDay?.from ?? 1;
   const to = planDay?.to ?? surah?.numberOfAyahs ?? 1;
@@ -280,14 +290,20 @@ const LessonPlanSessionPage: React.FC = () => {
     <div className="min-h-screen flex flex-col">
       {/* Header */}
       <div className="flex items-center gap-3 p-4 border-b border-border/40 bg-card/80 backdrop-blur-md sticky top-0 z-20">
-        <Button variant="ghost" size="icon" onClick={() => navigate(`/plan?surah=${surahNumber}`)} aria-label="Back">
+        <Button variant="ghost" size="icon" onClick={() => navigate(leaguePlanId ? `/plan?league=${leaguePlanId}` : `/plan?surah=${surahNumber}`)} aria-label="Back">
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <div className="flex-1 min-w-0">
           <h1 className="font-semibold truncate">
             Day {planDay.day} · {surah.englishName}
           </h1>
-          <p className="text-xs text-muted-foreground truncate">
+          <p className="text-xs text-muted-foreground truncate flex items-center gap-1.5">
+            {leaguePlan && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 text-primary px-1.5 py-0.5 text-[10px] font-medium">
+                <Trophy className="w-2.5 h-2.5" />
+                {leaguePlan.leagueName}
+              </span>
+            )}
             Ayahs {from}–{to}
           </p>
         </div>
@@ -296,7 +312,7 @@ const LessonPlanSessionPage: React.FC = () => {
           size="sm"
           className="h-8 gap-1 px-2 rounded-full shrink-0"
           onClick={() => {
-            toggleDay(surahNumber, planDay.day);
+            markDone();
             toast.success(planDay.completed ? "Day reopened" : "Day marked done");
           }}
         >
