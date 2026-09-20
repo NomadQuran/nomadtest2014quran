@@ -7,7 +7,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Mic, Pause, Play } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Mic, Pause, Play, Trophy } from "lucide-react";
 import { AyahRecorder } from "@/components/learn/AyahRecorder";
 import { Button } from "@/components/ui/button";
 import AyahCard from "@/components/surah/AyahCard";
