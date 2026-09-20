@@ -329,6 +329,47 @@ export type Database = {
           },
         ]
       }
+      league_lesson_plans: {
+        Row: {
+          ayahs_per_day: number
+          created_at: string
+          created_by: string
+          id: string
+          league_id: string
+          start_date: string
+          surah_number: number
+          updated_at: string
+        }
+        Insert: {
+          ayahs_per_day?: number
+          created_at?: string
+          created_by: string
+          id?: string
+          league_id: string
+          start_date?: string
+          surah_number: number
+          updated_at?: string
+        }
+        Update: {
+          ayahs_per_day?: number
+          created_at?: string
+          created_by?: string
+          id?: string
+          league_id?: string
+          start_date?: string
+          surah_number?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_lesson_plans_league_id_fkey"
+            columns: ["league_id"]
+            isOneToOne: true
+            referencedRelation: "friend_leagues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       league_members: {
         Row: {
           id: string
@@ -389,6 +430,51 @@ export type Database = {
             columns: ["league_id"]
             isOneToOne: false
             referencedRelation: "friend_leagues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      league_plan_progress: {
+        Row: {
+          completed_days: Json
+          created_at: string
+          id: string
+          league_id: string
+          plan_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_days?: Json
+          created_at?: string
+          id?: string
+          league_id: string
+          plan_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_days?: Json
+          created_at?: string
+          id?: string
+          league_id?: string
+          plan_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_plan_progress_league_id_fkey"
+            columns: ["league_id"]
+            isOneToOne: false
+            referencedRelation: "friend_leagues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "league_plan_progress_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "league_lesson_plans"
             referencedColumns: ["id"]
           },
         ]
