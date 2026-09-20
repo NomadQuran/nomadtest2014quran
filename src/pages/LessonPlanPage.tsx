@@ -12,6 +12,7 @@ import {
   Plus,
   Sparkles,
   Trash2,
+  Trophy,
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import SurahPickerSheet from "@/components/surah/SurahPickerSheet";
