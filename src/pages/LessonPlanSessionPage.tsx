@@ -297,7 +297,13 @@ const LessonPlanSessionPage: React.FC = () => {
           <h1 className="font-semibold truncate">
             Day {planDay.day} · {surah.englishName}
           </h1>
-          <p className="text-xs text-muted-foreground truncate">
+          <p className="text-xs text-muted-foreground truncate flex items-center gap-1.5">
+            {leaguePlan && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 text-primary px-1.5 py-0.5 text-[10px] font-medium">
+                <Trophy className="w-2.5 h-2.5" />
+                {leaguePlan.leagueName}
+              </span>
+            )}
             Ayahs {from}–{to}
           </p>
         </div>
