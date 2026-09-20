@@ -44,7 +44,11 @@ const LessonPlanSessionPage: React.FC = () => {
 
   useHideBottomNav(true);
 
+  // ?league=<plan id> studies a league's shared plan instead of a personal one.
+  const [searchParams] = useSearchParams();
+  const leaguePlanId = searchParams.get("league");
   const { plans, toggleDay } = useLessonPlans();
+  const { byId: leaguePlansById, toggleDay: toggleLeagueDay } = useLeagueLessonPlans();
   const {
     selectedEdition,
     useTajweed,
