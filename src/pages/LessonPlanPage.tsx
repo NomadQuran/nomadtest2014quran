@@ -208,7 +208,137 @@ const LessonPlanPage: React.FC = () => {
                 })}
               </Card>
             )}
+
+            {/* Plans set by a league admin */}
+            {leaguePlans.length > 0 && (
+              <Card className="card-frosted border-border/40 p-4 space-y-2">
+                <h2 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                  <Trophy className="w-4 h-4 text-primary" />
+                  League plans
+                </h2>
+                {leaguePlans.map((p) => {
+                  const pDays = buildPlanDays(asLessonPlan(p));
+                  const pDone = pDays.filter((d) => d.completed).length;
+                  const pPct = pDays.length ? Math.round((pDone / pDays.length) * 100) : 0;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => selectLeaguePlan(p.id)}
+                      className="w-full flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-3 text-left"
+                    >
+                      <span className="min-w-0">
+                        <span className="flex items-center gap-1.5">
+                          <span className="text-sm font-medium text-foreground truncate">
+                            {surahMap.get(p.surahNumber)?.englishName}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-primary/20 text-primary px-1.5 py-0.5 text-[10px] font-medium shrink-0">
+                            <Trophy className="w-2.5 h-2.5" />
+                            {p.leagueName}
+                          </span>
+                        </span>
+                        <span className="block text-[11px] text-muted-foreground">
+                          {p.ayahsPerDay} a day · {pDone}/{pDays.length} days done
+                        </span>
+                      </span>
+                      <span className="text-xs font-semibold text-primary shrink-0">{pPct}%</span>
+                    </button>
+                  );
+                })}
+              </Card>
+            )}
           </>
+        )}
+
+        {/* ── Focused view: a league's shared plan ───────────────────────── */}
+        {leaguePlan && (
+          <Card className="card-frosted border-border/40 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                  <ListChecks className="w-4 h-4 text-primary" />
+                  {leagueDone} / {leagueDays.length} days done
+                </h2>
+                <p className="text-[11px] text-muted-foreground">
+                  Set by {leaguePlan.leagueName} · {leaguePlan.ayahsPerDay} ayahs a day
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary/20 text-primary px-2 py-0.5 text-[10px] font-medium shrink-0">
+                <Trophy className="w-3 h-3" />
+                League
+              </span>
+            </div>
+
+            <Progress value={leaguePct} className="h-1.5" />
+
+            <div className="space-y-2">
+              {leagueDays.map((d) => {
+                const active =
+                  rangePlayback?.surahNumber === leaguePlan.surahNumber &&
+                  rangePlayback?.start === d.from;
+                return (
+                  <div
+                    key={d.day}
+                    className={cn(
+                      "flex items-center gap-2 rounded-2xl border p-3 transition-colors",
+                      d.completed
+                        ? "border-primary/40 bg-primary/10"
+                        : "border-border/40 bg-background/30",
+                    )}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => void toggleLeagueDay(leaguePlan.id, d.day)}
+                      aria-label={d.completed ? `Undo day ${d.day}` : `Mark day ${d.day} done`}
+                      className={cn(
+                        "flex items-center justify-center w-8 h-8 rounded-full border shrink-0 transition-colors",
+                        d.completed
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border/60 text-muted-foreground",
+                      )}
+                    >
+                      {d.completed ? (
+                        <Check className="w-4 h-4" />
+                      ) : (
+                        <span className="text-xs font-semibold">{d.day}</span>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate(
+                          `/plan/${leaguePlan.surahNumber}/day/${d.day}?league=${leaguePlan.id}`,
+                        )
+                      }
+                      className="min-w-0 flex-1 text-left"
+                    >
+                      <span className="block text-sm font-medium text-foreground">
+                        Ayahs {d.from}–{d.to}
+                      </span>
+                      <span className="block text-[11px] text-muted-foreground">
+                        {dayLabel(d.date)} · {d.ayahCount} ayah{d.ayahCount === 1 ? "" : "s"}
+                      </span>
+                    </button>
+
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-9 w-9 rounded-full shrink-0"
+                      aria-label={`Play ayahs ${d.from} to ${d.to}`}
+                      onClick={() => playDay(leaguePlan.surahNumber, d.from, d.to)}
+                    >
+                      {active && isPlaying ? (
+                        <Pause className="w-4 h-4 text-primary" />
+                      ) : (
+                        <Play className="w-4 h-4" />
+                      )}
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
         )}
 
         {/* ── Focused view: one surah only ───────────────────────────────── */}
