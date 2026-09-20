@@ -226,6 +226,8 @@ const LessonPlanSessionPage: React.FC = () => {
         }
         return;
       }
+      // A paused loop from the other mode would fight the new range — stop it first.
+      if (loopActive) stopRangePlayback();
       // Start from the ayah card currently on screen, then continue to the
       // end of the day — never jump back to the first ayah of the day.
       startRangePlayback(surahNumber, current, surahNumber, to, false);
@@ -240,6 +242,8 @@ const LessonPlanSessionPage: React.FC = () => {
         }
         return;
       }
+      // A paused range from the other mode would fight the loop — stop it first.
+      if (rangeActive) stopRangePlayback();
       // Loop the visible ayah indefinitely until the user stops it.
       startRangePlayback(surahNumber, current, surahNumber, current, true);
       return;
