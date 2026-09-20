@@ -353,7 +353,7 @@ const LessonPlanPage: React.FC = () => {
                           size="icon"
                           className="h-9 w-9 rounded-full shrink-0"
                           aria-label={`Play ayahs ${d.from} to ${d.to}`}
-                          onClick={() => playDay(d.from, d.to)}
+                          onClick={() => playDay(selected, d.from, d.to)}
                         >
                           {active && isPlaying ? (
                             <Pause className="w-4 h-4 text-primary" />
