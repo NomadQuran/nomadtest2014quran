@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
-import { ArrowLeft, Copy, Users, Trophy, LogOut, Trash2, Send, MessageCircle, Radio } from 'lucide-react';
+import { ArrowLeft, Copy, Users, Trophy, LogOut, Trash2, Send, MessageCircle, Radio, ListChecks } from 'lucide-react';
 import { FriendLeague, LeagueMemberWithProfile } from '@/hooks/useLeagues';
 import { useLeagueChallenges } from '@/hooks/useLeagueChallenges';
 import { useActiveHalaqasForLeagues } from '@/hooks/useHalaqa';
