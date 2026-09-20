@@ -189,7 +189,7 @@ const LessonPlanPage: React.FC = () => {
                     <button
                       key={p.surahNumber}
                       type="button"
-                      onClick={() => setSelected(p.surahNumber)}
+                      onClick={() => select(p.surahNumber)}
                       className="w-full flex items-center justify-between gap-3 rounded-2xl border border-border/40 bg-background/30 p-3 text-left"
                     >
                       <span className="min-w-0">
