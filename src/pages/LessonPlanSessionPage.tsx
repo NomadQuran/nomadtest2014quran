@@ -97,9 +97,14 @@ const LessonPlanSessionPage: React.FC = () => {
   );
 
   const surah = surahMap.get(surahNumber);
-  const plan = plans[String(surahNumber)];
+  const leaguePlan = leaguePlanId ? leaguePlansById.get(leaguePlanId) : undefined;
+  const plan = leaguePlan ? asLessonPlan(leaguePlan) : plans[String(surahNumber)];
   const days = useMemo(() => (plan ? buildPlanDays(plan) : []), [plan]);
   const planDay = days.find((d) => d.day === dayNumber);
+  const markDone = () => {
+    if (leaguePlan) void toggleLeagueDay(leaguePlan.id, dayNumber);
+    else toggleDay(surahNumber, dayNumber);
+  };
 
   const from = planDay?.from ?? 1;
   const to = planDay?.to ?? surah?.numberOfAyahs ?? 1;
