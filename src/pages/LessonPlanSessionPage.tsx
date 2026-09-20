@@ -105,7 +105,21 @@ const LessonPlanSessionPage: React.FC = () => {
   const [recording, setRecording] = useState(false);
   // single = only the visible ayah · range = from the visible ayah to the end
   // of the day · loop = repeat the visible ayah indefinitely until stopped
-  const [playMode, setPlayMode] = useState<'single' | 'range' | 'loop'>('single');
+  const playModeKey = `lesson-plan-play-mode-${surahNumber}`;
+  const [playMode, setPlayModeState] = useState<'single' | 'range' | 'loop'>(() => {
+    const saved = localStorage.getItem(playModeKey);
+    return saved === 'range' || saved === 'loop' ? saved : 'single';
+  });
+  const setPlayMode = useCallback(
+    (updater: 'single' | 'range' | 'loop' | ((m: 'single' | 'range' | 'loop') => 'single' | 'range' | 'loop')) => {
+      setPlayModeState((prev) => {
+        const next = typeof updater === 'function' ? updater(prev) : updater;
+        localStorage.setItem(playModeKey, next);
+        return next;
+      });
+    },
+    [playModeKey],
+  );
 
 
   useEffect(() => setCurrent(from), [from]);
