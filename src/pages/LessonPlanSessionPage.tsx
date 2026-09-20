@@ -306,7 +306,7 @@ const LessonPlanSessionPage: React.FC = () => {
           size="sm"
           className="h-8 gap-1 px-2 rounded-full shrink-0"
           onClick={() => {
-            toggleDay(surahNumber, planDay.day);
+            markDone();
             toast.success(planDay.completed ? "Day reopened" : "Day marked done");
           }}
         >
