@@ -23,6 +23,7 @@ import {
 } from "@/lib/tajweedOverlay";
 import { useHideBottomNav } from "@/hooks/useHideBottomNav";
 import { buildPlanDays, useLessonPlans } from "@/hooks/useLessonPlan";
+import { asLessonPlan, useLeagueLessonPlans } from "@/hooks/useLeagueLessonPlans";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
