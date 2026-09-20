@@ -102,31 +102,49 @@ const LessonPlanPage: React.FC = () => {
   const previewDays = selected != null ? daysNeeded(selected, pace) : 0;
   const maxPace = Math.max(1, surah?.numberOfAyahs ?? 1);
 
-  const playDay = (from: number, to: number) => {
-    if (selected == null) return;
+  // The league plan being viewed, if any, and its day list.
+  const leaguePlan = selectedLeague ? leaguePlans.find((p) => p.id === selectedLeague) : undefined;
+  const leagueSurah = leaguePlan ? surahMap.get(leaguePlan.surahNumber) : undefined;
+  const leagueDays = useMemo(
+    () => (leaguePlan ? buildPlanDays(asLessonPlan(leaguePlan)) : []),
+    [leaguePlan],
+  );
+  const leagueDone = leagueDays.filter((d) => d.completed).length;
+  const leaguePct = leagueDays.length
+    ? Math.round((leagueDone / leagueDays.length) * 100)
+    : 0;
+
+  const playDay = (surahNumber: number, from: number, to: number) => {
     const active =
       rangePlayback &&
-      rangePlayback.surahNumber === selected &&
+      rangePlayback.surahNumber === surahNumber &&
       rangePlayback.start === from;
     if (active && isPlaying) {
       stopRangePlayback();
       return;
     }
-    startRangePlayback(selected, from, selected, to, false);
+    startRangePlayback(surahNumber, from, surahNumber, to, false);
   };
 
-  const overview = selected == null;
+  const overview = selected == null && selectedLeague == null;
 
   return (
     <div className="min-h-screen pb-28">
       {overview ? (
         <Header title="Lesson Plan" subtitle="Your daily memorisation schedules" showBack />
+      ) : leaguePlan ? (
+        <Header
+          title={leagueSurah?.englishName ?? "League plan"}
+          subtitle={`${leaguePlan.leagueName} · ${leagueDone} / ${leagueDays.length} days done`}
+          showBack
+          onBack={() => selectLeaguePlan(null)}
+        />
       ) : (
         <Header
           title={surah?.englishName ?? "Lesson Plan"}
           subtitle={savedPlan ? `${doneCount} / ${days.length} days done` : "Set up this plan"}
           showBack
-          onBack={() => setSelected(null)}
+          onBack={() => select(null)}
         />
       )}
 
