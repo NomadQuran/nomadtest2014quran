@@ -16,6 +16,7 @@ import { Profile } from '@/context/ProfileContext';
 import { useToast } from '@/hooks/use-toast';
 import { CreateChallengeDialog } from './CreateChallengeDialog';
 import { LeagueChallengeCard } from './LeagueChallengeCard';
+import { LeaguePlanPanel } from './LeaguePlanPanel';
 import { PromoteMemberDialog } from './PromoteMemberDialog';
 import { supabase } from '@/integrations/supabase/client';
 import { sanitizePlainText } from '@/lib/sanitizeText';
