@@ -321,15 +321,28 @@ export const LeagueDetailView = ({
         <div className="flex-1 flex flex-col">
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="flex-1 flex flex-col">
             <TabsList className="w-full shrink-0 mx-4 mt-3" style={{ width: 'calc(100% - 2rem)' }}>
-              <TabsTrigger value="leaderboard" className="flex-1">Leaderboard</TabsTrigger>
-              <TabsTrigger value="challenge" className="flex-1">
+              <TabsTrigger value="leaderboard" className="flex-1 text-xs">Board</TabsTrigger>
+              <TabsTrigger value="plan" className="flex-1 text-xs gap-1">
+                <ListChecks className="w-3 h-3" />
+                Plan
+              </TabsTrigger>
+              <TabsTrigger value="challenge" className="flex-1 text-xs">
                 Challenge {challenge?.status === 'active' && '🔥'}
               </TabsTrigger>
-              <TabsTrigger value="chat" className="flex-1 gap-1">
+              <TabsTrigger value="chat" className="flex-1 text-xs gap-1">
                 <MessageCircle className="w-3 h-3" />
                 Chat
               </TabsTrigger>
             </TabsList>
+
+            <TabsContent value="plan" className="flex-1 overflow-auto px-4 pb-4 mt-3">
+              <LeaguePlanPanel
+                leagueId={league.id}
+                canManage={isAdminOrLeader}
+                members={members}
+              />
+            </TabsContent>
+
 
             <TabsContent value="leaderboard" className="flex-1 overflow-auto px-4 pb-4 mt-3">
               <Tabs value={period} onValueChange={(v) => setPeriod(v as 'weekly' | 'allTime')}>
