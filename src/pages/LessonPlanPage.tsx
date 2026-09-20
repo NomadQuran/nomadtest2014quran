@@ -64,11 +64,22 @@ const LessonPlanPage: React.FC = () => {
     surahParam >= 1 && surahParam <= 114 ? surahParam : null,
   );
 
+  // ?league=<plan id> focuses a league's shared plan instead of a personal one.
+  const { leaguePlans, toggleDay: toggleLeagueDay } = useLeagueLessonPlans();
+  const [selectedLeague, setSelectedLeague] = useState<string | null>(searchParams.get("league"));
+
   // Keep the URL in step so the day session's back arrow returns here.
   const select = (n: number | null) => {
     setSelected(n);
+    setSelectedLeague(null);
     if (n == null) setSearchParams({}, { replace: true });
     else setSearchParams({ surah: String(n) }, { replace: true });
+  };
+  const selectLeaguePlan = (id: string | null) => {
+    setSelectedLeague(id);
+    setSelected(null);
+    if (id == null) setSearchParams({}, { replace: true });
+    else setSearchParams({ league: id }, { replace: true });
   };
   const [pace, setPace] = useState(5);
   const [pickerOpen, setPickerOpen] = useState(false);
