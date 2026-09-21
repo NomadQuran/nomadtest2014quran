@@ -1260,6 +1260,9 @@ html, body {
     font-feature-settings: "rlig" 1, "calt" 1, "kern" 1;
     text-rendering: geometricPrecision;
     -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 
 }
