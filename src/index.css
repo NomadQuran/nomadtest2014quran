@@ -1246,6 +1246,16 @@ html, body {
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Keep text entry fields selectable so users can type and paste */
+  input, textarea, [contenteditable="true"], [contenteditable=""] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
   }
 
   /* Arabic text styling - KFGQPC Uthmanic Script HAFS (King Fahd Complex) */
