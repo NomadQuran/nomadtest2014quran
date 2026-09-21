@@ -533,7 +533,7 @@ const HalaqaPage: React.FC = () => {
 
         {/* Main ayah card */}
         <main className="flex-1 flex flex-col items-center justify-center p-4">
-          <Card className="w-full max-w-xl bg-card/85 backdrop-blur border-border/50 p-6 sm:p-8">
+          <Card className="w-full max-w-xl bg-card/85 backdrop-blur border-border/50 p-6 sm:p-8 min-h-[280px] flex flex-col justify-center">
             {textLoading ? (
               <div className="space-y-4 animate-pulse">
                 <div className="h-8 bg-muted/50 rounded" />
@@ -542,7 +542,8 @@ const HalaqaPage: React.FC = () => {
                 <div className="h-4 bg-muted/30 rounded w-3/4" />
               </div>
             ) : (
-              <>
+              <div key={`${session.surah_number}-${displayedAyah}`} className="animate-fade-in">
+
                 <div className="flex items-center justify-between mb-4 text-xs text-muted-foreground">
                   <span>{positionLabel} {displayedAyah} of {totalAyahs}</span>
                   {isOutOfSync && <span className="text-primary">Leader at {session.current_ayah}</span>}
