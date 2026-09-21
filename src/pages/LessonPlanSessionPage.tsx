@@ -7,7 +7,9 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Mic, Pause, Play, Trophy } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Mic, Pause, Play, Trophy } from "lucide-react";
+import MushafPageView from "@/components/surah/MushafPageView";
+import { getSurahFirstPage } from "@/lib/mushafPageData";
 import { AyahRecorder } from "@/components/learn/AyahRecorder";
 import { Button } from "@/components/ui/button";
 import AyahCard from "@/components/surah/AyahCard";
@@ -117,6 +119,7 @@ const LessonPlanSessionPage: React.FC = () => {
   const [textLoading, setTextLoading] = useState(true);
   const [current, setCurrent] = useState(from);
   const [recording, setRecording] = useState(false);
+  const [mushafOpen, setMushafOpen] = useState(false);
   // single = only the visible ayah · range = from the visible ayah to the end
   // of the day · loop = repeat the visible ayah indefinitely until stopped
   const playModeKey = `lesson-plan-play-mode-${surahNumber}`;
