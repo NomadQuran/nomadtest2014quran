@@ -404,8 +404,20 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
         {!loaded && <Loader2 className="w-7 h-7 animate-spin text-foreground/50 absolute z-10" />}
 
         <div
-          className="relative w-full bg-[#fbf5e6] overflow-visible"
-          style={{ aspectRatio: aspectRatioFor() }}
+          className="relative bg-[#fbf5e6] overflow-visible"
+          style={{
+            aspectRatio: aspectRatioFor(),
+            // Fit the entire mushaf page within the viewport in both
+            // portrait and landscape. The page's intrinsic ratio is
+            // 1340:1890 (portrait). We pick the height that fits both
+            // dimensions: the smaller of the full viewport height, or
+            // the viewport width scaled to the page ratio. Width is then
+            // derived from the aspect-ratio, guaranteeing the whole page
+            // is visible with no cropping on phones, tablets, or desktop.
+            height: 'min(100vh, calc(100vw * 1890 / 1340))',
+            maxHeight: '100%',
+            maxWidth: '100%',
+          }}
         >
           <div
             key={`page-${page}`}
