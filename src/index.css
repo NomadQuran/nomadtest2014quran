@@ -1277,6 +1277,9 @@ html, body {
     text-rendering: geometricPrecision;
     -webkit-font-smoothing: antialiased;
     color: hsl(var(--foreground));
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 
   /* QCF V4 per-page color font words */
