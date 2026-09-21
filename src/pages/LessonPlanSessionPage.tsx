@@ -7,7 +7,9 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Mic, Pause, Play, Trophy } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Mic, Pause, Play, Trophy } from "lucide-react";
+import MushafPageView from "@/components/surah/MushafPageView";
+import { getSurahFirstPage } from "@/lib/mushafPageData";
 import { AyahRecorder } from "@/components/learn/AyahRecorder";
 import { Button } from "@/components/ui/button";
 import AyahCard from "@/components/surah/AyahCard";
@@ -117,6 +119,7 @@ const LessonPlanSessionPage: React.FC = () => {
   const [textLoading, setTextLoading] = useState(true);
   const [current, setCurrent] = useState(from);
   const [recording, setRecording] = useState(false);
+  const [mushafOpen, setMushafOpen] = useState(false);
   // single = only the visible ayah · range = from the visible ayah to the end
   // of the day · loop = repeat the visible ayah indefinitely until stopped
   const playModeKey = `lesson-plan-play-mode-${surahNumber}`;
@@ -305,6 +308,16 @@ const LessonPlanSessionPage: React.FC = () => {
 
   const isTajweed = !!(useTajweed && row?.hasTajweed);
 
+  // Mushaf reading mode: swap the ayah cards for the full mushaf view.
+  if (mushafOpen) {
+    return (
+      <MushafPageView
+        initialPage={getSurahFirstPage(surahNumber)}
+        onExit={() => setMushafOpen(false)}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Header */}
@@ -326,6 +339,15 @@ const LessonPlanSessionPage: React.FC = () => {
             Ayahs {from}–{to}
           </p>
         </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 rounded-full shrink-0"
+          onClick={() => setMushafOpen(true)}
+          aria-label="Open mushaf view"
+        >
+          <BookOpen className="w-4 h-4" />
+        </Button>
         <Button
           variant={planDay.completed ? "default" : "outline"}
           size="sm"
