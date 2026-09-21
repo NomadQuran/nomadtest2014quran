@@ -1246,6 +1246,16 @@ html, body {
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Keep text entry fields selectable so users can type and paste */
+  input, textarea, [contenteditable="true"], [contenteditable=""] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
   }
 
   /* Arabic text styling - KFGQPC Uthmanic Script HAFS (King Fahd Complex) */
@@ -1260,6 +1270,9 @@ html, body {
     font-feature-settings: "rlig" 1, "calt" 1, "kern" 1;
     text-rendering: geometricPrecision;
     -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 
 }
@@ -1274,6 +1287,9 @@ html, body {
     text-rendering: geometricPrecision;
     -webkit-font-smoothing: antialiased;
     color: hsl(var(--foreground));
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 
   /* QCF V4 per-page color font words */
