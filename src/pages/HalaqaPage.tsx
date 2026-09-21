@@ -236,41 +236,60 @@ const HalaqaPage: React.FC = () => {
   // The "audio target" is whatever ayah the **session** says is current,
   // even if the follower has scrolled to a different ayah locally — audio
   // always follows the leader so members hear the same recitation.
+  const audioUrl = useMemo(() => {
+    if (!session) return null;
+    if (isHisn) return hisnChapter?.duas[session.current_ayah - 1]?.audioUrl ?? null;
+    return getQuranComAyahUrl(session.reciter_id, session.surah_number, session.current_ayah) ?? null;
+  }, [session?.current_ayah, session?.surah_number, session?.reciter_id, isHisn, hisnChapter, session]);
+
+  const loadedUrlRef = useRef<string | null>(null);
+  const playTokenRef = useRef(0);
+
   useEffect(() => {
     const el = audioRef.current;
-    if (!el || !session) return;
+    if (!el || !audioUrl) return;
 
-    // Resolve audio URL for the current content type.
-    // - quran: per-ayah recitation from Quran.com CDN
-    // - hisn:  per-dua mp3 baked into the Hisn al-Muslim dataset
-    let url: string | null = null;
-    if (isHisn) {
-      const dua = hisnChapter?.duas[session.current_ayah - 1];
-      url = dua?.audioUrl ?? null;
-    } else {
-      url = getQuranComAyahUrl(session.reciter_id, session.surah_number, session.current_ayah);
-    }
-    if (!url) return;
+    // Every change invalidates older play attempts, so a burst of fast skips
+    // can't leave a stale attempt resuming the wrong ayah (or aborting the new one).
+    const token = ++playTokenRef.current;
+    const shouldPlay = !!session?.is_playing;
 
-    // Reload the audio if the source changed (different ayah / reciter / surah / chapter).
-    if (el.src !== url) {
-      el.src = url;
+    if (loadedUrlRef.current !== audioUrl) {
+      loadedUrlRef.current = audioUrl;
+      el.src = audioUrl;
       try { el.load(); } catch { }
     }
 
-    if (session.is_playing) {
-      const playPromise = el.play();
-      if (playPromise) {
-        playPromise.catch((err) => {
-          // iOS / browsers can block autoplay before user interaction. Followers
-          // will see a "Tap to enable audio" prompt.
-          console.warn('Halaqa audio autoplay blocked:', err);
-        });
-      }
-    } else {
+    if (!shouldPlay) {
       try { el.pause(); } catch { }
+      return;
     }
-  }, [session?.surah_number, session?.current_ayah, session?.reciter_id, session?.is_playing, isHisn, hisnChapter]);
+
+    let cancelled = false;
+    let retried = false;
+
+    const attempt = () => {
+      if (cancelled || token !== playTokenRef.current) return;
+      const p = el.play();
+      p?.catch(() => {
+        if (cancelled || token !== playTokenRef.current) return;
+        // A fresh load() aborts the pending play(); retry once the new source
+        // is actually ready instead of leaving playback silently stopped.
+        if (!retried) {
+          retried = true;
+          el.addEventListener('canplay', attempt, { once: true });
+        }
+      });
+    };
+
+    attempt();
+
+    return () => {
+      cancelled = true;
+      el.removeEventListener('canplay', attempt);
+    };
+  }, [audioUrl, session?.is_playing]);
+
 
   // ── Participant profiles (avatars + names) ───────────────────────────
   const [profiles, setProfiles] = useState<Map<string, ParticipantProfile>>(new Map());
