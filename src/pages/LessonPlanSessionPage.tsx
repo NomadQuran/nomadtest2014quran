@@ -279,11 +279,26 @@ const LessonPlanSessionPage: React.FC = () => {
     setCurrent(next);
   };
 
+  // While a league plan is still being fetched we must not claim the day is missing.
+  if (leaguePlanId && leaguePlansLoading && !planDay) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <div className="h-8 w-8 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
+      </div>
+    );
+  }
+
   if (!surah || !planDay) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6">
         <p className="text-muted-foreground text-center">This lesson day isn't available.</p>
-        <Button onClick={() => navigate(`/plan?surah=${surahNumber}`)}>Back to plan</Button>
+        <Button
+          onClick={() =>
+            navigate(leaguePlanId ? `/plan?league=${leaguePlanId}` : `/plan?surah=${surahNumber}`)
+          }
+        >
+          Back to plan
+        </Button>
       </div>
     );
   }
