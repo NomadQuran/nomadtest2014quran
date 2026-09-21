@@ -115,6 +115,33 @@ export const useHalaqa = (sessionId: string | null, currentUserId: string | unde
   const sessionRef = useRef<HalaqaSession | null>(null);
   sessionRef.current = session;
 
+  // Coalesced write queue (leader only). Rapid taps merge into one trailing
+  // write; while writes are unconfirmed we ignore realtime echoes of our own
+  // older state so the ayah never jumps backwards.
+  const queuedPatch = useRef<Partial<HalaqaSession>>({});
+  const hasPendingWrites = useRef(false);
+  const flushing = useRef(false);
+
+  const flushQueue = useCallback(async () => {
+    if (flushing.current) return;
+    flushing.current = true;
+    try {
+      while (Object.keys(queuedPatch.current).length > 0) {
+        const sid = sessionRef.current?.id;
+        if (!sid) break;
+        const patch = queuedPatch.current;
+        queuedPatch.current = {};
+        const { error } = await supabase.from('halaqa_sessions').update(patch).eq('id', sid);
+        if (error) console.error('Halaqa updateLeaderState failed:', error);
+      }
+    } finally {
+      flushing.current = false;
+      if (Object.keys(queuedPatch.current).length === 0) hasPendingWrites.current = false;
+    }
+  }, []);
+
+
+
   // ── Initial load + realtime ─────────────────────────────────────────
   useEffect(() => {
     if (!sessionId) {
