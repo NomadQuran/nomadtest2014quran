@@ -9,7 +9,7 @@
  * are mirrored to the database whenever there is a session.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { surahMap } from "@/data/surahs";
 
@@ -88,6 +88,9 @@ export const daysNeeded = (surahNumber: number, ayahsPerDay: number): number =>
 export function useLessonPlans() {
   const [plans, setPlans] = useState<Record<string, LessonPlan>>(() => readLocal());
   const [loading, setLoading] = useState(true);
+  /** Surahs with a local change that has not been confirmed by the server yet.
+   *  The initial fetch must never overwrite these, or a fresh tick "resets". */
+  const pending = useRef<Set<string>>(new Set());
 
   // Pull saved plans down once, merging server ticks with anything local.
   useEffect(() => {
@@ -103,13 +106,25 @@ export function useLessonPlans() {
         setPlans((prev) => {
           const merged = { ...prev };
           for (const row of data) {
-            merged[String(row.surah_number)] = {
+            const key = String(row.surah_number);
+            if (pending.current.has(key)) continue; // local edit still in flight
+            const serverDays = Array.isArray(row.completed_days)
+              ? (row.completed_days as number[])
+              : [];
+            const local = merged[key];
+            // Same pace: keep every day either side has ticked, so an offline
+            // tick from an earlier session is not thrown away.
+            const completedDays =
+              local && local.ayahsPerDay === row.ayahs_per_day
+                ? Array.from(new Set([...local.completedDays, ...serverDays])).sort(
+                    (a, b) => a - b,
+                  )
+                : serverDays;
+            merged[key] = {
               surahNumber: row.surah_number,
               ayahsPerDay: row.ayahs_per_day,
               startDate: row.start_date,
-              completedDays: Array.isArray(row.completed_days)
-                ? (row.completed_days as number[])
-                : [],
+              completedDays,
             };
           }
           writeLocal(merged);
@@ -125,14 +140,20 @@ export function useLessonPlans() {
   }, []);
 
   const persist = useCallback(async (plan: LessonPlan) => {
-    setPlans((prev) => {
-      const next = { ...prev, [String(plan.surahNumber)]: plan };
-      writeLocal(next);
-      return next;
-    });
+    const key = String(plan.surahNumber);
+    pending.current.add(key);
+    // localStorage is the source of truth, so write straight through it —
+    // this keeps sibling screens (overview / day session) in step.
+    const next = { ...readLocal(), [key]: plan };
+    writeLocal(next);
+    setPlans(next);
+
     const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) return;
-    await supabase.from("lesson_plans").upsert(
+    if (!auth.user) {
+      pending.current.delete(key);
+      return;
+    }
+    const { error } = await supabase.from("lesson_plans").upsert(
       {
         user_id: auth.user.id,
         surah_number: plan.surahNumber,
@@ -142,6 +163,8 @@ export function useLessonPlans() {
       },
       { onConflict: "user_id,surah_number" },
     );
+    // Keep it pending on failure so the next fetch can't undo the local tick.
+    if (!error) pending.current.delete(key);
   }, []);
 
   const createPlan = useCallback(
@@ -162,7 +185,9 @@ export function useLessonPlans() {
 
   const toggleDay = useCallback(
     (surahNumber: number, day: number) => {
-      const plan = plans[String(surahNumber)];
+      // Read the latest stored plan rather than this render's state, so a tick
+      // right after mounting (or from another screen) is never based on stale data.
+      const plan = readLocal()[String(surahNumber)] ?? plans[String(surahNumber)];
       if (!plan) return;
       const completedDays = plan.completedDays.includes(day)
         ? plan.completedDays.filter((d) => d !== day)

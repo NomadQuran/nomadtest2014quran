@@ -7,7 +7,7 @@
  * screen can show how far each member has come.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { LessonPlan } from "@/hooks/useLessonPlan";
 
@@ -35,10 +35,33 @@ export const asLessonPlan = (p: LeagueLessonPlan): LessonPlan => ({
   completedDays: p.completedDays,
 });
 
+/** Local mirror of the member's own ticked-off days, keyed by plan id.
+ *  Keeps a fresh tick visible when moving between the overview and a day
+ *  session, and stops a slow fetch from undoing it. */
+const LOCAL_KEY = "league-plan-progress-v1";
+
+const readLocalProgress = (): Record<string, number[]> => {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}");
+  } catch {
+    return {};
+  }
+};
+
+const writeLocalProgress = (map: Record<string, number[]>) => {
+  try {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(map));
+  } catch {
+    /* storage unavailable — the tick still works this session */
+  }
+};
+
 /** Every league plan the signed-in user can see, with their own progress. */
 export function useLeagueLessonPlans() {
   const [plans, setPlans] = useState<LeagueLessonPlan[]>([]);
   const [loading, setLoading] = useState(true);
+  /** Plans with a tick that the server has not confirmed yet. */
+  const pending = useRef<Set<string>>(new Set());
 
   const load = useCallback(async () => {
     const { data: auth } = await supabase.auth.getUser();
@@ -71,6 +94,8 @@ export function useLeagueLessonPlans() {
       ]),
     );
 
+    const local = readLocalProgress();
+
     setPlans(
       rows.map((r) => ({
         id: r.id,
@@ -80,7 +105,10 @@ export function useLeagueLessonPlans() {
         surahNumber: r.surah_number,
         ayahsPerDay: r.ayahs_per_day,
         startDate: r.start_date,
-        completedDays: mine.get(r.id) ?? [],
+        // An unconfirmed local tick always wins over the server's older value.
+        completedDays: pending.current.has(r.id)
+          ? local[r.id] ?? mine.get(r.id) ?? []
+          : mine.get(r.id) ?? local[r.id] ?? [],
       })),
     );
     setLoading(false);
@@ -95,15 +123,19 @@ export function useLeagueLessonPlans() {
     async (planId: string, day: number) => {
       const plan = plans.find((p) => p.id === planId);
       if (!plan) return;
-      const completedDays = plan.completedDays.includes(day)
-        ? plan.completedDays.filter((d) => d !== day)
-        : [...plan.completedDays, day].sort((a, b) => a - b);
+      const stored = readLocalProgress();
+      const base = stored[planId] ?? plan.completedDays;
+      const completedDays = base.includes(day)
+        ? base.filter((d) => d !== day)
+        : [...base, day].sort((a, b) => a - b);
 
+      pending.current.add(planId);
+      writeLocalProgress({ ...stored, [planId]: completedDays });
       setPlans((prev) => prev.map((p) => (p.id === planId ? { ...p, completedDays } : p)));
 
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) return;
-      await supabase.from("league_plan_progress").upsert(
+      const { error } = await supabase.from("league_plan_progress").upsert(
         {
           plan_id: planId,
           league_id: plan.leagueId,
@@ -112,6 +144,7 @@ export function useLeagueLessonPlans() {
         },
         { onConflict: "plan_id,user_id" },
       );
+      if (!error) pending.current.delete(planId);
     },
     [plans],
   );
