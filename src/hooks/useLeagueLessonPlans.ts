@@ -7,7 +7,7 @@
  * screen can show how far each member has come.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { LessonPlan } from "@/hooks/useLessonPlan";
 
