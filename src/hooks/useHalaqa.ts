@@ -148,6 +148,10 @@ export const useHalaqa = (sessionId: string | null, currentUserId: string | unde
             setSession(null);
             return;
           }
+          // While the leader has unconfirmed local writes in flight, our own
+          // optimistic state is newer than anything echoed back. Applying the
+          // echo would visibly bounce the ayah backwards during fast skipping.
+          if (hasPendingWrites.current) return;
           setSession(payload.new as HalaqaSession);
         }
       )
@@ -196,21 +200,20 @@ export const useHalaqa = (sessionId: string | null, currentUserId: string | unde
   }, [session?.id, session?.status, currentUserId]);
 
   // ── Leader-only mutations ───────────────────────────────────────────
+  // Rapid taps (fast ayah skipping) are coalesced into a single trailing
+  // write so out-of-order responses can never rewind the session state.
   const updateLeaderState = useCallback(
-    async (patch: Partial<HalaqaSession>) => {
-      if (!session || !isLeader) return;
+    (patch: Partial<HalaqaSession>) => {
+      if (!sessionRef.current || !isLeader) return;
       // Optimistic local update so the leader's UI feels instant.
-      setSession({ ...session, ...patch } as HalaqaSession);
-      const { error } = await supabase
-        .from('halaqa_sessions')
-        .update(patch)
-        .eq('id', session.id);
-      if (error) {
-        console.error('Halaqa updateLeaderState failed:', error);
-      }
+      setSession((prev) => (prev ? ({ ...prev, ...patch } as HalaqaSession) : prev));
+      queuedPatch.current = { ...queuedPatch.current, ...patch };
+      hasPendingWrites.current = true;
+      void flushQueue();
     },
-    [session, isLeader]
+    [isLeader, flushQueue]
   );
+
 
   const setSurah = useCallback(
     (surahNumber: number, ayah: number = 1) =>
