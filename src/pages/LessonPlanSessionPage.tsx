@@ -48,7 +48,11 @@ const LessonPlanSessionPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const leaguePlanId = searchParams.get("league");
   const { plans, toggleDay } = useLessonPlans();
-  const { byId: leaguePlansById, toggleDay: toggleLeagueDay } = useLeagueLessonPlans();
+  const {
+    byId: leaguePlansById,
+    toggleDay: toggleLeagueDay,
+    loading: leaguePlansLoading,
+  } = useLeagueLessonPlans();
   const {
     selectedEdition,
     useTajweed,
