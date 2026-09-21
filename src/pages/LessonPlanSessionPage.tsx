@@ -308,6 +308,16 @@ const LessonPlanSessionPage: React.FC = () => {
 
   const isTajweed = !!(useTajweed && row?.hasTajweed);
 
+  // Mushaf reading mode: swap the ayah cards for the full mushaf view.
+  if (mushafOpen) {
+    return (
+      <MushafPageView
+        initialPage={getSurahFirstPage(surahNumber)}
+        onExit={() => setMushafOpen(false)}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Header */}
@@ -329,6 +339,15 @@ const LessonPlanSessionPage: React.FC = () => {
             Ayahs {from}–{to}
           </p>
         </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 rounded-full shrink-0"
+          onClick={() => setMushafOpen(true)}
+          aria-label="Open mushaf view"
+        >
+          <BookOpen className="w-4 h-4" />
+        </Button>
         <Button
           variant={planDay.completed ? "default" : "outline"}
           size="sm"
