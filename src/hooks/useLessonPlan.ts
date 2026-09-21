@@ -9,7 +9,7 @@
  * are mirrored to the database whenever there is a session.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { surahMap } from "@/data/surahs";
 
