@@ -631,7 +631,8 @@ const HalaqaPage: React.FC = () => {
                     )}
                   </>
                 )}
-              </>
+              </div>
+
             )}
           </Card>
 
