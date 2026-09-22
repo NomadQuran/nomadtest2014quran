@@ -550,6 +550,10 @@ const HalaqaPage: React.FC = () => {
 
         {/* Main ayah card */}
         <main className="flex-1 flex flex-col items-center justify-center p-4">
+          <div className="w-full max-w-xl flex items-center justify-between mb-2 text-xs text-muted-foreground px-1">
+            <span>{positionLabel} {displayedAyah} of {totalAyahs}</span>
+            {isOutOfSync && <span className="text-primary">Leader at {session.current_ayah}</span>}
+          </div>
           <Card className="w-full max-w-xl bg-card/85 backdrop-blur border-border/50 p-6 sm:p-8 min-h-[280px] flex flex-col justify-center">
             {textLoading ? (
               <div className="space-y-4 animate-pulse">
@@ -560,11 +564,6 @@ const HalaqaPage: React.FC = () => {
               </div>
             ) : (
               <div ref={ayahContentRef}>
-
-                <div className="flex items-center justify-between mb-4 text-xs text-muted-foreground">
-                  <span>{positionLabel} {displayedAyah} of {totalAyahs}</span>
-                  {isOutOfSync && <span className="text-primary">Leader at {session.current_ayah}</span>}
-                </div>
 
                 {isHisn ? (
                   (() => {
