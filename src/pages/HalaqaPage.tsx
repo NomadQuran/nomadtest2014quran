@@ -6,7 +6,7 @@
  *  • Followers see the same ayah card and hear the same audio (event-driven
  *    sync), plus a "Re-sync to leader" pill if they've drifted (soft follow).
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play, Users, X, Radio } from 'lucide-react';
@@ -97,7 +97,7 @@ const HalaqaPage: React.FC = () => {
   const hisnChapter = useMemo(() => {
     if (!isHisn || !session) return null;
     return hisnAlMuslim.find((c) => c.id === session.surah_number) ?? null;
-  }, [isHisn, session?.surah_number, session]);
+  }, [isHisn, session?.surah_number]);
 
   useEffect(() => {
     if (!session) return;
@@ -170,7 +170,7 @@ const HalaqaPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [session?.surah_number, selectedEdition, fetchSurah, useTajweed, session, isHisn, hisnChapter]);
+  }, [session?.surah_number, selectedEdition, fetchSurah, useTajweed, isHisn, hisnChapter]);
 
   // ── Soft follow: track if user has drifted from leader's ayah ────────
   // Followers can scroll their own ayah; we show a pill to re-sync when
@@ -337,6 +337,23 @@ const HalaqaPage: React.FC = () => {
     () => ayahsData.find((a) => a.number === displayedAyah),
     [ayahsData, displayedAyah]
   );
+  const ayahContentRef = useRef<HTMLDivElement | null>(null);
+  const ayahTransitionRef = useRef<Animation | null>(null);
+
+  // Keep the card painted during rapid navigation. A subtle opacity settle
+  // gives visual continuity without remounting or exposing an empty frame.
+  useLayoutEffect(() => {
+    const node = ayahContentRef.current;
+    if (!node || textLoading || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    ayahTransitionRef.current?.cancel();
+    ayahTransitionRef.current = node.animate(
+      [{ opacity: 0.9 }, { opacity: 1 }],
+      { duration: 90, easing: 'linear', fill: 'both' }
+    );
+
+    return () => ayahTransitionRef.current?.cancel();
+  }, [session?.surah_number, displayedAyah, textLoading]);
 
   const surahMeta = !isHisn && session ? surahMap.get(session.surah_number) : null;
   const totalAyahs = isHisn
@@ -542,7 +559,7 @@ const HalaqaPage: React.FC = () => {
                 <div className="h-4 bg-muted/30 rounded w-3/4" />
               </div>
             ) : (
-              <div key={`${session.surah_number}-${displayedAyah}`} className="animate-fade-in">
+              <div ref={ayahContentRef}>
 
                 <div className="flex items-center justify-between mb-4 text-xs text-muted-foreground">
                   <span>{positionLabel} {displayedAyah} of {totalAyahs}</span>
