@@ -353,7 +353,7 @@ const HalaqaPage: React.FC = () => {
     );
 
     return () => ayahTransitionRef.current?.cancel();
-  }, [session.surah_number, displayedAyah, textLoading]);
+  }, [session?.surah_number, displayedAyah, textLoading]);
 
   const surahMeta = !isHisn && session ? surahMap.get(session.surah_number) : null;
   const totalAyahs = isHisn
