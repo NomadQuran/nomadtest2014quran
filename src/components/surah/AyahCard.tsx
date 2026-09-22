@@ -285,6 +285,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
           >
             {ayahNumber}
           </span>
+          )}
           {isMastered && (
             <CheckCircle2 className="w-5 h-5" style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : { color: 'hsl(var(--surah-theme-ayah-mastered, var(--gold)) / var(--surah-theme-ayah-mastered-a, 1))' }} />
           )}
@@ -363,6 +364,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
         </div>
         )}
       </div>
+      )}
 
       {/* Arabic text */}
       {(isTajweed && useTajweed) ? (
