@@ -241,7 +241,8 @@ const AyahCard: React.FC<AyahCardProps> = ({
       className={cn(
         "rounded-2xl p-5 shadow-soft border-2 transition-[border-color,box-shadow] duration-300",
         shouldAnimate && "animate-fade-in-up",
-        isCurrentlyPlaying && "shadow-lg"
+        isCurrentlyPlaying && "shadow-lg",
+        hideActions && "min-h-[280px] flex flex-col justify-center",
       )}
       style={{ 
         animationDelay,
@@ -369,7 +370,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
       {/* Arabic text */}
       {(isTajweed && useTajweed) ? (
         <p
-          className="tajweed-text text-center mb-4"
+          className={cn("tajweed-text text-center", !hideActions && "mb-4")}
           style={{
             fontSize: isFatihaBismillah
               ? `min(${effectiveTajweedFontSizeRem}, 8vw)`
@@ -384,7 +385,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
         />
       ) : (
         <p 
-          className="arabic-text leading-loose mb-4 text-right"
+          className={cn("arabic-text leading-loose text-right", !hideActions && "mb-4")}
           style={{ 
             color: isSolidOverride ? '#1a1a1a' : 'hsl(var(--surah-theme-ayah-arabic, var(--custom-arabic-text)) / var(--surah-theme-ayah-arabic-a, 1))',
             fontSize: `${2 * effectivePlainArabicFontSize}rem`,
