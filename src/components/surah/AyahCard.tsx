@@ -45,6 +45,8 @@ interface AyahCardProps {
   onStopAudio: () => void;
   /** Hide the memorize/pin/share/play icon row (used in lesson plan). */
   hideActions?: boolean;
+  /** Hide the ayah-number circle in the card header (used in lesson plan). */
+  hideNumber?: boolean;
 }
 
 const AyahCard: React.FC<AyahCardProps> = ({
@@ -77,6 +79,7 @@ const AyahCard: React.FC<AyahCardProps> = ({
   onPlayAyah,
   onStopAudio,
   hideActions = false,
+  hideNumber = false,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [shareOpen, setShareOpen] = useState(false);
@@ -257,9 +260,11 @@ const AyahCard: React.FC<AyahCardProps> = ({
         ...(isSolidOverride && { color: '#1a1a1a' }),
       }}
     >
-      {/* Header */}
+      {/* Header — hidden entirely when nothing to show */}
+      {(!hideNumber || !hideActions) && (
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
+          {!hideNumber && (
           <span 
             className="flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium"
             style={isSolidOverride ? {
