@@ -37,6 +37,7 @@ import { asLessonPlan, useLeagueLessonPlans } from "@/hooks/useLeagueLessonPlans
 import {
   clearReviewResult,
   getReviewResult,
+  listReviewResults,
   reviewCounts,
   type FinalReviewResult,
 } from "@/lib/lessonPlanReview";
@@ -221,6 +222,93 @@ const LessonPlanPage: React.FC = () => {
                 })}
               </Card>
             )}
+
+            {/* Progress across every saved final review */}
+            {(() => {
+              const reviews = listReviewResults();
+              if (reviews.length === 0) return null;
+              const totals = reviews.reduce(
+                (acc, r) => {
+                  const c = reviewCounts(r);
+                  acc.pass += c.pass;
+                  acc.review += c.review;
+                  acc.unmarked += c.unmarked;
+                  acc.total += r.totalAyahs;
+                  return acc;
+                },
+                { pass: 0, review: 0, unmarked: 0, total: 0 },
+              );
+              const passPct = totals.total ? (totals.pass / totals.total) * 100 : 0;
+              const reviewPct = totals.total ? (totals.review / totals.total) * 100 : 0;
+              return (
+                <Card className="card-frosted border-border/40 p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                      <ListChecks className="w-4 h-4 text-primary" />
+                      Final review progress
+                    </h2>
+                    <span className="text-[11px] text-muted-foreground">
+                      {reviews.length} {reviews.length === 1 ? "surah" : "surahs"} reviewed
+                    </span>
+                  </div>
+
+                  {/* Totals across all attempts */}
+                  <div className="space-y-1.5">
+                    <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted/40">
+                      <div className="bg-primary" style={{ width: `${passPct}%` }} />
+                      <div className="bg-destructive/70" style={{ width: `${reviewPct}%` }} />
+                    </div>
+                    <div className="flex flex-wrap gap-2 text-[11px]">
+                      <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary font-medium">
+                        {totals.pass} passed
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-destructive/15 text-destructive font-medium">
+                        {totals.review} need review
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-muted/50 text-muted-foreground font-medium">
+                        {totals.unmarked} unreviewed
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Per-surah breakdown */}
+                  <div className="space-y-1.5">
+                    {reviews.map((r) => {
+                      const c = reviewCounts(r);
+                      const rowPass = r.totalAyahs ? (c.pass / r.totalAyahs) * 100 : 0;
+                      const rowReview = r.totalAyahs ? (c.review / r.totalAyahs) * 100 : 0;
+                      return (
+                        <button
+                          key={r.surahNumber}
+                          type="button"
+                          onClick={() => select(r.surahNumber)}
+                          className="w-full rounded-2xl border border-border/40 bg-background/30 p-3 text-left space-y-1.5"
+                        >
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-medium text-foreground truncate">
+                              {surahMap.get(r.surahNumber)?.englishName}
+                            </span>
+                            <span className="text-[11px] text-muted-foreground shrink-0">
+                              {new Date(r.completedAt).toLocaleDateString(undefined, {
+                                day: "numeric",
+                                month: "short",
+                              })}
+                            </span>
+                          </span>
+                          <span className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
+                            <span className="bg-primary" style={{ width: `${rowPass}%` }} />
+                            <span className="bg-destructive/70" style={{ width: `${rowReview}%` }} />
+                          </span>
+                          <span className="block text-[11px] text-muted-foreground">
+                            {c.pass} passed · {c.review} need review · {c.unmarked} unreviewed
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Card>
+              );
+            })()}
 
             {/* Plans set by a league admin */}
             {leaguePlans.length > 0 && (
