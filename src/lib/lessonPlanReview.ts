@@ -25,19 +25,27 @@ export interface FinalReviewResult {
   ayahTimings?: Record<number, AyahTiming>;
 }
 
-/** Which ayah is being recited at this point of the recording, or null. */
+/**
+ * Which ayah is being recited at this point of the recording, or null.
+ * Picks the latest ayah whose start is at or before this moment, so slightly
+ * overlapping captures still resolve to the ayah the learner moved into.
+ */
 export const ayahAtTime = (
   timings: Record<number, AyahTiming> | undefined,
   seconds: number,
 ): number | null => {
   if (!timings) return null;
-  let fallback: number | null = null;
+  let best: number | null = null;
+  let bestStart = -Infinity;
   for (const [key, t] of Object.entries(timings)) {
     const n = Number(key);
-    if (seconds >= t.start && seconds < t.end) return n;
-    if (seconds >= t.end) fallback = fallback == null ? n : Math.max(fallback, n);
+    if (seconds < t.start) continue;
+    if (t.start > bestStart || (t.start === bestStart && (best == null || n > best))) {
+      best = n;
+      bestStart = t.start;
+    }
   }
-  return fallback;
+  return best;
 };
 
 /** True when every ayah of the surah has a captured start/end. */

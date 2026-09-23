@@ -134,6 +134,10 @@ const LessonPlanReviewPage: React.FC = () => {
   const [reciterLoading, setReciterLoading] = useState(false);
   // When set, the learner's own recording pauses at this second (one ayah only).
   const segmentEndRef = useRef<number | null>(null);
+  // True while only one ayah is being played back; the card must not follow then.
+  const [segmentMode, setSegmentMode] = useState(false);
+  // Moment of the last manual ayah jump; auto-follow pauses briefly after it.
+  const manualJumpRef = useRef(0);
 
 
   const total = surah?.numberOfAyahs ?? 0;
@@ -319,6 +323,7 @@ const LessonPlanReviewPage: React.FC = () => {
     setSavedAt(null);
     setTimings({});
     setAutoFollow(false);
+    setSegmentMode(false);
     segStartRef.current = 0;
     void clearReviewResult(surahNumber);
   }, [surahNumber]);
@@ -361,10 +366,12 @@ const LessonPlanReviewPage: React.FC = () => {
   // ("My recitation") or the reciter comparison.
   useEffect(() => {
     if (!autoFollow) return;
-    if (segmentEndRef.current != null) return; // single-ayah segment playing
+    if (segmentMode) return; // single-ayah compare playback
+    if (!playing) return; // only follow while the full recording runs
+    if (Date.now() - manualJumpRef.current < 900) return; // just jumped by hand
     const n = ayahAtTime(timings, position);
     if (n && n !== current) setCurrent(n);
-  }, [autoFollow, timings, position, current]);
+  }, [autoFollow, segmentMode, playing, timings, position, current]);
 
   /** Stop the reciter's recitation, if it is playing. */
   const stopReciter = useCallback(() => {
@@ -388,6 +395,7 @@ const LessonPlanReviewPage: React.FC = () => {
     stopAudio();
     stopReciter();
     segmentEndRef.current = null;
+    setSegmentMode(false);
     void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   }, [ensureAudio, playing, stopAudio, stopReciter]);
 
@@ -410,6 +418,7 @@ const LessonPlanReviewPage: React.FC = () => {
     audio.currentTime = timing.start;
     setPosition(timing.start);
     segmentEndRef.current = timing.end;
+    setSegmentMode(true);
     void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   }, [ensureAudio, playing, timings, current, stopAudio, stopReciter]);
 
@@ -485,6 +494,7 @@ const LessonPlanReviewPage: React.FC = () => {
       const audio = ensureAudio();
       if (!audio) return;
       segmentEndRef.current = null;
+      setSegmentMode(false);
 
       audio.currentTime = Math.max(0, Math.min(audio.duration || takeLength, seconds));
       setPosition(audio.currentTime);
@@ -503,6 +513,7 @@ const LessonPlanReviewPage: React.FC = () => {
   const goToAyah = useCallback(
     (n: number) => {
       const clamped = Math.max(1, Math.min(total || 1, n));
+      manualJumpRef.current = Date.now();
       setCurrent(clamped);
       const timing = timings[clamped];
       if (timing) {
@@ -778,7 +789,7 @@ const LessonPlanReviewPage: React.FC = () => {
               {/* Ayah-for-ayah compare: your voice vs the chosen reciter */}
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <Button
-                  variant={playing && segmentEndRef.current != null ? "default" : "outline"}
+                  variant={playing && segmentMode ? "default" : "outline"}
                   size="sm"
                   className="rounded-full"
                   onClick={playMyAyah}
