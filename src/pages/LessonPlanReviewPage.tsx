@@ -789,7 +789,7 @@ const LessonPlanReviewPage: React.FC = () => {
               {/* Ayah-for-ayah compare: your voice vs the chosen reciter */}
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <Button
-                  variant={playing && segmentEndRef.current != null ? "default" : "outline"}
+                  variant={playing && segmentMode ? "default" : "outline"}
                   size="sm"
                   className="rounded-full"
                   onClick={playMyAyah}
