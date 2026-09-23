@@ -137,6 +137,18 @@ const LessonPlanReviewPage: React.FC = () => {
     setMarks(saved.marks || {});
     setSavedAt(saved.completedAt);
     setTakeLength(saved.durationSeconds);
+    const savedTimings = saved.ayahTimings || {};
+    setTimings(savedTimings);
+    // Only follow the recording automatically when every ayah has a timing.
+    const surahTotal = surahMap.get(surahNumber)?.numberOfAyahs ?? 0;
+    let complete = surahTotal > 0;
+    for (let n = 1; n <= surahTotal; n += 1) {
+      if (!savedTimings[n]) {
+        complete = false;
+        break;
+      }
+    }
+    setAutoFollow(complete);
     if (!saved.hasRecording) return;
     void loadReviewRecording(surahNumber).then((blob) => {
       if (cancelled || !blob) return;
