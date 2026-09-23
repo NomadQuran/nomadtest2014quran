@@ -43,11 +43,13 @@ import {
 import { useHideBottomNav } from "@/hooks/useHideBottomNav";
 import { WavRecorder, isTooQuiet, type WavRecording } from "@/lib/audio/wavRecorder";
 import {
+  ayahAtTime,
   clearReviewResult,
   getReviewResult,
   loadReviewRecording,
   saveReviewResult,
   type AyahMark,
+  type AyahTiming,
 } from "@/lib/lessonPlanReview";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
