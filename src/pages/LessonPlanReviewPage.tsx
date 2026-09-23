@@ -15,8 +15,10 @@ import {
   AlertTriangle,
   ArrowLeft,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ListChecks,
   Mic,
   Pause,
   Play,
@@ -108,6 +110,8 @@ const LessonPlanReviewPage: React.FC = () => {
   const [position, setPosition] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [savedAt, setSavedAt] = useState<string | null>(null);
+  // Ayah marker circles stay hidden behind this toggle until asked for.
+  const [markersOpen, setMarkersOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const total = surah?.numberOfAyahs ?? 0;
@@ -381,29 +385,16 @@ const LessonPlanReviewPage: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Header */}
-      <div className="flex items-center gap-3 p-4 border-b border-border/40 bg-card/80 backdrop-blur-md sticky top-0 z-20">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => navigate(`/plan?surah=${surahNumber}`)}
-          aria-label="Back"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
-        <div className="flex-1 min-w-0">
-          <h1 className="font-semibold truncate flex items-center gap-1.5">
-            <Trophy className="w-4 h-4 text-primary shrink-0" />
-            Final review
-          </h1>
-          <p className="text-xs text-muted-foreground truncate">
-            {surah.englishName} ·{" "}
-            {phase === "record"
-              ? "Recite the whole surah"
-              : `${passCount} passed · ${reviewCount} to review · ${total - judged} left`}
-          </p>
-        </div>
-      </div>
+      {/* Just a small back arrow — no header bar */}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="absolute top-3 left-3 z-20 h-9 w-9 rounded-full bg-card/60 backdrop-blur-md"
+        onClick={() => navigate(`/plan?surah=${surahNumber}`)}
+        aria-label="Back to plan"
+      >
+        <ArrowLeft className="w-5 h-5" />
+      </Button>
 
       {/* ── Step 1: record the whole surah ─────────────────────────────── */}
       {phase === "record" ? (
@@ -488,8 +479,24 @@ const LessonPlanReviewPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Ayah markers: pass, needs review, current, untouched */}
-              <div className="mb-3 flex flex-wrap gap-1.5 justify-center px-1">
+              {/* Ayah markers hidden behind a toggle; they expand and push content down */}
+              <div className="mb-3 px-1">
+                <button
+                  type="button"
+                  onClick={() => setMarkersOpen((o) => !o)}
+                  aria-expanded={markersOpen}
+                  aria-label={markersOpen ? "Hide ayah markers" : "Show ayah markers"}
+                  className="mx-auto flex items-center gap-1.5 rounded-full bg-muted/40 border border-border/60 px-3 py-1 text-[11px] font-medium text-muted-foreground transition-colors active:bg-muted/60"
+                >
+                  <ListChecks className="w-3.5 h-3.5" />
+                  {judged}/{total} checked
+                  <ChevronDown
+                    className={cn("w-3.5 h-3.5 transition-transform", markersOpen && "rotate-180")}
+                  />
+                </button>
+              </div>
+              {markersOpen && (
+                <div className="mb-3 flex flex-wrap gap-1.5 justify-center px-1 animate-fade-in">
                 {Array.from({ length: total }, (_, i) => i + 1).map((n) => {
                   const mark = marks[n];
                   return (
@@ -513,7 +520,8 @@ const LessonPlanReviewPage: React.FC = () => {
                     </button>
                   );
                 })}
-              </div>
+                </div>
+              )}
 
               {textLoading ? (
                 <div className="space-y-4 animate-pulse card-frosted border border-border/50 rounded-lg p-6 sm:p-8">
@@ -648,10 +656,6 @@ const LessonPlanReviewPage: React.FC = () => {
                   <Mic className="w-3.5 h-3.5 mr-1.5" /> Record again
                 </Button>
               </div>
-
-              <p className="text-center text-[11px] text-muted-foreground">
-                Your review is saved as you go — you can come back to it from the lesson plan.
-              </p>
             </div>
           </div>
         </>
