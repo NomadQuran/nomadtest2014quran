@@ -512,6 +512,7 @@ const LessonPlanReviewPage: React.FC = () => {
   const goToAyah = useCallback(
     (n: number) => {
       const clamped = Math.max(1, Math.min(total || 1, n));
+      manualJumpRef.current = Date.now();
       setCurrent(clamped);
       const timing = timings[clamped];
       if (timing) {
