@@ -90,7 +90,9 @@ const LessonPlanReviewPage: React.FC = () => {
     tajweedFontSize,
     tajweedColorMode,
     updateProgress,
+    selectedReciter,
   } = useQuran();
+
   const { fetchSurah } = useQuranData();
   const { stopAudio } = useAudio();
 
