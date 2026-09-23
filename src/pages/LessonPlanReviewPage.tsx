@@ -36,6 +36,8 @@ import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
 import AyahCard from "@/components/surah/AyahCard";
 import { surahMap } from "@/data/surahs";
+import { getStreamingAudioUrl } from "@/data/reciters";
+
 import { useAudio } from "@/context/AudioContext";
 import { useQuran } from "@/context/QuranContext";
 import { useQuranData } from "@/hooks/useQuranData";
