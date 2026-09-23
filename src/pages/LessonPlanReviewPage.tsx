@@ -520,7 +520,8 @@ const LessonPlanReviewPage: React.FC = () => {
                     </button>
                   );
                 })}
-              </div>
+                </div>
+              )}
 
               {textLoading ? (
                 <div className="space-y-4 animate-pulse card-frosted border border-border/50 rounded-lg p-6 sm:p-8">
