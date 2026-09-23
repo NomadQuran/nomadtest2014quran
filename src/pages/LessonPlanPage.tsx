@@ -34,6 +34,12 @@ import { surahMap } from "@/data/surahs";
 import { useAudio } from "@/context/AudioContext";
 import { buildPlanDays, daysNeeded, useLessonPlans } from "@/hooks/useLessonPlan";
 import { asLessonPlan, useLeagueLessonPlans } from "@/hooks/useLeagueLessonPlans";
+import {
+  clearReviewResult,
+  getReviewResult,
+  reviewCounts,
+  type FinalReviewResult,
+} from "@/lib/lessonPlanReview";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
