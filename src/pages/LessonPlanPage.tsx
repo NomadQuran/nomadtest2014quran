@@ -89,6 +89,13 @@ const LessonPlanPage: React.FC = () => {
   const surah = selected ? surahMap.get(selected) : undefined;
   const savedPlan = selected != null ? plans[String(selected)] : undefined;
 
+  // A saved final review for the focused surah, if the learner already did one.
+  const [reviewResult, setReviewResult] = useState<FinalReviewResult | null>(null);
+  useEffect(() => {
+    setReviewResult(selected != null ? getReviewResult(selected) : null);
+  }, [selected]);
+  const [confirmRetry, setConfirmRetry] = useState(false);
+
   // Follow the saved pace whenever the selected surah already has a plan.
   useEffect(() => {
     if (savedPlan) setPace(savedPlan.ayahsPerDay);
