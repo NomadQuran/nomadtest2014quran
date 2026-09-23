@@ -631,6 +631,31 @@ const LessonPlanPage: React.FC = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <AlertDialog open={confirmRetry} onOpenChange={setConfirmRetry}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Start the final review again?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Your saved recording and ayah checks for {surah?.englishName} will be removed so you
+              can record a fresh one.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (selected != null) void clearReviewResult(selected);
+                setReviewResult(null);
+                setConfirmRetry(false);
+                if (selected != null) navigate(`/plan/${selected}/review`);
+              }}
+            >
+              Start again
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
