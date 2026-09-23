@@ -463,22 +463,6 @@ const LessonPlanReviewPage: React.FC = () => {
                 </span>
               </div>
 
-              {/* Recording progress bar — always visible during compare */}
-              <div className="mb-3 px-1">
-                <Slider
-                  value={[position]}
-                  max={takeLength || 1}
-                  step={0.1}
-                  onValueChange={(v) => seekTo(v[0])}
-                  className="w-full"
-                  aria-label="Seek recording"
-                />
-                <div className="flex items-center justify-between mt-1 text-[10px] text-muted-foreground">
-                  <span>{formatTime(position)}</span>
-                  <span>{formatTime(takeLength)}</span>
-                </div>
-              </div>
-
               {/* Ayah markers hidden behind a toggle; they expand and push content down */}
               <div className="mb-3 px-1">
                 <button
@@ -494,6 +478,22 @@ const LessonPlanReviewPage: React.FC = () => {
                     className={cn("w-3.5 h-3.5 transition-transform", markersOpen && "rotate-180")}
                   />
                 </button>
+              </div>
+
+              {/* Recording progress bar — always visible during compare */}
+              <div className="mb-3 px-1">
+                <Slider
+                  value={[position]}
+                  max={takeLength || 1}
+                  step={0.1}
+                  onValueChange={(v) => seekTo(v[0])}
+                  className="w-full"
+                  aria-label="Seek recording"
+                />
+                <div className="flex items-center justify-between mt-1 text-[10px] text-muted-foreground">
+                  <span>{formatTime(position)}</span>
+                  <span>{formatTime(takeLength)}</span>
+                </div>
               </div>
               {markersOpen && (
                 <div className="mb-3 flex flex-wrap gap-1.5 justify-center px-1 animate-fade-in">
