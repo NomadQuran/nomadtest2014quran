@@ -15,8 +15,10 @@ import {
   AlertTriangle,
   ArrowLeft,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ListChecks,
   Mic,
   Pause,
   Play,
@@ -108,6 +110,8 @@ const LessonPlanReviewPage: React.FC = () => {
   const [position, setPosition] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [savedAt, setSavedAt] = useState<string | null>(null);
+  // Ayah marker circles stay hidden behind this toggle until asked for.
+  const [markersOpen, setMarkersOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const total = surah?.numberOfAyahs ?? 0;
