@@ -217,13 +217,24 @@ const LessonPlanReviewPage: React.FC = () => {
     if (!takeUrl) return null;
     if (!audioRef.current) {
       const audio = new Audio(takeUrl);
+      audio.playbackRate = playbackRate;
       audio.onended = () => setPlaying(false);
       audio.onerror = () => setPlaying(false);
       audio.ontimeupdate = () => setPosition(audio.currentTime);
+      audio.onloadedmetadata = () => {
+        if (audio.duration && isFinite(audio.duration)) {
+          setTakeLength(audio.duration);
+        }
+      };
       audioRef.current = audio;
     }
     return audioRef.current;
-  }, [takeUrl]);
+  }, [takeUrl, playbackRate]);
+
+  // Keep playback rate in sync when it changes.
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = playbackRate;
+  }, [playbackRate]);
 
   const togglePlayback = useCallback(() => {
     const audio = ensureAudio();
@@ -236,6 +247,23 @@ const LessonPlanReviewPage: React.FC = () => {
     stopAudio();
     void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   }, [ensureAudio, playing, stopAudio]);
+
+  const seekTo = useCallback(
+    (seconds: number) => {
+      const audio = ensureAudio();
+      if (!audio) return;
+      audio.currentTime = Math.max(0, Math.min(audio.duration || takeLength, seconds));
+      setPosition(audio.currentTime);
+    },
+    [ensureAudio, takeLength],
+  );
+
+  const restart = useCallback(() => {
+    const audio = ensureAudio();
+    if (!audio) return;
+    audio.currentTime = 0;
+    setPosition(0);
+  }, [ensureAudio]);
 
   const seekBy = useCallback(
     (delta: number) => {
