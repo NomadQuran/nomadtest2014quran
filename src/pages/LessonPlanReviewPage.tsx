@@ -906,18 +906,6 @@ const LessonPlanReviewPage: React.FC = () => {
                 </Button>
               </div>
 
-              {/* Secondary row: fine seek + retake */}
-              <div className="flex items-center justify-center gap-2">
-                <Button variant="ghost" size="sm" className="rounded-full" onClick={() => seekBy(-5)}>
-                  −5s
-                </Button>
-                <Button variant="ghost" size="sm" className="rounded-full" onClick={() => seekBy(5)}>
-                  +5s
-                </Button>
-                <Button variant="ghost" size="sm" className="rounded-full" onClick={retake}>
-                  <Mic className="w-3.5 h-3.5 mr-1.5" /> Record again
-                </Button>
-              </div>
             </div>
           </div>
         </>
