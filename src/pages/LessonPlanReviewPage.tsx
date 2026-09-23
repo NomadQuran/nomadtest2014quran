@@ -481,6 +481,8 @@ const LessonPlanReviewPage: React.FC = () => {
     (seconds: number) => {
       const audio = ensureAudio();
       if (!audio) return;
+      segmentEndRef.current = null;
+
       audio.currentTime = Math.max(0, Math.min(audio.duration || takeLength, seconds));
       setPosition(audio.currentTime);
     },
