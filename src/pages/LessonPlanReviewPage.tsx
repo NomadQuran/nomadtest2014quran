@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Slider } from "@/components/ui/slider";
 import AyahCard from "@/components/surah/AyahCard";
 import { surahMap } from "@/data/surahs";
 import { useAudio } from "@/context/AudioContext";
@@ -93,6 +94,7 @@ const LessonPlanReviewPage: React.FC = () => {
   const [matched, setMatched] = useState<Set<number>>(new Set());
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
+  const [playbackRate, setPlaybackRate] = useState(1);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const total = surah?.numberOfAyahs ?? 0;
@@ -216,13 +218,24 @@ const LessonPlanReviewPage: React.FC = () => {
     if (!takeUrl) return null;
     if (!audioRef.current) {
       const audio = new Audio(takeUrl);
+      audio.playbackRate = playbackRate;
       audio.onended = () => setPlaying(false);
       audio.onerror = () => setPlaying(false);
       audio.ontimeupdate = () => setPosition(audio.currentTime);
+      audio.onloadedmetadata = () => {
+        if (audio.duration && isFinite(audio.duration)) {
+          setTakeLength(audio.duration);
+        }
+      };
       audioRef.current = audio;
     }
     return audioRef.current;
-  }, [takeUrl]);
+  }, [takeUrl, playbackRate]);
+
+  // Keep playback rate in sync when it changes.
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = playbackRate;
+  }, [playbackRate]);
 
   const togglePlayback = useCallback(() => {
     const audio = ensureAudio();
@@ -235,6 +248,23 @@ const LessonPlanReviewPage: React.FC = () => {
     stopAudio();
     void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   }, [ensureAudio, playing, stopAudio]);
+
+  const seekTo = useCallback(
+    (seconds: number) => {
+      const audio = ensureAudio();
+      if (!audio) return;
+      audio.currentTime = Math.max(0, Math.min(audio.duration || takeLength, seconds));
+      setPosition(audio.currentTime);
+    },
+    [ensureAudio, takeLength],
+  );
+
+  const restart = useCallback(() => {
+    const audio = ensureAudio();
+    if (!audio) return;
+    audio.currentTime = 0;
+    setPosition(0);
+  }, [ensureAudio]);
 
   const seekBy = useCallback(
     (delta: number) => {
@@ -358,6 +388,22 @@ const LessonPlanReviewPage: React.FC = () => {
                 </span>
               </div>
 
+              {/* Recording progress bar — always visible during compare */}
+              <div className="mb-3 px-1">
+                <Slider
+                  value={[position]}
+                  max={takeLength || 1}
+                  step={0.1}
+                  onValueChange={(v) => seekTo(v[0])}
+                  className="w-full"
+                  aria-label="Seek recording"
+                />
+                <div className="flex items-center justify-between mt-1 text-[10px] text-muted-foreground">
+                  <span>{formatTime(position)}</span>
+                  <span>{formatTime(takeLength)}</span>
+                </div>
+              </div>
+
               {textLoading ? (
                 <div className="space-y-4 animate-pulse card-frosted border border-border/50 rounded-lg p-6 sm:p-8">
                   <div className="h-8 bg-muted/50 rounded" />
@@ -424,7 +470,17 @@ const LessonPlanReviewPage: React.FC = () => {
           {/* Bottom controls: your own recording + manual ayah stepping */}
           <div className="border-t border-border/40 bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
             <div className="max-w-xl mx-auto space-y-3">
-              <div className="flex items-center justify-between gap-3">
+              {/* Playback controls: restart, seek back, play/pause, seek fwd, speed */}
+              <div className="flex items-center justify-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-10 w-10 rounded-full shrink-0"
+                  onClick={restart}
+                  aria-label="Restart recording"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </Button>
                 <Button
                   variant="outline"
                   size="icon"
@@ -455,8 +511,23 @@ const LessonPlanReviewPage: React.FC = () => {
                 >
                   <ChevronRight className="w-5 h-5" />
                 </Button>
+
+                <Button
+                  variant={playbackRate !== 1 ? "default" : "ghost"}
+                  size="sm"
+                  className="h-10 rounded-full shrink-0 min-w-[3.5rem] font-medium tabular-nums"
+                  onClick={() => {
+                    const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
+                    const idx = speeds.indexOf(playbackRate);
+                    setPlaybackRate(speeds[(idx + 1) % speeds.length]);
+                  }}
+                  aria-label={`Playback speed ${playbackRate}x`}
+                >
+                  {playbackRate}x
+                </Button>
               </div>
 
+              {/* Secondary row: fine seek + retake */}
               <div className="flex items-center justify-center gap-2">
                 <Button variant="ghost" size="sm" className="rounded-full" onClick={() => seekBy(-5)}>
                   −5s
@@ -465,7 +536,7 @@ const LessonPlanReviewPage: React.FC = () => {
                   +5s
                 </Button>
                 <Button variant="ghost" size="sm" className="rounded-full" onClick={retake}>
-                  <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Record again
+                  <Mic className="w-3.5 h-3.5 mr-1.5" /> Record again
                 </Button>
               </div>
 
