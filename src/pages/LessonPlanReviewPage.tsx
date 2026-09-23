@@ -249,11 +249,16 @@ const LessonPlanReviewPage: React.FC = () => {
   const toggleMatched = useCallback((n: number) => {
     setMatched((prev) => {
       const next = new Set(prev);
-      if (next.has(n)) next.delete(n);
-      else next.add(n);
+      if (next.has(n)) {
+        next.delete(n);
+      } else {
+        next.add(n);
+        // Auto-advance to the next ayah when marking as matched.
+        setCurrent((c) => Math.min(total, c + 1));
+      }
       return next;
     });
-  }, []);
+  }, [total]);
 
   const row = useMemo(() => ayahs.find((a) => a.number === current), [ayahs, current]);
   const isTajweed = !!(useTajweed && row?.hasTajweed);
