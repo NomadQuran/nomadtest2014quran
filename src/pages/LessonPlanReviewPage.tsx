@@ -232,9 +232,9 @@ const LessonPlanReviewPage: React.FC = () => {
     [],
   );
 
-  /** Persist the current state of the review (recording + date + marks). */
+  /** Persist the current state of the review (recording + date + marks + timings). */
   const persist = useCallback(
-    (nextMarks: Record<number, AyahMark>) => {
+    (nextMarks: Record<number, AyahMark>, nextTimings?: Record<number, AyahTiming>) => {
       if (!surahNumber || !total) return;
       const completedAt = savedAt ?? new Date().toISOString();
       setSavedAt(completedAt);
@@ -245,11 +245,12 @@ const LessonPlanReviewPage: React.FC = () => {
           durationSeconds: takeLength,
           totalAyahs: total,
           marks: nextMarks,
+          ayahTimings: nextTimings ?? timings,
         },
         takeBlobRef.current,
       );
     },
-    [surahNumber, total, takeLength, savedAt],
+    [surahNumber, total, takeLength, savedAt, timings],
   );
 
   const startRecording = useCallback(async () => {
