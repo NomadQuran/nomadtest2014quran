@@ -330,7 +330,17 @@ const LessonPlanReviewPage: React.FC = () => {
       audio.playbackRate = playbackRate;
       audio.onended = () => setPlaying(false);
       audio.onerror = () => setPlaying(false);
-      audio.ontimeupdate = () => setPosition(audio.currentTime);
+      audio.ontimeupdate = () => {
+        setPosition(audio.currentTime);
+        // Single-ayah compare: stop at the end of that ayah's slice.
+        const stopAt = segmentEndRef.current;
+        if (stopAt != null && audio.currentTime >= stopAt) {
+          audio.pause();
+          segmentEndRef.current = null;
+          setPlaying(false);
+        }
+      };
+
       audio.onloadedmetadata = () => {
         if (audio.duration && isFinite(audio.duration)) {
           setTakeLength(audio.duration);
