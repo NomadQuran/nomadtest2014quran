@@ -470,7 +470,17 @@ const LessonPlanReviewPage: React.FC = () => {
           {/* Bottom controls: your own recording + manual ayah stepping */}
           <div className="border-t border-border/40 bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
             <div className="max-w-xl mx-auto space-y-3">
-              <div className="flex items-center justify-between gap-3">
+              {/* Playback controls: restart, seek back, play/pause, seek fwd, speed */}
+              <div className="flex items-center justify-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-10 w-10 rounded-full shrink-0"
+                  onClick={restart}
+                  aria-label="Restart recording"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </Button>
                 <Button
                   variant="outline"
                   size="icon"
@@ -501,8 +511,23 @@ const LessonPlanReviewPage: React.FC = () => {
                 >
                   <ChevronRight className="w-5 h-5" />
                 </Button>
+
+                <Button
+                  variant={playbackRate !== 1 ? "default" : "ghost"}
+                  size="sm"
+                  className="h-10 rounded-full shrink-0 min-w-[3.5rem] font-medium tabular-nums"
+                  onClick={() => {
+                    const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
+                    const idx = speeds.indexOf(playbackRate);
+                    setPlaybackRate(speeds[(idx + 1) % speeds.length]);
+                  }}
+                  aria-label={`Playback speed ${playbackRate}x`}
+                >
+                  {playbackRate}x
+                </Button>
               </div>
 
+              {/* Secondary row: fine seek + retake */}
               <div className="flex items-center justify-center gap-2">
                 <Button variant="ghost" size="sm" className="rounded-full" onClick={() => seekBy(-5)}>
                   −5s
@@ -511,7 +536,7 @@ const LessonPlanReviewPage: React.FC = () => {
                   +5s
                 </Button>
                 <Button variant="ghost" size="sm" className="rounded-full" onClick={retake}>
-                  <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Record again
+                  <Mic className="w-3.5 h-3.5 mr-1.5" /> Record again
                 </Button>
               </div>
 
