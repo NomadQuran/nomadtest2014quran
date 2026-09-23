@@ -332,6 +332,13 @@ const LessonPlanReviewPage: React.FC = () => {
     if (audioRef.current) audioRef.current.playbackRate = playbackRate;
   }, [playbackRate]);
 
+  // Once every ayah has a timing, the card follows the recording on its own.
+  useEffect(() => {
+    if (!autoFollow) return;
+    const n = ayahAtTime(timings, position);
+    if (n && n !== current) setCurrent(n);
+  }, [autoFollow, timings, position, current]);
+
   const togglePlayback = useCallback(() => {
     const audio = ensureAudio();
     if (!audio) return;
