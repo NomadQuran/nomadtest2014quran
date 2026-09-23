@@ -499,16 +499,6 @@ const LessonPlanReviewPage: React.FC = () => {
     setPosition(0);
   }, [ensureAudio]);
 
-  const seekBy = useCallback(
-    (delta: number) => {
-      const audio = ensureAudio();
-      if (!audio) return;
-      audio.currentTime = Math.max(0, Math.min(audio.duration || takeLength, audio.currentTime + delta));
-      setPosition(audio.currentTime);
-    },
-    [ensureAudio, takeLength],
-  );
-
   /** Move to an ayah by hand; jumps the recording there once it has a timing. */
   const goToAyah = useCallback(
     (n: number) => {
