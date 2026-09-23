@@ -18,6 +18,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Crosshair,
   ListChecks,
   Mic,
   Pause,
@@ -112,6 +113,11 @@ const LessonPlanReviewPage: React.FC = () => {
   const [position, setPosition] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [savedAt, setSavedAt] = useState<string | null>(null);
+  // Where each ayah sits inside the learner's own recording.
+  const [timings, setTimings] = useState<Record<number, AyahTiming>>({});
+  const [autoFollow, setAutoFollow] = useState(false);
+  // Start time of the ayah currently on screen, used when it gets judged.
+  const segStartRef = useRef(0);
   // Ayah marker circles stay hidden behind this toggle until asked for.
   const [markersOpen, setMarkersOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
