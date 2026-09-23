@@ -303,6 +303,9 @@ const LessonPlanReviewPage: React.FC = () => {
     setMarks({});
     setCurrent(1);
     setSavedAt(null);
+    setTimings({});
+    setAutoFollow(false);
+    segStartRef.current = 0;
     void clearReviewResult(surahNumber);
   }, [surahNumber]);
 
