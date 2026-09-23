@@ -128,6 +128,13 @@ const LessonPlanReviewPage: React.FC = () => {
   // Ayah marker circles stay hidden behind this toggle until asked for.
   const [markersOpen, setMarkersOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Ayah-for-ayah comparison: the reciter's recitation of the ayah on screen.
+  const reciterAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [reciterPlaying, setReciterPlaying] = useState(false);
+  const [reciterLoading, setReciterLoading] = useState(false);
+  // When set, the learner's own recording pauses at this second (one ayah only).
+  const segmentEndRef = useRef<number | null>(null);
+
 
   const total = surah?.numberOfAyahs ?? 0;
 
