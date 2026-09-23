@@ -454,13 +454,14 @@ const LessonPlanReviewPage: React.FC = () => {
         <>
           <main className="flex-1 flex flex-col items-center justify-center p-4">
             <div className="w-full max-w-xl">
-              <div className="flex items-center justify-between mb-2 text-xs text-muted-foreground px-1">
-                <span>
-                  Ayah {current} of {total}
-                </span>
+              <div className="flex items-center justify-end mb-2 text-xs text-muted-foreground px-1">
                 <span className={cn(playing && "text-primary")}>
                   {formatTime(position)} / {formatTime(takeLength)}
                 </span>
+              </div>
+
+              <div className="mb-2 text-center text-xs text-muted-foreground px-1">
+                Ayah {current} of {total}
               </div>
 
               {/* Ayah markers hidden behind a toggle; they expand and push content down */}
