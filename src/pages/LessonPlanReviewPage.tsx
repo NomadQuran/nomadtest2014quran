@@ -4,11 +4,15 @@
  * Two steps:
  *  1. Record the whole surah in one go.
  *  2. Listen back to that recording while stepping through the ayah cards by
- *     hand, ticking off whichever ones matched.
+ *     hand, marking each one as a pass or as needing more review.
+ *
+ * The recording, the date and the ayah-level marks are kept on the device so the
+ * review can be reopened later from the lesson plan, or retried from scratch.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
+  AlertTriangle,
   ArrowLeft,
   Check,
   ChevronLeft,
@@ -19,7 +23,6 @@ import {
   RotateCcw,
   Square,
   Trophy,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -37,6 +40,13 @@ import {
 } from "@/lib/tajweedOverlay";
 import { useHideBottomNav } from "@/hooks/useHideBottomNav";
 import { WavRecorder, isTooQuiet, type WavRecording } from "@/lib/audio/wavRecorder";
+import {
+  clearReviewResult,
+  getReviewResult,
+  loadReviewRecording,
+  saveReviewResult,
+  type AyahMark,
+} from "@/lib/lessonPlanReview";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -88,13 +98,16 @@ const LessonPlanReviewPage: React.FC = () => {
   const [takeLength, setTakeLength] = useState(0);
   const recorderRef = useRef<WavRecorder | null>(null);
   const takeRef = useRef<WavRecording | null>(null);
+  const takeBlobRef = useRef<Blob | null>(null);
+  const restoredUrlRef = useRef<string | null>(null);
 
   // ── Comparing ─────────────────────────────────────────────────────────
   const [current, setCurrent] = useState(1);
-  const [matched, setMatched] = useState<Set<number>>(new Set());
+  const [marks, setMarks] = useState<Record<number, AyahMark>>({});
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const total = surah?.numberOfAyahs ?? 0;
@@ -102,6 +115,30 @@ const LessonPlanReviewPage: React.FC = () => {
   useEffect(() => {
     if (useTajweed && surahNumber) prefetchTajweedData(surahNumber);
   }, [surahNumber, useTajweed]);
+
+  // Restore a previously saved review (marks + recording) for this surah.
+  useEffect(() => {
+    if (!surahNumber) return;
+    let cancelled = false;
+    const saved = getReviewResult(surahNumber);
+    if (!saved) return;
+    setMarks(saved.marks || {});
+    setSavedAt(saved.completedAt);
+    setTakeLength(saved.durationSeconds);
+    if (!saved.hasRecording) return;
+    void loadReviewRecording(surahNumber).then((blob) => {
+      if (cancelled || !blob) return;
+      const url = URL.createObjectURL(blob);
+      restoredUrlRef.current = url;
+      takeBlobRef.current = blob;
+      setTakeUrl(url);
+      setRecordingState("done");
+      setPhase("compare");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [surahNumber]);
 
   // Load the surah text with the learner's display preferences.
   useEffect(() => {
@@ -166,8 +203,29 @@ const LessonPlanReviewPage: React.FC = () => {
       recorderRef.current?.cancel();
       audioRef.current?.pause();
       if (takeRef.current) URL.revokeObjectURL(takeRef.current.url);
+      if (restoredUrlRef.current) URL.revokeObjectURL(restoredUrlRef.current);
     },
     [],
+  );
+
+  /** Persist the current state of the review (recording + date + marks). */
+  const persist = useCallback(
+    (nextMarks: Record<number, AyahMark>) => {
+      if (!surahNumber || !total) return;
+      const completedAt = savedAt ?? new Date().toISOString();
+      setSavedAt(completedAt);
+      void saveReviewResult(
+        {
+          surahNumber,
+          completedAt,
+          durationSeconds: takeLength,
+          totalAyahs: total,
+          marks: nextMarks,
+        },
+        takeBlobRef.current,
+      );
+    },
+    [surahNumber, total, takeLength, savedAt],
   );
 
   const startRecording = useCallback(async () => {
@@ -196,11 +254,13 @@ const LessonPlanReviewPage: React.FC = () => {
     }
     if (takeRef.current) URL.revokeObjectURL(takeRef.current.url);
     takeRef.current = result;
+    takeBlobRef.current = result.blob;
     setTakeUrl(result.url);
     setTakeLength(result.durationSeconds);
     setRecordingState("done");
   }, []);
 
+  /** Start over: clears the saved review for this surah. */
   const retake = useCallback(() => {
     audioRef.current?.pause();
     audioRef.current = null;
@@ -208,11 +268,18 @@ const LessonPlanReviewPage: React.FC = () => {
     setPosition(0);
     if (takeRef.current) URL.revokeObjectURL(takeRef.current.url);
     takeRef.current = null;
+    if (restoredUrlRef.current) URL.revokeObjectURL(restoredUrlRef.current);
+    restoredUrlRef.current = null;
+    takeBlobRef.current = null;
     setTakeUrl(null);
     setTakeLength(0);
     setRecordingState("idle");
     setPhase("record");
-  }, []);
+    setMarks({});
+    setCurrent(1);
+    setSavedAt(null);
+    void clearReviewResult(surahNumber);
+  }, [surahNumber]);
 
   const ensureAudio = useCallback((): HTMLAudioElement | null => {
     if (!takeUrl) return null;
@@ -276,23 +343,32 @@ const LessonPlanReviewPage: React.FC = () => {
     [ensureAudio, takeLength],
   );
 
-  const toggleMatched = useCallback((n: number) => {
-    setMatched((prev) => {
-      const next = new Set(prev);
-      if (next.has(n)) {
-        next.delete(n);
-      } else {
-        next.add(n);
-        // Auto-advance to the next ayah when marking as matched.
-        setCurrent((c) => Math.min(total, c + 1));
-      }
-      return next;
-    });
-  }, [total]);
+  /** Mark the ayah on screen. Tapping the same mark again clears it. */
+  const setMark = useCallback(
+    (n: number, mark: AyahMark) => {
+      setMarks((prev) => {
+        const next = { ...prev };
+        if (next[n] === mark) {
+          delete next[n];
+        } else {
+          next[n] = mark;
+          // Move on to the next ayah once this one is judged.
+          setCurrent((c) => (c === n ? Math.min(total, c + 1) : c));
+        }
+        persist(next);
+        return next;
+      });
+    },
+    [total, persist],
+  );
 
   const row = useMemo(() => ayahs.find((a) => a.number === current), [ayahs, current]);
   const isTajweed = !!(useTajweed && row?.hasTajweed);
-  const matchedCount = matched.size;
+  const markValues = Object.values(marks);
+  const passCount = markValues.filter((m) => m === "pass").length;
+  const reviewCount = markValues.filter((m) => m === "review").length;
+  const judged = passCount + reviewCount;
+  const currentMark = marks[current];
 
   if (!surah) {
     return (
@@ -322,7 +398,9 @@ const LessonPlanReviewPage: React.FC = () => {
           </h1>
           <p className="text-xs text-muted-foreground truncate">
             {surah.englishName} ·{" "}
-            {phase === "record" ? "Recite the whole surah" : `${matchedCount} / ${total} matched`}
+            {phase === "record"
+              ? "Recite the whole surah"
+              : `${passCount} passed · ${reviewCount} to review · ${total - judged} left`}
           </p>
         </div>
       </div>
@@ -356,7 +434,13 @@ const LessonPlanReviewPage: React.FC = () => {
               </Button>
             ) : recordingState === "done" ? (
               <div className="flex flex-wrap items-center justify-center gap-2">
-                <Button className="rounded-full" onClick={() => setPhase("compare")}>
+                <Button
+                  className="rounded-full"
+                  onClick={() => {
+                    setPhase("compare");
+                    persist(marks);
+                  }}
+                >
                   <Play className="w-4 h-4 mr-2" /> Listen and compare
                 </Button>
                 <Button variant="ghost" className="rounded-full" onClick={retake}>
@@ -404,6 +488,33 @@ const LessonPlanReviewPage: React.FC = () => {
                 </div>
               </div>
 
+              {/* Ayah markers: pass, needs review, current, untouched */}
+              <div className="mb-3 flex flex-wrap gap-1.5 justify-center px-1">
+                {Array.from({ length: total }, (_, i) => i + 1).map((n) => {
+                  const mark = marks[n];
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setCurrent(n)}
+                      aria-label={`Ayah ${n}${mark === "pass" ? " — passed" : mark === "review" ? " — needs review" : ""}`}
+                      aria-current={n === current}
+                      className={cn(
+                        "h-7 min-w-7 px-1 rounded-full text-[11px] font-medium tabular-nums border transition-colors",
+                        mark === "pass" &&
+                          "bg-primary/20 border-primary/50 text-primary",
+                        mark === "review" &&
+                          "bg-destructive/15 border-destructive/50 text-destructive",
+                        !mark && "bg-muted/40 border-border/60 text-muted-foreground",
+                        n === current && "ring-2 ring-primary ring-offset-1 ring-offset-background",
+                      )}
+                    >
+                      {n}
+                    </button>
+                  );
+                })}
+              </div>
+
               {textLoading ? (
                 <div className="space-y-4 animate-pulse card-frosted border border-border/50 rounded-lg p-6 sm:p-8">
                   <div className="h-8 bg-muted/50 rounded" />
@@ -439,30 +550,28 @@ const LessonPlanReviewPage: React.FC = () => {
                 />
               ) : null}
 
-              <Progress value={(current / Math.max(1, total)) * 100} className="h-1.5 mt-4" />
+              <Progress value={(judged / Math.max(1, total)) * 100} className="h-1.5 mt-4" />
 
-              {/* Did this ayah match? */}
+              {/* Did this ayah match your recording? */}
               <div className="mt-4 flex items-center justify-center gap-2">
                 <Button
-                  variant={matched.has(current) ? "default" : "outline"}
+                  variant={currentMark === "pass" ? "default" : "outline"}
                   size="sm"
                   className="rounded-full"
-                  onClick={() => toggleMatched(current)}
+                  onClick={() => setMark(current, "pass")}
                 >
                   <Check className="w-3.5 h-3.5 mr-1.5" />
-                  {matched.has(current) ? "Matched" : "Mark as matched"}
+                  {currentMark === "pass" ? "Passed" : "It matched"}
                 </Button>
-                {matched.has(current) && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 rounded-full"
-                    onClick={() => toggleMatched(current)}
-                    aria-label="Clear match"
-                  >
-                    <X className="w-4 h-4" />
-                  </Button>
-                )}
+                <Button
+                  variant={currentMark === "review" ? "destructive" : "outline"}
+                  size="sm"
+                  className="rounded-full"
+                  onClick={() => setMark(current, "review")}
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 mr-1.5" />
+                  {currentMark === "review" ? "Needs review" : "Needs work"}
+                </Button>
               </div>
             </div>
           </main>
@@ -541,7 +650,7 @@ const LessonPlanReviewPage: React.FC = () => {
               </div>
 
               <p className="text-center text-[11px] text-muted-foreground">
-                Listen to your own recitation and skip between ayahs to check it matches.
+                Your review is saved as you go — you can come back to it from the lesson plan.
               </p>
             </div>
           </div>
