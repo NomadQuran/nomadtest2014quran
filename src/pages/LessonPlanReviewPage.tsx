@@ -479,8 +479,24 @@ const LessonPlanReviewPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Ayah markers: pass, needs review, current, untouched */}
-              <div className="mb-3 flex flex-wrap gap-1.5 justify-center px-1">
+              {/* Ayah markers hidden behind a toggle; they expand and push content down */}
+              <div className="mb-3 px-1">
+                <button
+                  type="button"
+                  onClick={() => setMarkersOpen((o) => !o)}
+                  aria-expanded={markersOpen}
+                  aria-label={markersOpen ? "Hide ayah markers" : "Show ayah markers"}
+                  className="mx-auto flex items-center gap-1.5 rounded-full bg-muted/40 border border-border/60 px-3 py-1 text-[11px] font-medium text-muted-foreground transition-colors active:bg-muted/60"
+                >
+                  <ListChecks className="w-3.5 h-3.5" />
+                  {judged}/{total} checked
+                  <ChevronDown
+                    className={cn("w-3.5 h-3.5 transition-transform", markersOpen && "rotate-180")}
+                  />
+                </button>
+              </div>
+              {markersOpen && (
+                <div className="mb-3 flex flex-wrap gap-1.5 justify-center px-1 animate-fade-in">
                 {Array.from({ length: total }, (_, i) => i + 1).map((n) => {
                   const mark = marks[n];
                   return (
