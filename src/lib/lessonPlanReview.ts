@@ -1,0 +1,123 @@
+/**
+ * Saved results of a lesson plan's final review.
+ *
+ * Metadata (date, per-ayah marks) lives in localStorage so every screen can
+ * read it instantly; the recording itself is a Blob in IndexedDB so it survives
+ * reloads without touching the cloud (no upload, no extra storage cost).
+ */
+
+export type AyahMark = "pass" | "review";
+
+export interface FinalReviewResult {
+  surahNumber: number;
+  completedAt: string; // ISO timestamp
+  durationSeconds: number;
+  totalAyahs: number;
+  marks: Record<number, AyahMark>;
+  hasRecording: boolean;
+}
+
+const META_KEY = "lesson-plan-reviews-v1";
+const DB_NAME = "nomad-final-reviews";
+const STORE = "recordings";
+
+// ── metadata ────────────────────────────────────────────────────────────────
+
+type MetaMap = Record<string, FinalReviewResult>;
+
+const readMeta = (): MetaMap => {
+  try {
+    const raw = localStorage.getItem(META_KEY);
+    return raw ? (JSON.parse(raw) as MetaMap) : {};
+  } catch {
+    return {};
+  }
+};
+
+const writeMeta = (map: MetaMap) => {
+  try {
+    localStorage.setItem(META_KEY, JSON.stringify(map));
+  } catch {
+    /* storage full — the review still works, it just isn't remembered */
+  }
+};
+
+export const getReviewResult = (surahNumber: number): FinalReviewResult | null =>
+  readMeta()[String(surahNumber)] ?? null;
+
+export const listReviewResults = (): FinalReviewResult[] =>
+  Object.values(readMeta()).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+
+// ── recording blob ──────────────────────────────────────────────────────────
+
+const openDb = (): Promise<IDBDatabase | null> =>
+  new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+
+const putBlob = async (surahNumber: number, blob: Blob): Promise<boolean> => {
+  const db = await openDb();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    const tx = db.transaction(STORE, "readwrite");
+    tx.objectStore(STORE).put(blob, String(surahNumber));
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => resolve(false);
+  });
+};
+
+export const loadReviewRecording = async (surahNumber: number): Promise<Blob | null> => {
+  const db = await openDb();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    const tx = db.transaction(STORE, "readonly");
+    const req = tx.objectStore(STORE).get(String(surahNumber));
+    req.onsuccess = () => resolve((req.result as Blob) ?? null);
+    req.onerror = () => resolve(null);
+  });
+};
+
+const deleteBlob = async (surahNumber: number): Promise<void> => {
+  const db = await openDb();
+  if (!db) return;
+  const tx = db.transaction(STORE, "readwrite");
+  tx.objectStore(STORE).delete(String(surahNumber));
+};
+
+// ── saving / clearing ───────────────────────────────────────────────────────
+
+export const saveReviewResult = async (
+  result: Omit<FinalReviewResult, "hasRecording">,
+  recording: Blob | null,
+): Promise<void> => {
+  let stored = false;
+  if (recording) stored = await putBlob(result.surahNumber, recording);
+  const map = readMeta();
+  map[String(result.surahNumber)] = { ...result, hasRecording: stored };
+  writeMeta(map);
+};
+
+export const clearReviewResult = async (surahNumber: number): Promise<void> => {
+  const map = readMeta();
+  delete map[String(surahNumber)];
+  writeMeta(map);
+  await deleteBlob(surahNumber);
+};
+
+/** Counts for a saved review. */
+export const reviewCounts = (result: FinalReviewResult) => {
+  const values = Object.values(result.marks);
+  const pass = values.filter((v) => v === "pass").length;
+  const review = values.filter((v) => v === "review").length;
+  return { pass, review, unmarked: Math.max(0, result.totalAyahs - pass - review) };
+};

@@ -34,6 +34,12 @@ import { surahMap } from "@/data/surahs";
 import { useAudio } from "@/context/AudioContext";
 import { buildPlanDays, daysNeeded, useLessonPlans } from "@/hooks/useLessonPlan";
 import { asLessonPlan, useLeagueLessonPlans } from "@/hooks/useLeagueLessonPlans";
+import {
+  clearReviewResult,
+  getReviewResult,
+  reviewCounts,
+  type FinalReviewResult,
+} from "@/lib/lessonPlanReview";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -88,6 +94,13 @@ const LessonPlanPage: React.FC = () => {
 
   const surah = selected ? surahMap.get(selected) : undefined;
   const savedPlan = selected != null ? plans[String(selected)] : undefined;
+
+  // A saved final review for the focused surah, if the learner already did one.
+  const [reviewResult, setReviewResult] = useState<FinalReviewResult | null>(null);
+  useEffect(() => {
+    setReviewResult(selected != null ? getReviewResult(selected) : null);
+  }, [selected]);
+  const [confirmRetry, setConfirmRetry] = useState(false);
 
   // Follow the saved pace whenever the selected surah already has a plan.
   useEffect(() => {
@@ -509,12 +522,72 @@ const LessonPlanPage: React.FC = () => {
                   <Trophy className="w-4 h-4" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-foreground">Final review</span>
+                  <span className="block text-sm font-semibold text-foreground">
+                    {reviewResult ? "Continue final review" : "Final review"}
+                  </span>
                   <span className="block text-[11px] text-muted-foreground">
                     Recite the whole surah in one go, then listen back ayah by ayah
                   </span>
                 </span>
               </button>
+            )}
+
+            {/* Saved final-review result: date, recording, ayah checks, retry */}
+            {reviewResult && (
+              <Card className="card-frosted p-4 space-y-3">
+                <div className="flex items-start gap-2">
+                  <Trophy className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-foreground">Final review saved</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {new Date(reviewResult.completedAt).toLocaleDateString(undefined, {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                      {reviewResult.hasRecording
+                        ? " · recording kept on this device"
+                        : " · recording not kept"}
+                    </p>
+                  </div>
+                </div>
+
+                {(() => {
+                  const c = reviewCounts(reviewResult);
+                  return (
+                    <div className="flex flex-wrap gap-2 text-[11px]">
+                      <span className="px-2 py-1 rounded-full bg-primary/15 text-primary font-medium">
+                        {c.pass} matched
+                      </span>
+                      <span className="px-2 py-1 rounded-full bg-destructive/15 text-destructive font-medium">
+                        {c.review} need review
+                      </span>
+                      <span className="px-2 py-1 rounded-full bg-muted/50 text-muted-foreground font-medium">
+                        {c.unmarked} unchecked
+                      </span>
+                    </div>
+                  );
+                })()}
+
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="rounded-full"
+                    onClick={() => navigate(`/plan/${selected}/review`)}
+                  >
+                    <Play className="w-3.5 h-3.5 mr-1.5" /> Open review
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="rounded-full text-destructive"
+                    onClick={() => setConfirmRetry(true)}
+                  >
+                    <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Retry review
+                  </Button>
+                </div>
+              </Card>
             )}
           </>
         )}
@@ -554,6 +627,31 @@ const LessonPlanPage: React.FC = () => {
               }}
             >
               Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={confirmRetry} onOpenChange={setConfirmRetry}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Start the final review again?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Your saved recording and ayah checks for {surah?.englishName} will be removed so you
+              can record a fresh one.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (selected != null) void clearReviewResult(selected);
+                setReviewResult(null);
+                setConfirmRetry(false);
+                if (selected != null) navigate(`/plan/${selected}/review`);
+              }}
+            >
+              Start again
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
