@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Slider } from "@/components/ui/slider";
 import AyahCard from "@/components/surah/AyahCard";
 import { surahMap } from "@/data/surahs";
 import { useAudio } from "@/context/AudioContext";
