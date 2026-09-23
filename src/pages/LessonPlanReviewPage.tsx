@@ -699,7 +699,7 @@ const LessonPlanReviewPage: React.FC = () => {
                   size="icon"
                   className="h-11 w-11 rounded-full shrink-0"
                   disabled={current <= 1}
-                  onClick={() => setCurrent((n) => Math.max(1, n - 1))}
+                  onClick={() => goToAyah(current - 1)}
                   aria-label="Previous ayah"
                 >
                   <ChevronLeft className="w-5 h-5" />
@@ -719,7 +719,7 @@ const LessonPlanReviewPage: React.FC = () => {
                   size="icon"
                   className="h-11 w-11 rounded-full shrink-0"
                   disabled={current >= total}
-                  onClick={() => setCurrent((n) => Math.min(total, n + 1))}
+                  onClick={() => goToAyah(current + 1)}
                   aria-label="Next ayah"
                 >
                   <ChevronRight className="w-5 h-5" />
