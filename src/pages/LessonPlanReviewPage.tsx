@@ -365,10 +365,12 @@ const LessonPlanReviewPage: React.FC = () => {
   // ("My recitation") or the reciter comparison.
   useEffect(() => {
     if (!autoFollow) return;
-    if (segmentEndRef.current != null) return; // single-ayah segment playing
+    if (segmentMode) return; // single-ayah compare playback
+    if (!playing) return; // only follow while the full recording runs
+    if (Date.now() - manualJumpRef.current < 900) return; // just jumped by hand
     const n = ayahAtTime(timings, position);
     if (n && n !== current) setCurrent(n);
-  }, [autoFollow, timings, position, current]);
+  }, [autoFollow, segmentMode, playing, timings, position, current]);
 
   /** Stop the reciter's recitation, if it is playing. */
   const stopReciter = useCallback(() => {
