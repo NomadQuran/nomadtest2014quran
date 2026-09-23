@@ -18,6 +18,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Crosshair,
   ListChecks,
   Mic,
   Pause,
@@ -43,11 +44,13 @@ import {
 import { useHideBottomNav } from "@/hooks/useHideBottomNav";
 import { WavRecorder, isTooQuiet, type WavRecording } from "@/lib/audio/wavRecorder";
 import {
+  ayahAtTime,
   clearReviewResult,
   getReviewResult,
   loadReviewRecording,
   saveReviewResult,
   type AyahMark,
+  type AyahTiming,
 } from "@/lib/lessonPlanReview";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -110,6 +113,11 @@ const LessonPlanReviewPage: React.FC = () => {
   const [position, setPosition] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [savedAt, setSavedAt] = useState<string | null>(null);
+  // Where each ayah sits inside the learner's own recording.
+  const [timings, setTimings] = useState<Record<number, AyahTiming>>({});
+  const [autoFollow, setAutoFollow] = useState(false);
+  // Start time of the ayah currently on screen, used when it gets judged.
+  const segStartRef = useRef(0);
   // Ayah marker circles stay hidden behind this toggle until asked for.
   const [markersOpen, setMarkersOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -129,6 +137,18 @@ const LessonPlanReviewPage: React.FC = () => {
     setMarks(saved.marks || {});
     setSavedAt(saved.completedAt);
     setTakeLength(saved.durationSeconds);
+    const savedTimings = saved.ayahTimings || {};
+    setTimings(savedTimings);
+    // Only follow the recording automatically when every ayah has a timing.
+    const surahTotal = surahMap.get(surahNumber)?.numberOfAyahs ?? 0;
+    let complete = surahTotal > 0;
+    for (let n = 1; n <= surahTotal; n += 1) {
+      if (!savedTimings[n]) {
+        complete = false;
+        break;
+      }
+    }
+    setAutoFollow(complete);
     if (!saved.hasRecording) return;
     void loadReviewRecording(surahNumber).then((blob) => {
       if (cancelled || !blob) return;
@@ -212,9 +232,9 @@ const LessonPlanReviewPage: React.FC = () => {
     [],
   );
 
-  /** Persist the current state of the review (recording + date + marks). */
+  /** Persist the current state of the review (recording + date + marks + timings). */
   const persist = useCallback(
-    (nextMarks: Record<number, AyahMark>) => {
+    (nextMarks: Record<number, AyahMark>, nextTimings?: Record<number, AyahTiming>) => {
       if (!surahNumber || !total) return;
       const completedAt = savedAt ?? new Date().toISOString();
       setSavedAt(completedAt);
@@ -225,11 +245,12 @@ const LessonPlanReviewPage: React.FC = () => {
           durationSeconds: takeLength,
           totalAyahs: total,
           marks: nextMarks,
+          ayahTimings: nextTimings ?? timings,
         },
         takeBlobRef.current,
       );
     },
-    [surahNumber, total, takeLength, savedAt],
+    [surahNumber, total, takeLength, savedAt, timings],
   );
 
   const startRecording = useCallback(async () => {
@@ -282,6 +303,9 @@ const LessonPlanReviewPage: React.FC = () => {
     setMarks({});
     setCurrent(1);
     setSavedAt(null);
+    setTimings({});
+    setAutoFollow(false);
+    segStartRef.current = 0;
     void clearReviewResult(surahNumber);
   }, [surahNumber]);
 
@@ -307,6 +331,13 @@ const LessonPlanReviewPage: React.FC = () => {
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = playbackRate;
   }, [playbackRate]);
+
+  // Once every ayah has a timing, the card follows the recording on its own.
+  useEffect(() => {
+    if (!autoFollow) return;
+    const n = ayahAtTime(timings, position);
+    if (n && n !== current) setCurrent(n);
+  }, [autoFollow, timings, position, current]);
 
   const togglePlayback = useCallback(() => {
     const audio = ensureAudio();
@@ -347,23 +378,61 @@ const LessonPlanReviewPage: React.FC = () => {
     [ensureAudio, takeLength],
   );
 
+  /** Move to an ayah by hand; jumps the recording there once it has a timing. */
+  const goToAyah = useCallback(
+    (n: number) => {
+      const clamped = Math.max(1, Math.min(total || 1, n));
+      setCurrent(clamped);
+      const timing = timings[clamped];
+      if (timing) {
+        seekTo(timing.start);
+        segStartRef.current = timing.start;
+      } else {
+        segStartRef.current = audioRef.current?.currentTime ?? position;
+      }
+    },
+    [total, timings, seekTo, position],
+  );
+
   /** Mark the ayah on screen. Tapping the same mark again clears it. */
   const setMark = useCallback(
     (n: number, mark: AyahMark) => {
-      setMarks((prev) => {
-        const next = { ...prev };
-        if (next[n] === mark) {
-          delete next[n];
-        } else {
-          next[n] = mark;
-          // Move on to the next ayah once this one is judged.
-          setCurrent((c) => (c === n ? Math.min(total, c + 1) : c));
+      const at = audioRef.current?.currentTime ?? position;
+      const nextMarks = { ...marks };
+      const clearing = nextMarks[n] === mark;
+      if (clearing) {
+        delete nextMarks[n];
+      } else {
+        nextMarks[n] = mark;
+      }
+
+      // Capture where this ayah ends inside the recording, so a later replay
+      // can switch the card on its own.
+      let nextTimings = timings;
+      if (!clearing && !autoFollow) {
+        const start = timings[n]?.start ?? segStartRef.current;
+        if (at > start + 0.2) {
+          nextTimings = { ...timings, [n]: { start, end: at } };
+          segStartRef.current = at;
         }
-        persist(next);
-        return next;
-      });
+      }
+
+      setMarks(nextMarks);
+      if (nextTimings !== timings) setTimings(nextTimings);
+      if (!clearing) setCurrent((c) => (c === n ? Math.min(total, c + 1) : c));
+
+      let complete = total > 0;
+      for (let i = 1; i <= total; i += 1) {
+        if (!nextTimings[i]) {
+          complete = false;
+          break;
+        }
+      }
+      if (complete) setAutoFollow(true);
+
+      persist(nextMarks, nextTimings);
     },
-    [total, persist],
+    [total, persist, marks, timings, position, autoFollow],
   );
 
   const row = useMemo(() => ayahs.find((a) => a.number === current), [ayahs, current]);
@@ -373,6 +442,11 @@ const LessonPlanReviewPage: React.FC = () => {
   const reviewCount = markValues.filter((m) => m === "review").length;
   const judged = passCount + reviewCount;
   const currentMark = marks[current];
+  const timingsComplete = useMemo(() => {
+    if (!total) return false;
+    for (let n = 1; n <= total; n += 1) if (!timings[n]) return false;
+    return true;
+  }, [total, timings]);
 
   if (!surah) {
     return (
@@ -460,8 +534,26 @@ const LessonPlanReviewPage: React.FC = () => {
                 </span>
               </div>
 
-              <div className="mb-2 text-center text-xs text-muted-foreground px-1">
-                Ayah {current} of {total}
+              <div className="mb-2 flex items-center justify-center gap-2 px-1 text-xs text-muted-foreground">
+                <span>
+                  Ayah {current} of {total}
+                </span>
+                {timingsComplete && (
+                  <button
+                    type="button"
+                    onClick={() => setAutoFollow((a) => !a)}
+                    aria-pressed={autoFollow}
+                    className={cn(
+                      "flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors",
+                      autoFollow
+                        ? "bg-primary/20 border-primary/50 text-primary"
+                        : "bg-muted/40 border-border/60 text-muted-foreground",
+                    )}
+                  >
+                    <Crosshair className="w-3 h-3" />
+                    {autoFollow ? "Auto-follow on" : "Auto-follow off"}
+                  </button>
+                )}
               </div>
 
               {/* Ayah markers hidden behind a toggle; they expand and push content down */}
@@ -505,7 +597,7 @@ const LessonPlanReviewPage: React.FC = () => {
                       key={n}
                       type="button"
                       onClick={() => {
-                        setCurrent(n);
+                        goToAyah(n);
                         setMarkersOpen(false);
                       }}
                       aria-label={`Ayah ${n}${mark === "pass" ? " — passed" : mark === "review" ? " — needs review" : ""}`}
@@ -607,7 +699,7 @@ const LessonPlanReviewPage: React.FC = () => {
                   size="icon"
                   className="h-11 w-11 rounded-full shrink-0"
                   disabled={current <= 1}
-                  onClick={() => setCurrent((n) => Math.max(1, n - 1))}
+                  onClick={() => goToAyah(current - 1)}
                   aria-label="Previous ayah"
                 >
                   <ChevronLeft className="w-5 h-5" />
@@ -627,7 +719,7 @@ const LessonPlanReviewPage: React.FC = () => {
                   size="icon"
                   className="h-11 w-11 rounded-full shrink-0"
                   disabled={current >= total}
-                  onClick={() => setCurrent((n) => Math.min(total, n + 1))}
+                  onClick={() => goToAyah(current + 1)}
                   aria-label="Next ayah"
                 >
                   <ChevronRight className="w-5 h-5" />

@@ -8,6 +8,12 @@
 
 export type AyahMark = "pass" | "review";
 
+/** Where an ayah sits inside the learner's own full-surah recording. */
+export interface AyahTiming {
+  start: number;
+  end: number;
+}
+
 export interface FinalReviewResult {
   surahNumber: number;
   completedAt: string; // ISO timestamp
@@ -15,7 +21,33 @@ export interface FinalReviewResult {
   totalAyahs: number;
   marks: Record<number, AyahMark>;
   hasRecording: boolean;
+  /** Captured while stepping through the recording; lets replay auto-advance. */
+  ayahTimings?: Record<number, AyahTiming>;
 }
+
+/** Which ayah is being recited at this point of the recording, or null. */
+export const ayahAtTime = (
+  timings: Record<number, AyahTiming> | undefined,
+  seconds: number,
+): number | null => {
+  if (!timings) return null;
+  let fallback: number | null = null;
+  for (const [key, t] of Object.entries(timings)) {
+    const n = Number(key);
+    if (seconds >= t.start && seconds < t.end) return n;
+    if (seconds >= t.end) fallback = fallback == null ? n : Math.max(fallback, n);
+  }
+  return fallback;
+};
+
+/** True when every ayah of the surah has a captured start/end. */
+export const hasFullTimings = (result: FinalReviewResult | null | undefined): boolean => {
+  if (!result?.ayahTimings) return false;
+  for (let n = 1; n <= result.totalAyahs; n += 1) {
+    if (!result.ayahTimings[n]) return false;
+  }
+  return result.totalAyahs > 0;
+};
 
 const META_KEY = "lesson-plan-reviews-v1";
 const DB_NAME = "nomad-final-reviews";
