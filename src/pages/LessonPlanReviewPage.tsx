@@ -388,6 +388,22 @@ const LessonPlanReviewPage: React.FC = () => {
                 </span>
               </div>
 
+              {/* Recording progress bar — always visible during compare */}
+              <div className="mb-3 px-1">
+                <Slider
+                  value={[position]}
+                  max={takeLength || 1}
+                  step={0.1}
+                  onValueChange={(v) => seekTo(v[0])}
+                  className="w-full"
+                  aria-label="Seek recording"
+                />
+                <div className="flex items-center justify-between mt-1 text-[10px] text-muted-foreground">
+                  <span>{formatTime(position)}</span>
+                  <span>{formatTime(takeLength)}</span>
+                </div>
+              </div>
+
               {textLoading ? (
                 <div className="space-y-4 animate-pulse card-frosted border border-border/50 rounded-lg p-6 sm:p-8">
                   <div className="h-8 bg-muted/50 rounded" />
