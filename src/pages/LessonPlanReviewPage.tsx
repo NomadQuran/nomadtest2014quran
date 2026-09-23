@@ -534,8 +534,26 @@ const LessonPlanReviewPage: React.FC = () => {
                 </span>
               </div>
 
-              <div className="mb-2 text-center text-xs text-muted-foreground px-1">
-                Ayah {current} of {total}
+              <div className="mb-2 flex items-center justify-center gap-2 px-1 text-xs text-muted-foreground">
+                <span>
+                  Ayah {current} of {total}
+                </span>
+                {timingsComplete && (
+                  <button
+                    type="button"
+                    onClick={() => setAutoFollow((a) => !a)}
+                    aria-pressed={autoFollow}
+                    className={cn(
+                      "flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors",
+                      autoFollow
+                        ? "bg-primary/20 border-primary/50 text-primary"
+                        : "bg-muted/40 border-border/60 text-muted-foreground",
+                    )}
+                  >
+                    <Crosshair className="w-3 h-3" />
+                    {autoFollow ? "Auto-follow on" : "Auto-follow off"}
+                  </button>
+                )}
               </div>
 
               {/* Ayah markers hidden behind a toggle; they expand and push content down */}
