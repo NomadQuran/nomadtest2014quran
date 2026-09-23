@@ -498,6 +498,24 @@ const LessonPlanPage: React.FC = () => {
               </Card>
             )}
 
+            {/* All days ticked off → the final review of the whole surah */}
+            {savedPlan && days.length > 0 && doneCount === days.length && (
+              <button
+                type="button"
+                onClick={() => navigate(`/plan/${selected}/review`)}
+                className="w-full flex items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4 text-left transition-colors active:bg-primary/20"
+              >
+                <span className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-primary-foreground shrink-0">
+                  <Trophy className="w-4 h-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-foreground">Final review</span>
+                  <span className="block text-[11px] text-muted-foreground">
+                    Recite the whole surah in one go, then listen back ayah by ayah
+                  </span>
+                </span>
+              </button>
+            )}
           </>
         )}
       </div>

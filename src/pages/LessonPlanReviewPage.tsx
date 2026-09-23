@@ -378,6 +378,11 @@ const LessonPlanReviewPage: React.FC = () => {
                   arabicFontSize={arabicFontSize}
                   tajweedFontSize={tajweedFontSize}
                   onUpdateProgress={updateProgress}
+                  isThisPlaying={false}
+                  isThisLoading={false}
+                  isCurrentAyah={false}
+                  onPlayAyah={() => undefined}
+                  onStopAudio={stopAudio}
                   hideActions
                   hideNumber
                 />
