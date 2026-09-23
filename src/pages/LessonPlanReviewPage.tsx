@@ -378,23 +378,61 @@ const LessonPlanReviewPage: React.FC = () => {
     [ensureAudio, takeLength],
   );
 
+  /** Move to an ayah by hand; jumps the recording there once it has a timing. */
+  const goToAyah = useCallback(
+    (n: number) => {
+      const clamped = Math.max(1, Math.min(total || 1, n));
+      setCurrent(clamped);
+      const timing = timings[clamped];
+      if (timing) {
+        seekTo(timing.start);
+        segStartRef.current = timing.start;
+      } else {
+        segStartRef.current = audioRef.current?.currentTime ?? position;
+      }
+    },
+    [total, timings, seekTo, position],
+  );
+
   /** Mark the ayah on screen. Tapping the same mark again clears it. */
   const setMark = useCallback(
     (n: number, mark: AyahMark) => {
-      setMarks((prev) => {
-        const next = { ...prev };
-        if (next[n] === mark) {
-          delete next[n];
-        } else {
-          next[n] = mark;
-          // Move on to the next ayah once this one is judged.
-          setCurrent((c) => (c === n ? Math.min(total, c + 1) : c));
+      const at = audioRef.current?.currentTime ?? position;
+      const nextMarks = { ...marks };
+      const clearing = nextMarks[n] === mark;
+      if (clearing) {
+        delete nextMarks[n];
+      } else {
+        nextMarks[n] = mark;
+      }
+
+      // Capture where this ayah ends inside the recording, so a later replay
+      // can switch the card on its own.
+      let nextTimings = timings;
+      if (!clearing && !autoFollow) {
+        const start = timings[n]?.start ?? segStartRef.current;
+        if (at > start + 0.2) {
+          nextTimings = { ...timings, [n]: { start, end: at } };
+          segStartRef.current = at;
         }
-        persist(next);
-        return next;
-      });
+      }
+
+      setMarks(nextMarks);
+      if (nextTimings !== timings) setTimings(nextTimings);
+      if (!clearing) setCurrent((c) => (c === n ? Math.min(total, c + 1) : c));
+
+      let complete = total > 0;
+      for (let i = 1; i <= total; i += 1) {
+        if (!nextTimings[i]) {
+          complete = false;
+          break;
+        }
+      }
+      if (complete) setAutoFollow(true);
+
+      persist(nextMarks, nextTimings);
     },
-    [total, persist],
+    [total, persist, marks, timings, position, autoFollow],
   );
 
   const row = useMemo(() => ayahs.find((a) => a.number === current), [ayahs, current]);
