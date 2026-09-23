@@ -356,9 +356,12 @@ const LessonPlanReviewPage: React.FC = () => {
     if (audioRef.current) audioRef.current.playbackRate = playbackRate;
   }, [playbackRate]);
 
-  // Once every ayah has a timing, the card follows the recording on its own.
+  // Once every ayah has a timing, the card follows the recording on its own —
+  // but only during full-recording playback, never when playing a single ayah
+  // ("My recitation") or the reciter comparison.
   useEffect(() => {
     if (!autoFollow) return;
+    if (segmentEndRef.current != null) return; // single-ayah segment playing
     const n = ayahAtTime(timings, position);
     if (n && n !== current) setCurrent(n);
   }, [autoFollow, timings, position, current]);
