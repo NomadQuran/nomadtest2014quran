@@ -394,6 +394,7 @@ const LessonPlanReviewPage: React.FC = () => {
     stopAudio();
     stopReciter();
     segmentEndRef.current = null;
+    setSegmentMode(false);
     void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   }, [ensureAudio, playing, stopAudio, stopReciter]);
 
@@ -416,6 +417,7 @@ const LessonPlanReviewPage: React.FC = () => {
     audio.currentTime = timing.start;
     setPosition(timing.start);
     segmentEndRef.current = timing.end;
+    setSegmentMode(true);
     void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   }, [ensureAudio, playing, timings, current, stopAudio, stopReciter]);
 
