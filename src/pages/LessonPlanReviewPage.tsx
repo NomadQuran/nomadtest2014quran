@@ -26,13 +26,18 @@ import {
   RotateCcw,
   Square,
   Trophy,
+  User,
+  Volume2,
 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
 import AyahCard from "@/components/surah/AyahCard";
 import { surahMap } from "@/data/surahs";
+import { getStreamingAudioUrl } from "@/data/reciters";
+
 import { useAudio } from "@/context/AudioContext";
 import { useQuran } from "@/context/QuranContext";
 import { useQuranData } from "@/hooks/useQuranData";
@@ -85,7 +90,9 @@ const LessonPlanReviewPage: React.FC = () => {
     tajweedFontSize,
     tajweedColorMode,
     updateProgress,
+    selectedReciter,
   } = useQuran();
+
   const { fetchSurah } = useQuranData();
   const { stopAudio } = useAudio();
 
@@ -121,6 +128,13 @@ const LessonPlanReviewPage: React.FC = () => {
   // Ayah marker circles stay hidden behind this toggle until asked for.
   const [markersOpen, setMarkersOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Ayah-for-ayah comparison: the reciter's recitation of the ayah on screen.
+  const reciterAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [reciterPlaying, setReciterPlaying] = useState(false);
+  const [reciterLoading, setReciterLoading] = useState(false);
+  // When set, the learner's own recording pauses at this second (one ayah only).
+  const segmentEndRef = useRef<number | null>(null);
+
 
   const total = surah?.numberOfAyahs ?? 0;
 
@@ -316,7 +330,17 @@ const LessonPlanReviewPage: React.FC = () => {
       audio.playbackRate = playbackRate;
       audio.onended = () => setPlaying(false);
       audio.onerror = () => setPlaying(false);
-      audio.ontimeupdate = () => setPosition(audio.currentTime);
+      audio.ontimeupdate = () => {
+        setPosition(audio.currentTime);
+        // Single-ayah compare: stop at the end of that ayah's slice.
+        const stopAt = segmentEndRef.current;
+        if (stopAt != null && audio.currentTime >= stopAt) {
+          audio.pause();
+          segmentEndRef.current = null;
+          setPlaying(false);
+        }
+      };
+
       audio.onloadedmetadata = () => {
         if (audio.duration && isFinite(audio.duration)) {
           setTakeLength(audio.duration);
@@ -339,6 +363,17 @@ const LessonPlanReviewPage: React.FC = () => {
     if (n && n !== current) setCurrent(n);
   }, [autoFollow, timings, position, current]);
 
+  /** Stop the reciter's recitation, if it is playing. */
+  const stopReciter = useCallback(() => {
+    const a = reciterAudioRef.current;
+    if (a) {
+      a.pause();
+      a.currentTime = 0;
+    }
+    setReciterPlaying(false);
+    setReciterLoading(false);
+  }, []);
+
   const togglePlayback = useCallback(() => {
     const audio = ensureAudio();
     if (!audio) return;
@@ -348,13 +383,106 @@ const LessonPlanReviewPage: React.FC = () => {
       return;
     }
     stopAudio();
+    stopReciter();
+    segmentEndRef.current = null;
     void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-  }, [ensureAudio, playing, stopAudio]);
+  }, [ensureAudio, playing, stopAudio, stopReciter]);
+
+  /** Play only the ayah on screen from the learner's own recording. */
+  const playMyAyah = useCallback(() => {
+    const audio = ensureAudio();
+    if (!audio) return;
+    if (playing) {
+      audio.pause();
+      setPlaying(false);
+      return;
+    }
+    const timing = timings[current];
+    if (!timing) {
+      toast.error("This ayah has no timing yet — mark it while listening first.");
+      return;
+    }
+    stopAudio();
+    stopReciter();
+    audio.currentTime = timing.start;
+    setPosition(timing.start);
+    segmentEndRef.current = timing.end;
+    void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+  }, [ensureAudio, playing, timings, current, stopAudio, stopReciter]);
+
+  /** Play the chosen reciter's recitation of the ayah on screen. */
+  const toggleReciter = useCallback(() => {
+    if (reciterPlaying) {
+      stopReciter();
+      return;
+    }
+    // Pause the learner's own take so only one voice is heard at a time.
+    audioRef.current?.pause();
+    setPlaying(false);
+    segmentEndRef.current = null;
+    stopAudio();
+
+    const url = getStreamingAudioUrl(selectedReciter.id, surahNumber, current);
+    if (!url) {
+      toast.error("This reciter has no audio for that ayah.");
+      return;
+    }
+    let audio = reciterAudioRef.current;
+    if (!audio) {
+      audio = new Audio();
+      audio.setAttribute("playsinline", "true");
+      audio.preload = "auto";
+      reciterAudioRef.current = audio;
+    }
+    audio.onended = () => setReciterPlaying(false);
+    audio.onerror = () => {
+      setReciterPlaying(false);
+      setReciterLoading(false);
+      toast.error("Could not load the reciter's audio.");
+    };
+    audio.oncanplay = () => setReciterLoading(false);
+    if (audio.src !== url) {
+      audio.src = url;
+      audio.load();
+    }
+    audio.currentTime = 0;
+    setReciterLoading(true);
+    void audio
+      .play()
+      .then(() => setReciterPlaying(true))
+      .catch(() => {
+        setReciterPlaying(false);
+        setReciterLoading(false);
+      });
+  }, [reciterPlaying, stopReciter, stopAudio, selectedReciter, surahNumber, current]);
+
+  // Switching ayah stops the reciter so the two voices never overlap.
+  useEffect(() => {
+    stopReciter();
+  }, [current, stopReciter]);
+
+  useEffect(
+    () => () => {
+      const a = reciterAudioRef.current;
+      if (a) {
+        a.pause();
+        a.onended = null;
+        a.onerror = null;
+        a.oncanplay = null;
+        a.src = "";
+        reciterAudioRef.current = null;
+      }
+    },
+    [],
+  );
+
 
   const seekTo = useCallback(
     (seconds: number) => {
       const audio = ensureAudio();
       if (!audio) return;
+      segmentEndRef.current = null;
+
       audio.currentTime = Math.max(0, Math.min(audio.duration || takeLength, seconds));
       setPosition(audio.currentTime);
     },
@@ -654,7 +782,42 @@ const LessonPlanReviewPage: React.FC = () => {
                 />
               ) : null}
 
+              {/* Ayah-for-ayah compare: your voice vs the chosen reciter */}
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <Button
+                  variant={playing && segmentEndRef.current != null ? "default" : "outline"}
+                  size="sm"
+                  className="rounded-full"
+                  onClick={playMyAyah}
+                  disabled={!timings[current]}
+                  aria-label="Play my recitation of this ayah"
+                >
+                  {playing ? <Pause className="w-3.5 h-3.5 mr-1.5" /> : <User className="w-3.5 h-3.5 mr-1.5" />}
+                  My recitation
+                </Button>
+                <Button
+                  variant={reciterPlaying ? "default" : "outline"}
+                  size="sm"
+                  className="rounded-full"
+                  onClick={toggleReciter}
+                  aria-label={`Play ${selectedReciter.name} reciting this ayah`}
+                >
+                  {reciterPlaying ? (
+                    <Pause className="w-3.5 h-3.5 mr-1.5" />
+                  ) : (
+                    <Volume2 className="w-3.5 h-3.5 mr-1.5" />
+                  )}
+                  {reciterLoading ? "Loading…" : "Reciter"}
+                </Button>
+              </div>
+              <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
+                {timings[current]
+                  ? `Compare ayah ${current} with ${selectedReciter.name}`
+                  : `Mark this ayah first to play just your ayah ${current}`}
+              </p>
+
               <Progress value={(judged / Math.max(1, total)) * 100} className="h-1.5 mt-4" />
+
 
               {/* Did this ayah match your recording? */}
               <div className="mt-4 flex items-center justify-center gap-2">
