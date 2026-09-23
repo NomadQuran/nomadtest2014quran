@@ -442,6 +442,11 @@ const LessonPlanReviewPage: React.FC = () => {
   const reviewCount = markValues.filter((m) => m === "review").length;
   const judged = passCount + reviewCount;
   const currentMark = marks[current];
+  const timingsComplete = useMemo(() => {
+    if (!total) return false;
+    for (let n = 1; n <= total; n += 1) if (!timings[n]) return false;
+    return true;
+  }, [total, timings]);
 
   if (!surah) {
     return (
