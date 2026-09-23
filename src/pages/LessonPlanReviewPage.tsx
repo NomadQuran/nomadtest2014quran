@@ -93,6 +93,7 @@ const LessonPlanReviewPage: React.FC = () => {
   const [matched, setMatched] = useState<Set<number>>(new Set());
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
+  const [playbackRate, setPlaybackRate] = useState(1);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const total = surah?.numberOfAyahs ?? 0;
