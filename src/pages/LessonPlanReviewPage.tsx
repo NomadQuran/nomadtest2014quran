@@ -134,6 +134,10 @@ const LessonPlanReviewPage: React.FC = () => {
   const [reciterLoading, setReciterLoading] = useState(false);
   // When set, the learner's own recording pauses at this second (one ayah only).
   const segmentEndRef = useRef<number | null>(null);
+  // True while only one ayah is being played back; the card must not follow then.
+  const [segmentMode, setSegmentMode] = useState(false);
+  // Moment of the last manual ayah jump; auto-follow pauses briefly after it.
+  const manualJumpRef = useRef(0);
 
 
   const total = surah?.numberOfAyahs ?? 0;
