@@ -504,7 +504,10 @@ const LessonPlanReviewPage: React.FC = () => {
                     <button
                       key={n}
                       type="button"
-                      onClick={() => setCurrent(n)}
+                      onClick={() => {
+                        setCurrent(n);
+                        setMarkersOpen(false);
+                      }}
                       aria-label={`Ayah ${n}${mark === "pass" ? " — passed" : mark === "review" ? " — needs review" : ""}`}
                       aria-current={n === current}
                       className={cn(
