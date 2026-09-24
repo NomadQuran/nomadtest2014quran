@@ -24,11 +24,13 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Share2,
   Square,
   Trophy,
   User,
   Volume2,
 } from "lucide-react";
+import ShareRecitationDialog from "@/components/social/ShareRecitationDialog";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
