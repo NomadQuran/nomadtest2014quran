@@ -756,6 +756,20 @@ const LessonPlanPage: React.FC = () => {
         </AlertDialogContent>
       </AlertDialog>
 
+      {selected != null && reviewResult && (
+        <ShareRecitationDialog
+          open={shareOpen}
+          onOpenChange={setShareOpen}
+          surahNumber={selected}
+          blob={shareBlob}
+          durationSeconds={reviewResult.durationSeconds}
+          totalAyahs={reviewResult.totalAyahs}
+          ayahTimings={reviewResult.ayahTimings ?? {}}
+          marks={reviewResult.marks}
+        />
+      )}
+
+
       <AlertDialog open={confirmRetry} onOpenChange={setConfirmRetry}>
         <AlertDialogContent>
           <AlertDialogHeader>
