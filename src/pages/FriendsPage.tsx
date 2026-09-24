@@ -30,6 +30,8 @@ import { formatRelativeTime } from '@/lib/relativeTime';
 import { sanitizePlainText } from '@/lib/sanitizeText';
 import ReportUserDialog from '@/components/social/ReportUserDialog';
 import ThemeMessageCard from '@/components/social/ThemeMessageCard';
+import RecitationMessageCard from '@/components/social/RecitationMessageCard';
+import { decodeRecitationMessage } from '@/lib/recitationShare';
 import { isThemeMessage } from '@/lib/themeShare';
 import AyahMessageCard from '@/components/social/AyahMessageCard';
 import { decodeAyahMessage, isAyahMessage } from '@/lib/ayahShare';
@@ -1071,9 +1073,12 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
               const isMine = msg.sender_id === userId;
               const isTheme = isThemeMessage(msg.content);
               const isSharedAyah = isSharedAyahContent(msg.content);
+              const recitation = decodeRecitationMessage(msg.content);
               return (
                 <div key={msg.id} ref={idx === firstUnreadIndex ? firstUnreadRef : undefined} className={cn("flex", isMine ? "justify-end" : "justify-start")}>
-                  {isTheme ? (
+                  {recitation ? (
+                    <RecitationMessageCard recitationId={recitation.id} isMine={isMine} timestamp={msg.created_at} />
+                  ) : isTheme ? (
                     <ThemeMessageCard content={msg.content} isMine={isMine} timestamp={msg.created_at} />
                   ) : (
                     <div

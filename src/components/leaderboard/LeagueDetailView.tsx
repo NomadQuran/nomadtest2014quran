@@ -19,6 +19,8 @@ import { LeagueChallengeCard } from './LeagueChallengeCard';
 import { LeaguePlanPanel } from './LeaguePlanPanel';
 import { PromoteMemberDialog } from './PromoteMemberDialog';
 import { supabase } from '@/integrations/supabase/client';
+import RecitationMessageCard from '@/components/social/RecitationMessageCard';
+import { decodeRecitationMessage } from '@/lib/recitationShare';
 import { sanitizePlainText } from '@/lib/sanitizeText';
 import { cn } from '@/lib/utils';
 import {
@@ -433,6 +435,7 @@ export const LeagueDetailView = ({
                 ) : (
                   messages.map(msg => {
                     const isMine = msg.user_id === currentUserId;
+                    const recitation = decodeRecitationMessage(msg.content);
                     return (
                       <div key={msg.id} className={cn("flex gap-2", isMine ? "flex-row-reverse" : "flex-row")}>
                         {!isMine && (
@@ -441,6 +444,9 @@ export const LeagueDetailView = ({
                             <AvatarFallback className="text-[8px]">{msg.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
                           </Avatar>
                         )}
+                        {recitation ? (
+                          <RecitationMessageCard recitationId={recitation.id} isMine={isMine} timestamp={msg.created_at} />
+                        ) : (
                         <div className={cn(
                           "max-w-[75%] rounded-2xl px-3 py-2 text-sm",
                           isMine ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-card border border-border rounded-bl-sm"
@@ -453,6 +459,7 @@ export const LeagueDetailView = ({
                             {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </p>
                         </div>
+                        )}
                       </div>
                     );
                   })

@@ -24,11 +24,13 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Share2,
   Square,
   Trophy,
   User,
   Volume2,
 } from "lucide-react";
+import ShareRecitationDialog from "@/components/social/ShareRecitationDialog";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -138,6 +140,9 @@ const LessonPlanReviewPage: React.FC = () => {
   const [segmentMode, setSegmentMode] = useState(false);
   // Moment of the last manual ayah jump; auto-follow pauses briefly after it.
   const manualJumpRef = useRef(0);
+  // Sending this recitation to friends or a league.
+  const [shareOpen, setShareOpen] = useState(false);
+
 
 
   const total = surah?.numberOfAyahs ?? 0;
@@ -601,6 +606,31 @@ const LessonPlanReviewPage: React.FC = () => {
       >
         <ArrowLeft className="w-5 h-5" />
       </Button>
+
+      {/* Share this recitation with friends or a league */}
+      {phase === "compare" && takeUrl && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="absolute top-3 right-3 z-20 h-9 rounded-full bg-card/60 backdrop-blur-md"
+          onClick={() => setShareOpen(true)}
+          aria-label="Share this recitation"
+        >
+          <Share2 className="w-4 h-4 mr-1.5" /> Share
+        </Button>
+      )}
+
+      <ShareRecitationDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        surahNumber={surahNumber}
+        blob={takeBlobRef.current}
+        durationSeconds={takeLength}
+        totalAyahs={total}
+        ayahTimings={timings}
+        marks={marks}
+      />
+
 
       {/* ── Step 1: record the whole surah ─────────────────────────────── */}
       {phase === "record" ? (

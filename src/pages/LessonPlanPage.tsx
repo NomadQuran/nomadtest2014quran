@@ -10,10 +10,12 @@ import {
   Pause,
   Play,
   Plus,
+  Share2,
   Sparkles,
   Trash2,
   Trophy,
 } from "lucide-react";
+import ShareRecitationDialog from "@/components/social/ShareRecitationDialog";
 import Header from "@/components/layout/Header";
 import SurahPickerSheet from "@/components/surah/SurahPickerSheet";
 import { Button } from "@/components/ui/button";
@@ -38,6 +40,7 @@ import {
   clearReviewResult,
   getReviewResult,
   listReviewResults,
+  loadReviewRecording,
   reviewCounts,
   type FinalReviewResult,
 } from "@/lib/lessonPlanReview";
@@ -102,6 +105,27 @@ const LessonPlanPage: React.FC = () => {
     setReviewResult(selected != null ? getReviewResult(selected) : null);
   }, [selected]);
   const [confirmRetry, setConfirmRetry] = useState(false);
+
+  // Sharing a saved final-review recording with friends or a league.
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareBlob, setShareBlob] = useState<Blob | null>(null);
+  const [sharePreparing, setSharePreparing] = useState(false);
+
+  const openShare = async () => {
+    if (selected == null) return;
+    setSharePreparing(true);
+    try {
+      const blob = await loadReviewRecording(selected);
+      if (!blob) {
+        toast.error("That recording is no longer on this device.");
+        return;
+      }
+      setShareBlob(blob);
+      setShareOpen(true);
+    } finally {
+      setSharePreparing(false);
+    }
+  };
 
   // Follow the saved pace whenever the selected surah already has a plan.
   useEffect(() => {
@@ -666,6 +690,18 @@ const LessonPlanPage: React.FC = () => {
                   >
                     <Play className="w-3.5 h-3.5 mr-1.5" /> Open review
                   </Button>
+                  {reviewResult.hasRecording && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="rounded-full"
+                      disabled={sharePreparing}
+                      onClick={() => void openShare()}
+                    >
+                      <Share2 className="w-3.5 h-3.5 mr-1.5" />
+                      {sharePreparing ? "Preparing…" : "Share recitation"}
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     variant="ghost"
@@ -719,6 +755,20 @@ const LessonPlanPage: React.FC = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {selected != null && reviewResult && (
+        <ShareRecitationDialog
+          open={shareOpen}
+          onOpenChange={setShareOpen}
+          surahNumber={selected}
+          blob={shareBlob}
+          durationSeconds={reviewResult.durationSeconds}
+          totalAyahs={reviewResult.totalAyahs}
+          ayahTimings={reviewResult.ayahTimings ?? {}}
+          marks={reviewResult.marks}
+        />
+      )}
+
 
       <AlertDialog open={confirmRetry} onOpenChange={setConfirmRetry}>
         <AlertDialogContent>
