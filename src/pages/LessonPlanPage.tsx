@@ -106,6 +106,27 @@ const LessonPlanPage: React.FC = () => {
   }, [selected]);
   const [confirmRetry, setConfirmRetry] = useState(false);
 
+  // Sharing a saved final-review recording with friends or a league.
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareBlob, setShareBlob] = useState<Blob | null>(null);
+  const [sharePreparing, setSharePreparing] = useState(false);
+
+  const openShare = async () => {
+    if (selected == null) return;
+    setSharePreparing(true);
+    try {
+      const blob = await loadReviewRecording(selected);
+      if (!blob) {
+        toast.error("That recording is no longer on this device.");
+        return;
+      }
+      setShareBlob(blob);
+      setShareOpen(true);
+    } finally {
+      setSharePreparing(false);
+    }
+  };
+
   // Follow the saved pace whenever the selected surah already has a plan.
   useEffect(() => {
     if (savedPlan) setPace(savedPlan.ayahsPerDay);
