@@ -10,10 +10,12 @@ import {
   Pause,
   Play,
   Plus,
+  Share2,
   Sparkles,
   Trash2,
   Trophy,
 } from "lucide-react";
+import ShareRecitationDialog from "@/components/social/ShareRecitationDialog";
 import Header from "@/components/layout/Header";
 import SurahPickerSheet from "@/components/surah/SurahPickerSheet";
 import { Button } from "@/components/ui/button";
