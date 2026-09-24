@@ -107,6 +107,7 @@ const App = () => (
                     <Route path="/plan" element={<PageTransition><LessonPlanPage /></PageTransition>} />
                     <Route path="/plan/:surahNumber/day/:day" element={<PageTransition><LessonPlanSessionPage /></PageTransition>} />
                     <Route path="/plan/:surahNumber/review" element={<PageTransition><LessonPlanReviewPage /></PageTransition>} />
+                    <Route path="/recitation/:id" element={<PageTransition><SharedRecitationSessionPage /></PageTransition>} />
 
 
                     <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
