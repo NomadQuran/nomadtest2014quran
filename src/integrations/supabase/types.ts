@@ -845,6 +845,51 @@ export type Database = {
         }
         Relationships: []
       }
+      shared_recitations: {
+        Row: {
+          audio_path: string
+          ayah_timings: Json
+          created_at: string
+          duration_seconds: number
+          id: string
+          marks: Json
+          surah_number: number
+          target_id: string
+          target_type: string
+          total_ayahs: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          audio_path: string
+          ayah_timings?: Json
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          marks?: Json
+          surah_number: number
+          target_id: string
+          target_type: string
+          total_ayahs?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          audio_path?: string
+          ayah_timings?: Json
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          marks?: Json
+          surah_number?: number
+          target_id?: string
+          target_type?: string
+          total_ayahs?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_ai_keys: {
         Row: {
           created_at: string
