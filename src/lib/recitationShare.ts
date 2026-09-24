@@ -104,19 +104,20 @@ export async function createSharedRecitation(
   input: Omit<ShareRecitationInput, 'blob'> & { audioPath: string },
   target: { type: 'friend' | 'league'; id: string },
 ): Promise<string> {
+  const row = {
+    user_id: input.userId,
+    surah_number: input.surahNumber,
+    audio_path: input.audioPath,
+    duration_seconds: input.durationSeconds,
+    total_ayahs: input.totalAyahs,
+    ayah_timings: JSON.parse(JSON.stringify(input.ayahTimings)),
+    marks: JSON.parse(JSON.stringify(input.marks)),
+    target_type: target.type,
+    target_id: target.id,
+  };
   const { data, error } = await supabase
     .from('shared_recitations')
-    .insert({
-      user_id: input.userId,
-      surah_number: input.surahNumber,
-      audio_path: input.audioPath,
-      duration_seconds: input.durationSeconds,
-      total_ayahs: input.totalAyahs,
-      ayah_timings: input.ayahTimings as unknown as Record<string, unknown>,
-      marks: input.marks as unknown as Record<string, unknown>,
-      target_type: target.type,
-      target_id: target.id,
-    })
+    .insert(row)
     .select('id')
     .single();
   if (error) throw error;
