@@ -669,6 +669,18 @@ const LessonPlanPage: React.FC = () => {
                   >
                     <Play className="w-3.5 h-3.5 mr-1.5" /> Open review
                   </Button>
+                  {reviewResult.hasRecording && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="rounded-full"
+                      disabled={sharePreparing}
+                      onClick={() => void openShare()}
+                    >
+                      <Share2 className="w-3.5 h-3.5 mr-1.5" />
+                      {sharePreparing ? "Preparing…" : "Share recitation"}
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     variant="ghost"
