@@ -140,6 +140,9 @@ const LessonPlanReviewPage: React.FC = () => {
   const [segmentMode, setSegmentMode] = useState(false);
   // Moment of the last manual ayah jump; auto-follow pauses briefly after it.
   const manualJumpRef = useRef(0);
+  // Sending this recitation to friends or a league.
+  const [shareOpen, setShareOpen] = useState(false);
+
 
 
   const total = surah?.numberOfAyahs ?? 0;
