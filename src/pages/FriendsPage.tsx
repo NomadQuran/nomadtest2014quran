@@ -30,6 +30,8 @@ import { formatRelativeTime } from '@/lib/relativeTime';
 import { sanitizePlainText } from '@/lib/sanitizeText';
 import ReportUserDialog from '@/components/social/ReportUserDialog';
 import ThemeMessageCard from '@/components/social/ThemeMessageCard';
+import RecitationMessageCard from '@/components/social/RecitationMessageCard';
+import { decodeRecitationMessage } from '@/lib/recitationShare';
 import { isThemeMessage } from '@/lib/themeShare';
 import AyahMessageCard from '@/components/social/AyahMessageCard';
 import { decodeAyahMessage, isAyahMessage } from '@/lib/ayahShare';
