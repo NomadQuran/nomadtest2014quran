@@ -607,6 +607,31 @@ const LessonPlanReviewPage: React.FC = () => {
         <ArrowLeft className="w-5 h-5" />
       </Button>
 
+      {/* Share this recitation with friends or a league */}
+      {phase === "compare" && takeUrl && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="absolute top-3 right-3 z-20 h-9 rounded-full bg-card/60 backdrop-blur-md"
+          onClick={() => setShareOpen(true)}
+          aria-label="Share this recitation"
+        >
+          <Share2 className="w-4 h-4 mr-1.5" /> Share
+        </Button>
+      )}
+
+      <ShareRecitationDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        surahNumber={surahNumber}
+        blob={takeBlobRef.current}
+        durationSeconds={takeLength}
+        totalAyahs={total}
+        ayahTimings={timings}
+        marks={marks}
+      />
+
+
       {/* ── Step 1: record the whole surah ─────────────────────────────── */}
       {phase === "record" ? (
         <main className="flex-1 flex flex-col items-center justify-center p-4">
