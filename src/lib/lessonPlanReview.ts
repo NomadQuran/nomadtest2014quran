@@ -57,6 +57,34 @@ export const hasFullTimings = (result: FinalReviewResult | null | undefined): bo
   return result.totalAyahs > 0;
 };
 
+/**
+ * After one ayah's audio was replaced by a take of a different length, keep the
+ * map honest: the replaced ayah gets the new end, every later ayah shifts by the
+ * difference, and earlier ayahs stay exactly where they were.
+ */
+export const retimeAfterReplace = (
+  timings: Record<number, AyahTiming>,
+  ayahNumber: number,
+  newSegmentSeconds: number,
+): Record<number, AyahTiming> => {
+  const target = timings[ayahNumber];
+  if (!target) return timings;
+  const delta = newSegmentSeconds - (target.end - target.start);
+  const out: Record<number, AyahTiming> = {};
+  for (const [key, t] of Object.entries(timings)) {
+    const n = Number(key);
+    if (n < ayahNumber) {
+      out[n] = t;
+    } else if (n === ayahNumber) {
+      out[n] = { start: t.start, end: t.start + newSegmentSeconds };
+    } else {
+      out[n] = { start: t.start + delta, end: t.end + delta };
+    }
+  }
+  return out;
+};
+
+
 const META_KEY = "lesson-plan-reviews-v1";
 const DB_NAME = "nomad-final-reviews";
 const STORE = "recordings";

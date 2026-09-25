@@ -25,7 +25,9 @@ import {
   Mic,
   Pause,
   Play,
+  RefreshCw,
   RotateCcw,
+
   Share2,
   Square,
   Trophy,
@@ -60,8 +62,18 @@ import {
   saveReviewResult,
   type AyahMark,
   type AyahTiming,
+  retimeAfterReplace,
 } from "@/lib/lessonPlanReview";
+import { spliceSegment } from "@/lib/audio/audioSplicer";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { exportReviewPackage } from "@/lib/recitationExport";
+
 
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -610,6 +622,163 @@ const LessonPlanReviewPage: React.FC = () => {
     [total, persist, marks, timings, position, autoFollow],
   );
 
+  // ── Re-recording one ayah inside the full take ─────────────────────────
+  const [reRecordOpen, setReRecordOpen] = useState(false);
+  const [reRecordState, setReRecordState] = useState<"idle" | "recording" | "done">("idle");
+  const [reRecordElapsed, setReRecordElapsed] = useState(0);
+  const [reRecordUrl, setReRecordUrl] = useState<string | null>(null);
+  const [reRecordPlaying, setReRecordPlaying] = useState(false);
+  const [splicing, setSplicing] = useState(false);
+  const ayahRecorderRef = useRef<WavRecorder | null>(null);
+  const ayahTakeRef = useRef<Blob | null>(null);
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Running timer while re-recording a single ayah.
+  useEffect(() => {
+    if (reRecordState !== "recording") return;
+    const started = Date.now();
+    setReRecordElapsed(0);
+    const id = window.setInterval(() => setReRecordElapsed((Date.now() - started) / 1000), 250);
+    return () => window.clearInterval(id);
+  }, [reRecordState]);
+
+  const resetAyahTake = useCallback(() => {
+    ayahRecorderRef.current?.cancel();
+    ayahRecorderRef.current = null;
+    previewAudioRef.current?.pause();
+    previewAudioRef.current = null;
+    setReRecordPlaying(false);
+    setReRecordUrl((url) => {
+      if (url) URL.revokeObjectURL(url);
+      return null;
+    });
+    ayahTakeRef.current = null;
+    setReRecordState("idle");
+    setReRecordElapsed(0);
+  }, []);
+
+  const openReRecord = useCallback(() => {
+    audioRef.current?.pause();
+    setPlaying(false);
+    segmentEndRef.current = null;
+    setSegmentMode(false);
+    stopReciter();
+    resetAyahTake();
+    setReRecordOpen(true);
+  }, [stopReciter, resetAyahTake]);
+
+  const closeReRecord = useCallback(() => {
+    resetAyahTake();
+    setReRecordOpen(false);
+  }, [resetAyahTake]);
+
+  const startAyahRecording = useCallback(async () => {
+    stopAudio();
+    const recorder = new WavRecorder();
+    try {
+      await recorder.start();
+      ayahRecorderRef.current = recorder;
+      setReRecordState("recording");
+    } catch {
+      recorder.cancel();
+      toast.error("Microphone permission was denied or is unavailable here.");
+    }
+  }, [stopAudio]);
+
+  const stopAyahRecording = useCallback(async () => {
+    const recorder = ayahRecorderRef.current;
+    if (!recorder?.recording) return;
+    const result = await recorder.stop();
+    ayahRecorderRef.current = null;
+    if (isTooQuiet(result.blob, result.durationSeconds)) {
+      URL.revokeObjectURL(result.url);
+      setReRecordState("idle");
+      toast.error("That take came out empty — try again closer to the microphone.");
+      return;
+    }
+    ayahTakeRef.current = result.blob;
+    setReRecordUrl(result.url);
+    setReRecordElapsed(result.durationSeconds);
+    setReRecordState("done");
+  }, []);
+
+  const togglePreview = useCallback(() => {
+    if (!reRecordUrl) return;
+    let audio = previewAudioRef.current;
+    if (!audio || audio.src !== reRecordUrl) {
+      audio?.pause();
+      audio = new Audio(reRecordUrl);
+      audio.onended = () => setReRecordPlaying(false);
+      previewAudioRef.current = audio;
+    }
+    if (reRecordPlaying) {
+      audio.pause();
+      setReRecordPlaying(false);
+      return;
+    }
+    audio.currentTime = 0;
+    void audio
+      .play()
+      .then(() => setReRecordPlaying(true))
+      .catch(() => setReRecordPlaying(false));
+  }, [reRecordUrl, reRecordPlaying]);
+
+  /** Put the new take in place of this ayah inside the full-surah recording. */
+  const applyAyahRecording = useCallback(async () => {
+    const full = takeBlobRef.current;
+    const piece = ayahTakeRef.current;
+    const timing = timings[current];
+    if (!full || !piece || !timing) {
+      toast.error("Mark this ayah while listening first, so we know where it sits.");
+      return;
+    }
+    setSplicing(true);
+    try {
+      const result = await spliceSegment(full, piece, timing.start, timing.end);
+      const nextTimings = retimeAfterReplace(timings, current, result.segmentSeconds);
+
+      audioRef.current?.pause();
+      audioRef.current = null;
+      setPlaying(false);
+      segmentEndRef.current = null;
+      setSegmentMode(false);
+
+      if (takeRef.current) {
+        URL.revokeObjectURL(takeRef.current.url);
+        takeRef.current = null;
+      }
+      if (restoredUrlRef.current) URL.revokeObjectURL(restoredUrlRef.current);
+      const url = URL.createObjectURL(result.blob);
+      restoredUrlRef.current = url;
+      takeBlobRef.current = result.blob;
+      setTakeUrl(url);
+      setTakeLength(result.durationSeconds);
+      setTimings(nextTimings);
+      setPosition(0);
+
+      const completedAt = savedAt ?? new Date().toISOString();
+      setSavedAt(completedAt);
+      await saveReviewResult(
+        {
+          surahNumber,
+          completedAt,
+          durationSeconds: result.durationSeconds,
+          totalAyahs: total,
+          marks,
+          ayahTimings: nextTimings,
+        },
+        result.blob,
+      );
+      closeReRecord();
+      toast.success(`Ayah ${current} replaced in your recording.`);
+    } catch {
+      toast.error("Could not put that take into your recording.");
+    } finally {
+      setSplicing(false);
+    }
+  }, [timings, current, savedAt, surahNumber, total, marks, closeReRecord]);
+
+
   const row = useMemo(() => ayahs.find((a) => a.number === current), [ayahs, current]);
   const isTajweed = !!(useTajweed && row?.hasTajweed);
   const markValues = Object.values(marks);
@@ -681,6 +850,83 @@ const LessonPlanReviewPage: React.FC = () => {
         ayahTimings={timings}
         marks={marks}
       />
+
+      {/* Record this one ayah again and drop it into the full recording */}
+      <Dialog
+        open={reRecordOpen}
+        onOpenChange={(open) => {
+          if (!open) closeReRecord();
+        }}
+      >
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Record ayah {current} again</DialogTitle>
+            <DialogDescription>
+              Recite just this ayah. It replaces that part of your full recording, and the
+              rest stays as it is.
+            </DialogDescription>
+          </DialogHeader>
+
+          {row && (
+            <p
+              className="text-center leading-loose text-foreground"
+              style={{ fontSize: `${arabicFontSize * 0.9}px` }}
+              dir="rtl"
+            >
+              {row.plainArabic}
+            </p>
+          )}
+
+          <div className="text-center text-2xl font-semibold tabular-nums text-foreground">
+            {formatTime(reRecordElapsed)}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {reRecordState === "recording" ? (
+              <Button
+                variant="destructive"
+                className="rounded-full"
+                onClick={() => void stopAyahRecording()}
+              >
+                <Square className="w-4 h-4 mr-2" /> Stop
+              </Button>
+            ) : reRecordState === "done" ? (
+              <>
+                <Button variant="outline" className="rounded-full" onClick={togglePreview}>
+                  {reRecordPlaying ? (
+                    <Pause className="w-4 h-4 mr-2" />
+                  ) : (
+                    <Play className="w-4 h-4 mr-2" />
+                  )}
+                  Listen
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="rounded-full"
+                  onClick={() => {
+                    resetAyahTake();
+                  }}
+                >
+                  <RotateCcw className="w-4 h-4 mr-2" /> Again
+                </Button>
+                <Button
+                  className="rounded-full"
+                  disabled={splicing}
+                  onClick={() => void applyAyahRecording()}
+                >
+                  <Check className="w-4 h-4 mr-2" />
+                  {splicing ? "Saving…" : "Use this take"}
+                </Button>
+              </>
+            ) : (
+              <Button className="rounded-full" onClick={() => void startAyahRecording()}>
+                <Mic className="w-4 h-4 mr-2" /> Start recording
+              </Button>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
 
 
       {/* ── Step 1: record the whole surah ─────────────────────────────── */}
@@ -895,6 +1141,20 @@ const LessonPlanReviewPage: React.FC = () => {
                   {reciterLoading ? "Loading…" : "Reciter"}
                 </Button>
               </div>
+
+              {/* Not happy with this ayah? Record it again on its own */}
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-2 w-full rounded-full"
+                onClick={openReRecord}
+                disabled={!timings[current]}
+                aria-label={`Record ayah ${current} again`}
+              >
+                <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
+                Re-record ayah {current}
+              </Button>
+
               <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
                 {timings[current]
                   ? `Compare ayah ${current} with ${selectedReciter.name}`
