@@ -127,6 +127,48 @@ const LessonPlanPage: React.FC = () => {
     }
   };
 
+  // Saving a recording into the phone's own files, and bringing one back.
+  const [exporting, setExporting] = useState(false);
+  const importRef = useRef<HTMLInputElement | null>(null);
+
+  const saveToPhone = async (mode: "audio" | "backup") => {
+    if (selected == null || !reviewResult) return;
+    setExporting(true);
+    try {
+      const blob = await loadReviewRecording(selected);
+      if (!blob) {
+        toast.error("That recording is no longer on this device.");
+        return;
+      }
+      const how =
+        mode === "audio"
+          ? await exportRecordingAudio(reviewResult, blob)
+          : await exportReviewPackage(reviewResult, blob);
+      toast.success(how === "shared" ? "Saved to your phone." : "File downloaded.");
+    } catch {
+      toast.error("Could not save that recording.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleImport = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const restored = await importRecordingFile(file, selected ?? undefined);
+      if (!restored) {
+        toast.error("Pick a Nomad backup file, or open a surah plan first.");
+        return;
+      }
+      if (selected === restored.surahNumber) setReviewResult(restored);
+      else select(restored.surahNumber);
+      toast.success("Recording restored to this device.");
+    } catch {
+      toast.error("Could not read that file.");
+    }
+  };
+
+
   // Follow the saved pace whenever the selected surah already has a plan.
   useEffect(() => {
     if (savedPlan) setPace(savedPlan.ayahsPerDay);
