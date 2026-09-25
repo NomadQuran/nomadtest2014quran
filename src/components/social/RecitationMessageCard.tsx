@@ -7,7 +7,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AudioLines, Play } from 'lucide-react';
+import { AudioLines, Clock, Play } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
