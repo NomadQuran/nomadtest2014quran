@@ -8,8 +8,8 @@ import {
   ChevronDown,
   Download,
   ListChecks,
-
   Pause,
+
   Play,
   Plus,
   Share2,
