@@ -847,10 +847,13 @@ export type Database = {
       }
       shared_recitations: {
         Row: {
+          audio_deleted_at: string | null
           audio_path: string
           ayah_timings: Json
           created_at: string
+          downloaded_at: string | null
           duration_seconds: number
+          expires_at: string | null
           id: string
           marks: Json
           surah_number: number
@@ -861,10 +864,13 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          audio_deleted_at?: string | null
           audio_path: string
           ayah_timings?: Json
           created_at?: string
+          downloaded_at?: string | null
           duration_seconds?: number
+          expires_at?: string | null
           id?: string
           marks?: Json
           surah_number: number
@@ -875,10 +881,13 @@ export type Database = {
           user_id: string
         }
         Update: {
+          audio_deleted_at?: string | null
           audio_path?: string
           ayah_timings?: Json
           created_at?: string
+          downloaded_at?: string | null
           duration_seconds?: number
+          expires_at?: string | null
           id?: string
           marks?: Json
           surah_number?: number
