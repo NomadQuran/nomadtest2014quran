@@ -117,23 +117,49 @@ const SharedRecitationSessionPage: React.FC = () => {
 
   // Load the shared recitation and a playable link for its audio.
   useEffect(() => {
+  // Load the shared recitation, keeping a copy on this device. Once a friend's
+  // recording is saved here the cloud copy is deleted; league posts also get
+  // cached so they keep playing after their three days are up.
+  useEffect(() => {
     if (!id) return;
     let cancelled = false;
+    let objectUrl: string | null = null;
     setLoading(true);
     void getSharedRecitation(id).then(async (row) => {
       if (cancelled) return;
       setShared(row);
-      if (row) {
-        setLength(row.durationSeconds);
+      if (!row) {
+        setLoading(false);
+        return;
+      }
+      setLength(row.durationSeconds);
+
+      const cached = await loadCachedSharedRecitation(row.id);
+      if (cached) {
+        objectUrl = URL.createObjectURL(cached);
+        if (!cancelled) setAudioUrl(objectUrl);
+      } else if (!row.audioDeletedAt) {
         const url = await getSharedRecitationUrl(row.audioPath);
-        if (!cancelled) setAudioUrl(url);
+        if (url) {
+          try {
+            const blob = await fetch(url).then((r) => r.blob());
+            await cacheSharedRecitation(row.id, blob);
+            objectUrl = URL.createObjectURL(blob);
+            if (!cancelled) setAudioUrl(objectUrl);
+            void reportRecitationDownloaded(row.id);
+          } catch {
+            if (!cancelled) setAudioUrl(url);
+          }
+        }
       }
       if (!cancelled) setLoading(false);
     });
     return () => {
       cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [id]);
+
 
   useEffect(() => {
     if (useTajweed && surahNumber) prefetchTajweedData(surahNumber);
