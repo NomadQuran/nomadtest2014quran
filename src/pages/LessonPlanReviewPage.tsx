@@ -19,22 +19,15 @@ import {
   ChevronLeft,
   ChevronRight,
   Crosshair,
-  Download,
   ListChecks,
-
   Mic,
   Pause,
   Play,
-  RefreshCw,
   RotateCcw,
-
-  Share2,
   Square,
-  Trophy,
   User,
   Volume2,
 } from "lucide-react";
-import ShareRecitationDialog from "@/components/social/ShareRecitationDialog";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -72,7 +65,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { exportReviewPackage } from "@/lib/recitationExport";
 
 
 import { cn } from "@/lib/utils";
@@ -156,10 +148,6 @@ const LessonPlanReviewPage: React.FC = () => {
   const [segmentMode, setSegmentMode] = useState(false);
   // Moment of the last manual ayah jump; auto-follow pauses briefly after it.
   const manualJumpRef = useRef(0);
-  // Sending this recitation to friends or a league.
-  const [shareOpen, setShareOpen] = useState(false);
-  // Saving the take into the phone's own files so it survives a browser clear.
-  const [exporting, setExporting] = useState(false);
 
 
 
@@ -295,36 +283,6 @@ const LessonPlanReviewPage: React.FC = () => {
     },
     [surahNumber, total, takeLength, savedAt, timings],
   );
-
-  /** Saves the take (audio + timings + marks) into the phone's own files. */
-  const saveToPhone = useCallback(async () => {
-    const blob = takeBlobRef.current;
-    if (!blob) {
-      toast.error("That recording is no longer on this device.");
-      return;
-    }
-    setExporting(true);
-    try {
-      const how = await exportReviewPackage(
-        {
-          surahNumber,
-          completedAt: savedAt ?? new Date().toISOString(),
-          durationSeconds: takeLength,
-          totalAyahs: total,
-          marks,
-          hasRecording: true,
-          ayahTimings: timings,
-        },
-        blob,
-      );
-      toast.success(how === "shared" ? "Saved to your phone." : "File downloaded.");
-    } catch {
-      toast.error("Could not save that recording.");
-    } finally {
-      setExporting(false);
-    }
-  }, [surahNumber, savedAt, takeLength, total, marks, timings]);
-
 
   const startRecording = useCallback(async () => {
     stopAudio();
@@ -606,7 +564,8 @@ const LessonPlanReviewPage: React.FC = () => {
 
       setMarks(nextMarks);
       if (nextTimings !== timings) setTimings(nextTimings);
-      if (!clearing) setCurrent((c) => (c === n ? Math.min(total, c + 1) : c));
+      // Only a pass moves on; "needs work" stays so the ayah can be re-recorded.
+      if (!clearing && mark === "pass") setCurrent((c) => (c === n ? Math.min(total, c + 1) : c));
 
       let complete = total > 0;
       for (let i = 1; i <= total; i += 1) {
@@ -814,42 +773,6 @@ const LessonPlanReviewPage: React.FC = () => {
         <ArrowLeft className="w-5 h-5" />
       </Button>
 
-      {/* Save to the phone's own files, or share with friends or a league */}
-      {phase === "compare" && takeUrl && (
-        <div className="absolute top-3 right-3 z-20 flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-9 rounded-full bg-card/60 backdrop-blur-md"
-            disabled={exporting}
-            onClick={() => void saveToPhone()}
-            aria-label="Save this recording to my phone"
-          >
-            <Download className="w-4 h-4 mr-1.5" /> Save
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-9 rounded-full bg-card/60 backdrop-blur-md"
-            onClick={() => setShareOpen(true)}
-            aria-label="Share this recitation"
-          >
-            <Share2 className="w-4 h-4 mr-1.5" /> Share
-          </Button>
-        </div>
-      )}
-
-
-      <ShareRecitationDialog
-        open={shareOpen}
-        onOpenChange={setShareOpen}
-        surahNumber={surahNumber}
-        blob={takeBlobRef.current}
-        durationSeconds={takeLength}
-        totalAyahs={total}
-        ayahTimings={timings}
-        marks={marks}
-      />
 
       {/* Record this one ayah again and drop it into the full recording */}
       <Dialog
@@ -1142,19 +1065,6 @@ const LessonPlanReviewPage: React.FC = () => {
                 </Button>
               </div>
 
-              {/* Not happy with this ayah? Record it again on its own */}
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-2 w-full rounded-full"
-                onClick={openReRecord}
-                disabled={!timings[current]}
-                aria-label={`Record ayah ${current} again`}
-              >
-                <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
-                Re-record ayah {current}
-              </Button>
-
               <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
                 {timings[current]
                   ? `Compare ayah ${current} with ${selectedReciter.name}`
@@ -1179,7 +1089,10 @@ const LessonPlanReviewPage: React.FC = () => {
                   variant={currentMark === "review" ? "destructive" : "outline"}
                   size="sm"
                   className="rounded-full"
-                  onClick={() => setMark(current, "review")}
+                  onClick={() => {
+                    setMark(current, "review");
+                    openReRecord();
+                  }}
                 >
                   <AlertTriangle className="w-3.5 h-3.5 mr-1.5" />
                   {currentMark === "review" ? "Needs review" : "Needs work"}
