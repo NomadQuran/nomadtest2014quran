@@ -122,7 +122,13 @@ export async function createSharedRecitation(
     marks: JSON.parse(JSON.stringify(input.marks)),
     target_type: target.type,
     target_id: target.id,
+    // League posts last three days; a one-to-one send is deleted on download.
+    expires_at:
+      target.type === 'league'
+        ? new Date(Date.now() + LEAGUE_RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString()
+        : null,
   };
+
   const { data, error } = await supabase
     .from('shared_recitations')
     .insert(row)
