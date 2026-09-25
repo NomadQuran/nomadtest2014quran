@@ -44,8 +44,14 @@ import { ayahAtTime } from "@/lib/lessonPlanReview";
 import {
   getSharedRecitation,
   getSharedRecitationUrl,
+  reportRecitationDownloaded,
   type SharedRecitation,
 } from "@/lib/recitationShare";
+import {
+  cacheSharedRecitation,
+  loadCachedSharedRecitation,
+} from "@/lib/sharedRecitationCache";
+
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
