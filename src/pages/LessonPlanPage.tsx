@@ -299,6 +299,16 @@ const LessonPlanPage: React.FC = () => {
               </Card>
             )}
 
+            {/* Bringing a recording back from the phone's own files */}
+            <Button
+              variant="outline"
+              className="w-full rounded-2xl"
+              onClick={() => importRef.current?.click()}
+            >
+              <Upload className="w-4 h-4 mr-2" /> Restore a recording from my phone
+            </Button>
+
+
             {/* Progress across every saved final review */}
             {(() => {
               const reviews = listReviewResults();
