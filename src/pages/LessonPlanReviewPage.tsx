@@ -142,6 +142,10 @@ const LessonPlanReviewPage: React.FC = () => {
   const manualJumpRef = useRef(0);
   // Sending this recitation to friends or a league.
   const [shareOpen, setShareOpen] = useState(false);
+  // Saving the take into the phone's own files so it survives a browser clear.
+  const [exporting, setExporting] = useState(false);
+
+
 
 
 
