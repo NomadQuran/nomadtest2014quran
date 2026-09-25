@@ -19,22 +19,15 @@ import {
   ChevronLeft,
   ChevronRight,
   Crosshair,
-  Download,
   ListChecks,
-
   Mic,
   Pause,
   Play,
-  RefreshCw,
   RotateCcw,
-
-  Share2,
   Square,
-  Trophy,
   User,
   Volume2,
 } from "lucide-react";
-import ShareRecitationDialog from "@/components/social/ShareRecitationDialog";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -72,7 +65,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { exportReviewPackage } from "@/lib/recitationExport";
 
 
 import { cn } from "@/lib/utils";
