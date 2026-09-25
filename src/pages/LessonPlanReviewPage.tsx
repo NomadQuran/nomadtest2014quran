@@ -1064,6 +1064,20 @@ const LessonPlanReviewPage: React.FC = () => {
                   {reciterLoading ? "Loading…" : "Reciter"}
                 </Button>
               </div>
+
+              {/* Not happy with this ayah? Record it again on its own */}
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-2 w-full rounded-full"
+                onClick={openReRecord}
+                disabled={!timings[current]}
+                aria-label={`Record ayah ${current} again`}
+              >
+                <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
+                Re-record ayah {current}
+              </Button>
+
               <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
                 {timings[current]
                   ? `Compare ayah ${current} with ${selectedReciter.name}`
