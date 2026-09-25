@@ -19,7 +19,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Crosshair,
+  Download,
   ListChecks,
+
   Mic,
   Pause,
   Play,
