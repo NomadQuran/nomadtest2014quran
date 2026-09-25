@@ -1130,7 +1130,10 @@ const LessonPlanReviewPage: React.FC = () => {
                   variant={currentMark === "review" ? "destructive" : "outline"}
                   size="sm"
                   className="rounded-full"
-                  onClick={() => setMark(current, "review")}
+                  onClick={() => {
+                    setMark(current, "review");
+                    openReRecord();
+                  }}
                 >
                   <AlertTriangle className="w-3.5 h-3.5 mr-1.5" />
                   {currentMark === "review" ? "Needs review" : "Needs work"}
