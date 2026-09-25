@@ -25,7 +25,9 @@ import {
   Mic,
   Pause,
   Play,
+  RefreshCw,
   RotateCcw,
+
   Share2,
   Square,
   Trophy,
@@ -60,8 +62,18 @@ import {
   saveReviewResult,
   type AyahMark,
   type AyahTiming,
+  retimeAfterReplace,
 } from "@/lib/lessonPlanReview";
+import { spliceSegment } from "@/lib/audio/audioSplicer";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { exportReviewPackage } from "@/lib/recitationExport";
+
 
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
