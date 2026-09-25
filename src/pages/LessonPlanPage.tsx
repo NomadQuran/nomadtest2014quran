@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Download,
   ListChecks,
+  ListRestart,
   Pause,
   Play,
   Plus,
@@ -44,6 +45,7 @@ import {
   getReviewResult,
   listReviewResults,
   loadReviewRecording,
+  resetReviewMarks,
   reviewCounts,
   type FinalReviewResult,
 } from "@/lib/lessonPlanReview";
@@ -762,6 +764,21 @@ const LessonPlanPage: React.FC = () => {
                     >
                       <Share2 className="w-3.5 h-3.5 mr-1.5" />
                       {sharePreparing ? "Preparing…" : "Share recitation"}
+                    </Button>
+                  )}
+                  {reviewResult.hasRecording && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="rounded-full"
+                      onClick={() => {
+                        if (selected == null) return;
+                        resetReviewMarks(selected);
+                        setReviewResult(getReviewResult(selected));
+                        navigate(`/plan/${selected}/review`);
+                      }}
+                    >
+                      <ListRestart className="w-3.5 h-3.5 mr-1.5" /> Redo ayah timings
                     </Button>
                   )}
                   {reviewResult.hasRecording && (

@@ -203,6 +203,19 @@ export const clearReviewResult = async (surahNumber: number): Promise<void> => {
   await deleteBlob(surahNumber);
 };
 
+/**
+ * Keeps the full-surah recording but wipes every ayah mark and captured
+ * timing, so the learner can re-mark the whole surah in one pass without
+ * having to record again.
+ */
+export const resetReviewMarks = (surahNumber: number): void => {
+  const map = readMeta();
+  const existing = map[String(surahNumber)];
+  if (!existing) return;
+  map[String(surahNumber)] = { ...existing, marks: {}, ayahTimings: undefined };
+  writeMeta(map);
+};
+
 /** Counts for a saved review. */
 export const reviewCounts = (result: FinalReviewResult) => {
   const values = Object.values(result.marks);
