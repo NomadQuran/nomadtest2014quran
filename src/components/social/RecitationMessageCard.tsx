@@ -35,19 +35,25 @@ const RecitationMessageCard: React.FC<RecitationMessageCardProps> = ({
   const navigate = useNavigate();
   const [shared, setShared] = useState<SharedRecitation | null>(null);
   const [loading, setLoading] = useState(true);
+  const [onDevice, setOnDevice] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    void getSharedRecitation(recitationId).then((row) => {
+    void getSharedRecitation(recitationId).then(async (row) => {
       if (cancelled) return;
       setShared(row);
-      setLoading(false);
+      if (row) {
+        const cached = await loadCachedSharedRecitation(row.id);
+        if (!cancelled) setOnDevice(!!cached);
+      }
+      if (!cancelled) setLoading(false);
     });
     return () => {
       cancelled = true;
     };
   }, [recitationId]);
+
 
   if (loading) {
     return (
