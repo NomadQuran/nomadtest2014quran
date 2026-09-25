@@ -81,6 +81,8 @@ const RecitationMessageCard: React.FC<RecitationMessageCardProps> = ({
   const marks = Object.values(shared.marks);
   const pass = marks.filter((m) => m === 'pass').length;
   const review = marks.filter((m) => m === 'review').length;
+  const retention = retentionLabel(shared);
+  const gone = !!shared.audioDeletedAt && !onDevice && !isMine;
 
   return (
     <Card
@@ -115,13 +117,27 @@ const RecitationMessageCard: React.FC<RecitationMessageCardProps> = ({
         </div>
       )}
 
-      <Button
-        size="sm"
-        className="rounded-full w-full"
-        onClick={() => navigate(`/recitation/${shared.id}`)}
-      >
-        <Play className="w-3.5 h-3.5 mr-1.5" /> Open review session
-      </Button>
+      {(retention || onDevice) && (
+        <p className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+          <Clock className="w-3 h-3" />
+          {onDevice ? 'Saved on this device' : retention}
+        </p>
+      )}
+
+      {gone ? (
+        <p className="text-[11px] text-muted-foreground">
+          This recitation has expired and is no longer available.
+        </p>
+      ) : (
+        <Button
+          size="sm"
+          className="rounded-full w-full"
+          onClick={() => navigate(`/recitation/${shared.id}`)}
+        >
+          <Play className="w-3.5 h-3.5 mr-1.5" /> Open review session
+        </Button>
+      )}
+
 
       <p className="text-[10px] text-muted-foreground">
         {new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
