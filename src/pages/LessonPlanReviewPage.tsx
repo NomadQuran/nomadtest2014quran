@@ -1084,7 +1084,7 @@ const LessonPlanReviewPage: React.FC = () => {
                     "rounded-full px-3 h-9 text-xs",
                     currentMark === "pass"
                       ? "bg-green-600 text-white border border-green-600 hover:bg-green-600"
-                      : "bg-transparent border border-border text-foreground hover:bg-muted/50",
+                      : "bg-transparent border border-primary text-foreground hover:bg-muted/50 ring-1 ring-primary",
                   )}
                   onClick={() => setMark(current, "pass")}
                 >
@@ -1106,7 +1106,7 @@ const LessonPlanReviewPage: React.FC = () => {
                     "rounded-full px-3 h-9 text-xs",
                     currentMark === "review"
                       ? "bg-red-600 text-white border border-red-600 hover:bg-red-600"
-                      : "bg-transparent border border-border text-foreground hover:bg-muted/50",
+                      : "bg-transparent border border-primary text-foreground hover:bg-muted/50 ring-1 ring-primary",
                   )}
                   onClick={() => setMark(current, "review")}
                 >
