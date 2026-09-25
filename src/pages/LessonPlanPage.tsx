@@ -805,6 +805,20 @@ const LessonPlanPage: React.FC = () => {
         )}
       </div>
 
+      <input
+        ref={importRef}
+        type="file"
+        accept={`${PACKAGE_EXTENSION},audio/wav,audio/*`}
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          void handleImport(file);
+        }}
+      />
+
+
+
       <SurahPickerSheet
         open={pickerOpen}
         onOpenChange={setPickerOpen}
