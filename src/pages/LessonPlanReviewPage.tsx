@@ -607,18 +607,31 @@ const LessonPlanReviewPage: React.FC = () => {
         <ArrowLeft className="w-5 h-5" />
       </Button>
 
-      {/* Share this recitation with friends or a league */}
+      {/* Save to the phone's own files, or share with friends or a league */}
       {phase === "compare" && takeUrl && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="absolute top-3 right-3 z-20 h-9 rounded-full bg-card/60 backdrop-blur-md"
-          onClick={() => setShareOpen(true)}
-          aria-label="Share this recitation"
-        >
-          <Share2 className="w-4 h-4 mr-1.5" /> Share
-        </Button>
+        <div className="absolute top-3 right-3 z-20 flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 rounded-full bg-card/60 backdrop-blur-md"
+            disabled={exporting}
+            onClick={() => void saveToPhone()}
+            aria-label="Save this recording to my phone"
+          >
+            <Download className="w-4 h-4 mr-1.5" /> Save
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 rounded-full bg-card/60 backdrop-blur-md"
+            onClick={() => setShareOpen(true)}
+            aria-label="Share this recitation"
+          >
+            <Share2 className="w-4 h-4 mr-1.5" /> Share
+          </Button>
+        </div>
       )}
+
 
       <ShareRecitationDialog
         open={shareOpen}
