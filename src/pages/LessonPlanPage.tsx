@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Download,
   ListChecks,
+  ListRestart,
   Pause,
   Play,
   Plus,
@@ -44,6 +45,7 @@ import {
   getReviewResult,
   listReviewResults,
   loadReviewRecording,
+  resetReviewMarks,
   reviewCounts,
   type FinalReviewResult,
 } from "@/lib/lessonPlanReview";
