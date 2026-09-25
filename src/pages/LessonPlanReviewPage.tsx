@@ -148,10 +148,6 @@ const LessonPlanReviewPage: React.FC = () => {
   const [segmentMode, setSegmentMode] = useState(false);
   // Moment of the last manual ayah jump; auto-follow pauses briefly after it.
   const manualJumpRef = useRef(0);
-  // Sending this recitation to friends or a league.
-  const [shareOpen, setShareOpen] = useState(false);
-  // Saving the take into the phone's own files so it survives a browser clear.
-  const [exporting, setExporting] = useState(false);
 
 
 
@@ -287,36 +283,6 @@ const LessonPlanReviewPage: React.FC = () => {
     },
     [surahNumber, total, takeLength, savedAt, timings],
   );
-
-  /** Saves the take (audio + timings + marks) into the phone's own files. */
-  const saveToPhone = useCallback(async () => {
-    const blob = takeBlobRef.current;
-    if (!blob) {
-      toast.error("That recording is no longer on this device.");
-      return;
-    }
-    setExporting(true);
-    try {
-      const how = await exportReviewPackage(
-        {
-          surahNumber,
-          completedAt: savedAt ?? new Date().toISOString(),
-          durationSeconds: takeLength,
-          totalAyahs: total,
-          marks,
-          hasRecording: true,
-          ayahTimings: timings,
-        },
-        blob,
-      );
-      toast.success(how === "shared" ? "Saved to your phone." : "File downloaded.");
-    } catch {
-      toast.error("Could not save that recording.");
-    } finally {
-      setExporting(false);
-    }
-  }, [surahNumber, savedAt, takeLength, total, marks, timings]);
-
 
   const startRecording = useCallback(async () => {
     stopAudio();
