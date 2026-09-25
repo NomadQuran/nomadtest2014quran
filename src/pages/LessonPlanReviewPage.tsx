@@ -851,6 +851,83 @@ const LessonPlanReviewPage: React.FC = () => {
         marks={marks}
       />
 
+      {/* Record this one ayah again and drop it into the full recording */}
+      <Dialog
+        open={reRecordOpen}
+        onOpenChange={(open) => {
+          if (!open) closeReRecord();
+        }}
+      >
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Record ayah {current} again</DialogTitle>
+            <DialogDescription>
+              Recite just this ayah. It replaces that part of your full recording, and the
+              rest stays as it is.
+            </DialogDescription>
+          </DialogHeader>
+
+          {row && (
+            <p
+              className="text-center leading-loose text-foreground"
+              style={{ fontSize: `${arabicFontSize * 0.9}px` }}
+              dir="rtl"
+            >
+              {row.plainArabic}
+            </p>
+          )}
+
+          <div className="text-center text-2xl font-semibold tabular-nums text-foreground">
+            {formatTime(reRecordElapsed)}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {reRecordState === "recording" ? (
+              <Button
+                variant="destructive"
+                className="rounded-full"
+                onClick={() => void stopAyahRecording()}
+              >
+                <Square className="w-4 h-4 mr-2" /> Stop
+              </Button>
+            ) : reRecordState === "done" ? (
+              <>
+                <Button variant="outline" className="rounded-full" onClick={togglePreview}>
+                  {reRecordPlaying ? (
+                    <Pause className="w-4 h-4 mr-2" />
+                  ) : (
+                    <Play className="w-4 h-4 mr-2" />
+                  )}
+                  Listen
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="rounded-full"
+                  onClick={() => {
+                    resetAyahTake();
+                  }}
+                >
+                  <RotateCcw className="w-4 h-4 mr-2" /> Again
+                </Button>
+                <Button
+                  className="rounded-full"
+                  disabled={splicing}
+                  onClick={() => void applyAyahRecording()}
+                >
+                  <Check className="w-4 h-4 mr-2" />
+                  {splicing ? "Saving…" : "Use this take"}
+                </Button>
+              </>
+            ) : (
+              <Button className="rounded-full" onClick={() => void startAyahRecording()}>
+                <Mic className="w-4 h-4 mr-2" /> Start recording
+              </Button>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+
 
       {/* ── Step 1: record the whole surah ─────────────────────────────── */}
       {phase === "record" ? (
