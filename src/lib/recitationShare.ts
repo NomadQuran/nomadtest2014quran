@@ -155,7 +155,7 @@ export async function getSharedRecitation(id: string): Promise<SharedRecitation 
   const { data, error } = await supabase
     .from('shared_recitations')
     .select(
-      'id, user_id, surah_number, audio_path, duration_seconds, total_ayahs, ayah_timings, marks, target_type, target_id, created_at',
+      'id, user_id, surah_number, audio_path, duration_seconds, total_ayahs, ayah_timings, marks, target_type, target_id, created_at, expires_at, audio_deleted_at',
     )
     .eq('id', id)
     .maybeSingle();
@@ -182,6 +182,8 @@ export async function getSharedRecitation(id: string): Promise<SharedRecitation 
     targetId: data.target_id,
     createdAt: data.created_at,
     senderName,
+    expiresAt: data.expires_at,
+    audioDeletedAt: data.audio_deleted_at,
   };
 }
 
@@ -193,3 +195,43 @@ export async function getSharedRecitationUrl(audioPath: string): Promise<string 
   if (error || !data) return null;
   return data.signedUrl;
 }
+
+// ── cloud clean-up ──────────────────────────────────────────────────────────
+
+/**
+ * Tells the backend this recitation is now saved on the listener's device. A
+ * one-to-one recording is deleted from the cloud straight away; the same call
+ * also clears out anything past its three-day league deadline.
+ */
+export async function reportRecitationDownloaded(id: string): Promise<void> {
+  try {
+    await supabase.functions.invoke('recitation-cleanup', { body: { id } });
+  } catch {
+    /* clean-up is best effort — the sweep runs again on the next open */
+  }
+}
+
+/** Removes expired league recitations without touching a specific one. */
+export async function sweepExpiredRecitations(): Promise<void> {
+  try {
+    await supabase.functions.invoke('recitation-cleanup', { body: {} });
+  } catch {
+    /* best effort */
+  }
+}
+
+/** Whole hours/days left before a league recitation disappears, or null. */
+export function retentionLabel(shared: SharedRecitation): string | null {
+  if (shared.audioDeletedAt) return 'Recording no longer in the cloud';
+  if (!shared.expiresAt) return null;
+  const left = new Date(shared.expiresAt).getTime() - Date.now();
+  if (left <= 0) return 'Expired';
+  const hours = Math.floor(left / (60 * 60 * 1000));
+  if (hours >= 24) {
+    const days = Math.round(hours / 24);
+    return `Expires in ${days} day${days === 1 ? '' : 's'}`;
+  }
+  if (hours >= 1) return `Expires in ${hours} hour${hours === 1 ? '' : 's'}`;
+  return 'Expires within the hour';
+}
+
