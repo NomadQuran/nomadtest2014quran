@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
+  Download,
   ListChecks,
   Pause,
   Play,
@@ -14,7 +15,9 @@ import {
   Sparkles,
   Trash2,
   Trophy,
+  Upload,
 } from "lucide-react";
+
 import ShareRecitationDialog from "@/components/social/ShareRecitationDialog";
 import Header from "@/components/layout/Header";
 import SurahPickerSheet from "@/components/surah/SurahPickerSheet";
@@ -44,6 +47,13 @@ import {
   reviewCounts,
   type FinalReviewResult,
 } from "@/lib/lessonPlanReview";
+import {
+  PACKAGE_EXTENSION,
+  exportRecordingAudio,
+  exportReviewPackage,
+  importRecordingFile,
+} from "@/lib/recitationExport";
+
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -126,6 +136,48 @@ const LessonPlanPage: React.FC = () => {
       setSharePreparing(false);
     }
   };
+
+  // Saving a recording into the phone's own files, and bringing one back.
+  const [exporting, setExporting] = useState(false);
+  const importRef = useRef<HTMLInputElement | null>(null);
+
+  const saveToPhone = async (mode: "audio" | "backup") => {
+    if (selected == null || !reviewResult) return;
+    setExporting(true);
+    try {
+      const blob = await loadReviewRecording(selected);
+      if (!blob) {
+        toast.error("That recording is no longer on this device.");
+        return;
+      }
+      const how =
+        mode === "audio"
+          ? await exportRecordingAudio(reviewResult, blob)
+          : await exportReviewPackage(reviewResult, blob);
+      toast.success(how === "shared" ? "Saved to your phone." : "File downloaded.");
+    } catch {
+      toast.error("Could not save that recording.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleImport = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const restored = await importRecordingFile(file, selected ?? undefined);
+      if (!restored) {
+        toast.error("Pick a Nomad backup file, or open a surah plan first.");
+        return;
+      }
+      if (selected === restored.surahNumber) setReviewResult(restored);
+      else select(restored.surahNumber);
+      toast.success("Recording restored to this device.");
+    } catch {
+      toast.error("Could not read that file.");
+    }
+  };
+
 
   // Follow the saved pace whenever the selected surah already has a plan.
   useEffect(() => {
@@ -246,6 +298,16 @@ const LessonPlanPage: React.FC = () => {
                 })}
               </Card>
             )}
+
+            {/* Bringing a recording back from the phone's own files */}
+            <Button
+              variant="outline"
+              className="w-full rounded-2xl"
+              onClick={() => importRef.current?.click()}
+            >
+              <Upload className="w-4 h-4 mr-2" /> Restore a recording from my phone
+            </Button>
+
 
             {/* Progress across every saved final review */}
             {(() => {
@@ -702,6 +764,36 @@ const LessonPlanPage: React.FC = () => {
                       {sharePreparing ? "Preparing…" : "Share recitation"}
                     </Button>
                   )}
+                  {reviewResult.hasRecording && (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="rounded-full"
+                        disabled={exporting}
+                        onClick={() => void saveToPhone("audio")}
+                      >
+                        <Download className="w-3.5 h-3.5 mr-1.5" /> Save audio to phone
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="rounded-full"
+                        disabled={exporting}
+                        onClick={() => void saveToPhone("backup")}
+                      >
+                        <Download className="w-3.5 h-3.5 mr-1.5" /> Save full backup
+                      </Button>
+                    </>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="rounded-full"
+                    onClick={() => importRef.current?.click()}
+                  >
+                    <Upload className="w-3.5 h-3.5 mr-1.5" /> Restore from phone
+                  </Button>
                   <Button
                     size="sm"
                     variant="ghost"
@@ -711,11 +803,31 @@ const LessonPlanPage: React.FC = () => {
                     <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Retry review
                   </Button>
                 </div>
+
+                <p className="text-[10px] text-muted-foreground">
+                  Clearing your browser data erases recordings kept in the app. Save a backup
+                  to your phone's files to keep this recitation for good.
+                </p>
+
               </Card>
             )}
           </>
         )}
       </div>
+
+      <input
+        ref={importRef}
+        type="file"
+        accept={`${PACKAGE_EXTENSION},audio/wav,audio/*`}
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          void handleImport(file);
+        }}
+      />
+
+
 
       <SurahPickerSheet
         open={pickerOpen}

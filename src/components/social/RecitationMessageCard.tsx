@@ -7,12 +7,18 @@
  */
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AudioLines, Play } from 'lucide-react';
+import { AudioLines, Clock, Play } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { surahMap } from '@/data/surahs';
-import { getSharedRecitation, type SharedRecitation } from '@/lib/recitationShare';
+import {
+  getSharedRecitation,
+  retentionLabel,
+  type SharedRecitation,
+} from '@/lib/recitationShare';
+import { loadCachedSharedRecitation } from '@/lib/sharedRecitationCache';
+
 import { cn } from '@/lib/utils';
 
 interface RecitationMessageCardProps {
@@ -35,19 +41,25 @@ const RecitationMessageCard: React.FC<RecitationMessageCardProps> = ({
   const navigate = useNavigate();
   const [shared, setShared] = useState<SharedRecitation | null>(null);
   const [loading, setLoading] = useState(true);
+  const [onDevice, setOnDevice] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    void getSharedRecitation(recitationId).then((row) => {
+    void getSharedRecitation(recitationId).then(async (row) => {
       if (cancelled) return;
       setShared(row);
-      setLoading(false);
+      if (row) {
+        const cached = await loadCachedSharedRecitation(row.id);
+        if (!cancelled) setOnDevice(!!cached);
+      }
+      if (!cancelled) setLoading(false);
     });
     return () => {
       cancelled = true;
     };
   }, [recitationId]);
+
 
   if (loading) {
     return (
@@ -69,6 +81,8 @@ const RecitationMessageCard: React.FC<RecitationMessageCardProps> = ({
   const marks = Object.values(shared.marks);
   const pass = marks.filter((m) => m === 'pass').length;
   const review = marks.filter((m) => m === 'review').length;
+  const retention = retentionLabel(shared);
+  const gone = !!shared.audioDeletedAt && !onDevice && !isMine;
 
   return (
     <Card
@@ -103,13 +117,27 @@ const RecitationMessageCard: React.FC<RecitationMessageCardProps> = ({
         </div>
       )}
 
-      <Button
-        size="sm"
-        className="rounded-full w-full"
-        onClick={() => navigate(`/recitation/${shared.id}`)}
-      >
-        <Play className="w-3.5 h-3.5 mr-1.5" /> Open review session
-      </Button>
+      {(retention || onDevice) && (
+        <p className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+          <Clock className="w-3 h-3" />
+          {onDevice ? 'Saved on this device' : retention}
+        </p>
+      )}
+
+      {gone ? (
+        <p className="text-[11px] text-muted-foreground">
+          This recitation has expired and is no longer available.
+        </p>
+      ) : (
+        <Button
+          size="sm"
+          className="rounded-full w-full"
+          onClick={() => navigate(`/recitation/${shared.id}`)}
+        >
+          <Play className="w-3.5 h-3.5 mr-1.5" /> Open review session
+        </Button>
+      )}
+
 
       <p className="text-[10px] text-muted-foreground">
         {new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

@@ -19,7 +19,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Crosshair,
+  Download,
   ListChecks,
+
   Mic,
   Pause,
   Play,
@@ -59,6 +61,8 @@ import {
   type AyahMark,
   type AyahTiming,
 } from "@/lib/lessonPlanReview";
+import { exportReviewPackage } from "@/lib/recitationExport";
+
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -142,6 +146,10 @@ const LessonPlanReviewPage: React.FC = () => {
   const manualJumpRef = useRef(0);
   // Sending this recitation to friends or a league.
   const [shareOpen, setShareOpen] = useState(false);
+  // Saving the take into the phone's own files so it survives a browser clear.
+  const [exporting, setExporting] = useState(false);
+
+
 
 
 
@@ -275,6 +283,36 @@ const LessonPlanReviewPage: React.FC = () => {
     },
     [surahNumber, total, takeLength, savedAt, timings],
   );
+
+  /** Saves the take (audio + timings + marks) into the phone's own files. */
+  const saveToPhone = useCallback(async () => {
+    const blob = takeBlobRef.current;
+    if (!blob) {
+      toast.error("That recording is no longer on this device.");
+      return;
+    }
+    setExporting(true);
+    try {
+      const how = await exportReviewPackage(
+        {
+          surahNumber,
+          completedAt: savedAt ?? new Date().toISOString(),
+          durationSeconds: takeLength,
+          totalAyahs: total,
+          marks,
+          hasRecording: true,
+          ayahTimings: timings,
+        },
+        blob,
+      );
+      toast.success(how === "shared" ? "Saved to your phone." : "File downloaded.");
+    } catch {
+      toast.error("Could not save that recording.");
+    } finally {
+      setExporting(false);
+    }
+  }, [surahNumber, savedAt, takeLength, total, marks, timings]);
+
 
   const startRecording = useCallback(async () => {
     stopAudio();
@@ -607,18 +645,31 @@ const LessonPlanReviewPage: React.FC = () => {
         <ArrowLeft className="w-5 h-5" />
       </Button>
 
-      {/* Share this recitation with friends or a league */}
+      {/* Save to the phone's own files, or share with friends or a league */}
       {phase === "compare" && takeUrl && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="absolute top-3 right-3 z-20 h-9 rounded-full bg-card/60 backdrop-blur-md"
-          onClick={() => setShareOpen(true)}
-          aria-label="Share this recitation"
-        >
-          <Share2 className="w-4 h-4 mr-1.5" /> Share
-        </Button>
+        <div className="absolute top-3 right-3 z-20 flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 rounded-full bg-card/60 backdrop-blur-md"
+            disabled={exporting}
+            onClick={() => void saveToPhone()}
+            aria-label="Save this recording to my phone"
+          >
+            <Download className="w-4 h-4 mr-1.5" /> Save
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 rounded-full bg-card/60 backdrop-blur-md"
+            onClick={() => setShareOpen(true)}
+            aria-label="Share this recitation"
+          >
+            <Share2 className="w-4 h-4 mr-1.5" /> Share
+          </Button>
+        </div>
       )}
+
 
       <ShareRecitationDialog
         open={shareOpen}

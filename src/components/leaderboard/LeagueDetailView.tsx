@@ -20,7 +20,7 @@ import { LeaguePlanPanel } from './LeaguePlanPanel';
 import { PromoteMemberDialog } from './PromoteMemberDialog';
 import { supabase } from '@/integrations/supabase/client';
 import RecitationMessageCard from '@/components/social/RecitationMessageCard';
-import { decodeRecitationMessage } from '@/lib/recitationShare';
+import { decodeRecitationMessage, sweepExpiredRecitations } from '@/lib/recitationShare';
 import { sanitizePlainText } from '@/lib/sanitizeText';
 import { cn } from '@/lib/utils';
 import {
@@ -83,7 +83,13 @@ export const LeagueDetailView = ({
 
   const memberUserIds = useMemo(() => members.map(m => m.user_id), [members]);
 
+  // Shared recitations only stay in the cloud for three days.
   useEffect(() => {
+    void sweepExpiredRecitations();
+  }, []);
+
+  useEffect(() => {
+
     const loadData = async () => {
       setLoading(true);
       const [membersData, leaderboardData] = await Promise.all([

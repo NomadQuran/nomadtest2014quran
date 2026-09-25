@@ -44,8 +44,14 @@ import { ayahAtTime } from "@/lib/lessonPlanReview";
 import {
   getSharedRecitation,
   getSharedRecitationUrl,
+  reportRecitationDownloaded,
   type SharedRecitation,
 } from "@/lib/recitationShare";
+import {
+  cacheSharedRecitation,
+  loadCachedSharedRecitation,
+} from "@/lib/sharedRecitationCache";
+
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -115,25 +121,49 @@ const SharedRecitationSessionPage: React.FC = () => {
   const timings = shared?.ayahTimings ?? {};
   const marks = shared?.marks ?? {};
 
-  // Load the shared recitation and a playable link for its audio.
+  // Load the shared recitation, keeping a copy on this device. Once a friend's
+  // recording is saved here the cloud copy is deleted; league posts also get
+  // cached so they keep playing after their three days are up.
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
+    let objectUrl: string | null = null;
     setLoading(true);
     void getSharedRecitation(id).then(async (row) => {
       if (cancelled) return;
       setShared(row);
-      if (row) {
-        setLength(row.durationSeconds);
+      if (!row) {
+        setLoading(false);
+        return;
+      }
+      setLength(row.durationSeconds);
+
+      const cached = await loadCachedSharedRecitation(row.id);
+      if (cached) {
+        objectUrl = URL.createObjectURL(cached);
+        if (!cancelled) setAudioUrl(objectUrl);
+      } else if (!row.audioDeletedAt) {
         const url = await getSharedRecitationUrl(row.audioPath);
-        if (!cancelled) setAudioUrl(url);
+        if (url) {
+          try {
+            const blob = await fetch(url).then((r) => r.blob());
+            await cacheSharedRecitation(row.id, blob);
+            objectUrl = URL.createObjectURL(blob);
+            if (!cancelled) setAudioUrl(objectUrl);
+            void reportRecitationDownloaded(row.id);
+          } catch {
+            if (!cancelled) setAudioUrl(url);
+          }
+        }
       }
       if (!cancelled) setLoading(false);
     });
     return () => {
       cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [id]);
+
 
   useEffect(() => {
     if (useTajweed && surahNumber) prefetchTajweedData(surahNumber);
@@ -400,6 +430,20 @@ const SharedRecitationSessionPage: React.FC = () => {
       </div>
     );
   }
+
+  if (!audioUrl) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6">
+        <p className="text-muted-foreground text-center">
+          {shared.targetType === "league"
+            ? "This recitation has passed its three days and is no longer available."
+            : "This recitation is no longer available."}
+        </p>
+        <Button onClick={() => navigate(-1)}>Go back</Button>
+      </div>
+    );
+  }
+
 
   return (
     <div className="min-h-screen flex flex-col">

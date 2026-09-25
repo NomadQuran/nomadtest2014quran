@@ -139,13 +139,34 @@ const deleteBlob = async (surahNumber: number): Promise<void> => {
 export const saveReviewResult = async (
   result: Omit<FinalReviewResult, "hasRecording">,
   recording: Blob | null,
-): Promise<void> => {
+): Promise<FinalReviewResult> => {
   let stored = false;
-  if (recording) stored = await putBlob(result.surahNumber, recording);
+  if (recording) {
+    void requestPersistentStorage();
+    stored = await putBlob(result.surahNumber, recording);
+  }
   const map = readMeta();
-  map[String(result.surahNumber)] = { ...result, hasRecording: stored };
+  const saved: FinalReviewResult = { ...result, hasRecording: stored };
+  map[String(result.surahNumber)] = saved;
   writeMeta(map);
+  return saved;
 };
+
+/**
+ * Asks the browser to keep this app's saved recordings even when the phone runs
+ * low on space. It cannot survive the user clearing browser data by hand — for
+ * that the recording has to be exported to the phone's own files.
+ */
+export const requestPersistentStorage = async (): Promise<boolean> => {
+  try {
+    if (!navigator.storage?.persist) return false;
+    if (await navigator.storage.persisted?.()) return true;
+    return await navigator.storage.persist();
+  } catch {
+    return false;
+  }
+};
+
 
 export const clearReviewResult = async (surahNumber: number): Promise<void> => {
   const map = readMeta();
