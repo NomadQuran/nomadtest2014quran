@@ -767,6 +767,21 @@ const LessonPlanPage: React.FC = () => {
                     </Button>
                   )}
                   {reviewResult.hasRecording && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="rounded-full"
+                      onClick={() => {
+                        if (selected == null) return;
+                        resetReviewMarks(selected);
+                        setReviewResult(getReviewResult(selected));
+                        navigate(`/plan/${selected}/review`);
+                      }}
+                    >
+                      <ListRestart className="w-3.5 h-3.5 mr-1.5" /> Redo ayah timings
+                    </Button>
+                  )}
+                  {reviewResult.hasRecording && (
                     <>
                       <Button
                         size="sm"
