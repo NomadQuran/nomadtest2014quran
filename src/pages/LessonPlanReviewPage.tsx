@@ -552,9 +552,18 @@ const LessonPlanReviewPage: React.FC = () => {
       }
 
       // Capture where this ayah ends inside the recording, so a later replay
-      // can switch the card on its own.
+      // can switch the card on its own. Once every ayah has a timing, the map
+      // is locked: marking pass/needs-work only changes the verdict, never the
+      // timestamps (re-timing is done via "Redo ayah timings" or re-recording).
+      let timingsComplete = total > 0;
+      for (let i = 1; i <= total; i += 1) {
+        if (!timings[i]) {
+          timingsComplete = false;
+          break;
+        }
+      }
       let nextTimings = timings;
-      if (!clearing && !autoFollow) {
+      if (!clearing && !autoFollow && !timingsComplete) {
         const start = timings[n]?.start ?? segStartRef.current;
         if (at > start + 0.2) {
           nextTimings = { ...timings, [n]: { start, end: at } };
@@ -567,14 +576,7 @@ const LessonPlanReviewPage: React.FC = () => {
       // Only a pass moves on; "needs work" stays so the ayah can be re-recorded.
       if (!clearing && mark === "pass") setCurrent((c) => (c === n ? Math.min(total, c + 1) : c));
 
-      let complete = total > 0;
-      for (let i = 1; i <= total; i += 1) {
-        if (!nextTimings[i]) {
-          complete = false;
-          break;
-        }
-      }
-      if (complete) setAutoFollow(true);
+      if (timingsComplete) setAutoFollow(true);
 
       persist(nextMarks, nextTimings);
     },
