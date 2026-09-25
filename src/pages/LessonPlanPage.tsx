@@ -14,8 +14,9 @@ import {
   Plus,
   Share2,
   Sparkles,
-  Trash2,
   Trophy,
+  Upload,
+
 } from "lucide-react";
 import ShareRecitationDialog from "@/components/social/ShareRecitationDialog";
 import Header from "@/components/layout/Header";
