@@ -146,7 +146,7 @@ export const importRecordingFile = async (
       durationSeconds: 0,
       totalAyahs: surahMap.get(fallbackSurah)?.numberOfAyahs ?? 0,
       marks: {},
-      hasRecording: true,
+
     },
     audio,
   );
