@@ -622,6 +622,163 @@ const LessonPlanReviewPage: React.FC = () => {
     [total, persist, marks, timings, position, autoFollow],
   );
 
+  // ── Re-recording one ayah inside the full take ─────────────────────────
+  const [reRecordOpen, setReRecordOpen] = useState(false);
+  const [reRecordState, setReRecordState] = useState<"idle" | "recording" | "done">("idle");
+  const [reRecordElapsed, setReRecordElapsed] = useState(0);
+  const [reRecordUrl, setReRecordUrl] = useState<string | null>(null);
+  const [reRecordPlaying, setReRecordPlaying] = useState(false);
+  const [splicing, setSplicing] = useState(false);
+  const ayahRecorderRef = useRef<WavRecorder | null>(null);
+  const ayahTakeRef = useRef<Blob | null>(null);
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Running timer while re-recording a single ayah.
+  useEffect(() => {
+    if (reRecordState !== "recording") return;
+    const started = Date.now();
+    setReRecordElapsed(0);
+    const id = window.setInterval(() => setReRecordElapsed((Date.now() - started) / 1000), 250);
+    return () => window.clearInterval(id);
+  }, [reRecordState]);
+
+  const resetAyahTake = useCallback(() => {
+    ayahRecorderRef.current?.cancel();
+    ayahRecorderRef.current = null;
+    previewAudioRef.current?.pause();
+    previewAudioRef.current = null;
+    setReRecordPlaying(false);
+    setReRecordUrl((url) => {
+      if (url) URL.revokeObjectURL(url);
+      return null;
+    });
+    ayahTakeRef.current = null;
+    setReRecordState("idle");
+    setReRecordElapsed(0);
+  }, []);
+
+  const openReRecord = useCallback(() => {
+    audioRef.current?.pause();
+    setPlaying(false);
+    segmentEndRef.current = null;
+    setSegmentMode(false);
+    stopReciter();
+    resetAyahTake();
+    setReRecordOpen(true);
+  }, [stopReciter, resetAyahTake]);
+
+  const closeReRecord = useCallback(() => {
+    resetAyahTake();
+    setReRecordOpen(false);
+  }, [resetAyahTake]);
+
+  const startAyahRecording = useCallback(async () => {
+    stopAudio();
+    const recorder = new WavRecorder();
+    try {
+      await recorder.start();
+      ayahRecorderRef.current = recorder;
+      setReRecordState("recording");
+    } catch {
+      recorder.cancel();
+      toast.error("Microphone permission was denied or is unavailable here.");
+    }
+  }, [stopAudio]);
+
+  const stopAyahRecording = useCallback(async () => {
+    const recorder = ayahRecorderRef.current;
+    if (!recorder?.recording) return;
+    const result = await recorder.stop();
+    ayahRecorderRef.current = null;
+    if (isTooQuiet(result.blob, result.durationSeconds)) {
+      URL.revokeObjectURL(result.url);
+      setReRecordState("idle");
+      toast.error("That take came out empty — try again closer to the microphone.");
+      return;
+    }
+    ayahTakeRef.current = result.blob;
+    setReRecordUrl(result.url);
+    setReRecordElapsed(result.durationSeconds);
+    setReRecordState("done");
+  }, []);
+
+  const togglePreview = useCallback(() => {
+    if (!reRecordUrl) return;
+    let audio = previewAudioRef.current;
+    if (!audio || audio.src !== reRecordUrl) {
+      audio?.pause();
+      audio = new Audio(reRecordUrl);
+      audio.onended = () => setReRecordPlaying(false);
+      previewAudioRef.current = audio;
+    }
+    if (reRecordPlaying) {
+      audio.pause();
+      setReRecordPlaying(false);
+      return;
+    }
+    audio.currentTime = 0;
+    void audio
+      .play()
+      .then(() => setReRecordPlaying(true))
+      .catch(() => setReRecordPlaying(false));
+  }, [reRecordUrl, reRecordPlaying]);
+
+  /** Put the new take in place of this ayah inside the full-surah recording. */
+  const applyAyahRecording = useCallback(async () => {
+    const full = takeBlobRef.current;
+    const piece = ayahTakeRef.current;
+    const timing = timings[current];
+    if (!full || !piece || !timing) {
+      toast.error("Mark this ayah while listening first, so we know where it sits.");
+      return;
+    }
+    setSplicing(true);
+    try {
+      const result = await spliceSegment(full, piece, timing.start, timing.end);
+      const nextTimings = retimeAfterReplace(timings, current, result.segmentSeconds);
+
+      audioRef.current?.pause();
+      audioRef.current = null;
+      setPlaying(false);
+      segmentEndRef.current = null;
+      setSegmentMode(false);
+
+      if (takeRef.current) {
+        URL.revokeObjectURL(takeRef.current.url);
+        takeRef.current = null;
+      }
+      if (restoredUrlRef.current) URL.revokeObjectURL(restoredUrlRef.current);
+      const url = URL.createObjectURL(result.blob);
+      restoredUrlRef.current = url;
+      takeBlobRef.current = result.blob;
+      setTakeUrl(url);
+      setTakeLength(result.durationSeconds);
+      setTimings(nextTimings);
+      setPosition(0);
+
+      const completedAt = savedAt ?? new Date().toISOString();
+      setSavedAt(completedAt);
+      await saveReviewResult(
+        {
+          surahNumber,
+          completedAt,
+          durationSeconds: result.durationSeconds,
+          totalAyahs: total,
+          marks,
+          ayahTimings: nextTimings,
+        },
+        result.blob,
+      );
+      closeReRecord();
+      toast.success(`Ayah ${current} replaced in your recording.`);
+    } catch {
+      toast.error("Could not put that take into your recording.");
+    } finally {
+      setSplicing(false);
+    }
+  }, [timings, current, savedAt, surahNumber, total, marks, closeReRecord]);
+
+
   const row = useMemo(() => ayahs.find((a) => a.number === current), [ayahs, current]);
   const isTajweed = !!(useTajweed && row?.hasTajweed);
   const markValues = Object.values(marks);
