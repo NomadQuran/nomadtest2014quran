@@ -115,8 +115,6 @@ const SharedRecitationSessionPage: React.FC = () => {
   const timings = shared?.ayahTimings ?? {};
   const marks = shared?.marks ?? {};
 
-  // Load the shared recitation and a playable link for its audio.
-  useEffect(() => {
   // Load the shared recitation, keeping a copy on this device. Once a friend's
   // recording is saved here the cloud copy is deleted; league posts also get
   // cached so they keep playing after their three days are up.
