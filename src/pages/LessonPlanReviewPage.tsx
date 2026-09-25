@@ -606,7 +606,8 @@ const LessonPlanReviewPage: React.FC = () => {
 
       setMarks(nextMarks);
       if (nextTimings !== timings) setTimings(nextTimings);
-      if (!clearing) setCurrent((c) => (c === n ? Math.min(total, c + 1) : c));
+      // Only a pass moves on; "needs work" stays so the ayah can be re-recorded.
+      if (!clearing && mark === "pass") setCurrent((c) => (c === n ? Math.min(total, c + 1) : c));
 
       let complete = total > 0;
       for (let i = 1; i <= total; i += 1) {
