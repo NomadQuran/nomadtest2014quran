@@ -754,6 +754,36 @@ const LessonPlanPage: React.FC = () => {
                       {sharePreparing ? "Preparing…" : "Share recitation"}
                     </Button>
                   )}
+                  {reviewResult.hasRecording && (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="rounded-full"
+                        disabled={exporting}
+                        onClick={() => void saveToPhone("audio")}
+                      >
+                        <Download className="w-3.5 h-3.5 mr-1.5" /> Save audio to phone
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="rounded-full"
+                        disabled={exporting}
+                        onClick={() => void saveToPhone("backup")}
+                      >
+                        <Download className="w-3.5 h-3.5 mr-1.5" /> Save full backup
+                      </Button>
+                    </>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="rounded-full"
+                    onClick={() => importRef.current?.click()}
+                  >
+                    <Upload className="w-3.5 h-3.5 mr-1.5" /> Restore from phone
+                  </Button>
                   <Button
                     size="sm"
                     variant="ghost"
@@ -763,6 +793,12 @@ const LessonPlanPage: React.FC = () => {
                     <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Retry review
                   </Button>
                 </div>
+
+                <p className="text-[10px] text-muted-foreground">
+                  Clearing your browser data erases recordings kept in the app. Save a backup
+                  to your phone's files to keep this recitation for good.
+                </p>
+
               </Card>
             )}
           </>
