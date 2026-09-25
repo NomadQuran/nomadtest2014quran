@@ -431,6 +431,20 @@ const SharedRecitationSessionPage: React.FC = () => {
     );
   }
 
+  if (!audioUrl) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6">
+        <p className="text-muted-foreground text-center">
+          {shared.targetType === "league"
+            ? "This recitation has passed its three days and is no longer available."
+            : "This recitation is no longer available."}
+        </p>
+        <Button onClick={() => navigate(-1)}>Go back</Button>
+      </div>
+    );
+  }
+
+
   return (
     <div className="min-h-screen flex flex-col">
       <Button
