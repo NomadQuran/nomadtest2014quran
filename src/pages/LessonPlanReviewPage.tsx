@@ -814,42 +814,6 @@ const LessonPlanReviewPage: React.FC = () => {
         <ArrowLeft className="w-5 h-5" />
       </Button>
 
-      {/* Save to the phone's own files, or share with friends or a league */}
-      {phase === "compare" && takeUrl && (
-        <div className="absolute top-3 right-3 z-20 flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-9 rounded-full bg-card/60 backdrop-blur-md"
-            disabled={exporting}
-            onClick={() => void saveToPhone()}
-            aria-label="Save this recording to my phone"
-          >
-            <Download className="w-4 h-4 mr-1.5" /> Save
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-9 rounded-full bg-card/60 backdrop-blur-md"
-            onClick={() => setShareOpen(true)}
-            aria-label="Share this recitation"
-          >
-            <Share2 className="w-4 h-4 mr-1.5" /> Share
-          </Button>
-        </div>
-      )}
-
-
-      <ShareRecitationDialog
-        open={shareOpen}
-        onOpenChange={setShareOpen}
-        surahNumber={surahNumber}
-        blob={takeBlobRef.current}
-        durationSeconds={takeLength}
-        totalAyahs={total}
-        ayahTimings={timings}
-        marks={marks}
-      />
 
       {/* Record this one ayah again and drop it into the full recording */}
       <Dialog
@@ -1141,19 +1105,6 @@ const LessonPlanReviewPage: React.FC = () => {
                   {reciterLoading ? "Loading…" : "Reciter"}
                 </Button>
               </div>
-
-              {/* Not happy with this ayah? Record it again on its own */}
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-2 w-full rounded-full"
-                onClick={openReRecord}
-                disabled={!timings[current]}
-                aria-label={`Record ayah ${current} again`}
-              >
-                <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
-                Re-record ayah {current}
-              </Button>
 
               <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
                 {timings[current]
