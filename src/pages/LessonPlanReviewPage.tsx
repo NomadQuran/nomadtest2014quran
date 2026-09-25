@@ -1075,26 +1075,40 @@ const LessonPlanReviewPage: React.FC = () => {
 
 
               {/* Did this ayah match your recording? */}
-              <div className="mt-4 flex items-center justify-center gap-2">
+              <div className="mt-4 flex items-center justify-center gap-1.5">
                 <Button
-                  variant={currentMark === "pass" ? "default" : "outline"}
                   size="sm"
-                  className="rounded-full"
+                  className={cn(
+                    "rounded-full px-3 h-9 text-xs",
+                    currentMark === "pass"
+                      ? "bg-green-600 text-white border border-green-600 hover:bg-green-600"
+                      : "bg-transparent border border-border text-foreground hover:bg-muted/50",
+                  )}
                   onClick={() => setMark(current, "pass")}
                 >
-                  <Check className="w-3.5 h-3.5 mr-1.5" />
+                  <Check className="w-3.5 h-3.5 mr-1" />
                   {currentMark === "pass" ? "Passed" : "It matched"}
                 </Button>
                 <Button
-                  variant={currentMark === "review" ? "destructive" : "outline"}
+                  variant="outline"
                   size="sm"
-                  className="rounded-full"
-                  onClick={() => {
-                    setMark(current, "review");
-                    openReRecord();
-                  }}
+                  className="rounded-full px-3 h-9 text-xs bg-transparent"
+                  onClick={openReRecord}
                 >
-                  <AlertTriangle className="w-3.5 h-3.5 mr-1.5" />
+                  <Mic className="w-3.5 h-3.5 mr-1" />
+                  Re-record
+                </Button>
+                <Button
+                  size="sm"
+                  className={cn(
+                    "rounded-full px-3 h-9 text-xs",
+                    currentMark === "review"
+                      ? "bg-red-600 text-white border border-red-600 hover:bg-red-600"
+                      : "bg-transparent border border-border text-foreground hover:bg-muted/50",
+                  )}
+                  onClick={() => setMark(current, "review")}
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 mr-1" />
                   {currentMark === "review" ? "Needs review" : "Needs work"}
                 </Button>
               </div>
