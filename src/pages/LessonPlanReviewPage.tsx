@@ -576,14 +576,7 @@ const LessonPlanReviewPage: React.FC = () => {
       // Only a pass moves on; "needs work" stays so the ayah can be re-recorded.
       if (!clearing && mark === "pass") setCurrent((c) => (c === n ? Math.min(total, c + 1) : c));
 
-      let complete = total > 0;
-      for (let i = 1; i <= total; i += 1) {
-        if (!nextTimings[i]) {
-          complete = false;
-          break;
-        }
-      }
-      if (complete) setAutoFollow(true);
+      if (timingsComplete) setAutoFollow(true);
 
       persist(nextMarks, nextTimings);
     },
