@@ -12,7 +12,13 @@ import { AudioLines, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { surahMap } from '@/data/surahs';
-import { getSharedRecitation, type SharedRecitation } from '@/lib/recitationShare';
+import {
+  getSharedRecitation,
+  retentionLabel,
+  type SharedRecitation,
+} from '@/lib/recitationShare';
+import { loadCachedSharedRecitation } from '@/lib/sharedRecitationCache';
+
 import { cn } from '@/lib/utils';
 
 interface RecitationMessageCardProps {
