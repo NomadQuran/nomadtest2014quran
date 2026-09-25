@@ -20,7 +20,7 @@ import { LeaguePlanPanel } from './LeaguePlanPanel';
 import { PromoteMemberDialog } from './PromoteMemberDialog';
 import { supabase } from '@/integrations/supabase/client';
 import RecitationMessageCard from '@/components/social/RecitationMessageCard';
-import { decodeRecitationMessage } from '@/lib/recitationShare';
+import { decodeRecitationMessage, sweepExpiredRecitations } from '@/lib/recitationShare';
 import { sanitizePlainText } from '@/lib/sanitizeText';
 import { cn } from '@/lib/utils';
 import {
