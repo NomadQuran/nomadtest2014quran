@@ -83,7 +83,13 @@ export const LeagueDetailView = ({
 
   const memberUserIds = useMemo(() => members.map(m => m.user_id), [members]);
 
+  // Shared recitations only stay in the cloud for three days.
   useEffect(() => {
+    void sweepExpiredRecitations();
+  }, []);
+
+  useEffect(() => {
+
     const loadData = async () => {
       setLoading(true);
       const [membersData, leaderboardData] = await Promise.all([
