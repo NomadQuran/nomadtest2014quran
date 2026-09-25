@@ -31,7 +31,15 @@ export interface SharedRecitation {
   targetId: string;
   createdAt: string;
   senderName?: string | null;
+  /** League posts expire; one-to-one sends have no deadline (they burn on download). */
+  expiresAt?: string | null;
+  /** Set once the cloud copy of the audio has been removed. */
+  audioDeletedAt?: string | null;
 }
+
+/** How long a recitation posted in a league stays in the cloud. */
+export const LEAGUE_RETENTION_DAYS = 3;
+
 
 function encodeBase64(input: string): string {
   const bytes = new TextEncoder().encode(input);
