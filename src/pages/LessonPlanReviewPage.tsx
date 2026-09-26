@@ -774,7 +774,7 @@ const LessonPlanReviewPage: React.FC = () => {
         variant="ghost"
         size="icon"
         className="absolute top-3 left-3 z-20 h-9 w-9 rounded-full bg-card/60 backdrop-blur-md"
-        onClick={() => navigate(`/plan?surah=${surahNumber}`)}
+        onClick={() => navigate(backTarget)}
         aria-label="Back to plan"
       >
         <ArrowLeft className="w-5 h-5" />
