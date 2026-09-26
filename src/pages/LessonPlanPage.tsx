@@ -246,7 +246,10 @@ const LessonPlanPage: React.FC = () => {
           <>
             <button
               type="button"
-              onClick={() => setPickerOpen(true)}
+              onClick={() => {
+                setPickerMode("learn");
+                setPickerOpen(true);
+              }}
               className="w-full flex items-center gap-3 rounded-2xl border border-border/40 bg-primary/10 p-4 text-left transition-colors active:bg-primary/20"
             >
               <span className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-primary-foreground shrink-0">
@@ -254,13 +257,35 @@ const LessonPlanPage: React.FC = () => {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-foreground">
-                  Start a new plan
+                  Learn a surah
                 </span>
                 <span className="block text-[11px] text-muted-foreground">
-                  Pick a surah and a daily pace
+                  Pick a surah and a daily pace to study day by day
                 </span>
               </span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setPickerMode("review");
+                setPickerOpen(true);
+              }}
+              className="w-full flex items-center gap-3 rounded-2xl border border-border/40 bg-background/30 p-4 text-left transition-colors active:bg-background/50"
+            >
+              <span className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/15 text-primary shrink-0">
+                <Trophy className="w-4 h-4" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-foreground">
+                  Final review of a surah
+                </span>
+                <span className="block text-[11px] text-muted-foreground">
+                  Recite the whole surah in one go, then check it ayah by ayah
+                </span>
+              </span>
+            </button>
+
 
             {list.length === 0 ? (
               <Card className="card-frosted border-border/40 p-6 text-center space-y-2">
