@@ -1048,7 +1048,7 @@ const LessonPlanReviewPage: React.FC = () => {
           </main>
 
           {/* Bottom controls: your own recording + manual ayah stepping */}
-          <div className="border-t border-border/40 bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
+          <div className="p-4 pb-0 sticky bottom-0 z-10">
             <div className="max-w-xl mx-auto space-y-3">
               {/* Ayah-for-ayah compare: your voice vs the chosen reciter */}
               <div>
@@ -1126,7 +1126,7 @@ const LessonPlanReviewPage: React.FC = () => {
               </div>
 
               {/* Playback controls: restart, seek back, play/pause, seek fwd, speed */}
-              <div className="flex items-center justify-center gap-2">
+              <div className="flex items-center justify-center gap-2 border-t border-border/40 bg-card/80 backdrop-blur-md -mx-4 px-4 pt-3 pb-4">
                 <Button
                   variant="ghost"
                   size="icon"
