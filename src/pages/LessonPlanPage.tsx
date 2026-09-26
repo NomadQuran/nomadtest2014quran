@@ -881,7 +881,7 @@ const LessonPlanPage: React.FC = () => {
         onSelect={(n) => {
           setPickerOpen(false);
           if (pickerMode === "review") {
-            navigate(`/plan/${n}/review`);
+            navigate(`/plan/${n}/review?from=overview`);
             return;
           }
           select(n);

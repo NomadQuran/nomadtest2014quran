@@ -10,7 +10,7 @@
  * review can be reopened later from the lesson plan, or retried from scratch.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -88,6 +88,11 @@ const LessonPlanReviewPage: React.FC = () => {
   const { surahNumber: surahParam } = useParams();
   const surahNumber = Number(surahParam);
   const navigate = useNavigate();
+  // ?from=overview means the review was started straight from the lesson plan
+  // overview card — backing out returns there, not the pace builder.
+  const [searchParams] = useSearchParams();
+  const backTarget =
+    searchParams.get("from") === "overview" ? "/plan" : `/plan?surah=${surahNumber}`;
   useHideBottomNav(true);
 
   const surah = surahMap.get(surahNumber);
@@ -769,7 +774,7 @@ const LessonPlanReviewPage: React.FC = () => {
         variant="ghost"
         size="icon"
         className="absolute top-3 left-3 z-20 h-9 w-9 rounded-full bg-card/60 backdrop-blur-md"
-        onClick={() => navigate(`/plan?surah=${surahNumber}`)}
+        onClick={() => navigate(backTarget)}
         aria-label="Back to plan"
       >
         <ArrowLeft className="w-5 h-5" />
