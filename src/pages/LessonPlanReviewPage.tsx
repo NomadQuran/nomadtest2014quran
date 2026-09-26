@@ -1050,9 +1050,8 @@ const LessonPlanReviewPage: React.FC = () => {
           {/* Bottom controls: your own recording + manual ayah stepping */}
           <div className="border-t border-border/40 bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
             <div className="max-w-xl mx-auto space-y-3">
-              {/* Ayah-for-ayah compare: your voice vs the chosen reciter — once all timings are captured */}
-              {timingsComplete && (
-                <div>
+              {/* Ayah-for-ayah compare: your voice vs the chosen reciter */}
+              <div>
                   <div className="grid grid-cols-2 gap-2">
                     <Button
                       variant={playing && segmentMode ? "default" : "outline"}
@@ -1085,8 +1084,7 @@ const LessonPlanReviewPage: React.FC = () => {
                       ? `Compare ayah ${current} with ${selectedReciter.name}`
                       : `Mark this ayah first to play just your ayah ${current}`}
                   </p>
-                </div>
-              )}
+              </div>
 
               {/* Did this ayah match your recording? */}
               <div className="flex items-center justify-center gap-1.5">
