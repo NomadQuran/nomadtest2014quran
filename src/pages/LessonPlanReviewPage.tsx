@@ -1125,6 +1125,83 @@ const LessonPlanReviewPage: React.FC = () => {
           {/* Bottom controls: your own recording + manual ayah stepping */}
           <div className="border-t border-border/40 bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
             <div className="max-w-xl mx-auto space-y-3">
+              {/* Ayah-for-ayah compare: your voice vs the chosen reciter — once all timings are captured */}
+              {timingsComplete && (
+                <div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant={playing && segmentMode ? "default" : "outline"}
+                      size="sm"
+                      className="rounded-full"
+                      onClick={playMyAyah}
+                      disabled={!timings[current]}
+                      aria-label="Play my recitation of this ayah"
+                    >
+                      {playing ? <Pause className="w-3.5 h-3.5 mr-1.5" /> : <User className="w-3.5 h-3.5 mr-1.5" />}
+                      My recitation
+                    </Button>
+                    <Button
+                      variant={reciterPlaying ? "default" : "outline"}
+                      size="sm"
+                      className="rounded-full"
+                      onClick={toggleReciter}
+                      aria-label={`Play ${selectedReciter.name} reciting this ayah`}
+                    >
+                      {reciterPlaying ? (
+                        <Pause className="w-3.5 h-3.5 mr-1.5" />
+                      ) : (
+                        <Volume2 className="w-3.5 h-3.5 mr-1.5" />
+                      )}
+                      {reciterLoading ? "Loading…" : "Reciter"}
+                    </Button>
+                  </div>
+                  <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
+                    {timings[current]
+                      ? `Compare ayah ${current} with ${selectedReciter.name}`
+                      : `Mark this ayah first to play just your ayah ${current}`}
+                  </p>
+                </div>
+              )}
+
+              {/* Did this ayah match your recording? */}
+              <div className="flex items-center justify-center gap-1.5">
+                <Button
+                  size="sm"
+                  className={cn(
+                    "rounded-full px-3 h-9 text-xs",
+                    currentMark === "pass"
+                      ? "bg-green-600 text-white border border-green-600 hover:bg-green-600"
+                      : "bg-transparent border border-primary text-foreground hover:bg-muted/50 ring-1 ring-primary",
+                  )}
+                  onClick={() => setMark(current, "pass")}
+                >
+                  <Check className="w-3.5 h-3.5 mr-1" />
+                  {currentMark === "pass" ? "Passed" : "It matched"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full px-3 h-9 text-xs bg-transparent"
+                  onClick={openReRecord}
+                >
+                  <Mic className="w-3.5 h-3.5 mr-1" />
+                  Re-record
+                </Button>
+                <Button
+                  size="sm"
+                  className={cn(
+                    "rounded-full px-3 h-9 text-xs",
+                    currentMark === "review"
+                      ? "bg-red-600 text-white border border-red-600 hover:bg-red-600"
+                      : "bg-transparent border border-primary text-foreground hover:bg-muted/50 ring-1 ring-primary",
+                  )}
+                  onClick={() => setMark(current, "review")}
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 mr-1" />
+                  {currentMark === "review" ? "Needs review" : "Needs work"}
+                </Button>
+              </div>
+
               {/* Playback controls: restart, seek back, play/pause, seek fwd, speed */}
               <div className="flex items-center justify-center gap-2">
                 <Button
