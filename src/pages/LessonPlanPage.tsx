@@ -879,11 +879,17 @@ const LessonPlanPage: React.FC = () => {
         onOpenChange={setPickerOpen}
         selectedSurah={selected ?? 1}
         onSelect={(n) => {
-          select(n);
           setPickerOpen(false);
+          if (pickerMode === "review") {
+            navigate(`/plan/${n}/review`);
+            return;
+          }
+          select(n);
+          setPlanBuilderOpen(true);
         }}
-        title="Plan a surah"
+        title={pickerMode === "review" ? "Final review of a surah" : "Pick a surah to learn"}
       />
+
 
       <AlertDialog
         open={confirmDelete !== null}
