@@ -88,6 +88,11 @@ const LessonPlanReviewPage: React.FC = () => {
   const { surahNumber: surahParam } = useParams();
   const surahNumber = Number(surahParam);
   const navigate = useNavigate();
+  // ?from=overview means the review was started straight from the lesson plan
+  // overview card — backing out returns there, not the pace builder.
+  const [searchParams] = useSearchParams();
+  const backTarget =
+    searchParams.get("from") === "overview" ? "/plan" : `/plan?surah=${surahNumber}`;
   useHideBottomNav(true);
 
   const surah = surahMap.get(surahNumber);
