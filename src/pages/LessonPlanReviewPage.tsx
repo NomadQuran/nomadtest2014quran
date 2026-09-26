@@ -1043,46 +1043,53 @@ const LessonPlanReviewPage: React.FC = () => {
                 />
               ) : null}
 
-              {/* Ayah-for-ayah compare: your voice vs the chosen reciter */}
-              <div className="mt-4 grid grid-cols-2 gap-2">
-                <Button
-                  variant={playing && segmentMode ? "default" : "outline"}
-                  size="sm"
-                  className="rounded-full"
-                  onClick={playMyAyah}
-                  disabled={!timings[current]}
-                  aria-label="Play my recitation of this ayah"
-                >
-                  {playing ? <Pause className="w-3.5 h-3.5 mr-1.5" /> : <User className="w-3.5 h-3.5 mr-1.5" />}
-                  My recitation
-                </Button>
-                <Button
-                  variant={reciterPlaying ? "default" : "outline"}
-                  size="sm"
-                  className="rounded-full"
-                  onClick={toggleReciter}
-                  aria-label={`Play ${selectedReciter.name} reciting this ayah`}
-                >
-                  {reciterPlaying ? (
-                    <Pause className="w-3.5 h-3.5 mr-1.5" />
-                  ) : (
-                    <Volume2 className="w-3.5 h-3.5 mr-1.5" />
-                  )}
-                  {reciterLoading ? "Loading…" : "Reciter"}
-                </Button>
-              </div>
-
-              <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
-                {timings[current]
-                  ? `Compare ayah ${current} with ${selectedReciter.name}`
-                  : `Mark this ayah first to play just your ayah ${current}`}
-              </p>
-
               <Progress value={(judged / Math.max(1, total)) * 100} className="h-1.5 mt-4" />
+            </div>
+          </main>
 
+          {/* Bottom controls: your own recording + manual ayah stepping */}
+          <div className="border-t border-border/40 bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
+            <div className="max-w-xl mx-auto space-y-3">
+              {/* Ayah-for-ayah compare: your voice vs the chosen reciter — once all timings are captured */}
+              {timingsComplete && (
+                <div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant={playing && segmentMode ? "default" : "outline"}
+                      size="sm"
+                      className="rounded-full"
+                      onClick={playMyAyah}
+                      disabled={!timings[current]}
+                      aria-label="Play my recitation of this ayah"
+                    >
+                      {playing ? <Pause className="w-3.5 h-3.5 mr-1.5" /> : <User className="w-3.5 h-3.5 mr-1.5" />}
+                      My recitation
+                    </Button>
+                    <Button
+                      variant={reciterPlaying ? "default" : "outline"}
+                      size="sm"
+                      className="rounded-full"
+                      onClick={toggleReciter}
+                      aria-label={`Play ${selectedReciter.name} reciting this ayah`}
+                    >
+                      {reciterPlaying ? (
+                        <Pause className="w-3.5 h-3.5 mr-1.5" />
+                      ) : (
+                        <Volume2 className="w-3.5 h-3.5 mr-1.5" />
+                      )}
+                      {reciterLoading ? "Loading…" : "Reciter"}
+                    </Button>
+                  </div>
+                  <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
+                    {timings[current]
+                      ? `Compare ayah ${current} with ${selectedReciter.name}`
+                      : `Mark this ayah first to play just your ayah ${current}`}
+                  </p>
+                </div>
+              )}
 
               {/* Did this ayah match your recording? */}
-              <div className="mt-4 flex items-center justify-center gap-1.5">
+              <div className="flex items-center justify-center gap-1.5">
                 <Button
                   size="sm"
                   className={cn(
@@ -1119,12 +1126,7 @@ const LessonPlanReviewPage: React.FC = () => {
                   {currentMark === "review" ? "Needs review" : "Needs work"}
                 </Button>
               </div>
-            </div>
-          </main>
 
-          {/* Bottom controls: your own recording + manual ayah stepping */}
-          <div className="border-t border-border/40 bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
-            <div className="max-w-xl mx-auto space-y-3">
               {/* Playback controls: restart, seek back, play/pause, seek fwd, speed */}
               <div className="flex items-center justify-center gap-2">
                 <Button
