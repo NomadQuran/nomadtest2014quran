@@ -1091,12 +1091,12 @@ const LessonPlanReviewPage: React.FC = () => {
               {/* Did this ayah match your recording? */}
               <div className="flex items-center justify-center gap-1.5">
                 <Button
+                  variant="outline"
                   size="sm"
                   className={cn(
-                    "rounded-full px-3 h-9 text-xs",
-                    currentMark === "pass"
-                      ? "bg-green-600 text-white border border-green-600 hover:bg-green-600"
-                      : "bg-transparent border border-primary text-foreground hover:bg-muted/50 ring-1 ring-primary",
+                    "rounded-full px-3 h-9 text-xs bg-transparent",
+                    currentMark === "pass" &&
+                      "bg-green-600 text-white border border-green-600 hover:bg-green-600",
                   )}
                   onClick={() => setMark(current, "pass")}
                 >
@@ -1113,12 +1113,12 @@ const LessonPlanReviewPage: React.FC = () => {
                   Re-record
                 </Button>
                 <Button
+                  variant="outline"
                   size="sm"
                   className={cn(
-                    "rounded-full px-3 h-9 text-xs",
-                    currentMark === "review"
-                      ? "bg-red-600 text-white border border-red-600 hover:bg-red-600"
-                      : "bg-transparent border border-primary text-foreground hover:bg-muted/50 ring-1 ring-primary",
+                    "rounded-full px-3 h-9 text-xs bg-transparent",
+                    currentMark === "review" &&
+                      "bg-red-600 text-white border border-red-600 hover:bg-red-600",
                   )}
                   onClick={() => setMark(current, "review")}
                 >
