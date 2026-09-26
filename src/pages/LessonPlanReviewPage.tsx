@@ -1084,8 +1084,7 @@ const LessonPlanReviewPage: React.FC = () => {
                       ? `Compare ayah ${current} with ${selectedReciter.name}`
                       : `Mark this ayah first to play just your ayah ${current}`}
                   </p>
-                </div>
-              )}
+              </div>
 
               {/* Did this ayah match your recording? */}
               <div className="flex items-center justify-center gap-1.5">
