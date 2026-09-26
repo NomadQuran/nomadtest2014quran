@@ -1051,8 +1051,7 @@ const LessonPlanReviewPage: React.FC = () => {
           <div className="border-t border-border/40 bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
             <div className="max-w-xl mx-auto space-y-3">
               {/* Ayah-for-ayah compare: your voice vs the chosen reciter */}
-              {(
-                <div>
+              <div>
                   <div className="grid grid-cols-2 gap-2">
                     <Button
                       variant={playing && segmentMode ? "default" : "outline"}
