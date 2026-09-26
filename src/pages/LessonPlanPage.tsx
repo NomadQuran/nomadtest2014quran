@@ -105,6 +105,9 @@ const LessonPlanPage: React.FC = () => {
   };
   const [pace, setPace] = useState(5);
   const [pickerOpen, setPickerOpen] = useState(false);
+  // Which of the two entry cards opened the surah picker.
+  const [pickerMode, setPickerMode] = useState<"learn" | "review">("learn");
+
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
   const [planBuilderOpen, setPlanBuilderOpen] = useState(false);
 
