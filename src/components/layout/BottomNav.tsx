@@ -18,11 +18,36 @@ const TAB_PATHS = navItems.map((i) => i.path);
 const BottomNav: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [hidden, setHidden] = React.useState(false);
 
   React.useEffect(() => {
     prefetchTabRoutes();
     warmPresetAvatars();
   }, []);
+
+  // Hide the nav when scrolling down, reveal it again on any upward scroll.
+  React.useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const delta = y - lastY;
+      if (y < 64) {
+        setHidden(false);
+      } else if (delta > 6) {
+        setHidden(true);
+      } else if (delta < -6) {
+        setHidden(false);
+      }
+      lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Reset visibility when switching tabs so it never starts hidden.
+  React.useEffect(() => {
+    setHidden(false);
+  }, [location.pathname]);
 
   const currentIdx = TAB_PATHS.indexOf(
     location.pathname.startsWith('/surah') ? '/' : location.pathname
@@ -45,7 +70,15 @@ const BottomNav: React.FC = () => {
 
 
   return (
-    <nav data-bottom-nav className="fixed bottom-4 left-0 right-0 z-[100] px-4" style={{ touchAction: 'manipulation' }}>
+    <nav
+      data-bottom-nav
+      className={cn(
+        "fixed bottom-4 left-0 right-0 z-[100] px-4",
+        "transition-[opacity,transform] duration-300 ease-out",
+        hidden ? "opacity-0 translate-y-6 pointer-events-none" : "opacity-100 translate-y-0"
+      )}
+      style={{ touchAction: 'manipulation' }}
+    >
       <div 
         className="flex items-center justify-around h-16 max-w-xs mx-auto rounded-2xl border border-border/30 shadow-lg"
         style={{
