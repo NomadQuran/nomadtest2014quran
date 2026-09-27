@@ -226,7 +226,36 @@ const LessonPlanPage: React.FC = () => {
   return (
     <div className="min-h-screen pb-28">
       {overview ? (
-        <Header title="Lesson Plan" subtitle="Your daily memorisation schedules" showBack />
+        <>
+          {/* Course-style hero: back button on its own line, then centered
+              glowing icon + title, matching Learn Arabic / Harakat / 99 Names */}
+          <div className="max-w-lg mx-auto px-4 pt-6">
+            <div className="mb-4">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => navigate(-1)}
+                className="shrink-0 -ml-2 hover:bg-card/40"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+            </div>
+            <div className="flex flex-col items-center text-center mb-6">
+              <div className="relative mb-3">
+                <div className="absolute inset-0 rounded-2xl bg-primary/20 blur-xl" />
+                <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40 flex items-center justify-center shadow-soft">
+                  <CalendarDays className="w-6 h-6 text-primary" />
+                </div>
+              </div>
+              <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                Lesson Plan
+              </h2>
+              <p className="text-sm text-muted-foreground mt-1 max-w-xs">
+                Your daily memorisation schedules
+              </p>
+            </div>
+          </div>
+        </>
       ) : leaguePlan ? (
         <Header
           title={leagueSurah?.englishName ?? "League plan"}
@@ -243,7 +272,7 @@ const LessonPlanPage: React.FC = () => {
         />
       )}
 
-      <div className="px-4 pt-4 space-y-4">
+      <div className={cn("px-4 space-y-4", overview && "max-w-lg mx-auto pt-0")}>
         {/* ── Overview: all saved plans + start a new one ───────────────── */}
         {overview && (
           <>
@@ -253,10 +282,10 @@ const LessonPlanPage: React.FC = () => {
                 setPickerMode("learn");
                 setPickerOpen(true);
               }}
-              className="w-full flex items-center gap-3 rounded-2xl border border-border/40 bg-primary/10 p-4 text-left transition-colors active:bg-primary/20"
+              className="card-frosted w-full flex items-center gap-3 rounded-2xl border border-primary/30 p-4 text-left transition-all hover:border-primary/60 hover:-translate-y-0.5"
             >
-              <span className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-primary-foreground shrink-0">
-                <Plus className="w-4 h-4" />
+              <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40 text-primary shrink-0 shadow-soft">
+                <Plus className="w-5 h-5" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-foreground">
@@ -274,10 +303,10 @@ const LessonPlanPage: React.FC = () => {
                 setPickerMode("review");
                 setPickerOpen(true);
               }}
-              className="w-full flex items-center gap-3 rounded-2xl border border-border/40 bg-background/30 p-4 text-left transition-colors active:bg-background/50"
+              className="card-frosted w-full flex items-center gap-3 rounded-2xl border border-border/60 p-4 text-left transition-all hover:border-primary/40 hover:-translate-y-0.5"
             >
-              <span className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/15 text-primary shrink-0">
-                <Trophy className="w-4 h-4" />
+              <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40 text-primary shrink-0 shadow-soft">
+                <Trophy className="w-5 h-5" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-foreground">
@@ -310,7 +339,7 @@ const LessonPlanPage: React.FC = () => {
                       key={p.surahNumber}
                       type="button"
                       onClick={() => select(p.surahNumber)}
-                      className="w-full flex items-center justify-between gap-3 rounded-2xl border border-border/40 bg-background/30 p-3 text-left"
+                      className="card-frosted w-full flex items-center justify-between gap-3 rounded-2xl border border-border/50 p-3 text-left transition-colors hover:border-primary/40"
                     >
                       <span className="min-w-0">
                         <span className="block text-sm font-medium text-foreground truncate">
@@ -398,7 +427,7 @@ const LessonPlanPage: React.FC = () => {
                           key={r.surahNumber}
                           type="button"
                           onClick={() => select(r.surahNumber)}
-                          className="w-full rounded-2xl border border-border/40 bg-background/30 p-3 text-left space-y-1.5"
+                          className="card-frosted w-full rounded-2xl border border-border/50 p-3 text-left space-y-1.5 transition-colors hover:border-primary/40"
                         >
                           <span className="flex items-center justify-between gap-2">
                             <span className="text-sm font-medium text-foreground truncate">
