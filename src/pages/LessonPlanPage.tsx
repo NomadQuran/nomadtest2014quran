@@ -272,7 +272,7 @@ const LessonPlanPage: React.FC = () => {
         />
       )}
 
-      <div className="px-4 pt-4 space-y-4">
+      <div className={cn("px-4 space-y-4", overview && "max-w-lg mx-auto pt-0")}>
         {/* ── Overview: all saved plans + start a new one ───────────────── */}
         {overview && (
           <>
@@ -282,10 +282,10 @@ const LessonPlanPage: React.FC = () => {
                 setPickerMode("learn");
                 setPickerOpen(true);
               }}
-              className="w-full flex items-center gap-3 rounded-2xl border border-border/40 bg-primary/10 p-4 text-left transition-colors active:bg-primary/20"
+              className="card-frosted w-full flex items-center gap-3 rounded-2xl border border-primary/30 p-4 text-left transition-all hover:border-primary/60 hover:-translate-y-0.5"
             >
-              <span className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-primary-foreground shrink-0">
-                <Plus className="w-4 h-4" />
+              <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40 text-primary shrink-0 shadow-soft">
+                <Plus className="w-5 h-5" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-foreground">
@@ -303,10 +303,10 @@ const LessonPlanPage: React.FC = () => {
                 setPickerMode("review");
                 setPickerOpen(true);
               }}
-              className="w-full flex items-center gap-3 rounded-2xl border border-border/40 bg-background/30 p-4 text-left transition-colors active:bg-background/50"
+              className="card-frosted w-full flex items-center gap-3 rounded-2xl border border-border/60 p-4 text-left transition-all hover:border-primary/40 hover:-translate-y-0.5"
             >
-              <span className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/15 text-primary shrink-0">
-                <Trophy className="w-4 h-4" />
+              <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40 text-primary shrink-0 shadow-soft">
+                <Trophy className="w-5 h-5" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-foreground">
