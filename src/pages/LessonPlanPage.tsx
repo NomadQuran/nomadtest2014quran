@@ -226,7 +226,36 @@ const LessonPlanPage: React.FC = () => {
   return (
     <div className="min-h-screen pb-28">
       {overview ? (
-        <Header title="Lesson Plan" subtitle="Your daily memorisation schedules" showBack />
+        <>
+          {/* Course-style hero: back button on its own line, then centered
+              glowing icon + title, matching Learn Arabic / Harakat / 99 Names */}
+          <div className="max-w-lg mx-auto px-4 pt-6">
+            <div className="mb-4">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => navigate(-1)}
+                className="shrink-0 -ml-2 hover:bg-card/40"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+            </div>
+            <div className="flex flex-col items-center text-center mb-6">
+              <div className="relative mb-3">
+                <div className="absolute inset-0 rounded-2xl bg-primary/20 blur-xl" />
+                <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40 flex items-center justify-center shadow-soft">
+                  <CalendarDays className="w-6 h-6 text-primary" />
+                </div>
+              </div>
+              <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                Lesson Plan
+              </h2>
+              <p className="text-sm text-muted-foreground mt-1 max-w-xs">
+                Your daily memorisation schedules
+              </p>
+            </div>
+          </div>
+        </>
       ) : leaguePlan ? (
         <Header
           title={leagueSurah?.englishName ?? "League plan"}
