@@ -70,7 +70,15 @@ const BottomNav: React.FC = () => {
 
 
   return (
-    <nav data-bottom-nav className="fixed bottom-4 left-0 right-0 z-[100] px-4" style={{ touchAction: 'manipulation' }}>
+    <nav
+      data-bottom-nav
+      className={cn(
+        "fixed bottom-4 left-0 right-0 z-[100] px-4",
+        "transition-[opacity,transform] duration-300 ease-out",
+        hidden ? "opacity-0 translate-y-6 pointer-events-none" : "opacity-100 translate-y-0"
+      )}
+      style={{ touchAction: 'manipulation' }}
+    >
       <div 
         className="flex items-center justify-around h-16 max-w-xs mx-auto rounded-2xl border border-border/30 shadow-lg"
         style={{
