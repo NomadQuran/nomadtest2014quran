@@ -18,11 +18,36 @@ const TAB_PATHS = navItems.map((i) => i.path);
 const BottomNav: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [hidden, setHidden] = React.useState(false);
 
   React.useEffect(() => {
     prefetchTabRoutes();
     warmPresetAvatars();
   }, []);
+
+  // Hide the nav when scrolling down, reveal it again on any upward scroll.
+  React.useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const delta = y - lastY;
+      if (y < 64) {
+        setHidden(false);
+      } else if (delta > 6) {
+        setHidden(true);
+      } else if (delta < -6) {
+        setHidden(false);
+      }
+      lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Reset visibility when switching tabs so it never starts hidden.
+  React.useEffect(() => {
+    setHidden(false);
+  }, [location.pathname]);
 
   const currentIdx = TAB_PATHS.indexOf(
     location.pathname.startsWith('/surah') ? '/' : location.pathname
