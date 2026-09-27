@@ -339,7 +339,7 @@ const LessonPlanPage: React.FC = () => {
                       key={p.surahNumber}
                       type="button"
                       onClick={() => select(p.surahNumber)}
-                      className="w-full flex items-center justify-between gap-3 rounded-2xl border border-border/40 bg-background/30 p-3 text-left"
+                      className="card-frosted w-full flex items-center justify-between gap-3 rounded-2xl border border-border/50 p-3 text-left transition-colors hover:border-primary/40"
                     >
                       <span className="min-w-0">
                         <span className="block text-sm font-medium text-foreground truncate">
@@ -427,7 +427,7 @@ const LessonPlanPage: React.FC = () => {
                           key={r.surahNumber}
                           type="button"
                           onClick={() => select(r.surahNumber)}
-                          className="w-full rounded-2xl border border-border/40 bg-background/30 p-3 text-left space-y-1.5"
+                          className="card-frosted w-full rounded-2xl border border-border/50 p-3 text-left space-y-1.5 transition-colors hover:border-primary/40"
                         >
                           <span className="flex items-center justify-between gap-2">
                             <span className="text-sm font-medium text-foreground truncate">
