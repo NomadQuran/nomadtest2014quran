@@ -7,8 +7,10 @@ import {
   Check,
   ChevronDown,
   Download,
+  FolderOpen,
   ListChecks,
   ListRestart,
+  Mic2,
   Pause,
   Play,
   Plus,
@@ -26,6 +28,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -110,6 +119,8 @@ const LessonPlanPage: React.FC = () => {
 
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
   const [planBuilderOpen, setPlanBuilderOpen] = useState(false);
+  const [managePanel, setManagePanel] = useState<"recordings" | "timings" | null>(null);
+  const plansSectionRef = useRef<HTMLDivElement | null>(null);
 
   const surah = selected ? surahMap.get(selected) : undefined;
   const savedPlan = selected != null ? plans[String(selected)] : undefined;
@@ -146,19 +157,21 @@ const LessonPlanPage: React.FC = () => {
   const [exporting, setExporting] = useState(false);
   const importRef = useRef<HTMLInputElement | null>(null);
 
-  const saveToPhone = async (mode: "audio" | "backup") => {
-    if (selected == null || !reviewResult) return;
+  const saveReviewToPhone = async (
+    result: FinalReviewResult,
+    mode: "audio" | "backup",
+  ) => {
     setExporting(true);
     try {
-      const blob = await loadReviewRecording(selected);
+      const blob = await loadReviewRecording(result.surahNumber);
       if (!blob) {
         toast.error("That recording is no longer on this device.");
         return;
       }
       const how =
         mode === "audio"
-          ? await exportRecordingAudio(reviewResult, blob)
-          : await exportReviewPackage(reviewResult, blob);
+          ? await exportRecordingAudio(result, blob)
+          : await exportReviewPackage(result, blob);
       toast.success(how === "shared" ? "Saved to your phone." : "File downloaded.");
     } catch {
       toast.error("Could not save that recording.");
@@ -222,6 +235,19 @@ const LessonPlanPage: React.FC = () => {
   };
 
   const overview = selected == null && selectedLeague == null;
+  const overviewReviews = overview ? listReviewResults() : [];
+  const overviewPlanTotals = list.reduce(
+    (totals, plan) => {
+      const planDays = buildPlanDays(plan);
+      totals.done += planDays.filter((day) => day.completed).length;
+      totals.all += planDays.length;
+      return totals;
+    },
+    { done: 0, all: 0 },
+  );
+  const overviewProgress = overviewPlanTotals.all
+    ? Math.round((overviewPlanTotals.done / overviewPlanTotals.all) * 100)
+    : 0;
 
   return (
     <div className="min-h-screen pb-28">
@@ -276,48 +302,110 @@ const LessonPlanPage: React.FC = () => {
         {/* ── Overview: all saved plans + start a new one ───────────────── */}
         {overview && (
           <>
-            <button
-              type="button"
-              onClick={() => {
-                setPickerMode("learn");
-                setPickerOpen(true);
-              }}
-              className="card-frosted w-full flex items-center gap-3 rounded-2xl border border-primary/30 p-4 text-left transition-all hover:border-primary/60 hover:-translate-y-0.5"
-            >
-              <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40 text-primary shrink-0 shadow-soft">
-                <Plus className="w-5 h-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-foreground">
-                  Learn a surah
-                </span>
-                <span className="block text-[11px] text-muted-foreground">
-                  Pick a surah and a daily pace to study day by day
-                </span>
-              </span>
-            </button>
+            <div className="card-frosted rounded-2xl p-5 border border-border/60 shadow-soft">
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-1">
+                    Plan days
+                  </p>
+                  <p className="text-2xl font-bold tabular-nums text-foreground">
+                    {overviewPlanTotals.done}
+                    <span className="text-muted-foreground/60 font-medium text-lg">
+                      {" / "}{overviewPlanTotals.all}
+                    </span>
+                  </p>
+                </div>
+                <div className="text-right border-l border-border/40 pl-3">
+                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-1">
+                    Final reviews
+                  </p>
+                  <p className="text-2xl font-bold tabular-nums text-foreground">
+                    {overviewReviews.length}
+                  </p>
+                </div>
+              </div>
+              <div className="relative h-1.5 w-full rounded-full bg-muted/40 overflow-hidden">
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-primary to-gold transition-all duration-500"
+                  style={{ width: `${overviewProgress}%` }}
+                />
+              </div>
+              <div className="flex justify-between mt-2 text-[11px] text-muted-foreground/70">
+                <span>Progress</span>
+                <span className="tabular-nums">{overviewProgress}%</span>
+              </div>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setPickerMode("review");
-                setPickerOpen(true);
-              }}
-              className="card-frosted w-full flex items-center gap-3 rounded-2xl border border-border/60 p-4 text-left transition-all hover:border-primary/40 hover:-translate-y-0.5"
-            >
-              <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40 text-primary shrink-0 shadow-soft">
-                <Trophy className="w-5 h-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-foreground">
-                  Final review of a surah
-                </span>
-                <span className="block text-[11px] text-muted-foreground">
-                  Recite the whole surah in one go, then check it ayah by ayah
-                </span>
-              </span>
-            </button>
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-2 px-1">
+                Lesson plan
+              </p>
+              <div className="grid grid-cols-4 gap-2">
+                {[
+                  {
+                    key: "plans",
+                    icon: BookOpen,
+                    label: "Plans",
+                    onClick: () => plansSectionRef.current?.scrollIntoView({ behavior: "smooth" }),
+                  },
+                  {
+                    key: "review",
+                    icon: Trophy,
+                    label: "Final review",
+                    onClick: () => {
+                      setPickerMode("review");
+                      setPickerOpen(true);
+                    },
+                  },
+                  {
+                    key: "recordings",
+                    icon: Mic2,
+                    label: "Recordings",
+                    onClick: () => setManagePanel("recordings"),
+                  },
+                  {
+                    key: "timings",
+                    icon: ListChecks,
+                    label: "Ayah timings",
+                    onClick: () => setManagePanel("timings"),
+                  },
+                ].map(({ key, icon: Icon, label, onClick }) => (
+                  <Button
+                    key={key}
+                    type="button"
+                    variant="outline"
+                    onClick={onClick}
+                    className="card-frosted relative h-auto aspect-square flex-col gap-1.5 rounded-xl border-primary/30 p-2 hover:border-primary/60 hover:bg-card/50"
+                  >
+                    <Icon className="w-6 h-6 text-primary" />
+                    <span className="text-[11px] font-semibold leading-tight whitespace-normal text-center">
+                      {label}
+                    </span>
+                  </Button>
+                ))}
+              </div>
+            </div>
 
+            <div ref={plansSectionRef} className="space-y-3 scroll-mt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setPickerMode("learn");
+                  setPickerOpen(true);
+                }}
+                className="card-frosted w-full h-auto justify-start gap-3 rounded-2xl border-primary/30 p-4 text-left hover:border-primary/60 hover:bg-card/50"
+              >
+                <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/15 border border-primary/40 text-primary shrink-0 shadow-soft">
+                  <Plus className="w-5 h-5" />
+                </span>
+                <span className="min-w-0 flex-1 whitespace-normal">
+                  <span className="block text-sm font-semibold text-foreground">Learn a surah</span>
+                  <span className="block text-[11px] font-normal text-muted-foreground">
+                    Pick a surah and a daily pace to study day by day
+                  </span>
+                </span>
+              </Button>
 
             {list.length === 0 ? (
               <Card className="card-frosted border-border/40 p-6 text-center space-y-2">
@@ -357,20 +445,11 @@ const LessonPlanPage: React.FC = () => {
                 })}
               </Card>
             )}
-
-            {/* Bringing a recording back from the phone's own files */}
-            <Button
-              variant="outline"
-              className="w-full rounded-2xl"
-              onClick={() => importRef.current?.click()}
-            >
-              <Upload className="w-4 h-4 mr-2" /> Restore a recording from my phone
-            </Button>
-
+            </div>
 
             {/* Progress across every saved final review */}
             {(() => {
-              const reviews = listReviewResults();
+              const reviews = overviewReviews;
               if (reviews.length === 0) return null;
               const totals = reviews.reduce(
                 (acc, r) => {
@@ -845,7 +924,7 @@ const LessonPlanPage: React.FC = () => {
                         variant="outline"
                         className="rounded-full"
                         disabled={exporting}
-                        onClick={() => void saveToPhone("audio")}
+                        onClick={() => void saveReviewToPhone(reviewResult, "audio")}
                       >
                         <Download className="w-3.5 h-3.5 mr-1.5" /> Save audio to phone
                       </Button>
@@ -854,7 +933,7 @@ const LessonPlanPage: React.FC = () => {
                         variant="outline"
                         className="rounded-full"
                         disabled={exporting}
-                        onClick={() => void saveToPhone("backup")}
+                        onClick={() => void saveReviewToPhone(reviewResult, "backup")}
                       >
                         <Download className="w-3.5 h-3.5 mr-1.5" /> Save full backup
                       </Button>
@@ -918,6 +997,125 @@ const LessonPlanPage: React.FC = () => {
         }}
         title={pickerMode === "review" ? "Final review of a surah" : "Pick a surah to learn"}
       />
+
+      <Dialog open={managePanel !== null} onOpenChange={(open) => !open && setManagePanel(null)}>
+        <DialogContent className="max-w-sm max-h-[82vh] overflow-y-auto card-frosted">
+          <DialogHeader>
+            <DialogTitle>
+              {managePanel === "recordings" ? "Manage recordings" : "Ayah timings"}
+            </DialogTitle>
+            <DialogDescription>
+              {managePanel === "recordings"
+                ? "Open, save, or restore your full-surah recordings."
+                : "Review or redo the saved ayah markers for each surah."}
+            </DialogDescription>
+          </DialogHeader>
+
+          {overviewReviews.length === 0 ? (
+            <div className="py-8 text-center space-y-2">
+              {managePanel === "recordings" ? (
+                <Mic2 className="w-7 h-7 mx-auto text-muted-foreground" />
+              ) : (
+                <ListChecks className="w-7 h-7 mx-auto text-muted-foreground" />
+              )}
+              <p className="text-sm font-medium text-foreground">Nothing saved yet</p>
+              <p className="text-xs text-muted-foreground">
+                Complete a final review to see it here.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {overviewReviews.map((result) => {
+                const counts = reviewCounts(result);
+                const timedCount = Object.keys(result.ayahTimings ?? {}).length;
+                return (
+                  <Card key={result.surahNumber} className="card-frosted border-border/50 p-3 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-foreground truncate">
+                          {surahMap.get(result.surahNumber)?.englishName}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {managePanel === "recordings"
+                            ? result.hasRecording
+                              ? "Recording saved on this device"
+                              : "Recording unavailable"
+                            : `${timedCount} / ${result.totalAyahs} ayahs timed`}
+                        </p>
+                      </div>
+                      {managePanel === "timings" && (
+                        <span className="text-[11px] font-semibold text-primary shrink-0">
+                          {counts.unmarked === 0 ? "Complete" : "In progress"}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="rounded-full"
+                        onClick={() => {
+                          setManagePanel(null);
+                          navigate(`/plan/${result.surahNumber}/review?from=overview`);
+                        }}
+                      >
+                        <Play className="w-3.5 h-3.5 mr-1.5" /> Open
+                      </Button>
+                      {managePanel === "recordings" && result.hasRecording && (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="rounded-full"
+                            disabled={exporting}
+                            onClick={() => void saveReviewToPhone(result, "audio")}
+                          >
+                            <Download className="w-3.5 h-3.5 mr-1.5" /> Audio
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="rounded-full"
+                            disabled={exporting}
+                            onClick={() => void saveReviewToPhone(result, "backup")}
+                          >
+                            <FolderOpen className="w-3.5 h-3.5 mr-1.5" /> Backup
+                          </Button>
+                        </>
+                      )}
+                      {managePanel === "timings" && result.hasRecording && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="rounded-full"
+                          onClick={() => {
+                            resetReviewMarks(result.surahNumber);
+                            setManagePanel(null);
+                            navigate(`/plan/${result.surahNumber}/review?from=overview`);
+                          }}
+                        >
+                          <ListRestart className="w-3.5 h-3.5 mr-1.5" /> Redo timings
+                        </Button>
+                      )}
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+
+          {managePanel === "recordings" && (
+            <Button
+              variant="outline"
+              className="w-full rounded-xl"
+              onClick={() => importRef.current?.click()}
+            >
+              <Upload className="w-4 h-4 mr-2" /> Restore from phone
+            </Button>
+          )}
+        </DialogContent>
+      </Dialog>
 
 
       <AlertDialog
