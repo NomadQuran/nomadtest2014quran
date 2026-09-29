@@ -251,7 +251,7 @@ const LessonPlanPage: React.FC = () => {
 
   return (
     <div className="min-h-screen pb-28">
-      {overview ? (
+      {homeView ? (
         <>
           {/* Course-style hero: back button on its own line, then centered
               glowing icon + title, matching Learn Arabic / Harakat / 99 Names */}
@@ -282,6 +282,29 @@ const LessonPlanPage: React.FC = () => {
             </div>
           </div>
         </>
+      ) : overview && view ? (
+        <Header
+          title={
+            view === "plans"
+              ? "Your plans"
+              : view === "reviews"
+                ? "Final reviews"
+                : view === "recordings"
+                  ? "Recordings"
+                  : "Ayah timings"
+          }
+          subtitle={
+            view === "plans"
+              ? `${list.length + leaguePlans.length} ${list.length + leaguePlans.length === 1 ? "plan" : "plans"}`
+              : view === "reviews"
+                ? `${overviewReviews.length} ${overviewReviews.length === 1 ? "surah" : "surahs"} reviewed`
+                : view === "recordings"
+                  ? `${overviewReviews.filter((r) => r.hasRecording).length} saved on this device`
+                  : `${overviewReviews.length} ${overviewReviews.length === 1 ? "surah" : "surahs"} with timings`
+          }
+          showBack
+          onBack={() => setSearchParams({}, { replace: true })}
+        />
       ) : leaguePlan ? (
         <Header
           title={leagueSurah?.englishName ?? "League plan"}
@@ -297,6 +320,7 @@ const LessonPlanPage: React.FC = () => {
           onBack={() => select(null)}
         />
       )}
+
 
       <div className={cn("px-4 space-y-4", overview && "max-w-lg mx-auto pt-0")}>
         {/* ── Home: progress card + four action squares ──────────────────── */}
