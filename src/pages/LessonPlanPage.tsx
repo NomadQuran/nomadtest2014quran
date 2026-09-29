@@ -235,7 +235,9 @@ const LessonPlanPage: React.FC = () => {
   };
 
   const overview = selected == null && selectedLeague == null;
+  const homeView = overview && view == null;
   const overviewReviews = overview ? listReviewResults() : [];
+
   const overviewPlanTotals = list.reduce(
     (totals, plan) => {
       const planDays = buildPlanDays(plan);
