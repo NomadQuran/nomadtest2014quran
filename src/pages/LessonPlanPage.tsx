@@ -299,8 +299,8 @@ const LessonPlanPage: React.FC = () => {
       )}
 
       <div className={cn("px-4 space-y-4", overview && "max-w-lg mx-auto pt-0")}>
-        {/* ── Overview: all saved plans + start a new one ───────────────── */}
-        {overview && (
+        {/* ── Home: progress card + four action squares ──────────────────── */}
+        {homeView && (
           <>
             <div className="card-frosted rounded-2xl p-5 border border-border/60 shadow-soft">
               <div className="grid grid-cols-2 gap-3 mb-4">
@@ -342,39 +342,16 @@ const LessonPlanPage: React.FC = () => {
               </p>
               <div className="grid grid-cols-4 gap-2">
                 {[
-                  {
-                    key: "plans",
-                    icon: BookOpen,
-                    label: "Plans",
-                    onClick: () => plansSectionRef.current?.scrollIntoView({ behavior: "smooth" }),
-                  },
-                  {
-                    key: "review",
-                    icon: Trophy,
-                    label: "Final review",
-                    onClick: () => {
-                      setPickerMode("review");
-                      setPickerOpen(true);
-                    },
-                  },
-                  {
-                    key: "recordings",
-                    icon: Mic2,
-                    label: "Recordings",
-                    onClick: () => setManagePanel("recordings"),
-                  },
-                  {
-                    key: "timings",
-                    icon: ListChecks,
-                    label: "Ayah timings",
-                    onClick: () => setManagePanel("timings"),
-                  },
-                ].map(({ key, icon: Icon, label, onClick }) => (
+                  { key: "plans", icon: BookOpen, label: "Plans" },
+                  { key: "reviews", icon: Trophy, label: "Final review" },
+                  { key: "recordings", icon: Mic2, label: "Recordings" },
+                  { key: "timings", icon: ListChecks, label: "Ayah timings" },
+                ].map(({ key, icon: Icon, label }) => (
                   <Button
                     key={key}
                     type="button"
                     variant="outline"
-                    onClick={onClick}
+                    onClick={() => setSearchParams({ view: key })}
                     className="card-frosted relative h-auto aspect-square flex-col gap-1.5 rounded-xl border-primary/30 p-2 hover:border-primary/60 hover:bg-card/50"
                   >
                     <Icon className="w-6 h-6 text-primary" />
@@ -385,27 +362,31 @@ const LessonPlanPage: React.FC = () => {
                 ))}
               </div>
             </div>
+          </>
+        )}
 
-            <div ref={plansSectionRef} className="space-y-3 scroll-mt-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setPickerMode("learn");
-                  setPickerOpen(true);
-                }}
-                className="card-frosted w-full h-auto justify-start gap-3 rounded-2xl border-primary/30 p-4 text-left hover:border-primary/60 hover:bg-card/50"
-              >
-                <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/15 border border-primary/40 text-primary shrink-0 shadow-soft">
-                  <Plus className="w-5 h-5" />
+        {/* ── Plans page: personal plans + league plans ──────────────────── */}
+        {view === "plans" && overview && (
+          <div className="space-y-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setPickerMode("learn");
+                setPickerOpen(true);
+              }}
+              className="card-frosted w-full h-auto justify-start gap-3 rounded-2xl border-primary/30 p-4 text-left hover:border-primary/60 hover:bg-card/50"
+            >
+              <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/15 border border-primary/40 text-primary shrink-0 shadow-soft">
+                <Plus className="w-5 h-5" />
+              </span>
+              <span className="min-w-0 flex-1 whitespace-normal">
+                <span className="block text-sm font-semibold text-foreground">Learn a surah</span>
+                <span className="block text-[11px] font-normal text-muted-foreground">
+                  Pick a surah and a daily pace to study day by day
                 </span>
-                <span className="min-w-0 flex-1 whitespace-normal">
-                  <span className="block text-sm font-semibold text-foreground">Learn a surah</span>
-                  <span className="block text-[11px] font-normal text-muted-foreground">
-                    Pick a surah and a daily pace to study day by day
-                  </span>
-                </span>
-              </Button>
+              </span>
+            </Button>
 
             {list.length === 0 ? (
               <Card className="card-frosted border-border/40 p-6 text-center space-y-2">
@@ -445,94 +426,6 @@ const LessonPlanPage: React.FC = () => {
                 })}
               </Card>
             )}
-            </div>
-
-            {/* Progress across every saved final review */}
-            {(() => {
-              const reviews = overviewReviews;
-              if (reviews.length === 0) return null;
-              const totals = reviews.reduce(
-                (acc, r) => {
-                  const c = reviewCounts(r);
-                  acc.pass += c.pass;
-                  acc.review += c.review;
-                  acc.unmarked += c.unmarked;
-                  acc.total += r.totalAyahs;
-                  return acc;
-                },
-                { pass: 0, review: 0, unmarked: 0, total: 0 },
-              );
-              const passPct = totals.total ? (totals.pass / totals.total) * 100 : 0;
-              const reviewPct = totals.total ? (totals.review / totals.total) * 100 : 0;
-              return (
-                <Card className="card-frosted border-border/40 p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                      <ListChecks className="w-4 h-4 text-primary" />
-                      Final review progress
-                    </h2>
-                    <span className="text-[11px] text-muted-foreground">
-                      {reviews.length} {reviews.length === 1 ? "surah" : "surahs"} reviewed
-                    </span>
-                  </div>
-
-                  {/* Totals across all attempts */}
-                  <div className="space-y-1.5">
-                    <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted/40">
-                      <div className="bg-primary" style={{ width: `${passPct}%` }} />
-                      <div className="bg-destructive/70" style={{ width: `${reviewPct}%` }} />
-                    </div>
-                    <div className="flex flex-wrap gap-2 text-[11px]">
-                      <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary font-medium">
-                        {totals.pass} passed
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-destructive/15 text-destructive font-medium">
-                        {totals.review} need review
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-muted/50 text-muted-foreground font-medium">
-                        {totals.unmarked} unreviewed
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Per-surah breakdown */}
-                  <div className="space-y-1.5">
-                    {reviews.map((r) => {
-                      const c = reviewCounts(r);
-                      const rowPass = r.totalAyahs ? (c.pass / r.totalAyahs) * 100 : 0;
-                      const rowReview = r.totalAyahs ? (c.review / r.totalAyahs) * 100 : 0;
-                      return (
-                        <button
-                          key={r.surahNumber}
-                          type="button"
-                          onClick={() => select(r.surahNumber)}
-                          className="card-frosted w-full rounded-2xl border border-border/50 p-3 text-left space-y-1.5 transition-colors hover:border-primary/40"
-                        >
-                          <span className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-medium text-foreground truncate">
-                              {surahMap.get(r.surahNumber)?.englishName}
-                            </span>
-                            <span className="text-[11px] text-muted-foreground shrink-0">
-                              {new Date(r.completedAt).toLocaleDateString(undefined, {
-                                day: "numeric",
-                                month: "short",
-                              })}
-                            </span>
-                          </span>
-                          <span className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
-                            <span className="bg-primary" style={{ width: `${rowPass}%` }} />
-                            <span className="bg-destructive/70" style={{ width: `${rowReview}%` }} />
-                          </span>
-                          <span className="block text-[11px] text-muted-foreground">
-                            {c.pass} passed · {c.review} need review · {c.unmarked} unreviewed
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </Card>
-              );
-            })()}
 
             {/* Plans set by a league admin */}
             {leaguePlans.length > 0 && (
@@ -572,8 +465,238 @@ const LessonPlanPage: React.FC = () => {
                 })}
               </Card>
             )}
-          </>
+          </div>
         )}
+
+        {/* ── Final reviews page ─────────────────────────────────────────── */}
+        {view === "reviews" && overview && (
+          <div className="space-y-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setPickerMode("review");
+                setPickerOpen(true);
+              }}
+              className="card-frosted w-full h-auto justify-start gap-3 rounded-2xl border-primary/30 p-4 text-left hover:border-primary/60 hover:bg-card/50"
+            >
+              <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/15 border border-primary/40 text-primary shrink-0 shadow-soft">
+                <Sparkles className="w-5 h-5" />
+              </span>
+              <span className="min-w-0 flex-1 whitespace-normal">
+                <span className="block text-sm font-semibold text-foreground">Review a surah</span>
+                <span className="block text-[11px] font-normal text-muted-foreground">
+                  Recite a whole surah in one go, then check it ayah by ayah
+                </span>
+              </span>
+            </Button>
+
+            {overviewReviews.length === 0 ? (
+              <Card className="card-frosted border-border/40 p-6 text-center space-y-2">
+                <Trophy className="w-6 h-6 mx-auto text-muted-foreground" />
+                <p className="text-sm font-medium text-foreground">No final reviews yet</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Record a surah in one go and it will appear here.
+                </p>
+              </Card>
+            ) : (
+              (() => {
+                const reviews = overviewReviews;
+                const totals = reviews.reduce(
+                  (acc, r) => {
+                    const c = reviewCounts(r);
+                    acc.pass += c.pass;
+                    acc.review += c.review;
+                    acc.unmarked += c.unmarked;
+                    acc.total += r.totalAyahs;
+                    return acc;
+                  },
+                  { pass: 0, review: 0, unmarked: 0, total: 0 },
+                );
+                const passPct = totals.total ? (totals.pass / totals.total) * 100 : 0;
+                const reviewPct = totals.total ? (totals.review / totals.total) * 100 : 0;
+                return (
+                  <Card className="card-frosted border-border/40 p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                        <ListChecks className="w-4 h-4 text-primary" />
+                        Final review progress
+                      </h2>
+                      <span className="text-[11px] text-muted-foreground">
+                        {reviews.length} {reviews.length === 1 ? "surah" : "surahs"} reviewed
+                      </span>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted/40">
+                        <div className="bg-primary" style={{ width: `${passPct}%` }} />
+                        <div className="bg-destructive/70" style={{ width: `${reviewPct}%` }} />
+                      </div>
+                      <div className="flex flex-wrap gap-2 text-[11px]">
+                        <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary font-medium">
+                          {totals.pass} passed
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-destructive/15 text-destructive font-medium">
+                          {totals.review} need review
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-muted/50 text-muted-foreground font-medium">
+                          {totals.unmarked} unreviewed
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      {reviews.map((r) => {
+                        const c = reviewCounts(r);
+                        const rowPass = r.totalAyahs ? (c.pass / r.totalAyahs) * 100 : 0;
+                        const rowReview = r.totalAyahs ? (c.review / r.totalAyahs) * 100 : 0;
+                        return (
+                          <button
+                            key={r.surahNumber}
+                            type="button"
+                            onClick={() => select(r.surahNumber)}
+                            className="card-frosted w-full rounded-2xl border border-border/50 p-3 text-left space-y-1.5 transition-colors hover:border-primary/40"
+                          >
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-medium text-foreground truncate">
+                                {surahMap.get(r.surahNumber)?.englishName}
+                              </span>
+                              <span className="text-[11px] text-muted-foreground shrink-0">
+                                {new Date(r.completedAt).toLocaleDateString(undefined, {
+                                  day: "numeric",
+                                  month: "short",
+                                })}
+                              </span>
+                            </span>
+                            <span className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
+                              <span className="bg-primary" style={{ width: `${rowPass}%` }} />
+                              <span
+                                className="bg-destructive/70"
+                                style={{ width: `${rowReview}%` }}
+                              />
+                            </span>
+                            <span className="block text-[11px] text-muted-foreground">
+                              {c.pass} passed · {c.review} need review · {c.unmarked} unreviewed
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </Card>
+                );
+              })()
+            )}
+          </div>
+        )}
+
+        {/* ── Recordings / ayah timings pages ────────────────────────────── */}
+        {(view === "recordings" || view === "timings") && overview && (
+          <div className="space-y-3">
+            {view === "recordings" && (
+              <Button
+                variant="outline"
+                className="card-frosted w-full rounded-2xl border-primary/30 h-12"
+                onClick={() => importRef.current?.click()}
+              >
+                <Upload className="w-4 h-4 mr-2" /> Restore from phone
+              </Button>
+            )}
+
+            {overviewReviews.length === 0 ? (
+              <Card className="card-frosted border-border/40 p-6 text-center space-y-2">
+                {view === "recordings" ? (
+                  <Mic2 className="w-6 h-6 mx-auto text-muted-foreground" />
+                ) : (
+                  <ListChecks className="w-6 h-6 mx-auto text-muted-foreground" />
+                )}
+                <p className="text-sm font-medium text-foreground">Nothing saved yet</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Complete a final review to see it here.
+                </p>
+              </Card>
+            ) : (
+              overviewReviews.map((result) => {
+                const counts = reviewCounts(result);
+                const timedCount = Object.keys(result.ayahTimings ?? {}).length;
+                return (
+                  <Card
+                    key={result.surahNumber}
+                    className="card-frosted border-border/50 p-3 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-foreground truncate">
+                          {surahMap.get(result.surahNumber)?.englishName}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {view === "recordings"
+                            ? result.hasRecording
+                              ? "Recording saved on this device"
+                              : "Recording unavailable"
+                            : `${timedCount} / ${result.totalAyahs} ayahs timed`}
+                        </p>
+                      </div>
+                      {view === "timings" && (
+                        <span className="text-[11px] font-semibold text-primary shrink-0">
+                          {counts.unmarked === 0 ? "Complete" : "In progress"}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="rounded-full"
+                        onClick={() =>
+                          navigate(`/plan/${result.surahNumber}/review?from=overview`)
+                        }
+                      >
+                        <Play className="w-3.5 h-3.5 mr-1.5" /> Open
+                      </Button>
+                      {view === "recordings" && result.hasRecording && (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="rounded-full"
+                            disabled={exporting}
+                            onClick={() => void saveReviewToPhone(result, "audio")}
+                          >
+                            <Download className="w-3.5 h-3.5 mr-1.5" /> Audio
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="rounded-full"
+                            disabled={exporting}
+                            onClick={() => void saveReviewToPhone(result, "backup")}
+                          >
+                            <FolderOpen className="w-3.5 h-3.5 mr-1.5" /> Backup
+                          </Button>
+                        </>
+                      )}
+                      {view === "timings" && result.hasRecording && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="rounded-full"
+                          onClick={() => {
+                            resetReviewMarks(result.surahNumber);
+                            navigate(`/plan/${result.surahNumber}/review?from=overview`);
+                          }}
+                        >
+                          <ListRestart className="w-3.5 h-3.5 mr-1.5" /> Redo timings
+                        </Button>
+                      )}
+                    </div>
+                  </Card>
+                );
+              })
+            )}
+          </div>
+        )}
+
 
         {/* ── Focused view: a league's shared plan ───────────────────────── */}
         {leaguePlan && (
