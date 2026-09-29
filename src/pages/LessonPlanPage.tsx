@@ -119,8 +119,13 @@ const LessonPlanPage: React.FC = () => {
 
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
   const [planBuilderOpen, setPlanBuilderOpen] = useState(false);
-  const [managePanel, setManagePanel] = useState<"recordings" | "timings" | null>(null);
-  const plansSectionRef = useRef<HTMLDivElement | null>(null);
+  // ?view=plans|reviews|recordings|timings opens a dedicated sub-page.
+  const viewParam = searchParams.get("view");
+  const view =
+    viewParam === "plans" || viewParam === "reviews" || viewParam === "recordings" || viewParam === "timings"
+      ? viewParam
+      : null;
+
 
   const surah = selected ? surahMap.get(selected) : undefined;
   const savedPlan = selected != null ? plans[String(selected)] : undefined;
