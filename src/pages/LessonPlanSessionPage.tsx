@@ -424,6 +424,34 @@ const LessonPlanSessionPage: React.FC = () => {
         </div>
 
         <Progress value={(position / total) * 100} className="h-1.5 mt-4 w-full max-w-xl" />
+
+        {position === total && total > 0 && (
+          <div className="mt-4 w-full max-w-xl grid grid-cols-2 gap-3 animate-fade-in">
+            <Button
+              variant="outline"
+              className="h-11 rounded-full"
+              onClick={() => {
+                const q = new URLSearchParams({ range: `${from}-${to}`, day: String(dayNumber) });
+                if (leaguePlanId) q.set("league", leaguePlanId);
+                navigate(`/plan/${surahNumber}/review?${q.toString()}`);
+              }}
+            >
+              <Mic className="w-4 h-4 mr-1.5" /> Review day
+            </Button>
+            <Button
+              className="h-11 rounded-full"
+              disabled={!days.some((d) => d.day === dayNumber + 1)}
+              onClick={() =>
+                navigate(
+                  `/plan/${surahNumber}/day/${dayNumber + 1}${leaguePlanId ? `?league=${leaguePlanId}` : ""}`,
+                )
+              }
+            >
+              {days.some((d) => d.day === dayNumber + 1) ? `Day ${dayNumber + 1}` : "Last day"}
+              <ChevronRight className="w-4 h-4 ml-1" />
+            </Button>
+          </div>
+        )}
       </main>
 
       {/* Bottom controls */}

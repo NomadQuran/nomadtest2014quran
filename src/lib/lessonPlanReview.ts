@@ -110,11 +110,17 @@ const writeMeta = (map: MetaMap) => {
   }
 };
 
-export const getReviewResult = (surahNumber: number): FinalReviewResult | null =>
+/** Key is the surah number, or "surah:from-to" for a daily-plan range review. */
+export type ReviewKey = number | string;
+
+export const getReviewResult = (surahNumber: ReviewKey): FinalReviewResult | null =>
   readMeta()[String(surahNumber)] ?? null;
 
 export const listReviewResults = (): FinalReviewResult[] =>
-  Object.values(readMeta()).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+  Object.entries(readMeta())
+    .filter(([k]) => !k.includes(":"))
+    .map(([, v]) => v)
+    .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
 
 // ── recording blob ──────────────────────────────────────────────────────────
 
@@ -133,7 +139,7 @@ const openDb = (): Promise<IDBDatabase | null> =>
     }
   });
 
-const putBlob = async (surahNumber: number, blob: Blob): Promise<boolean> => {
+const putBlob = async (surahNumber: ReviewKey, blob: Blob): Promise<boolean> => {
   const db = await openDb();
   if (!db) return false;
   return new Promise((resolve) => {
@@ -144,7 +150,7 @@ const putBlob = async (surahNumber: number, blob: Blob): Promise<boolean> => {
   });
 };
 
-export const loadReviewRecording = async (surahNumber: number): Promise<Blob | null> => {
+export const loadReviewRecording = async (surahNumber: ReviewKey): Promise<Blob | null> => {
   const db = await openDb();
   if (!db) return null;
   return new Promise((resolve) => {
@@ -155,7 +161,7 @@ export const loadReviewRecording = async (surahNumber: number): Promise<Blob | n
   });
 };
 
-const deleteBlob = async (surahNumber: number): Promise<void> => {
+const deleteBlob = async (surahNumber: ReviewKey): Promise<void> => {
   const db = await openDb();
   if (!db) return;
   const tx = db.transaction(STORE, "readwrite");
@@ -167,15 +173,16 @@ const deleteBlob = async (surahNumber: number): Promise<void> => {
 export const saveReviewResult = async (
   result: Omit<FinalReviewResult, "hasRecording">,
   recording: Blob | null,
+  key: ReviewKey = result.surahNumber,
 ): Promise<FinalReviewResult> => {
   let stored = false;
   if (recording) {
     void requestPersistentStorage();
-    stored = await putBlob(result.surahNumber, recording);
+    stored = await putBlob(key, recording);
   }
   const map = readMeta();
   const saved: FinalReviewResult = { ...result, hasRecording: stored };
-  map[String(result.surahNumber)] = saved;
+  map[String(key)] = saved;
   writeMeta(map);
   return saved;
 };
@@ -196,7 +203,7 @@ export const requestPersistentStorage = async (): Promise<boolean> => {
 };
 
 
-export const clearReviewResult = async (surahNumber: number): Promise<void> => {
+export const clearReviewResult = async (surahNumber: ReviewKey): Promise<void> => {
   const map = readMeta();
   delete map[String(surahNumber)];
   writeMeta(map);
