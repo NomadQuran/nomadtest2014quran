@@ -1,6 +1,4 @@
 # Roadmap
 
-- [ ] Add lesson-plan progress overview
-- [ ] Add four dashboard actions
-- [ ] Add recording management panel
-- [ ] Add ayah-timing management panel
+- [x] Lesson-plan progress overview
+- [x] Four dashboard squares open dedicated pages (plans, final review, recordings, ayah timings)
