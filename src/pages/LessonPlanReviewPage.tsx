@@ -943,7 +943,7 @@ const LessonPlanReviewPage: React.FC = () => {
 
               <div className="mb-2 flex items-center justify-center gap-2 px-1 text-xs text-muted-foreground">
                 <span>
-                  Ayah {current} · {current - first + 1} of {total}
+                  {isRange ? `Ayah ${current} · ${current - first + 1} of ${total}` : `Ayah ${current} of ${total}`}
                 </span>
                 {timingsComplete && (
                   <button
