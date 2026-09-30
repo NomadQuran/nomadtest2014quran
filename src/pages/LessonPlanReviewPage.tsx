@@ -91,8 +91,16 @@ const LessonPlanReviewPage: React.FC = () => {
   // ?from=overview means the review was started straight from the lesson plan
   // overview card — backing out returns there, not the pace builder.
   const [searchParams] = useSearchParams();
-  const backTarget =
-    searchParams.get("from") === "overview" ? "/plan" : `/plan?surah=${surahNumber}`;
+  // ?range=from-to&day=N reviews only one daily plan's ayahs.
+  const rangeMatch = /^(\d+)-(\d+)$/.exec(searchParams.get("range") || "");
+  const rangeDay = searchParams.get("day");
+  const rangeLeague = searchParams.get("league");
+  const isRange = !!rangeMatch;
+  const backTarget = isRange && rangeDay
+    ? `/plan/${surahNumber}/day/${rangeDay}${rangeLeague ? `?league=${rangeLeague}` : ""}`
+    : searchParams.get("from") === "overview"
+      ? "/plan"
+      : `/plan?surah=${surahNumber}`;
   useHideBottomNav(true);
 
   const surah = surahMap.get(surahNumber);
@@ -129,7 +137,10 @@ const LessonPlanReviewPage: React.FC = () => {
   const restoredUrlRef = useRef<string | null>(null);
 
   // ── Comparing ─────────────────────────────────────────────────────────
-  const [current, setCurrent] = useState(1);
+  const [current, setCurrent] = useState(() => {
+    const m = /^(\d+)-/.exec(new URLSearchParams(window.location.search).get("range") || "");
+    return m ? Number(m[1]) : 1;
+  });
   const [marks, setMarks] = useState<Record<number, AyahMark>>({});
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
@@ -158,7 +169,11 @@ const LessonPlanReviewPage: React.FC = () => {
 
 
 
-  const total = surah?.numberOfAyahs ?? 0;
+  const surahAyahCount = surah?.numberOfAyahs ?? 0;
+  const first = rangeMatch ? Math.max(1, Number(rangeMatch[1])) : 1;
+  const last = rangeMatch ? Math.min(surahAyahCount, Number(rangeMatch[2])) : surahAyahCount;
+  const total = Math.max(0, last - first + 1);
+  const reviewKey = isRange ? `${surahNumber}:${first}-${last}` : surahNumber;
 
   useEffect(() => {
     if (useTajweed && surahNumber) prefetchTajweedData(surahNumber);
@@ -168,7 +183,7 @@ const LessonPlanReviewPage: React.FC = () => {
   useEffect(() => {
     if (!surahNumber) return;
     let cancelled = false;
-    const saved = getReviewResult(surahNumber);
+    const saved = getReviewResult(reviewKey);
     if (!saved) return;
     setMarks(saved.marks || {});
     setSavedAt(saved.completedAt);
@@ -176,9 +191,8 @@ const LessonPlanReviewPage: React.FC = () => {
     const savedTimings = saved.ayahTimings || {};
     setTimings(savedTimings);
     // Only follow the recording automatically when every ayah has a timing.
-    const surahTotal = surahMap.get(surahNumber)?.numberOfAyahs ?? 0;
-    let complete = surahTotal > 0;
-    for (let n = 1; n <= surahTotal; n += 1) {
+    let complete = total > 0;
+    for (let n = first; n <= last; n += 1) {
       if (!savedTimings[n]) {
         complete = false;
         break;
@@ -186,7 +200,7 @@ const LessonPlanReviewPage: React.FC = () => {
     }
     setAutoFollow(complete);
     if (!saved.hasRecording) return;
-    void loadReviewRecording(surahNumber).then((blob) => {
+    void loadReviewRecording(reviewKey).then((blob) => {
       if (cancelled || !blob) return;
       const url = URL.createObjectURL(blob);
       restoredUrlRef.current = url;
@@ -284,9 +298,10 @@ const LessonPlanReviewPage: React.FC = () => {
           ayahTimings: nextTimings ?? timings,
         },
         takeBlobRef.current,
+        reviewKey,
       );
     },
-    [surahNumber, total, takeLength, savedAt, timings],
+    [surahNumber, total, takeLength, savedAt, timings, reviewKey],
   );
 
   const startRecording = useCallback(async () => {
@@ -337,14 +352,14 @@ const LessonPlanReviewPage: React.FC = () => {
     setRecordingState("idle");
     setPhase("record");
     setMarks({});
-    setCurrent(1);
+    setCurrent(first);
     setSavedAt(null);
     setTimings({});
     setAutoFollow(false);
     setSegmentMode(false);
     segStartRef.current = 0;
-    void clearReviewResult(surahNumber);
-  }, [surahNumber]);
+    void clearReviewResult(reviewKey);
+  }, [reviewKey, first]);
 
   const ensureAudio = useCallback((): HTMLAudioElement | null => {
     if (!takeUrl) return null;
@@ -530,7 +545,7 @@ const LessonPlanReviewPage: React.FC = () => {
   /** Move to an ayah by hand; jumps the recording there once it has a timing. */
   const goToAyah = useCallback(
     (n: number) => {
-      const clamped = Math.max(1, Math.min(total || 1, n));
+      const clamped = Math.max(first, Math.min(last || first, n));
       manualJumpRef.current = Date.now();
       setCurrent(clamped);
       const timing = timings[clamped];
@@ -541,7 +556,7 @@ const LessonPlanReviewPage: React.FC = () => {
         segStartRef.current = audioRef.current?.currentTime ?? position;
       }
     },
-    [total, timings, seekTo, position],
+    [first, last, timings, seekTo, position],
   );
 
   /** Mark the ayah on screen. Tapping the same mark again clears it. */
@@ -561,7 +576,7 @@ const LessonPlanReviewPage: React.FC = () => {
       // is locked: marking pass/needs-work only changes the verdict, never the
       // timestamps (re-timing is done via "Redo ayah timings" or re-recording).
       let timingsComplete = total > 0;
-      for (let i = 1; i <= total; i += 1) {
+      for (let i = first; i <= last; i += 1) {
         if (!timings[i]) {
           timingsComplete = false;
           break;
@@ -579,13 +594,13 @@ const LessonPlanReviewPage: React.FC = () => {
       setMarks(nextMarks);
       if (nextTimings !== timings) setTimings(nextTimings);
       // Only a pass moves on; "needs work" stays so the ayah can be re-recorded.
-      if (!clearing && mark === "pass") setCurrent((c) => (c === n ? Math.min(total, c + 1) : c));
+      if (!clearing && mark === "pass") setCurrent((c) => (c === n ? Math.min(last, c + 1) : c));
 
       if (timingsComplete) setAutoFollow(true);
 
       persist(nextMarks, nextTimings);
     },
-    [total, persist, marks, timings, position, autoFollow],
+    [first, last, total, persist, marks, timings, position, autoFollow],
   );
 
   // ── Re-recording one ayah inside the full take ─────────────────────────
@@ -734,6 +749,7 @@ const LessonPlanReviewPage: React.FC = () => {
           ayahTimings: nextTimings,
         },
         result.blob,
+        reviewKey,
       );
       closeReRecord();
       toast.success(`Ayah ${current} replaced in your recording.`);
@@ -742,7 +758,7 @@ const LessonPlanReviewPage: React.FC = () => {
     } finally {
       setSplicing(false);
     }
-  }, [timings, current, savedAt, surahNumber, total, marks, closeReRecord]);
+  }, [timings, current, savedAt, surahNumber, total, marks, closeReRecord, reviewKey]);
 
 
   const row = useMemo(() => ayahs.find((a) => a.number === current), [ayahs, current]);
@@ -754,9 +770,9 @@ const LessonPlanReviewPage: React.FC = () => {
   const currentMark = marks[current];
   const timingsComplete = useMemo(() => {
     if (!total) return false;
-    for (let n = 1; n <= total; n += 1) if (!timings[n]) return false;
+    for (let n = first; n <= last; n += 1) if (!timings[n]) return false;
     return true;
-  }, [total, timings]);
+  }, [total, first, last, timings]);
 
   if (!surah) {
     return (
@@ -865,10 +881,12 @@ const LessonPlanReviewPage: React.FC = () => {
           <Card className="card-frosted border-primary/30 p-6 w-full max-w-xl space-y-4 text-center">
             <div className="space-y-1">
               <h2 className="text-base font-semibold text-foreground">
-                Recite {surah.englishName} from memory
+                {isRange
+                  ? `Recite ayahs ${first}–${last} from memory`
+                  : `Recite ${surah.englishName} from memory`}
               </h2>
               <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Record the whole surah in one go — all {total} ayahs, without stopping. Your
+                Record {isRange ? "this day's ayahs" : "the whole surah"} in one go — all {total} ayahs, without stopping. Your
                 recording stays on this device.
               </p>
             </div>
@@ -925,7 +943,7 @@ const LessonPlanReviewPage: React.FC = () => {
 
               <div className="mb-2 flex items-center justify-center gap-2 px-1 text-xs text-muted-foreground">
                 <span>
-                  Ayah {current} of {total}
+                  Ayah {current} · {current - first + 1} of {total}
                 </span>
                 {timingsComplete && (
                   <button
@@ -979,7 +997,7 @@ const LessonPlanReviewPage: React.FC = () => {
               </div>
               {markersOpen && (
                 <div className="mb-3 flex flex-wrap gap-1.5 justify-center px-1 animate-fade-in">
-                {Array.from({ length: total }, (_, i) => i + 1).map((n) => {
+                {Array.from({ length: total }, (_, i) => i + first).map((n) => {
                   const mark = marks[n];
                   return (
                     <button
@@ -1140,7 +1158,7 @@ const LessonPlanReviewPage: React.FC = () => {
                   variant="outline"
                   size="icon"
                   className="h-11 w-11 rounded-full shrink-0"
-                  disabled={current <= 1}
+                  disabled={current <= first}
                   onClick={() => goToAyah(current - 1)}
                   aria-label="Previous ayah"
                 >
@@ -1160,7 +1178,7 @@ const LessonPlanReviewPage: React.FC = () => {
                   variant="outline"
                   size="icon"
                   className="h-11 w-11 rounded-full shrink-0"
-                  disabled={current >= total}
+                  disabled={current >= last}
                   onClick={() => goToAyah(current + 1)}
                   aria-label="Next ayah"
                 >
