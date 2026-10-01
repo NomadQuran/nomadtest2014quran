@@ -1111,10 +1111,14 @@ const LessonPlanReviewPage: React.FC = () => {
                   size="sm"
                   className={cn(
                     "rounded-full px-3 h-9 text-xs bg-transparent",
-                    currentMark === "pass" &&
-                      "bg-green-600 text-white border border-green-600 hover:bg-green-600",
+                    currentMark === "pass"
+                      ? "bg-green-600 text-white border border-green-600 hover:bg-green-600"
+                      : "hover:bg-transparent",
                   )}
-                  onClick={() => setMark(current, "pass")}
+                  onClick={(event) => {
+                    event.currentTarget.blur();
+                    setMark(current, "pass");
+                  }}
                 >
                   <Check className="w-3.5 h-3.5 mr-1" />
                   {currentMark === "pass" ? "Passed" : "It matched"}
@@ -1133,10 +1137,14 @@ const LessonPlanReviewPage: React.FC = () => {
                   size="sm"
                   className={cn(
                     "rounded-full px-3 h-9 text-xs bg-transparent",
-                    currentMark === "review" &&
-                      "bg-red-600 text-white border border-red-600 hover:bg-red-600",
+                    currentMark === "review"
+                      ? "bg-red-600 text-white border border-red-600 hover:bg-red-600"
+                      : "hover:bg-transparent",
                   )}
-                  onClick={() => setMark(current, "review")}
+                  onClick={(event) => {
+                    event.currentTarget.blur();
+                    setMark(current, "review");
+                  }}
                 >
                   <AlertTriangle className="w-3.5 h-3.5 mr-1" />
                   {currentMark === "review" ? "Needs review" : "Needs work"}
