@@ -18,6 +18,8 @@ import {
   Sparkles,
   Trash2,
   Trophy,
+  Mic as DayMic,
+  RotateCcw as DayRedo,
   Upload,
 } from "lucide-react";
 
@@ -209,6 +211,7 @@ const LessonPlanPage: React.FC = () => {
   }, [savedPlan]);
 
   const days = useMemo(() => (savedPlan ? buildPlanDays(savedPlan) : []), [savedPlan]);
+  const [dayReviewTick, setDayReviewTick] = useState(0);
   const doneCount = days.filter((d) => d.completed).length;
   const pct = days.length ? Math.round((doneCount / days.length) * 100) : 0;
   const nextDay = days.find((d) => !d.completed);
@@ -975,6 +978,69 @@ const LessonPlanPage: React.FC = () => {
                   })}
                 </div>
               </Card>
+            )}
+
+            {/* Day reviews — one card per day */}
+            {savedPlan && selected != null && days.length > 0 && (
+              <div className="space-y-2" key={`day-reviews-${dayReviewTick}`}>
+                <h2 className="text-sm font-semibold text-foreground px-1">Day reviews</h2>
+                {days.map((d) => {
+                  const key = `${selected}:${d.from}-${d.to}`;
+                  const r = getReviewResult(key);
+                  const url = `/plan/${selected}/review?range=${d.from}-${d.to}&day=${d.day}`;
+                  const c = r ? reviewCounts(r) : null;
+                  return (
+                    <Card key={key} className="card-frosted border-border/40 p-3 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-foreground">
+                            Day {d.day} · Ayahs {d.from}–{d.to}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {r
+                              ? `${new Date(r.completedAt).toLocaleDateString()} · ${c!.pass} matched · ${c!.review} needs work`
+                              : "Not reviewed yet"}
+                          </p>
+                        </div>
+                      </div>
+                      {r ? (
+                        <div className="grid grid-cols-3 gap-2">
+                          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate(url)}>
+                            <Play className="w-3.5 h-3.5 mr-1" /> Open
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-xs"
+                            onClick={() => {
+                              resetReviewMarks(key);
+                              navigate(url);
+                            }}
+                          >
+                            <DayRedo className="w-3.5 h-3.5 mr-1" /> Timings
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-xs"
+                            onClick={async () => {
+                              await clearReviewResult(key);
+                              setDayReviewTick((t) => t + 1);
+                              navigate(url);
+                            }}
+                          >
+                            <DayMic className="w-3.5 h-3.5 mr-1" /> Rerecord
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button size="sm" variant="outline" className="w-full text-xs" onClick={() => navigate(url)}>
+                          <DayMic className="w-3.5 h-3.5 mr-1" /> Record day review
+                        </Button>
+                      )}
+                    </Card>
+                  );
+                })}
+              </div>
             )}
 
             {/* All days ticked off → the final review of the whole surah */}

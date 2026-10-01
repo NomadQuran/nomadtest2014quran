@@ -215,7 +215,7 @@ export const clearReviewResult = async (surahNumber: ReviewKey): Promise<void> =
  * timing, so the learner can re-mark the whole surah in one pass without
  * having to record again.
  */
-export const resetReviewMarks = (surahNumber: number): void => {
+export const resetReviewMarks = (surahNumber: ReviewKey): void => {
   const map = readMeta();
   const existing = map[String(surahNumber)];
   if (!existing) return;
