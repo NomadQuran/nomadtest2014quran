@@ -444,6 +444,7 @@ const LessonPlanSessionPage: React.FC = () => {
               onClick={() =>
                 navigate(
                   `/plan/${surahNumber}/day/${dayNumber + 1}${leaguePlanId ? `?league=${leaguePlanId}` : ""}`,
+                  { replace: true },
                 )
               }
             >
