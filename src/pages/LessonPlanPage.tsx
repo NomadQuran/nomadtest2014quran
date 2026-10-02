@@ -133,6 +133,8 @@ const LessonPlanPage: React.FC = () => {
   const [planBuilderOpen, setPlanBuilderOpen] = useState(false);
   // ?view=plans|reviews|recordings|timings opens a dedicated sub-page.
   const viewParam = searchParams.get("view");
+  // ?focus=review shows only the saved final-review card for the selected surah.
+  const reviewOnly = searchParams.get("focus") === "review";
   const view =
     viewParam === "plans" || viewParam === "reviews" || viewParam === "recordings" || viewParam === "timings"
       ? viewParam
@@ -335,9 +337,9 @@ const LessonPlanPage: React.FC = () => {
       ) : (
         <Header
           title={surah?.englishName ?? "Lesson Plan"}
-          subtitle={savedPlan ? `${doneCount} / ${days.length} days done` : "Set up this plan"}
+          subtitle={reviewOnly ? "Final review" : savedPlan ? `${doneCount} / ${days.length} days done` : "Set up this plan"}
           showBack
-          onBack={() => select(null)}
+          onBack={() => (reviewOnly ? goBack(() => setSearchParams({ view: "reviews" })) : select(null))}
         />
       )}
 
@@ -598,7 +600,7 @@ const LessonPlanPage: React.FC = () => {
                           <button
                             key={r.surahNumber}
                             type="button"
-                            onClick={() => select(r.surahNumber)}
+                            onClick={() => { setSelected(r.surahNumber); setSelectedLeague(null); setSearchParams({ surah: String(r.surahNumber), focus: "review" }); }}
                             className="card-frosted w-full rounded-2xl border border-border/50 p-3 text-left space-y-1.5 transition-colors hover:border-primary/40"
                           >
                             <span className="flex items-center justify-between gap-2">
@@ -836,6 +838,7 @@ const LessonPlanPage: React.FC = () => {
         {/* ── Focused view: one surah only ───────────────────────────────── */}
         {!overview && selected != null && (
           <>
+            {!reviewOnly && (<>
             {/* Build / adjust the plan for this surah — collapsed by default */}
             {planBuilderOpen ? (
               <Card className="card-frosted border-border/40 p-4 space-y-4">
@@ -1074,6 +1077,7 @@ const LessonPlanPage: React.FC = () => {
               </button>
             )}
 
+            </>)}
             {/* Saved final-review result: date, recording, ayah checks, retry */}
             {reviewResult && (
               <Card className="card-frosted p-4 space-y-3">
