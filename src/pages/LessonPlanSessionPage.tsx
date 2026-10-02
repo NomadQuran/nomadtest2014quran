@@ -322,7 +322,7 @@ const LessonPlanSessionPage: React.FC = () => {
     <div className="min-h-screen flex flex-col">
       {/* Header */}
       <div className="flex items-center gap-3 p-4 border-b border-border/40 bg-card/80 backdrop-blur-md sticky top-0 z-20">
-        <Button variant="ghost" size="icon" onClick={() => navigate(leaguePlanId ? `/plan?league=${leaguePlanId}` : `/plan?surah=${surahNumber}`)} aria-label="Back">
+        <Button variant="ghost" size="icon" onClick={() => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate(leaguePlanId ? `/plan?league=${leaguePlanId}` : `/plan?surah=${surahNumber}`))} aria-label="Back">
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <div className="flex-1 min-w-0">

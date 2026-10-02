@@ -101,18 +101,28 @@ const LessonPlanPage: React.FC = () => {
   const { leaguePlans, toggleDay: toggleLeagueDay } = useLeagueLessonPlans();
   const [selectedLeague, setSelectedLeague] = useState<string | null>(searchParams.get("league"));
 
-  // Keep the URL in step so the day session's back arrow returns here.
+  // Each screen change is a history step, so back returns to the previous screen.
   const select = (n: number | null) => {
     setSelected(n);
     setSelectedLeague(null);
-    if (n == null) setSearchParams({}, { replace: true });
-    else setSearchParams({ surah: String(n) }, { replace: true });
+    if (n == null) setSearchParams({});
+    else setSearchParams({ surah: String(n) });
   };
   const selectLeaguePlan = (id: string | null) => {
     setSelectedLeague(id);
     setSelected(null);
-    if (id == null) setSearchParams({}, { replace: true });
-    else setSearchParams({ league: id }, { replace: true });
+    if (id == null) setSearchParams({});
+    else setSearchParams({ league: id });
+  };
+  // Follow the URL when the browser/back arrow moves through history.
+  useEffect(() => {
+    const s = Number(searchParams.get("surah"));
+    setSelected(s >= 1 && s <= 114 ? s : null);
+    setSelectedLeague(searchParams.get("league"));
+  }, [searchParams]);
+  const goBack = (fallback: () => void) => {
+    if ((window.history.state?.idx ?? 0) > 0) navigate(-1);
+    else fallback();
   };
   const [pace, setPace] = useState(5);
   const [pickerOpen, setPickerOpen] = useState(false);
