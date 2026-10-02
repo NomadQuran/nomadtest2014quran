@@ -29,15 +29,19 @@ const lazyWithReload = <T extends ComponentType<unknown>>(loader: () => Promise<
       return mod;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      const isChunkError = /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(message);
       if (
         typeof window !== 'undefined' &&
-        message.includes('Failed to fetch dynamically imported module') &&
+        isChunkError &&
         sessionStorage.getItem('nomad-lazy-import-reload') !== '1'
       ) {
         sessionStorage.setItem('nomad-lazy-import-reload', '1');
-        window.location.reload();
+        const w = window as unknown as { __nqRecover?: (force: boolean) => void };
+        if (w.__nqRecover) w.__nqRecover(true);
+        else window.location.reload();
         return new Promise<never>(() => undefined);
       }
+      // Falls through to RootErrorBoundary, which shows a Reload button.
       throw error;
     }
   });
