@@ -21,6 +21,7 @@ import {
   Mic as DayMic,
   RotateCcw as DayRedo,
   Upload,
+  Info,
 } from "lucide-react";
 
 import ShareRecitationDialog from "@/components/social/ShareRecitationDialog";
