@@ -563,36 +563,38 @@ const LessonPlanPage: React.FC = () => {
                 const passPct = totals.total ? (totals.pass / totals.total) * 100 : 0;
                 const reviewPct = totals.total ? (totals.review / totals.total) * 100 : 0;
                 return (
-                  <Card className="card-frosted border-border/40 p-4 space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <h2 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                        <ListChecks className="w-4 h-4 text-primary" />
-                        Final review progress
-                      </h2>
-                      <span className="text-[11px] text-muted-foreground">
-                        {reviews.length} {reviews.length === 1 ? "surah" : "surahs"} reviewed
-                      </span>
+                  <Card className="card-frosted p-4 space-y-3">
+                    <div className="flex items-start gap-2">
+                      <Trophy className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-foreground">Final review progress</p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {reviews.length} {reviews.length === 1 ? "surah" : "surahs"} · {totals.total} ayahs reviewed
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="space-y-1.5">
-                      <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted/40">
+                    <div className="rounded-xl border border-border/40 bg-background/30 p-3 space-y-2.5">
+                      <div className="flex items-baseline justify-between">
+                        <span className="text-[11px] uppercase tracking-wider text-muted-foreground">Overall</span>
+                        <span className="text-lg font-semibold text-foreground tabular-nums">
+                          {Math.round(passPct)}%
+                          <span className="ml-1 text-[11px] font-normal text-muted-foreground">matched</span>
+                        </span>
+                      </div>
+                      <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
                         <div className="bg-primary" style={{ width: `${passPct}%` }} />
-                        <div className="bg-destructive/70" style={{ width: `${reviewPct}%` }} />
+                        <div className="bg-destructive" style={{ width: `${reviewPct}%` }} />
                       </div>
-                      <div className="flex flex-wrap gap-2 text-[11px]">
-                        <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary font-medium">
-                          {totals.pass} passed
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full bg-destructive/15 text-destructive font-medium">
-                          {totals.review} need review
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full bg-muted/50 text-muted-foreground font-medium">
-                          {totals.unmarked} unreviewed
-                        </span>
+                      <div className="grid grid-cols-3 text-center">
+                        <div><p className="text-base font-semibold text-primary tabular-nums">{totals.pass}</p><p className="text-[10px] text-muted-foreground">Matched</p></div>
+                        <div className="border-x border-border/30"><p className="text-base font-semibold text-destructive tabular-nums">{totals.review}</p><p className="text-[10px] text-muted-foreground">Need review</p></div>
+                        <div><p className="text-base font-semibold text-foreground tabular-nums">{totals.unmarked}</p><p className="text-[10px] text-muted-foreground">Unchecked</p></div>
                       </div>
                     </div>
 
-                    <div className="space-y-1.5">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-1 pt-1">Surahs</p>
+                    <div className="rounded-xl border border-border/40 bg-background/30 divide-y divide-border/30 overflow-hidden">
                       {reviews.map((r) => {
                         const c = reviewCounts(r);
                         const rowPass = r.totalAyahs ? (c.pass / r.totalAyahs) * 100 : 0;
@@ -602,29 +604,32 @@ const LessonPlanPage: React.FC = () => {
                             key={r.surahNumber}
                             type="button"
                             onClick={() => { setSelected(r.surahNumber); setSelectedLeague(null); setSearchParams({ surah: String(r.surahNumber), focus: "review" }); }}
-                            className="card-frosted w-full rounded-2xl border border-border/50 p-3 text-left space-y-1.5 transition-colors hover:border-primary/40"
+                            className="w-full flex items-center gap-3 p-3 text-left transition-colors active:bg-background/40"
                           >
-                            <span className="flex items-center justify-between gap-2">
-                              <span className="text-sm font-medium text-foreground truncate">
-                                {surahMap.get(r.surahNumber)?.englishName}
+                            <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary/10 text-primary text-xs font-semibold tabular-nums shrink-0">
+                              {r.surahNumber}
+                            </span>
+                            <span className="min-w-0 flex-1 space-y-1.5">
+                              <span className="flex items-baseline justify-between gap-2">
+                                <span className="text-sm font-semibold text-foreground truncate">
+                                  {surahMap.get(r.surahNumber)?.englishName}
+                                </span>
+                                <span className="text-sm font-semibold text-foreground tabular-nums shrink-0">
+                                  {Math.round(rowPass)}%
+                                </span>
                               </span>
-                              <span className="text-[11px] text-muted-foreground shrink-0">
-                                {new Date(r.completedAt).toLocaleDateString(undefined, {
-                                  day: "numeric",
-                                  month: "short",
-                                })}
+                              <span className="flex h-1 w-full overflow-hidden rounded-full bg-muted/40">
+                                <span className="bg-primary" style={{ width: `${rowPass}%` }} />
+                                <span className="bg-destructive" style={{ width: `${rowReview}%` }} />
+                              </span>
+                              <span className="flex justify-between text-[10px] text-muted-foreground tabular-nums">
+                                <span>{c.pass}/{r.totalAyahs} matched{c.review ? ` · ${c.review} need review` : ""}</span>
+                                <span>
+                                  {new Date(r.completedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
+                                </span>
                               </span>
                             </span>
-                            <span className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
-                              <span className="bg-primary" style={{ width: `${rowPass}%` }} />
-                              <span
-                                className="bg-destructive/70"
-                                style={{ width: `${rowReview}%` }}
-                              />
-                            </span>
-                            <span className="block text-[11px] text-muted-foreground">
-                              {c.pass} passed · {c.review} need review · {c.unmarked} unreviewed
-                            </span>
+                            <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
                           </button>
                         );
                       })}
