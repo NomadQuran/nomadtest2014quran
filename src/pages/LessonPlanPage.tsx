@@ -842,11 +842,26 @@ const LessonPlanPage: React.FC = () => {
             {!reviewOnly && (<>
             {/* Build / adjust the plan for this surah — collapsed by default */}
             {planBuilderOpen ? (
-              <Card className="card-frosted border-border/40 p-4 space-y-4">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-muted-foreground">Ayahs per day</span>
-                    <span className="text-sm font-semibold text-foreground">{pace}</span>
+              <Card className="card-frosted p-4 space-y-3">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-foreground">
+                      {savedPlan ? "Update plan" : "Build my plan"}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {surah?.englishName ?? ""} · choose your daily pace
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-border/40 bg-background/30 p-3 space-y-3">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground">Daily pace</span>
+                    <span className="text-lg font-semibold text-foreground tabular-nums">
+                      {pace}
+                      <span className="ml-1 text-[11px] font-normal text-muted-foreground">ayahs / day</span>
+                    </span>
                   </div>
                   <Slider
                     value={[Math.min(pace, maxPace)]}
@@ -855,45 +870,50 @@ const LessonPlanPage: React.FC = () => {
                     step={1}
                     onValueChange={([v]) => setPace(v)}
                   />
-                  <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                    <CalendarDays className="w-3 h-3" />
-                    {previewDays} day{previewDays === 1 ? "" : "s"} to finish{" "}
-                    {surah?.englishName ?? ""}
-                  </p>
+                  <div className="grid grid-cols-3 text-center pt-1">
+                    <div><p className="text-base font-semibold text-primary tabular-nums">{pace}</p><p className="text-[10px] text-muted-foreground">Per day</p></div>
+                    <div className="border-x border-border/30"><p className="text-base font-semibold text-foreground tabular-nums">{previewDays}</p><p className="text-[10px] text-muted-foreground">Days</p></div>
+                    <div><p className="text-base font-semibold text-foreground tabular-nums">{maxPace}</p><p className="text-[10px] text-muted-foreground">Ayahs total</p></div>
+                  </div>
                 </div>
 
-                <div className="flex gap-2">
-                  <Button
-                    variant="ghost"
-                    className="flex-1 h-11 rounded-full"
-                    onClick={() => setPlanBuilderOpen(false)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    className="flex-1 h-11 rounded-full"
-                    onClick={() => {
-                      createPlan(selected, pace);
-                      toast.success(
-                        savedPlan ? "Plan updated" : `Plan created — ${previewDays} days`,
-                      );
-                      setPlanBuilderOpen(false);
-                    }}
-                  >
-                    <Sparkles className="w-4 h-4 mr-2" />
-                    {savedPlan ? "Update plan" : "Build my plan"}
-                  </Button>
-                </div>
+                <Button
+                  className="w-full h-11 rounded-xl"
+                  onClick={() => {
+                    createPlan(selected, pace);
+                    toast.success(
+                      savedPlan ? "Plan updated" : `Plan created — ${previewDays} days`,
+                    );
+                    setPlanBuilderOpen(false);
+                  }}
+                >
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  {savedPlan ? "Update plan" : "Build my plan"}
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setPlanBuilderOpen(false)}
+                  className="mx-auto flex items-center text-xs text-muted-foreground hover:text-foreground py-1"
+                >
+                  Cancel
+                </button>
               </Card>
             ) : (
               <button
                 type="button"
                 onClick={() => setPlanBuilderOpen(true)}
-                className="w-full flex items-center justify-between gap-3 rounded-2xl border border-border/40 bg-background/30 p-4 text-left transition-colors active:bg-background/50"
+                className="card-frosted w-full flex items-center gap-3 rounded-2xl border border-border/40 p-3.5 text-left transition-colors active:bg-background/50"
               >
-                <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary/10 text-primary shrink-0">
                   <Sparkles className="w-4 h-4" />
-                  {savedPlan ? "Update plan" : "Build my plan"}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-foreground">
+                    {savedPlan ? "Update plan" : "Build my plan"}
+                  </span>
+                  <span className="block text-[11px] text-muted-foreground">
+                    {pace} ayahs / day · {previewDays} day{previewDays === 1 ? "" : "s"}
+                  </span>
                 </span>
                 <ChevronDown className="w-4 h-4 text-muted-foreground" />
               </button>
