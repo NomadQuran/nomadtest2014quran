@@ -1080,7 +1080,7 @@ const LessonPlanPage: React.FC = () => {
 
             </>)}
             {/* Saved final-review result: date, recording, ayah checks, retry */}
-            {reviewResult && (
+            {reviewOnly && reviewResult && (
               <Card className="card-frosted p-4 space-y-3">
                 <div className="flex items-start gap-2">
                   <Trophy className="w-4 h-4 text-primary shrink-0 mt-0.5" />
