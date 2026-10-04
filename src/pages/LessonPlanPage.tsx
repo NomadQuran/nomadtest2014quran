@@ -1044,65 +1044,74 @@ const LessonPlanPage: React.FC = () => {
 
             {/* Day reviews — one card per day */}
             {savedPlan && selected != null && days.length > 0 && (
-              <div className="space-y-2" key={`day-reviews-${dayReviewTick}`}>
-                <h2 className="text-sm font-semibold text-foreground px-1">Day reviews</h2>
+              <Card className="card-frosted p-4 space-y-3" key={`day-reviews-${dayReviewTick}`}>
+                <div className="flex items-start gap-2">
+                  <DayMic className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-foreground">Day reviews</p>
+                    <p className="text-[11px] text-muted-foreground">Record each day's ayahs and check them one by one</p>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-border/40 bg-background/30 divide-y divide-border/30 overflow-hidden">
                 {days.map((d) => {
                   const key = `${selected}:${d.from}-${d.to}`;
                   const r = getReviewResult(key);
                   const url = `/plan/${selected}/review?range=${d.from}-${d.to}&day=${d.day}`;
                   const c = r ? reviewCounts(r) : null;
+                  const rowPass = r && r.totalAyahs ? (c!.pass / r.totalAyahs) * 100 : 0;
+                  const rowReview = r && r.totalAyahs ? (c!.review / r.totalAyahs) * 100 : 0;
                   return (
-                    <Card key={key} className="card-frosted border-border/40 p-3 space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-foreground">
-                            Day {d.day} · Ayahs {d.from}–{d.to}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground">
+                    <div key={key} className="p-3 space-y-2">
+                      <button type="button" onClick={() => navigate(url)} className="w-full flex items-center gap-3 text-left">
+                        <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary/10 text-primary text-xs font-semibold tabular-nums shrink-0">
+                          {d.day}
+                        </span>
+                        <span className="min-w-0 flex-1 space-y-1">
+                          <span className="flex items-baseline justify-between gap-2">
+                            <span className="text-sm font-semibold text-foreground">Ayahs {d.from}–{d.to}</span>
+                            {r && <span className="text-sm font-semibold text-foreground tabular-nums">{Math.round(rowPass)}%</span>}
+                          </span>
+                          {r && (
+                            <span className="flex h-1 w-full overflow-hidden rounded-full bg-muted/40">
+                              <span className="bg-primary" style={{ width: `${rowPass}%` }} />
+                              <span className="bg-destructive" style={{ width: `${rowReview}%` }} />
+                            </span>
+                          )}
+                          <span className="block text-[10px] text-muted-foreground tabular-nums">
                             {r
-                              ? `${new Date(r.completedAt).toLocaleDateString()} · ${c!.pass} matched · ${c!.review} needs work`
+                              ? `${new Date(r.completedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · ${c!.pass} matched${c!.review ? ` · ${c!.review} need review` : ""}`
                               : "Not reviewed yet"}
-                          </p>
-                        </div>
-                      </div>
-                      {r ? (
-                        <div className="grid grid-cols-3 gap-2">
-                          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate(url)}>
-                            <Play className="w-3.5 h-3.5 mr-1" /> Open
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-xs"
-                            onClick={() => {
-                              resetReviewMarks(key);
-                              navigate(url);
-                            }}
+                          </span>
+                        </span>
+                        {!r && <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />}
+                      </button>
+                      {r && (
+                        <div className="grid grid-cols-2 gap-2 pl-12">
+                          <button
+                            type="button"
+                            className="flex items-center justify-center gap-1.5 h-9 rounded-xl border border-border/40 bg-background/30 text-foreground text-xs"
+                            onClick={() => { resetReviewMarks(key); navigate(url); }}
                           >
-                            <DayRedo className="w-3.5 h-3.5 mr-1" /> Timings
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-xs"
+                            <DayRedo className="w-3.5 h-3.5" /> Redo timings
+                          </button>
+                          <button
+                            type="button"
+                            className="flex items-center justify-center gap-1.5 h-9 rounded-xl border border-border/40 bg-background/30 text-foreground text-xs"
                             onClick={async () => {
                               await clearReviewResult(key);
                               setDayReviewTick((t) => t + 1);
                               navigate(url);
                             }}
                           >
-                            <DayMic className="w-3.5 h-3.5 mr-1" /> Rerecord
-                          </Button>
+                            <DayMic className="w-3.5 h-3.5" /> Rerecord
+                          </button>
                         </div>
-                      ) : (
-                        <Button size="sm" variant="outline" className="w-full text-xs" onClick={() => navigate(url)}>
-                          <DayMic className="w-3.5 h-3.5 mr-1" /> Record day review
-                        </Button>
                       )}
-                    </Card>
+                    </div>
                   );
                 })}
-              </div>
+                </div>
+              </Card>
             )}
 
             {/* All days ticked off → the final review of the whole surah */}
