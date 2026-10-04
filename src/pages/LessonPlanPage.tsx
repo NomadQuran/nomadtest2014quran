@@ -444,11 +444,42 @@ const LessonPlanPage: React.FC = () => {
                   Start a plan above and we will split the surah into daily portions.
                 </p>
               </Card>
-            ) : (
-              <Card className="card-frosted border-border/40 p-4 space-y-2">
-                <h2 className="text-sm font-semibold text-foreground">Your plans</h2>
-                {list.map((p) => {
-                  const pDays = buildPlanDays(p);
+            ) : (() => {
+              const all = list.map((p) => buildPlanDays(p));
+              const totalDays = all.reduce((a, d) => a + d.length, 0);
+              const doneDays = all.reduce((a, d) => a + d.filter((x) => x.completed).length, 0);
+              const overallPct = totalDays ? (doneDays / totalDays) * 100 : 0;
+              return (
+              <Card className="card-frosted p-4 space-y-3">
+                <div className="flex items-start gap-2">
+                  <ListChecks className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-foreground">Your plans</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {list.length} {list.length === 1 ? "surah" : "surahs"} · {doneDays} of {totalDays} days done
+                    </p>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-border/40 bg-background/30 p-3 space-y-2.5">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground">Overall</span>
+                    <span className="text-lg font-semibold text-foreground tabular-nums">
+                      {Math.round(overallPct)}%<span className="ml-1 text-[11px] font-normal text-muted-foreground">done</span>
+                    </span>
+                  </div>
+                  <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
+                    <div className="bg-primary" style={{ width: `${overallPct}%` }} />
+                  </div>
+                  <div className="grid grid-cols-3 text-center">
+                    <div><p className="text-base font-semibold text-primary tabular-nums">{list.length}</p><p className="text-[10px] text-muted-foreground">Plans</p></div>
+                    <div className="border-x border-border/30"><p className="text-base font-semibold text-foreground tabular-nums">{doneDays}</p><p className="text-[10px] text-muted-foreground">Days done</p></div>
+                    <div><p className="text-base font-semibold text-foreground tabular-nums">{totalDays - doneDays}</p><p className="text-[10px] text-muted-foreground">Days left</p></div>
+                  </div>
+                </div>
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-1 pt-1">Surahs</p>
+                <div className="rounded-xl border border-border/40 bg-background/30 divide-y divide-border/30 overflow-hidden">
+                {list.map((p, i) => {
+                  const pDays = all[i];
                   const pDone = pDays.filter((d) => d.completed).length;
                   const pPct = pDays.length ? Math.round((pDone / pDays.length) * 100) : 0;
                   return (
@@ -456,32 +487,40 @@ const LessonPlanPage: React.FC = () => {
                       key={p.surahNumber}
                       type="button"
                       onClick={() => select(p.surahNumber)}
-                      className="card-frosted w-full flex items-center justify-between gap-3 rounded-2xl border border-border/50 p-3 text-left transition-colors hover:border-primary/40"
+                      className="w-full flex items-center gap-3 p-3 text-left transition-colors active:bg-background/40"
                     >
-                      <span className="min-w-0">
-                        <span className="block text-sm font-medium text-foreground truncate">
-                          {surahMap.get(p.surahNumber)?.englishName}
+                      <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary/10 text-primary text-xs font-semibold tabular-nums shrink-0">
+                        {p.surahNumber}
+                      </span>
+                      <span className="min-w-0 flex-1 space-y-1.5">
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="text-sm font-semibold text-foreground truncate">{surahMap.get(p.surahNumber)?.englishName}</span>
+                          <span className="text-sm font-semibold text-foreground tabular-nums shrink-0">{pPct}%</span>
                         </span>
-                        <span className="block text-[11px] text-muted-foreground">
+                        <span className="flex h-1 w-full overflow-hidden rounded-full bg-muted/40">
+                          <span className="bg-primary" style={{ width: `${pPct}%` }} />
+                        </span>
+                        <span className="block text-[10px] text-muted-foreground tabular-nums">
                           {p.ayahsPerDay} a day · {pDone}/{pDays.length} days done
                         </span>
                       </span>
-                      <span className="text-xs font-semibold text-primary shrink-0">
-                        {pPct}%
-                      </span>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
                     </button>
                   );
                 })}
+                </div>
               </Card>
-            )}
+              );
+            })()}
 
             {/* Plans set by a league admin */}
             {leaguePlans.length > 0 && (
-              <Card className="card-frosted border-border/40 p-4 space-y-2">
-                <h2 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                  <Trophy className="w-4 h-4 text-primary" />
-                  League plans
-                </h2>
+              <Card className="card-frosted p-4 space-y-3">
+                <div className="flex items-start gap-2">
+                  <Trophy className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <p className="text-sm font-semibold text-foreground">League plans</p>
+                </div>
+                <div className="rounded-xl border border-border/40 bg-background/30 divide-y divide-border/30 overflow-hidden">
                 {leaguePlans.map((p) => {
                   const pDays = buildPlanDays(asLessonPlan(p));
                   const pDone = pDays.filter((d) => d.completed).length;
@@ -491,26 +530,28 @@ const LessonPlanPage: React.FC = () => {
                       key={p.id}
                       type="button"
                       onClick={() => selectLeaguePlan(p.id)}
-                      className="w-full flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-3 text-left"
+                      className="w-full flex items-center gap-3 p-3 text-left transition-colors active:bg-background/40"
                     >
-                      <span className="min-w-0">
-                        <span className="flex items-center gap-1.5">
-                          <span className="text-sm font-medium text-foreground truncate">
-                            {surahMap.get(p.surahNumber)?.englishName}
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-primary/20 text-primary px-1.5 py-0.5 text-[10px] font-medium shrink-0">
-                            <Trophy className="w-2.5 h-2.5" />
-                            {p.leagueName}
-                          </span>
+                      <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary/10 text-primary text-xs font-semibold tabular-nums shrink-0">
+                        {p.surahNumber}
+                      </span>
+                      <span className="min-w-0 flex-1 space-y-1.5">
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="text-sm font-semibold text-foreground truncate">{surahMap.get(p.surahNumber)?.englishName}</span>
+                          <span className="text-sm font-semibold text-foreground tabular-nums shrink-0">{pPct}%</span>
                         </span>
-                        <span className="block text-[11px] text-muted-foreground">
-                          {p.ayahsPerDay} a day · {pDone}/{pDays.length} days done
+                        <span className="flex h-1 w-full overflow-hidden rounded-full bg-muted/40">
+                          <span className="bg-primary" style={{ width: `${pPct}%` }} />
+                        </span>
+                        <span className="block text-[10px] text-muted-foreground tabular-nums truncate">
+                          {p.leagueName} · {p.ayahsPerDay} a day · {pDone}/{pDays.length} days
                         </span>
                       </span>
-                      <span className="text-xs font-semibold text-primary shrink-0">{pPct}%</span>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
                     </button>
                   );
                 })}
+                </div>
               </Card>
             )}
           </div>
@@ -949,63 +990,64 @@ const LessonPlanPage: React.FC = () => {
 
             {/* The schedule */}
             {savedPlan && (
-              <Card className="card-frosted border-border/40 p-4 space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                      <ListChecks className="w-4 h-4 text-primary" />
-                      {doneCount} / {days.length} days done
-                    </h2>
-                    {nextDay && (
-                      <p className="text-[11px] text-muted-foreground">
-                        Next up: ayahs {nextDay.from}–{nextDay.to}
-                      </p>
-                    )}
+              <Card className="card-frosted p-4 space-y-3">
+                <div className="flex items-start gap-2">
+                  <ListChecks className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-foreground">Daily plan</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {nextDay ? `Next up: ayahs ${nextDay.from}–${nextDay.to}` : "Every day done"}
+                    </p>
                   </div>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-9 w-9 rounded-full text-muted-foreground shrink-0"
+                    className="h-8 w-8 rounded-xl text-muted-foreground shrink-0 -mt-1"
+                    aria-label="Delete plan"
                     onClick={() => setConfirmDelete(selected)}
                   >
                     <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>
 
-                <Progress value={pct} className="h-1.5" />
+                <div className="rounded-xl border border-border/40 bg-background/30 p-3 space-y-2.5">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground">Progress</span>
+                    <span className="text-lg font-semibold text-foreground tabular-nums">
+                      {Math.round(pct)}%<span className="ml-1 text-[11px] font-normal text-muted-foreground">done</span>
+                    </span>
+                  </div>
+                  <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
+                    <div className="bg-primary" style={{ width: `${pct}%` }} />
+                  </div>
+                  <div className="grid grid-cols-3 text-center">
+                    <div><p className="text-base font-semibold text-primary tabular-nums">{doneCount}</p><p className="text-[10px] text-muted-foreground">Days done</p></div>
+                    <div className="border-x border-border/30"><p className="text-base font-semibold text-foreground tabular-nums">{days.length - doneCount}</p><p className="text-[10px] text-muted-foreground">Days left</p></div>
+                    <div><p className="text-base font-semibold text-foreground tabular-nums">{days.reduce((a, d) => a + d.ayahCount, 0)}</p><p className="text-[10px] text-muted-foreground">Ayahs total</p></div>
+                  </div>
+                </div>
 
-                <div className="space-y-2">
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-1 pt-1">Schedule</p>
+                <div className="rounded-xl border border-border/40 bg-background/30 divide-y divide-border/30 overflow-hidden">
                   {days.map((d) => {
                     const active =
                       rangePlayback?.surahNumber === selected &&
                       rangePlayback?.start === d.from;
 
                     return (
-                      <div
-                        key={d.day}
-                        className={cn(
-                          "flex items-center gap-2 rounded-2xl border p-3 transition-colors",
-                          d.completed
-                            ? "border-primary/40 bg-primary/10"
-                            : "border-border/40 bg-background/30",
-                        )}
-                      >
+                      <div key={d.day} className={cn("flex items-center gap-3 p-3", d.completed && "bg-primary/5")}>
                         <button
                           type="button"
                           onClick={() => toggleDay(selected, d.day)}
                           aria-label={d.completed ? `Undo day ${d.day}` : `Mark day ${d.day} done`}
                           className={cn(
-                            "flex items-center justify-center w-8 h-8 rounded-full border shrink-0 transition-colors",
+                            "flex items-center justify-center w-9 h-9 rounded-xl shrink-0 transition-colors text-xs font-semibold tabular-nums",
                             d.completed
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-border/60 text-muted-foreground",
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-primary/10 text-primary",
                           )}
                         >
-                          {d.completed ? (
-                            <Check className="w-4 h-4" />
-                          ) : (
-                            <span className="text-xs font-semibold">{d.day}</span>
-                          )}
+                          {d.completed ? <Check className="w-4 h-4" /> : d.day}
                         </button>
 
                         <button
@@ -1013,26 +1055,25 @@ const LessonPlanPage: React.FC = () => {
                           onClick={() => navigate(`/plan/${selected}/day/${d.day}`)}
                           className="min-w-0 flex-1 text-left"
                         >
-                          <span className="block text-sm font-medium text-foreground">
+                          <span className="block text-sm font-semibold text-foreground">
                             Ayahs {d.from}–{d.to}
                           </span>
-                          <span className="block text-[11px] text-muted-foreground">
-                            {dayLabel(d.date)} · {d.ayahCount} ayah
-                            {d.ayahCount === 1 ? "" : "s"}
+                          <span className="block text-[10px] text-muted-foreground tabular-nums">
+                            {dayLabel(d.date)} · {d.ayahCount} ayah{d.ayahCount === 1 ? "" : "s"}
                           </span>
                         </button>
 
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-9 w-9 rounded-full shrink-0"
+                          className="h-9 w-9 rounded-xl shrink-0"
                           aria-label={`Play ayahs ${d.from} to ${d.to}`}
                           onClick={() => playDay(selected, d.from, d.to)}
                         >
                           {active && isPlaying ? (
                             <Pause className="w-4 h-4 text-primary" />
                           ) : (
-                            <Play className="w-4 h-4" />
+                            <Play className="w-4 h-4 text-muted-foreground" />
                           )}
                         </Button>
                       </div>
@@ -1044,65 +1085,74 @@ const LessonPlanPage: React.FC = () => {
 
             {/* Day reviews — one card per day */}
             {savedPlan && selected != null && days.length > 0 && (
-              <div className="space-y-2" key={`day-reviews-${dayReviewTick}`}>
-                <h2 className="text-sm font-semibold text-foreground px-1">Day reviews</h2>
+              <Card className="card-frosted p-4 space-y-3" key={`day-reviews-${dayReviewTick}`}>
+                <div className="flex items-start gap-2">
+                  <DayMic className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-foreground">Day reviews</p>
+                    <p className="text-[11px] text-muted-foreground">Record each day's ayahs and check them one by one</p>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-border/40 bg-background/30 divide-y divide-border/30 overflow-hidden">
                 {days.map((d) => {
                   const key = `${selected}:${d.from}-${d.to}`;
                   const r = getReviewResult(key);
                   const url = `/plan/${selected}/review?range=${d.from}-${d.to}&day=${d.day}`;
                   const c = r ? reviewCounts(r) : null;
+                  const rowPass = r && r.totalAyahs ? (c!.pass / r.totalAyahs) * 100 : 0;
+                  const rowReview = r && r.totalAyahs ? (c!.review / r.totalAyahs) * 100 : 0;
                   return (
-                    <Card key={key} className="card-frosted border-border/40 p-3 space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-foreground">
-                            Day {d.day} · Ayahs {d.from}–{d.to}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground">
+                    <div key={key} className="p-3 space-y-2">
+                      <button type="button" onClick={() => navigate(url)} className="w-full flex items-center gap-3 text-left">
+                        <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary/10 text-primary text-xs font-semibold tabular-nums shrink-0">
+                          {d.day}
+                        </span>
+                        <span className="min-w-0 flex-1 space-y-1">
+                          <span className="flex items-baseline justify-between gap-2">
+                            <span className="text-sm font-semibold text-foreground">Ayahs {d.from}–{d.to}</span>
+                            {r && <span className="text-sm font-semibold text-foreground tabular-nums">{Math.round(rowPass)}%</span>}
+                          </span>
+                          {r && (
+                            <span className="flex h-1 w-full overflow-hidden rounded-full bg-muted/40">
+                              <span className="bg-primary" style={{ width: `${rowPass}%` }} />
+                              <span className="bg-destructive" style={{ width: `${rowReview}%` }} />
+                            </span>
+                          )}
+                          <span className="block text-[10px] text-muted-foreground tabular-nums">
                             {r
-                              ? `${new Date(r.completedAt).toLocaleDateString()} · ${c!.pass} matched · ${c!.review} needs work`
+                              ? `${new Date(r.completedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · ${c!.pass} matched${c!.review ? ` · ${c!.review} need review` : ""}`
                               : "Not reviewed yet"}
-                          </p>
-                        </div>
-                      </div>
-                      {r ? (
-                        <div className="grid grid-cols-3 gap-2">
-                          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate(url)}>
-                            <Play className="w-3.5 h-3.5 mr-1" /> Open
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-xs"
-                            onClick={() => {
-                              resetReviewMarks(key);
-                              navigate(url);
-                            }}
+                          </span>
+                        </span>
+                        {!r && <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />}
+                      </button>
+                      {r && (
+                        <div className="grid grid-cols-2 gap-2 pl-12">
+                          <button
+                            type="button"
+                            className="flex items-center justify-center gap-1.5 h-9 rounded-xl border border-border/40 bg-background/30 text-foreground text-xs"
+                            onClick={() => { resetReviewMarks(key); navigate(url); }}
                           >
-                            <DayRedo className="w-3.5 h-3.5 mr-1" /> Timings
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-xs"
+                            <DayRedo className="w-3.5 h-3.5" /> Redo timings
+                          </button>
+                          <button
+                            type="button"
+                            className="flex items-center justify-center gap-1.5 h-9 rounded-xl border border-border/40 bg-background/30 text-foreground text-xs"
                             onClick={async () => {
                               await clearReviewResult(key);
                               setDayReviewTick((t) => t + 1);
                               navigate(url);
                             }}
                           >
-                            <DayMic className="w-3.5 h-3.5 mr-1" /> Rerecord
-                          </Button>
+                            <DayMic className="w-3.5 h-3.5" /> Rerecord
+                          </button>
                         </div>
-                      ) : (
-                        <Button size="sm" variant="outline" className="w-full text-xs" onClick={() => navigate(url)}>
-                          <DayMic className="w-3.5 h-3.5 mr-1" /> Record day review
-                        </Button>
                       )}
-                    </Card>
+                    </div>
                   );
                 })}
-              </div>
+                </div>
+              </Card>
             )}
 
             {/* All days ticked off → the final review of the whole surah */}
