@@ -643,112 +643,134 @@ const LessonPlanPage: React.FC = () => {
         )}
 
         {/* ── Recordings / ayah timings pages ────────────────────────────── */}
-        {(view === "recordings" || view === "timings") && overview && (
+        {(view === "recordings" || view === "timings") && overview && (() => {
+          const isRec = view === "recordings";
+          const items = isRec ? overviewReviews.filter((r) => r.hasRecording) : overviewReviews;
+          const timed = overviewReviews.reduce((a, r) => a + Object.keys(r.ayahTimings ?? {}).length, 0);
+          const totalAyahs = overviewReviews.reduce((a, r) => a + r.totalAyahs, 0);
+          const complete = overviewReviews.filter((r) => Object.keys(r.ayahTimings ?? {}).length >= r.totalAyahs).length;
+          const pctTimed = totalAyahs ? Math.round((timed / totalAyahs) * 100) : 0;
+          const Icon = isRec ? Mic2 : ListChecks;
+          return (
           <div className="space-y-3">
-            {view === "recordings" && (
-              <Button
-                variant="outline"
-                className="card-frosted w-full rounded-2xl border-primary/30 h-12"
-                onClick={() => importRef.current?.click()}
-              >
-                <Upload className="w-4 h-4 mr-2" /> Restore from phone
-              </Button>
-            )}
+            <Card className="card-frosted p-4 space-y-3">
+              <div className="flex items-start gap-2">
+                <Icon className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-foreground">{isRec ? "Saved recordings" : "Ayah timings"}</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {isRec
+                      ? `${items.length} ${items.length === 1 ? "recording" : "recordings"} on this device`
+                      : `${overviewReviews.length} ${overviewReviews.length === 1 ? "surah" : "surahs"} · ${timed} ayahs timed`}
+                  </p>
+                </div>
+              </div>
 
-            {overviewReviews.length === 0 ? (
-              <Card className="card-frosted border-border/40 p-6 text-center space-y-2">
-                {view === "recordings" ? (
-                  <Mic2 className="w-6 h-6 mx-auto text-muted-foreground" />
-                ) : (
-                  <ListChecks className="w-6 h-6 mx-auto text-muted-foreground" />
-                )}
-                <p className="text-sm font-medium text-foreground">Nothing saved yet</p>
-                <p className="text-[11px] text-muted-foreground">
-                  Complete a final review to see it here.
-                </p>
-              </Card>
-            ) : (
-              overviewReviews.map((result) => {
-                const counts = reviewCounts(result);
-                const timedCount = Object.keys(result.ayahTimings ?? {}).length;
-                return (
-                  <Card
-                    key={result.surahNumber}
-                    className="card-frosted border-border/50 p-3 space-y-3"
+              {isRec ? (
+                <div className="space-y-1.5">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-1">Device storage</p>
+                  <button
+                    type="button"
+                    onClick={() => importRef.current?.click()}
+                    className="w-full flex items-center justify-center gap-2 rounded-xl border border-border/40 bg-background/30 py-2.5 text-xs text-foreground active:bg-background/50"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-foreground truncate">
-                          {surahMap.get(result.surahNumber)?.englishName}
-                        </p>
-                        <p className="text-[11px] text-muted-foreground">
-                          {view === "recordings"
-                            ? result.hasRecording
-                              ? "Recording saved on this device"
-                              : "Recording unavailable"
-                            : `${timedCount} / ${result.totalAyahs} ayahs timed`}
-                        </p>
-                      </div>
-                      {view === "timings" && (
-                        <span className="text-[11px] font-semibold text-primary shrink-0">
-                          {counts.unmarked === 0 ? "Complete" : "In progress"}
-                        </span>
-                      )}
-                    </div>
+                    <Upload className="w-4 h-4 text-muted-foreground" /> Restore from phone
+                  </button>
+                  <p className="flex items-start gap-1.5 px-1 text-[10px] leading-snug text-muted-foreground">
+                    <Info className="w-3 h-3 mt-px shrink-0" />
+                    Clearing browser data erases recordings kept in the app. Save a backup to keep them for good.
+                  </p>
+                </div>
+              ) : overviewReviews.length > 0 && (
+                <div className="rounded-xl border border-border/40 bg-background/30 p-3 space-y-2.5">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground">Overall</span>
+                    <span className="text-lg font-semibold text-foreground tabular-nums">
+                      {pctTimed}%<span className="ml-1 text-[11px] font-normal text-muted-foreground">timed</span>
+                    </span>
+                  </div>
+                  <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
+                    <div className="bg-primary" style={{ width: `${pctTimed}%` }} />
+                  </div>
+                  <div className="grid grid-cols-3 text-center">
+                    <div><p className="text-base font-semibold text-primary tabular-nums">{complete}</p><p className="text-[10px] text-muted-foreground">Complete</p></div>
+                    <div className="border-x border-border/30"><p className="text-base font-semibold text-foreground tabular-nums">{overviewReviews.length - complete}</p><p className="text-[10px] text-muted-foreground">In progress</p></div>
+                    <div><p className="text-base font-semibold text-foreground tabular-nums">{timed}</p><p className="text-[10px] text-muted-foreground">Ayahs timed</p></div>
+                  </div>
+                </div>
+              )}
 
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="rounded-full"
-                        onClick={() =>
-                          navigate(`/plan/${result.surahNumber}/review?from=overview`)
-                        }
-                      >
-                        <Play className="w-3.5 h-3.5 mr-1.5" /> Open
-                      </Button>
-                      {view === "recordings" && result.hasRecording && (
-                        <>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="rounded-full"
-                            disabled={exporting}
-                            onClick={() => void saveReviewToPhone(result, "audio")}
-                          >
-                            <Download className="w-3.5 h-3.5 mr-1.5" /> Audio
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="rounded-full"
-                            disabled={exporting}
-                            onClick={() => void saveReviewToPhone(result, "backup")}
-                          >
-                            <FolderOpen className="w-3.5 h-3.5 mr-1.5" /> Backup
-                          </Button>
-                        </>
-                      )}
-                      {view === "timings" && result.hasRecording && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="rounded-full"
-                          onClick={() => {
-                            resetReviewMarks(result.surahNumber);
-                            navigate(`/plan/${result.surahNumber}/review?from=overview`);
-                          }}
-                        >
-                          <ListRestart className="w-3.5 h-3.5 mr-1.5" /> Redo timings
-                        </Button>
-                      )}
-                    </div>
-                  </Card>
-                );
-              })
-            )}
+              {items.length === 0 ? (
+                <div className="rounded-xl border border-border/40 bg-background/30 p-5 text-center space-y-1">
+                  <p className="text-sm font-medium text-foreground">Nothing saved yet</p>
+                  <p className="text-[11px] text-muted-foreground">Complete a final review to see it here.</p>
+                </div>
+              ) : (
+                <>
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-1 pt-1">Surahs</p>
+                  <div className="rounded-xl border border-border/40 bg-background/30 divide-y divide-border/30 overflow-hidden">
+                    {items.map((result) => {
+                      const timedCount = Object.keys(result.ayahTimings ?? {}).length;
+                      const rowPct = result.totalAyahs ? (timedCount / result.totalAyahs) * 100 : 0;
+                      const open = () => navigate(`/plan/${result.surahNumber}/review?from=overview`);
+                      return (
+                        <div key={result.surahNumber} className="flex items-center gap-3 p-3">
+                          <button type="button" onClick={open} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                            <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary/10 text-primary text-xs font-semibold tabular-nums shrink-0">
+                              {result.surahNumber}
+                            </span>
+                            <span className="min-w-0 flex-1 space-y-1">
+                              <span className="block text-sm font-semibold text-foreground truncate">
+                                {surahMap.get(result.surahNumber)?.englishName}
+                              </span>
+                              {isRec ? (
+                                <span className="block text-[10px] text-muted-foreground tabular-nums">
+                                  {new Date(result.completedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })} · {result.totalAyahs} ayahs
+                                </span>
+                              ) : (
+                                <>
+                                  <span className="flex h-1 w-full overflow-hidden rounded-full bg-muted/40">
+                                    <span className="bg-primary" style={{ width: `${rowPct}%` }} />
+                                  </span>
+                                  <span className="block text-[10px] text-muted-foreground tabular-nums">
+                                    {timedCount}/{result.totalAyahs} ayahs timed
+                                  </span>
+                                </>
+                              )}
+                            </span>
+                          </button>
+                          {isRec ? (
+                            <div className="flex shrink-0 gap-1">
+                              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl" aria-label="Save audio" disabled={exporting} onClick={() => void saveReviewToPhone(result, "audio")}>
+                                <Download className="w-4 h-4 text-muted-foreground" />
+                              </Button>
+                              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl" aria-label="Save backup" disabled={exporting} onClick={() => void saveReviewToPhone(result, "backup")}>
+                                <FolderOpen className="w-4 h-4 text-muted-foreground" />
+                              </Button>
+                            </div>
+                          ) : result.hasRecording ? (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-9 w-9 rounded-xl shrink-0"
+                              aria-label="Redo timings"
+                              onClick={() => { resetReviewMarks(result.surahNumber); open(); }}
+                            >
+                              <ListRestart className="w-4 h-4 text-muted-foreground" />
+                            </Button>
+                          ) : (
+                            <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </Card>
           </div>
-        )}
+          );
+        })()}
 
 
         {/* ── Focused view: a league's shared plan ───────────────────────── */}
