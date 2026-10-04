@@ -949,63 +949,64 @@ const LessonPlanPage: React.FC = () => {
 
             {/* The schedule */}
             {savedPlan && (
-              <Card className="card-frosted border-border/40 p-4 space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                      <ListChecks className="w-4 h-4 text-primary" />
-                      {doneCount} / {days.length} days done
-                    </h2>
-                    {nextDay && (
-                      <p className="text-[11px] text-muted-foreground">
-                        Next up: ayahs {nextDay.from}–{nextDay.to}
-                      </p>
-                    )}
+              <Card className="card-frosted p-4 space-y-3">
+                <div className="flex items-start gap-2">
+                  <ListChecks className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-foreground">Daily plan</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {nextDay ? `Next up: ayahs ${nextDay.from}–${nextDay.to}` : "Every day done"}
+                    </p>
                   </div>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-9 w-9 rounded-full text-muted-foreground shrink-0"
+                    className="h-8 w-8 rounded-xl text-muted-foreground shrink-0 -mt-1"
+                    aria-label="Delete plan"
                     onClick={() => setConfirmDelete(selected)}
                   >
                     <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>
 
-                <Progress value={pct} className="h-1.5" />
+                <div className="rounded-xl border border-border/40 bg-background/30 p-3 space-y-2.5">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground">Progress</span>
+                    <span className="text-lg font-semibold text-foreground tabular-nums">
+                      {Math.round(pct)}%<span className="ml-1 text-[11px] font-normal text-muted-foreground">done</span>
+                    </span>
+                  </div>
+                  <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
+                    <div className="bg-primary" style={{ width: `${pct}%` }} />
+                  </div>
+                  <div className="grid grid-cols-3 text-center">
+                    <div><p className="text-base font-semibold text-primary tabular-nums">{doneCount}</p><p className="text-[10px] text-muted-foreground">Days done</p></div>
+                    <div className="border-x border-border/30"><p className="text-base font-semibold text-foreground tabular-nums">{days.length - doneCount}</p><p className="text-[10px] text-muted-foreground">Days left</p></div>
+                    <div><p className="text-base font-semibold text-foreground tabular-nums">{days.reduce((a, d) => a + d.ayahCount, 0)}</p><p className="text-[10px] text-muted-foreground">Ayahs total</p></div>
+                  </div>
+                </div>
 
-                <div className="space-y-2">
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-1 pt-1">Schedule</p>
+                <div className="rounded-xl border border-border/40 bg-background/30 divide-y divide-border/30 overflow-hidden">
                   {days.map((d) => {
                     const active =
                       rangePlayback?.surahNumber === selected &&
                       rangePlayback?.start === d.from;
 
                     return (
-                      <div
-                        key={d.day}
-                        className={cn(
-                          "flex items-center gap-2 rounded-2xl border p-3 transition-colors",
-                          d.completed
-                            ? "border-primary/40 bg-primary/10"
-                            : "border-border/40 bg-background/30",
-                        )}
-                      >
+                      <div key={d.day} className={cn("flex items-center gap-3 p-3", d.completed && "bg-primary/5")}>
                         <button
                           type="button"
                           onClick={() => toggleDay(selected, d.day)}
                           aria-label={d.completed ? `Undo day ${d.day}` : `Mark day ${d.day} done`}
                           className={cn(
-                            "flex items-center justify-center w-8 h-8 rounded-full border shrink-0 transition-colors",
+                            "flex items-center justify-center w-9 h-9 rounded-xl shrink-0 transition-colors text-xs font-semibold tabular-nums",
                             d.completed
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-border/60 text-muted-foreground",
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-primary/10 text-primary",
                           )}
                         >
-                          {d.completed ? (
-                            <Check className="w-4 h-4" />
-                          ) : (
-                            <span className="text-xs font-semibold">{d.day}</span>
-                          )}
+                          {d.completed ? <Check className="w-4 h-4" /> : d.day}
                         </button>
 
                         <button
@@ -1013,26 +1014,25 @@ const LessonPlanPage: React.FC = () => {
                           onClick={() => navigate(`/plan/${selected}/day/${d.day}`)}
                           className="min-w-0 flex-1 text-left"
                         >
-                          <span className="block text-sm font-medium text-foreground">
+                          <span className="block text-sm font-semibold text-foreground">
                             Ayahs {d.from}–{d.to}
                           </span>
-                          <span className="block text-[11px] text-muted-foreground">
-                            {dayLabel(d.date)} · {d.ayahCount} ayah
-                            {d.ayahCount === 1 ? "" : "s"}
+                          <span className="block text-[10px] text-muted-foreground tabular-nums">
+                            {dayLabel(d.date)} · {d.ayahCount} ayah{d.ayahCount === 1 ? "" : "s"}
                           </span>
                         </button>
 
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-9 w-9 rounded-full shrink-0"
+                          className="h-9 w-9 rounded-xl shrink-0"
                           aria-label={`Play ayahs ${d.from} to ${d.to}`}
                           onClick={() => playDay(selected, d.from, d.to)}
                         >
                           {active && isPlaying ? (
                             <Pause className="w-4 h-4 text-primary" />
                           ) : (
-                            <Play className="w-4 h-4" />
+                            <Play className="w-4 h-4 text-muted-foreground" />
                           )}
                         </Button>
                       </div>
