@@ -227,6 +227,10 @@ const LessonPlanPage: React.FC = () => {
   const days = useMemo(() => (savedPlan ? buildPlanDays(savedPlan) : []), [savedPlan]);
   const [dayReviewTick, setDayReviewTick] = useState(0);
   const doneCount = days.filter((d) => d.completed).length;
+  const [reviseFrom, setReviseFrom] = useState(1);
+  const [reviseTo, setReviseTo] = useState<number | null>(null);
+  const reviseToDay = Math.min(days.length, Math.max(reviseFrom, reviseTo ?? Math.max(1, doneCount)));
+  const reviseFromDay = Math.min(reviseFrom, reviseToDay);
   const pct = days.length ? Math.round((doneCount / days.length) * 100) : 0;
   const nextDay = days.find((d) => !d.completed);
   const previewDays = selected != null ? daysNeeded(selected, pace) : 0;
