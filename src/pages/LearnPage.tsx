@@ -917,14 +917,16 @@ const LearnPage: React.FC = () => {
               onSessionSizeChange={setReviewSessionSize}
             />
 
-            {/* Surah Selection */}
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                <GraduationCap className="w-4 h-4" />
-                Practice by Surah
-              </h3>
+            {(track === 'all' || track === 'surahs') && (<>
+            <div className="flex items-center justify-between mb-2 px-1">
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Practice by surah</p>
+              <div className="flex gap-1.5">
+                {([['juz', "Juz 'Amma"], ['progress', 'In progress']] as const).map(([id, label]) => (
+                  <button key={id} onClick={() => setSurahFilter(id)} className={cn('h-7 px-2.5 rounded-full text-[11px] font-medium border transition-colors', surahFilter === id ? 'bg-primary/15 text-primary border-primary/40' : 'bg-background/30 text-muted-foreground border-border/40')}>{label}</button>
+                ))}
+              </div>
             </div>
-            
+
             {/* Search Input */}
             <div className="relative mb-4">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -933,7 +935,7 @@ const LearnPage: React.FC = () => {
                 placeholder="Search all 114 surahs..."
                 value={surahSearch}
                 onChange={(e) => setSurahSearch(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 bg-card border border-border rounded-xl text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                className="w-full pl-10 pr-10 py-2.5 bg-background/30 backdrop-blur-md border border-border/40 rounded-xl text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
               />
               {surahSearch && (
                 <button
@@ -992,6 +994,10 @@ const LearnPage: React.FC = () => {
                 );
               })}
             </div>
+            {!surahSearch && displayedSurahs.length === 0 && (
+              <p className="text-xs text-muted-foreground text-center py-6">No surahs in progress yet.</p>
+            )}
+            </>)}
           </>
         ) : loading || sessionPreparing ? (
           <div className="flex items-center justify-center h-96">
