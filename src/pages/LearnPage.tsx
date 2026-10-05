@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X, Swords } from 'lucide-react';
+import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X, Swords, ChevronRight, Shapes, Type, HandHeart, Landmark, ShieldCheck } from 'lucide-react';
 import { buildTajweedForSurah, ensureColrv2TajweedForSurah } from '@/lib/tajweedOverlay';
 import Header from '@/components/layout/Header';
 import QuizCard, { type QuizChoice, type QuizChoiceValue } from '@/components/learn/QuizCard';
@@ -63,6 +63,15 @@ interface GameState {
   correct: number;
   total: number;
 }
+
+type LearnTrackId = 'all' | 'foundations' | 'quran' | 'essentials' | 'surahs';
+const LEARN_TRACKS: { id: LearnTrackId; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'foundations', label: 'Reading foundations' },
+  { id: 'quran', label: 'Quran' },
+  { id: 'essentials', label: 'Islamic essentials' },
+  { id: 'surahs', label: 'Practice by surah' },
+];
 
 const LearnPage: React.FC = () => {
   const navigate = useNavigate();
@@ -186,6 +195,20 @@ const LearnPage: React.FC = () => {
 
   // Surah search state
   const [surahSearch, setSurahSearch] = useState('');
+  const [track, setTrack] = useState<LearnTrackId>('all');
+  const [surahFilter, setSurahFilter] = useState<'juz' | 'progress'>('juz');
+  const courses: { group: LearnTrackId; title: string; subtitle: string; badge?: string; icon: React.ComponentType<{ className?: string }>; onClick: () => void }[] = [
+    { group: 'foundations', title: "Noorani Qa'idah", subtitle: 'Tajweed foundations & pronunciation', badge: '17 lessons', icon: BookOpen, onClick: () => navigate('/noorani') },
+    { group: 'foundations', title: 'Learn Arabic for Quran', subtitle: 'Master the alphabet with lessons & quizzes', badge: '28 letters', icon: Type, onClick: () => setShowAlphabetCourse(true) },
+    { group: 'foundations', title: 'Harakat & Vowels', subtitle: 'Quranic Arabic vowel marks', icon: Languages, onClick: () => setShowHarakatCourse(true) },
+    { group: 'quran', title: 'Popular Verses', subtitle: 'Ayatul Kursi, Amana Rasool & more', icon: BookMarked, onClick: () => setShowPopularVerses(true) },
+    { group: 'essentials', title: 'Hisn al-Muslim', subtitle: 'Fortress of the Muslim', badge: '77+ duas', icon: ShieldCheck, onClick: () => setShowHisnCourse(true) },
+    { group: 'essentials', title: 'Dhikr & Adhkar', subtitle: 'Daily remembrance with counter', icon: HandHeart, onClick: () => setShowDhikrCourse(true) },
+    { group: 'essentials', title: '99 Names of Allah', subtitle: 'Learn & quiz the Beautiful Names', badge: '99', icon: Star, onClick: () => setShowNamesCourse(true) },
+    { group: 'essentials', title: 'Learn Wudu', subtitle: 'Step-by-step ablution guide', icon: Droplets, onClick: () => setShowWuduCourse(true) },
+    { group: 'essentials', title: '5 Pillars of Islam', subtitle: 'The foundations of Muslim life', badge: '5', icon: Landmark, onClick: () => setShowPillarsCourse(true) },
+    { group: 'essentials', title: '6 Articles of Iman', subtitle: 'The pillars of faith', badge: '6', icon: Heart, onClick: () => setShowImanCourse(true) },
+  ];
 
   // Get surahs for learning: Al-Fatiha (1) + Juz Amma (78-114) when not searching
   // When searching, filter all surahs
@@ -199,11 +222,15 @@ const LearnPage: React.FC = () => {
         s.englishNameTranslation.toLowerCase().includes(query)
       );
     }
+    if (surahFilter === 'progress') {
+      const started = new Set(progress.filter(p => p.level >= 1).map(p => p.surahNumber));
+      return surahList.filter(s => started.has(s.number));
+    }
     // Default: Al-Fatiha + Juz Amma (78-114)
     const fatiha = surahMap.get(1);
     const juzAmma = surahList.filter(s => s.number >= 78 && s.number <= 114).reverse();
     return fatiha ? [fatiha, ...juzAmma] : juzAmma;
-  }, [surahSearch]);
+  }, [surahSearch, surahFilter, progress]);
 
   // Calculate how many ayahs are memorized
   const memorizedAyahs = progress.filter(p => p.level >= 1);
@@ -634,287 +661,145 @@ const LearnPage: React.FC = () => {
       <main className="max-w-lg mx-auto px-4 py-4">
         {!practiceMode ? (
           <>
-            {/* Game Stats Hero */}
-            <div className="bg-islamic rounded-2xl p-6 mb-6 text-primary-foreground">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <p className="text-primary-foreground/70 text-sm">Your Level</p>
-                  <p className="text-3xl font-bold">{gameState.level}</p>
+            {/* Stats hero */}
+            <div className="card-frosted rounded-2xl border border-border/40 p-4 mb-4 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                  <GraduationCap className="w-5 h-5" />
                 </div>
-                <div className="text-right">
-                  <p className="text-primary-foreground/70 text-sm">Total XP</p>
-                  <p className="text-3xl font-bold flex items-center justify-end gap-1">
-                    <Zap className="w-6 h-6" />
-                    {gameState.xp}
-                  </p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-foreground">Your learning</p>
+                  <p className="text-xs text-muted-foreground">{100 - (gameState.xp % 100)} XP to level {gameState.level + 1}</p>
                 </div>
               </div>
-              <div className="h-2 bg-white/20 rounded-full overflow-hidden">
-                <div 
-                  className="h-full bg-gold rounded-full"
-                  style={{ width: `${(gameState.xp % 100)}%` }}
-                />
+              <div className="rounded-xl border border-border/40 bg-background/30 p-3 space-y-2.5">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
+                  <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${gameState.xp % 100}%` }} />
+                </div>
+                <div className="grid grid-cols-3 divide-x divide-border/30 text-center">
+                  <div>
+                    <p className="text-lg font-semibold tabular-nums text-foreground">{gameState.level}</p>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Level</p>
+                  </div>
+                  <div>
+                    <p className="text-lg font-semibold tabular-nums text-foreground flex items-center justify-center gap-1"><Zap className="w-4 h-4 text-primary" />{gameState.xp}</p>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Total XP</p>
+                  </div>
+                  <div>
+                    <p className="text-lg font-semibold tabular-nums text-foreground">{memorizedAyahs.length}</p>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Memorized</p>
+                  </div>
+                </div>
               </div>
-              <p className="text-xs text-primary-foreground/60 mt-2">
-                {100 - (gameState.xp % 100)} XP to next level
-              </p>
             </div>
 
-            {/* Spaced Repetition Review Banner */}
+            {/* Today */}
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-1 mb-2">Today</p>
             {hasAyahsDueForReview && (
-              <div className="mb-4">
-                <Button
-                  onClick={() => setShowReviewModeSelector(true)}
-                  data-opc="learn-review"
-                  className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border backdrop-blur-md"
-                  style={{
-                    backgroundColor: 'hsl(var(--learn-studio-review-bg) / calc(calc(0.95 * var(--opacity-learn-review, 1)) * var(--learn-studio-review-bg-a, 1)))',
-                    borderColor: 'hsl(var(--learn-studio-review-border) / calc(calc(0.6 * var(--opacity-learn-review, 1)) * var(--learn-studio-review-border-a, 1)))',
-                    color: 'hsl(var(--learn-studio-review-subtitle) / var(--learn-studio-review-subtitle-a, 1))',
-                  }}
-                >
-                  
-                  <div className="flex items-center gap-4 w-full relative z-10">
-                    <div className="text-left flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="text-lg font-semibold" style={{ color: 'hsl(var(--learn-studio-review-title) / var(--learn-studio-review-title-a, 1))' }}>Review Due!</p>
-                        <span className="text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: 'hsl(var(--learn-studio-review-badge-bg) / calc(0.18 * var(--learn-studio-review-badge-bg-a, 1)))', color: 'hsl(var(--learn-studio-review-badge-text) / var(--learn-studio-review-badge-text-a, 1))' }}>
-                          {ayahsDueForReview.length}
-                        </span>
-                      </div>
-                      <p className="text-sm opacity-90" style={{ color: 'hsl(var(--learn-studio-review-subtitle) / var(--learn-studio-review-subtitle-a, 1))' }}>
-                        {ayahsDueForReview.length} ayah{ayahsDueForReview.length !== 1 ? 's' : ''} ready for spaced review
-                      </p>
-                    </div>
-                    <RotateCcw className="w-6 h-6" style={{ color: 'hsl(var(--learn-studio-review-icon) / var(--learn-studio-review-icon-a, 1))' }} />
-                  </div>
-                </Button>
-              </div>
+              <button
+                onClick={() => setShowReviewModeSelector(true)}
+                data-opc="learn-review"
+                className="w-full mb-2 rounded-2xl border backdrop-blur-md p-4 flex items-center gap-3 text-left active:scale-[0.99] transition-transform"
+                style={{
+                  backgroundColor: 'hsl(var(--learn-studio-review-bg) / calc(calc(0.95 * var(--opacity-learn-review, 1)) * var(--learn-studio-review-bg-a, 1)))',
+                  borderColor: 'hsl(var(--learn-studio-review-border) / calc(calc(0.6 * var(--opacity-learn-review, 1)) * var(--learn-studio-review-border-a, 1)))',
+                }}
+              >
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--learn-studio-review-badge-bg) / calc(0.18 * var(--learn-studio-review-badge-bg-a, 1)))' }}>
+                  <RotateCcw className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-review-icon) / var(--learn-studio-review-icon-a, 1))' }} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold" style={{ color: 'hsl(var(--learn-studio-review-title) / var(--learn-studio-review-title-a, 1))' }}>Review due</p>
+                  <p className="text-xs" style={{ color: 'hsl(var(--learn-studio-review-subtitle) / var(--learn-studio-review-subtitle-a, 1))' }}>
+                    {ayahsDueForReview.length} ayah{ayahsDueForReview.length !== 1 ? 's' : ''} ready for spaced review
+                  </p>
+                </div>
+                <span className="text-xs font-semibold tabular-nums px-2 py-0.5 rounded-full" style={{ backgroundColor: 'hsl(var(--learn-studio-review-badge-bg) / calc(0.18 * var(--learn-studio-review-badge-bg-a, 1)))', color: 'hsl(var(--learn-studio-review-badge-text) / var(--learn-studio-review-badge-text-a, 1))' }}>
+                  {ayahsDueForReview.length}
+                </span>
+              </button>
             )}
-
-            {/* Practice Memorized Section */}
-            {hasMemorizedContent && (
-              <div className="mb-4">
-                <Button
+            <div className={cn('grid gap-2 mb-5', hasMemorizedContent ? 'grid-cols-2' : 'grid-cols-1')}>
+              {hasMemorizedContent && (
+                <button
                   onClick={() => setShowModeSelector(true)}
                   data-opc="learn-practice"
-                  className="w-full p-6 h-auto rounded-2xl hover:opacity-90 relative overflow-hidden border backdrop-blur-md"
+                  className="rounded-2xl border backdrop-blur-md p-4 text-left space-y-2 active:scale-[0.99] transition-transform"
                   style={{
                     backgroundColor: 'hsl(var(--learn-studio-practice-bg) / calc(calc(0.95 * var(--opacity-learn-practice, 1)) * var(--learn-studio-practice-bg-a, 1)))',
                     borderColor: 'hsl(var(--learn-studio-practice-border) / calc(calc(0.6 * var(--opacity-learn-practice, 1)) * var(--learn-studio-practice-border-a, 1)))',
-                    color: 'hsl(var(--learn-studio-practice-subtitle) / var(--learn-studio-practice-subtitle-a, 1))',
                   }}
                 >
-                  <div className="flex items-center gap-4 w-full relative z-10">
-                    <div className="text-left flex-1">
-                      <p className="text-lg font-semibold" style={{ color: 'hsl(var(--learn-studio-practice-title) / var(--learn-studio-practice-title-a, 1))' }}>Practice All Memorized</p>
-                      <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-practice-subtitle) / var(--learn-studio-practice-subtitle-a, 1))' }}>{memorizedAyahs.length} verses</p>
-                    </div>
-                    <Play className="w-6 h-6" style={{ color: 'hsl(var(--learn-studio-practice-icon) / var(--learn-studio-practice-icon-a, 1))' }} />
+                  <Play className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-practice-icon) / var(--learn-studio-practice-icon-a, 1))' }} />
+                  <div>
+                    <p className="text-sm font-semibold" style={{ color: 'hsl(var(--learn-studio-practice-title) / var(--learn-studio-practice-title-a, 1))' }}>Practice memorized</p>
+                    <p className="text-xs" style={{ color: 'hsl(var(--learn-studio-practice-subtitle) / var(--learn-studio-practice-subtitle-a, 1))' }}>{memorizedAyahs.length} verses</p>
                   </div>
-                </Button>
-              </div>
-            )}
-
-
-            {/* Lesson Plan builder */}
-            <div className="mb-4">
-              <Button
+                </button>
+              )}
+              <button
                 onClick={() => navigate('/plan')}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
+                data-opc="learn-course"
+                className="rounded-2xl border backdrop-blur-md p-4 text-left space-y-2 active:scale-[0.99] transition-transform"
+                style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
               >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Lesson Plan</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Pick a surah and get a daily schedule with audio</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
+                <Clock className="w-5 h-5 text-primary" />
+                <div>
+                  <p className="text-sm font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Lesson plan</p>
+                  <p className="text-xs" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Daily schedule with audio</p>
                 </div>
-              </Button>
+              </button>
             </div>
 
-            {/* Learn Arabic for Quran Course */}
-            <div className="mb-4">
-
-              <Button
-                onClick={() => setShowAlphabetCourse(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Learn Arabic for Quran</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Master the alphabet with lessons & quizzes</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
-                </div>
-              </Button>
+            {/* Track switcher */}
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide mb-3 -mx-1 px-1">
+              {LEARN_TRACKS.map(t => (
+                <button
+                  key={t.id}
+                  onClick={() => setTrack(t.id)}
+                  className={cn(
+                    'shrink-0 h-8 px-3 rounded-full text-xs font-medium border transition-colors',
+                    track === t.id ? 'bg-primary text-primary-foreground border-primary' : 'bg-background/30 text-muted-foreground border-border/40'
+                  )}
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
 
-            {/* Noorani Qa'idah Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => navigate('/noorani')}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Noorani Qa'idah</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>17 lessons — Tajweed foundations & pronunciation</p>
+            {/* Course groups */}
+            {LEARN_TRACKS.filter(t => t.id !== 'all' && t.id !== 'surahs' && (track === 'all' || track === t.id)).map(group => {
+              const items = courses.filter(c => c.group === group.id);
+              return (
+                <div key={group.id} className="mb-5">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-1 mb-2">{group.label}</p>
+                  <div
+                    data-opc="learn-course"
+                    className="rounded-2xl border backdrop-blur-md overflow-hidden divide-y divide-border/30"
+                    style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
+                  >
+                    {items.map(c => {
+                      const Icon = c.icon;
+                      return (
+                        <button key={c.title} onClick={c.onClick} className="w-full flex items-center gap-3 p-3.5 text-left active:bg-background/20 transition-colors">
+                          <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <p className="text-sm font-semibold truncate" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>{c.title}</p>
+                              {c.badge && <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded-md bg-muted/40 text-muted-foreground tabular-nums">{c.badge}</span>}
+                            </div>
+                            <p className="text-xs truncate" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>{c.subtitle}</p>
+                          </div>
+                          <ChevronRight className="w-4 h-4 shrink-0" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
+                        </button>
+                      );
+                    })}
                   </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
                 </div>
-              </Button>
-            </div>
-
-            {/* Harakat & Vowels Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => setShowHarakatCourse(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Harakat & Vowels</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Learn Quranic Arabic vowel marks</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
-                </div>
-              </Button>
-            </div>
-
-            {/* Popular Verses Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => setShowPopularVerses(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Popular Verses</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Ayatul Kursi, Amana Rasool & more</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
-                </div>
-              </Button>
-            </div>
-
-            {/* Dhikr Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => setShowDhikrCourse(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Dhikr & Adhkar</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Daily remembrance with counter</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
-                </div>
-              </Button>
-            </div>
-
-            {/* Wudu Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => setShowWuduCourse(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Learn Wudu</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Step-by-step ablution guide</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
-                </div>
-              </Button>
-            </div>
-
-            {/* Hisn al-Muslim Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => setShowHisnCourse(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Hisn al-Muslim</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Fortress of the Muslim - 77+ duas</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
-                </div>
-              </Button>
-            </div>
-
-            {/* 99 Names of Allah Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => setShowNamesCourse(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>99 Names of Allah</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Learn & quiz the Beautiful Names</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
-                </div>
-              </Button>
-            </div>
-
-            {/* 5 Pillars of Islam Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => setShowPillarsCourse(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>5 Pillars of Islam</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>The foundations of Muslim life</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
-                </div>
-              </Button>
-            </div>
-
-            {/* 6 Articles of Iman Course */}
-            <div className="mb-4">
-              <Button
-                onClick={() => setShowImanCourse(true)}
-                variant="ghost"
-                className="w-full p-5 h-auto rounded-2xl border shadow-soft hover:shadow-card backdrop-blur-md transition-all duration-300"
-                data-opc="learn-course" style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
-              >
-                <div className="flex items-center gap-4 w-full">
-                  <div className="text-left flex-1">
-                    <p className="text-base font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>6 Articles of Iman</p>
-                    <p className="text-sm" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>The pillars of faith</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-course-arrow) / var(--learn-studio-course-arrow-a, 1))' }} />
-                </div>
-              </Button>
-            </div>
+              );
+            })}
 
             {/* Course Modals */}
             {showPopularVerses && (
