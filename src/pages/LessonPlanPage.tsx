@@ -1159,6 +1159,80 @@ const LessonPlanPage: React.FC = () => {
               </Card>
             )}
 
+            {/* Revise — one continuous take across several days */}
+            {savedPlan && selected != null && days.length > 1 && (() => {
+              const fd = days[reviseFromDay - 1];
+              const td = days[reviseToDay - 1];
+              if (!fd || !td) return null;
+              const key = `${selected}:${fd.from}-${td.to}`;
+              const r = getReviewResult(key);
+              const url = `/plan/${selected}/review?range=${fd.from}-${td.to}`;
+              const c = r ? reviewCounts(r) : null;
+              const n = td.to - fd.from + 1;
+              const pPass = r && r.totalAyahs ? (c!.pass / r.totalAyahs) * 100 : 0;
+              const pRev = r && r.totalAyahs ? (c!.review / r.totalAyahs) * 100 : 0;
+              const step = (label: string, val: number, set: (v: number) => void, min: number, max: number) => (
+                <div className="flex-1 space-y-1">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground text-center">{label}</p>
+                  <div className="flex items-center justify-between rounded-xl border border-border/40 bg-background/30 h-10 px-1">
+                    <button type="button" aria-label={`${label} earlier`} disabled={val <= min} onClick={() => set(val - 1)} className="w-8 h-8 flex items-center justify-center text-foreground disabled:opacity-30">−</button>
+                    <span className="text-sm font-semibold tabular-nums text-foreground">Day {val}</span>
+                    <button type="button" aria-label={`${label} later`} disabled={val >= max} onClick={() => set(val + 1)} className="w-8 h-8 flex items-center justify-center text-foreground disabled:opacity-30">+</button>
+                  </div>
+                </div>
+              );
+              return (
+                <Card className="card-frosted p-4 space-y-3" key={`revise-${dayReviewTick}`}>
+                  <div className="flex items-start gap-2">
+                    <DayRedo className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-foreground">Revise</p>
+                      <p className="text-[11px] text-muted-foreground">Recite several days in one take and check for faults</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    {step("From", reviseFromDay, (v) => setReviseFrom(v), 1, reviseToDay)}
+                    {step("To", reviseToDay, (v) => setReviseTo(v), reviseFromDay, days.length)}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground text-center tabular-nums">
+                    Ayahs {fd.from}–{td.to} · {n} ayahs across {reviseToDay - reviseFromDay + 1} days
+                  </p>
+                  {r ? (
+                    <>
+                      <div className="rounded-xl border border-border/40 bg-background/30 p-3 space-y-2.5">
+                        <div className="flex items-baseline justify-between">
+                          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Matched</span>
+                          <span className="text-2xl font-semibold tabular-nums text-foreground">{Math.round(pPass)}%</span>
+                        </div>
+                        <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
+                          <div className="bg-primary" style={{ width: `${pPass}%` }} />
+                          <div className="bg-destructive" style={{ width: `${pRev}%` }} />
+                        </div>
+                        <div className="grid grid-cols-3 text-center">
+                          <div><p className="text-sm font-semibold text-primary tabular-nums">{c!.pass}</p><p className="text-[10px] text-muted-foreground">Matched</p></div>
+                          <div><p className="text-sm font-semibold text-destructive tabular-nums">{c!.review}</p><p className="text-[10px] text-muted-foreground">Need review</p></div>
+                          <div><p className="text-sm font-semibold text-muted-foreground tabular-nums">{Math.max(0, r.totalAyahs - c!.pass - c!.review)}</p><p className="text-[10px] text-muted-foreground">Unchecked</p></div>
+                        </div>
+                      </div>
+                      <Button className="w-full h-11 rounded-xl" onClick={() => navigate(url)}>Open revision</Button>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button type="button" className="flex items-center justify-center gap-1.5 h-10 rounded-xl border border-border/40 bg-background/30 text-foreground text-xs" onClick={() => { resetReviewMarks(key); navigate(url); }}>
+                          <DayRedo className="w-3.5 h-3.5" /> Redo timings
+                        </button>
+                        <button type="button" className="flex items-center justify-center gap-1.5 h-10 rounded-xl border border-border/40 bg-background/30 text-foreground text-xs" onClick={async () => { await clearReviewResult(key); setDayReviewTick((t) => t + 1); navigate(url); }}>
+                          <DayMic className="w-3.5 h-3.5" /> Rerecord
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <Button className="w-full h-11 rounded-xl" onClick={() => navigate(url)}>
+                      <DayMic className="w-4 h-4 mr-2" /> Record revision
+                    </Button>
+                  )}
+                </Card>
+              );
+            })()}
+
             {/* All days ticked off → the final review of the whole surah */}
             {savedPlan && days.length > 0 && doneCount === days.length && (
               <button
