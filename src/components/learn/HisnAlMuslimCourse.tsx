@@ -2,13 +2,12 @@ import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { debouncedSaveLearningData } from '@/hooks/useCloudSync';
 import { supabase } from '@/integrations/supabase/client';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
-import { ArrowLeft, Search, Book, ChevronDown, ChevronUp, Bookmark, BookmarkCheck, Play, Pause, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Search, Book, ChevronDown, ChevronUp, Bookmark, BookmarkCheck, Play, Pause, Loader2, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import CourseShell from './CourseShell';
 import { hisnAlMuslim, HisnChapter, HisnDua, getAllDuas, getTotalDuaCount } from '@/data/hisnAlMuslim';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { cn } from '@/lib/utils';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 const BOOKMARKS_KEY = 'hisn-bookmarks';
 
@@ -105,95 +104,63 @@ const DuaCard: React.FC<{
   const [expanded, setExpanded] = useState(true);
 
   return (
-    <div className="bg-card rounded-xl border border-border overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between p-3 bg-muted/30 border-b border-border">
-        <div className="flex items-center gap-2">
-          <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+    <div className="rounded-xl border border-border/40 bg-background/30 p-4 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+          <span className="text-[10px] font-semibold tabular-nums bg-primary/10 text-primary px-2 py-0.5 rounded-md">
             #{dua.id}
           </span>
-          {dua.reference && (
-            <span className="text-xs text-muted-foreground">{dua.reference}</span>
-          )}
           {dua.repeat && dua.repeat > 1 && (
-            <span className="text-xs bg-accent/20 text-accent-foreground px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-semibold tabular-nums bg-primary/10 text-primary px-2 py-0.5 rounded-md">
               ×{dua.repeat}
             </span>
           )}
-        </div>
-        <div className="flex items-center gap-1">
-          {dua.audioUrl && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleAudio();
-              }}
-            >
-              {isLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin text-primary" />
-              ) : isPlaying ? (
-                <Pause className="w-4 h-4 text-primary" />
-              ) : (
-                <Play className="w-4 h-4" />
-              )}
-            </Button>
+          {dua.reference && (
+            <span className="text-[10px] text-muted-foreground truncate">{dua.reference}</span>
           )}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleBookmark();
-            }}
+        </div>
+        <div className="flex items-center gap-1 shrink-0">
+          {dua.audioUrl && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onToggleAudio(); }}
+              className={cn(
+                "h-8 w-8 rounded-lg border flex items-center justify-center transition-colors",
+                isPlaying ? "bg-primary text-primary-foreground border-primary" : "border-border/40 bg-background/30 text-foreground"
+              )}
+              aria-label={isPlaying ? 'Pause' : 'Play'}
+            >
+              {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+            </button>
+          )}
+          <button
+            onClick={(e) => { e.stopPropagation(); onToggleBookmark(); }}
+            className="h-8 w-8 rounded-lg border border-border/40 bg-background/30 flex items-center justify-center"
+            aria-label="Save"
           >
-            {isBookmarked ? (
-              <BookmarkCheck className="w-4 h-4 text-primary" />
-            ) : (
-              <Bookmark className="w-4 h-4" />
-            )}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8"
+            {isBookmarked ? <BookmarkCheck className="w-3.5 h-3.5 text-primary" /> : <Bookmark className="w-3.5 h-3.5 text-foreground" />}
+          </button>
+          <button
             onClick={() => setExpanded(!expanded)}
+            className="h-8 w-8 rounded-lg border border-border/40 bg-background/30 flex items-center justify-center text-muted-foreground"
+            aria-label="Toggle details"
           >
-            {expanded ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
-              <ChevronDown className="w-4 h-4" />
-            )}
-          </Button>
+            {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </button>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="p-4">
-        {/* Arabic */}
-        <p className="font-dua text-xl md:text-2xl leading-loose text-foreground mb-3" dir="rtl">
-          {dua.arabic}
-        </p>
+      <p className="font-dua text-xl md:text-2xl leading-loose text-foreground" dir="rtl">
+        {dua.arabic}
+      </p>
 
-        {expanded && (
-          <>
-            {/* Transliteration */}
-            {dua.transliteration && (
-              <p className="text-sm text-muted-foreground italic mb-3">
-                {dua.transliteration}
-              </p>
-            )}
-
-            {/* Translation */}
-            <p className="text-sm text-foreground/80">
-              {dua.translation}
-            </p>
-          </>
-        )}
-      </div>
+      {expanded && (
+        <div className="space-y-2 pt-2 border-t border-border/30">
+          {dua.transliteration && (
+            <p className="text-xs text-muted-foreground italic leading-relaxed">{dua.transliteration}</p>
+          )}
+          <p className="text-sm text-foreground/85 leading-relaxed">{dua.translation}</p>
+        </div>
+      )}
     </div>
   );
 };
@@ -206,28 +173,19 @@ const ChapterCard: React.FC<{
 }> = ({ chapter, isExpanded, onToggle, duaCount }) => (
   <button
     onClick={onToggle}
-    className={cn(
-      "w-full bg-card rounded-xl p-4 border transition-all text-left",
-      isExpanded ? "border-primary" : "border-border hover:border-primary/50"
-    )}
+    className="w-full flex items-center gap-3 p-3 text-left hover:bg-background/20 transition-colors"
   >
-    <div className="flex items-center justify-between">
-      <div className="flex-1">
-        <p className="font-dua text-lg text-primary mb-1">{chapter.arabicName}</p>
-        <p className="font-medium text-foreground text-sm">{chapter.name}</p>
-        <p className="text-xs text-muted-foreground mt-1">{duaCount} dua{duaCount !== 1 ? 's' : ''}</p>
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="text-xs bg-muted px-2 py-1 rounded-full text-muted-foreground">
-          #{chapter.id}
-        </span>
-        {isExpanded ? (
-          <ChevronUp className="w-5 h-5 text-muted-foreground" />
-        ) : (
-          <ChevronDown className="w-5 h-5 text-muted-foreground" />
-        )}
+    <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary text-xs font-semibold tabular-nums flex items-center justify-center shrink-0">
+      {chapter.id}
+    </div>
+    <div className="flex-1 min-w-0">
+      <p className="text-sm font-medium text-foreground leading-snug">{chapter.name}</p>
+      <div className="flex items-center justify-between gap-2 mt-0.5">
+        <span className="text-[11px] text-muted-foreground">{duaCount} dua{duaCount !== 1 ? 's' : ''}</span>
+        <span className="font-dua text-sm text-primary truncate" dir="rtl">{chapter.arabicName}</span>
       </div>
     </div>
+    <ChevronDown className={cn("w-4 h-4 text-muted-foreground shrink-0 transition-transform", isExpanded && "rotate-180")} />
   </button>
 );
 
@@ -299,163 +257,132 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
 
   const totalDuas = getTotalDuaCount();
 
+  const renderDua = (dua: HisnDua) => (
+    <DuaCard
+      key={dua.id}
+      dua={dua}
+      isBookmarked={bookmarks.includes(String(dua.id))}
+      onToggleBookmark={() => toggleBookmark(dua.id)}
+      isPlaying={playingId === dua.id}
+      isLoading={audioLoading && playingId === dua.id}
+      onToggleAudio={() => toggleAudio(dua.id, dua.audioUrl)}
+    />
+  );
+
   return (
-    <div className="fixed inset-0 z-50 flex flex-col">
-      {/* Background image + veil */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10 bg-center"
-        style={{
-          backgroundImage: 'var(--app-background-image)',
-          backgroundColor: 'hsl(var(--custom-background))',
-          backgroundSize: 'var(--app-background-size, cover)',
-          backgroundRepeat: 'var(--app-background-repeat, no-repeat)',
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10"
-        style={{
-          background:
-            'linear-gradient(180deg, hsl(var(--background) / 0.6) 0%, hsl(var(--background) / 0.8) 60%, hsl(var(--background) / 0.9) 100%)',
-        }}
-      />
-
-      {/* Header */}
-      <div
-        className="flex-shrink-0 border-b border-border/40"
-        style={{
-          backgroundColor: 'hsl(var(--background) / 0.55)',
-          backdropFilter: 'blur(14px)',
-          WebkitBackdropFilter: 'blur(14px)',
-        }}
-      >
-        <div className="flex items-center justify-between p-4">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={onClose} className="shrink-0 hover:bg-card/40">
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-            <div className="relative">
-              <div className="absolute inset-0 rounded-2xl bg-primary/20 blur-xl" />
-              <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/40 flex items-center justify-center">
-                <Book className="w-5 h-5 text-primary" />
-              </div>
+    <CourseShell
+      icon={Book}
+      title="Hisn al-Muslim"
+      subtitle="Fortress of the Muslim"
+      onClose={onClose}
+    >
+      {/* Overview */}
+      <div className="card-frosted rounded-2xl border border-border/40 p-4 space-y-3 mb-5">
+        <div className="grid grid-cols-3 divide-x divide-border/30 rounded-xl border border-border/40 bg-background/30 py-2.5">
+          {[
+            { label: 'Chapters', value: hisnAlMuslim.length },
+            { label: 'Duas', value: totalDuas },
+            { label: 'Saved', value: bookmarks.length },
+          ].map(s => (
+            <div key={s.label} className="text-center">
+              <p className="text-lg font-bold tabular-nums text-foreground">{s.value}</p>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{s.label}</p>
             </div>
-            <div>
-              <h2 className="text-lg font-bold">Hisn al-Muslim</h2>
-              <p className="text-xs text-muted-foreground">Fortress of the Muslim • {totalDuas} Duas</p>
-            </div>
-          </div>
+          ))}
         </div>
 
-        {/* Search */}
-        <div className="px-4 pb-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search duas, chapters, or translations..."
-              className="pl-10"
-            />
-          </div>
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search duas or chapters"
+            className="pl-10 pr-9 h-10 rounded-xl bg-background/30 border-border/40"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              aria-label="Clear search"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
-        {/* Filter tabs */}
-        <div className="flex gap-2 px-4 pb-3">
-          <Button
-            variant={!showBookmarksOnly ? "default" : "outline"}
-            size="sm"
-            onClick={() => setShowBookmarksOnly(false)}
-          >
-            All Chapters
-          </Button>
-          <Button
-            variant={showBookmarksOnly ? "default" : "outline"}
-            size="sm"
-            onClick={() => setShowBookmarksOnly(true)}
-            className="gap-1"
-          >
-            <BookmarkCheck className="w-3 h-3" />
-            Bookmarks ({bookmarks.length})
-          </Button>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { on: !showBookmarksOnly, label: 'All chapters', icon: Book, set: false },
+            { on: showBookmarksOnly, label: `Saved (${bookmarks.length})`, icon: BookmarkCheck, set: true },
+          ].map(t => (
+            <button
+              key={t.label}
+              onClick={() => { setShowBookmarksOnly(t.set); triggerHaptic('light'); }}
+              className={cn(
+                "h-10 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors",
+                t.on
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-background/30 border-border/40 text-foreground hover:bg-background/50"
+              )}
+            >
+              <t.icon className="w-3.5 h-3.5" />
+              {t.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Content */}
-      <ScrollArea className="flex-1">
-        <div className="p-4 pb-8 space-y-3">
-          {filteredContent.type === 'chapters' && (
-            <>
-              {filteredContent.chapters.map(chapter => (
+      {filteredContent.type === 'chapters' && (
+        <>
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-1 mb-2">Chapters</p>
+          <div className="card-frosted rounded-2xl border border-border/40 divide-y divide-border/30 overflow-hidden">
+            {filteredContent.chapters.map(chapter => {
+              const open = expandedChapter === chapter.id;
+              return (
                 <div key={chapter.id}>
                   <ChapterCard
                     chapter={chapter}
-                    isExpanded={expandedChapter === chapter.id}
-                    onToggle={() => setExpandedChapter(
-                      expandedChapter === chapter.id ? null : chapter.id
-                    )}
+                    isExpanded={open}
+                    onToggle={() => setExpandedChapter(open ? null : chapter.id)}
                     duaCount={chapter.duas.length}
                   />
-                  
-                  {expandedChapter === chapter.id && (
-                    <div className="mt-3 space-y-3 pl-4 border-l-2 border-primary/20">
-                      {chapter.duas.map(dua => (
-                         <DuaCard
-                          key={dua.id}
-                          dua={dua}
-                          isBookmarked={bookmarks.includes(String(dua.id))}
-                          onToggleBookmark={() => toggleBookmark(dua.id)}
-                          isPlaying={playingId === dua.id}
-                          isLoading={audioLoading && playingId === dua.id}
-                          onToggleAudio={() => toggleAudio(dua.id, dua.audioUrl)}
-                        />
-                      ))}
+                  {open && (
+                    <div className="p-3 pt-0 space-y-3">
+                      {chapter.duas.map(renderDua)}
                     </div>
                   )}
                 </div>
-              ))}
-            </>
-          )}
+              );
+            })}
+          </div>
+        </>
+      )}
 
-          {(filteredContent.type === 'search' || filteredContent.type === 'bookmarks') && (
-            <>
-              {filteredContent.duas.length === 0 ? (
-                <div className="text-center py-12">
-                  <Book className="w-12 h-12 text-muted-foreground mx-auto mb-3 opacity-50" />
-                  <p className="text-muted-foreground">
-                    {showBookmarksOnly 
-                      ? "No bookmarked duas yet" 
-                      : "No duas found matching your search"}
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <p className="text-sm text-muted-foreground mb-3">
-                    {filteredContent.duas.length} dua{filteredContent.duas.length !== 1 ? 's' : ''} found
-                  </p>
-                  {filteredContent.duas.map(dua => (
-                    <div key={dua.id}>
-                      <p className="text-xs text-primary mb-2 font-medium">
-                        {dua.chapter} • {dua.chapterArabic}
-                      </p>
-                      <DuaCard
-                        dua={dua}
-                        isBookmarked={bookmarks.includes(String(dua.id))}
-                        onToggleBookmark={() => toggleBookmark(dua.id)}
-                        isPlaying={playingId === dua.id}
-                        isLoading={audioLoading && playingId === dua.id}
-                        onToggleAudio={() => toggleAudio(dua.id, dua.audioUrl)}
-                      />
-                    </div>
-                  ))}
-                </>
-              )}
-            </>
-          )}
-        </div>
-      </ScrollArea>
-    </div>
+      {(filteredContent.type === 'search' || filteredContent.type === 'bookmarks') && (
+        filteredContent.duas.length === 0 ? (
+          <div className="card-frosted rounded-2xl border border-border/40 text-center py-10 px-4">
+            <Book className="w-10 h-10 text-muted-foreground mx-auto mb-3 opacity-50" />
+            <p className="text-sm text-muted-foreground">
+              {showBookmarksOnly ? 'No saved duas yet' : 'No duas match your search'}
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-1">
+              {filteredContent.duas.length} dua{filteredContent.duas.length !== 1 ? 's' : ''}
+            </p>
+            {filteredContent.duas.map(dua => (
+              <div key={dua.id} className="space-y-1.5">
+                <p className="text-[11px] text-primary font-medium px-1 truncate">
+                  {dua.chapter}
+                </p>
+                {renderDua(dua)}
+              </div>
+            ))}
+          </div>
+        )
+      )}
+    </CourseShell>
   );
 };
 
