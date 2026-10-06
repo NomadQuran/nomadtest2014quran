@@ -202,10 +202,6 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
     scrollToTopAll();
   }, []);
 
-  useEffect(() => {
-    scrollToTopAll();
-  }, [expandedChapter]);
-
   const toggleBookmark = (duaId: number) => {
     const key = String(duaId);
     setBookmarks(prev => {
