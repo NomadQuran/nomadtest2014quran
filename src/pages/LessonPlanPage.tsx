@@ -288,7 +288,7 @@ const LessonPlanPage: React.FC = () => {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => navigate(-1)}
+                onClick={() => navigate("/learn", { replace: true })}
                 className="shrink-0 -ml-2 hover:bg-card/40"
               >
                 <ArrowLeft className="w-5 h-5" />
