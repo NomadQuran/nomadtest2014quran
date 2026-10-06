@@ -751,20 +751,38 @@ const LearnPage: React.FC = () => {
               </button>
             </div>
 
-            {/* Track switcher */}
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide mb-3 -mx-1 px-1">
-              {LEARN_TRACKS.map(t => (
-                <button
-                  key={t.id}
-                  onClick={() => setTrack(t.id)}
-                  className={cn(
-                    'shrink-0 h-8 px-3 rounded-full text-xs font-medium border transition-colors',
-                    track === t.id ? 'bg-primary text-primary-foreground border-primary' : 'bg-background/30 text-muted-foreground border-border/40'
-                  )}
-                >
-                  {t.label}
-                </button>
-              ))}
+            {/* Track switcher — swipes here scroll the list, never switch tabs */}
+            <div
+              data-no-swipe-nav
+              className="card-frosted rounded-2xl border border-border/40 p-1 mb-4 -mx-0"
+            >
+              <div
+                className="flex gap-1 overflow-x-auto scrollbar-hide overscroll-x-contain touch-pan-x snap-x"
+                style={{
+                  maskImage: 'linear-gradient(to right, transparent 0, black 10px, black calc(100% - 14px), transparent 100%)',
+                  WebkitMaskImage: 'linear-gradient(to right, transparent 0, black 10px, black calc(100% - 14px), transparent 100%)',
+                }}
+              >
+                {LEARN_TRACKS.map(t => {
+                  const Icon = { all: Sparkles, foundations: Type, quran: BookOpen, essentials: HandHeart, surahs: BookMarked }[t.id];
+                  const active = track === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      onClick={() => setTrack(t.id)}
+                      className={cn(
+                        'snap-start shrink-0 h-9 px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold transition-all',
+                        active
+                          ? 'bg-primary text-primary-foreground shadow-soft'
+                          : 'text-muted-foreground active:bg-background/40'
+                      )}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Course groups */}
