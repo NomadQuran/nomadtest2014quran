@@ -70,6 +70,7 @@ import {
 } from "@/lib/recitationExport";
 
 import { cn } from "@/lib/utils";
+import { getRecentLessonSurah, setRecentLessonSurah } from "@/lib/recentLessonSurah";
 import { toast } from "sonner";
 
 /** Friendly day label: "Today", "Tomorrow", else a short date. */
@@ -122,6 +123,10 @@ const LessonPlanPage: React.FC = () => {
     setSelected(s >= 1 && s <= 114 ? s : null);
     setSelectedLeague(searchParams.get("league"));
   }, [searchParams]);
+  // Remember the last surah opened so the home screen can offer it again.
+  useEffect(() => {
+    if (selected != null) setRecentLessonSurah(selected);
+  }, [selected]);
   const goBack = (fallback: () => void) => {
     if ((window.history.state?.idx ?? 0) > 0) navigate(-1);
     else fallback();
@@ -414,6 +419,57 @@ const LessonPlanPage: React.FC = () => {
                 ))}
               </div>
             </div>
+
+            {(() => {
+              const recentN =
+                getRecentLessonSurah() ??
+                [...list].sort((a, b) => b.completedDays.length - a.completedDays.length)[0]?.surahNumber ??
+                overviewReviews[0]?.surahNumber ??
+                null;
+              const info = recentN != null ? surahMap.get(recentN) : undefined;
+              if (recentN == null || !info) return null;
+              const rp = plans[String(recentN)];
+              const rDays = rp ? buildPlanDays(rp) : [];
+              const rDone = rDays.filter((d) => d.completed).length;
+              const rPct = rDays.length ? Math.round((rDone / rDays.length) * 100) : 0;
+              return (
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-2 px-1">
+                    Recently opened
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => select(recentN)}
+                    className="card-frosted w-full flex items-center gap-3 rounded-2xl border border-border/40 p-3.5 text-left transition-colors active:bg-background/50"
+                  >
+                    <span className="w-9 h-9 rounded-xl bg-primary/10 text-primary text-xs font-semibold tabular-nums flex items-center justify-center shrink-0">
+                      {recentN}
+                    </span>
+                    <span className="flex-1 min-w-0 space-y-1">
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="text-sm font-semibold text-foreground truncate">{info.englishName}</span>
+                        <span className="font-arabic text-base text-primary shrink-0">{info.name}</span>
+                      </span>
+                      {rp ? (
+                        <>
+                          <span className="flex h-1 w-full overflow-hidden rounded-full bg-muted/40">
+                            <span className="bg-primary" style={{ width: `${rPct}%` }} />
+                          </span>
+                          <span className="block text-[10px] text-muted-foreground tabular-nums">
+                            {rDone}/{rDays.length} days done · {rp.ayahsPerDay} a day
+                          </span>
+                        </>
+                      ) : (
+                        <span className="block text-[10px] text-muted-foreground">
+                          {info.numberOfAyahs} verses · No plan yet
+                        </span>
+                      )}
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                  </button>
+                </div>
+              );
+            })()}
           </>
         )}
 

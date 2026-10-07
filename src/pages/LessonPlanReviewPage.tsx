@@ -11,6 +11,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { setRecentLessonSurah } from "@/lib/recentLessonSurah";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -88,6 +89,9 @@ const LessonPlanReviewPage: React.FC = () => {
   const { surahNumber: surahParam } = useParams();
   const surahNumber = Number(surahParam);
   const navigate = useNavigate();
+  useEffect(() => {
+    setRecentLessonSurah(surahNumber);
+  }, [surahNumber]);
   // ?from=overview means the review was started straight from the lesson plan
   // overview card — backing out returns there, not the pace builder.
   const [searchParams] = useSearchParams();
