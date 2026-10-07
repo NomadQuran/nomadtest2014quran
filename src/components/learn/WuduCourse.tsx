@@ -1,332 +1,268 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  Check, 
-  Droplets, 
-  RefreshCw,
-  Star,
-  CheckCircle2,
-  Lightbulb
+import {
+  ArrowLeft, ArrowRight, Check, Droplets, Star, CheckCircle2, Lightbulb,
+  ChevronDown, AlertTriangle, RotateCcw,
 } from "lucide-react";
-import { wuduSteps } from "@/data/wuduSteps";
+import { wuduSteps, wuduNullifiers } from "@/data/wuduSteps";
+import CourseShell from "./CourseShell";
+import { cn } from "@/lib/utils";
 
 interface WuduCourseProps {
   onBack: () => void;
   onComplete?: (xp: number) => void;
 }
 
+const STORAGE_KEY = "wudu-completed-steps-v1";
+type Filter = "all" | "fard" | "sunnah" | "nullifiers";
+
+const haptic = () => { try { navigator.vibrate?.(12); } catch { /* noop */ } };
+
+const loadCompleted = (): number[] => {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
+};
+
 const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
-  const [currentStep, setCurrentStep] = useState(0);
-  const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  const [completed, setCompleted] = useState<number[]>(loadCompleted);
+  const [expanded, setExpanded] = useState<number | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
   const [quizMode, setQuizMode] = useState(false);
   const [quizStep, setQuizStep] = useState(0);
   const [quizScore, setQuizScore] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  const touchStartX = useRef<number | null>(null);
-  const touchStartY = useRef<number | null>(null);
 
-  const onTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-    touchStartY.current = e.touches[0].clientY;
-  };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null || touchStartY.current === null) return;
-    const dx = e.changedTouches[0].clientX - touchStartX.current;
-    const dy = e.changedTouches[0].clientY - touchStartY.current;
-    touchStartX.current = null;
-    touchStartY.current = null;
-    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
-    if (dx < 0 && currentStep < wuduSteps.length - 1) {
-      setCurrentStep(currentStep + 1);
-    } else if (dx > 0 && currentStep > 0) {
-      setCurrentStep(currentStep - 1);
-    }
+  useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(completed)); }, [completed]);
+  useEffect(() => { scrollToTopAll(); }, [quizMode, quizStep]);
+
+  const fardCount = wuduSteps.filter(s => !s.sunnah).length;
+  const sunnahCount = wuduSteps.length - fardCount;
+  const pct = Math.round((completed.length / wuduSteps.length) * 100);
+
+  const toggleCompleted = (id: number) => {
+    haptic();
+    setCompleted(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
   };
 
-  const step = wuduSteps[currentStep];
-  const progress = (completedSteps.length / wuduSteps.length) * 100;
-
-  // Scroll to top on mount and when step/mode changes
-  useEffect(() => {
-    scrollToTopAll();
-  }, []);
-
-  useEffect(() => {
-    scrollToTopAll();
-  }, [currentStep, quizMode, quizStep]);
-
-  const markCompleted = () => {
-    if (!completedSteps.includes(step.id)) {
-      setCompletedSteps([...completedSteps, step.id]);
-    }
-    if (currentStep < wuduSteps.length - 1) {
-      setCurrentStep(currentStep + 1);
-    }
+  const generateQuizOptions = (correct: typeof wuduSteps[number]) => {
+    const others = wuduSteps.filter(s => s.id !== correct.id).sort(() => Math.random() - 0.5).slice(0, 3);
+    return [...others, correct].sort(() => Math.random() - 0.5);
   };
-
-  const generateQuizOptions = (correctStep: typeof step) => {
-    const otherSteps = wuduSteps.filter(s => s.id !== correctStep.id);
-    const shuffled = otherSteps.sort(() => Math.random() - 0.5).slice(0, 3);
-    const options = [...shuffled, correctStep].sort(() => Math.random() - 0.5);
-    return options;
-  };
-
   const [quizOptions, setQuizOptions] = useState(() => generateQuizOptions(wuduSteps[0]));
 
   const startQuiz = () => {
-    setQuizMode(true);
-    setQuizStep(0);
-    setQuizScore(0);
-    setSelectedAnswer(null);
-    setShowResult(false);
+    setQuizMode(true); setQuizStep(0); setQuizScore(0);
+    setSelectedAnswer(null); setShowResult(false); setShowHint(false);
     setQuizOptions(generateQuizOptions(wuduSteps[0]));
   };
 
   const handleQuizAnswer = (index: number) => {
-    setSelectedAnswer(index);
-    setShowResult(true);
-    if (quizOptions[index].id === wuduSteps[quizStep].id) {
-      setQuizScore(quizScore + 1);
-    }
+    setSelectedAnswer(index); setShowResult(true);
+    if (quizOptions[index].id === wuduSteps[quizStep].id) setQuizScore(s => s + 1);
   };
 
   const nextQuizQuestion = () => {
     if (quizStep < wuduSteps.length - 1) {
-      const nextStep = quizStep + 1;
-      setQuizStep(nextStep);
-      setQuizOptions(generateQuizOptions(wuduSteps[nextStep]));
-      setSelectedAnswer(null);
-      setShowResult(false);
-      setShowHint(false);
+      const n = quizStep + 1;
+      setQuizStep(n); setQuizOptions(generateQuizOptions(wuduSteps[n]));
+      setSelectedAnswer(null); setShowResult(false); setShowHint(false);
     } else {
-      const earnedXP = quizScore * 15;
-      onComplete?.(earnedXP);
+      onComplete?.(quizScore * 15);
       setQuizMode(false);
     }
   };
 
-  // Quiz View
   if (quizMode) {
-    const currentQuizStep = wuduSteps[quizStep];
+    const q = wuduSteps[quizStep];
+    const qPct = ((quizStep + 1) / wuduSteps.length) * 100;
     return (
-      <div className="fixed inset-0 bg-app z-50 flex flex-col overflow-hidden">
-        <div className="p-4 border-b flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => setQuizMode(false)}>
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <div className="flex-1">
-            <Progress value={((quizStep + 1) / wuduSteps.length) * 100} />
-          </div>
-          <Badge variant="secondary">
-            {quizStep + 1}/{wuduSteps.length}
-          </Badge>
-        </div>
-
-        <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none">
-          <div className="px-4 py-6 pb-32 flex flex-col items-center gap-6">
-            <div className="text-center w-full max-w-md">
-              <p className="text-muted-foreground mb-4">What is step #{quizStep + 1} of Wudu?</p>
-              {!showHint ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowHint(true)}
-                  className="gap-2"
-                >
-                  <Lightbulb className="w-4 h-4" />
-                  Show hint
-                </Button>
-              ) : (
-                <p className="text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
-                  Hint: {currentQuizStep.description}
-                </p>
-              )}
+      <CourseShell icon={Star} title="Wudu quiz" subtitle={`Question ${quizStep + 1} of ${wuduSteps.length}`} onClose={() => setQuizMode(false)}>
+        <div className="space-y-4">
+          <Card className="card-frosted p-4 space-y-3">
+            <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-muted-foreground">
+              <span>Progress</span><span className="tabular-nums">Score {quizScore}</span>
             </div>
+            <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
+              <div className="bg-primary transition-all" style={{ width: `${qPct}%` }} />
+            </div>
+            <p className="text-base font-semibold text-foreground pt-1">What is step #{quizStep + 1} of wudu?</p>
+            {!showHint ? (
+              <button onClick={() => setShowHint(true)} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
+                <Lightbulb className="w-3.5 h-3.5" /> Show hint
+              </button>
+            ) : (
+              <p className="text-xs text-muted-foreground rounded-xl border border-border/40 bg-background/30 p-3">{q.description}</p>
+            )}
+          </Card>
 
-            <div className="grid grid-cols-1 gap-3 w-full max-w-md">
-              {quizOptions.map((option, index) => (
-                <Button
-                  key={option.id}
-                  variant={
-                    showResult
-                      ? option.id === currentQuizStep.id
-                        ? "default"
-                        : selectedAnswer === index
-                        ? "destructive"
-                        : "outline"
-                      : "outline"
-                  }
-                  className="h-auto py-3 flex items-center justify-start text-left gap-2"
-                  onClick={() => !showResult && handleQuizAnswer(index)}
+          <Card className="card-frosted p-2 divide-y divide-border/30">
+            {quizOptions.map((o, i) => {
+              const isCorrect = o.id === q.id;
+              const isPicked = selectedAnswer === i;
+              return (
+                <button
+                  key={o.id}
                   disabled={showResult}
-                >
-                  <span className="text-right font-arabic text-lg">
-                    {option.nameArabic}
-                  </span>
-                  <span className="mx-2">-</span>
-                  <span className="flex-1">{option.name}</span>
-                  {showResult && option.id === currentQuizStep.id && (
-                    <CheckCircle2 className="w-5 h-5 text-primary" />
+                  onClick={() => handleQuizAnswer(i)}
+                  className={cn(
+                    "w-full flex items-center gap-3 px-3 py-3 text-left rounded-xl transition-colors",
+                    showResult && isCorrect && "bg-primary/15",
+                    showResult && isPicked && !isCorrect && "bg-destructive/15",
                   )}
-                </Button>
-              ))}
-            </div>
+                >
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-sm font-medium text-foreground">{o.name}</span>
+                    <span className="block font-dua text-base text-muted-foreground" dir="rtl">{o.nameArabic}</span>
+                  </span>
+                  {showResult && isCorrect && <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />}
+                </button>
+              );
+            })}
+          </Card>
 
-            <div className="text-center text-muted-foreground">
-              Score: {quizScore} / {quizStep + (showResult ? 1 : 0)}
-            </div>
-          </div>
+          {showResult && (
+            <Button onClick={nextQuizQuestion} className="w-full h-11 rounded-xl gap-2">
+              {quizStep < wuduSteps.length - 1 ? "Next question" : `Finish · ${quizScore * 15} XP`}
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          )}
         </div>
-
-        {showResult && (
-          <div className="shrink-0 border-t border-border bg-background p-4">
-            <div className="max-w-md mx-auto">
-              <Button onClick={nextQuizQuestion} className="w-full">
-                {quizStep < wuduSteps.length - 1 ? "Next Question" : `Finish (${quizScore * 15} XP)`}
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </div>
-          </div>
-        )}
-      </div>
+      </CourseShell>
     );
   }
 
-  // Main Learn View
+  const filters: { id: Filter; label: string; count: number }[] = [
+    { id: "all", label: "All steps", count: wuduSteps.length },
+    { id: "fard", label: "Obligatory", count: fardCount },
+    { id: "sunnah", label: "Sunnah", count: sunnahCount },
+    { id: "nullifiers", label: "Nullifiers", count: wuduNullifiers.length },
+  ];
+  const visible = wuduSteps.filter(s => filter === "all" || (filter === "fard" ? !s.sunnah : filter === "sunnah" ? s.sunnah : false));
+
   return (
-    <div className="fixed inset-0 bg-app z-50 flex flex-col">
-      <div className="p-4 border-b flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={onBack}>
-          <ArrowLeft className="h-5 w-5" />
+    <CourseShell
+      icon={Droplets}
+      title="Learn Wudu"
+      subtitle="Step-by-step purification guide"
+      onClose={onBack}
+      topRight={
+        <Button size="sm" onClick={startQuiz} className="h-9 rounded-xl gap-1.5">
+          <Star className="w-4 h-4" /> Quiz
         </Button>
-        <div className="flex-1">
-          <h2 className="font-semibold">Wudu (Ablution)</h2>
-          <p className="text-sm text-muted-foreground">Step {step.id} of {wuduSteps.length}</p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={startQuiz}>
-            <Star className="w-4 h-4" />
-          </Button>
-        </div>
-      </div>
-
-      {/* Progress */}
-      <div className="p-4 border-b bg-muted/30">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-medium">Progress</span>
-          <span className="text-sm text-muted-foreground">
-            {completedSteps.length}/{wuduSteps.length} completed
-          </span>
-        </div>
-        <Progress value={progress} className="h-2" />
-      </div>
-
-      {/* Content */}
-      <div className="flex-1 overflow-y-auto scrollbar-none" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        <div className="p-4 pb-8 max-w-lg mx-auto space-y-4">
-          <Card className="overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-primary/20 to-primary/10 pb-6">
-              <div className="flex items-center justify-between">
-                <Badge variant={step.sunnah ? "secondary" : "default"}>
-                  {step.sunnah ? "Sunnah" : "Obligatory"}
-                </Badge>
-                <Badge variant="outline" className="flex items-center gap-1">
-                  <RefreshCw className="w-3 h-3" />
-                  ×{step.repetitions}
-                </Badge>
+      }
+    >
+      <div className="space-y-4">
+        <Card className="card-frosted p-4 space-y-3">
+          <div className="rounded-xl border border-border/40 bg-background/30 p-3 space-y-2.5">
+            <div className="flex items-end justify-between">
+              <div>
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Steps learned</p>
+                <p className="text-2xl font-bold tabular-nums text-foreground">{pct}%</p>
               </div>
-              <div className="text-center mt-4">
-                <p className="text-4xl font-arabic mb-2">{step.nameArabic}</p>
-                <CardTitle className="text-xl">{step.name}</CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent className="pt-6 space-y-4">
-              <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
-                <Droplets className="w-5 h-5 text-primary mt-0.5" />
-                <p className="text-foreground/90">{step.description}</p>
-              </div>
-              
-              <div className="space-y-2">
-                <h4 className="font-medium text-sm text-muted-foreground">Details:</h4>
-                <ul className="space-y-2">
-                  {step.details.map((detail, index) => (
-                    <li key={index} className="flex items-start gap-2 text-sm">
-                      <Check className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
-                      <span className={detail.includes("أ") ? "font-arabic text-lg" : ""}>
-                        {detail}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <p className="text-xs text-muted-foreground tabular-nums">{completed.length} / {wuduSteps.length}</p>
+            </div>
+            <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
+              <div className="bg-primary transition-all" style={{ width: `${pct}%` }} />
+            </div>
+            <div className="grid grid-cols-3 gap-2 pt-1 text-center">
+              <div><p className="text-base font-semibold tabular-nums text-foreground">{wuduSteps.length}</p><p className="text-[10px] text-muted-foreground">Steps</p></div>
+              <div><p className="text-base font-semibold tabular-nums text-primary">{fardCount}</p><p className="text-[10px] text-muted-foreground">Obligatory</p></div>
+              <div><p className="text-base font-semibold tabular-nums text-muted-foreground">{sunnahCount}</p><p className="text-[10px] text-muted-foreground">Sunnah</p></div>
+            </div>
+          </div>
+        </Card>
 
-              {completedSteps.includes(step.id) && (
-                <div className="flex items-center gap-2 text-primary bg-primary/10 p-2 rounded-lg">
-                  <CheckCircle2 className="w-5 h-5" />
-                  <span className="text-sm font-medium">Step Completed</span>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Step indicators */}
-          <div className="flex justify-center gap-1 flex-wrap">
-            {wuduSteps.map((s, index) => (
+        <div data-no-swipe-nav className="card-frosted rounded-2xl p-1.5 overflow-x-auto scrollbar-none overscroll-x-contain touch-pan-x">
+          <div className="flex gap-1 w-max">
+            {filters.map(f => (
               <button
-                key={s.id}
-                onClick={() => setCurrentStep(index)}
-                className={`w-8 h-8 rounded-full text-xs font-medium transition-all ${
-                  currentStep === index
-                    ? "bg-primary text-primary-foreground"
-                    : completedSteps.includes(s.id)
-                    ? "bg-primary/20 text-primary"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80"
-                }`}
+                key={f.id}
+                onClick={() => { setFilter(f.id); setExpanded(null); }}
+                className={cn(
+                  "px-3 h-8 rounded-xl text-xs font-medium whitespace-nowrap transition-colors",
+                  filter === f.id ? "bg-primary text-primary-foreground shadow-soft" : "text-muted-foreground active:bg-background/40",
+                )}
               >
-                {s.id}
+                {f.label} <span className="tabular-nums opacity-70">{f.count}</span>
               </button>
             ))}
           </div>
         </div>
-      </div>
 
-      {/* Sticky Footer */}
-      <div className="shrink-0 border-t border-border bg-background p-4">
-        <div className="max-w-lg mx-auto flex gap-3">
-          <Button
-            variant="outline"
-            onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
-            disabled={currentStep === 0}
-            className="flex-1"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Previous
-          </Button>
-          <Button
-            onClick={markCompleted}
-            className="flex-1"
-          >
-            {completedSteps.includes(step.id) ? (
-              currentStep < wuduSteps.length - 1 ? (
-                <>Next <ArrowRight className="w-4 h-4 ml-2" /></>
-              ) : (
-                "Complete!"
-              )
-            ) : (
-              <>Mark Complete <Check className="w-4 h-4 ml-2" /></>
-            )}
-          </Button>
-        </div>
+        {filter === "nullifiers" ? (
+          <Card className="card-frosted p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-destructive" />
+              <p className="text-sm font-semibold text-foreground">What breaks wudu</p>
+            </div>
+            <div className="divide-y divide-border/30">
+              {wuduNullifiers.map((n, i) => (
+                <div key={i} className="flex items-start gap-3 py-2.5">
+                  <span className="w-7 h-7 rounded-lg bg-destructive/10 text-destructive text-xs font-semibold tabular-nums flex items-center justify-center shrink-0">{i + 1}</span>
+                  <p className="text-sm text-foreground leading-relaxed">{n}</p>
+                </div>
+              ))}
+            </div>
+          </Card>
+        ) : (
+          <Card className="card-frosted p-1.5 divide-y divide-border/30">
+            {visible.map(s => {
+              const done = completed.includes(s.id);
+              const open = expanded === s.id;
+              return (
+                <div key={s.id}>
+                  <button onClick={() => setExpanded(open ? null : s.id)} className="w-full flex items-center gap-3 px-2.5 py-3 text-left">
+                    <span className={cn(
+                      "w-9 h-9 rounded-xl text-xs font-semibold tabular-nums flex items-center justify-center shrink-0",
+                      done ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary",
+                    )}>
+                      {done ? <Check className="w-4 h-4" /> : s.id}
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-sm font-medium text-foreground truncate">{s.name}</span>
+                      <span className="flex items-center gap-1.5 mt-0.5 text-[10px] text-muted-foreground">
+                        <span className={cn("px-1.5 py-0.5 rounded-md", s.sunnah ? "bg-muted/50" : "bg-primary/15 text-primary")}>
+                          {s.sunnah ? "Sunnah" : "Obligatory"}
+                        </span>
+                        <span className="tabular-nums">×{s.repetitions}</span>
+                      </span>
+                    </span>
+                    <span className="font-dua text-lg text-foreground/80 shrink-0" dir="rtl">{s.nameArabic}</span>
+                    <ChevronDown className={cn("w-4 h-4 text-muted-foreground shrink-0 transition-transform", open && "rotate-180")} />
+                  </button>
+                  {open && (
+                    <div className="px-2.5 pb-3 space-y-3 animate-fade-in">
+                      <p className="text-sm text-foreground/90 leading-relaxed">{s.description}</p>
+                      <ul className="rounded-xl border border-border/40 bg-background/30 p-3 space-y-1.5">
+                        {s.details.map((d, i) => (
+                          <li key={i} className="flex gap-2 text-xs text-muted-foreground leading-relaxed">
+                            <span className="mt-1.5 w-1 h-1 rounded-full bg-primary shrink-0" />{d}
+                          </li>
+                        ))}
+                      </ul>
+                      <Button
+                        onClick={() => toggleCompleted(s.id)}
+                        variant={done ? "ghost" : "default"}
+                        className={cn("w-full h-10 rounded-xl gap-2 text-xs", done && "border border-border/40 bg-background/30 text-foreground")}
+                      >
+                        {done ? <><RotateCcw className="w-3.5 h-3.5" /> Mark as not learned</> : <><Check className="w-4 h-4" /> Mark as learned</>}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </Card>
+        )}
+
+        <Button variant="ghost" onClick={startQuiz} className="w-full h-11 rounded-xl gap-2 border border-border/40 bg-background/30 text-foreground">
+          <Star className="w-4 h-4" /> Test your knowledge
+        </Button>
       </div>
-    </div>
+    </CourseShell>
   );
 };
 
