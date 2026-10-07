@@ -16,7 +16,7 @@ interface WuduCourseProps {
 }
 
 const STORAGE_KEY = "wudu-completed-steps-v1";
-type Filter = "all" | "fard" | "sunnah" | "nullifiers";
+type Filter = "all" | "nullifiers";
 
 const haptic = () => { try { navigator.vibrate?.(12); } catch { /* noop */ } };
 
@@ -38,8 +38,6 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
   useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(completed)); }, [completed]);
   useEffect(() => { scrollToTopAll(); }, [quizMode, quizStep]);
 
-  const fardCount = wuduSteps.filter(s => !s.sunnah).length;
-  const sunnahCount = wuduSteps.length - fardCount;
   const pct = Math.round((completed.length / wuduSteps.length) * 100);
 
   const toggleCompleted = (id: number) => {
@@ -136,11 +134,9 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
 
   const filters: { id: Filter; label: string; count: number }[] = [
     { id: "all", label: "All steps", count: wuduSteps.length },
-    { id: "fard", label: "Obligatory", count: fardCount },
-    { id: "sunnah", label: "Sunnah", count: sunnahCount },
     { id: "nullifiers", label: "Nullifiers", count: wuduNullifiers.length },
   ];
-  const visible = wuduSteps.filter(s => filter === "all" || (filter === "fard" ? !s.sunnah : filter === "sunnah" ? s.sunnah : false));
+  const visible = wuduSteps;
 
   return (
     <CourseShell
@@ -166,11 +162,6 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
             </div>
             <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
               <div className="bg-primary transition-all" style={{ width: `${pct}%` }} />
-            </div>
-            <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-              <div><p className="text-base font-semibold tabular-nums text-foreground">{wuduSteps.length}</p><p className="text-[10px] text-muted-foreground">Steps</p></div>
-              <div><p className="text-base font-semibold tabular-nums text-primary">{fardCount}</p><p className="text-[10px] text-muted-foreground">Obligatory</p></div>
-              <div><p className="text-base font-semibold tabular-nums text-muted-foreground">{sunnahCount}</p><p className="text-[10px] text-muted-foreground">Sunnah</p></div>
             </div>
           </div>
         </Card>
@@ -224,9 +215,6 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
                     <span className="flex-1 min-w-0">
                       <span className="block text-sm font-medium text-foreground truncate">{s.name}</span>
                       <span className="flex items-center gap-1.5 mt-0.5 text-[10px] text-muted-foreground">
-                        <span className={cn("px-1.5 py-0.5 rounded-md", s.sunnah ? "bg-muted/50" : "bg-primary/15 text-primary")}>
-                          {s.sunnah ? "Sunnah" : "Obligatory"}
-                        </span>
                         <span className="tabular-nums">×{s.repetitions}</span>
                       </span>
                     </span>
