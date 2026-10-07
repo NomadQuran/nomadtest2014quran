@@ -7,6 +7,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { setRecentLessonSurah } from "@/lib/recentLessonSurah";
 import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Mic, Pause, Play, Trophy } from "lucide-react";
 import MushafPageView from "@/components/surah/MushafPageView";
 import { getSurahFirstPage } from "@/lib/mushafPageData";
@@ -45,6 +46,9 @@ const LessonPlanSessionPage: React.FC = () => {
   const navigate = useNavigate();
 
   useHideBottomNav(true);
+  useEffect(() => {
+    setRecentLessonSurah(surahNumber);
+  }, [surahNumber]);
 
   // ?league=<plan id> studies a league's shared plan instead of a personal one.
   const [searchParams] = useSearchParams();
