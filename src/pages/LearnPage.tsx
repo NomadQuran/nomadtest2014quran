@@ -830,7 +830,7 @@ const LearnPage: React.FC = () => {
               <LearnArabicCourse onClose={() => setShowAlphabetCourse(false)} />
             )}
             {showWuduCourse && (
-              <div className="fixed inset-0 bg-background z-50 overflow-auto p-4 pb-8">
+              <>
                 <WuduCourse 
                   onBack={() => setShowWuduCourse(false)}
                   onComplete={(xp) => {
@@ -845,7 +845,7 @@ const LearnPage: React.FC = () => {
                     setShowWuduCourse(false);
                   }}
                 />
-              </div>
+              </>
             )}
             {showHarakatCourse && (
               <HarakatCourse onClose={() => setShowHarakatCourse(false)} />
