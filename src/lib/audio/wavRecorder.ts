@@ -117,6 +117,8 @@ export class WavRecorder {
     this.processor?.disconnect();
     this.silent?.disconnect();
     this.source?.disconnect();
+    this.filters.forEach((n) => n.disconnect());
+    this.filters = [];
     this.stream?.getTracks().forEach((track) => track.stop());
     this.processor = null;
     this.silent = null;
@@ -147,6 +149,8 @@ export class WavRecorder {
     this.processor?.disconnect();
     this.silent?.disconnect();
     this.source?.disconnect();
+    this.filters.forEach((n) => n.disconnect());
+    this.filters = [];
     this.stream?.getTracks().forEach((track) => track.stop());
     void this.ctx?.close().catch(() => undefined);
     this.processor = null;
@@ -194,11 +198,20 @@ function normalize(input: Float32Array): Float32Array {
     if (value > peak) peak = value;
   }
   if (peak < 0.0005) return input;
-  const gain = Math.min(6, 0.95 / peak);
+  const gain = Math.min(6, 0.89 / peak);
   if (gain < 1.05) return input;
   const out = new Float32Array(input.length);
   for (let i = 0; i < input.length; i++) out[i] = input[i] * gain;
   return out;
+}
+
+/** Gentle tanh-style saturation above ~0.8 so loud peaks round off, never crackle. */
+function softClip(x: number): number {
+  const t = 0.8;
+  const a = Math.abs(x);
+  if (a <= t) return x;
+  const over = (a - t) / (1 - t);
+  return Math.sign(x) * (t + (1 - t) * Math.tanh(over));
 }
 
 /** Linear-interpolated downsample — smoother than block averaging. */
