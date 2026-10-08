@@ -32,6 +32,9 @@ export class WavRecorder {
   private silent: GainNode | null = null;
   private chunks: Float32Array[] = [];
   private sampleRate = CAPTURE_RATE;
+  private filters: AudioNode[] = [];
+  private level = 0;
+  private peakHold = 0;
 
   get recording(): boolean {
     return this.processor !== null;
@@ -59,24 +62,63 @@ export class WavRecorder {
     this.ctx = ctx;
     this.sampleRate = ctx.sampleRate;
     this.chunks = [];
+    this.level = 0;
+    this.peakHold = 0;
     this.source = ctx.createMediaStreamSource(this.stream);
-    this.processor = ctx.createScriptProcessor(16384, 1, 1);
+
+    // 1) Rumble cut: recitation lives above ~75 Hz; desk bumps and hand noise don't.
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = 'highpass';
+    highpass.frequency.value = 75;
+    highpass.Q.value = 0.707;
+
+    // 2) Transparent limiter: only engages on loud peaks so crescendos don't clip.
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -10;
+    limiter.knee.value = 8;
+    limiter.ratio.value = 6;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.2;
+    this.filters = [highpass, limiter];
+
+    this.processor = ctx.createScriptProcessor(4096, 1, 1);
     this.processor.onaudioprocess = (event) => {
-      this.chunks.push(new Float32Array(event.inputBuffer.getChannelData(0)));
+      const data = event.inputBuffer.getChannelData(0);
+      const copy = new Float32Array(data.length);
+      let peak = 0;
+      for (let i = 0; i < data.length; i++) {
+        // 3) Soft saturation instead of hard digital clipping.
+        const v = softClip(data[i]);
+        copy[i] = v;
+        const a = Math.abs(data[i]);
+        if (a > peak) peak = a;
+      }
+      this.chunks.push(copy);
+      this.level = peak;
+      this.peakHold = Math.max(peak, this.peakHold * 0.9);
     };
     // Route through a muted gain node: the processor needs a destination to run,
     // but the microphone must never be echoed back to the speaker.
     this.silent = ctx.createGain();
     this.silent.gain.value = 0;
-    this.source.connect(this.processor);
+    this.source.connect(highpass);
+    highpass.connect(limiter);
+    limiter.connect(this.processor);
     this.processor.connect(this.silent);
     this.silent.connect(ctx.destination);
+  }
+
+  /** Current input peak, 0–1+ (for a live level meter). */
+  getLevel(): number {
+    return this.peakHold;
   }
 
   async stop(): Promise<WavRecording> {
     this.processor?.disconnect();
     this.silent?.disconnect();
     this.source?.disconnect();
+    this.filters.forEach((n) => n.disconnect());
+    this.filters = [];
     this.stream?.getTracks().forEach((track) => track.stop());
     this.processor = null;
     this.silent = null;
@@ -107,6 +149,8 @@ export class WavRecorder {
     this.processor?.disconnect();
     this.silent?.disconnect();
     this.source?.disconnect();
+    this.filters.forEach((n) => n.disconnect());
+    this.filters = [];
     this.stream?.getTracks().forEach((track) => track.stop());
     void this.ctx?.close().catch(() => undefined);
     this.processor = null;
@@ -154,11 +198,20 @@ function normalize(input: Float32Array): Float32Array {
     if (value > peak) peak = value;
   }
   if (peak < 0.0005) return input;
-  const gain = Math.min(6, 0.95 / peak);
+  const gain = Math.min(6, 0.89 / peak);
   if (gain < 1.05) return input;
   const out = new Float32Array(input.length);
   for (let i = 0; i < input.length; i++) out[i] = input[i] * gain;
   return out;
+}
+
+/** Gentle tanh-style saturation above ~0.8 so loud peaks round off, never crackle. */
+function softClip(x: number): number {
+  const t = 0.8;
+  const a = Math.abs(x);
+  if (a <= t) return x;
+  const over = (a - t) / (1 - t);
+  return Math.sign(x) * (t + (1 - t) * Math.tanh(over));
 }
 
 /** Linear-interpolated downsample — smoother than block averaging. */
