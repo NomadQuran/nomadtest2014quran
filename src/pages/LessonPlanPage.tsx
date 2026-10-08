@@ -1268,8 +1268,8 @@ const LessonPlanPage: React.FC = () => {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    {step("From", reviseFromDay, (v) => setReviseFrom(v), 1, reviseToDay)}
-                    {step("To", reviseToDay, (v) => setReviseTo(v), reviseFromDay, days.length)}
+                    {step("From", reviseFromDay, (v) => { setReviseFromState(v); setReviseToState(reviseToDay); saveRevise(v, reviseToDay); }, 1, reviseToDay)}
+                    {step("To", reviseToDay, (v) => { setReviseFromState(reviseFromDay); setReviseToState(v); saveRevise(reviseFromDay, v); }, reviseFromDay, days.length)}
                   </div>
                   <p className="text-[11px] text-muted-foreground text-center tabular-nums">
                     Ayahs {fd.from}–{td.to} · {n} ayahs across {reviseToDay - reviseFromDay + 1} days
