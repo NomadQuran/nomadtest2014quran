@@ -24,11 +24,56 @@ export interface WavRecording {
   sampleRate: number;
 }
 
+const WORKLET_SOURCE = `
+class NqCapture extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.buf = new Float32Array(2048);
+    this.n = 0;
+    this.peak = 0;
+  }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    if (ch) {
+      for (let i = 0; i < ch.length; i++) {
+        const x = ch[i];
+        const a = x < 0 ? -x : x;
+        if (a > this.peak) this.peak = a;
+        let v = x;
+        if (a > 0.8) {
+          const over = (a - 0.8) / 0.2;
+          v = (x < 0 ? -1 : 1) * (0.8 + 0.2 * Math.tanh(over));
+        }
+        this.buf[this.n++] = v;
+        if (this.n === this.buf.length) {
+          this.port.postMessage({ samples: this.buf, peak: this.peak }, [this.buf.buffer]);
+          this.buf = new Float32Array(2048);
+          this.n = 0;
+          this.peak = 0;
+        }
+      }
+    }
+    return true;
+  }
+  flush() {}
+}
+registerProcessor('nq-capture', NqCapture);
+`;
+
+let workletUrl: string | null = null;
+function getWorkletUrl(): string {
+  if (!workletUrl) {
+    workletUrl = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: 'application/javascript' }));
+  }
+  return workletUrl;
+}
+
 export class WavRecorder {
   private stream: MediaStream | null = null;
   private ctx: AudioContext | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
   private processor: ScriptProcessorNode | null = null;
+  private worklet: AudioWorkletNode | null = null;
   private silent: GainNode | null = null;
   private chunks: Float32Array[] = [];
   private sampleRate = CAPTURE_RATE;
@@ -37,7 +82,7 @@ export class WavRecorder {
   private peakHold = 0;
 
   get recording(): boolean {
-    return this.processor !== null;
+    return this.processor !== null || this.worklet !== null;
   }
 
   async start(): Promise<void> {
@@ -52,12 +97,9 @@ export class WavRecorder {
         sampleRate: CAPTURE_RATE,
       },
     });
-    let ctx: AudioContext;
-    try {
-      ctx = new AudioContext({ sampleRate: CAPTURE_RATE, latencyHint: 'interactive' });
-    } catch {
-      ctx = new AudioContext();
-    }
+    // Use the phone's native rate: forcing a rate makes the browser resample
+    // in real time, which can jitter and click on some devices.
+    const ctx = new AudioContext({ latencyHint: 'interactive' });
     await ctx.resume();
     this.ctx = ctx;
     this.sampleRate = ctx.sampleRate;
@@ -81,30 +123,58 @@ export class WavRecorder {
     limiter.release.value = 0.2;
     this.filters = [highpass, limiter];
 
-    this.processor = ctx.createScriptProcessor(4096, 1, 1);
-    this.processor.onaudioprocess = (event) => {
-      const data = event.inputBuffer.getChannelData(0);
-      const copy = new Float32Array(data.length);
-      let peak = 0;
-      for (let i = 0; i < data.length; i++) {
-        // 3) Soft saturation instead of hard digital clipping.
-        const v = softClip(data[i]);
-        copy[i] = v;
-        const a = Math.abs(data[i]);
-        if (a > peak) peak = a;
-      }
-      this.chunks.push(copy);
-      this.level = peak;
-      this.peakHold = Math.max(peak, this.peakHold * 0.9);
-    };
-    // Route through a muted gain node: the processor needs a destination to run,
-    // but the microphone must never be echoed back to the speaker.
     this.silent = ctx.createGain();
     this.silent.gain.value = 0;
     this.source.connect(highpass);
     highpass.connect(limiter);
-    limiter.connect(this.processor);
-    this.processor.connect(this.silent);
+
+    // 3) Capture on the dedicated real-time audio thread (AudioWorklet) so screen
+    // updates can never cause dropped samples (heard as clicks and pops).
+    let worklet: AudioWorkletNode | null = null;
+    if (ctx.audioWorklet && typeof AudioWorkletNode !== 'undefined') {
+      try {
+        await ctx.audioWorklet.addModule(getWorkletUrl());
+        worklet = new AudioWorkletNode(ctx, 'nq-capture', {
+          numberOfInputs: 1,
+          numberOfOutputs: 1,
+          channelCount: 1,
+          channelCountMode: 'explicit',
+        });
+      } catch {
+        worklet = null;
+      }
+    }
+
+    if (worklet) {
+      worklet.port.onmessage = (event: MessageEvent<{ samples: Float32Array; peak: number }>) => {
+        const { samples, peak } = event.data;
+        this.chunks.push(samples);
+        this.level = peak;
+        this.peakHold = Math.max(peak, this.peakHold * 0.85);
+      };
+      this.worklet = worklet;
+      limiter.connect(worklet);
+      worklet.connect(this.silent);
+    } else {
+      // Fallback for old browsers without AudioWorklet.
+      this.processor = ctx.createScriptProcessor(4096, 1, 1);
+      this.processor.onaudioprocess = (event) => {
+        const data = event.inputBuffer.getChannelData(0);
+        const copy = new Float32Array(data.length);
+        let peak = 0;
+        for (let i = 0; i < data.length; i++) {
+          copy[i] = softClip(data[i]);
+          const a = Math.abs(data[i]);
+          if (a > peak) peak = a;
+        }
+        this.chunks.push(copy);
+        this.level = peak;
+        this.peakHold = Math.max(peak, this.peakHold * 0.9);
+      };
+      limiter.connect(this.processor);
+      this.processor.connect(this.silent);
+    }
+    // Muted destination: nodes need one to run, but the mic is never echoed.
     this.silent.connect(ctx.destination);
   }
 
