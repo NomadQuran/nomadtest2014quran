@@ -232,8 +232,29 @@ const LessonPlanPage: React.FC = () => {
   const days = useMemo(() => (savedPlan ? buildPlanDays(savedPlan) : []), [savedPlan]);
   const [dayReviewTick, setDayReviewTick] = useState(0);
   const doneCount = days.filter((d) => d.completed).length;
-  const [reviseFrom, setReviseFrom] = useState(1);
-  const [reviseTo, setReviseTo] = useState<number | null>(null);
+  const [reviseFrom, setReviseFromState] = useState(1);
+  const [reviseTo, setReviseToState] = useState<number | null>(null);
+  const reviseStoreKey = selected != null ? `lesson-plan-revise-range:${selected}` : null;
+  // Restore the last Revise range picked for this surah.
+  useEffect(() => {
+    if (!reviseStoreKey) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(reviseStoreKey) ?? "null");
+      setReviseFromState(typeof saved?.from === "number" ? saved.from : 1);
+      setReviseToState(typeof saved?.to === "number" ? saved.to : null);
+    } catch {
+      setReviseFromState(1);
+      setReviseToState(null);
+    }
+  }, [reviseStoreKey]);
+  const saveRevise = (from: number, to: number | null) => {
+    if (!reviseStoreKey) return;
+    try {
+      localStorage.setItem(reviseStoreKey, JSON.stringify({ from, to }));
+    } catch {
+      /* ignore */
+    }
+  };
   const reviseToDay = Math.min(days.length, Math.max(reviseFrom, reviseTo ?? Math.max(1, doneCount)));
   const reviseFromDay = Math.min(reviseFrom, reviseToDay);
   const pct = days.length ? Math.round((doneCount / days.length) * 100) : 0;
@@ -1247,8 +1268,8 @@ const LessonPlanPage: React.FC = () => {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    {step("From", reviseFromDay, (v) => setReviseFrom(v), 1, reviseToDay)}
-                    {step("To", reviseToDay, (v) => setReviseTo(v), reviseFromDay, days.length)}
+                    {step("From", reviseFromDay, (v) => { setReviseFromState(v); setReviseToState(reviseToDay); saveRevise(v, reviseToDay); }, 1, reviseToDay)}
+                    {step("To", reviseToDay, (v) => { setReviseFromState(reviseFromDay); setReviseToState(v); saveRevise(reviseFromDay, v); }, reviseFromDay, days.length)}
                   </div>
                   <p className="text-[11px] text-muted-foreground text-center tabular-nums">
                     Ayahs {fd.from}–{td.to} · {n} ayahs across {reviseToDay - reviseFromDay + 1} days
