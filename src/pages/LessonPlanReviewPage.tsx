@@ -597,8 +597,8 @@ const LessonPlanReviewPage: React.FC = () => {
 
       setMarks(nextMarks);
       if (nextTimings !== timings) setTimings(nextTimings);
-      // Only a pass moves on; "needs work" stays so the ayah can be re-recorded.
-      if (!clearing && mark === "pass") setCurrent((c) => (c === n ? Math.min(last, c + 1) : c));
+      // Any verdict moves on to the next ayah.
+      if (!clearing) setCurrent((c) => (c === n ? Math.min(last, c + 1) : c));
 
       if (timingsComplete) setAutoFollow(true);
 
