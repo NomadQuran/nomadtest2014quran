@@ -48,6 +48,7 @@ import {
 } from "@/lib/tajweedOverlay";
 import { useHideBottomNav } from "@/hooks/useHideBottomNav";
 import { WavRecorder, isTooQuiet, type WavRecording } from "@/lib/audio/wavRecorder";
+import { RecordingLevelMeter } from "@/components/learn/RecordingLevelMeter";
 import {
   ayahAtTime,
   clearReviewResult,
@@ -830,6 +831,7 @@ const LessonPlanReviewPage: React.FC = () => {
           <div className="text-center text-2xl font-semibold tabular-nums text-foreground">
             {formatTime(reRecordElapsed)}
           </div>
+          {reRecordState === "recording" && <RecordingLevelMeter recorderRef={ayahRecorderRef} />}
 
           <div className="flex flex-wrap items-center justify-center gap-2">
             {reRecordState === "recording" ? (
@@ -930,7 +932,10 @@ const LessonPlanReviewPage: React.FC = () => {
             )}
 
             {recordingState === "recording" && (
-              <p className="text-[11px] text-primary">Recording… recite now.</p>
+              <>
+                <RecordingLevelMeter recorderRef={recorderRef} />
+                <p className="text-[11px] text-primary">Recording… recite now.</p>
+              </>
             )}
           </Card>
         </main>
