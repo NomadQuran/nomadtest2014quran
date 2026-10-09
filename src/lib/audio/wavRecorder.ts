@@ -60,13 +60,11 @@ class NqCapture extends AudioWorkletProcessor {
 registerProcessor('nq-capture', NqCapture);
 `;
 
-let workletUrl: string | null = null;
-function getWorkletUrl(): string {
-  if (!workletUrl) {
-    workletUrl = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: 'application/javascript' }));
-  }
-  return workletUrl;
-}
+// Data URLs load as worklet modules more reliably than blob URLs on iOS Safari.
+const workletUrls = (): string[] => [
+  `data:application/javascript;base64,${btoa(WORKLET_SOURCE)}`,
+  URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: 'application/javascript' })),
+];
 
 export class WavRecorder {
   private stream: MediaStream | null = null;
@@ -86,20 +84,27 @@ export class WavRecorder {
   }
 
   async start(): Promise<void> {
-    // Voice-processing filters colour recitation and dull the tail of long
-    // vowels, so they stay off; a bare, high-rate signal sounds far truer.
-    this.stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        echoCancellation: false,
-        noiseSuppression: false,
-        autoGainControl: false,
-        channelCount: 1,
-      },
-    });
-    // Use the phone's native rate: forcing a rate makes the browser resample
-    // in real time, which can jitter and click on some devices.
+    // Open the audio engine first so the mic can be asked for the same rate —
+    // no live resampling between them (a classic cause of clicks).
     const ctx = new AudioContext({ latencyHint: 'interactive' });
-    await ctx.resume();
+    try {
+      // Hardware gain control engages the phone's mic preamp protection, so
+      // sharp plosives (ق ط ب) don't clip inside the mic before we see them.
+      // Echo cancellation and noise suppression stay off to keep the voice natural.
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: true,
+          channelCount: 1,
+          sampleRate: { ideal: ctx.sampleRate },
+        },
+      });
+      await ctx.resume();
+    } catch (err) {
+      void ctx.close().catch(() => undefined);
+      throw err;
+    }
     this.ctx = ctx;
     this.sampleRate = ctx.sampleRate;
     this.chunks = [];
