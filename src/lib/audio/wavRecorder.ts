@@ -101,7 +101,7 @@ export class WavRecorder {
       this.stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
-          noiseSuppression: true,
+          noiseSuppression: false,
           autoGainControl: true,
           channelCount: 1,
           sampleRate: { ideal: ctx.sampleRate },
