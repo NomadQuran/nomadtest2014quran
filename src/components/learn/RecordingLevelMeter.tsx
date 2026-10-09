@@ -14,15 +14,13 @@ export function RecordingLevelMeter({
   const [hot, setHot] = useState(0);
 
   useEffect(() => {
-    let raf = 0;
-    const tick = () => {
+    // ~15 updates/sec keeps the phone free for audio capture.
+    const id = window.setInterval(() => {
       const l = recorderRef.current?.getLevel() ?? 0;
       setLevel(l);
       if (l >= 0.95) setHot(Date.now());
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    }, 66);
+    return () => window.clearInterval(id);
   }, [recorderRef]);
 
   // Map to a dB-ish scale so quiet recitation still moves the bar.
