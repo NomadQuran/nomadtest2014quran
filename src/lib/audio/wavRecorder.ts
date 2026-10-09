@@ -100,7 +100,7 @@ export class WavRecorder {
       // Echo cancellation and noise suppression stay off to keep the voice natural.
       this.stream = await navigator.mediaDevices.getUserMedia({
         audio: {
-          echoCancellation: true,
+          echoCancellation: false,
           noiseSuppression: false,
           autoGainControl: true,
           channelCount: 1,
