@@ -28,7 +28,7 @@ const WORKLET_SOURCE = `
 class NqCapture extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.buf = new Float32Array(2048);
+    this.buf = new Float32Array(8192);
     this.n = 0;
     this.peak = 0;
   }
@@ -47,7 +47,7 @@ class NqCapture extends AudioWorkletProcessor {
         this.buf[this.n++] = v;
         if (this.n === this.buf.length) {
           this.port.postMessage({ samples: this.buf, peak: this.peak }, [this.buf.buffer]);
-          this.buf = new Float32Array(2048);
+          this.buf = new Float32Array(8192);
           this.n = 0;
           this.peak = 0;
         }
@@ -93,8 +93,8 @@ export class WavRecorder {
       // Echo cancellation and noise suppression stay off to keep the voice natural.
       this.stream = await navigator.mediaDevices.getUserMedia({
         audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
+          echoCancellation: true,
+          noiseSuppression: true,
           autoGainControl: true,
           channelCount: 1,
           sampleRate: { ideal: ctx.sampleRate },
