@@ -28,9 +28,16 @@ const WORKLET_SOURCE = `
 class NqCapture extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.buf = new Float32Array(2048);
+    this.buf = new Float32Array(8192);
     this.n = 0;
     this.peak = 0;
+    this.port.onmessage = (e) => {
+      if (e.data && e.data.flush) {
+        const tail = this.buf.slice(0, this.n);
+        this.n = 0;
+        this.port.postMessage({ flushed: true, samples: tail }, [tail.buffer]);
+      }
+    };
   }
   process(inputs) {
     const ch = inputs[0] && inputs[0][0];
@@ -47,7 +54,7 @@ class NqCapture extends AudioWorkletProcessor {
         this.buf[this.n++] = v;
         if (this.n === this.buf.length) {
           this.port.postMessage({ samples: this.buf, peak: this.peak }, [this.buf.buffer]);
-          this.buf = new Float32Array(2048);
+          this.buf = new Float32Array(8192);
           this.n = 0;
           this.peak = 0;
         }
@@ -93,8 +100,8 @@ export class WavRecorder {
       // Echo cancellation and noise suppression stay off to keep the voice natural.
       this.stream = await navigator.mediaDevices.getUserMedia({
         audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
+          echoCancellation: true,
+          noiseSuppression: true,
           autoGainControl: true,
           channelCount: 1,
           sampleRate: { ideal: ctx.sampleRate },
@@ -193,7 +200,24 @@ export class WavRecorder {
   }
 
   async stop(): Promise<WavRecording> {
-    if (this.worklet) { this.worklet.port.onmessage = null; this.worklet.disconnect(); }
+    if (this.worklet) {
+      const node = this.worklet;
+      // Ask the worklet for its partially-filled batch so the last syllable isn't cut.
+      await new Promise<void>((resolve) => {
+        const timer = window.setTimeout(resolve, 300);
+        const prev = node.port.onmessage;
+        node.port.onmessage = (event: MessageEvent) => {
+          if (event.data?.flushed) {
+            if (event.data.samples?.length) this.chunks.push(event.data.samples);
+            window.clearTimeout(timer);
+            resolve();
+          } else if (prev) (prev as (e: MessageEvent) => void).call(node.port, event);
+        };
+        node.port.postMessage({ flush: true });
+      });
+      node.port.onmessage = null;
+      node.disconnect();
+    }
     this.worklet = null;
     this.processor?.disconnect();
     this.silent?.disconnect();
