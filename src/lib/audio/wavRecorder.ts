@@ -94,7 +94,6 @@ export class WavRecorder {
         noiseSuppression: false,
         autoGainControl: false,
         channelCount: 1,
-        sampleRate: CAPTURE_RATE,
       },
     });
     // Use the phone's native rate: forcing a rate makes the browser resample
@@ -184,6 +183,8 @@ export class WavRecorder {
   }
 
   async stop(): Promise<WavRecording> {
+    if (this.worklet) { this.worklet.port.onmessage = null; this.worklet.disconnect(); }
+    this.worklet = null;
     this.processor?.disconnect();
     this.silent?.disconnect();
     this.source?.disconnect();
@@ -216,6 +217,8 @@ export class WavRecorder {
   }
 
   cancel(): void {
+    if (this.worklet) { this.worklet.port.onmessage = null; this.worklet.disconnect(); }
+    this.worklet = null;
     this.processor?.disconnect();
     this.silent?.disconnect();
     this.source?.disconnect();
