@@ -137,13 +137,18 @@ export class WavRecorder {
     let worklet: AudioWorkletNode | null = null;
     if (ctx.audioWorklet && typeof AudioWorkletNode !== 'undefined') {
       try {
-        await ctx.audioWorklet.addModule(getWorkletUrl());
-        worklet = new AudioWorkletNode(ctx, 'nq-capture', {
-          numberOfInputs: 1,
-          numberOfOutputs: 1,
-          channelCount: 1,
-          channelCountMode: 'explicit',
-        });
+        let loaded = false;
+        for (const url of workletUrls()) {
+          try { await ctx.audioWorklet.addModule(url); loaded = true; break; } catch { /* try next */ }
+        }
+        if (loaded) {
+          worklet = new AudioWorkletNode(ctx, 'nq-capture', {
+            numberOfInputs: 1,
+            numberOfOutputs: 1,
+            channelCount: 1,
+            channelCountMode: 'explicit',
+          });
+        }
       } catch {
         worklet = null;
       }
