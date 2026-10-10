@@ -1025,7 +1025,7 @@ const LearnPage: React.FC = () => {
           <div key={`quiz-${currentIndex}`} className="pt-1 pb-8 animate-fade-in">
             {/* Combo Indicator */}
             {!isSessionComplete && gameState.streak >= 2 && (
-              <div className="mb-4 flex justify-center">
+              <div className="mb-2 flex justify-center">
                 <ComboIndicator streak={gameState.streak} />
               </div>
             )}
