@@ -499,7 +499,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
         </div>
         <div className="flex items-center gap-2">
           {sessionStats.streak >= 2 && (
-            <div className="flex items-center gap-1 bg-orange-500/10 text-orange-500 px-2 py-1 rounded-full text-sm">
+            <div className="flex items-center gap-1 bg-background/30 border border-border/40 text-muted-foreground px-2 py-0.5 rounded-full text-[11px]">
               <Flame className="w-4 h-4" />
               {sessionStats.streak}
             </div>
