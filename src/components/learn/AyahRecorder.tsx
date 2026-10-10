@@ -170,7 +170,7 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
   }, [aiKey, ayahNumber, surahNumber, user?.id]);
 
   return (
-    <Card className="card-frosted border-primary/30 p-4 space-y-3">
+    <Card className="card-frosted rounded-2xl border-border/40 shadow-soft p-4 space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-foreground">Recite ayah {ayahNumber}</h3>
