@@ -9,53 +9,33 @@ interface XPGainAnimationProps {
   onComplete: () => void;
 }
 
-const XPGainAnimation: React.FC<XPGainAnimationProps> = ({ xp, show, streak = 0, onComplete }) => {
-  const [visible, setVisible] = useState(false);
+/** Tiny, non-blocking XP pill that fades away by itself. */
+const XPGainAnimation: React.FC<XPGainAnimationProps> = ({ xp, show, onComplete }) => {
+  const [mounted, setMounted] = useState(false);
+  const [fading, setFading] = useState(false);
 
   useEffect(() => {
     if (show) {
-      setVisible(true);
-
-      const timer = setTimeout(() => {
-        setVisible(false);
-        onComplete();
-      }, 1500); // Shorter duration
-      return () => clearTimeout(timer);
+      setMounted(true);
+      setFading(false);
+      const fade = setTimeout(() => setFading(true), 1000);
+      const done = setTimeout(() => { setMounted(false); onComplete(); }, 1400);
+      return () => { clearTimeout(fade); clearTimeout(done); };
     }
   }, [show, onComplete]);
 
-  const handleDismiss = () => {
-    setVisible(false);
-    onComplete();
-  };
-
-  if (!visible) return null;
-
-  const hasBonus = streak >= 2;
+  if (!mounted) return null;
 
   return (
-    <div 
-      className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-auto"
-      onClick={handleDismiss}
-    >
-      {/* Compact XP pill */}
-      <div className="animate-bounce-up">
-        <div className={cn(
-          "flex items-center gap-2 px-4 py-2 rounded-full shadow-lg cursor-pointer",
-          hasBonus 
-            ? "bg-gradient-to-r from-gold to-amber-400" 
-            : "bg-gradient-to-r from-primary to-primary/80"
-        )}>
-          <Zap className="w-5 h-5 text-white fill-white" />
-          <span className="text-xl font-bold text-white">
-            +{xp} XP
-          </span>
-          {hasBonus && (
-            <span className="text-xs text-white/80 font-medium">
-              🔥 {streak}x
-            </span>
-          )}
-        </div>
+    <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
+      <div
+        className={cn(
+          'flex items-center gap-1 px-2.5 py-1 rounded-full card-frosted text-xs font-semibold text-foreground transition-opacity duration-400 animate-fade-in',
+          fading ? 'opacity-0' : 'opacity-100'
+        )}
+      >
+        <Zap className="w-3 h-3 text-primary fill-primary" />
+        <span className="tabular-nums">+{xp} XP</span>
       </div>
     </div>
   );

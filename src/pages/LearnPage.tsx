@@ -487,10 +487,7 @@ const LearnPage: React.FC = () => {
     
     // Check for level up
     if (newLevel > previousLevel) {
-      setTimeout(() => {
-        setShowLevelUp(true);
-        setShowConfetti(true);
-      }, 1200);
+      setTimeout(() => setShowLevelUp(true), 1200);
       setPreviousLevel(newLevel);
     }
     
