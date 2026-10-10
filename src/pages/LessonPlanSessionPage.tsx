@@ -462,7 +462,7 @@ const LessonPlanSessionPage: React.FC = () => {
       {/* Bottom controls */}
       <div className="p-4 sticky bottom-0 z-10">
         {recording && (
-          <div className="max-w-xl mx-auto mb-3">
+          <div className="max-w-xl mx-auto mt-4">
             <AyahRecorder
               surahNumber={surahNumber}
               ayahNumber={current}
@@ -470,7 +470,7 @@ const LessonPlanSessionPage: React.FC = () => {
             />
           </div>
         )}
-        <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
+        <div className={cn("max-w-xl mx-auto flex items-center justify-between gap-3", recording && "hidden")}>
           <Button
             variant={playMode !== 'single' ? "default" : "outline"}
             size="icon"
