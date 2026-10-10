@@ -24,6 +24,9 @@ interface AyahRecorderProps {
 
 type RecordingState = "idle" | "recording" | "recorded" | "playing";
 
+const IDLE_LESSON = "Hear the reciter, then record yourself.";
+const IDLE_PRACTICE = "Record yourself first, then listen to the reciter to compare.";
+
 /**
  * Records the learner's recitation of one ayah so they can compare it against the
  * reciter — and, when they have connected their own AI key, get word-by-word
@@ -33,7 +36,7 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
   const { playAyah, stopAudio } = useAudio();
   const { user } = useProfile();
   const [state, setState] = useState<RecordingState>("idle");
-  const [message, setMessage] = useState("Hear the reciter, then record yourself.");
+  const [message, setMessage] = useState(hideHearReciter ? IDLE_PRACTICE : IDLE_LESSON);
   const [aiKey, setAiKey] = useState<StoredAiKey | null>(null);
   const [expected, setExpected] = useState<PhonemizedAyah | null>(null);
   const [showExpected, setShowExpected] = useState(false);
@@ -54,8 +57,8 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
     releaseRecording();
     setState("idle");
     setReport(null);
-    setMessage("Hear the reciter, then record yourself.");
-  }, [surahNumber, ayahNumber, releaseRecording]);
+    setMessage(hideHearReciter ? IDLE_PRACTICE : IDLE_LESSON);
+  }, [surahNumber, ayahNumber, releaseRecording, hideHearReciter]);
 
   useEffect(() => {
     void resolveAiKey(user?.id).then(setAiKey);
@@ -139,8 +142,8 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
     releaseRecording();
     setReport(null);
     setState("idle");
-    setMessage("Hear the reciter, then record yourself.");
-  }, [releaseRecording]);
+    setMessage(hideHearReciter ? IDLE_PRACTICE : IDLE_LESSON);
+  }, [releaseRecording, hideHearReciter]);
 
   const runCheck = useCallback(async () => {
     const recording = recordingRef.current;
