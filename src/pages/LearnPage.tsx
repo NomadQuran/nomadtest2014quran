@@ -754,7 +754,13 @@ const LearnPage: React.FC = () => {
               className="card-frosted rounded-2xl border border-border/40 p-1 mb-4 -mx-0"
             >
               <div
-                className="flex gap-1 overflow-x-auto scrollbar-hide overscroll-x-contain touch-pan-x snap-x"
+                className="flex gap-1 overflow-x-auto scrollbar-none overscroll-x-contain touch-pan-x snap-x"
+                onScroll={(e) => {
+                  const el = e.currentTarget;
+                  const max = el.scrollWidth - el.clientWidth;
+                  const thumb = el.parentElement?.querySelector<HTMLElement>('[data-track-thumb]');
+                  if (thumb) thumb.style.left = `${max > 0 ? (el.scrollLeft / max) * 60 : 0}%`;
+                }}
                 style={{
                   maskImage: 'linear-gradient(to right, transparent 0, black 10px, black calc(100% - 14px), transparent 100%)',
                   WebkitMaskImage: 'linear-gradient(to right, transparent 0, black 10px, black calc(100% - 14px), transparent 100%)',
@@ -779,6 +785,9 @@ const LearnPage: React.FC = () => {
                     </button>
                   );
                 })}
+              </div>
+              <div className="relative mx-auto mt-1 mb-0.5 h-[3px] w-12 rounded-full bg-muted/40 overflow-hidden">
+                <div data-track-thumb className="absolute top-0 h-full w-[40%] rounded-full bg-primary/70 transition-[left] duration-75" style={{ left: 0 }} />
               </div>
             </div>
 
