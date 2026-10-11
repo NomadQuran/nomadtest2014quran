@@ -380,3 +380,34 @@ export function blobToBase64(blob: Blob): Promise<string> {
     reader.readAsDataURL(blob);
   });
 }
+
+/**
+ * Turn an audio file from the phone's own recorder (Android voice recorder,
+ * iPhone Voice Memos .m4a, mp3, wav…) into the same WavRecording shape as a live take.
+ */
+export async function importAudioFile(file: Blob): Promise<WavRecording> {
+  const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  const ctx = new AC();
+  try {
+    const data = await file.arrayBuffer();
+    const decoded = await new Promise<AudioBuffer>((resolve, reject) => {
+      const p = ctx.decodeAudioData(data, resolve, reject);
+      if (p && typeof (p as Promise<AudioBuffer>).then === 'function') (p as Promise<AudioBuffer>).then(resolve, reject);
+    });
+    const rate = decoded.sampleRate;
+    const mono = new Float32Array(decoded.length);
+    for (let c = 0; c < decoded.numberOfChannels; c++) {
+      const ch = decoded.getChannelData(c);
+      for (let i = 0; i < ch.length; i++) mono[i] += ch[i] / decoded.numberOfChannels;
+    }
+    const captured = normalize(trimSilence(mono));
+    const blob = encodeWav(captured, rate);
+    const checkBlob = rate > CHECK_RATE ? encodeWav(resample(captured, rate, CHECK_RATE), CHECK_RATE) : blob;
+    return { blob, checkBlob, url: URL.createObjectURL(blob), durationSeconds: captured.length / rate, sampleRate: rate };
+  } finally {
+    void ctx.close().catch(() => undefined);
+  }
+}
+
+/** Android can hand off to the phone's own voice recorder app. */
+export const isAndroid = (): boolean => /android/i.test(navigator.userAgent);
