@@ -39,23 +39,25 @@ export function PhoneRecorderButton({ onRecording, disabled }: Props) {
 
   return (
     <div className="flex flex-col items-center gap-1">
-      <label
+      {/* Visually hidden (not display:none) so Android still honours the click. No `capture` — Android's chooser then offers Voice Recorder and saved files. */}
+      <input
+        ref={inputRef}
+        type="file"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        accept="audio/*,audio/mp4,audio/m4a,audio/x-m4a,audio/aac,audio/wav,audio/mpeg,audio/3gpp,audio/amr,audio/ogg,.m4a,.aac,.mp3,.wav,.3gp,.amr,.ogg"
+        onChange={(e) => void handle(e.target.files?.[0])}
+      />
+      <button
+        type="button"
+        disabled={off}
+        onClick={() => inputRef.current?.click()}
         className={cn(
           buttonVariants({ variant: "ghost", size: "sm" }),
-          "relative overflow-hidden rounded-full text-muted-foreground cursor-pointer",
-          off && "pointer-events-none opacity-50",
+          "rounded-full text-muted-foreground",
         )}
       >
-        {/* Real input stretched over the button so the tap reaches it directly (Android blocks scripted clicks). */}
-        <input
-          ref={inputRef}
-          type="file"
-          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-          accept="audio/*,.m4a,.aac,.mp3,.wav,.3gp,.amr,.ogg"
-          {...(android ? { capture: "microphone" as unknown as boolean } : {})}
-          disabled={off}
-          onChange={(e) => void handle(e.target.files?.[0])}
-        />
         {busy ? (
           <Loader2 className="w-4 h-4 mr-2 animate-spin" />
         ) : android ? (
@@ -64,7 +66,7 @@ export function PhoneRecorderButton({ onRecording, disabled }: Props) {
           <Upload className="w-4 h-4 mr-2" />
         )}
         {busy ? "Opening…" : android ? "Use phone recorder" : "Import Voice Memo"}
-      </label>
+      </button>
       {!android && !busy && (
         <p className="text-[10px] text-muted-foreground text-center">
           Voice Memos → Share → Save to Files, then import here
