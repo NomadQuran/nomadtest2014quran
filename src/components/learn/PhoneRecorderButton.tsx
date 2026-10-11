@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Upload, Smartphone, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { importAudioFile, isAndroid, isTooQuiet, type WavRecording } from "@/lib/audio/wavRecorder";
 
@@ -34,23 +35,27 @@ export function PhoneRecorderButton({ onRecording, disabled }: Props) {
     }
   };
 
+  const off = disabled || busy;
+
   return (
     <div className="flex flex-col items-center gap-1">
-      <input
-        ref={inputRef}
-        type="file"
-        className="hidden"
-        accept={android ? "audio/*" : "audio/*,.m4a,.aac,.mp3,.wav"}
-        {...(android ? { capture: "user" as unknown as boolean } : {})}
-        onChange={(e) => void handle(e.target.files?.[0])}
-      />
-      <Button
-        variant="ghost"
-        size="sm"
-        className="rounded-full text-muted-foreground"
-        disabled={disabled || busy}
-        onClick={() => inputRef.current?.click()}
+      <label
+        className={cn(
+          buttonVariants({ variant: "ghost", size: "sm" }),
+          "relative overflow-hidden rounded-full text-muted-foreground cursor-pointer",
+          off && "pointer-events-none opacity-50",
+        )}
       >
+        {/* Real input stretched over the button so the tap reaches it directly (Android blocks scripted clicks). */}
+        <input
+          ref={inputRef}
+          type="file"
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+          accept="audio/*,.m4a,.aac,.mp3,.wav,.3gp,.amr,.ogg"
+          {...(android ? { capture: "microphone" as unknown as boolean } : {})}
+          disabled={off}
+          onChange={(e) => void handle(e.target.files?.[0])}
+        />
         {busy ? (
           <Loader2 className="w-4 h-4 mr-2 animate-spin" />
         ) : android ? (
@@ -59,7 +64,7 @@ export function PhoneRecorderButton({ onRecording, disabled }: Props) {
           <Upload className="w-4 h-4 mr-2" />
         )}
         {busy ? "Opening…" : android ? "Use phone recorder" : "Import Voice Memo"}
-      </Button>
+      </label>
       {!android && !busy && (
         <p className="text-[10px] text-muted-foreground text-center">
           Voice Memos → Share → Save to Files, then import here
