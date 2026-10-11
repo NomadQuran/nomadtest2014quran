@@ -1,20 +1,19 @@
 import { useRef, useState } from "react";
-import { Upload, Smartphone, Loader2 } from "lucide-react";
+import { FolderOpen, Loader2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { importAudioFile, isAndroid, isTooQuiet, type WavRecording } from "@/lib/audio/wavRecorder";
+import { importAudioFile, isTooQuiet, type WavRecording } from "@/lib/audio/wavRecorder";
 
 interface Props {
   onRecording: (result: WavRecording) => void;
   disabled?: boolean;
 }
 
-/** Android: opens the phone's own voice recorder. iPhone: pick a Voice Memo saved to Files. */
+/** Pick an already-saved recording (Voice Memos, Samsung Voice Recorder, Files…). */
 export function PhoneRecorderButton({ onRecording, disabled }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
-  const android = isAndroid();
 
   const handle = async (file?: File) => {
     if (!file) return;
@@ -39,37 +38,28 @@ export function PhoneRecorderButton({ onRecording, disabled }: Props) {
 
   return (
     <div className="flex flex-col items-center gap-1">
-      {/* Visually hidden (not display:none) so Android still honours the click. No `capture` — Android's chooser then offers Voice Recorder and saved files. */}
-      <input
-        ref={inputRef}
-        type="file"
-        className="sr-only"
-        tabIndex={-1}
-        aria-hidden="true"
-        accept="audio/*,audio/mp4,audio/m4a,audio/x-m4a,audio/aac,audio/wav,audio/mpeg,audio/3gpp,audio/amr,audio/ogg,.m4a,.aac,.mp3,.wav,.3gp,.amr,.ogg"
-        onChange={(e) => void handle(e.target.files?.[0])}
-      />
-      <button
-        type="button"
-        disabled={off}
-        onClick={() => inputRef.current?.click()}
+      <label
         className={cn(
           buttonVariants({ variant: "ghost", size: "sm" }),
-          "rounded-full text-muted-foreground",
+          "relative overflow-hidden rounded-full text-muted-foreground cursor-pointer",
+          off && "pointer-events-none opacity-50",
         )}
       >
-        {busy ? (
-          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-        ) : android ? (
-          <Smartphone className="w-4 h-4 mr-2" />
-        ) : (
-          <Upload className="w-4 h-4 mr-2" />
-        )}
-        {busy ? "Opening…" : android ? "Use phone recorder" : "Import Voice Memo"}
-      </button>
-      {!android && !busy && (
+        {/* Real file input covering the button: the tap lands on it directly, no scripted click. */}
+        <input
+          ref={inputRef}
+          type="file"
+          accept="audio/*,.m4a,.aac,.mp3,.wav,.3gp,.amr,.ogg"
+          disabled={off}
+          className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
+          onChange={(e) => void handle(e.target.files?.[0])}
+        />
+        {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FolderOpen className="w-4 h-4 mr-2" />}
+        {busy ? "Opening…" : "Open saved recording"}
+      </label>
+      {!busy && (
         <p className="text-[10px] text-muted-foreground text-center">
-          Voice Memos → Share → Save to Files, then import here
+          Pick a recording from Voice Memos, your voice recorder or Files
         </p>
       )}
     </div>
