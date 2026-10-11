@@ -47,6 +47,7 @@ import {
   prefetchTajweedData,
 } from "@/lib/tajweedOverlay";
 import { useHideBottomNav } from "@/hooks/useHideBottomNav";
+import { PhoneRecorderButton } from "@/components/learn/PhoneRecorderButton";
 import { WavRecorder, isTooQuiet, type WavRecording } from "@/lib/audio/wavRecorder";
 import { RecordingLevelMeter } from "@/components/learn/RecordingLevelMeter";
 import {
@@ -871,9 +872,19 @@ const LessonPlanReviewPage: React.FC = () => {
                 </Button>
               </>
             ) : (
-              <Button className="rounded-full" onClick={() => void startAyahRecording()}>
-                <Mic className="w-4 h-4 mr-2" /> Start recording
-              </Button>
+              <div className="flex flex-col items-center gap-2">
+                <Button className="rounded-full" onClick={() => void startAyahRecording()}>
+                  <Mic className="w-4 h-4 mr-2" /> Start recording
+                </Button>
+                <PhoneRecorderButton
+                  onRecording={(result) => {
+                    ayahTakeRef.current = result.blob;
+                    setReRecordUrl(result.url);
+                    setReRecordElapsed(result.durationSeconds);
+                    setReRecordState("done");
+                  }}
+                />
+              </div>
             )}
           </div>
         </DialogContent>
@@ -926,9 +937,21 @@ const LessonPlanReviewPage: React.FC = () => {
                 </Button>
               </div>
             ) : (
-              <Button size="lg" className="rounded-full" onClick={() => void startRecording()}>
-                <Mic className="w-4 h-4 mr-2" /> Start recording
-              </Button>
+              <div className="flex flex-col items-center gap-2">
+                <Button size="lg" className="rounded-full" onClick={() => void startRecording()}>
+                  <Mic className="w-4 h-4 mr-2" /> Start recording
+                </Button>
+                <PhoneRecorderButton
+                  onRecording={(result) => {
+                    if (takeRef.current) URL.revokeObjectURL(takeRef.current.url);
+                    takeRef.current = result;
+                    takeBlobRef.current = result.blob;
+                    setTakeUrl(result.url);
+                    setTakeLength(result.durationSeconds);
+                    setRecordingState("done");
+                  }}
+                />
+              </div>
             )}
 
             {recordingState === "recording" && (
