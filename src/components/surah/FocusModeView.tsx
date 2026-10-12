@@ -84,170 +84,139 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
 
   if (!currentAyah) return null;
 
+  const isCurrentPlaying = isPlaying && currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === currentAyahNumber;
+  const progressPct = rangePlaybackActive
+    ? ((currentRangeAyah - rangeStart + 1) / (rangeEnd - rangeStart + 1)) * 100
+    : (currentAyahNumber / ayahs.length) * 100;
+
   return (
-    <div 
-      className="fixed inset-0 bg-background z-50 flex flex-col"
-      {...swipeHandlers}
-    >
-      {/* Focus mode header */}
-      <div className="flex items-center justify-between p-4 border-b border-border">
-        <div className="flex items-center gap-3">
-          <span className={cn(
-            "flex items-center justify-center w-10 h-10 rounded-full text-sm font-medium",
-            isMemorized ? "bg-gold/20 text-gold" : "bg-primary/10 text-primary"
-          )}>
-            {currentAyahNumber}
-          </span>
-          <div>
-            <p className="font-semibold text-foreground">{surahName}</p>
-            <p className="text-sm text-muted-foreground">
-              {rangePlaybackActive 
-                ? `Ayah ${currentRangeAyah} (${currentRangeAyah - rangeStart + 1}/${rangeEnd - rangeStart + 1})`
-                : `Ayah ${currentAyahNumber} of ${ayahs.length}`
-              }
-            </p>
+    <div className="fixed inset-0 bg-background z-50 flex flex-col overflow-hidden" {...swipeHandlers}>
+      {/* Ambient depth */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[140%] h-[60%] rounded-full bg-primary/10 blur-3xl" />
+        <div className="absolute -bottom-40 left-1/2 -translate-x-1/2 w-[120%] h-[50%] rounded-full bg-gold/5 blur-3xl" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,hsl(var(--background))_100%)]" />
+      </div>
+
+      {/* Floating header */}
+      <div className="relative z-10 px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
+        <div className="card-frosted rounded-2xl border border-border/30 shadow-lg px-3 py-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className={cn(
+                "flex items-center justify-center w-9 h-9 rounded-full text-sm font-semibold shrink-0 border",
+                isMemorized ? "bg-gold/15 text-gold border-gold/30" : "bg-primary/10 text-primary border-primary/20"
+              )}>
+                {rangePlaybackActive ? currentRangeAyah : currentAyahNumber}
+              </span>
+              <div className="min-w-0">
+                <p className="font-semibold text-foreground text-sm truncate">{surahName}</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {rangePlaybackActive
+                    ? `${currentRangeAyah - rangeStart + 1} of ${rangeEnd - rangeStart + 1} in range${globalRange && globalRange.repeatCount > 1 ? ` · play ${globalRange.currentRepeat}/${globalRange.repeatCount}` : ''}`
+                    : `Ayah ${currentAyahNumber} of ${ayahs.length}`}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-0.5 shrink-0">
+              <Button variant="ghost" size="icon" onClick={onToggleMemorized} className={cn("rounded-full h-9 w-9", isMemorized ? "text-emerald-500" : "text-muted-foreground")}>
+                <CheckCircle2 className={cn("w-5 h-5", isMemorized && "fill-emerald-500/20 stroke-emerald-500")} />
+              </Button>
+              {!rangePlaybackActive && (
+                <PlaybackControlSheet
+                  key={surahNumber}
+                  totalAyahs={ayahs.length}
+                  isPlaying={false}
+                  isLoading={isLoading}
+                  currentAyah={currentRangeAyah}
+                  onPlay={onRangePlay}
+                  onPause={onRangePause}
+                  onStop={onRangeStop}
+                  isLastSurah={surahNumber >= 114}
+                />
+              )}
+              <Button variant="ghost" size="icon" onClick={onExit} className="rounded-full h-9 w-9 text-muted-foreground">
+                <Minimize2 className="w-5 h-5" />
+              </Button>
+              {rangePlaybackActive && (
+                <Button variant="ghost" size="icon" onClick={() => { onRangeStop(); onExit(); }} className="rounded-full h-9 w-9 text-muted-foreground hover:text-destructive">
+                  <X className="w-5 h-5" />
+                </Button>
+              )}
+            </div>
+          </div>
+          <div className="mt-2.5 h-[3px] bg-muted/40 rounded-full overflow-hidden">
+            <div className={cn("h-full rounded-full transition-all duration-500", rangePlaybackActive ? "bg-primary" : "bg-primary/60")} style={{ width: `${progressPct}%` }} />
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onToggleMemorized}
-            className={cn(
-              isMemorized ? "text-emerald-500 hover:text-emerald-400" : "text-muted-foreground"
+      </div>
+
+      {/* Ayah content */}
+      <div ref={focusScrollRef} className="relative z-10 flex-1 overflow-y-auto scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
+        <div className="min-h-full px-4 py-6 flex flex-col justify-center">
+          <div key={currentAyahNumber} className="card-frosted rounded-3xl border border-border/30 shadow-xl px-5 py-8 animate-fade-in">
+            {(currentAyah.hasTajweed && useTajweed) ? (
+              <p
+                className="tajweed-text text-center inline-block w-full mb-6"
+                style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: isFatihaBismillah ? '2.5' : '3', maxWidth: '100%', whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal', overflow: 'visible' }}
+                dir="rtl"
+                dangerouslySetInnerHTML={{ __html: focusTajweedHtml }}
+              />
+            ) : (
+              <p className="arabic-text text-foreground leading-loose mb-6 text-center" style={{ fontSize: `${1.875 * arabicFontSize}rem` }}>
+                {currentAyah.plainArabic}
+              </p>
             )}
-          >
-            <CheckCircle2 className={cn("w-5 h-5", isMemorized && "fill-emerald-500/20 stroke-emerald-500")} />
+            {(showTransliteration && currentAyah.transliteration) || showTranslation ? (
+              <div className="mx-auto mb-5 h-px w-16 bg-border/50" />
+            ) : null}
+            {showTransliteration && currentAyah.transliteration && (
+              <p className="text-[15px] text-primary/80 italic mb-4 text-center leading-relaxed">
+                {currentAyah.transliteration}
+              </p>
+            )}
+            {showTranslation && (
+              <p className="text-base text-foreground/85 text-center leading-relaxed">
+                {currentAyah.translation}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Floating dock */}
+      <div className="relative z-10 flex flex-col items-center pb-[max(env(safe-area-inset-bottom),1rem)] pt-2">
+        <div className="card-frosted rounded-full border border-border/30 shadow-xl flex items-center gap-3 p-1.5">
+          <Button variant="ghost" size="icon" onClick={onGoPrev} disabled={focusedAyahIndex === 0} className="rounded-full h-11 w-11 text-foreground" aria-label="Previous ayah">
+            <ChevronLeft className="w-5 h-5" />
           </Button>
           {rangePlaybackActive ? (
             <Button
-              variant={isPlaying ? "gold" : "ghost"}
               size="icon"
               onClick={isPlaying ? onRangePause : onRangeResume}
               disabled={isLoading}
-              className={cn(isPlaying && "animate-pulse-gold")}
+              className={cn("rounded-full h-14 w-14 shadow-lg", isPlaying ? "bg-gold text-background hover:bg-gold/90 shadow-gold/30" : "bg-primary text-primary-foreground shadow-primary/30")}
+              aria-label={isPlaying ? "Pause" : "Play"}
             >
-              {isLoading ? (
-                <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              ) : isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+              {isLoading ? <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
             </Button>
           ) : (
-            <PlaybackControlSheet
-              key={surahNumber}
-              totalAyahs={ayahs.length}
-              isPlaying={false}
-              isLoading={isLoading}
-              currentAyah={currentRangeAyah}
-              onPlay={onRangePlay}
-              onPause={onRangePause}
-              onStop={onRangeStop}
-              isLastSurah={surahNumber >= 114}
-            />
-          )}
-          <Button variant="ghost" size="icon" onClick={onExit} className="text-muted-foreground">
-            <Minimize2 className="w-5 h-5" />
-          </Button>
-          {rangePlaybackActive && (
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={() => { onRangeStop(); onExit(); }} 
-              className="text-muted-foreground hover:text-destructive"
+            <Button
+              size="icon"
+              onClick={() => { if (isCurrentPlaying) pauseAudio(); else playAyah(surahNumber, currentAyahNumber); }}
+              disabled={isLoading}
+              className={cn("rounded-full h-14 w-14 shadow-lg", isCurrentPlaying ? "bg-gold text-background hover:bg-gold/90 shadow-gold/30" : "bg-primary text-primary-foreground shadow-primary/30")}
+              aria-label={isCurrentPlaying ? "Pause" : "Play"}
             >
-              <X className="w-5 h-5" />
+              {isLoading ? <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : isCurrentPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
             </Button>
           )}
-        </div>
-      </div>
-
-      {/* Range playback progress bar */}
-      {rangePlaybackActive && (
-        <div className="px-4 py-2 bg-primary/10 border-b border-border">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-            <span>Ayah {rangeStart}</span>
-            <span className="text-primary font-medium">
-              {currentRangeAyah - rangeStart + 1} / {rangeEnd - rangeStart + 1}
-              {globalRange && globalRange.repeatCount > 1 && (
-                <span className="text-muted-foreground ml-1">
-                  (play {globalRange.currentRepeat}/{globalRange.repeatCount})
-                </span>
-              )}
-            </span>
-            <span>Ayah {rangeEnd}</span>
-          </div>
-          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-primary rounded-full transition-all duration-300"
-              style={{ width: `${((currentRangeAyah - rangeStart + 1) / (rangeEnd - rangeStart + 1)) * 100}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Ayah content - scrollable */}
-      <div ref={focusScrollRef} className="flex-1 overflow-y-auto scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
-        <div className="min-h-full p-6 flex flex-col justify-center">
-          {(currentAyah.hasTajweed && useTajweed) ? (
-            <p 
-              className="tajweed-text text-center inline-block mb-6"
-              style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: isFatihaBismillah ? '2.5' : '3', maxWidth: '100%', whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal', overflow: 'visible' }}
-              dir="rtl"
-              dangerouslySetInnerHTML={{ __html: focusTajweedHtml }}
-            />
-          ) : (
-            <p className="arabic-text text-foreground leading-loose mb-6 text-center" style={{ fontSize: `${1.875 * arabicFontSize}rem` }}>
-              {currentAyah.plainArabic}
-            </p>
-          )}
-          {showTransliteration && currentAyah.transliteration && (
-            <p className="text-base text-primary/80 italic mb-4 text-center leading-relaxed">
-              {currentAyah.transliteration}
-            </p>
-          )}
-          {showTranslation && (
-            <p className="text-lg text-muted-foreground text-center leading-relaxed pb-4">
-              {currentAyah.translation}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Navigation footer */}
-      <div className="p-4 border-t border-border flex items-center justify-center gap-3">
-        <Button variant="outline" size="sm" onClick={onGoPrev} disabled={focusedAyahIndex === 0} className="gap-1 w-28">
-          <ChevronLeft className="w-4 h-4" /> Previous
-        </Button>
-        {!rangePlaybackActive && (
-          <Button
-            variant={isPlaying && currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === currentAyahNumber ? "gold" : "secondary"}
-            size="icon"
-            onClick={() => {
-              if (isPlaying && currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === currentAyahNumber) {
-                pauseAudio();
-              } else {
-                playAyah(surahNumber, currentAyahNumber);
-              }
-            }}
-            disabled={isLoading}
-            className="rounded-full w-10 h-10"
-          >
-            {isLoading ? (
-              <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-            ) : isPlaying && currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === currentAyahNumber ? (
-              <Pause className="w-5 h-5" />
-            ) : (
-              <Play className="w-5 h-5" />
-            )}
+          <Button variant="ghost" size="icon" onClick={onGoNext} disabled={focusedAyahIndex === ayahs.length - 1} className="rounded-full h-11 w-11 text-foreground" aria-label="Next ayah">
+            <ChevronRight className="w-5 h-5" />
           </Button>
-        )}
-        <Button variant="outline" size="sm" onClick={onGoNext} disabled={focusedAyahIndex === ayahs.length - 1} className="gap-1 w-28">
-          Next <ChevronRight className="w-4 h-4" />
-        </Button>
+        </div>
+        <p className="mt-2 text-[10px] tracking-wide text-muted-foreground/60">Swipe to move between ayahs</p>
       </div>
-
-      <p className="text-center text-xs text-muted-foreground pb-4">
-        Swipe left or right to navigate
-      </p>
     </div>
   );
 };
