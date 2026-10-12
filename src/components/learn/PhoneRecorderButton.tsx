@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { FolderOpen, Loader2 } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { importAudioFile, isTooQuiet, type WavRecording } from "@/lib/audio/wavRecorder";
 
@@ -10,7 +9,7 @@ interface Props {
   disabled?: boolean;
 }
 
-/** Pick an already-saved recording (Voice Memos, Samsung Voice Recorder, Files…). */
+/** Pick an already-saved recording from the phone's files. */
 export function PhoneRecorderButton({ onRecording, disabled }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -34,32 +33,29 @@ export function PhoneRecorderButton({ onRecording, disabled }: Props) {
     }
   };
 
-  const off = disabled || busy;
-
   return (
     <div className="flex flex-col items-center gap-1">
-      <label
-        className={cn(
-          buttonVariants({ variant: "ghost", size: "sm" }),
-          "relative overflow-hidden rounded-full text-muted-foreground cursor-pointer",
-          off && "pointer-events-none opacity-50",
-        )}
+      <input
+        ref={inputRef}
+        type="file"
+        accept="audio/*,.m4a,.aac,.mp3,.wav"
+        className="hidden"
+        onChange={(e) => void handle(e.target.files?.[0])}
+      />
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="rounded-full text-muted-foreground"
+        disabled={disabled || busy}
+        onClick={() => inputRef.current?.click()}
       >
-        {/* Real file input covering the button: the tap lands on it directly, no scripted click. */}
-        <input
-          ref={inputRef}
-          type="file"
-          accept="audio/*,.m4a,.aac,.mp3,.wav,.3gp,.amr,.ogg"
-          disabled={off}
-          className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
-          onChange={(e) => void handle(e.target.files?.[0])}
-        />
         {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FolderOpen className="w-4 h-4 mr-2" />}
-        {busy ? "Opening…" : "Open saved recording"}
-      </label>
+        {busy ? "Opening…" : "Import audio file"}
+      </Button>
       {!busy && (
         <p className="text-[10px] text-muted-foreground text-center">
-          Pick a recording from Voice Memos, your voice recorder or Files
+          Pick a saved recording from your phone's files
         </p>
       )}
     </div>
