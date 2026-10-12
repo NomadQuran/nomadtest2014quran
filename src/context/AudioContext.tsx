@@ -554,14 +554,15 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   // ─────────────────────────────────────────────────────────────────────
   // Public API
   // ─────────────────────────────────────────────────────────────────────
+  // Single-ayah taps always use the standalone per-ayah file so playback
+  // ends exactly at the ayah's end (no bleed into the next ayah). Range /
+  // continuous playback keeps using the full-chapter stream.
   const playAyah = useCallback(async (surahNumber: number, ayahNumber: number) => {
     setRangePlayback(null);
-    if (isQuranComSupported(reciterRef.current.id)) {
-      playSingleAyahGapless(surahNumber, ayahNumber);
-      return;
-    }
     await playSingleAyah(surahNumber, ayahNumber);
-  }, [playSingleAyah, playSingleAyahGapless]);
+  }, [playSingleAyah]);
+  void playSingleAyahGapless;
+  void isQuranComSupported;
 
 
 
