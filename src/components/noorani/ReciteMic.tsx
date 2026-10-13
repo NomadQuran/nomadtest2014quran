@@ -1,6 +1,8 @@
 import { useState, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PhoneRecorderButton } from "@/components/learn/PhoneRecorderButton";
+import type { WavRecording } from "@/lib/audio/wavRecorder";
 import { Mic, Square, Play, RotateCcw, Volume2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +49,14 @@ export function ReciteMic({ targetWord, transliteration, audioBasePath = "/audio
     }
   }, [onComplete]);
 
+  const importRecording = useCallback((result: WavRecording) => {
+    if (recordedUrlRef.current) URL.revokeObjectURL(recordedUrlRef.current);
+    recordedUrlRef.current = result.url;
+    setState("recorded");
+    setFeedback({ type: "success", text: "Imported! Tap play to compare with the target audio." });
+    onComplete?.(10);
+  }, [onComplete]);
+
   const stopRecording = useCallback(() => {
     mediaRecorderRef.current?.stop();
   }, []);
@@ -83,6 +93,8 @@ export function ReciteMic({ targetWord, transliteration, audioBasePath = "/audio
         <p className="text-3xl font-arabic text-foreground" dir="rtl">{targetWord}</p>
         <p className="text-xs text-muted-foreground italic">{transliteration}</p>
       </div>
+
+      {state === "idle" && <PhoneRecorderButton onRecording={importRecording} />}
 
       <div className="flex justify-center gap-2">
         <Button variant="outline" size="sm" onClick={playTarget} className="text-xs">
