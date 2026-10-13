@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useAudio } from "@/context/AudioContext";
 import { useProfile } from "@/context/ProfileContext";
 import { WavRecorder, isTooQuiet, type WavRecording } from "@/lib/audio/wavRecorder";
+import { PhoneRecorderButton } from "@/components/learn/PhoneRecorderButton";
 import { resolveAiKey, type StoredAiKey } from "@/lib/ai/userAiKey";
 import { checkRecitation, getExpectedAyah, saveAttempt } from "@/lib/ai/recitationCheck";
 import type { PhonemizedAyah } from "@/lib/tajweed/phonemizer";
@@ -101,19 +102,8 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
     }
   }, [stopAudio]);
 
-  const stop = useCallback(async () => {
-    const recorder = recorderRef.current;
-    if (!recorder?.recording) return;
-    const result = await recorder.stop();
-    recorderRef.current = null;
+  const accept = useCallback((result: WavRecording) => {
     releaseRecording();
-
-    if (isTooQuiet(result.blob, result.durationSeconds)) {
-      setState("idle");
-      setMessage("That recording came out empty — try again a little closer to the microphone.");
-      return;
-    }
-
     recordingRef.current = result;
     setState("recorded");
     setMessage(
@@ -123,6 +113,21 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
     );
     onRecorded?.();
   }, [aiKey, releaseRecording, onRecorded]);
+
+  const stop = useCallback(async () => {
+    const recorder = recorderRef.current;
+    if (!recorder?.recording) return;
+    const result = await recorder.stop();
+    recorderRef.current = null;
+
+    if (isTooQuiet(result.blob, result.durationSeconds)) {
+      releaseRecording();
+      setState("idle");
+      setMessage("That recording came out empty — try again a little closer to the microphone.");
+      return;
+    }
+    accept(result);
+  }, [accept, releaseRecording]);
 
   const playMine = useCallback(() => {
     const recording = recordingRef.current;
@@ -227,6 +232,8 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
           </>
         )}
       </div>
+
+      {state === "idle" && <PhoneRecorderButton onRecording={accept} />}
 
       <p className={cn("text-[11px]", state === "recording" ? "text-primary" : "text-muted-foreground")}>
         {message}
