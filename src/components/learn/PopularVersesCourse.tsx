@@ -73,7 +73,7 @@ const VerseCard: React.FC<{
         <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{verse.description}</p>
         <div className="flex items-center gap-2 mt-3 text-xs text-muted-foreground">
           <span className="bg-muted px-2 py-1 rounded-full">
-            Surah {verse.surah}:{verse.ayahs.join('-')}
+            Surah {verse.surah}:{verse.ayahs.length > 2 ? `${verse.ayahs[0]}–${verse.ayahs[verse.ayahs.length - 1]}` : verse.ayahs.join('-')}
           </span>
           <span className="bg-muted px-2 py-1 rounded-full">
             {verse.ayahs.length} verse{verse.ayahs.length > 1 ? 's' : ''}

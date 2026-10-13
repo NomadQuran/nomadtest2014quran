@@ -60,5 +60,65 @@ export const popularVerses: PopularVerse[] = [
       'Amanar-Rasulu bima unzila ilayhi mir-Rabbihi wal-mu\'minun. Kullun amana billahi wa mala\'ikatihi wa kutubihi wa rusulih. La nufarriqu bayna ahadim-mir-rusulih. Wa qalu sami\'na wa ata\'na ghufranaka Rabbana wa ilaykal-masir.',
       'La yukallifullahu nafsan illa wus\'aha. Laha ma kasabat wa \'alayha mak-tasabat. Rabbana la tu\'akhidhna in-nasina aw akhta\'na. Rabbana wa la tahmil \'alayna isran kama hamaltahu \'alal-ladhina min qablina. Rabbana wa la tuhammilna ma la taqata lana bih. Wa\'fu \'anna waghfir lana warhamna. Anta Mawlana fansurna \'alal-qawmil-kafirin.'
     ]
+  },
+  {
+    "id": "kahf-first-ten",
+    "name": "First 10 Ayahs of Al-Kahf",
+    "arabicName": "أوائل سورة الكهف",
+    "description": "The opening verses of Surah Al-Kahf - protection from the trials of the Dajjal",
+    "virtues": [
+      "Whoever memorizes the first ten verses of Surah Al-Kahf will be protected from the Dajjal (Sahih Muslim)",
+      "Reciting Al-Kahf on Friday illuminates light between the two Fridays",
+      "Teaches reliance on Allah in times of trial"
+    ],
+    "surah": 18,
+    "ayahs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "arabic": [
+      "ٱلۡحَمۡدُ لِلَّهِ ٱلَّذِيٓ أَنزَلَ عَلَىٰ عَبۡدِهِ ٱلۡكِتَٰبَ وَلَمۡ يَجۡعَل لَّهُۥ عِوَجَاۜ",
+      "قَيِّمٗا لِّيُنذِرَ بَأۡسٗا شَدِيدٗا مِّن لَّدُنۡهُ وَيُبَشِّرَ ٱلۡمُؤۡمِنِينَ ٱلَّذِينَ يَعۡمَلُونَ ٱلصَّٰلِحَٰتِ أَنَّ لَهُمۡ أَجۡرًا حَسَنٗا",
+      "مَّٰكِثِينَ فِيهِ أَبَدٗا",
+      "وَيُنذِرَ ٱلَّذِينَ قَالُواْ ٱتَّخَذَ ٱللَّهُ وَلَدٗا",
+      "مَّا لَهُم بِهِۦ مِنۡ عِلۡمٖ وَلَا لِأٓبَآئِهِمۡۚ كَبُرَتۡ كَلِمَةٗ تَخۡرُجُ مِنۡ أَفۡوَٰهِهِمۡۚ إِن يَقُولُونَ إِلَّا كَذِبٗا",
+      "فَلَعَلَّكَ بَٰخِعٞ نَّفۡسَكَ عَلَىٰٓ ءَاثَٰرِهِمۡ إِن لَّمۡ يُؤۡمِنُواْ بِهَٰذَا ٱلۡحَدِيثِ أَسَفًا",
+      "إِنَّا جَعَلۡنَا مَا عَلَى ٱلۡأَرۡضِ زِينَةٗ لَّهَا لِنَبۡلُوَهُمۡ أَيُّهُمۡ أَحۡسَنُ عَمَلٗا",
+      "وَإِنَّا لَجَٰعِلُونَ مَا عَلَيۡهَا صَعِيدٗا جُرُزًا",
+      "أَمۡ حَسِبۡتَ أَنَّ أَصۡحَٰبَ ٱلۡكَهۡفِ وَٱلرَّقِيمِ كَانُواْ مِنۡ ءَايَٰتِنَا عَجَبًا",
+      "إِذۡ أَوَى ٱلۡفِتۡيَةُ إِلَى ٱلۡكَهۡفِ فَقَالُواْ رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحۡمَةٗ وَهَيِّئۡ لَنَا مِنۡ أَمۡرِنَا رَشَدٗا"
+    ],
+    "translation": [
+      "[All] praise is [due] to Allah, who has sent down upon His Servant the Book and has not made therein any deviance.",
+      "[He has made it] straight, to warn of severe punishment from Him and to give good tidings to the believers who do righteous deeds that they will have a good reward",
+      "In which they will remain forever",
+      "And to warn those who say, \"Allah has taken a son.\"",
+      "They have no knowledge of it, nor had their fathers. Grave is the word that comes out of their mouths; they speak not except a lie.",
+      "Then perhaps you would kill yourself through grief over them, [O Muhammad], if they do not believe in this message, [and] out of sorrow.",
+      "Indeed, We have made that which is on the earth adornment for it that We may test them [as to] which of them is best in deed.",
+      "And indeed, We will make that which is upon it [into] a barren ground.",
+      "Or have you thought that the companions of the cave and the inscription were, among Our signs, a wonder?",
+      "[Mention] when the youths retreated to the cave and said, \"Our Lord, grant us from Yourself mercy and prepare for us from our affair right guidance.\""
+    ],
+    "transliteration": [
+      "Alhamdu lillaahil lazeee anzala 'alaa 'abdihil kitaaba wa lam yaj'al lahoo 'iwajaa",
+      "Qaiyimal liyunzira baasan shadeedam mil ladunhu wa yubashshiral mu'mineenal lazeena ya'maloonas saalihaati anna lahum ajran hasanaa",
+      "Maakiseena feehi abadaa",
+      "Wa yunziral lazeena qaalut takhazal laahu waladaa",
+      "Maa lahum bihee min 'ilminw wa laa li aabaaa'ihim; kaburat kalimatan takhruju min afwaahihim; iny yaqooloona illaa kazibaa",
+      "Fala'allaka baakhi'un nafsaka 'alaaa aasaarihim illam yu'minoo bihaazal hadeesi asafaa",
+      "Innaa ja'alnaa ma 'alal ardi zeenatal lahaa linabluwahum ayyuhum ahsanu 'amalaa",
+      "Wa innaa lajaa 'iloona maa 'alaihaa sa'aeedan juruzaa",
+      "Am hasibta anna Ashaabal Kahfi war Raqeemi kaanoo min Aayaatinaa 'ajabaa",
+      "Iz awal fityatu ilal Kahfi faqaaloo Rabbanaaa aatinaa mil ladunka rahmatanw wa haiyi' lanaa min amrinaa rashadaa"
+    ]
   }
 ];
