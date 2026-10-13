@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { scrollToTopAll } from '@/hooks/useScrollToTop';
-import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, CheckCircle2, Star, Sparkles, BookOpen } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, CheckCircle2, Star, Sparkles, BookOpen, Play, Pause } from 'lucide-react';
 import CourseShell from './CourseShell';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -303,22 +303,13 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
           )}
 
           {/* Arabic Text */}
-          <div className="bg-card rounded-2xl p-6 border border-border">
-            <div className="flex items-center justify-between mb-4">
+          <div className="card-frosted rounded-2xl p-6 border border-border/50">
+            <div className="flex items-center justify-center mb-4">
               <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">
                 {selectedVerse.surah}:{selectedVerse.ayahs[currentAyahIndex]}
               </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={isPlaying ? stopAudio : playCurrentAyah}
-                className="text-primary"
-              >
-                <Volume2 className={cn("w-4 h-4 mr-1", isPlaying && "animate-pulse")} />
-                {isPlaying ? 'Stop' : 'Play'}
-              </Button>
             </div>
-            
+
             <p className="font-arabic text-2xl leading-[2.2] text-center text-foreground mb-6" dir="rtl">
               {selectedVerse.arabic[currentAyahIndex]}
             </p>
@@ -329,48 +320,53 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
               </p>
             )}
 
-            <div className="border-t border-border pt-4">
+            <div className="border-t border-border/50 pt-4">
               <p className="text-sm text-foreground/80 leading-relaxed">
                 {selectedVerse.translation[currentAyahIndex]}
               </p>
             </div>
           </div>
 
-        </div>
-      </div>
-
-      {/* Navigation */}
-      <div className="p-4 border-t border-border bg-background">
-        <div className="max-w-lg mx-auto flex gap-3">
-          <Button
-            variant="outline"
-            className="flex-1"
-            onClick={goToPrevAyah}
-            disabled={currentAyahIndex === 0}
-          >
-            <ChevronLeft className="w-4 h-4 mr-1" />
-            Previous
-          </Button>
-          
-          {currentAyahIndex === totalAyahs - 1 ? (
-            <Button
-              variant="gold"
-              className="flex-1"
-              onClick={markAsComplete}
-            >
+          {currentAyahIndex === totalAyahs - 1 && (
+            <Button variant="gold" className="w-full rounded-full" onClick={markAsComplete}>
               <CheckCircle2 className="w-4 h-4 mr-1" />
               Complete
             </Button>
-          ) : (
-            <Button
-              variant="gold"
-              className="flex-1"
-              onClick={goToNextAyah}
-            >
-              Next
-              <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
           )}
+        </div>
+      </div>
+
+      {/* Floating playback dock */}
+      <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
+        <div className="mx-auto w-fit flex items-center gap-3 rounded-full border border-border/50 bg-card/50 backdrop-blur-xl shadow-lg px-3 py-2">
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-11 w-11 rounded-full"
+            onClick={goToPrevAyah}
+            disabled={currentAyahIndex === 0}
+            aria-label="Previous ayah"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </Button>
+          <Button
+            size="icon"
+            className="h-14 w-14 rounded-full shadow-[0_0_24px_hsl(var(--primary)/0.45)]"
+            onClick={isPlaying ? stopAudio : playCurrentAyah}
+            aria-label={isPlaying ? 'Pause' : 'Play'}
+          >
+            {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-11 w-11 rounded-full"
+            onClick={goToNextAyah}
+            disabled={currentAyahIndex === totalAyahs - 1}
+            aria-label="Next ayah"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </Button>
         </div>
       </div>
     </div>

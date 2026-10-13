@@ -667,8 +667,8 @@ const HalaqaPage: React.FC = () => {
         </main>
 
         {/* Bottom controls */}
-        <div className="border-t border-border bg-card/80 backdrop-blur-md p-4 sticky bottom-0 z-10">
-          <div className="max-w-xl mx-auto flex items-center justify-center gap-3">
+        <div className="sticky bottom-0 z-10 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 pointer-events-none">
+          <div className="pointer-events-auto mx-auto w-fit flex items-center justify-center gap-3 rounded-full border border-border/50 bg-card/50 backdrop-blur-xl shadow-lg px-3 py-2">
             {isLeader ? (
               <>
                 <Button
