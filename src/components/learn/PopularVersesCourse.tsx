@@ -369,6 +369,7 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
           </Button>
         </div>
       </div>
+    </div>
   );
 };
 
