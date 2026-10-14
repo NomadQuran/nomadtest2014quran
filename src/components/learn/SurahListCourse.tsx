@@ -1,52 +1,65 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUp, ArrowDown, X, Plus, Play, Pause, SkipBack, SkipForward, Repeat, Search, Save, Trash2, ListMusic } from 'lucide-react';
+import { ArrowLeft, ArrowUp, ArrowDown, X, Plus, Play, Pause, SkipBack, SkipForward, Repeat, Search, Trash2, ListMusic, Check, Pencil, ChevronRight } from 'lucide-react';
 import { surahList, surahMap } from '@/data/surahs';
 import { useAudio } from '@/context/AudioContext';
 import { cn } from '@/lib/utils';
 
-const QUEUE_KEY = 'surah-list-queue-v1';
-const SAVED_KEY = 'surah-list-saved-v1';
+const PLAYLISTS_KEY = 'surah-list-playlists-v2';
 const LOOP_KEY = 'surah-list-loop-v1';
 
-interface SavedList { name: string; surahs: number[] }
+interface Playlist { id: string; name: string; surahs: number[] }
 
 const load = <T,>(k: string, d: T): T => {
   try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; }
 };
 
+const initialPlaylists = (): Playlist[] => {
+  const v2 = load<Playlist[] | null>(PLAYLISTS_KEY, null);
+  if (v2) return v2;
+  // Migrate older saved lists
+  const old = load<{ name: string; surahs: number[] }[]>('surah-list-saved-v1', []);
+  const migrated = old.map((l, i) => ({ id: `m${i}-${Date.now()}`, name: l.name, surahs: l.surahs }));
+  if (migrated.length) return migrated;
+  const q = load<number[]>('surah-list-queue-v1', [82, 85, 72, 1, 90]);
+  return q.length ? [{ id: `p${Date.now()}`, name: 'My list', surahs: q }] : [];
+};
+
 const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { startRangePlayback, stopRangePlayback, pauseAudio, resumePlayback, isPlaying, isLoading, rangePlayback } = useAudio();
-  const [queue, setQueue] = useState<number[]>(() => load(QUEUE_KEY, [82, 85, 72, 1, 90]));
-  const [saved, setSaved] = useState<SavedList[]>(() => load(SAVED_KEY, []));
+  const [playlists, setPlaylists] = useState<Playlist[]>(initialPlaylists);
   const [loop, setLoop] = useState<boolean>(() => load(LOOP_KEY, true));
-  const [search, setSearch] = useState('');
-  const [adding, setAdding] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [playingId, setPlayingId] = useState<string | null>(null);
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [search, setSearch] = useState('');
+  const [justAdded, setJustAdded] = useState<number | null>(null);
 
-  useEffect(() => { localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); }, [queue]);
-  useEffect(() => { localStorage.setItem(SAVED_KEY, JSON.stringify(saved)); }, [saved]);
+  useEffect(() => { localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(playlists)); }, [playlists]);
   useEffect(() => { localStorage.setItem(LOOP_KEY, JSON.stringify(loop)); }, [loop]);
 
-  const stateRef = useRef({ queue, loop, activeIdx });
-  stateRef.current = { queue, loop, activeIdx };
+  const opened = playlists.find(p => p.id === openId) ?? null;
+  const playingQueue = playlists.find(p => p.id === playingId)?.surahs ?? [];
+
+  const stateRef = useRef({ q: playingQueue, loop, activeIdx });
+  stateRef.current = { q: playingQueue, loop, activeIdx };
   const lastRangeRef = useRef<typeof rangePlayback>(null);
 
-  const playIndex = (i: number) => {
-    const s = surahMap.get(queue[i]);
+  const playAt = (pid: string, surahs: number[], i: number) => {
+    const s = surahMap.get(surahs[i]);
     if (!s) return;
+    setPlayingId(pid);
     setActiveIdx(i);
     lastRangeRef.current = null;
     startRangePlayback(s.number, 1, s.number, s.numberOfAyahs, false, 1, 1);
   };
 
-  // Chain to next surah when the current one finishes naturally
   useEffect(() => {
     const prev = lastRangeRef.current;
     lastRangeRef.current = rangePlayback;
-    const { queue: q, loop: lp, activeIdx: idx } = stateRef.current;
+    const { q, loop: lp, activeIdx: idx } = stateRef.current;
     if (idx === null) return;
     if (rangePlayback && rangePlayback.surahNumber !== q[idx]) {
-      // Another range took over elsewhere
       if (prev) setActiveIdx(null);
       return;
     }
@@ -62,26 +75,59 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     }
   }, [rangePlayback, startRangePlayback]);
 
-  const togglePlay = () => {
-    if (activeIdx === null) { if (queue.length) playIndex(0); return; }
-    if (isPlaying) pauseAudio(); else resumePlayback();
-  };
-  const skip = (d: number) => {
-    if (!queue.length) return;
-    const base = activeIdx ?? 0;
-    playIndex((base + d + queue.length) % queue.length);
+  const updateOpened = (fn: (s: number[]) => number[]) => {
+    if (!opened) return;
+    setPlaylists(ps => ps.map(p => p.id === opened.id ? { ...p, surahs: fn(p.surahs) } : p));
   };
 
-  const move = (i: number, d: number) => setQueue(q => {
-    const j = i + d; if (j < 0 || j >= q.length) return q;
-    const n = [...q]; [n[i], n[j]] = [n[j], n[i]];
-    if (activeIdx === i) setActiveIdx(j); else if (activeIdx === j) setActiveIdx(i);
-    return n;
-  });
+  const togglePlay = () => {
+    if (activeIdx !== null && playingId) { if (isPlaying) pauseAudio(); else resumePlayback(); return; }
+    const target = opened ?? playlists[0];
+    if (target?.surahs.length) playAt(target.id, target.surahs, 0);
+  };
+  const skip = (d: number) => {
+    if (!playingId || !playingQueue.length) return;
+    const base = activeIdx ?? 0;
+    playAt(playingId, playingQueue, (base + d + playingQueue.length) % playingQueue.length);
+  };
+
+  const isOpenedPlaying = opened && playingId === opened.id;
+  const move = (i: number, d: number) => {
+    if (!opened) return;
+    const j = i + d; if (j < 0 || j >= opened.surahs.length) return;
+    updateOpened(s => { const n = [...s]; [n[i], n[j]] = [n[j], n[i]]; return n; });
+    if (isOpenedPlaying) { if (activeIdx === i) setActiveIdx(j); else if (activeIdx === j) setActiveIdx(i); }
+  };
   const remove = (i: number) => {
-    if (activeIdx === i) { stopRangePlayback(); setActiveIdx(null); }
-    else if (activeIdx !== null && i < activeIdx) setActiveIdx(activeIdx - 1);
-    setQueue(q => q.filter((_, k) => k !== i));
+    if (isOpenedPlaying) {
+      if (activeIdx === i) { stopRangePlayback(); setActiveIdx(null); }
+      else if (activeIdx !== null && i < activeIdx) setActiveIdx(activeIdx - 1);
+    }
+    updateOpened(s => s.filter((_, k) => k !== i));
+  };
+  const addSurah = (n: number) => {
+    updateOpened(s => [...s, n]);
+    setJustAdded(n);
+    window.setTimeout(() => setJustAdded(c => (c === n ? null : c)), 900);
+  };
+
+  const createPlaylist = () => {
+    const name = window.prompt('Name your playlist')?.trim();
+    if (!name) return;
+    const p = { id: `p${Date.now()}`, name, surahs: [] };
+    setPlaylists(ps => [...ps, p]);
+    setOpenId(p.id);
+    setAdding(true);
+  };
+  const renamePlaylist = (p: Playlist) => {
+    const name = window.prompt('Rename playlist', p.name)?.trim();
+    if (name) setPlaylists(ps => ps.map(x => x.id === p.id ? { ...x, name } : x));
+  };
+  const deletePlaylist = (p: Playlist) => {
+    if (!window.confirm(`Delete "${p.name}"?`)) return;
+    if (playingId === p.id) { stopRangePlayback(); setActiveIdx(null); setPlayingId(null); }
+    setPlaylists(ps => ps.filter(x => x.id !== p.id));
+    if (openId === p.id) setOpenId(null);
   };
 
   const results = useMemo(() => {
@@ -90,108 +136,138 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     return surahList.filter(s => s.englishName.toLowerCase().includes(t) || s.name.includes(search) || String(s.number) === t);
   }, [search]);
 
-  const saveList = () => {
-    const name = window.prompt('Name this list');
-    if (!name?.trim() || !queue.length) return;
-    setSaved(s => [...s.filter(x => x.name !== name.trim()), { name: name.trim(), surahs: queue }]);
-  };
-
-  const active = activeIdx !== null ? surahMap.get(queue[activeIdx]) : null;
+  const active = activeIdx !== null ? surahMap.get(playingQueue[activeIdx]) : null;
+  const totalAyahs = (s: number[]) => s.reduce((a, n) => a + (surahMap.get(n)?.numberOfAyahs ?? 0), 0);
 
   return (
     <div className="fixed inset-0 z-50 bg-background overflow-y-auto scrollbar-none">
       <div className="max-w-lg mx-auto px-4 pt-4 pb-40">
-        <div className="flex items-center gap-2 mb-4">
-          <button onClick={onClose} aria-label="Back" className="w-9 h-9 rounded-full flex items-center justify-center active:bg-muted/40">
+        <div className="flex items-center gap-2 mb-5">
+          <button onClick={() => (opened ? (setOpenId(null), setAdding(false)) : onClose())} aria-label="Back" className="w-9 h-9 rounded-full flex items-center justify-center active:bg-muted/40">
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <div className="flex-1">
-            <h1 className="text-lg font-semibold">Surah list</h1>
-            <p className="text-xs text-muted-foreground">Plays in order, keeps going with the screen off</p>
+          <div className="flex-1 min-w-0">
+            <h1 className="text-lg font-semibold truncate">{opened ? opened.name : 'Surah list'}</h1>
+            <p className="text-xs text-muted-foreground truncate">
+              {opened ? `${opened.surahs.length} surahs · ${totalAyahs(opened.surahs)} ayahs` : 'Playlists that keep playing with the screen off'}
+            </p>
           </div>
-          <button onClick={saveList} aria-label="Save list" className="w-9 h-9 rounded-full flex items-center justify-center active:bg-muted/40">
-            <Save className="w-4 h-4" />
-          </button>
+          {opened && (
+            <button onClick={() => renamePlaylist(opened)} aria-label="Rename" className="w-9 h-9 rounded-full flex items-center justify-center active:bg-muted/40">
+              <Pencil className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
-        {saved.length > 0 && (
-          <div className="mb-4">
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-1 mb-2">Saved lists</p>
-            <div className="flex flex-wrap gap-2">
-              {saved.map(l => (
-                <div key={l.name} className="card-frosted flex items-center gap-1 rounded-full border border-border/40 pl-3 pr-1 py-1">
-                  <button onClick={() => { stopRangePlayback(); setActiveIdx(null); setQueue(l.surahs); }} className="text-xs font-medium">{l.name}</button>
-                  <button onClick={() => setSaved(s => s.filter(x => x.name !== l.name))} aria-label="Delete" className="w-6 h-6 rounded-full flex items-center justify-center text-muted-foreground"><Trash2 className="w-3 h-3" /></button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="card-frosted rounded-2xl border border-border/40 overflow-hidden divide-y divide-border/30 mb-3">
-          {queue.length === 0 && <p className="p-4 text-sm text-muted-foreground text-center">Add surahs to start your list</p>}
-          {queue.map((n, i) => {
-            const s = surahMap.get(n); if (!s) return null;
-            const on = activeIdx === i;
-            return (
-              <div key={`${n}-${i}`} className={cn('flex items-center gap-3 p-3', on && 'bg-primary/10')}>
-                <button onClick={() => playIndex(i)} className="flex-1 min-w-0 flex items-center gap-3 text-left">
-                  <span className={cn('w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold tabular-nums shrink-0', on ? 'bg-primary text-primary-foreground' : 'bg-muted/40')}>{s.number}</span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold truncate">{s.englishName}</p>
-                    <p className="text-xs text-muted-foreground">{s.numberOfAyahs} ayahs</p>
+        {!opened && (
+          <>
+            <button onClick={createPlaylist} className="w-full card-frosted rounded-2xl border border-border/40 p-3.5 flex items-center justify-center gap-2 text-sm font-semibold mb-4">
+              <Plus className="w-4 h-4" /> Create new playlist
+            </button>
+            {playlists.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">No playlists yet</p>}
+            <div className="space-y-2.5">
+              {playlists.map(p => {
+                const on = playingId === p.id && activeIdx !== null;
+                return (
+                  <div key={p.id} className={cn('card-frosted rounded-2xl border border-border/40 flex items-center gap-3 p-3', on && 'border-primary/50')}>
+                    <button onClick={() => (on ? (isPlaying ? pauseAudio() : resumePlayback()) : p.surahs.length && playAt(p.id, p.surahs, 0))}
+                      aria-label="Play playlist"
+                      className={cn('w-11 h-11 rounded-full flex items-center justify-center shrink-0', on ? 'bg-primary text-primary-foreground' : 'bg-primary/15 text-primary')}>
+                      {on && isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
+                    </button>
+                    <button onClick={() => setOpenId(p.id)} className="flex-1 min-w-0 text-left">
+                      <p className="text-sm font-semibold truncate">{p.name}</p>
+                      <p className="text-xs text-muted-foreground">{p.surahs.length} surahs · {totalAyahs(p.surahs)} ayahs</p>
+                    </button>
+                    <button onClick={() => deletePlaylist(p)} aria-label="Delete" className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground"><Trash2 className="w-4 h-4" /></button>
+                    <button onClick={() => setOpenId(p.id)} aria-label="Open" className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground"><ChevronRight className="w-4 h-4" /></button>
                   </div>
-                  <span className="ml-auto font-arabic text-base">{s.name}</span>
-                </button>
-                <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up" className="w-7 h-7 rounded-full flex items-center justify-center disabled:opacity-30"><ArrowUp className="w-4 h-4" /></button>
-                <button onClick={() => move(i, 1)} disabled={i === queue.length - 1} aria-label="Move down" className="w-7 h-7 rounded-full flex items-center justify-center disabled:opacity-30"><ArrowDown className="w-4 h-4" /></button>
-                <button onClick={() => remove(i)} aria-label="Remove" className="w-7 h-7 rounded-full flex items-center justify-center text-muted-foreground"><X className="w-4 h-4" /></button>
-              </div>
-            );
-          })}
-        </div>
-
-        <button onClick={() => setAdding(a => !a)} className="w-full card-frosted rounded-2xl border border-border/40 p-3 flex items-center justify-center gap-2 text-sm font-semibold mb-3">
-          <Plus className="w-4 h-4" /> Add surah
-        </button>
-
-        {adding && (
-          <div className="card-frosted rounded-2xl border border-border/40 p-2">
-            <div className="flex items-center gap-2 px-2 mb-2 rounded-xl bg-background/40">
-              <Search className="w-4 h-4 text-muted-foreground" />
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search surah" className="flex-1 bg-transparent py-2 text-sm outline-none" />
+                );
+              })}
             </div>
-            <div className="max-h-72 overflow-y-auto scrollbar-none divide-y divide-border/30">
-              {results.map(s => (
-                <button key={s.number} onClick={() => setQueue(q => [...q, s.number])} className="w-full flex items-center gap-3 p-2.5 text-left active:bg-background/30">
-                  <span className="w-7 text-xs text-muted-foreground tabular-nums">{s.number}</span>
-                  <span className="flex-1 text-sm">{s.englishName}</span>
-                  <Plus className="w-4 h-4 text-primary" />
-                </button>
-              ))}
+          </>
+        )}
+
+        {opened && (
+          <>
+            <div className="card-frosted rounded-2xl border border-border/40 overflow-hidden divide-y divide-border/30 mb-3">
+              {opened.surahs.length === 0 && <p className="p-4 text-sm text-muted-foreground text-center">Add surahs to start this playlist</p>}
+              {opened.surahs.map((n, i) => {
+                const s = surahMap.get(n); if (!s) return null;
+                const on = isOpenedPlaying && activeIdx === i;
+                return (
+                  <div key={`${n}-${i}`} className={cn('flex items-center gap-2 p-3', on && 'bg-primary/10')}>
+                    <button onClick={() => playAt(opened.id, opened.surahs, i)} className="flex-1 min-w-0 flex items-center gap-3 text-left">
+                      <span className={cn('w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold tabular-nums shrink-0', on ? 'bg-primary text-primary-foreground' : 'bg-muted/40')}>{s.number}</span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold truncate">{s.englishName}</p>
+                        <p className="text-xs text-muted-foreground">{s.numberOfAyahs} ayahs</p>
+                      </div>
+                    </button>
+                    <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up" className="w-7 h-7 rounded-full flex items-center justify-center disabled:opacity-30"><ArrowUp className="w-4 h-4" /></button>
+                    <button onClick={() => move(i, 1)} disabled={i === opened.surahs.length - 1} aria-label="Move down" className="w-7 h-7 rounded-full flex items-center justify-center disabled:opacity-30"><ArrowDown className="w-4 h-4" /></button>
+                    <button onClick={() => remove(i)} aria-label="Remove" className="w-7 h-7 rounded-full flex items-center justify-center text-muted-foreground"><X className="w-4 h-4" /></button>
+                  </div>
+                );
+              })}
+            </div>
+            <button onClick={() => setAdding(true)} className="w-full card-frosted rounded-2xl border border-border/40 p-3 flex items-center justify-center gap-2 text-sm font-semibold">
+              <Plus className="w-4 h-4" /> Add surahs
+            </button>
+          </>
+        )}
+      </div>
+
+      {!adding && (
+        <div className="fixed bottom-0 inset-x-0 z-10 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 pointer-events-none">
+          {active && (
+            <p className="text-center text-xs text-muted-foreground mb-2 flex items-center justify-center gap-1.5">
+              <ListMusic className="w-3.5 h-3.5" /> {active.englishName}{rangePlayback ? ` · Ayah ${rangePlayback.current}` : ''}
+            </p>
+          )}
+          <div className="pointer-events-auto mx-auto w-fit flex items-center gap-3 rounded-full border border-border/50 bg-card/50 backdrop-blur-xl shadow-lg px-3 py-2">
+            <button onClick={() => setLoop(l => !l)} aria-label="Loop" className={cn('h-11 w-11 rounded-full flex items-center justify-center', loop ? 'text-primary bg-primary/15' : 'text-muted-foreground')}>
+              <Repeat className="w-5 h-5" />
+            </button>
+            <button onClick={() => skip(-1)} aria-label="Previous surah" className="h-11 w-11 rounded-full flex items-center justify-center bg-muted/40"><SkipBack className="w-5 h-5" /></button>
+            <button onClick={togglePlay} aria-label="Play" className="h-14 w-14 rounded-full flex items-center justify-center bg-primary text-primary-foreground shadow-[0_0_24px_hsl(var(--primary)/0.5)]">
+              {isLoading && activeIdx !== null ? <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : isPlaying && activeIdx !== null ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
+            </button>
+            <button onClick={() => skip(1)} aria-label="Next surah" className="h-11 w-11 rounded-full flex items-center justify-center bg-muted/40"><SkipForward className="w-5 h-5" /></button>
+            <span className="h-11 w-11" />
+          </div>
+        </div>
+      )}
+
+      {adding && opened && (
+        <div className="fixed inset-0 z-20 flex flex-col justify-end">
+          <button aria-label="Close" className="absolute inset-0 bg-background/60 backdrop-blur-sm" onClick={() => setAdding(false)} />
+          <div className="relative max-w-lg w-full mx-auto h-[75vh] flex flex-col rounded-t-3xl border border-border/50 bg-card/80 backdrop-blur-xl shadow-2xl pb-[env(safe-area-inset-bottom)]">
+            <div className="flex items-center gap-2 p-3 pb-2">
+              <div className="flex-1 flex items-center gap-2 px-3 rounded-xl bg-background/40">
+                <Search className="w-4 h-4 text-muted-foreground" />
+                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search surah" className="flex-1 bg-transparent py-2.5 text-sm outline-none" />
+              </div>
+              <button onClick={() => setAdding(false)} className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold">Done</button>
+            </div>
+            <p className="px-4 pb-2 text-xs text-muted-foreground">{opened.surahs.length} in playlist</p>
+            <div className="flex-1 overflow-y-auto scrollbar-none overscroll-contain divide-y divide-border/30 px-2">
+              {results.map(s => {
+                const added = justAdded === s.number;
+                const count = opened.surahs.filter(n => n === s.number).length;
+                return (
+                  <button key={s.number} onClick={() => addSurah(s.number)} className="w-full flex items-center gap-3 p-3 text-left active:bg-background/30">
+                    <span className="w-7 text-xs text-muted-foreground tabular-nums">{s.number}</span>
+                    <span className="flex-1 text-sm">{s.englishName}</span>
+                    {count > 0 && <span className="text-[10px] text-muted-foreground">×{count}</span>}
+                    {added ? <Check className="w-4 h-4 text-primary" /> : <Plus className="w-4 h-4 text-primary" />}
+                  </button>
+                );
+              })}
             </div>
           </div>
-        )}
-      </div>
-
-      <div className="fixed bottom-0 inset-x-0 z-10 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 pointer-events-none">
-        {active && (
-          <p className="text-center text-xs text-muted-foreground mb-2 flex items-center justify-center gap-1.5">
-            <ListMusic className="w-3.5 h-3.5" /> {active.englishName}{rangePlayback ? ` · Ayah ${rangePlayback.current}` : ''}
-          </p>
-        )}
-        <div className="pointer-events-auto mx-auto w-fit flex items-center gap-3 rounded-full border border-border/50 bg-card/50 backdrop-blur-xl shadow-lg px-3 py-2">
-          <button onClick={() => setLoop(l => !l)} aria-label="Loop" className={cn('h-11 w-11 rounded-full flex items-center justify-center', loop ? 'text-primary bg-primary/15' : 'text-muted-foreground')}>
-            <Repeat className="w-5 h-5" />
-          </button>
-          <button onClick={() => skip(-1)} aria-label="Previous surah" className="h-11 w-11 rounded-full flex items-center justify-center bg-muted/40"><SkipBack className="w-5 h-5" /></button>
-          <button onClick={togglePlay} disabled={!queue.length} aria-label="Play" className="h-14 w-14 rounded-full flex items-center justify-center bg-primary text-primary-foreground shadow-[0_0_24px_hsl(var(--primary)/0.5)] disabled:opacity-40">
-            {isLoading && activeIdx !== null ? <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : isPlaying && activeIdx !== null ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
-          </button>
-          <button onClick={() => skip(1)} aria-label="Next surah" className="h-11 w-11 rounded-full flex items-center justify-center bg-muted/40"><SkipForward className="w-5 h-5" /></button>
-          <span className="h-11 w-11" />
         </div>
-      </div>
+      )}
     </div>
   );
 };
