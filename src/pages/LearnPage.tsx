@@ -17,6 +17,7 @@ import LevelUpCelebration from '@/components/learn/LevelUpCelebration';
 import ComboIndicator from '@/components/learn/ComboIndicator';
 
 import PopularVersesCourse from '@/components/learn/PopularVersesCourse';
+import SurahListCourse from '@/components/learn/SurahListCourse';
 import DhikrCourse from '@/components/learn/DhikrCourse';
 import LearnArabicCourse from '@/components/learn/LearnArabicCourse';
 import WuduCourse from '@/components/learn/WuduCourse';
@@ -91,6 +92,7 @@ const LearnPage: React.FC = () => {
   const [memorizedSessionSize, setMemorizedSessionSize] = useState(10);
   
   const [showPopularVerses, setShowPopularVerses] = useState(false);
+  const [showSurahList, setShowSurahList] = useState(false);
   const [showDhikrCourse, setShowDhikrCourse] = useState(false);
   const [showAlphabetCourse, setShowAlphabetCourse] = useState(false);
   const [showWuduCourse, setShowWuduCourse] = useState(false);
@@ -135,7 +137,7 @@ const LearnPage: React.FC = () => {
   // Hide global bottom nav whenever an immersive course / practice / mode-selector is open
   useEffect(() => {
     const immersive =
-      showPopularVerses || showDhikrCourse || showAlphabetCourse ||
+      showPopularVerses || showSurahList || showDhikrCourse || showAlphabetCourse ||
       showWuduCourse || showHarakatCourse || showTajweedCourse || showAyahReview ||
       showHisnCourse || showNamesCourse || showPillarsCourse || showImanCourse ||
       !!practiceMode || showSurahModeSelector || showReviewModeSelector || showModeSelector;
@@ -143,7 +145,7 @@ const LearnPage: React.FC = () => {
     else delete document.body.dataset.hideBottomNav;
     return () => { delete document.body.dataset.hideBottomNav; };
   }, [
-    showPopularVerses, showDhikrCourse, showAlphabetCourse,
+    showPopularVerses, showSurahList, showDhikrCourse, showAlphabetCourse,
     showWuduCourse, showHarakatCourse, showTajweedCourse, showAyahReview,
     showHisnCourse, showNamesCourse, showPillarsCourse, showImanCourse,
     practiceMode, showSurahModeSelector, showReviewModeSelector, showModeSelector,
@@ -202,6 +204,7 @@ const LearnPage: React.FC = () => {
     { group: 'foundations', title: 'Learn Arabic for Quran', subtitle: 'Master the alphabet with lessons & quizzes', badge: '28 letters', icon: Type, onClick: () => setShowAlphabetCourse(true) },
     { group: 'foundations', title: 'Harakat & Vowels', subtitle: 'Quranic Arabic vowel marks', icon: Languages, onClick: () => setShowHarakatCourse(true) },
     { group: 'quran', title: 'Popular Verses', subtitle: 'Ayatul Kursi, Amana Rasool & more', icon: BookMarked, onClick: () => setShowPopularVerses(true) },
+    { group: 'quran', title: 'Surah list', subtitle: 'Your own surah playlist, looped with screen off', icon: Music, onClick: () => setShowSurahList(true) },
     { group: 'essentials', title: 'Hisn al-Muslim', subtitle: 'Fortress of the Muslim', badge: '77+ duas', icon: ShieldCheck, onClick: () => setShowHisnCourse(true) },
     { group: 'essentials', title: 'Dhikr & Adhkar', subtitle: 'Daily remembrance with counter', icon: HandHeart, onClick: () => setShowDhikrCourse(true) },
     { group: 'essentials', title: '99 Names of Allah', subtitle: 'Learn & quiz the Beautiful Names', badge: '99', icon: Star, onClick: () => setShowNamesCourse(true) },
@@ -829,6 +832,7 @@ const LearnPage: React.FC = () => {
             {showPopularVerses && (
               <PopularVersesCourse onClose={() => setShowPopularVerses(false)} />
             )}
+            {showSurahList && <SurahListCourse onClose={() => setShowSurahList(false)} />}
             {showDhikrCourse && (
               <DhikrCourse onClose={() => setShowDhikrCourse(false)} />
             )}
