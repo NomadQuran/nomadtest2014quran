@@ -92,6 +92,10 @@ export class SurahStreamPlayer {
   private prefetchedSurahs = new Set<number>();
   /** Active recite-along pause (muted replay of the finished ayah). */
   private reciteDelay: { until: number; from: number; to: number; resumeTo: number | null; endAt: number } | null = null;
+  /** Ayah currently being recited (for the overshoot latch) and the last ayah that already got its turn. */
+  private reciteAyah = -1;
+  private reciteSurah = -1;
+  private reciteDoneAyah = -1;
   /** Invalidates async timing loads from an older chapter transition. */
   private loadGeneration = 0;
   /** Have we triggered the deeper "halfway" prefetch for the current surah? */
@@ -846,10 +850,38 @@ export class SurahStreamPlayer {
       return false;
     }
 
+    const playingAyah = this.estimateAyah();
+
+    // Recite-along overshoot latch: if a timer hiccup let playback jump
+    // past the previous ayah's end before we caught it, still give the
+    // learner their turn for that ayah instead of silently moving on.
+    if (reciteAlong.enabled && this.reciteSurah === this.currentSurah && this.reciteAyah !== -1 && playingAyah !== this.reciteAyah) {
+      const ts = this.qcomAudio.timestamps;
+      const pi = ts.findIndex((t) => t.ayahNumber === this.reciteAyah);
+      const prev = pi >= 0 ? ts[pi] : null;
+      const next = pi >= 0 ? ts[pi + 1] : null;
+      const overshoot = prev ? this.audio.currentTime - prev.to : Infinity;
+      if (prev && next && next.ayahNumber === playingAyah && this.reciteDoneAyah !== this.reciteAyah && overshoot >= -0.2 && overshoot < 1.5) {
+        const ms = (Math.max(0, prev.to - prev.from) * reciteAlong.multiplier + reciteAlong.extraSec) * 1000;
+        if (ms > 0) {
+          this.reciteDoneAyah = this.reciteAyah;
+          this.reciteDelay = { until: Date.now() + ms, from: prev.from, to: Math.min(prev.to, next.from), resumeTo: next.from, endAt: prev.to };
+          this.audio.muted = true;
+          this.audio.currentTime = Math.max(0, prev.from);
+          reciteAlong.onDelay?.(true);
+          return true;
+        }
+      }
+    }
+    if (playingAyah !== this.reciteAyah || this.reciteSurah !== this.currentSurah) {
+      this.reciteAyah = playingAyah;
+      this.reciteSurah = this.currentSurah;
+      this.reciteDoneAyah = -1;
+    }
+
     // Initialize / re-sync to actual playback position. Always trust
     // estimateAyah() so that an initial seek to ayahStart, a manual
     // skip, or a surah change all reset the repeat tracking correctly.
-    const playingAyah = this.estimateAyah();
     if (this.currentRepeatAyah === -1 || playingAyah !== this.currentRepeatAyah) {
       // Only reset count if we genuinely moved to a new ayah, not if
       // we just looped back inside the same one.
@@ -888,6 +920,7 @@ export class SurahStreamPlayer {
       const dur = Math.max(0, seg.to - seg.from);
       const ms = (dur * reciteAlong.multiplier + reciteAlong.extraSec) * 1000;
       if (ms > 0) {
+        this.reciteDoneAyah = this.currentRepeatAyah;
         this.reciteDelay = { until: Date.now() + ms, from: seg.from, to: boundary, resumeTo: nextSeg ? nextSeg.from : null, endAt: seg.to };
         this.audio.muted = true;
         this.audio.currentTime = Math.max(0, seg.from);
