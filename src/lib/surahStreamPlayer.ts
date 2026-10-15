@@ -92,6 +92,10 @@ export class SurahStreamPlayer {
   private prefetchedSurahs = new Set<number>();
   /** Active recite-along pause (muted replay of the finished ayah). */
   private reciteDelay: { until: number; from: number; to: number; resumeTo: number | null; endAt: number } | null = null;
+  /** Ayah currently being recited (for the overshoot latch) and the last ayah that already got its turn. */
+  private reciteAyah = -1;
+  private reciteSurah = -1;
+  private reciteDoneAyah = -1;
   /** Invalidates async timing loads from an older chapter transition. */
   private loadGeneration = 0;
   /** Have we triggered the deeper "halfway" prefetch for the current surah? */
@@ -916,6 +920,7 @@ export class SurahStreamPlayer {
       const dur = Math.max(0, seg.to - seg.from);
       const ms = (dur * reciteAlong.multiplier + reciteAlong.extraSec) * 1000;
       if (ms > 0) {
+        this.reciteDoneAyah = this.currentRepeatAyah;
         this.reciteDelay = { until: Date.now() + ms, from: seg.from, to: boundary, resumeTo: nextSeg ? nextSeg.from : null, endAt: seg.to };
         this.audio.muted = true;
         this.audio.currentTime = Math.max(0, seg.from);
