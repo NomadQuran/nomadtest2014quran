@@ -1,11 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUp, ArrowDown, X, Plus, Play, Pause, SkipBack, SkipForward, Repeat, Search, Trash2, ListMusic, Check, Pencil, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowUp, ArrowDown, X, Plus, Play, Pause, SkipBack, SkipForward, Repeat, Search, Trash2, ListMusic, Check, Pencil, ChevronRight, Timer } from 'lucide-react';
 import { surahList, surahMap } from '@/data/surahs';
 import { useAudio } from '@/context/AudioContext';
+import { reciteAlong } from '@/lib/surahStreamPlayer';
 import { cn } from '@/lib/utils';
 
 const PLAYLISTS_KEY = 'surah-list-playlists-v2';
 const LOOP_KEY = 'surah-list-loop-v1';
+const DELAY_KEY = 'surah-list-recite-delay-v1';
+/** Index 0 = off; 1 = same length as the ayah; then extra seconds on top. */
+const DELAY_STEPS = [0, 0, 1, 2, 3, 5, 10];
 
 interface Playlist { id: string; name: string; surahs: number[] }
 
@@ -37,6 +41,19 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   useEffect(() => { localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(playlists)); }, [playlists]);
   useEffect(() => { localStorage.setItem(LOOP_KEY, JSON.stringify(loop)); }, [loop]);
+  const [delayIdx, setDelayIdx] = useState<number>(() => Math.min(DELAY_STEPS.length - 1, Math.max(0, load(DELAY_KEY, 0))));
+  const [yourTurn, setYourTurn] = useState(false);
+  useEffect(() => {
+    localStorage.setItem(DELAY_KEY, JSON.stringify(delayIdx));
+    reciteAlong.enabled = delayIdx > 0;
+    reciteAlong.multiplier = 1;
+    reciteAlong.extraSec = delayIdx > 0 ? DELAY_STEPS[delayIdx] : 0;
+    if (delayIdx === 0) setYourTurn(false);
+  }, [delayIdx]);
+  useEffect(() => {
+    reciteAlong.onDelay = setYourTurn;
+    return () => { reciteAlong.enabled = false; reciteAlong.onDelay = undefined; };
+  }, []);
 
   const opened = playlists.find(p => p.id === openId) ?? null;
   const playingQueue = playlists.find(p => p.id === playingId)?.surahs ?? [];
@@ -223,6 +240,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           {active && (
             <p className="text-center text-xs text-muted-foreground mb-2 flex items-center justify-center gap-1.5">
               <ListMusic className="w-3.5 h-3.5" /> {active.englishName}{rangePlayback ? ` · Ayah ${rangePlayback.current}` : ''}
+              {yourTurn && <span className="ml-1 rounded-full bg-primary/15 text-primary px-2 py-0.5 animate-pulse">Your turn</span>}
             </p>
           )}
           <div className="pointer-events-auto mx-auto w-fit flex items-center gap-3 rounded-full border border-border/50 bg-card/50 backdrop-blur-xl shadow-lg px-3 py-2">
@@ -234,7 +252,10 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               {isLoading && activeIdx !== null ? <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : isPlaying && activeIdx !== null ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
             </button>
             <button onClick={() => skip(1)} aria-label="Next surah" className="h-11 w-11 rounded-full flex items-center justify-center bg-muted/40"><SkipForward className="w-5 h-5" /></button>
-            <span className="h-11 w-11" />
+            <button onClick={() => setDelayIdx(i => (i + 1) % DELAY_STEPS.length)} aria-label="Recite-along pause" className={cn('h-11 min-w-11 px-1 rounded-full flex flex-col items-center justify-center leading-none', delayIdx > 0 ? 'text-primary bg-primary/15' : 'text-muted-foreground')}>
+              <Timer className="w-4 h-4" />
+              <span className="text-[9px] mt-0.5">{delayIdx === 0 ? 'Off' : delayIdx === 1 ? '1×' : `+${DELAY_STEPS[delayIdx]}s`}</span>
+            </button>
           </div>
         </div>
       )}
