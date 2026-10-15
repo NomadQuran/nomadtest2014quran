@@ -67,6 +67,18 @@ export interface SurahStreamOptions {
   onError?: (msg: string) => void;
 }
 
+/**
+ * Recite-along pause (Quran.com style): after each ayah, wait
+ * `ayahDuration * multiplier + extraSec` so the learner can recite.
+ * Set by screens that offer it (Surah list); read live by the player.
+ */
+export const reciteAlong: {
+  enabled: boolean;
+  multiplier: number;
+  extraSec: number;
+  onDelay?: (active: boolean) => void;
+} = { enabled: false, multiplier: 1, extraSec: 0 };
+
 export class SurahStreamPlayer {
   readonly audio: HTMLAudioElement;
   private opts: SurahStreamOptions;
@@ -78,6 +90,8 @@ export class SurahStreamPlayer {
   private qcomSurah: number = -1;
   /** Tracks which upcoming surahs we've already kicked off prefetches for. */
   private prefetchedSurahs = new Set<number>();
+  /** Active recite-along pause (muted replay of the finished ayah). */
+  private reciteDelay: { until: number; from: number; to: number; resumeTo: number | null; endAt: number } | null = null;
   /** Invalidates async timing loads from an older chapter transition. */
   private loadGeneration = 0;
   /** Have we triggered the deeper "halfway" prefetch for the current surah? */
@@ -169,7 +183,7 @@ export class SurahStreamPlayer {
     this.opts.rangeRepeatCount = Math.max(1, rangeRepeatCount);
 
     const needsTimer =
-      loop || this.opts.repeatCount > 1 || this.opts.rangeRepeatCount > 1;
+      loop || this.opts.repeatCount > 1 || this.opts.rangeRepeatCount > 1 || reciteAlong.enabled;
 
     if (needsTimer && this.repeatBoundaryTimer == null) {
       this.repeatBoundaryTimer = window.setInterval(() => {
@@ -316,6 +330,8 @@ export class SurahStreamPlayer {
 
   stop(): void {
     this.destroyed = true;
+    if (this.reciteDelay) { this.reciteDelay = null; reciteAlong.onDelay?.(false); }
+    try { this.audio.muted = false; } catch {}
     // Detach all listeners so a subsequent single-ayah playback on the
     // same <audio> element isn't shadowed by stale stream callbacks.
     try {
@@ -737,7 +753,7 @@ export class SurahStreamPlayer {
     // ayah-boundary detection: per-ayah repeats (>1) OR range loop
     // (so the loop snaps back exactly at ayahEnd's end without bleeding
     // into the next ayah).
-    if ((this.opts.repeatCount ?? 1) > 1 || this.opts.loop || (this.opts.rangeRepeatCount ?? 1) > 1) {
+    if ((this.opts.repeatCount ?? 1) > 1 || this.opts.loop || (this.opts.rangeRepeatCount ?? 1) > 1 || reciteAlong.enabled) {
       this.repeatBoundaryTimer = window.setInterval(() => {
         this.handleRepeatBoundary();
       }, 25);
@@ -798,11 +814,28 @@ export class SurahStreamPlayer {
 
   private handleRepeatBoundary(): boolean {
     const repeatTotal = Math.max(1, this.opts.repeatCount ?? 1);
+    if (this.reciteDelay && !this.destroyed && !this.audio.paused && !this.audio.seeking) {
+      const d = this.reciteDelay;
+      if (Date.now() >= d.until) {
+        this.reciteDelay = null;
+        this.audio.muted = false;
+        reciteAlong.onDelay?.(false);
+        if (d.resumeTo == null) {
+          this.audio.currentTime = d.endAt;
+          this.handleRangeEnd();
+        } else {
+          this.audio.currentTime = d.resumeTo;
+        }
+      } else if (this.audio.currentTime >= d.to - 0.18) {
+        this.audio.currentTime = d.from;
+      }
+      return true;
+    }
     if (
       this.destroyed ||
       this.prerollActive ||
 
-      (repeatTotal <= 1 && !this.opts.loop && (this.opts.rangeRepeatCount ?? 1) <= 1) ||
+      (repeatTotal <= 1 && !this.opts.loop && (this.opts.rangeRepeatCount ?? 1) <= 1 && !reciteAlong.enabled) ||
       this.audio.paused ||
       this.audio.seeking ||
       this.loopingRangeRestart ||
@@ -845,12 +878,27 @@ export class SurahStreamPlayer {
       return true;
     }
 
+    const isRangeEnd =
+      this.currentSurah === this.opts.surahEnd &&
+      this.currentRepeatAyah >= this.opts.ayahEnd;
+
+    // Recite-along pause: hold here (muted replay keeps the OS audio
+    // session alive with the screen off) for the learner's turn.
+    if (reciteAlong.enabled && (nextSeg || isRangeEnd)) {
+      const dur = Math.max(0, seg.to - seg.from);
+      const ms = (dur * reciteAlong.multiplier + reciteAlong.extraSec) * 1000;
+      if (ms > 0) {
+        this.reciteDelay = { until: Date.now() + ms, from: seg.from, to: boundary, resumeTo: nextSeg ? nextSeg.from : null, endAt: seg.to };
+        this.audio.muted = true;
+        this.audio.currentTime = Math.max(0, seg.from);
+        reciteAlong.onDelay?.(true);
+        return true;
+      }
+    }
+
     // Final repeat finished. If this was the last ayah of the user's
     // selected range, stop now instead of bleeding into the next ayah.
-    if (
-      this.currentSurah === this.opts.surahEnd &&
-      this.currentRepeatAyah >= this.opts.ayahEnd
-    ) {
+    if (isRangeEnd) {
       // Pin currentTime exactly at the boundary so handleRangeEnd's
       // currentTime >= lastSeg.to check passes immediately.
       this.audio.currentTime = seg.to;
