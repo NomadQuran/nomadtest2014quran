@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { getKfgqpcSurah } from '@/lib/kfgqpcData';
+import AyahCard from '@/components/surah/AyahCard';
 import { surahMap } from '@/data/surahs';
-import { cn } from '@/lib/utils';
+import { useQuran } from '@/context/QuranContext';
+import { useQuranData } from '@/hooks/useQuranData';
+import { buildTajweedForSurah, ensureColrv2TajweedForSurah } from '@/lib/tajweedOverlay';
 
 interface Props {
   surah: number;
@@ -12,24 +14,37 @@ interface Props {
   onToggleHidden: () => void;
 }
 
-const textCache = new Map<number, Map<number, string>>();
+interface Row { plain: string; tajweed?: string; translation: string; transliteration: string }
 
-/** Flashcard-style ayah card for recite-along. Flips to hide the text. */
+/** Flashcard-style recite-along card that reuses the app's AyahCard. */
 const ReciteAlongCard: React.FC<Props> = ({ surah, ayah, phase, secondsLeft, hidden, onToggleHidden }) => {
-  const [text, setText] = useState<string>('');
+  const { selectedEdition, useTajweed, showTranslation, showTransliteration, arabicFontSize, tajweedFontSize, tajweedColorMode, updateProgress } = useQuran();
+  const { fetchSurah } = useQuranData();
+  const [rows, setRows] = useState<Map<number, Row>>(new Map());
+
   useEffect(() => {
     let alive = true;
-    const cached = textCache.get(surah);
-    if (cached) { setText(cached.get(ayah) ?? ''); return; }
-    getKfgqpcSurah(surah).then(d => {
-      if (!d) return;
-      const m = new Map(d.chapter.map(v => [v.verse, v.text.replace(/[\s\u0660-\u0669\u06F0-\u06F9]+$/u, '')]));
-      textCache.set(surah, m);
-      if (alive) setText(m.get(ayah) ?? '');
+    setRows(new Map());
+    const lang = selectedEdition?.languageCode || 'en';
+    fetchSurah(surah, false, lang, selectedEdition, { skipTransliteration: false }).then(async (data) => {
+      if (!alive || !data) return;
+      const tr = new Map(data.translation.map(a => [a.numberInSurah, a.text] as const));
+      const tl = new Map(data.transliteration.map(a => [a.numberInSurah, a.text] as const));
+      const m = new Map<number, Row>(data.arabic.map(a => [a.numberInSurah, { plain: a.text, translation: tr.get(a.numberInSurah) || '', transliteration: tl.get(a.numberInSurah) || '' }]));
+      setRows(m);
+      if (useTajweed) {
+        const dark = tajweedColorMode === 'dark';
+        const tj = await buildTajweedForSurah(surah, data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text })), { loadFonts: dark ? 'none' : 'await' });
+        if (dark) await ensureColrv2TajweedForSurah(surah, { loadFonts: 'await' });
+        if (!alive || tj.size === 0) return;
+        setRows(prev => { const n = new Map(prev); tj.forEach((html, k) => { const r = n.get(k); if (r) n.set(k, { ...r, tajweed: html }); }); return n; });
+      }
     });
     return () => { alive = false; };
-  }, [surah, ayah]);
+  }, [surah, selectedEdition, fetchSurah, useTajweed, tajweedColorMode]);
 
+  const row = rows.get(ayah);
+  const isTajweed = !!(useTajweed && row?.tajweed);
   const name = surahMap.get(surah)?.englishName ?? '';
   const status = phase === 'turn'
     ? <span className="rounded-full bg-primary/20 text-primary px-3 py-1 text-xs font-semibold animate-pulse">Your turn · {Math.max(0, Math.ceil(secondsLeft))}s</span>
@@ -37,46 +52,68 @@ const ReciteAlongCard: React.FC<Props> = ({ surah, ayah, phase, secondsLeft, hid
       ? <span className="rounded-full bg-muted/40 text-muted-foreground px-3 py-1 text-xs">Listening…</span>
       : <span className="rounded-full bg-muted/40 text-muted-foreground px-3 py-1 text-xs">Paused</span>;
 
-  const pill = (
-    <button
-      onClick={(e) => { e.stopPropagation(); onToggleHidden(); }}
-      className="rounded-full border border-border/50 bg-background/40 backdrop-blur-md px-3 py-1 text-xs font-semibold"
-    >
-      {hidden ? 'Show' : 'Hide'}
-    </button>
-  );
   const header = (
-    <div className="flex items-center justify-between mb-3">
+    <div className="flex items-center justify-between mb-2 px-1">
       <span className="text-sm text-muted-foreground">{name} : {ayah}</span>
-      {pill}
+      <button
+        onClick={(e) => { e.stopPropagation(); onToggleHidden(); }}
+        className="rounded-full border border-border/50 bg-background/40 backdrop-blur-md px-3 py-1 text-xs font-semibold"
+      >
+        {hidden ? 'Show' : 'Hide'}
+      </button>
     </div>
   );
 
   return (
-    <div className="w-full mb-4" style={{ perspective: '1000px' }}>
-      <div
-        className="relative w-full transition-transform duration-500 cursor-pointer"
-        onClick={onToggleHidden}
-        style={{ transformStyle: 'preserve-3d', transform: hidden ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
-      >
-        <div className="card-frosted rounded-3xl border border-border/40 p-5 min-h-[300px] flex flex-col" style={{ backfaceVisibility: 'hidden' }}>
-          {header}
-          <div className="flex-1 flex items-center justify-center">
-            <p dir="rtl" className="arabic-text text-center leading-[2.4]" style={{ fontSize: 'clamp(1.5rem, 6vw, 2rem)' }}>{text}</p>
-          </div>
-          <div className="flex justify-center mt-3">{status}</div>
-        </div>
+    <div className="w-full mb-4">
+      {header}
+      <div style={{ perspective: '1000px' }}>
         <div
-          className={cn('absolute inset-0 card-frosted rounded-3xl border border-border/40 p-5 flex flex-col')}
-          style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+          className="relative w-full transition-transform duration-500 cursor-pointer"
+          onClick={onToggleHidden}
+          style={{ transformStyle: 'preserve-3d', transform: hidden ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
         >
-          {header}
-          <div className="flex-1 flex items-center justify-center">
+          <div className="min-h-[220px]" style={{ backfaceVisibility: 'hidden' }}>
+            {row ? (
+              <AyahCard
+                key={`${surah}-${ayah}`}
+                surahNumber={surah}
+                ayahNumber={ayah}
+                arabicText={isTajweed ? row.tajweed! : row.plain}
+                translation={row.translation}
+                transliteration={row.transliteration}
+                isTajweed={isTajweed}
+                index={0}
+                skipAnimation
+                showTransliteration={showTransliteration}
+                showTranslation={showTranslation}
+                useTajweed={useTajweed}
+                tajweedColorMode={tajweedColorMode}
+                arabicFontSize={arabicFontSize}
+                tajweedFontSize={tajweedFontSize}
+                onUpdateProgress={updateProgress}
+                isThisPlaying={false}
+                isThisLoading={false}
+                isCurrentAyah={false}
+                onPlayAyah={async () => {}}
+                onStopAudio={() => {}}
+                hideActions
+              />
+            ) : (
+              <div className="card-frosted rounded-2xl min-h-[220px] flex items-center justify-center">
+                <span className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+              </div>
+            )}
+          </div>
+          <div
+            className="absolute inset-0 card-frosted rounded-2xl border border-border/40 flex items-center justify-center"
+            style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+          >
             <p className="text-sm text-muted-foreground">Recite from memory</p>
           </div>
-          <div className="flex justify-center mt-3">{status}</div>
         </div>
       </div>
+      <div className="flex justify-center mt-3">{status}</div>
     </div>
   );
 };
