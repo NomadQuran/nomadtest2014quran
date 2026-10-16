@@ -32,7 +32,7 @@ const initialPlaylists = (): Playlist[] => {
 };
 
 const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { startRangePlayback, stopRangePlayback, pauseAudio, resumePlayback, isPlaying, isLoading, rangePlayback } = useAudio();
+  const { startRangePlayback, stopRangePlayback, pauseAudio, resumePlayback, isPlaying, isLoading, rangePlayback, playAyah, stopAudio } = useAudio();
   const [playlists, setPlaylists] = useState<Playlist[]>(initialPlaylists);
   const [loop, setLoop] = useState<boolean>(() => load(LOOP_KEY, true));
   const [openId, setOpenId] = useState<string | null>(null);
@@ -179,11 +179,13 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   };
 
   const togglePlay = () => {
+    if (rs) { toggleRecite(); return; }
     if (activeIdx !== null && playingId) { if (isPlaying) pauseAudio(); else resumePlayback(); return; }
     const target = opened ?? playlists[0];
     if (target?.surahs.length) playAt(target.id, target.surahs, 0);
   };
   const skip = (d: number) => {
+    if (rs) { advanceRecite(d); return; }
     if (!playingId || !playingQueue.length) return;
     const base = activeIdx ?? 0;
     playAt(playingId, playingQueue, (base + d + playingQueue.length) % playingQueue.length);
@@ -247,7 +249,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           <div className="flex-1 min-w-0">
             <h1 className="text-lg font-semibold truncate">{opened ? opened.name : 'Surah list'}</h1>
             <p className="text-xs text-muted-foreground truncate">
-              {opened ? `${opened.surahs.length} surahs · ${totalAyahs(opened.surahs)} ayahs` : 'Playlists that keep playing with the screen off'}
+              {opened ? `${opened.surahs.length} surahs · ${totalAyahs(opened.surahs)} ayahs` : 'Your surah playlists'}
             </p>
           </div>
           {opened && (
@@ -268,7 +270,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 const on = playingId === p.id && activeIdx !== null;
                 return (
                   <div key={p.id} className={cn('card-frosted rounded-2xl border border-border/40 flex items-center gap-3 p-3', on && 'border-primary/50')}>
-                    <button onClick={() => (on ? (isPlaying ? pauseAudio() : resumePlayback()) : p.surahs.length && playAt(p.id, p.surahs, 0))}
+                    <button onClick={() => (on ? (rs ? toggleRecite() : isPlaying ? pauseAudio() : resumePlayback()) : p.surahs.length && playAt(p.id, p.surahs, 0))}
                       aria-label="Play playlist"
                       className={cn('w-11 h-11 rounded-full flex items-center justify-center shrink-0', on ? 'bg-primary text-primary-foreground' : 'bg-primary/15 text-primary')}>
                       {on && isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
@@ -284,6 +286,10 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               })}
             </div>
           </>
+        )}
+
+        {rs && surahMap.get(playingQueue[rs.idx]) && (
+          <ReciteAlongCard surah={playingQueue[rs.idx]} ayah={rs.ayah} phase={phase} secondsLeft={secondsLeft} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} />
         )}
 
         {opened && (
@@ -320,8 +326,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         <div className="fixed bottom-0 inset-x-0 z-10 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 pointer-events-none">
           {active && (
             <p className="text-center text-xs text-muted-foreground mb-2 flex items-center justify-center gap-1.5">
-              <ListMusic className="w-3.5 h-3.5" /> {active.englishName}{rangePlayback ? ` · Ayah ${rangePlayback.current}` : ''}
-              {yourTurn && <span className="ml-1 rounded-full bg-primary/15 text-primary px-2 py-0.5 animate-pulse">Your turn</span>}
+              <ListMusic className="w-3.5 h-3.5" /> {active.englishName}{rs ? ` · Ayah ${rs.ayah}` : rangePlayback ? ` · Ayah ${rangePlayback.current}` : ''}
             </p>
           )}
           <div className="pointer-events-auto mx-auto w-fit flex items-center gap-3 rounded-full border border-border/50 bg-card/50 backdrop-blur-xl shadow-lg px-3 py-2">
@@ -330,10 +335,10 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             </button>
             <button onClick={() => skip(-1)} aria-label="Previous surah" className="h-11 w-11 rounded-full flex items-center justify-center bg-muted/40"><SkipBack className="w-5 h-5" /></button>
             <button onClick={togglePlay} aria-label="Play" className="h-14 w-14 rounded-full flex items-center justify-center bg-primary text-primary-foreground shadow-[0_0_24px_hsl(var(--primary)/0.5)]">
-              {isLoading && activeIdx !== null ? <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : isPlaying && activeIdx !== null ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
+              {isLoading && activeIdx !== null ? <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : (rs ? phase !== 'idle' : isPlaying && activeIdx !== null) ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
             </button>
             <button onClick={() => skip(1)} aria-label="Next surah" className="h-11 w-11 rounded-full flex items-center justify-center bg-muted/40"><SkipForward className="w-5 h-5" /></button>
-            <button onClick={() => setDelayIdx(i => (i + 1) % DELAY_STEPS.length)} aria-label="Recite-along pause" className={cn('h-11 min-w-11 px-1 rounded-full flex flex-col items-center justify-center leading-none', delayIdx > 0 ? 'text-primary bg-primary/15' : 'text-muted-foreground')}>
+            <button onClick={() => { setDelayIdx(i => (i + 1) % DELAY_STEPS.length); }} aria-label="Recite-along pause" className={cn('h-11 min-w-11 px-1 rounded-full flex flex-col items-center justify-center leading-none', delayIdx > 0 ? 'text-primary bg-primary/15' : 'text-muted-foreground')}>
               <Timer className="w-4 h-4" />
               <span className="text-[9px] mt-0.5">{delayIdx === 0 ? 'Off' : delayIdx === 1 ? '1×' : `+${DELAY_STEPS[delayIdx]}s`}</span>
             </button>
