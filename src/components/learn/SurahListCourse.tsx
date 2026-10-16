@@ -3,11 +3,14 @@ import { ArrowLeft, ArrowUp, ArrowDown, X, Plus, Play, Pause, SkipBack, SkipForw
 import { surahList, surahMap } from '@/data/surahs';
 import { useAudio } from '@/context/AudioContext';
 import { reciteAlong } from '@/lib/surahStreamPlayer';
+import { requestWakeLock, releaseWakeLock } from '@/lib/wakeLock';
+import ReciteAlongCard from './ReciteAlongCard';
 import { cn } from '@/lib/utils';
 
 const PLAYLISTS_KEY = 'surah-list-playlists-v2';
 const LOOP_KEY = 'surah-list-loop-v1';
 const DELAY_KEY = 'surah-list-recite-delay-v1';
+const HIDE_KEY = 'surah-list-recite-hidden-v1';
 /** Index 0 = off; 1 = same length as the ayah; then extra seconds on top. */
 const DELAY_STEPS = [0, 0, 1, 2, 3, 5, 10];
 
@@ -42,18 +45,94 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   useEffect(() => { localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(playlists)); }, [playlists]);
   useEffect(() => { localStorage.setItem(LOOP_KEY, JSON.stringify(loop)); }, [loop]);
   const [delayIdx, setDelayIdx] = useState<number>(() => Math.min(DELAY_STEPS.length - 1, Math.max(0, load(DELAY_KEY, 0))));
-  const [yourTurn, setYourTurn] = useState(false);
+  const [hidden, setHidden] = useState<boolean>(() => load(HIDE_KEY, false));
+  useEffect(() => { localStorage.setItem(HIDE_KEY, JSON.stringify(hidden)); }, [hidden]);
   useEffect(() => {
     localStorage.setItem(DELAY_KEY, JSON.stringify(delayIdx));
-    reciteAlong.enabled = delayIdx > 0;
-    reciteAlong.multiplier = 1;
-    reciteAlong.extraSec = delayIdx > 0 ? DELAY_STEPS[delayIdx] : 0;
-    if (delayIdx === 0) setYourTurn(false);
+    // Recite-along now uses single-ayah files; the stream engine's delay stays off.
+    reciteAlong.enabled = false;
   }, [delayIdx]);
+  useEffect(() => () => { stopAudio(); releaseWakeLock(); }, [stopAudio]);
+
+  // ---- Recite-along (single-ayah, screen on) ----
+  const [rs, setRs] = useState<{ pid: string; idx: number; ayah: number } | null>(null);
+  const [phase, setPhase] = useState<'listening' | 'turn' | 'idle'>('listening');
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const startRef = useRef<number | null>(null);
+  const userPausedRef = useRef(false);
+  const turnEndRef = useRef(0);
+  const pausedLeftRef = useRef<number | null>(null);
+  const pausedPhaseRef = useRef<'listening' | 'turn'>('listening');
+
+  const startRecite = (pid: string, surahs: number[], idx: number, ayah = 1) => {
+    if (!surahMap.get(surahs[idx])) return;
+    stopRangePlayback();
+    setPlayingId(pid);
+    setActiveIdx(idx);
+    setRs({ pid, idx, ayah });
+    setPhase('listening');
+    userPausedRef.current = false;
+    startRef.current = null;
+    playAyah(surahs[idx], ayah).then(() => requestWakeLock());
+  };
+
+  const advanceRecite = (dir = 1) => {
+    if (!rs) return;
+    const q = playlists.find(p => p.id === rs.pid)?.surahs ?? [];
+    const s = surahMap.get(q[rs.idx]);
+    if (!s || !q.length) return;
+    let { idx, ayah } = rs;
+    ayah += dir;
+    if (ayah > s.numberOfAyahs) {
+      idx += 1; ayah = 1;
+      if (idx >= q.length) { if (!loop) { setRs(null); setActiveIdx(null); releaseWakeLock(); return; } idx = 0; }
+    } else if (ayah < 1) {
+      idx = (idx - 1 + q.length) % q.length;
+      ayah = surahMap.get(q[idx])?.numberOfAyahs ?? 1;
+    }
+    startRecite(rs.pid, q, idx, ayah);
+  };
+  const advanceRef = useRef(advanceRecite);
+  advanceRef.current = advanceRecite;
+
   useEffect(() => {
-    reciteAlong.onDelay = setYourTurn;
-    return () => { reciteAlong.enabled = false; reciteAlong.onDelay = undefined; };
-  }, []);
+    if (!rs || phase !== 'listening') return;
+    if (isPlaying) { if (startRef.current === null) startRef.current = Date.now(); return; }
+    if (isLoading || userPausedRef.current || startRef.current === null) return;
+    const elapsed = (Date.now() - startRef.current) / 1000;
+    startRef.current = null;
+    turnEndRef.current = Date.now() + (elapsed + DELAY_STEPS[delayIdx]) * 1000;
+    setSecondsLeft(elapsed + DELAY_STEPS[delayIdx]);
+    setPhase('turn');
+  }, [isPlaying, isLoading, rs, phase, delayIdx]);
+
+  useEffect(() => {
+    if (phase !== 'turn') return;
+    const t = window.setInterval(() => {
+      const left = (turnEndRef.current - Date.now()) / 1000;
+      setSecondsLeft(left);
+      if (left <= 0) { window.clearInterval(t); advanceRef.current(1); }
+    }, 200);
+    return () => window.clearInterval(t);
+  }, [phase]);
+
+  const toggleRecite = () => {
+    if (!rs) return;
+    if (phase === 'idle') {
+      userPausedRef.current = false;
+      if (pausedPhaseRef.current === 'turn') {
+        turnEndRef.current = Date.now() + (pausedLeftRef.current ?? 0) * 1000;
+        setPhase('turn');
+      } else { setPhase('listening'); resumePlayback(); }
+      requestWakeLock();
+      return;
+    }
+    userPausedRef.current = true;
+    pausedPhaseRef.current = phase;
+    pausedLeftRef.current = phase === 'turn' ? Math.max(0, (turnEndRef.current - Date.now()) / 1000) : null;
+    if (phase === 'listening') pauseAudio();
+    setPhase('idle');
+  };
 
   const opened = playlists.find(p => p.id === openId) ?? null;
   const playingQueue = playlists.find(p => p.id === playingId)?.surahs ?? [];
@@ -65,6 +144,8 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const playAt = (pid: string, surahs: number[], i: number) => {
     const s = surahMap.get(surahs[i]);
     if (!s) return;
+    if (delayIdx > 0) { startRecite(pid, surahs, i); return; }
+    setRs(null);
     setPlayingId(pid);
     setActiveIdx(i);
     lastRangeRef.current = null;
