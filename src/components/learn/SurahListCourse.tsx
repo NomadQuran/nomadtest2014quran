@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUp, ArrowDown, X, Plus, Play, Pause, SkipBack, SkipForward, Repeat, Search, Trash2, ListMusic, Check, Pencil, ChevronRight, Timer } from 'lucide-react';
+import { ArrowLeft, ArrowUp, ArrowDown, X, Plus, Play, Pause, SkipBack, SkipForward, Repeat, Search, Trash2, ListMusic, Check, Pencil, ChevronRight, ChevronDown, Timer } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { surahList, surahMap } from '@/data/surahs';
 import { useAudio } from '@/context/AudioContext';
 import { reciteAlong } from '@/lib/surahStreamPlayer';
@@ -36,6 +37,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [playlists, setPlaylists] = useState<Playlist[]>(initialPlaylists);
   const [loop, setLoop] = useState<boolean>(() => load(LOOP_KEY, true));
   const [openId, setOpenId] = useState<string | null>(null);
+  const [listExpanded, setListExpanded] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
@@ -217,6 +219,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const p = { id: `p${Date.now()}`, name, surahs: [] };
     setPlaylists(ps => [...ps, p]);
     setOpenId(p.id);
+    setListExpanded(true);
     setAdding(true);
   };
   const renamePlaylist = (p: Playlist) => {
@@ -275,12 +278,12 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                       className={cn('w-11 h-11 rounded-full flex items-center justify-center shrink-0', on ? 'bg-primary text-primary-foreground' : 'bg-primary/15 text-primary')}>
                       {on && isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
                     </button>
-                    <button onClick={() => setOpenId(p.id)} className="flex-1 min-w-0 text-left">
+                      <button onClick={() => { setOpenId(p.id); setListExpanded(false); }} className="flex-1 min-w-0 text-left">
                       <p className="text-sm font-semibold truncate">{p.name}</p>
                       <p className="text-xs text-muted-foreground">{p.surahs.length} surahs · {totalAyahs(p.surahs)} ayahs</p>
                     </button>
                     <button onClick={() => deletePlaylist(p)} aria-label="Delete" className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground"><Trash2 className="w-4 h-4" /></button>
-                    <button onClick={() => setOpenId(p.id)} aria-label="Open" className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground"><ChevronRight className="w-4 h-4" /></button>
+                    <button onClick={() => { setOpenId(p.id); setListExpanded(false); }} aria-label="Open" className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground"><ChevronRight className="w-4 h-4" /></button>
                   </div>
                 );
               })}
@@ -294,6 +297,24 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
         {opened && (
           <>
+            <Button
+              variant="ghost"
+              aria-expanded={listExpanded}
+              aria-controls="surah-playlist-items"
+              onClick={() => setListExpanded(value => !value)}
+              className="w-full h-auto min-h-14 card-frosted rounded-2xl border border-border/40 px-3 py-3 mb-3 justify-between"
+            >
+              <span className="flex items-center gap-3 min-w-0">
+                <ListMusic className="shrink-0 text-primary" />
+                <span className="text-left min-w-0">
+                  <span className="block text-sm font-semibold">Surahs</span>
+                  <span className="block text-xs text-muted-foreground">{opened.surahs.length} surahs · {totalAyahs(opened.surahs)} ayahs</span>
+                </span>
+              </span>
+              <ChevronDown className={cn('transition-transform motion-reduce:transition-none', listExpanded && 'rotate-180')} />
+            </Button>
+            {listExpanded && (
+            <div id="surah-playlist-items">
             <div className="card-frosted rounded-2xl border border-border/40 overflow-hidden divide-y divide-border/30 mb-3">
               {opened.surahs.length === 0 && <p className="p-4 text-sm text-muted-foreground text-center">Add surahs to start this playlist</p>}
               {opened.surahs.map((n, i) => {
@@ -318,6 +339,8 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             <button onClick={() => setAdding(true)} className="w-full card-frosted rounded-2xl border border-border/40 p-3 flex items-center justify-center gap-2 text-sm font-semibold">
               <Plus className="w-4 h-4" /> Add surahs
             </button>
+            </div>
+            )}
           </>
         )}
       </div>

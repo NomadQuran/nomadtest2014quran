@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import AyahCard from '@/components/surah/AyahCard';
+import { Button } from '@/components/ui/button';
 import { surahMap } from '@/data/surahs';
 import { useQuran } from '@/context/QuranContext';
 import { useQuranData } from '@/hooks/useQuranData';
@@ -55,12 +56,15 @@ const ReciteAlongCard: React.FC<Props> = ({ surah, ayah, phase, secondsLeft, hid
   const header = (
     <div className="flex items-center justify-between mb-2 px-1">
       <span className="text-sm text-muted-foreground">{name} : {ayah}</span>
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-pressed={hidden}
         onClick={(e) => { e.stopPropagation(); onToggleHidden(); }}
-        className="rounded-full border border-border/50 bg-background/40 backdrop-blur-md px-3 py-1 text-xs font-semibold"
+        className="rounded-full border border-border/50 bg-background/40 backdrop-blur-md px-3 text-xs font-semibold"
       >
         {hidden ? 'Show' : 'Hide'}
-      </button>
+      </Button>
     </div>
   );
 
@@ -69,17 +73,17 @@ const ReciteAlongCard: React.FC<Props> = ({ surah, ayah, phase, secondsLeft, hid
       {header}
       <div style={{ perspective: '1000px' }}>
         <div
-          className="relative w-full transition-transform duration-500 cursor-pointer"
+          className="relative w-full transition-transform duration-500 motion-reduce:transition-none cursor-pointer"
           onClick={onToggleHidden}
           style={{ transformStyle: 'preserve-3d', transform: hidden ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
         >
-          <div className="min-h-[220px]" style={{ backfaceVisibility: 'hidden' }}>
+          <div aria-hidden={hidden} className="min-h-[280px]" style={{ backfaceVisibility: 'hidden' }}>
             {row ? (
               <AyahCard
                 key={`${surah}-${ayah}`}
                 surahNumber={surah}
                 ayahNumber={ayah}
-                arabicText={isTajweed ? row.tajweed! : row.plain}
+                arabicText={isTajweed ? (row.tajweed ?? row.plain) : row.plain}
                 translation={row.translation}
                 transliteration={row.transliteration}
                 isTajweed={isTajweed}
@@ -106,6 +110,7 @@ const ReciteAlongCard: React.FC<Props> = ({ surah, ayah, phase, secondsLeft, hid
             )}
           </div>
           <div
+            aria-hidden={!hidden}
             className="absolute inset-0 card-frosted rounded-2xl border border-border/40 flex items-center justify-center"
             style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
           >
