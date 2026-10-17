@@ -76,7 +76,7 @@ export const reciteAlong: {
   enabled: boolean;
   multiplier: number;
   extraSec: number;
-  onDelay?: (active: boolean) => void;
+  onDelay?: (active: boolean, untilMs?: number) => void;
 } = { enabled: false, multiplier: 1, extraSec: 0 };
 
 export class SurahStreamPlayer {
@@ -830,7 +830,7 @@ export class SurahStreamPlayer {
         } else {
           this.audio.currentTime = d.resumeTo;
         }
-      } else if (this.audio.currentTime >= d.to - 0.18) {
+      } else if (this.audio.currentTime >= d.to - 0.4) {
         this.audio.currentTime = d.from;
       }
       return true;
@@ -861,14 +861,14 @@ export class SurahStreamPlayer {
       const prev = pi >= 0 ? ts[pi] : null;
       const next = pi >= 0 ? ts[pi + 1] : null;
       const overshoot = prev ? this.audio.currentTime - prev.to : Infinity;
-      if (prev && next && next.ayahNumber === playingAyah && this.reciteDoneAyah !== this.reciteAyah && overshoot >= -0.2 && overshoot < 1.5) {
+      if (prev && next && next.ayahNumber === playingAyah && this.reciteDoneAyah !== this.reciteAyah && overshoot >= -0.4 && overshoot < 3) {
         const ms = (Math.max(0, prev.to - prev.from) * reciteAlong.multiplier + reciteAlong.extraSec) * 1000;
         if (ms > 0) {
           this.reciteDoneAyah = this.reciteAyah;
           this.reciteDelay = { until: Date.now() + ms, from: prev.from, to: Math.min(prev.to, next.from), resumeTo: next.from, endAt: prev.to };
           this.audio.muted = true;
           this.audio.currentTime = Math.max(0, prev.from);
-          reciteAlong.onDelay?.(true);
+          reciteAlong.onDelay?.(true, this.reciteDelay.until);
           return true;
         }
       }
@@ -900,7 +900,7 @@ export class SurahStreamPlayer {
 
     const nextSeg = this.qcomAudio.timestamps[segIndex + 1];
     const boundary = nextSeg ? Math.min(seg.to, nextSeg.from) : seg.to;
-    const BOUNDARY_LOOKAHEAD = 0.18;
+    const BOUNDARY_LOOKAHEAD = reciteAlong.enabled ? 0.3 : 0.18;
     if (this.audio.currentTime < boundary - BOUNDARY_LOOKAHEAD) return false;
 
     if (this.currentRepeatCount < repeatTotal) {
@@ -924,7 +924,7 @@ export class SurahStreamPlayer {
         this.reciteDelay = { until: Date.now() + ms, from: seg.from, to: boundary, resumeTo: nextSeg ? nextSeg.from : null, endAt: seg.to };
         this.audio.muted = true;
         this.audio.currentTime = Math.max(0, seg.from);
-        reciteAlong.onDelay?.(true);
+        reciteAlong.onDelay?.(true, this.reciteDelay.until);
         return true;
       }
     }

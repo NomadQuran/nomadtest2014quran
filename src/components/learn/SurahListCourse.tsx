@@ -6,7 +6,6 @@ import { useAudio } from '@/context/AudioContext';
 import { reciteAlong } from '@/lib/surahStreamPlayer';
 import { requestWakeLock, releaseWakeLock } from '@/lib/wakeLock';
 import ReciteAlongCard from './ReciteAlongCard';
-import { unlockKeepAlive, startKeepAlive, stopKeepAlive } from '@/lib/silentKeepAlive';
 import { cn } from '@/lib/utils';
 
 const PLAYLISTS_KEY = 'surah-list-playlists-v2';
@@ -50,99 +49,28 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [delayIdx, setDelayIdx] = useState<number>(() => Math.min(DELAY_STEPS.length - 1, Math.max(0, load(DELAY_KEY, 0))));
   const [hidden, setHidden] = useState<boolean>(() => load(HIDE_KEY, false));
   useEffect(() => { localStorage.setItem(HIDE_KEY, JSON.stringify(hidden)); }, [hidden]);
+  const [turnUntil, setTurnUntil] = useState<number | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState(0);
   useEffect(() => {
     localStorage.setItem(DELAY_KEY, JSON.stringify(delayIdx));
-    // Recite-along now uses single-ayah files; the stream engine's delay stays off.
-    reciteAlong.enabled = false;
+    // Recite-along runs inside the full-surah stream (one continuous file,
+    // so phones never block the next ayah).
+    reciteAlong.enabled = delayIdx > 0;
+    reciteAlong.multiplier = 1;
+    reciteAlong.extraSec = DELAY_STEPS[delayIdx];
+    reciteAlong.onDelay = (on, until) => setTurnUntil(on && until ? until : null);
   }, [delayIdx]);
-  useEffect(() => () => { stopAudio(); releaseWakeLock(); stopKeepAlive(); }, [stopAudio]);
-
-  // ---- Recite-along (single-ayah, screen on) ----
-  const [rs, setRs] = useState<{ pid: string; idx: number; ayah: number } | null>(null);
-  const [phase, setPhase] = useState<'listening' | 'turn' | 'idle'>('listening');
-  const [secondsLeft, setSecondsLeft] = useState(0);
-  const startRef = useRef<number | null>(null);
-  const userPausedRef = useRef(false);
-  const turnEndRef = useRef(0);
-  const pausedLeftRef = useRef<number | null>(null);
-  const pausedPhaseRef = useRef<'listening' | 'turn'>('listening');
-
-  const startRecite = (pid: string, surahs: number[], idx: number, ayah = 1) => {
-    if (!surahMap.get(surahs[idx])) return;
-    unlockKeepAlive();
-    stopRangePlayback();
-    setPlayingId(pid);
-    setActiveIdx(idx);
-    setRs({ pid, idx, ayah });
-    setPhase('listening');
-    userPausedRef.current = false;
-    startRef.current = null;
-    playAyah(surahs[idx], ayah).then(() => requestWakeLock());
-  };
-
-  const advanceRecite = (dir = 1) => {
-    if (!rs) return;
-    const q = playlists.find(p => p.id === rs.pid)?.surahs ?? [];
-    const s = surahMap.get(q[rs.idx]);
-    if (!s || !q.length) return;
-    let { idx, ayah } = rs;
-    ayah += dir;
-    if (ayah > s.numberOfAyahs) {
-      idx += 1; ayah = 1;
-      if (idx >= q.length) { if (!loop) { setRs(null); setActiveIdx(null); releaseWakeLock(); return; } idx = 0; }
-    } else if (ayah < 1) {
-      idx = (idx - 1 + q.length) % q.length;
-      ayah = surahMap.get(q[idx])?.numberOfAyahs ?? 1;
-    }
-    startRecite(rs.pid, q, idx, ayah);
-  };
-  const advanceRef = useRef(advanceRecite);
-  advanceRef.current = advanceRecite;
-
+  useEffect(() => () => {
+    reciteAlong.enabled = false; reciteAlong.onDelay = undefined;
+    stopAudio(); releaseWakeLock();
+  }, [stopAudio]);
   useEffect(() => {
-    if (!rs || phase !== 'listening') return;
-    if (isPlaying) { if (startRef.current === null) startRef.current = Date.now(); return; }
-    if (isLoading || userPausedRef.current || startRef.current === null) return;
-    const elapsed = (Date.now() - startRef.current) / 1000;
-    startRef.current = null;
-    turnEndRef.current = Date.now() + (elapsed + DELAY_STEPS[delayIdx]) * 1000;
-    setSecondsLeft(elapsed + DELAY_STEPS[delayIdx]);
-    setPhase('turn');
-  }, [isPlaying, isLoading, rs, phase, delayIdx]);
-
-  useEffect(() => {
-    if (phase === 'turn') startKeepAlive(); else stopKeepAlive();
-  }, [phase]);
-  useEffect(() => { if (!rs) stopKeepAlive(); }, [rs]);
-
-  useEffect(() => {
-    if (phase !== 'turn') return;
-    const t = window.setInterval(() => {
-      const left = (turnEndRef.current - Date.now()) / 1000;
-      setSecondsLeft(left);
-      if (left <= 0) { window.clearInterval(t); advanceRef.current(1); }
-    }, 200);
+    if (!turnUntil) return;
+    const tick = () => setSecondsLeft(Math.max(0, (turnUntil - Date.now()) / 1000));
+    tick();
+    const t = window.setInterval(tick, 200);
     return () => window.clearInterval(t);
-  }, [phase]);
-
-  const toggleRecite = () => {
-    if (!rs) return;
-    if (phase === 'idle') {
-      unlockKeepAlive();
-      userPausedRef.current = false;
-      if (pausedPhaseRef.current === 'turn') {
-        turnEndRef.current = Date.now() + (pausedLeftRef.current ?? 0) * 1000;
-        setPhase('turn');
-      } else { setPhase('listening'); resumePlayback(); }
-      requestWakeLock();
-      return;
-    }
-    userPausedRef.current = true;
-    pausedPhaseRef.current = phase;
-    pausedLeftRef.current = phase === 'turn' ? Math.max(0, (turnEndRef.current - Date.now()) / 1000) : null;
-    if (phase === 'listening') pauseAudio();
-    setPhase('idle');
-  };
+  }, [turnUntil]);
 
   const opened = playlists.find(p => p.id === openId) ?? null;
   const playingQueue = playlists.find(p => p.id === playingId)?.surahs ?? [];
@@ -154,8 +82,8 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const playAt = (pid: string, surahs: number[], i: number) => {
     const s = surahMap.get(surahs[i]);
     if (!s) return;
-    if (delayIdx > 0) { startRecite(pid, surahs, i); return; }
-    setRs(null);
+    if (delayIdx > 0) requestWakeLock();
+    setTurnUntil(null);
     setPlayingId(pid);
     setActiveIdx(i);
     lastRangeRef.current = null;
@@ -189,13 +117,11 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   };
 
   const togglePlay = () => {
-    if (rs) { toggleRecite(); return; }
     if (activeIdx !== null && playingId) { if (isPlaying) pauseAudio(); else resumePlayback(); return; }
     const target = opened ?? playlists[0];
     if (target?.surahs.length) playAt(target.id, target.surahs, 0);
   };
   const skip = (d: number) => {
-    if (rs) { advanceRecite(d); return; }
     if (!playingId || !playingQueue.length) return;
     const base = activeIdx ?? 0;
     playAt(playingId, playingQueue, (base + d + playingQueue.length) % playingQueue.length);
@@ -281,7 +207,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 const on = playingId === p.id && activeIdx !== null;
                 return (
                   <div key={p.id} className={cn('card-frosted rounded-2xl border border-border/40 flex items-center gap-3 p-3', on && 'border-primary/50')}>
-                    <button onClick={() => (on ? (rs ? toggleRecite() : isPlaying ? pauseAudio() : resumePlayback()) : p.surahs.length && playAt(p.id, p.surahs, 0))}
+                    <button onClick={() => (on ? (isPlaying ? pauseAudio() : resumePlayback()) : p.surahs.length && playAt(p.id, p.surahs, 0))}
                       aria-label="Play playlist"
                       className={cn('w-11 h-11 rounded-full flex items-center justify-center shrink-0', on ? 'bg-primary text-primary-foreground' : 'bg-primary/15 text-primary')}>
                       {on && isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
@@ -299,8 +225,8 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           </>
         )}
 
-        {rs && surahMap.get(playingQueue[rs.idx]) && (
-          <ReciteAlongCard surah={playingQueue[rs.idx]} ayah={rs.ayah} phase={phase} secondsLeft={secondsLeft} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} />
+        {delayIdx > 0 && activeIdx !== null && rangePlayback && (
+          <ReciteAlongCard surah={playingQueue[activeIdx]} ayah={rangePlayback.current} phase={turnUntil ? 'turn' : isPlaying ? 'listening' : 'idle'} secondsLeft={secondsLeft} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} />
         )}
 
         {opened && (
@@ -357,7 +283,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         <div className="fixed bottom-0 inset-x-0 z-10 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 pointer-events-none">
           {active && (
             <p className="text-center text-xs text-muted-foreground mb-2 flex items-center justify-center gap-1.5">
-              <ListMusic className="w-3.5 h-3.5" /> {active.englishName}{rs ? ` · Ayah ${rs.ayah}` : rangePlayback ? ` · Ayah ${rangePlayback.current}` : ''}
+              <ListMusic className="w-3.5 h-3.5" /> {active.englishName}{rangePlayback ? ` · Ayah ${rangePlayback.current}` : ''}
             </p>
           )}
           <div className="pointer-events-auto mx-auto w-fit flex items-center gap-3 rounded-full border border-border/50 bg-card/50 backdrop-blur-xl shadow-lg px-3 py-2">
@@ -366,7 +292,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             </button>
             <button onClick={() => skip(-1)} aria-label="Previous surah" className="h-11 w-11 rounded-full flex items-center justify-center bg-muted/40"><SkipBack className="w-5 h-5" /></button>
             <button onClick={togglePlay} aria-label="Play" className="h-14 w-14 rounded-full flex items-center justify-center bg-primary text-primary-foreground shadow-[0_0_24px_hsl(var(--primary)/0.5)]">
-              {isLoading && activeIdx !== null ? <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : (rs ? phase !== 'idle' : isPlaying && activeIdx !== null) ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
+              {isLoading && activeIdx !== null ? <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : isPlaying && activeIdx !== null ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
             </button>
             <button onClick={() => skip(1)} aria-label="Next surah" className="h-11 w-11 rounded-full flex items-center justify-center bg-muted/40"><SkipForward className="w-5 h-5" /></button>
             <button onClick={() => { setDelayIdx(i => (i + 1) % DELAY_STEPS.length); }} aria-label="Recite-along pause" className={cn('h-11 min-w-11 px-1 rounded-full flex flex-col items-center justify-center leading-none', delayIdx > 0 ? 'text-primary bg-primary/15' : 'text-muted-foreground')}>
