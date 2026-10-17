@@ -6,6 +6,7 @@ import { useAudio } from '@/context/AudioContext';
 import { reciteAlong } from '@/lib/surahStreamPlayer';
 import { requestWakeLock, releaseWakeLock } from '@/lib/wakeLock';
 import ReciteAlongCard from './ReciteAlongCard';
+import { unlockKeepAlive, startKeepAlive, stopKeepAlive } from '@/lib/silentKeepAlive';
 import { cn } from '@/lib/utils';
 
 const PLAYLISTS_KEY = 'surah-list-playlists-v2';
@@ -54,7 +55,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     // Recite-along now uses single-ayah files; the stream engine's delay stays off.
     reciteAlong.enabled = false;
   }, [delayIdx]);
-  useEffect(() => () => { stopAudio(); releaseWakeLock(); }, [stopAudio]);
+  useEffect(() => () => { stopAudio(); releaseWakeLock(); stopKeepAlive(); }, [stopAudio]);
 
   // ---- Recite-along (single-ayah, screen on) ----
   const [rs, setRs] = useState<{ pid: string; idx: number; ayah: number } | null>(null);
@@ -68,6 +69,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   const startRecite = (pid: string, surahs: number[], idx: number, ayah = 1) => {
     if (!surahMap.get(surahs[idx])) return;
+    unlockKeepAlive();
     stopRangePlayback();
     setPlayingId(pid);
     setActiveIdx(idx);
@@ -109,6 +111,11 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   }, [isPlaying, isLoading, rs, phase, delayIdx]);
 
   useEffect(() => {
+    if (phase === 'turn') startKeepAlive(); else stopKeepAlive();
+  }, [phase]);
+  useEffect(() => { if (!rs) stopKeepAlive(); }, [rs]);
+
+  useEffect(() => {
     if (phase !== 'turn') return;
     const t = window.setInterval(() => {
       const left = (turnEndRef.current - Date.now()) / 1000;
@@ -121,6 +128,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const toggleRecite = () => {
     if (!rs) return;
     if (phase === 'idle') {
+      unlockKeepAlive();
       userPausedRef.current = false;
       if (pausedPhaseRef.current === 'turn') {
         turnEndRef.current = Date.now() + (pausedLeftRef.current ?? 0) * 1000;
