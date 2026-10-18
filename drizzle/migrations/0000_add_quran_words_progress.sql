@@ -1,0 +1,1 @@
+ALTER TABLE public.user_learning_data ADD COLUMN IF NOT EXISTS quran_words jsonb NOT NULL DEFAULT '{}'::jsonb;
