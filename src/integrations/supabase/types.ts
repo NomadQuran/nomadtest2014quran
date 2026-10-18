@@ -965,6 +965,7 @@ export type Database = {
           hisn_bookmarks: Json
           id: string
           names_of_allah: Json
+          quran_words: Json
           updated_at: string
           user_id: string
           user_stats: Json
@@ -980,6 +981,7 @@ export type Database = {
           hisn_bookmarks?: Json
           id?: string
           names_of_allah?: Json
+          quran_words?: Json
           updated_at?: string
           user_id: string
           user_stats?: Json
@@ -995,6 +997,7 @@ export type Database = {
           hisn_bookmarks?: Json
           id?: string
           names_of_allah?: Json
+          quran_words?: Json
           updated_at?: string
           user_id?: string
           user_stats?: Json

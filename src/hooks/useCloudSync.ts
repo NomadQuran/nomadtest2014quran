@@ -17,6 +17,7 @@ export interface LearningData {
   hisn_bookmarks: string[];
   daily_challenge: Record<string, unknown>;
   names_of_allah: Record<string, unknown>;
+  quran_words: Record<string, unknown>;
 }
 
 const LEARNING_DATA_KEYS = {
@@ -29,6 +30,7 @@ const LEARNING_DATA_KEYS = {
   hisn_bookmarks: 'hisn-bookmarks',
   daily_challenge: 'daily-challenge-progress',
   names_of_allah: 'names-of-allah-progress',
+  quran_words: 'quran-words-progress',
 } as const;
 
 // ============ MEMORIZATION PROGRESS ============
@@ -172,6 +174,7 @@ export async function loadLearningDataFromCloud(userId: string): Promise<Learnin
     hisn_bookmarks: (data.hisn_bookmarks as string[]) || [],
     daily_challenge: (data.daily_challenge as Record<string, unknown>) || {},
     names_of_allah: ((data as any).names_of_allah as Record<string, unknown>) || {},
+    quran_words: (data.quran_words as Record<string, unknown>) || {},
   };
 }
 

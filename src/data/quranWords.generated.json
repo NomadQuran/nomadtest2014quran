@@ -1,0 +1,6502 @@
+[
+  {
+    "id": "min",
+    "arabic": "مِن",
+    "transliteration": "min",
+    "meaning": "from",
+    "root": "",
+    "frequency": 3226,
+    "part": "particles",
+    "reference": [
+      2,
+      4
+    ]
+  },
+  {
+    "id": "{ll~ah",
+    "arabic": "ٱللَّه",
+    "transliteration": "alllah",
+    "meaning": "Allah",
+    "root": "a-l-h",
+    "frequency": 2699,
+    "part": "nouns",
+    "reference": [
+      2,
+      7
+    ]
+  },
+  {
+    "id": "maA",
+    "arabic": "مَا",
+    "transliteration": "maā",
+    "meaning": "what",
+    "root": "",
+    "frequency": 2177,
+    "part": "particles",
+    "reference": [
+      2,
+      17
+    ]
+  },
+  {
+    "id": "fiY",
+    "arabic": "فِى",
+    "transliteration": "fiā",
+    "meaning": "in",
+    "root": "",
+    "frequency": 1701,
+    "part": "particles",
+    "reference": [
+      2,
+      11
+    ]
+  },
+  {
+    "id": "laA",
+    "arabic": "لَا",
+    "transliteration": "laā",
+    "meaning": "and not",
+    "root": "",
+    "frequency": 1691,
+    "part": "particles",
+    "reference": [
+      1,
+      7
+    ]
+  },
+  {
+    "id": "<in~",
+    "arabic": "إِنَّ",
+    "transliteration": "ʾinn",
+    "meaning": "Indeed,",
+    "root": "",
+    "frequency": 1682,
+    "part": "particles",
+    "reference": [
+      2,
+      6
+    ]
+  },
+  {
+    "id": "qaAla",
+    "arabic": "قَالَ",
+    "transliteration": "qaāla",
+    "meaning": "to say",
+    "root": "q-w-l",
+    "frequency": 1618,
+    "part": "verbs",
+    "reference": [
+      2,
+      80
+    ]
+  },
+  {
+    "id": "{l~a*iY",
+    "arabic": "ٱلَّذِينَ",
+    "transliteration": "alladhiā",
+    "meaning": "who, which, that",
+    "root": "",
+    "frequency": 1464,
+    "part": "particles",
+    "reference": [
+      2,
+      6
+    ]
+  },
+  {
+    "id": "EalaY`",
+    "arabic": "عَلَىٰ",
+    "transliteration": "ʿalaāā",
+    "meaning": "on",
+    "root": "",
+    "frequency": 1445,
+    "part": "particles",
+    "reference": [
+      2,
+      7
+    ]
+  },
+  {
+    "id": "kaAna",
+    "arabic": "كَانَ",
+    "transliteration": "kaāna",
+    "meaning": "to be",
+    "root": "k-w-n",
+    "frequency": 1358,
+    "part": "verbs",
+    "reference": [
+      2,
+      94
+    ]
+  },
+  {
+    "id": "rab~",
+    "arabic": "رَبّ",
+    "transliteration": "rabb",
+    "meaning": "your Lord",
+    "root": "r-b-b",
+    "frequency": 975,
+    "part": "nouns",
+    "reference": [
+      2,
+      30
+    ]
+  },
+  {
+    "id": "man",
+    "arabic": "مَن",
+    "transliteration": "man",
+    "meaning": "And whoever",
+    "root": "",
+    "frequency": 824,
+    "part": "particles",
+    "reference": [
+      2,
+      108
+    ]
+  },
+  {
+    "id": "<ilaY`",
+    "arabic": "إِلَىٰ",
+    "transliteration": "ʾilaāā",
+    "meaning": "to, toward, until",
+    "root": "",
+    "frequency": 742,
+    "part": "particles",
+    "reference": [
+      2,
+      29
+    ]
+  },
+  {
+    "id": "<in",
+    "arabic": "إِن",
+    "transliteration": "ʾin",
+    "meaning": "if",
+    "root": "",
+    "frequency": 697,
+    "part": "particles",
+    "reference": [
+      2,
+      23
+    ]
+  },
+  {
+    "id": "<il~aA",
+    "arabic": "إِلَّا",
+    "transliteration": "ʾillaā",
+    "meaning": "except",
+    "root": "",
+    "frequency": 663,
+    "part": "particles",
+    "reference": [
+      2,
+      9
+    ]
+  },
+  {
+    "id": ">an",
+    "arabic": "أَن",
+    "transliteration": "ʾan",
+    "meaning": "that",
+    "root": "",
+    "frequency": 625,
+    "part": "particles",
+    "reference": [
+      2,
+      67
+    ]
+  },
+  {
+    "id": "'aAmana",
+    "arabic": "ءَامَنَ",
+    "transliteration": "ʾaāmana",
+    "meaning": "to believe",
+    "root": "a-m-n",
+    "frequency": 537,
+    "part": "verbs",
+    "reference": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "*a`lik",
+    "arabic": "ذَٰلِكَ",
+    "transliteration": "dhaālik",
+    "meaning": "That",
+    "root": "",
+    "frequency": 520,
+    "part": "particles",
+    "reference": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "Ean",
+    "arabic": "عَن",
+    "transliteration": "ʿan",
+    "meaning": "from",
+    "root": "",
+    "frequency": 465,
+    "part": "particles",
+    "reference": [
+      2,
+      130
+    ]
+  },
+  {
+    "id": ">aroD",
+    "arabic": "أَرْض",
+    "transliteration": "ʾarḍ",
+    "meaning": "the Earth, land",
+    "root": "a-r-ḍ",
+    "frequency": 461,
+    "part": "nouns",
+    "reference": [
+      2,
+      22
+    ]
+  },
+  {
+    "id": "<i*aA",
+    "arabic": "إِذَا",
+    "transliteration": "ʾidhaā",
+    "meaning": "when",
+    "root": "",
+    "frequency": 409,
+    "part": "particles",
+    "reference": [
+      2,
+      156
+    ]
+  },
+  {
+    "id": "qad",
+    "arabic": "وَلَقَدْ",
+    "transliteration": "qad",
+    "meaning": "And certainly",
+    "root": "",
+    "frequency": 406,
+    "part": "particles",
+    "reference": [
+      3,
+      123
+    ]
+  },
+  {
+    "id": "yawom",
+    "arabic": "يَوْم",
+    "transliteration": "yawm",
+    "meaning": "(on the) Day",
+    "root": "y-w-m",
+    "frequency": 405,
+    "part": "nouns",
+    "reference": [
+      2,
+      113
+    ]
+  },
+  {
+    "id": "qawom",
+    "arabic": "قَوْم",
+    "transliteration": "qawm",
+    "meaning": "for a people",
+    "root": "q-w-m",
+    "frequency": 383,
+    "part": "nouns",
+    "reference": [
+      2,
+      164
+    ]
+  },
+  {
+    "id": "'aAyap",
+    "arabic": "ءَايَة",
+    "transliteration": "ʾaāyah",
+    "meaning": "(the) Signs",
+    "root": "a-y-y",
+    "frequency": 382,
+    "part": "nouns",
+    "reference": [
+      6,
+      4
+    ]
+  },
+  {
+    "id": "Ealima",
+    "arabic": "عَلِمَ",
+    "transliteration": "ʿalima",
+    "meaning": "to know",
+    "root": "ʿ-l-m",
+    "frequency": 382,
+    "part": "verbs",
+    "reference": [
+      2,
+      101
+    ]
+  },
+  {
+    "id": ">an~",
+    "arabic": "أَنَّ",
+    "transliteration": "ʾann",
+    "meaning": "that",
+    "root": "",
+    "frequency": 362,
+    "part": "particles",
+    "reference": [
+      2,
+      25
+    ]
+  },
+  {
+    "id": "kul~",
+    "arabic": "كُلّ",
+    "transliteration": "kull",
+    "meaning": "every",
+    "root": "k-l-l",
+    "frequency": 359,
+    "part": "nouns",
+    "reference": [
+      2,
+      20
+    ]
+  },
+  {
+    "id": "lam",
+    "arabic": "لَمْ",
+    "transliteration": "lam",
+    "meaning": "not",
+    "root": "",
+    "frequency": 353,
+    "part": "particles",
+    "reference": [
+      2,
+      6
+    ]
+  },
+  {
+    "id": "jaEala",
+    "arabic": "جَعَلَ",
+    "transliteration": "jaʿala",
+    "meaning": "to make",
+    "root": "j-ʿ-l",
+    "frequency": 340,
+    "part": "verbs",
+    "reference": [
+      2,
+      22
+    ]
+  },
+  {
+    "id": "vum~",
+    "arabic": "ثُمَّ",
+    "transliteration": "thumm",
+    "meaning": "then",
+    "root": "",
+    "frequency": 338,
+    "part": "particles",
+    "reference": [
+      2,
+      28
+    ]
+  },
+  {
+    "id": "rasuwl",
+    "arabic": "رَسُول",
+    "transliteration": "rasuwl",
+    "meaning": "and His Messenger",
+    "root": "r-s-l",
+    "frequency": 332,
+    "part": "nouns",
+    "reference": [
+      4,
+      14
+    ]
+  },
+  {
+    "id": "Ea*aAb",
+    "arabic": "عَذَاب",
+    "transliteration": "ʿadhaāb",
+    "meaning": "(is) a punishment",
+    "root": "ʿ-dh-b",
+    "frequency": 322,
+    "part": "nouns",
+    "reference": [
+      2,
+      7
+    ]
+  },
+  {
+    "id": "ha`*aA",
+    "arabic": "هَٰذَا",
+    "transliteration": "haādhaā",
+    "meaning": "this",
+    "root": "",
+    "frequency": 318,
+    "part": "particles",
+    "reference": [
+      2,
+      35
+    ]
+  },
+  {
+    "id": "samaA^'",
+    "arabic": "سَمَآء",
+    "transliteration": "samaāʾ",
+    "meaning": "the heavens",
+    "root": "s-m-w",
+    "frequency": 310,
+    "part": "nouns",
+    "reference": [
+      2,
+      116
+    ]
+  },
+  {
+    "id": "nafos",
+    "arabic": "نَفْس",
+    "transliteration": "nafs",
+    "meaning": "self, soul, person, mind",
+    "root": "n-f-s",
+    "frequency": 295,
+    "part": "nouns",
+    "reference": [
+      2,
+      234
+    ]
+  },
+  {
+    "id": "kafara",
+    "arabic": "كَفَرَ",
+    "transliteration": "kafara",
+    "meaning": "to disbelieve",
+    "root": "k-f-r",
+    "frequency": 289,
+    "part": "verbs",
+    "reference": [
+      2,
+      26
+    ]
+  },
+  {
+    "id": "$aYo'",
+    "arabic": "شَىْء",
+    "transliteration": "shaāʾ",
+    "meaning": "thing",
+    "root": "sh-y-a",
+    "frequency": 283,
+    "part": "nouns",
+    "reference": [
+      2,
+      20
+    ]
+  },
+  {
+    "id": ">aw",
+    "arabic": "أَوْ",
+    "transliteration": "ʾaw",
+    "meaning": "or",
+    "root": "",
+    "frequency": 280,
+    "part": "particles",
+    "reference": [
+      2,
+      74
+    ]
+  },
+  {
+    "id": "jaA^'a",
+    "arabic": "جَآءَ",
+    "transliteration": "jaāʾa",
+    "meaning": "to come",
+    "root": "j-y-a",
+    "frequency": 278,
+    "part": "verbs",
+    "reference": [
+      2,
+      89
+    ]
+  },
+  {
+    "id": "Eamila",
+    "arabic": "عَمِلَ",
+    "transliteration": "ʿamila",
+    "meaning": "to do, to work",
+    "root": "ʿ-m-l",
+    "frequency": 276,
+    "part": "verbs",
+    "reference": [
+      2,
+      25
+    ]
+  },
+  {
+    "id": "A^taY",
+    "arabic": "آتَى",
+    "transliteration": "ātaā",
+    "meaning": "to give",
+    "root": "a-t-y",
+    "frequency": 271,
+    "part": "verbs",
+    "reference": [
+      2,
+      101
+    ]
+  },
+  {
+    "id": "ra'aA",
+    "arabic": "رَءَا",
+    "transliteration": "raʾaā",
+    "meaning": "to see",
+    "root": "r-a-y",
+    "frequency": 271,
+    "part": "verbs",
+    "reference": [
+      6,
+      6
+    ]
+  },
+  {
+    "id": "bayon",
+    "arabic": "بَيْن",
+    "transliteration": "bayn",
+    "meaning": "between",
+    "root": "b-y-n",
+    "frequency": 266,
+    "part": "particles",
+    "reference": [
+      2,
+      68
+    ]
+  },
+  {
+    "id": ">ataY",
+    "arabic": "أَتَى",
+    "transliteration": "ʾataā",
+    "meaning": "to come, to bring",
+    "root": "a-t-y",
+    "frequency": 264,
+    "part": "verbs",
+    "reference": [
+      2,
+      210
+    ]
+  },
+  {
+    "id": "kita`b",
+    "arabic": "كِتَٰب",
+    "transliteration": "kitaāb",
+    "meaning": "the Book",
+    "root": "k-t-b",
+    "frequency": 260,
+    "part": "nouns",
+    "reference": [
+      2,
+      53
+    ]
+  },
+  {
+    "id": "Haq~",
+    "arabic": "حَقّ",
+    "transliteration": "ḥaqq",
+    "meaning": "the truth",
+    "root": "ḥ-q-q",
+    "frequency": 247,
+    "part": "nouns",
+    "reference": [
+      3,
+      71
+    ]
+  },
+  {
+    "id": "qabol",
+    "arabic": "قَبْل",
+    "transliteration": "qabl",
+    "meaning": "before",
+    "root": "q-b-l",
+    "frequency": 242,
+    "part": "nouns",
+    "reference": [
+      2,
+      89
+    ]
+  },
+  {
+    "id": "n~aAs",
+    "arabic": "نَّاس",
+    "transliteration": "nnaās",
+    "meaning": "the people",
+    "root": "n-w-s",
+    "frequency": 241,
+    "part": "nouns",
+    "reference": [
+      2,
+      8
+    ]
+  },
+  {
+    "id": "<i*",
+    "arabic": "إِذْ",
+    "transliteration": "ʾidh",
+    "meaning": "when",
+    "root": "",
+    "frequency": 239,
+    "part": "particles",
+    "reference": [
+      2,
+      133
+    ]
+  },
+  {
+    "id": "$aA^'a",
+    "arabic": "شَآءَ",
+    "transliteration": "shaāʾa",
+    "meaning": "to will, to wish",
+    "root": "sh-y-a",
+    "frequency": 236,
+    "part": "verbs",
+    "reference": [
+      2,
+      90
+    ]
+  },
+  {
+    "id": ">uwla`^}ik",
+    "arabic": "أُو۟لَٰٓئِكَ",
+    "transliteration": "ʾuwlaāʾik",
+    "meaning": "Those",
+    "root": "",
+    "frequency": 204,
+    "part": "particles",
+    "reference": [
+      2,
+      5
+    ]
+  },
+  {
+    "id": "mu&omin",
+    "arabic": "مُؤْمِن",
+    "transliteration": "muʾmin",
+    "meaning": "the believers",
+    "root": "a-m-n",
+    "frequency": 202,
+    "part": "nouns",
+    "reference": [
+      3,
+      121
+    ]
+  },
+  {
+    "id": "law",
+    "arabic": "وَلَوْ",
+    "transliteration": "law",
+    "meaning": "And if",
+    "root": "",
+    "frequency": 200,
+    "part": "particles",
+    "reference": [
+      2,
+      20
+    ]
+  },
+  {
+    "id": "baEod",
+    "arabic": "بَعْد",
+    "transliteration": "baʿd",
+    "meaning": "after",
+    "root": "b-ʿ-d",
+    "frequency": 199,
+    "part": "nouns",
+    "reference": [
+      2,
+      27
+    ]
+  },
+  {
+    "id": "Eind",
+    "arabic": "عِند",
+    "transliteration": "ʿind",
+    "meaning": "near",
+    "root": "ʿ-n-d",
+    "frequency": 197,
+    "part": "particles",
+    "reference": [
+      2,
+      191
+    ]
+  },
+  {
+    "id": "xalaqa",
+    "arabic": "خَلَقَ",
+    "transliteration": "khalaqa",
+    "meaning": "to create",
+    "root": "kh-l-q",
+    "frequency": 184,
+    "part": "verbs",
+    "reference": [
+      2,
+      29
+    ]
+  },
+  {
+    "id": ">anzala",
+    "arabic": "أَنزَلَ",
+    "transliteration": "ʾanzala",
+    "meaning": "to send down, to reveal",
+    "root": "n-z-l",
+    "frequency": 183,
+    "part": "verbs",
+    "reference": [
+      2,
+      91
+    ]
+  },
+  {
+    "id": "xayor",
+    "arabic": "خَيْر",
+    "transliteration": "khayr",
+    "meaning": "(is) better",
+    "root": "kh-y-r",
+    "frequency": 178,
+    "part": "nouns",
+    "reference": [
+      2,
+      54
+    ]
+  },
+  {
+    "id": "ka*~aba",
+    "arabic": "كَذَّبَ",
+    "transliteration": "kadhdhaba",
+    "meaning": "to deny, to reject",
+    "root": "k-dh-b",
+    "frequency": 176,
+    "part": "verbs",
+    "reference": [
+      55,
+      13
+    ]
+  },
+  {
+    "id": "sabiyl",
+    "arabic": "سَبِيل",
+    "transliteration": "sabiyl",
+    "meaning": "(the) way",
+    "root": "s-b-l",
+    "frequency": 176,
+    "part": "nouns",
+    "reference": [
+      2,
+      154
+    ]
+  },
+  {
+    "id": "daEaA",
+    "arabic": "دَعَا",
+    "transliteration": "daʿaā",
+    "meaning": "to call, to invite, to pray",
+    "root": "d-ʿ-w",
+    "frequency": 170,
+    "part": "verbs",
+    "reference": [
+      4,
+      117
+    ]
+  },
+  {
+    "id": ">amor",
+    "arabic": "أَمْر",
+    "transliteration": "ʾamr",
+    "meaning": "command, affair, matter",
+    "root": "a-m-r",
+    "frequency": 166,
+    "part": "nouns",
+    "reference": [
+      4,
+      47
+    ]
+  },
+  {
+    "id": "{t~aqaY`",
+    "arabic": "ٱتَّقَىٰ",
+    "transliteration": "attaqaāā",
+    "meaning": "to be righteous, to fear (Allah)",
+    "root": "w-q-y",
+    "frequency": 166,
+    "part": "verbs",
+    "reference": [
+      2,
+      48
+    ]
+  },
+  {
+    "id": "Ealiym",
+    "arabic": "عَلِيم",
+    "transliteration": "ʿaliym",
+    "meaning": "All-Knowing.",
+    "root": "ʿ-l-m",
+    "frequency": 163,
+    "part": "nouns",
+    "reference": [
+      2,
+      115
+    ]
+  },
+  {
+    "id": "maE",
+    "arabic": "مَعَ",
+    "transliteration": "maʿ",
+    "meaning": "with",
+    "root": "",
+    "frequency": 159,
+    "part": "particles",
+    "reference": [
+      3,
+      43
+    ]
+  },
+  {
+    "id": "baEoD",
+    "arabic": "بَعْض",
+    "transliteration": "baʿḍ",
+    "meaning": "some of them",
+    "root": "b-ʿ-ḍ",
+    "frequency": 157,
+    "part": "nouns",
+    "reference": [
+      2,
+      76
+    ]
+  },
+  {
+    "id": "lam~aA",
+    "arabic": "فَلَمَّا",
+    "transliteration": "lammaā",
+    "meaning": "And when",
+    "root": "",
+    "frequency": 156,
+    "part": "particles",
+    "reference": [
+      2,
+      33
+    ]
+  },
+  {
+    "id": "A^xir",
+    "arabic": "آخِر",
+    "transliteration": "ākhir",
+    "meaning": "Hereafter, end, last, later generations",
+    "root": "a-kh-r",
+    "frequency": 155,
+    "part": "nouns",
+    "reference": [
+      2,
+      102
+    ]
+  },
+  {
+    "id": ">ay~uhaA",
+    "arabic": "يَٰٓأَيُّهَا",
+    "transliteration": "ʾayyuhaā",
+    "meaning": "O you",
+    "root": "",
+    "frequency": 153,
+    "part": "nouns",
+    "reference": [
+      2,
+      104
+    ]
+  },
+  {
+    "id": "<ila`h",
+    "arabic": "إِلَٰه",
+    "transliteration": "ʾilaāh",
+    "meaning": "god",
+    "root": "a-l-h",
+    "frequency": 147,
+    "part": "nouns",
+    "reference": [
+      2,
+      163
+    ]
+  },
+  {
+    "id": "gayor",
+    "arabic": "غَيْر",
+    "transliteration": "ghayr",
+    "meaning": "without",
+    "root": "gh-y-r",
+    "frequency": 147,
+    "part": "nouns",
+    "reference": [
+      2,
+      173
+    ]
+  },
+  {
+    "id": "jan~ap",
+    "arabic": "جَنَّة",
+    "transliteration": "jannah",
+    "meaning": "Gardens",
+    "root": "j-n-n",
+    "frequency": 147,
+    "part": "nouns",
+    "reference": [
+      9,
+      72
+    ]
+  },
+  {
+    "id": "naAr",
+    "arabic": "نَار",
+    "transliteration": "naār",
+    "meaning": "the Fire",
+    "root": "n-w-r",
+    "frequency": 145,
+    "part": "nouns",
+    "reference": [
+      2,
+      24
+    ]
+  },
+  {
+    "id": "duwn",
+    "arabic": "دُون",
+    "transliteration": "duwn",
+    "meaning": "besides",
+    "root": "d-w-n",
+    "frequency": 144,
+    "part": "nouns",
+    "reference": [
+      2,
+      107
+    ]
+  },
+  {
+    "id": "hadaY",
+    "arabic": "هَدَى",
+    "transliteration": "hadaā",
+    "meaning": "to guide",
+    "root": "h-d-y",
+    "frequency": 144,
+    "part": "verbs",
+    "reference": [
+      2,
+      258
+    ]
+  },
+  {
+    "id": "Hat~aY`",
+    "arabic": "حَتَّىٰ",
+    "transliteration": "ḥattaāā",
+    "meaning": "until",
+    "root": "",
+    "frequency": 142,
+    "part": "particles",
+    "reference": [
+      2,
+      55
+    ]
+  },
+  {
+    "id": ">araAda",
+    "arabic": "أَرَادَ",
+    "transliteration": "ʾaraāda",
+    "meaning": "to intend, to desire, to want, to wish",
+    "root": "r-w-d",
+    "frequency": 139,
+    "part": "verbs",
+    "reference": [
+      2,
+      185
+    ]
+  },
+  {
+    "id": ">am",
+    "arabic": "أَمْ",
+    "transliteration": "ʾam",
+    "meaning": "or",
+    "root": "",
+    "frequency": 137,
+    "part": "particles",
+    "reference": [
+      2,
+      80
+    ]
+  },
+  {
+    "id": "muwsaY`",
+    "arabic": "مُوسَىٰ",
+    "transliteration": "muwsaāā",
+    "meaning": "Musa",
+    "root": "",
+    "frequency": 136,
+    "part": "nouns",
+    "reference": [
+      2,
+      53
+    ]
+  },
+  {
+    "id": "{t~abaEa",
+    "arabic": "ٱتَّبَعَ",
+    "transliteration": "attabaʿa",
+    "meaning": "to follow",
+    "root": "t-b-ʿ",
+    "frequency": 136,
+    "part": "verbs",
+    "reference": [
+      2,
+      168
+    ]
+  },
+  {
+    "id": "qalob",
+    "arabic": "قَلْب",
+    "transliteration": "qalb",
+    "meaning": "their hearts",
+    "root": "q-l-b",
+    "frequency": 132,
+    "part": "nouns",
+    "reference": [
+      2,
+      7
+    ]
+  },
+  {
+    "id": "Eabod",
+    "arabic": "عَبْد",
+    "transliteration": "ʿabd",
+    "meaning": "Our slaves",
+    "root": "ʿ-b-d",
+    "frequency": 131,
+    "part": "nouns",
+    "reference": [
+      12,
+      24
+    ]
+  },
+  {
+    "id": ">arosala",
+    "arabic": "أَرْسَلَ",
+    "transliteration": "ʾarsala",
+    "meaning": "to send",
+    "root": "r-s-l",
+    "frequency": 130,
+    "part": "verbs",
+    "reference": [
+      2,
+      151
+    ]
+  },
+  {
+    "id": "ZaAlim",
+    "arabic": "ظَالِم",
+    "transliteration": "ẓaālim",
+    "meaning": "the wrongdoers.",
+    "root": "ẓ-l-m",
+    "frequency": 129,
+    "part": "nouns",
+    "reference": [
+      2,
+      145
+    ]
+  },
+  {
+    "id": "ka`firuwn",
+    "arabic": "كَٰفِرُون",
+    "transliteration": "kaāfiruwn",
+    "meaning": "the disbelievers.",
+    "root": "k-f-r",
+    "frequency": 129,
+    "part": "nouns",
+    "reference": [
+      2,
+      19
+    ]
+  },
+  {
+    "id": ">ahol",
+    "arabic": "أَهْل",
+    "transliteration": "ʾahl",
+    "meaning": "(the) People",
+    "root": "a-h-l",
+    "frequency": 127,
+    "part": "nouns",
+    "reference": [
+      2,
+      105
+    ]
+  },
+  {
+    "id": ">axa*a",
+    "arabic": "أَخَذَ",
+    "transliteration": "ʾakhadha",
+    "meaning": "to take, to seize",
+    "root": "a-kh-dh",
+    "frequency": 127,
+    "part": "verbs",
+    "reference": [
+      2,
+      63
+    ]
+  },
+  {
+    "id": "bal",
+    "arabic": "بَلْ",
+    "transliteration": "bal",
+    "meaning": "Nay,",
+    "root": "",
+    "frequency": 127,
+    "part": "particles",
+    "reference": [
+      2,
+      88
+    ]
+  },
+  {
+    "id": "{t~axa*a",
+    "arabic": "ٱتَّخَذَ",
+    "transliteration": "attakhadha",
+    "meaning": "to take",
+    "root": "a-kh-dh",
+    "frequency": 124,
+    "part": "verbs",
+    "reference": [
+      2,
+      231
+    ]
+  },
+  {
+    "id": "laEal~",
+    "arabic": "لَعَلَّكُمْ",
+    "transliteration": "laʿall",
+    "meaning": "so that you may",
+    "root": "",
+    "frequency": 123,
+    "part": "particles",
+    "reference": [
+      2,
+      21
+    ]
+  },
+  {
+    "id": "Eabada",
+    "arabic": "عَبَدَ",
+    "transliteration": "ʿabada",
+    "meaning": "to worship",
+    "root": "ʿ-b-d",
+    "frequency": 122,
+    "part": "verbs",
+    "reference": [
+      2,
+      21
+    ]
+  },
+  {
+    "id": "EaZiym",
+    "arabic": "عَظِيم",
+    "transliteration": "ʿaẓiym",
+    "meaning": "great.",
+    "root": "ʿ-ẓ-m",
+    "frequency": 120,
+    "part": "nouns",
+    "reference": [
+      2,
+      7
+    ]
+  },
+  {
+    "id": "yad",
+    "arabic": "يَد",
+    "transliteration": "yad",
+    "meaning": "their hands",
+    "root": "y-d-y",
+    "frequency": 120,
+    "part": "nouns",
+    "reference": [
+      2,
+      79
+    ]
+  },
+  {
+    "id": "m~ubiyn",
+    "arabic": "مُّبِين",
+    "transliteration": "mmubiyn",
+    "meaning": "clear.",
+    "root": "b-y-n",
+    "frequency": 119,
+    "part": "nouns",
+    "reference": [
+      2,
+      168
+    ]
+  },
+  {
+    "id": "r~aHiym",
+    "arabic": "رَّحِيم",
+    "transliteration": "rraḥiym",
+    "meaning": "Most Merciful.",
+    "root": "r-ḥ-m",
+    "frequency": 116,
+    "part": "nouns",
+    "reference": [
+      2,
+      143
+    ]
+  },
+  {
+    "id": "d~unoyaA",
+    "arabic": "دُّنْيَا",
+    "transliteration": "ddunyaā",
+    "meaning": "(of) the world",
+    "root": "d-n-w",
+    "frequency": 115,
+    "part": "nouns",
+    "reference": [
+      2,
+      86
+    ]
+  },
+  {
+    "id": "raHomap",
+    "arabic": "رَحْمَة",
+    "transliteration": "raḥmah",
+    "meaning": "and mercy",
+    "root": "r-ḥ-m",
+    "frequency": 114,
+    "part": "nouns",
+    "reference": [
+      7,
+      52
+    ]
+  },
+  {
+    "id": "Zalama",
+    "arabic": "ظَلَمَ",
+    "transliteration": "ẓalama",
+    "meaning": "to oppress, to wrong",
+    "root": "ẓ-l-m",
+    "frequency": 110,
+    "part": "verbs",
+    "reference": [
+      2,
+      59
+    ]
+  },
+  {
+    "id": "sa>ala",
+    "arabic": "سَأَلَ",
+    "transliteration": "saʾala",
+    "meaning": "to ask",
+    "root": "s-a-l",
+    "frequency": 106,
+    "part": "verbs",
+    "reference": [
+      2,
+      189
+    ]
+  },
+  {
+    "id": "wajada",
+    "arabic": "وَجَدَ",
+    "transliteration": "wajada",
+    "meaning": "to find",
+    "root": "w-j-d",
+    "frequency": 106,
+    "part": "verbs",
+    "reference": [
+      4,
+      143
+    ]
+  },
+  {
+    "id": ">ajor",
+    "arabic": "أَجْر",
+    "transliteration": "ʾajr",
+    "meaning": "reward, payment, dowry",
+    "root": "a-j-r",
+    "frequency": 105,
+    "part": "nouns",
+    "reference": [
+      2,
+      62
+    ]
+  },
+  {
+    "id": "Eilom",
+    "arabic": "عِلْم",
+    "transliteration": "ʿilm",
+    "meaning": "the knowledge",
+    "root": "ʿ-l-m",
+    "frequency": 105,
+    "part": "nouns",
+    "reference": [
+      3,
+      61
+    ]
+  },
+  {
+    "id": "lan",
+    "arabic": "لَن",
+    "transliteration": "lan",
+    "meaning": "never",
+    "root": "",
+    "frequency": 104,
+    "part": "particles",
+    "reference": [
+      3,
+      10
+    ]
+  },
+  {
+    "id": "Eaziyz",
+    "arabic": "عَزِيز",
+    "transliteration": "ʿaziyz",
+    "meaning": "(is) the All-Mighty,",
+    "root": "ʿ-z-z",
+    "frequency": 101,
+    "part": "nouns",
+    "reference": [
+      3,
+      62
+    ]
+  },
+  {
+    "id": ">axoraja",
+    "arabic": "أَخْرَجَ",
+    "transliteration": "ʾakhraja",
+    "meaning": "to bring forth, to drive out",
+    "root": "kh-r-j",
+    "frequency": 99,
+    "part": "verbs",
+    "reference": [
+      6,
+      99
+    ]
+  },
+  {
+    "id": "Hakiym",
+    "arabic": "حَكِيم",
+    "transliteration": "ḥakiym",
+    "meaning": "All-Wise.",
+    "root": "ḥ-k-m",
+    "frequency": 97,
+    "part": "nouns",
+    "reference": [
+      2,
+      209
+    ]
+  },
+  {
+    "id": "*uw",
+    "arabic": "ذُو",
+    "transliteration": "dhuw",
+    "meaning": "of what",
+    "root": "",
+    "frequency": 93,
+    "part": "nouns",
+    "reference": [
+      3,
+      119
+    ]
+  },
+  {
+    "id": ">akala",
+    "arabic": "أَكَلَ",
+    "transliteration": "ʾakala",
+    "meaning": "to eat, to consume",
+    "root": "a-k-l",
+    "frequency": 93,
+    "part": "verbs",
+    "reference": [
+      2,
+      188
+    ]
+  },
+  {
+    "id": "hal",
+    "arabic": "هَلْ",
+    "transliteration": "hal",
+    "meaning": "Is",
+    "root": "",
+    "frequency": 93,
+    "part": "particles",
+    "reference": [
+      5,
+      112
+    ]
+  },
+  {
+    "id": "diyn",
+    "arabic": "دِين",
+    "transliteration": "diyn",
+    "meaning": "the religion",
+    "root": "d-y-n",
+    "frequency": 92,
+    "part": "nouns",
+    "reference": [
+      2,
+      193
+    ]
+  },
+  {
+    "id": "qawol",
+    "arabic": "قَوْل",
+    "transliteration": "qawl",
+    "meaning": "a word",
+    "root": "q-w-l",
+    "frequency": 92,
+    "part": "nouns",
+    "reference": [
+      4,
+      63
+    ]
+  },
+  {
+    "id": "gafuwr",
+    "arabic": "غَفُور",
+    "transliteration": "ghafuwr",
+    "meaning": "(is) Oft-Forgiving,",
+    "root": "gh-f-r",
+    "frequency": 91,
+    "part": "nouns",
+    "reference": [
+      2,
+      173
+    ]
+  },
+  {
+    "id": "l~ayosa",
+    "arabic": "لَّيْسَ",
+    "transliteration": "llaysa",
+    "meaning": "to not be",
+    "root": "l-y-s",
+    "frequency": 89,
+    "part": "verbs",
+    "reference": [
+      3,
+      66
+    ]
+  },
+  {
+    "id": "$ayoTa`n",
+    "arabic": "شَيْطَٰن",
+    "transliteration": "shayṭaān",
+    "meaning": "the Shaitaan",
+    "root": "sh-ṭ-n",
+    "frequency": 88,
+    "part": "nouns",
+    "reference": [
+      2,
+      36
+    ]
+  },
+  {
+    "id": "faEala",
+    "arabic": "فَعَلَ",
+    "transliteration": "faʿala",
+    "meaning": "to do",
+    "root": "f-ʿ-l",
+    "frequency": 88,
+    "part": "verbs",
+    "reference": [
+      2,
+      85
+    ]
+  },
+  {
+    "id": "malak",
+    "arabic": "مَلَك",
+    "transliteration": "malak",
+    "meaning": "the Angels",
+    "root": "m-l-k",
+    "frequency": 88,
+    "part": "nouns",
+    "reference": [
+      3,
+      39
+    ]
+  },
+  {
+    "id": "maval",
+    "arabic": "مَثَل",
+    "transliteration": "mathal",
+    "meaning": "an example",
+    "root": "m-th-l",
+    "frequency": 88,
+    "part": "nouns",
+    "reference": [
+      2,
+      26
+    ]
+  },
+  {
+    "id": "n~aZara",
+    "arabic": "نَّظَرَ",
+    "transliteration": "nnaẓara",
+    "meaning": "to look, to see",
+    "root": "n-ẓ-r",
+    "frequency": 87,
+    "part": "verbs",
+    "reference": [
+      3,
+      137
+    ]
+  },
+  {
+    "id": "maAl",
+    "arabic": "مَال",
+    "transliteration": "maāl",
+    "meaning": "their wealth",
+    "root": "m-w-l",
+    "frequency": 86,
+    "part": "nouns",
+    "reference": [
+      2,
+      261
+    ]
+  },
+  {
+    "id": "waliY~",
+    "arabic": "وَلِىّ",
+    "transliteration": "waliāā",
+    "meaning": "protector",
+    "root": "w-l-y",
+    "frequency": 86,
+    "part": "nouns",
+    "reference": [
+      2,
+      107
+    ]
+  },
+  {
+    "id": "hudFY",
+    "arabic": "هُدًى",
+    "transliteration": "hudanā",
+    "meaning": "and a guidance",
+    "root": "h-d-y",
+    "frequency": 85,
+    "part": "nouns",
+    "reference": [
+      2,
+      97
+    ]
+  },
+  {
+    "id": "*akara",
+    "arabic": "ذَكَرَ",
+    "transliteration": "dhakara",
+    "meaning": "to remember, to mention",
+    "root": "dh-k-r",
+    "frequency": 84,
+    "part": "verbs",
+    "reference": [
+      2,
+      203
+    ]
+  },
+  {
+    "id": "faDol",
+    "arabic": "فَضْل",
+    "transliteration": "faḍl",
+    "meaning": "His Bounty.",
+    "root": "f-ḍ-l",
+    "frequency": 84,
+    "part": "nouns",
+    "reference": [
+      4,
+      173
+    ]
+  },
+  {
+    "id": "layol",
+    "arabic": "لَيْل",
+    "transliteration": "layl",
+    "meaning": "the night",
+    "root": "l-y-l",
+    "frequency": 84,
+    "part": "nouns",
+    "reference": [
+      3,
+      27
+    ]
+  },
+  {
+    "id": "Salaw`p",
+    "arabic": "صَلَوٰة",
+    "transliteration": "ṣalawāh",
+    "meaning": "the prayer",
+    "root": "ṣ-l-w",
+    "frequency": 83,
+    "part": "nouns",
+    "reference": [
+      2,
+      43
+    ]
+  },
+  {
+    "id": "kayof",
+    "arabic": "كَيْف",
+    "transliteration": "kayf",
+    "meaning": "how",
+    "root": "k-y-f",
+    "frequency": 83,
+    "part": "particles",
+    "reference": [
+      2,
+      259
+    ]
+  },
+  {
+    "id": "qatala",
+    "arabic": "قَتَلَ",
+    "transliteration": "qatala",
+    "meaning": "to kill",
+    "root": "q-t-l",
+    "frequency": 83,
+    "part": "verbs",
+    "reference": [
+      4,
+      29
+    ]
+  },
+  {
+    "id": "xaAfa",
+    "arabic": "خَافَ",
+    "transliteration": "khaāfa",
+    "meaning": "to fear, to be afraid",
+    "root": "kh-w-f",
+    "frequency": 83,
+    "part": "verbs",
+    "reference": [
+      6,
+      15
+    ]
+  },
+  {
+    "id": ">aw~al",
+    "arabic": "أَوَّل",
+    "transliteration": "ʾawwal",
+    "meaning": "(the) first",
+    "root": "a-w-l",
+    "frequency": 82,
+    "part": "nouns",
+    "reference": [
+      2,
+      41
+    ]
+  },
+  {
+    "id": ">akovar",
+    "arabic": "أَكْثَر",
+    "transliteration": "ʾakthar",
+    "meaning": "most of them",
+    "root": "k-th-r",
+    "frequency": 80,
+    "part": "nouns",
+    "reference": [
+      2,
+      100
+    ]
+  },
+  {
+    "id": "bunaY~",
+    "arabic": "بُنَىّ",
+    "transliteration": "bunaāā",
+    "meaning": "(the) Children",
+    "root": "b-n-y",
+    "frequency": 80,
+    "part": "nouns",
+    "reference": [
+      2,
+      211
+    ]
+  },
+  {
+    "id": "rajaEa",
+    "arabic": "رَجَعَ",
+    "transliteration": "rajaʿa",
+    "meaning": "to return",
+    "root": "r-j-ʿ",
+    "frequency": 79,
+    "part": "verbs",
+    "reference": [
+      2,
+      28
+    ]
+  },
+  {
+    "id": ">aSoHa`b",
+    "arabic": "أَصْحَٰب",
+    "transliteration": "ʾaṣḥaāb",
+    "meaning": "(are the) companions",
+    "root": "ṣ-ḥ-b",
+    "frequency": 78,
+    "part": "nouns",
+    "reference": [
+      2,
+      39
+    ]
+  },
+  {
+    "id": "samiEa",
+    "arabic": "سَمِعَ",
+    "transliteration": "samiʿa",
+    "meaning": "to hear, to listen",
+    "root": "s-m-ʿ",
+    "frequency": 78,
+    "part": "verbs",
+    "reference": [
+      19,
+      62
+    ]
+  },
+  {
+    "id": "tawal~aY`",
+    "arabic": "تَوَلَّىٰ",
+    "transliteration": "tawallaāā",
+    "meaning": "to turn",
+    "root": "w-l-y",
+    "frequency": 78,
+    "part": "verbs",
+    "reference": [
+      9,
+      3
+    ]
+  },
+  {
+    "id": ">amara",
+    "arabic": "أَمَرَ",
+    "transliteration": "ʾamara",
+    "meaning": "to order, to command",
+    "root": "a-m-r",
+    "frequency": 77,
+    "part": "verbs",
+    "reference": [
+      7,
+      199
+    ]
+  },
+  {
+    "id": "jahan~am",
+    "arabic": "جَهَنَّمَ",
+    "transliteration": "jahannam",
+    "meaning": "Hell",
+    "root": "",
+    "frequency": 77,
+    "part": "nouns",
+    "reference": [
+      4,
+      140
+    ]
+  },
+  {
+    "id": "*ikor",
+    "arabic": "ذِكْر",
+    "transliteration": "dhikr",
+    "meaning": "(the) remembrance",
+    "root": "dh-k-r",
+    "frequency": 76,
+    "part": "nouns",
+    "reference": [
+      5,
+      91
+    ]
+  },
+  {
+    "id": "Hayaw`p",
+    "arabic": "حَيَوٰة",
+    "transliteration": "ḥayawāh",
+    "meaning": "the life",
+    "root": "ḥ-y-y",
+    "frequency": 76,
+    "part": "nouns",
+    "reference": [
+      2,
+      85
+    ]
+  },
+  {
+    "id": "daxala",
+    "arabic": "دَخَلَ",
+    "transliteration": "dakhala",
+    "meaning": "to enter",
+    "root": "d-kh-l",
+    "frequency": 76,
+    "part": "verbs",
+    "reference": [
+      2,
+      58
+    ]
+  },
+  {
+    "id": "zawoj",
+    "arabic": "زَوْج",
+    "transliteration": "zawj",
+    "meaning": "kind",
+    "root": "z-w-j",
+    "frequency": 76,
+    "part": "nouns",
+    "reference": [
+      22,
+      5
+    ]
+  },
+  {
+    "id": ">ax",
+    "arabic": "أَخ",
+    "transliteration": "ʾakh",
+    "meaning": "brother",
+    "root": "a-kh-w",
+    "frequency": 75,
+    "part": "nouns",
+    "reference": [
+      2,
+      178
+    ]
+  },
+  {
+    "id": "lawolaA^",
+    "arabic": "لَوْلَآ",
+    "transliteration": "lawlaā",
+    "meaning": "And if not",
+    "root": "",
+    "frequency": 75,
+    "part": "particles",
+    "reference": [
+      2,
+      251
+    ]
+  },
+  {
+    "id": "mivol",
+    "arabic": "مِثْل",
+    "transliteration": "mithl",
+    "meaning": "like",
+    "root": "m-th-l",
+    "frequency": 75,
+    "part": "nouns",
+    "reference": [
+      4,
+      11
+    ]
+  },
+  {
+    "id": "n~abiY~",
+    "arabic": "نَّبِىّ",
+    "transliteration": "nnabiāā",
+    "meaning": "Prophet!",
+    "root": "n-b-a",
+    "frequency": 75,
+    "part": "nouns",
+    "reference": [
+      8,
+      64
+    ]
+  },
+  {
+    "id": ">aHad",
+    "arabic": "أَحَد",
+    "transliteration": "ʾaḥad",
+    "meaning": "one, anyone",
+    "root": "a-ḥ-d",
+    "frequency": 74,
+    "part": "nouns",
+    "reference": [
+      2,
+      102
+    ]
+  },
+  {
+    "id": "firoEawon",
+    "arabic": "فِرْعَوْنَ",
+    "transliteration": "firʿawn",
+    "meaning": "Firaun",
+    "root": "",
+    "frequency": 74,
+    "part": "nouns",
+    "reference": [
+      7,
+      103
+    ]
+  },
+  {
+    "id": "xa`lid",
+    "arabic": "خَٰلِد",
+    "transliteration": "khaālid",
+    "meaning": "(will) abide forever.",
+    "root": "kh-l-d",
+    "frequency": 74,
+    "part": "nouns",
+    "reference": [
+      2,
+      25
+    ]
+  },
+  {
+    "id": "Ea`lamiyn",
+    "arabic": "عَٰلَمِين",
+    "transliteration": "ʿaālamiyn",
+    "meaning": "(of) the worlds.",
+    "root": "ʿ-l-m",
+    "frequency": 73,
+    "part": "nouns",
+    "reference": [
+      6,
+      45
+    ]
+  },
+  {
+    "id": "jazaY`",
+    "arabic": "جَزَىٰ",
+    "transliteration": "jazaāā",
+    "meaning": "to reward, to recompense",
+    "root": "j-z-y",
+    "frequency": 73,
+    "part": "verbs",
+    "reference": [
+      7,
+      40
+    ]
+  },
+  {
+    "id": "la`kin",
+    "arabic": "وَلَٰكِن",
+    "transliteration": "laākin",
+    "meaning": "but",
+    "root": "",
+    "frequency": 73,
+    "part": "particles",
+    "reference": [
+      2,
+      57
+    ]
+  },
+  {
+    "id": ">aTaAEa",
+    "arabic": "أَطَاعَ",
+    "transliteration": "ʾaṭaāʿa",
+    "meaning": "to obey",
+    "root": "ṭ-w-ʿ",
+    "frequency": 72,
+    "part": "verbs",
+    "reference": [
+      4,
+      59
+    ]
+  },
+  {
+    "id": ">aliym",
+    "arabic": "أَلِيم",
+    "transliteration": "ʾaliym",
+    "meaning": "painful",
+    "root": "a-l-m",
+    "frequency": 72,
+    "part": "nouns",
+    "reference": [
+      2,
+      104
+    ]
+  },
+  {
+    "id": ">awoHaY`^",
+    "arabic": "أَوْحَىٰٓ",
+    "transliteration": "ʾawḥaāā",
+    "meaning": "to reveal, to inspire",
+    "root": "w-ḥ-y",
+    "frequency": 72,
+    "part": "verbs",
+    "reference": [
+      4,
+      163
+    ]
+  },
+  {
+    "id": "wajoh",
+    "arabic": "وَجْه",
+    "transliteration": "wajh",
+    "meaning": "their faces",
+    "root": "w-j-h",
+    "frequency": 72,
+    "part": "nouns",
+    "reference": [
+      8,
+      50
+    ]
+  },
+  {
+    "id": "<insa`n",
+    "arabic": "إِنسَٰن",
+    "transliteration": "ʾinsaān",
+    "meaning": "man",
+    "root": "a-n-s",
+    "frequency": 71,
+    "part": "nouns",
+    "reference": [
+      17,
+      13
+    ]
+  },
+  {
+    "id": ">a$oraka",
+    "arabic": "أَشْرَكَ",
+    "transliteration": "ʾashraka",
+    "meaning": "to associate partners",
+    "root": "sh-r-k",
+    "frequency": 71,
+    "part": "verbs",
+    "reference": [
+      7,
+      190
+    ]
+  },
+  {
+    "id": ">aloqaY`^",
+    "arabic": "أَلْقَىٰٓ",
+    "transliteration": "ʾalqaāā",
+    "meaning": "to cast, to throw, to meet, to offer",
+    "root": "l-q-y",
+    "frequency": 71,
+    "part": "verbs",
+    "reference": [
+      7,
+      117
+    ]
+  },
+  {
+    "id": "Eamal",
+    "arabic": "عَمَل",
+    "transliteration": "ʿamal",
+    "meaning": "their deeds.",
+    "root": "ʿ-m-l",
+    "frequency": 71,
+    "part": "nouns",
+    "reference": [
+      11,
+      111
+    ]
+  },
+  {
+    "id": "bay~inap",
+    "arabic": "بَيِّنَة",
+    "transliteration": "bayyinah",
+    "meaning": "clear,",
+    "root": "b-y-n",
+    "frequency": 71,
+    "part": "nouns",
+    "reference": [
+      2,
+      99
+    ]
+  },
+  {
+    "id": "A^xar",
+    "arabic": "آخَر",
+    "transliteration": "ākhar",
+    "meaning": "other, last",
+    "root": "a-kh-r",
+    "frequency": 70,
+    "part": "nouns",
+    "reference": [
+      15,
+      96
+    ]
+  },
+  {
+    "id": "qaliyl",
+    "arabic": "قَلِيل",
+    "transliteration": "qaliyl",
+    "meaning": "a little.",
+    "root": "q-l-l",
+    "frequency": 70,
+    "part": "nouns",
+    "reference": [
+      4,
+      142
+    ]
+  },
+  {
+    "id": "qiya`map",
+    "arabic": "قِيَٰمَة",
+    "transliteration": "qiyaāmah",
+    "meaning": "(of) the Resurrection",
+    "root": "q-w-m",
+    "frequency": 70,
+    "part": "nouns",
+    "reference": [
+      3,
+      77
+    ]
+  },
+  {
+    "id": "quro'aAn",
+    "arabic": "قُرْءَان",
+    "transliteration": "qurʾaān",
+    "meaning": "the Quran",
+    "root": "q-r-a",
+    "frequency": 70,
+    "part": "nouns",
+    "reference": [
+      5,
+      101
+    ]
+  },
+  {
+    "id": "waEada",
+    "arabic": "وَعَدَ",
+    "transliteration": "waʿada",
+    "meaning": "to promise",
+    "root": "w-ʿ-d",
+    "frequency": 70,
+    "part": "verbs",
+    "reference": [
+      6,
+      134
+    ]
+  },
+  {
+    "id": "yawoma}i*",
+    "arabic": "يَوْمَئِذٍ",
+    "transliteration": "yawmaʾidh",
+    "meaning": "that Day",
+    "root": "",
+    "frequency": 70,
+    "part": "particles",
+    "reference": [
+      6,
+      16
+    ]
+  },
+  {
+    "id": "<iboraAhiym",
+    "arabic": "إِبْرَٰهِيمَ",
+    "transliteration": "ʾibraāhiym",
+    "meaning": "Ibrahim",
+    "root": "",
+    "frequency": 69,
+    "part": "nouns",
+    "reference": [
+      2,
+      124
+    ]
+  },
+  {
+    "id": ">anfaqa",
+    "arabic": "أَنفَقَ",
+    "transliteration": "ʾanfaqa",
+    "meaning": "to spend",
+    "root": "n-f-q",
+    "frequency": 68,
+    "part": "verbs",
+    "reference": [
+      2,
+      215
+    ]
+  },
+  {
+    "id": "Sa`liH",
+    "arabic": "صَٰلِح",
+    "transliteration": "ṣaāliḥ",
+    "meaning": "the righteous.",
+    "root": "ṣ-l-ḥ",
+    "frequency": 65,
+    "part": "nouns",
+    "reference": [
+      2,
+      130
+    ]
+  },
+  {
+    "id": "bayot",
+    "arabic": "بَيْت",
+    "transliteration": "bayt",
+    "meaning": "houses",
+    "root": "b-y-t",
+    "frequency": 65,
+    "part": "nouns",
+    "reference": [
+      16,
+      68
+    ]
+  },
+  {
+    "id": "gafara",
+    "arabic": "غَفَرَ",
+    "transliteration": "ghafara",
+    "meaning": "to forgive",
+    "root": "gh-f-r",
+    "frequency": 65,
+    "part": "verbs",
+    "reference": [
+      3,
+      16
+    ]
+  },
+  {
+    "id": "yamiyn",
+    "arabic": "يَمِين",
+    "transliteration": "yamiyn",
+    "meaning": "their oaths",
+    "root": "y-m-n",
+    "frequency": 65,
+    "part": "nouns",
+    "reference": [
+      5,
+      108
+    ]
+  },
+  {
+    "id": ">aDal~a",
+    "arabic": "أَضَلَّ",
+    "transliteration": "ʾaḍalla",
+    "meaning": "to let go astray, to mislead",
+    "root": "ḍ-l-l",
+    "frequency": 64,
+    "part": "verbs",
+    "reference": [
+      13,
+      27
+    ]
+  },
+  {
+    "id": ">aHobabo",
+    "arabic": "أَحْبَبْ",
+    "transliteration": "ʾaḥbab",
+    "meaning": "to love, to like",
+    "root": "ḥ-b-b",
+    "frequency": 64,
+    "part": "verbs",
+    "reference": [
+      2,
+      205
+    ]
+  },
+  {
+    "id": ">aSaAba",
+    "arabic": "أَصَابَ",
+    "transliteration": "ʾaṣaāba",
+    "meaning": "to strike, to befall, to bestow",
+    "root": "ṣ-w-b",
+    "frequency": 64,
+    "part": "verbs",
+    "reference": [
+      4,
+      72
+    ]
+  },
+  {
+    "id": ">um~ap",
+    "arabic": "أُمَّة",
+    "transliteration": "ʾummah",
+    "meaning": "people, nation, community, period of time, religion",
+    "root": "a-m-m",
+    "frequency": 64,
+    "part": "nouns",
+    "reference": [
+      4,
+      41
+    ]
+  },
+  {
+    "id": "A^baA'",
+    "arabic": "آبَاء",
+    "transliteration": "ābaāʾ",
+    "meaning": "forefathers, fathers, parents",
+    "root": "a-b-w",
+    "frequency": 64,
+    "part": "nouns",
+    "reference": [
+      6,
+      148
+    ]
+  },
+  {
+    "id": "kaviyr",
+    "arabic": "كَثِير",
+    "transliteration": "kathiyr",
+    "meaning": "many",
+    "root": "k-th-r",
+    "frequency": 63,
+    "part": "nouns",
+    "reference": [
+      2,
+      26
+    ]
+  },
+  {
+    "id": "maA^'",
+    "arabic": "مَآء",
+    "transliteration": "maāʾ",
+    "meaning": "water",
+    "root": "m-w-h",
+    "frequency": 63,
+    "part": "nouns",
+    "reference": [
+      13,
+      14
+    ]
+  },
+  {
+    "id": "taAba",
+    "arabic": "تَابَ",
+    "transliteration": "taāba",
+    "meaning": "to repent, to turn",
+    "root": "t-w-b",
+    "frequency": 63,
+    "part": "verbs",
+    "reference": [
+      3,
+      89
+    ]
+  },
+  {
+    "id": "{bon",
+    "arabic": "ٱبْن",
+    "transliteration": "abn",
+    "meaning": "son",
+    "root": "b-n-y",
+    "frequency": 63,
+    "part": "nouns",
+    "reference": [
+      2,
+      253
+    ]
+  },
+  {
+    "id": "S~a`liHa`t",
+    "arabic": "صَّٰلِحَٰت",
+    "transliteration": "ṣṣaāliḥaāt",
+    "meaning": "righteous deeds",
+    "root": "ṣ-l-ḥ",
+    "frequency": 62,
+    "part": "nouns",
+    "reference": [
+      14,
+      23
+    ]
+  },
+  {
+    "id": "kasaba",
+    "arabic": "كَسَبَ",
+    "transliteration": "kasaba",
+    "meaning": "to earn",
+    "root": "k-s-b",
+    "frequency": 62,
+    "part": "verbs",
+    "reference": [
+      6,
+      129
+    ]
+  },
+  {
+    "id": "naz~ala",
+    "arabic": "نَزَّلَ",
+    "transliteration": "nazzala",
+    "meaning": "to send down, to reveal",
+    "root": "n-z-l",
+    "frequency": 62,
+    "part": "verbs",
+    "reference": [
+      2,
+      90
+    ]
+  },
+  {
+    "id": "razaqa",
+    "arabic": "رَزَقَ",
+    "transliteration": "razaqa",
+    "meaning": "to provide",
+    "root": "r-z-q",
+    "frequency": 61,
+    "part": "verbs",
+    "reference": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "talaY`",
+    "arabic": "تَلَىٰ",
+    "transliteration": "talaāā",
+    "meaning": "to recite",
+    "root": "t-l-w",
+    "frequency": 61,
+    "part": "verbs",
+    "reference": [
+      8,
+      2
+    ]
+  },
+  {
+    "id": ">aY~",
+    "arabic": "فَبِأَىِّ",
+    "transliteration": "ʾaāā",
+    "meaning": "So which",
+    "root": "",
+    "frequency": 60,
+    "part": "particles",
+    "reference": [
+      6,
+      81
+    ]
+  },
+  {
+    "id": "SaAdiq",
+    "arabic": "صَادِق",
+    "transliteration": "ṣaādiq",
+    "meaning": "truthful.\"",
+    "root": "ṣ-d-q",
+    "frequency": 59,
+    "part": "nouns",
+    "reference": [
+      2,
+      31
+    ]
+  },
+  {
+    "id": "naSara",
+    "arabic": "نَصَرَ",
+    "transliteration": "naṣara",
+    "meaning": "to help",
+    "root": "n-ṣ-r",
+    "frequency": 59,
+    "part": "verbs",
+    "reference": [
+      2,
+      48
+    ]
+  },
+  {
+    "id": "nisaA^'",
+    "arabic": "نِسَآء",
+    "transliteration": "nisaāʾ",
+    "meaning": "the women",
+    "root": "n-s-w",
+    "frequency": 59,
+    "part": "nouns",
+    "reference": [
+      2,
+      231
+    ]
+  },
+  {
+    "id": "qaDaY`^",
+    "arabic": "قَضَىٰٓ",
+    "transliteration": "qaḍaāā",
+    "meaning": "to decree, to decide, to judge",
+    "root": "q-ḍ-y",
+    "frequency": 59,
+    "part": "verbs",
+    "reference": [
+      2,
+      117
+    ]
+  },
+  {
+    "id": "Sabara",
+    "arabic": "صَبَرَ",
+    "transliteration": "ṣabara",
+    "meaning": "to be patient",
+    "root": "ṣ-b-r",
+    "frequency": 58,
+    "part": "verbs",
+    "reference": [
+      11,
+      11
+    ]
+  },
+  {
+    "id": "na*iyr",
+    "arabic": "نَذِير",
+    "transliteration": "nadhiyr",
+    "meaning": "a warner",
+    "root": "n-dh-r",
+    "frequency": 58,
+    "part": "nouns",
+    "reference": [
+      7,
+      188
+    ]
+  },
+  {
+    "id": "Eayon",
+    "arabic": "عَيْن",
+    "transliteration": "ʿayn",
+    "meaning": "and springs,",
+    "root": "ʿ-y-n",
+    "frequency": 57,
+    "part": "nouns",
+    "reference": [
+      26,
+      57
+    ]
+  },
+  {
+    "id": "jarayo",
+    "arabic": "جَرَيْ",
+    "transliteration": "jaray",
+    "meaning": "to flow, to run",
+    "root": "j-r-y",
+    "frequency": 57,
+    "part": "verbs",
+    "reference": [
+      2,
+      25
+    ]
+  },
+  {
+    "id": "la`kin~",
+    "arabic": "وَلَٰكِنَّ",
+    "transliteration": "laākinn",
+    "meaning": "but",
+    "root": "",
+    "frequency": 57,
+    "part": "particles",
+    "reference": [
+      6,
+      33
+    ]
+  },
+  {
+    "id": "nahaAr",
+    "arabic": "نَهَار",
+    "transliteration": "nahaār",
+    "meaning": "the day",
+    "root": "n-h-r",
+    "frequency": 57,
+    "part": "nouns",
+    "reference": [
+      3,
+      27
+    ]
+  },
+  {
+    "id": "qaroyap",
+    "arabic": "قَرْيَة",
+    "transliteration": "qaryah",
+    "meaning": "town",
+    "root": "q-r-y",
+    "frequency": 57,
+    "part": "nouns",
+    "reference": [
+      15,
+      4
+    ]
+  },
+  {
+    "id": "r~aHoma`n",
+    "arabic": "رَّحْمَٰن",
+    "transliteration": "rraḥmaān",
+    "meaning": "the Most Gracious",
+    "root": "r-ḥ-m",
+    "frequency": 57,
+    "part": "nouns",
+    "reference": [
+      19,
+      61
+    ]
+  },
+  {
+    "id": "$adiyd",
+    "arabic": "شَدِيد",
+    "transliteration": "shadiyd",
+    "meaning": "(is) severe",
+    "root": "sh-d-d",
+    "frequency": 56,
+    "part": "nouns",
+    "reference": [
+      2,
+      165
+    ]
+  },
+  {
+    "id": "$ahiyd",
+    "arabic": "شَهِيد",
+    "transliteration": "shahiyd",
+    "meaning": "witnesses",
+    "root": "sh-h-d",
+    "frequency": 56,
+    "part": "nouns",
+    "reference": [
+      2,
+      133
+    ]
+  },
+  {
+    "id": "mas~a",
+    "arabic": "مَسَّ",
+    "transliteration": "massa",
+    "meaning": "to touch",
+    "root": "m-s-s",
+    "frequency": 56,
+    "part": "verbs",
+    "reference": [
+      3,
+      120
+    ]
+  },
+  {
+    "id": "walad",
+    "arabic": "وَلَد",
+    "transliteration": "walad",
+    "meaning": "a son.\"",
+    "root": "w-l-d",
+    "frequency": 56,
+    "part": "nouns",
+    "reference": [
+      2,
+      116
+    ]
+  },
+  {
+    "id": ">am~aA",
+    "arabic": "وَأَمَّا",
+    "transliteration": "ʾammaā",
+    "meaning": "But as for",
+    "root": "",
+    "frequency": 55,
+    "part": "particles",
+    "reference": [
+      3,
+      107
+    ]
+  },
+  {
+    "id": "Daraba",
+    "arabic": "ضَرَبَ",
+    "transliteration": "ḍaraba",
+    "meaning": "to strike, to set forth",
+    "root": "ḍ-r-b",
+    "frequency": 55,
+    "part": "verbs",
+    "reference": [
+      14,
+      25
+    ]
+  },
+  {
+    "id": "rizoq",
+    "arabic": "رِزْق",
+    "transliteration": "rizq",
+    "meaning": "the provision",
+    "root": "r-z-q",
+    "frequency": 55,
+    "part": "nouns",
+    "reference": [
+      13,
+      26
+    ]
+  },
+  {
+    "id": ">aqaAma",
+    "arabic": "أَقَامَ",
+    "transliteration": "ʾaqaāma",
+    "meaning": "to establish",
+    "root": "q-w-m",
+    "frequency": 54,
+    "part": "verbs",
+    "reference": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "nahar",
+    "arabic": "نَهَر",
+    "transliteration": "nahar",
+    "meaning": "the rivers,",
+    "root": "n-h-r",
+    "frequency": 54,
+    "part": "nouns",
+    "reference": [
+      2,
+      266
+    ]
+  },
+  {
+    "id": "qa`tala",
+    "arabic": "قَٰتَلَ",
+    "transliteration": "qaātala",
+    "meaning": "to fight",
+    "root": "q-t-l",
+    "frequency": 54,
+    "part": "verbs",
+    "reference": [
+      2,
+      190
+    ]
+  },
+  {
+    "id": "Dal~a",
+    "arabic": "ضَلَّ",
+    "transliteration": "ḍalla",
+    "meaning": "to go astray, to err, to lose",
+    "root": "ḍ-l-l",
+    "frequency": 53,
+    "part": "verbs",
+    "reference": [
+      10,
+      108
+    ]
+  },
+  {
+    "id": "jamiyE",
+    "arabic": "جَمِيع",
+    "transliteration": "jamiyʿ",
+    "meaning": "all.",
+    "root": "j-m-ʿ",
+    "frequency": 53,
+    "part": "nouns",
+    "reference": [
+      2,
+      29
+    ]
+  },
+  {
+    "id": "xaraja",
+    "arabic": "خَرَجَ",
+    "transliteration": "kharaja",
+    "meaning": "to go out, to come out, to depart, to leave",
+    "root": "kh-r-j",
+    "frequency": 53,
+    "part": "verbs",
+    "reference": [
+      2,
+      240
+    ]
+  },
+  {
+    "id": ">ajal",
+    "arabic": "أَجَل",
+    "transliteration": "ʾajal",
+    "meaning": "term",
+    "root": "a-j-l",
+    "frequency": 52,
+    "part": "nouns",
+    "reference": [
+      2,
+      282
+    ]
+  },
+  {
+    "id": "baEava",
+    "arabic": "بَعَثَ",
+    "transliteration": "baʿatha",
+    "meaning": "to raise, to resurrect, to send",
+    "root": "b-ʿ-th",
+    "frequency": 52,
+    "part": "verbs",
+    "reference": [
+      7,
+      103
+    ]
+  },
+  {
+    "id": "mujorim",
+    "arabic": "مُجْرِم",
+    "transliteration": "mujrim",
+    "meaning": "the criminals.",
+    "root": "j-r-m",
+    "frequency": 52,
+    "part": "nouns",
+    "reference": [
+      7,
+      40
+    ]
+  },
+  {
+    "id": "xaloq",
+    "arabic": "خَلْق",
+    "transliteration": "khalq",
+    "meaning": "the creation",
+    "root": "kh-l-q",
+    "frequency": 52,
+    "part": "nouns",
+    "reference": [
+      10,
+      34
+    ]
+  },
+  {
+    "id": ">aHoyaA",
+    "arabic": "أَحْيَا",
+    "transliteration": "ʾaḥyaā",
+    "meaning": "to give life",
+    "root": "ḥ-y-y",
+    "frequency": 51,
+    "part": "verbs",
+    "reference": [
+      3,
+      156
+    ]
+  },
+  {
+    "id": ">aholaka",
+    "arabic": "أَهْلَكَ",
+    "transliteration": "ʾahlaka",
+    "meaning": "to destroy",
+    "root": "h-l-k",
+    "frequency": 51,
+    "part": "verbs",
+    "reference": [
+      6,
+      6
+    ]
+  },
+  {
+    "id": "baSiyr",
+    "arabic": "بَصِير",
+    "transliteration": "baṣiyr",
+    "meaning": "All-Seer.",
+    "root": "b-ṣ-r",
+    "frequency": 51,
+    "part": "nouns",
+    "reference": [
+      17,
+      17
+    ]
+  },
+  {
+    "id": "ta*ak~ara",
+    "arabic": "تَذَكَّرَ",
+    "transliteration": "tadhakkara",
+    "meaning": "to receive admonition",
+    "root": "dh-k-r",
+    "frequency": 51,
+    "part": "verbs",
+    "reference": [
+      2,
+      221
+    ]
+  },
+  {
+    "id": "taHot",
+    "arabic": "تَحْت",
+    "transliteration": "taḥt",
+    "meaning": "underneath it",
+    "root": "t-ḥ-t",
+    "frequency": 51,
+    "part": "nouns",
+    "reference": [
+      2,
+      266
+    ]
+  },
+  {
+    "id": "Eaduw~",
+    "arabic": "عَدُوّ",
+    "transliteration": "ʿaduww",
+    "meaning": "an enemy",
+    "root": "ʿ-d-w",
+    "frequency": 50,
+    "part": "nouns",
+    "reference": [
+      2,
+      97
+    ]
+  },
+  {
+    "id": "mawot",
+    "arabic": "مَوْت",
+    "transliteration": "mawt",
+    "meaning": "the death",
+    "root": "m-w-t",
+    "frequency": 50,
+    "part": "nouns",
+    "reference": [
+      6,
+      61
+    ]
+  },
+  {
+    "id": "niEomap",
+    "arabic": "نِعْمَة",
+    "transliteration": "niʿmah",
+    "meaning": "(the) Favor",
+    "root": "n-ʿ-m",
+    "frequency": 50,
+    "part": "nouns",
+    "reference": [
+      3,
+      103
+    ]
+  },
+  {
+    "id": "suw^'",
+    "arabic": "سُوٓء",
+    "transliteration": "suwʾ",
+    "meaning": "the evil",
+    "root": "s-w-a",
+    "frequency": 50,
+    "part": "nouns",
+    "reference": [
+      4,
+      17
+    ]
+  },
+  {
+    "id": "{fotaraY`",
+    "arabic": "ٱفْتَرَىٰ",
+    "transliteration": "aftaraāā",
+    "meaning": "to invent",
+    "root": "f-r-y",
+    "frequency": 50,
+    "part": "verbs",
+    "reference": [
+      6,
+      21
+    ]
+  },
+  {
+    "id": ">aEolam",
+    "arabic": "أَعْلَم",
+    "transliteration": "ʾaʿlam",
+    "meaning": "(is) most knowing",
+    "root": "ʿ-l-m",
+    "frequency": 49,
+    "part": "nouns",
+    "reference": [
+      6,
+      58
+    ]
+  },
+  {
+    "id": "Eaqalu",
+    "arabic": "عَقَلُ",
+    "transliteration": "ʿaqalu",
+    "meaning": "to understand, to reason",
+    "root": "ʿ-q-l",
+    "frequency": 49,
+    "part": "verbs",
+    "reference": [
+      2,
+      171
+    ]
+  },
+  {
+    "id": "gayob",
+    "arabic": "غَيْب",
+    "transliteration": "ghayb",
+    "meaning": "(of) the unseen",
+    "root": "gh-y-b",
+    "frequency": 49,
+    "part": "nouns",
+    "reference": [
+      6,
+      73
+    ]
+  },
+  {
+    "id": "kataba",
+    "arabic": "كَتَبَ",
+    "transliteration": "kataba",
+    "meaning": "to write, to prescribe, to ordain",
+    "root": "k-t-b",
+    "frequency": 49,
+    "part": "verbs",
+    "reference": [
+      2,
+      178
+    ]
+  },
+  {
+    "id": "mut~aqiyn",
+    "arabic": "مُتَّقِين",
+    "transliteration": "muttaqiyn",
+    "meaning": "the righteous",
+    "root": "w-q-y",
+    "frequency": 49,
+    "part": "nouns",
+    "reference": [
+      15,
+      45
+    ]
+  },
+  {
+    "id": "waEod",
+    "arabic": "وَعْد",
+    "transliteration": "waʿd",
+    "meaning": "(the) Promise",
+    "root": "w-ʿ-d",
+    "frequency": 49,
+    "part": "nouns",
+    "reference": [
+      10,
+      55
+    ]
+  },
+  {
+    "id": "zaAda",
+    "arabic": "زَادَ",
+    "transliteration": "zaāda",
+    "meaning": "to increase",
+    "root": "z-y-d",
+    "frequency": 49,
+    "part": "verbs",
+    "reference": [
+      35,
+      39
+    ]
+  },
+  {
+    "id": "baSar",
+    "arabic": "بَصَر",
+    "transliteration": "baṣar",
+    "meaning": "and the sight",
+    "root": "b-ṣ-r",
+    "frequency": 48,
+    "part": "nouns",
+    "reference": [
+      16,
+      78
+    ]
+  },
+  {
+    "id": "daAr",
+    "arabic": "دَار",
+    "transliteration": "daār",
+    "meaning": "their homes",
+    "root": "d-w-r",
+    "frequency": 48,
+    "part": "nouns",
+    "reference": [
+      2,
+      243
+    ]
+  },
+  {
+    "id": "mulok",
+    "arabic": "مُلْك",
+    "transliteration": "mulk",
+    "meaning": "(is the) dominion",
+    "root": "m-l-k",
+    "frequency": 48,
+    "part": "nouns",
+    "reference": [
+      3,
+      189
+    ]
+  },
+  {
+    "id": "saAEap",
+    "arabic": "سَاعَة",
+    "transliteration": "saāʿah",
+    "meaning": "the Hour",
+    "root": "s-w-ʿ",
+    "frequency": 48,
+    "part": "nouns",
+    "reference": [
+      6,
+      31
+    ]
+  },
+  {
+    "id": "Zan~a",
+    "arabic": "ظَنَّ",
+    "transliteration": "ẓanna",
+    "meaning": "to think, to assume, to guess",
+    "root": "ẓ-n-n",
+    "frequency": 47,
+    "part": "verbs",
+    "reference": [
+      7,
+      171
+    ]
+  },
+  {
+    "id": "samiyE",
+    "arabic": "سَمِيع",
+    "transliteration": "samiyʿ",
+    "meaning": "(is) All-Hearing,",
+    "root": "s-m-ʿ",
+    "frequency": 47,
+    "part": "nouns",
+    "reference": [
+      2,
+      181
+    ]
+  },
+  {
+    "id": "$akara",
+    "arabic": "شَكَرَ",
+    "transliteration": "shakara",
+    "meaning": "to be grateful, to give thanks",
+    "root": "sh-k-r",
+    "frequency": 46,
+    "part": "verbs",
+    "reference": [
+      2,
+      52
+    ]
+  },
+  {
+    "id": ">abN",
+    "arabic": "أَبٌ",
+    "transliteration": "ʾabun",
+    "meaning": "father",
+    "root": "a-b-w",
+    "frequency": 46,
+    "part": "nouns",
+    "reference": [
+      6,
+      74
+    ]
+  },
+  {
+    "id": "nab~a>a",
+    "arabic": "نَبَّأَ",
+    "transliteration": "nabbaʾa",
+    "meaning": "to inform",
+    "root": "n-b-a",
+    "frequency": 46,
+    "part": "verbs",
+    "reference": [
+      5,
+      48
+    ]
+  },
+  {
+    "id": "<iyma`n",
+    "arabic": "إِيمَٰن",
+    "transliteration": "ʾiymaān",
+    "meaning": "their belief",
+    "root": "a-m-n",
+    "frequency": 45,
+    "part": "nouns",
+    "reference": [
+      3,
+      86
+    ]
+  },
+  {
+    "id": ">uwliY",
+    "arabic": "أُولِى",
+    "transliteration": "ʾuwliā",
+    "meaning": "those",
+    "root": "a-w-l",
+    "frequency": 45,
+    "part": "nouns",
+    "reference": [
+      2,
+      269
+    ]
+  },
+  {
+    "id": "Hakama",
+    "arabic": "حَكَمَ",
+    "transliteration": "ḥakama",
+    "meaning": "to judge",
+    "root": "ḥ-k-m",
+    "frequency": 45,
+    "part": "verbs",
+    "reference": [
+      2,
+      113
+    ]
+  },
+  {
+    "id": "Sira`T",
+    "arabic": "صِرَٰط",
+    "transliteration": "ṣiraāṭ",
+    "meaning": "a path",
+    "root": "ṣ-r-ṭ",
+    "frequency": 45,
+    "part": "nouns",
+    "reference": [
+      2,
+      142
+    ]
+  },
+  {
+    "id": "qadiyr",
+    "arabic": "قَدِير",
+    "transliteration": "qadiyr",
+    "meaning": "All-Powerful.",
+    "root": "q-d-r",
+    "frequency": 45,
+    "part": "nouns",
+    "reference": [
+      2,
+      20
+    ]
+  },
+  {
+    "id": "xabiyr",
+    "arabic": "خَبِير",
+    "transliteration": "khabiyr",
+    "meaning": "All-Aware.",
+    "root": "kh-b-r",
+    "frequency": 45,
+    "part": "nouns",
+    "reference": [
+      4,
+      35
+    ]
+  },
+  {
+    "id": "ya*ara",
+    "arabic": "يَذَرَ",
+    "transliteration": "yadhara",
+    "meaning": "to leave, to forsake",
+    "root": "w-dh-r",
+    "frequency": 45,
+    "part": "verbs",
+    "reference": [
+      6,
+      137
+    ]
+  },
+  {
+    "id": "$ahida",
+    "arabic": "شَهِدَ",
+    "transliteration": "shahida",
+    "meaning": "to testify, to bear witness",
+    "root": "sh-h-d",
+    "frequency": 44,
+    "part": "verbs",
+    "reference": [
+      6,
+      19
+    ]
+  },
+  {
+    "id": ">an*ara",
+    "arabic": "أَنذَرَ",
+    "transliteration": "ʾandhara",
+    "meaning": "to warn",
+    "root": "n-dh-r",
+    "frequency": 44,
+    "part": "verbs",
+    "reference": [
+      6,
+      51
+    ]
+  },
+  {
+    "id": "Hasiba",
+    "arabic": "حَسِبَ",
+    "transliteration": "ḥasiba",
+    "meaning": "to think",
+    "root": "ḥ-s-b",
+    "frequency": 44,
+    "part": "verbs",
+    "reference": [
+      3,
+      169
+    ]
+  },
+  {
+    "id": "Sador",
+    "arabic": "صَدْر",
+    "transliteration": "ṣadr",
+    "meaning": "their breasts",
+    "root": "ṣ-d-r",
+    "frequency": 44,
+    "part": "nouns",
+    "reference": [
+      3,
+      118
+    ]
+  },
+  {
+    "id": "malakato",
+    "arabic": "مَلَكَتْ",
+    "transliteration": "malakat",
+    "meaning": "to possess, to have power",
+    "root": "m-l-k",
+    "frequency": 44,
+    "part": "verbs",
+    "reference": [
+      16,
+      71
+    ]
+  },
+  {
+    "id": "mu$orik",
+    "arabic": "مُشْرِك",
+    "transliteration": "mushrik",
+    "meaning": "the polytheists.",
+    "root": "sh-r-k",
+    "frequency": 44,
+    "part": "nouns",
+    "reference": [
+      3,
+      67
+    ]
+  },
+  {
+    "id": "naAdaY`",
+    "arabic": "نَادَىٰ",
+    "transliteration": "naādaāā",
+    "meaning": "to call",
+    "root": "n-d-w",
+    "frequency": 44,
+    "part": "verbs",
+    "reference": [
+      19,
+      3
+    ]
+  },
+  {
+    "id": "<isoraA}iyl",
+    "arabic": "إِسْرَٰٓءِيلَ",
+    "transliteration": "ʾisraāʾiyl",
+    "meaning": "Israel",
+    "root": "",
+    "frequency": 43,
+    "part": "nouns",
+    "reference": [
+      2,
+      246
+    ]
+  },
+  {
+    "id": "Hamod",
+    "arabic": "حَمْد",
+    "transliteration": "ḥamd",
+    "meaning": "(the) praise",
+    "root": "ḥ-m-d",
+    "frequency": 43,
+    "part": "nouns",
+    "reference": [
+      39,
+      75
+    ]
+  },
+  {
+    "id": "nuwH",
+    "arabic": "نُوحٍ",
+    "transliteration": "nuwḥ",
+    "meaning": "(of) Nuh",
+    "root": "",
+    "frequency": 43,
+    "part": "nouns",
+    "reference": [
+      10,
+      71
+    ]
+  },
+  {
+    "id": "nuwr",
+    "arabic": "نُور",
+    "transliteration": "nuwr",
+    "meaning": "the light",
+    "root": "n-w-r",
+    "frequency": 43,
+    "part": "nouns",
+    "reference": [
+      2,
+      257
+    ]
+  },
+  {
+    "id": ">udoxila",
+    "arabic": "أُدْخِلَ",
+    "transliteration": "ʾudkhila",
+    "meaning": "to admit",
+    "root": "d-kh-l",
+    "frequency": 42,
+    "part": "verbs",
+    "reference": [
+      4,
+      13
+    ]
+  },
+  {
+    "id": "jazaA^'",
+    "arabic": "جَزَآء",
+    "transliteration": "jazaāʾ",
+    "meaning": "(is the) reward",
+    "root": "j-z-y",
+    "frequency": 42,
+    "part": "nouns",
+    "reference": [
+      2,
+      191
+    ]
+  },
+  {
+    "id": "sab~aHa",
+    "arabic": "سَبَّحَ",
+    "transliteration": "sabbaḥa",
+    "meaning": "to glorify, to praise",
+    "root": "s-b-ḥ",
+    "frequency": 42,
+    "part": "verbs",
+    "reference": [
+      20,
+      130
+    ]
+  },
+  {
+    "id": "sala`m",
+    "arabic": "سَلَٰم",
+    "transliteration": "salaām",
+    "meaning": "\"Peace.\"",
+    "root": "s-l-m",
+    "frequency": 42,
+    "part": "nouns",
+    "reference": [
+      10,
+      10
+    ]
+  },
+  {
+    "id": "sawof",
+    "arabic": "فَسَوْفَ",
+    "transliteration": "sawf",
+    "meaning": "then soon",
+    "root": "",
+    "frequency": 42,
+    "part": "particles",
+    "reference": [
+      4,
+      30
+    ]
+  },
+  {
+    "id": "{sotaTaAEa",
+    "arabic": "ٱسْتَطَاعَ",
+    "transliteration": "astaṭaāʿa",
+    "meaning": "to be able to, to be capable",
+    "root": "ṭ-w-ʿ",
+    "frequency": 42,
+    "part": "verbs",
+    "reference": [
+      2,
+      273
+    ]
+  },
+  {
+    "id": "Ea*~aba",
+    "arabic": "عَذَّبَ",
+    "transliteration": "ʿadhdhaba",
+    "meaning": "to punish",
+    "root": "ʿ-dh-b",
+    "frequency": 41,
+    "part": "verbs",
+    "reference": [
+      3,
+      129
+    ]
+  },
+  {
+    "id": "Eal~ama",
+    "arabic": "عَلَّمَ",
+    "transliteration": "ʿallama",
+    "meaning": "to teach",
+    "root": "ʿ-l-m",
+    "frequency": 41,
+    "part": "verbs",
+    "reference": [
+      2,
+      151
+    ]
+  },
+  {
+    "id": "Hamala",
+    "arabic": "حَمَلَ",
+    "transliteration": "ḥamala",
+    "meaning": "to carry, to bear",
+    "root": "ḥ-m-l",
+    "frequency": 41,
+    "part": "verbs",
+    "reference": [
+      17,
+      3
+    ]
+  },
+  {
+    "id": "baHor",
+    "arabic": "بَحْر",
+    "transliteration": "baḥr",
+    "meaning": "the sea",
+    "root": "b-ḥ-r",
+    "frequency": 41,
+    "part": "nouns",
+    "reference": [
+      2,
+      164
+    ]
+  },
+  {
+    "id": "fawoq",
+    "arabic": "فَوْق",
+    "transliteration": "fawq",
+    "meaning": "above them",
+    "root": "f-w-q",
+    "frequency": 41,
+    "part": "nouns",
+    "reference": [
+      5,
+      66
+    ]
+  },
+  {
+    "id": "suboHa`n",
+    "arabic": "سُبْحَٰن",
+    "transliteration": "subḥaān",
+    "meaning": "Glory be to Him!",
+    "root": "s-b-ḥ",
+    "frequency": 41,
+    "part": "nouns",
+    "reference": [
+      2,
+      116
+    ]
+  },
+  {
+    "id": "$ariyk",
+    "arabic": "شَرِيك",
+    "transliteration": "shariyk",
+    "meaning": "partners",
+    "root": "sh-r-k",
+    "frequency": 40,
+    "part": "nouns",
+    "reference": [
+      6,
+      163
+    ]
+  },
+  {
+    "id": ">arayo",
+    "arabic": "أَرَيْ",
+    "transliteration": "ʾaray",
+    "meaning": "to show",
+    "root": "r-a-y",
+    "frequency": 40,
+    "part": "verbs",
+    "reference": [
+      10,
+      46
+    ]
+  },
+  {
+    "id": "balaga",
+    "arabic": "بَلَغَ",
+    "transliteration": "balagha",
+    "meaning": "to reach",
+    "root": "b-l-gh",
+    "frequency": 40,
+    "part": "verbs",
+    "reference": [
+      12,
+      22
+    ]
+  },
+  {
+    "id": "bi}osa",
+    "arabic": "بِئْسَ",
+    "transliteration": "biʾsa",
+    "meaning": "to be wretched, to be evil",
+    "root": "b-a-s",
+    "frequency": 40,
+    "part": "verbs",
+    "reference": [
+      24,
+      57
+    ]
+  },
+  {
+    "id": "kabiyr",
+    "arabic": "كَبِير",
+    "transliteration": "kabiyr",
+    "meaning": "great.",
+    "root": "k-b-r",
+    "frequency": 40,
+    "part": "nouns",
+    "reference": [
+      4,
+      2
+    ]
+  },
+  {
+    "id": "taraka",
+    "arabic": "تَرَكَ",
+    "transliteration": "taraka",
+    "meaning": "to leave",
+    "root": "t-r-k",
+    "frequency": 40,
+    "part": "verbs",
+    "reference": [
+      37,
+      78
+    ]
+  },
+  {
+    "id": "tawak~alo",
+    "arabic": "تَوَكَّلْ",
+    "transliteration": "tawakkal",
+    "meaning": "to put trust",
+    "root": "w-k-l",
+    "frequency": 40,
+    "part": "verbs",
+    "reference": [
+      3,
+      122
+    ]
+  },
+  {
+    "id": "wayol",
+    "arabic": "وَيْلٌ",
+    "transliteration": "wayl",
+    "meaning": "Woe",
+    "root": "",
+    "frequency": 40,
+    "part": "nouns",
+    "reference": [
+      45,
+      7
+    ]
+  },
+  {
+    "id": "xa$iYa",
+    "arabic": "خَشِىَ",
+    "transliteration": "khashiāa",
+    "meaning": "to fear",
+    "root": "kh-sh-y",
+    "frequency": 40,
+    "part": "verbs",
+    "reference": [
+      5,
+      44
+    ]
+  },
+  {
+    "id": "{hotadaY`",
+    "arabic": "ٱهْتَدَىٰ",
+    "transliteration": "ahtadaāā",
+    "meaning": "to be guided",
+    "root": "h-d-y",
+    "frequency": 40,
+    "part": "verbs",
+    "reference": [
+      2,
+      150
+    ]
+  },
+  {
+    "id": "{sotagofara",
+    "arabic": "ٱسْتَغْفَرَ",
+    "transliteration": "astaghfara",
+    "meaning": "to ask forgiveness",
+    "root": "gh-f-r",
+    "frequency": 40,
+    "part": "verbs",
+    "reference": [
+      2,
+      199
+    ]
+  },
+  {
+    "id": "{sotakobara",
+    "arabic": "ٱسْتَكْبَرَ",
+    "transliteration": "astakbara",
+    "meaning": "to be arrogant",
+    "root": "k-b-r",
+    "frequency": 40,
+    "part": "verbs",
+    "reference": [
+      7,
+      76
+    ]
+  },
+  {
+    "id": "<i*on",
+    "arabic": "إِذْن",
+    "transliteration": "ʾidhn",
+    "meaning": "permission",
+    "root": "a-dh-n",
+    "frequency": 39,
+    "part": "nouns",
+    "reference": [
+      2,
+      97
+    ]
+  },
+  {
+    "id": ">alaA^",
+    "arabic": "أَلَآ",
+    "transliteration": "ʾalaā",
+    "meaning": "Unquestionably,",
+    "root": "",
+    "frequency": 39,
+    "part": "particles",
+    "reference": [
+      2,
+      214
+    ]
+  },
+  {
+    "id": "Har~ama",
+    "arabic": "حَرَّمَ",
+    "transliteration": "ḥarrama",
+    "meaning": "to forbid, to make unlawful",
+    "root": "ḥ-r-m",
+    "frequency": 39,
+    "part": "verbs",
+    "reference": [
+      2,
+      173
+    ]
+  },
+  {
+    "id": "HisaAb",
+    "arabic": "حِسَاب",
+    "transliteration": "ḥisaāb",
+    "meaning": "(in taking) account.",
+    "root": "ḥ-s-b",
+    "frequency": 39,
+    "part": "nouns",
+    "reference": [
+      2,
+      202
+    ]
+  },
+  {
+    "id": "jabal",
+    "arabic": "جَبَل",
+    "transliteration": "jabal",
+    "meaning": "the mountains",
+    "root": "j-b-l",
+    "frequency": 39,
+    "part": "nouns",
+    "reference": [
+      7,
+      74
+    ]
+  },
+  {
+    "id": "musolim",
+    "arabic": "مُسْلِم",
+    "transliteration": "muslim",
+    "meaning": "(are) submissive.\"",
+    "root": "s-l-m",
+    "frequency": 39,
+    "part": "nouns",
+    "reference": [
+      2,
+      132
+    ]
+  },
+  {
+    "id": "m~aAta",
+    "arabic": "مَّاتَ",
+    "transliteration": "mmaāta",
+    "meaning": "to die",
+    "root": "m-w-t",
+    "frequency": 39,
+    "part": "verbs",
+    "reference": [
+      23,
+      37
+    ]
+  },
+  {
+    "id": "{som",
+    "arabic": "ٱسْم",
+    "transliteration": "asm",
+    "meaning": "(the) name",
+    "root": "s-m-w",
+    "frequency": 39,
+    "part": "nouns",
+    "reference": [
+      5,
+      4
+    ]
+  },
+  {
+    "id": "Dala`l",
+    "arabic": "ضَلَٰل",
+    "transliteration": "ḍalaāl",
+    "meaning": "error",
+    "root": "ḍ-l-l",
+    "frequency": 38,
+    "part": "nouns",
+    "reference": [
+      6,
+      74
+    ]
+  },
+  {
+    "id": "bu$~ira",
+    "arabic": "بُشِّرَ",
+    "transliteration": "bushshira",
+    "meaning": "to give glad tidings",
+    "root": "b-sh-r",
+    "frequency": 38,
+    "part": "verbs",
+    "reference": [
+      2,
+      223
+    ]
+  },
+  {
+    "id": "muHosin",
+    "arabic": "مُحْسِن",
+    "transliteration": "muḥsin",
+    "meaning": "the good-doers.",
+    "root": "ḥ-s-n",
+    "frequency": 38,
+    "part": "nouns",
+    "reference": [
+      2,
+      195
+    ]
+  },
+  {
+    "id": "m~aEoruwf",
+    "arabic": "مَّعْرُوف",
+    "transliteration": "mmaʿruwf",
+    "meaning": "in a fair manner.",
+    "root": "ʿ-r-f",
+    "frequency": 38,
+    "part": "nouns",
+    "reference": [
+      2,
+      231
+    ]
+  },
+  {
+    "id": "m~ay~it",
+    "arabic": "مَّيِّت",
+    "transliteration": "mmayyit",
+    "meaning": "the dead",
+    "root": "m-w-t",
+    "frequency": 38,
+    "part": "nouns",
+    "reference": [
+      3,
+      27
+    ]
+  },
+  {
+    "id": "r~aDiYa",
+    "arabic": "رَّضِىَ",
+    "transliteration": "rraḍiāa",
+    "meaning": "to be pleased",
+    "root": "r-ḍ-w",
+    "frequency": 38,
+    "part": "verbs",
+    "reference": [
+      5,
+      119
+    ]
+  },
+  {
+    "id": "*anb",
+    "arabic": "ذَنب",
+    "transliteration": "dhanb",
+    "meaning": "your sins",
+    "root": "dh-n-b",
+    "frequency": 37,
+    "part": "nouns",
+    "reference": [
+      46,
+      31
+    ]
+  },
+  {
+    "id": "Ha$ara",
+    "arabic": "حَشَرَ",
+    "transliteration": "ḥashara",
+    "meaning": "to gather, to raise",
+    "root": "ḥ-sh-r",
+    "frequency": 37,
+    "part": "verbs",
+    "reference": [
+      3,
+      158
+    ]
+  },
+  {
+    "id": "Sad~a",
+    "arabic": "صَدَّ",
+    "transliteration": "ṣadda",
+    "meaning": "to turn away, to avert, to hinder",
+    "root": "ṣ-d-d",
+    "frequency": 37,
+    "part": "verbs",
+    "reference": [
+      4,
+      167
+    ]
+  },
+  {
+    "id": "ba$ar",
+    "arabic": "بَشَر",
+    "transliteration": "bashar",
+    "meaning": "a man",
+    "root": "b-sh-r",
+    "frequency": 37,
+    "part": "nouns",
+    "reference": [
+      11,
+      27
+    ]
+  },
+  {
+    "id": "faAsiq",
+    "arabic": "فَاسِق",
+    "transliteration": "faāsiq",
+    "meaning": "the defiantly disobedient.",
+    "root": "f-s-q",
+    "frequency": 37,
+    "part": "nouns",
+    "reference": [
+      2,
+      26
+    ]
+  },
+  {
+    "id": "kufor",
+    "arabic": "كُفْر",
+    "transliteration": "kufr",
+    "meaning": "[the] disbelief",
+    "root": "k-f-r",
+    "frequency": 37,
+    "part": "nouns",
+    "reference": [
+      2,
+      108
+    ]
+  },
+  {
+    "id": "m~usotaqiym",
+    "arabic": "مُّسْتَقِيم",
+    "transliteration": "mmustaqiym",
+    "meaning": "straight.",
+    "root": "q-w-m",
+    "frequency": 37,
+    "part": "nouns",
+    "reference": [
+      2,
+      213
+    ]
+  },
+  {
+    "id": "naj~aY`",
+    "arabic": "نَجَّىٰ",
+    "transliteration": "najjaāā",
+    "meaning": "to save, to deliver",
+    "root": "n-j-w",
+    "frequency": 37,
+    "part": "verbs",
+    "reference": [
+      11,
+      58
+    ]
+  },
+  {
+    "id": "suloTa`n",
+    "arabic": "سُلْطَٰن",
+    "transliteration": "sulṭaān",
+    "meaning": "an authority",
+    "root": "s-l-ṭ",
+    "frequency": 37,
+    "part": "nouns",
+    "reference": [
+      4,
+      91
+    ]
+  },
+  {
+    "id": "yaHozun",
+    "arabic": "يَحْزُن",
+    "transliteration": "yaḥzun",
+    "meaning": "to grieve",
+    "root": "ḥ-z-n",
+    "frequency": 37,
+    "part": "verbs",
+    "reference": [
+      2,
+      38
+    ]
+  },
+  {
+    "id": "*aAqu",
+    "arabic": "ذَاقُ",
+    "transliteration": "dhaāqu",
+    "meaning": "to taste",
+    "root": "dh-w-q",
+    "frequency": 36,
+    "part": "verbs",
+    "reference": [
+      3,
+      181
+    ]
+  },
+  {
+    "id": ">aHosan",
+    "arabic": "أَحْسَن",
+    "transliteration": "ʾaḥsan",
+    "meaning": "(the) best",
+    "root": "ḥ-s-n",
+    "frequency": 36,
+    "part": "nouns",
+    "reference": [
+      29,
+      7
+    ]
+  },
+  {
+    "id": "rad~a",
+    "arabic": "رَدَّ",
+    "transliteration": "radda",
+    "meaning": "to turn back, to return",
+    "root": "r-d-d",
+    "frequency": 36,
+    "part": "verbs",
+    "reference": [
+      3,
+      100
+    ]
+  },
+  {
+    "id": "say~i_#aAt",
+    "arabic": "سَيِّـَٔات",
+    "transliteration": "sayyi_#aāt",
+    "meaning": "your evil deeds",
+    "root": "s-w-a",
+    "frequency": 36,
+    "part": "nouns",
+    "reference": [
+      4,
+      31
+    ]
+  },
+  {
+    "id": "*ahaba",
+    "arabic": "ذَهَبَ",
+    "transliteration": "dhahaba",
+    "meaning": "to go, to take away",
+    "root": "dh-h-b",
+    "frequency": 35,
+    "part": "verbs",
+    "reference": [
+      12,
+      87
+    ]
+  },
+  {
+    "id": "<ivom",
+    "arabic": "إِثْم",
+    "transliteration": "ʾithm",
+    "meaning": "sin",
+    "root": "a-th-m",
+    "frequency": 35,
+    "part": "nouns",
+    "reference": [
+      2,
+      173
+    ]
+  },
+  {
+    "id": "Hiyn",
+    "arabic": "حِين",
+    "transliteration": "ḥiyn",
+    "meaning": "when",
+    "root": "ḥ-y-n",
+    "frequency": 35,
+    "part": "nouns",
+    "reference": [
+      5,
+      101
+    ]
+  },
+  {
+    "id": "bay~anu",
+    "arabic": "بَيَّنُ",
+    "transliteration": "bayyanu",
+    "meaning": "to make clear",
+    "root": "b-y-n",
+    "frequency": 35,
+    "part": "verbs",
+    "reference": [
+      2,
+      187
+    ]
+  },
+  {
+    "id": "mata`E",
+    "arabic": "مَتَٰع",
+    "transliteration": "mataāʿ",
+    "meaning": "and a provision",
+    "root": "m-t-ʿ",
+    "frequency": 35,
+    "part": "nouns",
+    "reference": [
+      2,
+      36
+    ]
+  },
+  {
+    "id": "m~urosal",
+    "arabic": "مُّرْسَل",
+    "transliteration": "mmursal",
+    "meaning": "the Messengers.",
+    "root": "r-s-l",
+    "frequency": 35,
+    "part": "nouns",
+    "reference": [
+      2,
+      252
+    ]
+  },
+  {
+    "id": "naSiyr",
+    "arabic": "نَصِير",
+    "transliteration": "naṣiyr",
+    "meaning": "any helper.",
+    "root": "n-ṣ-r",
+    "frequency": 35,
+    "part": "nouns",
+    "reference": [
+      2,
+      107
+    ]
+  },
+  {
+    "id": "nasiYa",
+    "arabic": "نَسِىَ",
+    "transliteration": "nasiāa",
+    "meaning": "to forget",
+    "root": "n-s-y",
+    "frequency": 35,
+    "part": "verbs",
+    "reference": [
+      6,
+      44
+    ]
+  },
+  {
+    "id": "sajada",
+    "arabic": "سَجَدَ",
+    "transliteration": "sajada",
+    "meaning": "to prostrate",
+    "root": "s-j-d",
+    "frequency": 35,
+    "part": "verbs",
+    "reference": [
+      2,
+      34
+    ]
+  },
+  {
+    "id": "{sotawaY`^",
+    "arabic": "ٱسْتَوَىٰٓ",
+    "transliteration": "astawaāā",
+    "meaning": "to be equal, to be alike, to establish",
+    "root": "s-w-y",
+    "frequency": 35,
+    "part": "verbs",
+    "reference": [
+      13,
+      16
+    ]
+  },
+  {
+    "id": "{xotalafa",
+    "arabic": "ٱخْتَلَفَ",
+    "transliteration": "akhtalafa",
+    "meaning": "to differ",
+    "root": "kh-l-f",
+    "frequency": 35,
+    "part": "verbs",
+    "reference": [
+      10,
+      93
+    ]
+  },
+  {
+    "id": "'aAlaA^'",
+    "arabic": "ءَالَآء",
+    "transliteration": "ʾaālaāʾ",
+    "meaning": "favor, bounty",
+    "root": "a-l-w",
+    "frequency": 34,
+    "part": "nouns",
+    "reference": [
+      55,
+      13
+    ]
+  },
+  {
+    "id": ">um~",
+    "arabic": "أُمّ",
+    "transliteration": "ʾumm",
+    "meaning": "mother, foundation, final abode",
+    "root": "a-m-m",
+    "frequency": 34,
+    "part": "nouns",
+    "reference": [
+      6,
+      92
+    ]
+  },
+  {
+    "id": "fitonap",
+    "arabic": "فِتْنَة",
+    "transliteration": "fitnah",
+    "meaning": "a trial",
+    "root": "f-t-n",
+    "frequency": 34,
+    "part": "nouns",
+    "reference": [
+      8,
+      25
+    ]
+  },
+  {
+    "id": "maroyam",
+    "arabic": "مَرْيَمَ",
+    "transliteration": "maryam",
+    "meaning": "(of) Maryam,",
+    "root": "",
+    "frequency": 34,
+    "part": "nouns",
+    "reference": [
+      2,
+      87
+    ]
+  },
+  {
+    "id": "{botagaY`",
+    "arabic": "ٱبْتَغَىٰ",
+    "transliteration": "abtaghaāā",
+    "meaning": "to seek",
+    "root": "b-gh-y",
+    "frequency": 34,
+    "part": "verbs",
+    "reference": [
+      4,
+      94
+    ]
+  },
+  {
+    "id": "$amos",
+    "arabic": "شَمْس",
+    "transliteration": "shams",
+    "meaning": "the sun",
+    "root": "sh-m-s",
+    "frequency": 33,
+    "part": "nouns",
+    "reference": [
+      2,
+      258
+    ]
+  },
+  {
+    "id": "HaraAm",
+    "arabic": "حَرَام",
+    "transliteration": "ḥaraām",
+    "meaning": "Al-Haraam",
+    "root": "ḥ-r-m",
+    "frequency": 33,
+    "part": "nouns",
+    "reference": [
+      2,
+      144
+    ]
+  },
+  {
+    "id": "fariyq",
+    "arabic": "فَرِيق",
+    "transliteration": "fariyq",
+    "meaning": "a party",
+    "root": "f-r-q",
+    "frequency": 33,
+    "part": "nouns",
+    "reference": [
+      2,
+      75
+    ]
+  },
+  {
+    "id": "ka*ib",
+    "arabic": "كَذِب",
+    "transliteration": "kadhib",
+    "meaning": "a lie",
+    "root": "k-dh-b",
+    "frequency": 33,
+    "part": "nouns",
+    "reference": [
+      6,
+      21
+    ]
+  },
+  {
+    "id": "kal~aA",
+    "arabic": "كَلَّا",
+    "transliteration": "kallaā",
+    "meaning": "Nay!",
+    "root": "",
+    "frequency": 33,
+    "part": "particles",
+    "reference": [
+      74,
+      32
+    ]
+  },
+  {
+    "id": "n~aEam",
+    "arabic": "نَّعَم",
+    "transliteration": "nnaʿam",
+    "meaning": "the cattle",
+    "root": "n-ʿ-m",
+    "frequency": 33,
+    "part": "nouns",
+    "reference": [
+      6,
+      142
+    ]
+  },
+  {
+    "id": "qaAma",
+    "arabic": "قَامَ",
+    "transliteration": "qaāma",
+    "meaning": "to stand up, to rise, to establish",
+    "root": "q-w-m",
+    "frequency": 33,
+    "part": "verbs",
+    "reference": [
+      4,
+      127
+    ]
+  },
+  {
+    "id": ">aEoraDa",
+    "arabic": "أَعْرَضَ",
+    "transliteration": "ʾaʿraḍa",
+    "meaning": "to turn away",
+    "root": "ʿ-r-ḍ",
+    "frequency": 32,
+    "part": "verbs",
+    "reference": [
+      6,
+      106
+    ]
+  },
+  {
+    "id": "Ea`qibap",
+    "arabic": "عَٰقِبَة",
+    "transliteration": "ʿaāqibah",
+    "meaning": "(the) end",
+    "root": "ʿ-q-b",
+    "frequency": 32,
+    "part": "nouns",
+    "reference": [
+      3,
+      137
+    ]
+  },
+  {
+    "id": "ka`*ib",
+    "arabic": "كَٰذِب",
+    "transliteration": "kaādhib",
+    "meaning": "the liars.",
+    "root": "k-dh-b",
+    "frequency": 32,
+    "part": "nouns",
+    "reference": [
+      3,
+      61
+    ]
+  },
+  {
+    "id": "kafaY`",
+    "arabic": "كَفَىٰ",
+    "transliteration": "kafaāā",
+    "meaning": "to be sufficient",
+    "root": "k-f-y",
+    "frequency": 32,
+    "part": "verbs",
+    "reference": [
+      4,
+      81
+    ]
+  },
+  {
+    "id": "nahaY`",
+    "arabic": "نَهَىٰ",
+    "transliteration": "nahaāā",
+    "meaning": "to forbid",
+    "root": "n-h-y",
+    "frequency": 32,
+    "part": "verbs",
+    "reference": [
+      3,
+      114
+    ]
+  },
+  {
+    "id": "xa`siriyn",
+    "arabic": "خَٰسِرِين",
+    "transliteration": "khaāsiriyn",
+    "meaning": "(are) the losers.",
+    "root": "kh-s-r",
+    "frequency": 32,
+    "part": "nouns",
+    "reference": [
+      2,
+      27
+    ]
+  },
+  {
+    "id": "zakaw`p",
+    "arabic": "زَكَوٰة",
+    "transliteration": "zakawāh",
+    "meaning": "zakah",
+    "root": "z-k-w",
+    "frequency": 32,
+    "part": "nouns",
+    "reference": [
+      2,
+      43
+    ]
+  },
+  {
+    "id": "<i*FA",
+    "arabic": "إِذًا",
+    "transliteration": "ʾidhanā",
+    "meaning": "then",
+    "root": "",
+    "frequency": 31,
+    "part": "particles",
+    "reference": [
+      5,
+      106
+    ]
+  },
+  {
+    "id": ">a$ad~",
+    "arabic": "أَشَدّ",
+    "transliteration": "ʾashadd",
+    "meaning": "stronger",
+    "root": "sh-d-d",
+    "frequency": 31,
+    "part": "nouns",
+    "reference": [
+      2,
+      74
+    ]
+  },
+  {
+    "id": "nafaEa",
+    "arabic": "نَفَعَ",
+    "transliteration": "nafaʿa",
+    "meaning": "to profit, to benifit",
+    "root": "n-f-ʿ",
+    "frequency": 31,
+    "part": "verbs",
+    "reference": [
+      2,
+      164
+    ]
+  },
+  {
+    "id": "wa`Hidap",
+    "arabic": "وَٰحِدَة",
+    "transliteration": "waāḥidah",
+    "meaning": "one,",
+    "root": "w-ḥ-d",
+    "frequency": 31,
+    "part": "nouns",
+    "reference": [
+      5,
+      48
+    ]
+  },
+  {
+    "id": "$ar~",
+    "arabic": "شَرّ",
+    "transliteration": "sharr",
+    "meaning": "(the) evil",
+    "root": "sh-r-r",
+    "frequency": 30,
+    "part": "nouns",
+    "reference": [
+      113,
+      2
+    ]
+  },
+  {
+    "id": "EasaY",
+    "arabic": "عَسَى",
+    "transliteration": "ʿasaā",
+    "meaning": "to perhaps",
+    "root": "ʿ-s-y",
+    "frequency": 30,
+    "part": "verbs",
+    "reference": [
+      9,
+      102
+    ]
+  },
+  {
+    "id": "Hukom",
+    "arabic": "حُكْم",
+    "transliteration": "ḥukm",
+    "meaning": "wisdom",
+    "root": "ḥ-k-m",
+    "frequency": 30,
+    "part": "nouns",
+    "reference": [
+      12,
+      22
+    ]
+  },
+  {
+    "id": "kariym",
+    "arabic": "كَرِيم",
+    "transliteration": "kariym",
+    "meaning": "noble.",
+    "root": "k-r-m",
+    "frequency": 30,
+    "part": "nouns",
+    "reference": [
+      4,
+      31
+    ]
+  },
+  {
+    "id": "labiva",
+    "arabic": "لَبِثَ",
+    "transliteration": "labitha",
+    "meaning": "to remain, to stay, to hesitate, to delay",
+    "root": "l-b-th",
+    "frequency": 30,
+    "part": "verbs",
+    "reference": [
+      20,
+      103
+    ]
+  },
+  {
+    "id": "mala>",
+    "arabic": "مَلَأ",
+    "transliteration": "malaʾ",
+    "meaning": "the chiefs",
+    "root": "m-l-a",
+    "frequency": 30,
+    "part": "nouns",
+    "reference": [
+      2,
+      246
+    ]
+  },
+  {
+    "id": "quw~ap",
+    "arabic": "قُوَّة",
+    "transliteration": "quwwah",
+    "meaning": "(in) strength",
+    "root": "q-w-y",
+    "frequency": 30,
+    "part": "nouns",
+    "reference": [
+      11,
+      52
+    ]
+  },
+  {
+    "id": "saA^'a",
+    "arabic": "سَآءَ",
+    "transliteration": "saāʾa",
+    "meaning": "to be evil",
+    "root": "s-w-a",
+    "frequency": 30,
+    "part": "verbs",
+    "reference": [
+      5,
+      66
+    ]
+  },
+  {
+    "id": "wa`Hid",
+    "arabic": "وَٰحِد",
+    "transliteration": "waāḥid",
+    "meaning": "One.",
+    "root": "w-ḥ-d",
+    "frequency": 30,
+    "part": "nouns",
+    "reference": [
+      2,
+      133
+    ]
+  },
+  {
+    "id": "wal~aY`",
+    "arabic": "وَلَّىٰ",
+    "transliteration": "wallaāā",
+    "meaning": "to turn",
+    "root": "w-l-y",
+    "frequency": 30,
+    "part": "verbs",
+    "reference": [
+      2,
+      144
+    ]
+  },
+  {
+    "id": ">aboSara",
+    "arabic": "أَبْصَرَ",
+    "transliteration": "ʾabṣara",
+    "meaning": "to see",
+    "root": "b-ṣ-r",
+    "frequency": 29,
+    "part": "verbs",
+    "reference": [
+      10,
+      43
+    ]
+  },
+  {
+    "id": "Eahod",
+    "arabic": "عَهْد",
+    "transliteration": "ʿahd",
+    "meaning": "the covenant",
+    "root": "ʿ-h-d",
+    "frequency": 29,
+    "part": "nouns",
+    "reference": [
+      13,
+      20
+    ]
+  },
+  {
+    "id": "Earo$",
+    "arabic": "عَرْش",
+    "transliteration": "ʿarsh",
+    "meaning": "the Throne",
+    "root": "ʿ-r-sh",
+    "frequency": 29,
+    "part": "nouns",
+    "reference": [
+      13,
+      2
+    ]
+  },
+  {
+    "id": "Hayov",
+    "arabic": "حَيْث",
+    "transliteration": "ḥayth",
+    "meaning": "wherever",
+    "root": "ḥ-y-th",
+    "frequency": 29,
+    "part": "nouns",
+    "reference": [
+      2,
+      58
+    ]
+  },
+  {
+    "id": "jund",
+    "arabic": "جُند",
+    "transliteration": "jund",
+    "meaning": "and his hosts",
+    "root": "j-n-d",
+    "frequency": 29,
+    "part": "nouns",
+    "reference": [
+      10,
+      90
+    ]
+  },
+  {
+    "id": "ka>an~",
+    "arabic": "كَأَنَّهُمْ",
+    "transliteration": "kaʾann",
+    "meaning": "as if they (were)",
+    "root": "",
+    "frequency": 29,
+    "part": "particles",
+    "reference": [
+      52,
+      24
+    ]
+  },
+  {
+    "id": "naba>",
+    "arabic": "نَبَأ",
+    "transliteration": "nabaʾ",
+    "meaning": "(the) news",
+    "root": "n-b-a",
+    "frequency": 29,
+    "part": "nouns",
+    "reference": [
+      3,
+      44
+    ]
+  },
+  {
+    "id": "rajul",
+    "arabic": "رَجُل",
+    "transliteration": "rajul",
+    "meaning": "a man",
+    "root": "r-j-l",
+    "frequency": 29,
+    "part": "nouns",
+    "reference": [
+      4,
+      12
+    ]
+  },
+  {
+    "id": "riyH",
+    "arabic": "رِيح",
+    "transliteration": "riyḥ",
+    "meaning": "the winds",
+    "root": "r-w-ḥ",
+    "frequency": 29,
+    "part": "nouns",
+    "reference": [
+      7,
+      57
+    ]
+  },
+  {
+    "id": "*ur~iy~ap",
+    "arabic": "ذُرِّيَّة",
+    "transliteration": "dhurriyyah",
+    "meaning": "their offspring",
+    "root": "dh-r-r",
+    "frequency": 28,
+    "part": "nouns",
+    "reference": [
+      36,
+      41
+    ]
+  },
+  {
+    "id": ">aSobaHa",
+    "arabic": "أَصْبَحَ",
+    "transliteration": "ʾaṣbaḥa",
+    "meaning": "to become",
+    "root": "ṣ-b-ḥ",
+    "frequency": 28,
+    "part": "verbs",
+    "reference": [
+      7,
+      78
+    ]
+  },
+  {
+    "id": ">aSolaHa",
+    "arabic": "أَصْلَحَ",
+    "transliteration": "ʾaṣlaḥa",
+    "meaning": "to correct, to reform, to improve, to make peace",
+    "root": "ṣ-l-ḥ",
+    "frequency": 28,
+    "part": "verbs",
+    "reference": [
+      5,
+      39
+    ]
+  },
+  {
+    "id": ">abadFA",
+    "arabic": "أَبَدًا",
+    "transliteration": "ʾabadanā",
+    "meaning": "forever, ever",
+    "root": "a-b-d",
+    "frequency": 28,
+    "part": "particles",
+    "reference": [
+      4,
+      57
+    ]
+  },
+  {
+    "id": ">agonato",
+    "arabic": "أَغْنَتْ",
+    "transliteration": "ʾaghnat",
+    "meaning": "will avail",
+    "root": "gh-n-y",
+    "frequency": 28,
+    "part": "verbs",
+    "reference": [
+      3,
+      10
+    ]
+  },
+  {
+    "id": ">an~aY`",
+    "arabic": "أَنَّىٰ",
+    "transliteration": "ʾannaāā",
+    "meaning": "How",
+    "root": "a-n-y",
+    "frequency": 28,
+    "part": "particles",
+    "reference": [
+      2,
+      247
+    ]
+  },
+  {
+    "id": "Hadiyv",
+    "arabic": "حَدِيث",
+    "transliteration": "ḥadiyth",
+    "meaning": "statement",
+    "root": "ḥ-d-th",
+    "frequency": 28,
+    "part": "nouns",
+    "reference": [
+      7,
+      185
+    ]
+  },
+  {
+    "id": "Hasanap",
+    "arabic": "حَسَنَة",
+    "transliteration": "ḥasanah",
+    "meaning": "good,",
+    "root": "ḥ-s-n",
+    "frequency": 28,
+    "part": "nouns",
+    "reference": [
+      2,
+      201
+    ]
+  },
+  {
+    "id": "kalimap",
+    "arabic": "كَلِمَة",
+    "transliteration": "kalimah",
+    "meaning": "(the) word",
+    "root": "k-l-m",
+    "frequency": 28,
+    "part": "nouns",
+    "reference": [
+      6,
+      115
+    ]
+  },
+  {
+    "id": "maSiyr",
+    "arabic": "مَصِير",
+    "transliteration": "maṣiyr",
+    "meaning": "(is) the destination.",
+    "root": "ṣ-y-r",
+    "frequency": 28,
+    "part": "nouns",
+    "reference": [
+      2,
+      126
+    ]
+  },
+  {
+    "id": "masojid",
+    "arabic": "مَسْجِد",
+    "transliteration": "masjid",
+    "meaning": "Al-Masjid",
+    "root": "s-j-d",
+    "frequency": 28,
+    "part": "nouns",
+    "reference": [
+      2,
+      191
+    ]
+  },
+  {
+    "id": "m~agofirap",
+    "arabic": "مَّغْفِرَة",
+    "transliteration": "mmaghfirah",
+    "meaning": "(is) forgiveness",
+    "root": "gh-f-r",
+    "frequency": 28,
+    "part": "nouns",
+    "reference": [
+      3,
+      136
+    ]
+  },
+  {
+    "id": "rijaAl",
+    "arabic": "رِجَال",
+    "transliteration": "rijaāl",
+    "meaning": "men",
+    "root": "r-j-l",
+    "frequency": 28,
+    "part": "nouns",
+    "reference": [
+      4,
+      1
+    ]
+  },
+  {
+    "id": "r~aHima",
+    "arabic": "رَّحِمَ",
+    "transliteration": "rraḥima",
+    "meaning": "to have mercy",
+    "root": "r-ḥ-m",
+    "frequency": 28,
+    "part": "verbs",
+    "reference": [
+      3,
+      132
+    ]
+  },
+  {
+    "id": "siHor",
+    "arabic": "سِحْر",
+    "transliteration": "siḥr",
+    "meaning": "(is) a magic",
+    "root": "s-ḥ-r",
+    "frequency": 28,
+    "part": "nouns",
+    "reference": [
+      27,
+      13
+    ]
+  },
+  {
+    "id": "{sotajaAba",
+    "arabic": "ٱسْتَجَابَ",
+    "transliteration": "astajaāba",
+    "meaning": "to answer, to respond",
+    "root": "j-w-b",
+    "frequency": 28,
+    "part": "verbs",
+    "reference": [
+      6,
+      36
+    ]
+  },
+  {
+    "id": ">afolaHa",
+    "arabic": "أَفْلَحَ",
+    "transliteration": "ʾaflaḥa",
+    "meaning": "to succeed",
+    "root": "f-l-ḥ",
+    "frequency": 27,
+    "part": "verbs",
+    "reference": [
+      2,
+      189
+    ]
+  },
+  {
+    "id": "EaSaA",
+    "arabic": "عَصَا",
+    "transliteration": "ʿaṣaā",
+    "meaning": "to disobey",
+    "root": "ʿ-ṣ-y",
+    "frequency": 27,
+    "part": "verbs",
+    "reference": [
+      2,
+      61
+    ]
+  },
+  {
+    "id": "EafaA",
+    "arabic": "عَفَا",
+    "transliteration": "ʿafaā",
+    "meaning": "to forgive, to pardon",
+    "root": "ʿ-f-w",
+    "frequency": 27,
+    "part": "verbs",
+    "reference": [
+      4,
+      99
+    ]
+  },
+  {
+    "id": "baAb",
+    "arabic": "بَاب",
+    "transliteration": "baāb",
+    "meaning": "(the) gates",
+    "root": "b-w-b",
+    "frequency": 27,
+    "part": "nouns",
+    "reference": [
+      16,
+      29
+    ]
+  },
+  {
+    "id": "ga`fil",
+    "arabic": "غَٰفِل",
+    "transliteration": "ghaāfil",
+    "meaning": "unaware",
+    "root": "gh-f-l",
+    "frequency": 27,
+    "part": "nouns",
+    "reference": [
+      2,
+      74
+    ]
+  },
+  {
+    "id": "ja`hada",
+    "arabic": "جَٰهَدَ",
+    "transliteration": "jaāhada",
+    "meaning": "to strive",
+    "root": "j-h-d",
+    "frequency": 27,
+    "part": "verbs",
+    "reference": [
+      8,
+      72
+    ]
+  },
+  {
+    "id": "kaAfir",
+    "arabic": "كَافِر",
+    "transliteration": "kaāfir",
+    "meaning": "the disbelievers",
+    "root": "k-f-r",
+    "frequency": 27,
+    "part": "nouns",
+    "reference": [
+      9,
+      73
+    ]
+  },
+  {
+    "id": "luwT",
+    "arabic": "لُوطٍ",
+    "transliteration": "luwṭ",
+    "meaning": "(of) Lut",
+    "root": "",
+    "frequency": 27,
+    "part": "nouns",
+    "reference": [
+      11,
+      89
+    ]
+  },
+  {
+    "id": "muna`fiquwn",
+    "arabic": "مُنَٰفِقُون",
+    "transliteration": "munaāfiquwn",
+    "meaning": "the hypocrites",
+    "root": "n-f-q",
+    "frequency": 27,
+    "part": "nouns",
+    "reference": [
+      4,
+      61
+    ]
+  },
+  {
+    "id": "m~akaAn",
+    "arabic": "مَّكَان",
+    "transliteration": "mmakaān",
+    "meaning": "a place",
+    "root": "k-w-n",
+    "frequency": 27,
+    "part": "nouns",
+    "reference": [
+      22,
+      31
+    ]
+  },
+  {
+    "id": "qad~ama",
+    "arabic": "قَدَّمَ",
+    "transliteration": "qaddama",
+    "meaning": "to send forth, to offer",
+    "root": "q-d-m",
+    "frequency": 27,
+    "part": "verbs",
+    "reference": [
+      18,
+      57
+    ]
+  },
+  {
+    "id": "qamar",
+    "arabic": "قَمَر",
+    "transliteration": "qamar",
+    "meaning": "and the moon",
+    "root": "q-m-r",
+    "frequency": 27,
+    "part": "nouns",
+    "reference": [
+      6,
+      96
+    ]
+  },
+  {
+    "id": "sawaA^'",
+    "arabic": "سَوَآء",
+    "transliteration": "sawaāʾ",
+    "meaning": "(It is) same",
+    "root": "s-w-y",
+    "frequency": 27,
+    "part": "nouns",
+    "reference": [
+      7,
+      193
+    ]
+  },
+  {
+    "id": "yuwsuf",
+    "arabic": "يُوسُفَ",
+    "transliteration": "yuwsuf",
+    "meaning": "Yusuf",
+    "root": "",
+    "frequency": 27,
+    "part": "nouns",
+    "reference": [
+      12,
+      4
+    ]
+  },
+  {
+    "id": "'aAl",
+    "arabic": "ءَال",
+    "transliteration": "ʾaāl",
+    "meaning": "(the) people",
+    "root": "a-w-l",
+    "frequency": 26,
+    "part": "nouns",
+    "reference": [
+      2,
+      49
+    ]
+  },
+  {
+    "id": ">ajomaEiyn",
+    "arabic": "أَجْمَعِين",
+    "transliteration": "ʾajmaʿiyn",
+    "meaning": "all.",
+    "root": "j-m-ʿ",
+    "frequency": 26,
+    "part": "nouns",
+    "reference": [
+      7,
+      18
+    ]
+  },
+  {
+    "id": "ba`Til",
+    "arabic": "بَٰطِل",
+    "transliteration": "baāṭil",
+    "meaning": "the falsehood",
+    "root": "b-ṭ-l",
+    "frequency": 26,
+    "part": "nouns",
+    "reference": [
+      17,
+      81
+    ]
+  },
+  {
+    "id": "jaHiym",
+    "arabic": "جَحِيم",
+    "transliteration": "jaḥiym",
+    "meaning": "(of) the Hellfire.",
+    "root": "j-ḥ-m",
+    "frequency": 26,
+    "part": "nouns",
+    "reference": [
+      5,
+      10
+    ]
+  },
+  {
+    "id": "kayod",
+    "arabic": "كَيْد",
+    "transliteration": "kayd",
+    "meaning": "their plot",
+    "root": "k-y-d",
+    "frequency": 26,
+    "part": "nouns",
+    "reference": [
+      3,
+      120
+    ]
+  },
+  {
+    "id": "maA*aA",
+    "arabic": "مَاذَا",
+    "transliteration": "maādhaā",
+    "meaning": "what",
+    "root": "",
+    "frequency": 26,
+    "part": "particles",
+    "reference": [
+      2,
+      26
+    ]
+  },
+  {
+    "id": "qariyb",
+    "arabic": "قَرِيب",
+    "transliteration": "qariyb",
+    "meaning": "near.",
+    "root": "q-r-b",
+    "frequency": 26,
+    "part": "nouns",
+    "reference": [
+      2,
+      186
+    ]
+  },
+  {
+    "id": "vamuwd",
+    "arabic": "ثَمُودُ",
+    "transliteration": "thamuwd",
+    "meaning": "Thamud",
+    "root": "",
+    "frequency": 26,
+    "part": "nouns",
+    "reference": [
+      7,
+      73
+    ]
+  },
+  {
+    "id": "xawof",
+    "arabic": "خَوْف",
+    "transliteration": "khawf",
+    "meaning": "fear",
+    "root": "kh-w-f",
+    "frequency": 26,
+    "part": "nouns",
+    "reference": [
+      2,
+      38
+    ]
+  },
+  {
+    "id": "zay~ana",
+    "arabic": "زَيَّنَ",
+    "transliteration": "zayyana",
+    "meaning": "to make fair-seeming",
+    "root": "z-y-n",
+    "frequency": 26,
+    "part": "verbs",
+    "reference": [
+      2,
+      212
+    ]
+  },
+  {
+    "id": "{mora>at",
+    "arabic": "ٱمْرَأَت",
+    "transliteration": "amraʾat",
+    "meaning": "(the) wife",
+    "root": "m-r-a",
+    "frequency": 26,
+    "part": "nouns",
+    "reference": [
+      3,
+      35
+    ]
+  },
+  {
+    "id": "A^dam",
+    "arabic": "ءَادَمَ",
+    "transliteration": "ādam",
+    "meaning": "Adam",
+    "root": "",
+    "frequency": 25,
+    "part": "nouns",
+    "reference": [
+      7,
+      26
+    ]
+  },
+  {
+    "id": "EiysaY",
+    "arabic": "عِيسَى",
+    "transliteration": "ʿiysaā",
+    "meaning": "Isa,",
+    "root": "",
+    "frequency": 25,
+    "part": "nouns",
+    "reference": [
+      2,
+      87
+    ]
+  },
+  {
+    "id": "ba>os",
+    "arabic": "بَأْس",
+    "transliteration": "baʾs",
+    "meaning": "Our punishment",
+    "root": "b-a-s",
+    "frequency": 25,
+    "part": "nouns",
+    "reference": [
+      7,
+      4
+    ]
+  },
+  {
+    "id": "baEiyd",
+    "arabic": "بَعِيد",
+    "transliteration": "baʿiyd",
+    "meaning": "far.",
+    "root": "b-ʿ-d",
+    "frequency": 25,
+    "part": "nouns",
+    "reference": [
+      2,
+      176
+    ]
+  },
+  {
+    "id": "bagaY`",
+    "arabic": "بَغَىٰ",
+    "transliteration": "baghaāā",
+    "meaning": "to seek, to oppress",
+    "root": "b-gh-y",
+    "frequency": 25,
+    "part": "verbs",
+    "reference": [
+      3,
+      83
+    ]
+  },
+  {
+    "id": "ja`dalu",
+    "arabic": "جَٰدَلُ",
+    "transliteration": "jaādalu",
+    "meaning": "to argue, to dispute",
+    "root": "j-d-l",
+    "frequency": 25,
+    "part": "verbs",
+    "reference": [
+      13,
+      13
+    ]
+  },
+  {
+    "id": "junaAH",
+    "arabic": "جُنَاح",
+    "transliteration": "junaāḥ",
+    "meaning": "blame",
+    "root": "j-n-ḥ",
+    "frequency": 25,
+    "part": "nouns",
+    "reference": [
+      2,
+      158
+    ]
+  },
+  {
+    "id": "lisaAn",
+    "arabic": "لِسَان",
+    "transliteration": "lisaān",
+    "meaning": "their tongues",
+    "root": "l-s-n",
+    "frequency": 25,
+    "part": "nouns",
+    "reference": [
+      3,
+      78
+    ]
+  },
+  {
+    "id": "m~iyva`q",
+    "arabic": "مِّيثَٰق",
+    "transliteration": "mmiythaāq",
+    "meaning": "your covenant",
+    "root": "w-th-q",
+    "frequency": 25,
+    "part": "nouns",
+    "reference": [
+      2,
+      63
+    ]
+  },
+  {
+    "id": "qadara",
+    "arabic": "قَدَرَ",
+    "transliteration": "qadara",
+    "meaning": "to restrict, to control, to have power",
+    "root": "q-d-r",
+    "frequency": 25,
+    "part": "verbs",
+    "reference": [
+      13,
+      26
+    ]
+  },
+  {
+    "id": "xalaA",
+    "arabic": "خَلَا",
+    "transliteration": "khalaā",
+    "meaning": "to pass away",
+    "root": "kh-l-w",
+    "frequency": 25,
+    "part": "verbs",
+    "reference": [
+      2,
+      214
+    ]
+  },
+  {
+    "id": "ya$oEuru",
+    "arabic": "يَشْعُرُ",
+    "transliteration": "yashʿuru",
+    "meaning": "to perceive, to realize",
+    "root": "sh-ʿ-r",
+    "frequency": 25,
+    "part": "verbs",
+    "reference": [
+      2,
+      154
+    ]
+  },
+  {
+    "id": "<iy~aA",
+    "arabic": "إِيَّاهُ",
+    "transliteration": "ʾiyyaā",
+    "meaning": "Him Alone",
+    "root": "",
+    "frequency": 24,
+    "part": "particles",
+    "reference": [
+      6,
+      41
+    ]
+  },
+  {
+    "id": ">akobar",
+    "arabic": "أَكْبَر",
+    "transliteration": "ʾakbar",
+    "meaning": "(is) greater",
+    "root": "k-b-r",
+    "frequency": 24,
+    "part": "nouns",
+    "reference": [
+      2,
+      217
+    ]
+  },
+  {
+    "id": ">unvaY`",
+    "arabic": "أُنثَىٰ",
+    "transliteration": "ʾunthaāā",
+    "meaning": "female",
+    "root": "a-n-th",
+    "frequency": 24,
+    "part": "nouns",
+    "reference": [
+      3,
+      195
+    ]
+  },
+  {
+    "id": "EaAd2",
+    "arabic": "عَاد2",
+    "transliteration": "ʿaād2",
+    "meaning": "and Aad",
+    "root": "ʿ-w-d",
+    "frequency": 24,
+    "part": "nouns",
+    "reference": [
+      14,
+      9
+    ]
+  },
+  {
+    "id": "Hay~",
+    "arabic": "حَيّ",
+    "transliteration": "ḥayy",
+    "meaning": "the living",
+    "root": "ḥ-y-y",
+    "frequency": 24,
+    "part": "nouns",
+    "reference": [
+      3,
+      27
+    ]
+  },
+  {
+    "id": "TaA^}ifap",
+    "arabic": "طَآئِفَة",
+    "transliteration": "ṭaāʾifah",
+    "meaning": "a group",
+    "root": "ṭ-w-f",
+    "frequency": 24,
+    "part": "nouns",
+    "reference": [
+      3,
+      69
+    ]
+  },
+  {
+    "id": "TaEaAm",
+    "arabic": "طَعَام",
+    "transliteration": "ṭaʿaām",
+    "meaning": "food",
+    "root": "ṭ-ʿ-m",
+    "frequency": 24,
+    "part": "nouns",
+    "reference": [
+      2,
+      61
+    ]
+  },
+  {
+    "id": "ganiY~",
+    "arabic": "غَنِىّ",
+    "transliteration": "ghaniāā",
+    "meaning": "(is) Free of need,",
+    "root": "gh-n-y",
+    "frequency": 24,
+    "part": "nouns",
+    "reference": [
+      22,
+      64
+    ]
+  },
+  {
+    "id": "kaAda",
+    "arabic": "كَادَ",
+    "transliteration": "kaāda",
+    "meaning": "to be near, to nearly do, to almost do",
+    "root": "k-w-d",
+    "frequency": 24,
+    "part": "verbs",
+    "reference": [
+      2,
+      20
+    ]
+  },
+  {
+    "id": "liqaA^'",
+    "arabic": "لِقَآء",
+    "transliteration": "liqaāʾ",
+    "meaning": "in (the) meeting",
+    "root": "l-q-y",
+    "frequency": 24,
+    "part": "nouns",
+    "reference": [
+      6,
+      31
+    ]
+  },
+  {
+    "id": "tawaf~aY`",
+    "arabic": "تَوَفَّىٰ",
+    "transliteration": "tawaffaāā",
+    "meaning": "to pass away, to die",
+    "root": "w-f-y",
+    "frequency": 24,
+    "part": "verbs",
+    "reference": [
+      10,
+      46
+    ]
+  },
+  {
+    "id": "wakiyl",
+    "arabic": "وَكِيل",
+    "transliteration": "wakiyl",
+    "meaning": "a Guardian.",
+    "root": "w-k-l",
+    "frequency": 24,
+    "part": "nouns",
+    "reference": [
+      6,
+      102
+    ]
+  },
+  {
+    "id": "waraA^'",
+    "arabic": "وَرَآء",
+    "transliteration": "waraāʾ",
+    "meaning": "behind",
+    "root": "w-r-y",
+    "frequency": 24,
+    "part": "particles",
+    "reference": [
+      2,
+      101
+    ]
+  },
+  {
+    "id": "$aha`dap",
+    "arabic": "شَهَٰدَة",
+    "transliteration": "shahaādah",
+    "meaning": "and the witnessed,",
+    "root": "sh-h-d",
+    "frequency": 23,
+    "part": "nouns",
+    "reference": [
+      13,
+      9
+    ]
+  },
+  {
+    "id": "*aA",
+    "arabic": "ذَا",
+    "transliteration": "dhaā",
+    "meaning": "(of)",
+    "root": "",
+    "frequency": 23,
+    "part": "nouns",
+    "reference": [
+      5,
+      106
+    ]
+  },
+  {
+    "id": "*ikoraY`",
+    "arabic": "ذِكْرَىٰ",
+    "transliteration": "dhikraāā",
+    "meaning": "and a reminder",
+    "root": "dh-k-r",
+    "frequency": 23,
+    "part": "nouns",
+    "reference": [
+      7,
+      2
+    ]
+  },
+  {
+    "id": "<im~aA",
+    "arabic": "وَإِمَّا",
+    "transliteration": "ʾimmaā",
+    "meaning": "or",
+    "root": "",
+    "frequency": 23,
+    "part": "particles",
+    "reference": [
+      9,
+      106
+    ]
+  },
+  {
+    "id": ">a*ina",
+    "arabic": "أَذِنَ",
+    "transliteration": "ʾadhina",
+    "meaning": "to permit",
+    "root": "a-dh-n",
+    "frequency": 23,
+    "part": "verbs",
+    "reference": [
+      12,
+      80
+    ]
+  },
+  {
+    "id": ">anjaY`",
+    "arabic": "أَنجَىٰ",
+    "transliteration": "ʾanjaāā",
+    "meaning": "to save",
+    "root": "n-j-w",
+    "frequency": 23,
+    "part": "verbs",
+    "reference": [
+      7,
+      72
+    ]
+  },
+  {
+    "id": "Zuluma`t",
+    "arabic": "ظُلُمَٰت",
+    "transliteration": "ẓulumaāt",
+    "meaning": "the darkness[es]",
+    "root": "ẓ-l-m",
+    "frequency": 23,
+    "part": "nouns",
+    "reference": [
+      6,
+      1
+    ]
+  },
+  {
+    "id": "bad~ala",
+    "arabic": "بَدَّلَ",
+    "transliteration": "baddala",
+    "meaning": "to change",
+    "root": "b-d-l",
+    "frequency": 23,
+    "part": "verbs",
+    "reference": [
+      2,
+      59
+    ]
+  },
+  {
+    "id": "fatanu",
+    "arabic": "فَتَنُ",
+    "transliteration": "fatanu",
+    "meaning": "to persecute, to test, to try",
+    "root": "f-t-n",
+    "frequency": 23,
+    "part": "verbs",
+    "reference": [
+      38,
+      34
+    ]
+  },
+  {
+    "id": "fulok",
+    "arabic": "فُلْك",
+    "transliteration": "fulk",
+    "meaning": "the ships",
+    "root": "f-l-k",
+    "frequency": 23,
+    "part": "nouns",
+    "reference": [
+      10,
+      22
+    ]
+  },
+  {
+    "id": "laEana",
+    "arabic": "لَعَنَ",
+    "transliteration": "laʿana",
+    "meaning": "to curse",
+    "root": "l-ʿ-n",
+    "frequency": 23,
+    "part": "verbs",
+    "reference": [
+      2,
+      88
+    ]
+  },
+  {
+    "id": "misokiyn",
+    "arabic": "مِسْكِين",
+    "transliteration": "miskiyn",
+    "meaning": "and the needy",
+    "root": "s-k-n",
+    "frequency": 23,
+    "part": "nouns",
+    "reference": [
+      4,
+      36
+    ]
+  },
+  {
+    "id": "qaron",
+    "arabic": "قَرْن",
+    "transliteration": "qarn",
+    "meaning": "the generations",
+    "root": "q-r-n",
+    "frequency": 23,
+    "part": "nouns",
+    "reference": [
+      10,
+      13
+    ]
+  },
+  {
+    "id": "saAjid",
+    "arabic": "سَاجِد",
+    "transliteration": "saājid",
+    "meaning": "prostrating",
+    "root": "s-j-d",
+    "frequency": 23,
+    "part": "nouns",
+    "reference": [
+      16,
+      48
+    ]
+  },
+  {
+    "id": "saboE",
+    "arabic": "سَبْع",
+    "transliteration": "sabʿ",
+    "meaning": "seven",
+    "root": "s-b-ʿ",
+    "frequency": 23,
+    "part": "nouns",
+    "reference": [
+      2,
+      29
+    ]
+  },
+  {
+    "id": "yatiym",
+    "arabic": "يَتِيم",
+    "transliteration": "yatiym",
+    "meaning": "and the orphans,",
+    "root": "y-t-m",
+    "frequency": 23,
+    "part": "nouns",
+    "reference": [
+      2,
+      177
+    ]
+  },
+  {
+    "id": ">a*aAqa",
+    "arabic": "أَذَاقَ",
+    "transliteration": "ʾadhaāqa",
+    "meaning": "to cause taste",
+    "root": "dh-w-q",
+    "frequency": 22,
+    "part": "verbs",
+    "reference": [
+      22,
+      25
+    ]
+  },
+  {
+    "id": ">asolama",
+    "arabic": "أَسْلَمَ",
+    "transliteration": "ʾaslama",
+    "meaning": "to submit",
+    "root": "s-l-m",
+    "frequency": 22,
+    "part": "verbs",
+    "reference": [
+      2,
+      112
+    ]
+  },
+  {
+    "id": "balaY`",
+    "arabic": "بَلَىٰ",
+    "transliteration": "balaāā",
+    "meaning": "\"Yes,",
+    "root": "",
+    "frequency": 22,
+    "part": "particles",
+    "reference": [
+      6,
+      30
+    ]
+  },
+  {
+    "id": "bar~",
+    "arabic": "بَرّ",
+    "transliteration": "barr",
+    "meaning": "the land",
+    "root": "b-r-r",
+    "frequency": 22,
+    "part": "nouns",
+    "reference": [
+      6,
+      59
+    ]
+  },
+  {
+    "id": "duEaA^'",
+    "arabic": "دُعَآء",
+    "transliteration": "duʿaāʾ",
+    "meaning": "the call",
+    "root": "d-ʿ-w",
+    "frequency": 22,
+    "part": "nouns",
+    "reference": [
+      21,
+      45
+    ]
+  },
+  {
+    "id": "jamaEa",
+    "arabic": "جَمَعَ",
+    "transliteration": "jamaʿa",
+    "meaning": "to gather, to collect",
+    "root": "j-m-ʿ",
+    "frequency": 22,
+    "part": "verbs",
+    "reference": [
+      3,
+      157
+    ]
+  },
+  {
+    "id": "jin~",
+    "arabic": "جِنّ",
+    "transliteration": "jinn",
+    "meaning": "the jinn",
+    "root": "j-n-n",
+    "frequency": 22,
+    "part": "nouns",
+    "reference": [
+      7,
+      38
+    ]
+  },
+  {
+    "id": "ma>owaY`",
+    "arabic": "مَأْوَىٰ",
+    "transliteration": "maʾwaāā",
+    "meaning": "and his abode",
+    "root": "a-w-y",
+    "frequency": 22,
+    "part": "nouns",
+    "reference": [
+      3,
+      162
+    ]
+  },
+  {
+    "id": "makara",
+    "arabic": "مَكَرَ",
+    "transliteration": "makara",
+    "meaning": "to plot, to scheme, to plan",
+    "root": "m-k-r",
+    "frequency": 22,
+    "part": "verbs",
+    "reference": [
+      8,
+      30
+    ]
+  },
+  {
+    "id": "m~u&omina`t",
+    "arabic": "مُّؤْمِنَٰت",
+    "transliteration": "mmuʾminaāt",
+    "meaning": "and the believing women,",
+    "root": "a-m-n",
+    "frequency": 22,
+    "part": "nouns",
+    "reference": [
+      9,
+      71
+    ]
+  },
+  {
+    "id": "naSor",
+    "arabic": "نَصْر",
+    "transliteration": "naṣr",
+    "meaning": "with His help",
+    "root": "n-ṣ-r",
+    "frequency": 22,
+    "part": "nouns",
+    "reference": [
+      3,
+      13
+    ]
+  },
+  {
+    "id": "rafaEa",
+    "arabic": "رَفَعَ",
+    "transliteration": "rafaʿa",
+    "meaning": "to raise",
+    "root": "r-f-ʿ",
+    "frequency": 22,
+    "part": "verbs",
+    "reference": [
+      2,
+      63
+    ]
+  },
+  {
+    "id": "sa`Hir",
+    "arabic": "سَٰحِر",
+    "transliteration": "saāḥir",
+    "meaning": "the magicians",
+    "root": "s-ḥ-r",
+    "frequency": 22,
+    "part": "nouns",
+    "reference": [
+      7,
+      113
+    ]
+  },
+  {
+    "id": "samoE",
+    "arabic": "سَمْع",
+    "transliteration": "samʿ",
+    "meaning": "the hearing",
+    "root": "s-m-ʿ",
+    "frequency": 22,
+    "part": "nouns",
+    "reference": [
+      10,
+      31
+    ]
+  },
+  {
+    "id": "sax~ara",
+    "arabic": "سَخَّرَ",
+    "transliteration": "sakhkhara",
+    "meaning": "to subject, to impose",
+    "root": "s-kh-r",
+    "frequency": 22,
+    "part": "verbs",
+    "reference": [
+      13,
+      2
+    ]
+  },
+  {
+    "id": "say~i}ap",
+    "arabic": "سَيِّئَة",
+    "transliteration": "sayyiʾah",
+    "meaning": "the evil",
+    "root": "s-w-a",
+    "frequency": 22,
+    "part": "nouns",
+    "reference": [
+      13,
+      6
+    ]
+  },
+  {
+    "id": "wahaba",
+    "arabic": "وَهَبَ",
+    "transliteration": "wahaba",
+    "meaning": "to grant, to bestow",
+    "root": "w-h-b",
+    "frequency": 22,
+    "part": "verbs",
+    "reference": [
+      6,
+      84
+    ]
+  },
+  {
+    "id": "xalof",
+    "arabic": "خَلْف",
+    "transliteration": "khalf",
+    "meaning": "behind them",
+    "root": "kh-l-f",
+    "frequency": 22,
+    "part": "nouns",
+    "reference": [
+      7,
+      17
+    ]
+  },
+  {
+    "id": "yarojuwA@",
+    "arabic": "يَرْجُوا۟",
+    "transliteration": "yarjuwā@",
+    "meaning": "to hope, to expect, to desire",
+    "root": "r-j-w",
+    "frequency": 22,
+    "part": "verbs",
+    "reference": [
+      10,
+      15
+    ]
+  },
+  {
+    "id": "$aAhid",
+    "arabic": "شَاهِد",
+    "transliteration": "shaāhid",
+    "meaning": "the witnesses.",
+    "root": "sh-h-d",
+    "frequency": 21,
+    "part": "nouns",
+    "reference": [
+      5,
+      83
+    ]
+  },
+  {
+    "id": "$ahor",
+    "arabic": "شَهْر",
+    "transliteration": "shahr",
+    "meaning": "months",
+    "root": "sh-h-r",
+    "frequency": 21,
+    "part": "nouns",
+    "reference": [
+      2,
+      234
+    ]
+  },
+  {
+    "id": ">aEomaY`",
+    "arabic": "أَعْمَىٰ",
+    "transliteration": "ʾaʿmaāā",
+    "meaning": "the blind",
+    "root": "ʿ-m-y",
+    "frequency": 21,
+    "part": "nouns",
+    "reference": [
+      6,
+      50
+    ]
+  },
+  {
+    "id": ">aHosana",
+    "arabic": "أَحْسَنَ",
+    "transliteration": "ʾaḥsana",
+    "meaning": "to do good",
+    "root": "ḥ-s-n",
+    "frequency": 21,
+    "part": "verbs",
+    "reference": [
+      10,
+      26
+    ]
+  },
+  {
+    "id": ">amaAta",
+    "arabic": "أَمَاتَ",
+    "transliteration": "ʾamaāta",
+    "meaning": "to cause death",
+    "root": "m-w-t",
+    "frequency": 21,
+    "part": "verbs",
+    "reference": [
+      3,
+      156
+    ]
+  },
+  {
+    "id": "Hasan",
+    "arabic": "حَسَن",
+    "transliteration": "ḥasan",
+    "meaning": "good,",
+    "root": "ḥ-s-n",
+    "frequency": 21,
+    "part": "nouns",
+    "reference": [
+      2,
+      245
+    ]
+  },
+  {
+    "id": "Tay~iba`t",
+    "arabic": "طَيِّبَٰت",
+    "transliteration": "ṭayyibaāt",
+    "meaning": "(the) good things",
+    "root": "ṭ-y-b",
+    "frequency": 21,
+    "part": "nouns",
+    "reference": [
+      2,
+      57
+    ]
+  },
+  {
+    "id": "Zan~",
+    "arabic": "ظَنّ",
+    "transliteration": "ẓann",
+    "meaning": "the assumption",
+    "root": "ẓ-n-n",
+    "frequency": 21,
+    "part": "nouns",
+    "reference": [
+      10,
+      36
+    ]
+  },
+  {
+    "id": "kam",
+    "arabic": "كَمْ",
+    "transliteration": "kam",
+    "meaning": "And how many",
+    "root": "",
+    "frequency": 21,
+    "part": "particles",
+    "reference": [
+      7,
+      4
+    ]
+  },
+  {
+    "id": "katama",
+    "arabic": "كَتَمَ",
+    "transliteration": "katama",
+    "meaning": "to conceal, to hide",
+    "root": "k-t-m",
+    "frequency": 21,
+    "part": "verbs",
+    "reference": [
+      2,
+      159
+    ]
+  },
+  {
+    "id": "mufosid",
+    "arabic": "مُفْسِد",
+    "transliteration": "mufsid",
+    "meaning": "(of) the corrupters.",
+    "root": "f-s-d",
+    "frequency": 21,
+    "part": "nouns",
+    "reference": [
+      7,
+      86
+    ]
+  },
+  {
+    "id": "m~a$a",
+    "arabic": "مَّشَ",
+    "transliteration": "mmasha",
+    "meaning": "to walk",
+    "root": "m-sh-y",
+    "frequency": 21,
+    "part": "verbs",
+    "reference": [
+      24,
+      45
+    ]
+  },
+  {
+    "id": "m~uka*~ibiyn",
+    "arabic": "مُّكَذِّبِين",
+    "transliteration": "mmukadhdhibiyn",
+    "meaning": "to the deniers.",
+    "root": "k-dh-b",
+    "frequency": 21,
+    "part": "nouns",
+    "reference": [
+      77,
+      19
+    ]
+  },
+  {
+    "id": "m~usam~FY",
+    "arabic": "مُّسَمًّى",
+    "transliteration": "mmusammanā",
+    "meaning": "appointed.",
+    "root": "s-m-w",
+    "frequency": 21,
+    "part": "nouns",
+    "reference": [
+      11,
+      3
+    ]
+  },
+  {
+    "id": "naSiyb",
+    "arabic": "نَصِيب",
+    "transliteration": "naṣiyb",
+    "meaning": "a portion",
+    "root": "n-ṣ-b",
+    "frequency": 21,
+    "part": "nouns",
+    "reference": [
+      3,
+      23
+    ]
+  },
+  {
+    "id": "ruwH",
+    "arabic": "رُوح",
+    "transliteration": "ruwḥ",
+    "meaning": "My spirit,",
+    "root": "r-w-ḥ",
+    "frequency": 21,
+    "part": "nouns",
+    "reference": [
+      15,
+      29
+    ]
+  },
+  {
+    "id": "waDaEa",
+    "arabic": "وَضَعَ",
+    "transliteration": "waḍaʿa",
+    "meaning": "to deliver, to give birth",
+    "root": "w-ḍ-ʿ",
+    "frequency": 21,
+    "part": "verbs",
+    "reference": [
+      35,
+      11
+    ]
+  },
+  {
+    "id": "{$otaraY`",
+    "arabic": "ٱشْتَرَىٰ",
+    "transliteration": "ashtaraāā",
+    "meaning": "to buy, to purchase, to exchange",
+    "root": "sh-r-y",
+    "frequency": 21,
+    "part": "verbs",
+    "reference": [
+      2,
+      41
+    ]
+  },
+  {
+    "id": "{sotuhozi}a",
+    "arabic": "ٱسْتُهْزِئَ",
+    "transliteration": "astuhziʾa",
+    "meaning": "to mock, to ridicule",
+    "root": "h-z-a",
+    "frequency": 21,
+    "part": "verbs",
+    "reference": [
+      6,
+      5
+    ]
+  },
+  {
+    "id": ">aEad~a",
+    "arabic": "أَعَدَّ",
+    "transliteration": "ʾaʿadda",
+    "meaning": "to prepare",
+    "root": "ʿ-d-d",
+    "frequency": 20,
+    "part": "verbs",
+    "reference": [
+      2,
+      24
+    ]
+  },
+  {
+    "id": ">aHal~a",
+    "arabic": "أَحَلَّ",
+    "transliteration": "ʾaḥalla",
+    "meaning": "to make lawful",
+    "root": "ḥ-l-l",
+    "frequency": 20,
+    "part": "verbs",
+    "reference": [
+      2,
+      187
+    ]
+  },
+  {
+    "id": ">amina",
+    "arabic": "أَمِنَ",
+    "transliteration": "ʾamina",
+    "meaning": "to feel secure",
+    "root": "a-m-n",
+    "frequency": 20,
+    "part": "verbs",
+    "reference": [
+      2,
+      196
+    ]
+  },
+  {
+    "id": ">an$a>a",
+    "arabic": "أَنشَأَ",
+    "transliteration": "ʾanshaʾa",
+    "meaning": "to produce, to raise",
+    "root": "n-sh-a",
+    "frequency": 20,
+    "part": "verbs",
+    "reference": [
+      6,
+      141
+    ]
+  },
+  {
+    "id": ">aqosamu",
+    "arabic": "أَقْسَمُ",
+    "transliteration": "ʾaqsamu",
+    "meaning": "to swear",
+    "root": "q-s-m",
+    "frequency": 20,
+    "part": "verbs",
+    "reference": [
+      56,
+      75
+    ]
+  },
+  {
+    "id": "Earafa",
+    "arabic": "عَرَفَ",
+    "transliteration": "ʿarafa",
+    "meaning": "to know, to recognize",
+    "root": "ʿ-r-f",
+    "frequency": 20,
+    "part": "verbs",
+    "reference": [
+      2,
+      146
+    ]
+  },
+  {
+    "id": "EiqaAb",
+    "arabic": "عِقَاب",
+    "transliteration": "ʿiqaāb",
+    "meaning": "(in) the penalty.",
+    "root": "ʿ-q-b",
+    "frequency": 20,
+    "part": "nouns",
+    "reference": [
+      8,
+      25
+    ]
+  },
+  {
+    "id": "Hamiym",
+    "arabic": "حَمِيم",
+    "transliteration": "ḥamiym",
+    "meaning": "boiling water",
+    "root": "ḥ-m-m",
+    "frequency": 20,
+    "part": "nouns",
+    "reference": [
+      6,
+      70
+    ]
+  },
+  {
+    "id": "Haq~a",
+    "arabic": "حَقَّ",
+    "transliteration": "ḥaqqa",
+    "meaning": "to justify, to prove true",
+    "root": "ḥ-q-q",
+    "frequency": 20,
+    "part": "verbs",
+    "reference": [
+      36,
+      7
+    ]
+  },
+  {
+    "id": "Hikomap",
+    "arabic": "حِكْمَة",
+    "transliteration": "ḥikmah",
+    "meaning": "and the wisdom",
+    "root": "ḥ-k-m",
+    "frequency": 20,
+    "part": "nouns",
+    "reference": [
+      2,
+      129
+    ]
+  },
+  {
+    "id": "Hizob",
+    "arabic": "حِزْب",
+    "transliteration": "ḥizb",
+    "meaning": "(the) party",
+    "root": "ḥ-z-b",
+    "frequency": 20,
+    "part": "nouns",
+    "reference": [
+      5,
+      56
+    ]
+  },
+  {
+    "id": "SaAbir",
+    "arabic": "صَابِر",
+    "transliteration": "ṣaābir",
+    "meaning": "the patient ones.",
+    "root": "ṣ-b-r",
+    "frequency": 20,
+    "part": "nouns",
+    "reference": [
+      2,
+      153
+    ]
+  },
+  {
+    "id": "Zulom",
+    "arabic": "ظُلْم",
+    "transliteration": "ẓulm",
+    "meaning": "injustice",
+    "root": "ẓ-l-m",
+    "frequency": 20,
+    "part": "nouns",
+    "reference": [
+      3,
+      108
+    ]
+  },
+  {
+    "id": "balawo",
+    "arabic": "بَلَوْ",
+    "transliteration": "balaw",
+    "meaning": "to test",
+    "root": "b-l-w",
+    "frequency": 20,
+    "part": "verbs",
+    "reference": [
+      2,
+      155
+    ]
+  }
+]
