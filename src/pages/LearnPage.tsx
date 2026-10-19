@@ -27,6 +27,7 @@ import AyahReviewCourse from '@/components/learn/AyahReviewCourse';
 
 import HisnAlMuslimCourse from '@/components/learn/HisnAlMuslimCourse';
 import NamesOfAllahCourse from '@/components/learn/NamesOfAllahCourse';
+import QuranWordsCourse from '@/components/learn/QuranWordsCourse';
 import PillarsCourse from '@/components/learn/PillarsCourse';
 import ArticlesOfImanCourse from '@/components/learn/ArticlesOfImanCourse';
 import { Button } from '@/components/ui/button';
@@ -102,6 +103,7 @@ const LearnPage: React.FC = () => {
   
   const [showHisnCourse, setShowHisnCourse] = useState(false);
   const [showNamesCourse, setShowNamesCourse] = useState(false);
+  const [showWordsCourse, setShowWordsCourse] = useState(false);
   const [showPillarsCourse, setShowPillarsCourse] = useState(false);
   const [showImanCourse, setShowImanCourse] = useState(false);
   const [pendingSurah, setPendingSurah] = useState<number | null>(null);
@@ -139,7 +141,7 @@ const LearnPage: React.FC = () => {
     const immersive =
       showPopularVerses || showSurahList || showDhikrCourse || showAlphabetCourse ||
       showWuduCourse || showHarakatCourse || showTajweedCourse || showAyahReview ||
-      showHisnCourse || showNamesCourse || showPillarsCourse || showImanCourse ||
+      showHisnCourse || showNamesCourse || showWordsCourse || showPillarsCourse || showImanCourse ||
       !!practiceMode || showSurahModeSelector || showReviewModeSelector || showModeSelector;
     if (immersive) document.body.dataset.hideBottomNav = '1';
     else delete document.body.dataset.hideBottomNav;
@@ -147,7 +149,7 @@ const LearnPage: React.FC = () => {
   }, [
     showPopularVerses, showSurahList, showDhikrCourse, showAlphabetCourse,
     showWuduCourse, showHarakatCourse, showTajweedCourse, showAyahReview,
-    showHisnCourse, showNamesCourse, showPillarsCourse, showImanCourse,
+    showHisnCourse, showNamesCourse, showWordsCourse, showPillarsCourse, showImanCourse,
     practiceMode, showSurahModeSelector, showReviewModeSelector, showModeSelector,
   ]);
 
@@ -208,6 +210,7 @@ const LearnPage: React.FC = () => {
     { group: 'essentials', title: 'Hisn al-Muslim', subtitle: 'Fortress of the Muslim', badge: '77+ duas', icon: ShieldCheck, onClick: () => setShowHisnCourse(true) },
     { group: 'essentials', title: 'Dhikr & Adhkar', subtitle: 'Daily remembrance with counter', icon: HandHeart, onClick: () => setShowDhikrCourse(true) },
     { group: 'essentials', title: '99 Names of Allah', subtitle: 'Learn & quiz the Beautiful Names', badge: '99', icon: Star, onClick: () => setShowNamesCourse(true) },
+    { group: 'essentials', title: 'Quranic Words', subtitle: '500 words covering most of the Quran', badge: '500', icon: Star, onClick: () => setShowWordsCourse(true) },
     { group: 'essentials', title: 'Learn Wudu', subtitle: 'Step-by-step ablution guide', icon: Droplets, onClick: () => setShowWuduCourse(true) },
     { group: 'essentials', title: '5 Pillars of Islam', subtitle: 'The foundations of Muslim life', badge: '5', icon: Landmark, onClick: () => setShowPillarsCourse(true) },
     { group: 'essentials', title: '6 Articles of Iman', subtitle: 'The pillars of faith', badge: '6', icon: Heart, onClick: () => setShowImanCourse(true) },
@@ -879,6 +882,9 @@ const LearnPage: React.FC = () => {
             )}
             {showHisnCourse && (
               <HisnAlMuslimCourse onClose={() => setShowHisnCourse(false)} />
+            )}
+            {showWordsCourse && (
+              <QuranWordsCourse onClose={() => setShowWordsCourse(false)} />
             )}
             {showNamesCourse && (
               <NamesOfAllahCourse onClose={() => setShowNamesCourse(false)} />
