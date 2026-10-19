@@ -1,3 +1,4 @@
+// @ts-ignore bun test runner types
 import { describe, test, expect } from 'bun:test';
 import { gradeWord, emptyWordsProgress, dueWordIds, wordChoices } from './quranWordsProgress';
 
