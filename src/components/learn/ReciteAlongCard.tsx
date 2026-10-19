@@ -32,14 +32,15 @@ const ReciteAlongCard: React.FC<Props> = ({ surah, ayah, phase, secondsLeft, hid
       const tr = new Map(data.translation.map(a => [a.numberInSurah, a.text] as const));
       const tl = new Map(data.transliteration.map(a => [a.numberInSurah, a.text] as const));
       const m = new Map<number, Row>(data.arabic.map(a => [a.numberInSurah, { plain: a.text, translation: tr.get(a.numberInSurah) || '', transliteration: tl.get(a.numberInSurah) || '' }]));
-      setRows(m);
       if (useTajweed) {
-        const dark = tajweedColorMode === 'dark';
-        const tj = await buildTajweedForSurah(surah, data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text })), { loadFonts: dark ? 'none' : 'await' });
-        if (dark) await ensureColrv2TajweedForSurah(surah, { loadFonts: 'await' });
-        if (!alive || tj.size === 0) return;
-        setRows(prev => { const n = new Map(prev); tj.forEach((html, k) => { const r = n.get(k); if (r) n.set(k, { ...r, tajweed: html }); }); return n; });
+        try {
+          const dark = tajweedColorMode === 'dark';
+          const tj = await buildTajweedForSurah(surah, data.arabic.map(a => ({ verse: a.numberInSurah, text: a.text })), { loadFonts: dark ? 'none' : 'await' });
+          if (dark) await ensureColrv2TajweedForSurah(surah, { loadFonts: 'await' });
+          tj.forEach((html, k) => { const r = m.get(k); if (r) m.set(k, { ...r, tajweed: html }); });
+        } catch { /* fall back to plain text */ }
       }
+      if (alive) setRows(m);
     });
     return () => { alive = false; };
   }, [surah, selectedEdition, fetchSurah, useTajweed, tajweedColorMode]);
