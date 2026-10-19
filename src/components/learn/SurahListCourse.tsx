@@ -78,6 +78,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const stateRef = useRef({ q: playingQueue, loop, activeIdx });
   stateRef.current = { q: playingQueue, loop, activeIdx };
   const lastRangeRef = useRef<typeof rangePlayback>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const playAt = (pid: string, surahs: number[], i: number) => {
     const s = surahMap.get(surahs[i]);
@@ -177,7 +178,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const totalAyahs = (s: number[]) => s.reduce((a, n) => a + (surahMap.get(n)?.numberOfAyahs ?? 0), 0);
 
   return (
-    <div className="fixed inset-0 z-50 bg-background overflow-y-auto scrollbar-none">
+    <div ref={scrollRef} className="fixed inset-0 z-50 bg-background overflow-y-auto scrollbar-none">
       <div className="max-w-lg mx-auto px-4 pt-4 pb-40">
         <div className="flex items-center gap-2 mb-5">
           <button onClick={() => (opened ? (setOpenId(null), setAdding(false)) : onClose())} aria-label="Back" className="w-9 h-9 rounded-full flex items-center justify-center active:bg-muted/40">
@@ -256,7 +257,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 const on = isOpenedPlaying && activeIdx === i;
                 return (
                   <div key={`${n}-${i}`} className={cn('flex items-center gap-2 p-3', on && 'bg-primary/10')}>
-                    <button onClick={() => playAt(opened.id, opened.surahs, i)} className="flex-1 min-w-0 flex items-center gap-3 text-left">
+                    <button onClick={() => { setListExpanded(false); playAt(opened.id, opened.surahs, i); requestAnimationFrame(() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })); }} className="flex-1 min-w-0 flex items-center gap-3 text-left">
                       <span className={cn('w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold tabular-nums shrink-0', on ? 'bg-primary text-primary-foreground' : 'bg-muted/40')}>{s.number}</span>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold truncate">{s.englishName}</p>
