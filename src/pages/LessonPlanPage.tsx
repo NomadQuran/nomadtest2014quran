@@ -28,6 +28,8 @@ import {
 import ShareRecitationDialog from "@/components/social/ShareRecitationDialog";
 import Header from "@/components/layout/Header";
 import SurahPickerSheet from "@/components/surah/SurahPickerSheet";
+import SurahListCourse, { type SmartList } from "@/components/learn/SurahListCourse";
+import { ListMusic } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -103,6 +105,23 @@ const LessonPlanPage: React.FC = () => {
   // ?league=<plan id> focuses a league's shared plan instead of a personal one.
   const { leaguePlans, toggleDay: toggleLeagueDay } = useLeagueLessonPlans();
   const [selectedLeague, setSelectedLeague] = useState<string | null>(searchParams.get("league"));
+
+  const [showPlaylists, setShowPlaylists] = useState(false);
+  const smartLists = useMemo<SmartList[]>(() => {
+    const all = list.filter((p) => surahMap.has(p.surahNumber));
+    const active = all.filter((p) => buildPlanDays(p).some((d) => !d.completed));
+    const learned = all
+      .map((p) => {
+        const done = buildPlanDays(p).filter((d) => d.completed);
+        if (!done.length) return null;
+        return { s: p.surahNumber, from: 1, to: Math.max(...done.map((d) => d.to)) };
+      })
+      .filter((x): x is { s: number; from: number; to: number } => !!x);
+    return [
+      { id: "smart-active", name: "Active plans", hint: "Start a lesson plan to fill this list", items: active.map((p) => ({ s: p.surahNumber, from: 1, to: surahMap.get(p.surahNumber)!.numberOfAyahs })) },
+      { id: "smart-learned", name: "Learned ranges", hint: "Complete a plan day to fill this list", items: learned },
+    ];
+  }, [list]);
 
   // Each screen change is a history step, so back returns to the previous screen.
   const select = (n: number | null) => {
@@ -439,7 +458,21 @@ const LessonPlanPage: React.FC = () => {
                   </Button>
                 ))}
               </div>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowPlaylists(true)}
+                className="card-frosted w-full h-auto mt-2 justify-start gap-3 rounded-xl border-primary/30 p-3 hover:border-primary/60 hover:bg-card/50"
+              >
+                <ListMusic className="w-5 h-5 text-primary" />
+                <span className="text-left">
+                  <span className="block text-sm font-semibold">Playlists &amp; revision</span>
+                  <span className="block text-[11px] text-muted-foreground">Active plans, learned ranges, your playlists</span>
+                </span>
+                <ChevronRight className="w-4 h-4 ml-auto text-muted-foreground" />
+              </Button>
             </div>
+            {showPlaylists && <SurahListCourse title="Playlists & revision" smart={smartLists} onClose={() => setShowPlaylists(false)} />}
 
             {(() => {
               const recentN =

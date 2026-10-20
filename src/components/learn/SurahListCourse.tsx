@@ -16,6 +16,9 @@ const HIDE_KEY = 'surah-list-recite-hidden-v1';
 const DELAY_STEPS = [0, 0, 1, 2, 3, 5, 10];
 
 interface Playlist { id: string; name: string; surahs: number[] }
+export interface QueueItem { s: number; from: number; to: number }
+export interface SmartList { id: string; name: string; hint: string; items: QueueItem[] }
+const toItems = (s: number[]): QueueItem[] => s.map(n => ({ s: n, from: 1, to: surahMap.get(n)?.numberOfAyahs ?? 1 }));
 
 const load = <T,>(k: string, d: T): T => {
   try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; }
@@ -32,7 +35,7 @@ const initialPlaylists = (): Playlist[] => {
   return q.length ? [{ id: `p${Date.now()}`, name: 'My list', surahs: q }] : [];
 };
 
-const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; title?: string }> = ({ onClose, smart = [], title = 'Surah list' }) => {
   const { startRangePlayback, stopRangePlayback, pauseAudio, resumePlayback, isPlaying, isLoading, rangePlayback, playAyah, stopAudio } = useAudio();
   const [playlists, setPlaylists] = useState<Playlist[]>(initialPlaylists);
   const [loop, setLoop] = useState<boolean>(() => load(LOOP_KEY, true));
@@ -73,22 +76,23 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   }, [turnUntil]);
 
   const opened = playlists.find(p => p.id === openId) ?? null;
-  const playingQueue = playlists.find(p => p.id === playingId)?.surahs ?? [];
+  const playingQueue: QueueItem[] = smart.find(p => p.id === playingId)?.items ?? toItems(playlists.find(p => p.id === playingId)?.surahs ?? []);
 
   const stateRef = useRef({ q: playingQueue, loop, activeIdx });
   stateRef.current = { q: playingQueue, loop, activeIdx };
   const lastRangeRef = useRef<typeof rangePlayback>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const playAt = (pid: string, surahs: number[], i: number) => {
-    const s = surahMap.get(surahs[i]);
+  const playAt = (pid: string, items: QueueItem[], i: number) => {
+    const it = items[i];
+    const s = it && surahMap.get(it.s);
     if (!s) return;
     if (delayIdx > 0) requestWakeLock();
     setTurnUntil(null);
     setPlayingId(pid);
     setActiveIdx(i);
     lastRangeRef.current = null;
-    startRangePlayback(s.number, 1, s.number, s.numberOfAyahs, false, 1, 1);
+    startRangePlayback(s.number, it.from, s.number, it.to, false, 1, 1);
   };
 
   useEffect(() => {
@@ -96,17 +100,17 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     lastRangeRef.current = rangePlayback;
     const { q, loop: lp, activeIdx: idx } = stateRef.current;
     if (idx === null) return;
-    if (rangePlayback && rangePlayback.surahNumber !== q[idx]) {
+    if (rangePlayback && rangePlayback.surahNumber !== q[idx]?.s) {
       if (prev) setActiveIdx(null);
       return;
     }
     if (!rangePlayback && prev && prev.current >= prev.end) {
       let next = idx + 1;
       if (next >= q.length) { if (!lp) { setActiveIdx(null); return; } next = 0; }
-      const s = surahMap.get(q[next]);
+      const it = q[next]; const s = it && surahMap.get(it.s);
       if (!s) return;
       setActiveIdx(next);
-      startRangePlayback(s.number, 1, s.number, s.numberOfAyahs, false, 1, 1);
+      startRangePlayback(s.number, it.from, s.number, it.to, false, 1, 1);
     } else if (!rangePlayback && prev) {
       setActiveIdx(null);
     }
@@ -120,7 +124,8 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const togglePlay = () => {
     if (activeIdx !== null && playingId) { if (isPlaying) pauseAudio(); else resumePlayback(); return; }
     const target = opened ?? playlists[0];
-    if (target?.surahs.length) playAt(target.id, target.surahs, 0);
+    if (target?.surahs.length) playAt(target.id, toItems(target.surahs), 0);
+    else if (smart[0]?.items.length) playAt(smart[0].id, smart[0].items, 0);
   };
   const skip = (d: number) => {
     if (!playingId || !playingQueue.length) return;
@@ -174,7 +179,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     return surahList.filter(s => s.englishName.toLowerCase().includes(t) || s.name.includes(search) || String(s.number) === t);
   }, [search]);
 
-  const active = activeIdx !== null ? surahMap.get(playingQueue[activeIdx]) : null;
+  const active = activeIdx !== null ? surahMap.get(playingQueue[activeIdx]?.s ?? 0) : null;
   const totalAyahs = (s: number[]) => s.reduce((a, n) => a + (surahMap.get(n)?.numberOfAyahs ?? 0), 0);
 
   return (
@@ -185,7 +190,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="flex-1 min-w-0">
-            <h1 className="text-lg font-semibold truncate">{opened ? opened.name : 'Surah list'}</h1>
+            <h1 className="text-lg font-semibold truncate">{opened ? opened.name : title}</h1>
             <p className="text-xs text-muted-foreground truncate">
               {opened ? `${opened.surahs.length} surahs · ${totalAyahs(opened.surahs)} ayahs` : 'Your surah playlists'}
             </p>
@@ -197,6 +202,31 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           )}
         </div>
 
+        {!opened && smart.length > 0 && (
+          <div className="mb-5">
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-2 px-1">Smart playlists</p>
+            <div className="space-y-2.5">
+              {smart.map(p => {
+                const on = playingId === p.id && activeIdx !== null;
+                const empty = p.items.length === 0;
+                return (
+                  <div key={p.id} className={cn('card-frosted rounded-2xl border border-border/40 flex items-center gap-3 p-3', on && 'border-primary/50', empty && 'opacity-60')}>
+                    <button disabled={empty} onClick={() => (on ? (isPlaying ? pauseAudio() : resumePlayback()) : playAt(p.id, p.items, 0))}
+                      aria-label={`Play ${p.name}`}
+                      className={cn('w-11 h-11 rounded-full flex items-center justify-center shrink-0', on ? 'bg-primary text-primary-foreground' : 'bg-primary/15 text-primary')}>
+                      {on && isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold truncate">{p.name}</p>
+                      <p className="text-xs text-muted-foreground truncate">{empty ? p.hint : p.items.map(it => `${surahMap.get(it.s)?.englishName ?? it.s}${it.from > 1 || it.to < (surahMap.get(it.s)?.numberOfAyahs ?? 0) ? ` ${it.from}–${it.to}` : ''}`).join(' · ')}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mt-5 -mb-2 px-1">Your playlists</p>
+          </div>
+        )}
         {!opened && (
           <>
             <button onClick={createPlaylist} className="w-full card-frosted rounded-2xl border border-border/40 p-3.5 flex items-center justify-center gap-2 text-sm font-semibold mb-4">
@@ -208,7 +238,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 const on = playingId === p.id && activeIdx !== null;
                 return (
                   <div key={p.id} className={cn('card-frosted rounded-2xl border border-border/40 flex items-center gap-3 p-3', on && 'border-primary/50')}>
-                    <button onClick={() => (on ? (isPlaying ? pauseAudio() : resumePlayback()) : p.surahs.length && playAt(p.id, p.surahs, 0))}
+                    <button onClick={() => (on ? (isPlaying ? pauseAudio() : resumePlayback()) : p.surahs.length && playAt(p.id, toItems(p.surahs), 0))}
                       aria-label="Play playlist"
                       className={cn('w-11 h-11 rounded-full flex items-center justify-center shrink-0', on ? 'bg-primary text-primary-foreground' : 'bg-primary/15 text-primary')}>
                       {on && isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
@@ -227,7 +257,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         )}
 
         {delayIdx > 0 && activeIdx !== null && rangePlayback && (
-          <ReciteAlongCard surah={playingQueue[activeIdx]} ayah={rangePlayback.current} phase={turnUntil ? 'turn' : isPlaying ? 'listening' : 'idle'} secondsLeft={secondsLeft} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} />
+          <ReciteAlongCard surah={playingQueue[activeIdx].s} ayah={rangePlayback.current} phase={turnUntil ? 'turn' : isPlaying ? 'listening' : 'idle'} secondsLeft={secondsLeft} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} />
         )}
 
         {opened && (
@@ -257,7 +287,7 @@ const SurahListCourse: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 const on = isOpenedPlaying && activeIdx === i;
                 return (
                   <div key={`${n}-${i}`} className={cn('flex items-center gap-2 p-3', on && 'bg-primary/10')}>
-                    <button onClick={() => { setListExpanded(false); playAt(opened.id, opened.surahs, i); requestAnimationFrame(() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })); }} className="flex-1 min-w-0 flex items-center gap-3 text-left">
+                    <button onClick={() => { setListExpanded(false); playAt(opened.id, toItems(opened.surahs), i); requestAnimationFrame(() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })); }} className="flex-1 min-w-0 flex items-center gap-3 text-left">
                       <span className={cn('w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold tabular-nums shrink-0', on ? 'bg-primary text-primary-foreground' : 'bg-muted/40')}>{s.number}</span>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold truncate">{s.englishName}</p>
