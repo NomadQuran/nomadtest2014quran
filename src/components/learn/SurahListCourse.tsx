@@ -7,6 +7,7 @@ import { reciteAlong } from '@/lib/surahStreamPlayer';
 import { requestWakeLock, releaseWakeLock } from '@/lib/wakeLock';
 import ReciteAlongCard from './ReciteAlongCard';
 import { cn } from '@/lib/utils';
+import { buildPlanDays, useLessonPlans } from '@/hooks/useLessonPlan';
 
 const PLAYLISTS_KEY = 'surah-list-playlists-v2';
 const LOOP_KEY = 'surah-list-loop-v1';
@@ -35,7 +36,21 @@ const initialPlaylists = (): Playlist[] => {
   return q.length ? [{ id: `p${Date.now()}`, name: 'My list', surahs: q }] : [];
 };
 
-const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; title?: string }> = ({ onClose, smart = [], title = 'Surah list' }) => {
+const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; title?: string }> = ({ onClose, smart: smartProp, title = 'Surah list' }) => {
+  const { list: planList } = useLessonPlans();
+  const smart = useMemo<SmartList[]>(() => {
+    if (smartProp) return smartProp;
+    const all = planList.filter(p => surahMap.has(p.surahNumber));
+    const active = all.filter(p => buildPlanDays(p).some(d => !d.completed));
+    const learned = all.map(p => {
+      const done = buildPlanDays(p).filter(d => d.completed);
+      return done.length ? { s: p.surahNumber, from: 1, to: Math.max(...done.map(d => d.to)) } : null;
+    }).filter((x): x is QueueItem => !!x);
+    return [
+      { id: 'smart-active', name: 'Active plans', hint: 'Start a lesson plan to fill this list', items: active.map(p => ({ s: p.surahNumber, from: 1, to: surahMap.get(p.surahNumber)!.numberOfAyahs })) },
+      { id: 'smart-learned', name: 'Learned ranges', hint: 'Complete a plan day to fill this list', items: learned },
+    ];
+  }, [smartProp, planList]);
   const { startRangePlayback, stopRangePlayback, pauseAudio, resumePlayback, isPlaying, isLoading, rangePlayback, playAyah, stopAudio } = useAudio();
   const [playlists, setPlaylists] = useState<Playlist[]>(initialPlaylists);
   const [loop, setLoop] = useState<boolean>(() => load(LOOP_KEY, true));
@@ -183,7 +198,14 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
   const totalAyahs = (s: number[]) => s.reduce((a, n) => a + (surahMap.get(n)?.numberOfAyahs ?? 0), 0);
 
   return (
-    <div ref={scrollRef} className="fixed inset-0 z-50 bg-background overflow-y-auto scrollbar-none">
+    <div ref={scrollRef} className="fixed inset-0 z-50 overflow-y-auto scrollbar-none">
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10" style={{
+        backgroundImage: 'linear-gradient(hsl(var(--custom-background) / var(--app-background-overlay, 0)), hsl(var(--custom-background) / var(--app-background-overlay, 0))), var(--app-background-image)',
+        backgroundColor: 'hsl(var(--custom-background))',
+        backgroundSize: 'cover, var(--app-background-size, cover)',
+        backgroundRepeat: 'no-repeat, var(--app-background-repeat, no-repeat)',
+        backgroundPosition: 'center, center', transform: 'translateZ(0)',
+      }} />
       <div className="max-w-lg mx-auto px-4 pt-4 pb-40">
         <div className="flex items-center gap-2 mb-5">
           <button onClick={() => (opened ? (setOpenId(null), setAdding(false)) : onClose())} aria-label="Back" className="w-9 h-9 rounded-full flex items-center justify-center active:bg-muted/40">
