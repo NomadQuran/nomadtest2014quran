@@ -25,7 +25,7 @@ import { HalaqaActiveBanner } from '@/components/halaqa/HalaqaActiveBanner';
 import { surahList, surahMap } from '@/data/surahs';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { formatRelativeTime } from '@/lib/relativeTime';
 import { sanitizePlainText } from '@/lib/sanitizeText';
 import ReportUserDialog from '@/components/social/ReportUserDialog';
