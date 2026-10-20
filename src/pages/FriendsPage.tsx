@@ -226,7 +226,7 @@ const FriendsPage: React.FC = () => {
             <Users className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
             <h2 className="text-xl font-semibold mb-2">Sign in to connect</h2>
             <p className="text-muted-foreground mb-6">Create an account to add friends and compete together.</p>
-            <Button onClick={() => window.location.href = '/auth'}>Sign In</Button>
+            <Button onClick={() => navigate('/auth')}>Sign In</Button>
           </main>
         </div>
       </>
