@@ -25,7 +25,7 @@ import { HalaqaActiveBanner } from '@/components/halaqa/HalaqaActiveBanner';
 import { surahList, surahMap } from '@/data/surahs';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { formatRelativeTime } from '@/lib/relativeTime';
 import { sanitizePlainText } from '@/lib/sanitizeText';
 import ReportUserDialog from '@/components/social/ReportUserDialog';
@@ -85,6 +85,7 @@ const FriendsPage: React.FC = () => {
   }, [friends, pendingReceived, pendingSent, activities]);
 
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
@@ -225,7 +226,7 @@ const FriendsPage: React.FC = () => {
             <Users className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
             <h2 className="text-xl font-semibold mb-2">Sign in to connect</h2>
             <p className="text-muted-foreground mb-6">Create an account to add friends and compete together.</p>
-            <Button onClick={() => window.location.href = '/auth'}>Sign In</Button>
+            <Button onClick={() => navigate('/auth')}>Sign In</Button>
           </main>
         </div>
       </>
