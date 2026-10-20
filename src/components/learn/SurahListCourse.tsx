@@ -91,6 +91,8 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
   }, [turnUntil]);
 
   const opened = playlists.find(p => p.id === openId) ?? null;
+  const [openSmartId, setOpenSmartId] = useState<string | null>(null);
+  const openSmart = smart.find(p => p.id === openSmartId) ?? null;
   const playingQueue: QueueItem[] = smart.find(p => p.id === playingId)?.items ?? toItems(playlists.find(p => p.id === playingId)?.surahs ?? []);
 
   const stateRef = useRef({ q: playingQueue, loop, activeIdx });
@@ -208,13 +210,13 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
       }} />
       <div className="max-w-lg mx-auto px-4 pt-4 pb-40">
         <div className="flex items-center gap-2 mb-5">
-          <button onClick={() => (opened ? (setOpenId(null), setAdding(false)) : onClose())} aria-label="Back" className="w-9 h-9 rounded-full flex items-center justify-center active:bg-muted/40">
+          <button onClick={() => (openSmart ? setOpenSmartId(null) : opened ? (setOpenId(null), setAdding(false)) : onClose())} aria-label="Back" className="w-9 h-9 rounded-full flex items-center justify-center active:bg-muted/40">
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="flex-1 min-w-0">
-            <h1 className="text-lg font-semibold truncate">{opened ? opened.name : title}</h1>
+            <h1 className="text-lg font-semibold truncate">{openSmart ? openSmart.name : opened ? opened.name : title}</h1>
             <p className="text-xs text-muted-foreground truncate">
-              {opened ? `${opened.surahs.length} surahs · ${totalAyahs(opened.surahs)} ayahs` : 'Your surah playlists'}
+              {openSmart ? `${openSmart.items.length} surahs` : opened ? `${opened.surahs.length} surahs · ${totalAyahs(opened.surahs)} ayahs` : 'Your surah playlists'}
             </p>
           </div>
           {opened && (
@@ -224,7 +226,27 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
           )}
         </div>
 
-        {!opened && smart.length > 0 && (
+        {openSmart && (
+          <div className="card-frosted rounded-2xl border border-border/40 overflow-hidden divide-y divide-border/30 mb-3">
+            {openSmart.items.length === 0 && <p className="p-4 text-sm text-muted-foreground text-center">{openSmart.hint}</p>}
+            {openSmart.items.map((it, i) => {
+              const s = surahMap.get(it.s); if (!s) return null;
+              const on = playingId === openSmart.id && activeIdx === i;
+              return (
+                <button key={`${it.s}-${i}`} onClick={() => { playAt(openSmart.id, openSmart.items, i); requestAnimationFrame(() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })); }} className={cn('w-full flex items-center gap-3 p-3 text-left', on && 'bg-primary/10')}>
+                  <span className={cn('w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold tabular-nums shrink-0', on ? 'bg-primary text-primary-foreground' : 'bg-muted/40')}>{s.number}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold truncate">{s.englishName}</p>
+                    <p className="text-xs text-muted-foreground">Ayahs {it.from}–{it.to}</p>
+                  </div>
+                  <Play className="w-4 h-4 text-primary" />
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {!opened && !openSmart && smart.length > 0 && (
           <div className="mb-5">
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-2 px-1">Smart playlists</p>
             <div className="space-y-2.5">
@@ -238,10 +260,11 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
                       className={cn('w-11 h-11 rounded-full flex items-center justify-center shrink-0', on ? 'bg-primary text-primary-foreground' : 'bg-primary/15 text-primary')}>
                       {on && isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
                     </button>
-                    <div className="flex-1 min-w-0">
+                    <button onClick={() => setOpenSmartId(p.id)} className="flex-1 min-w-0 text-left">
                       <p className="text-sm font-semibold truncate">{p.name}</p>
                       <p className="text-xs text-muted-foreground truncate">{empty ? p.hint : p.items.map(it => `${surahMap.get(it.s)?.englishName ?? it.s}${it.from > 1 || it.to < (surahMap.get(it.s)?.numberOfAyahs ?? 0) ? ` ${it.from}–${it.to}` : ''}`).join(' · ')}</p>
-                    </div>
+                    </button>
+                    <button onClick={() => setOpenSmartId(p.id)} aria-label="Open" className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground"><ChevronRight className="w-4 h-4" /></button>
                   </div>
                 );
               })}
