@@ -85,6 +85,7 @@ const FriendsPage: React.FC = () => {
   }, [friends, pendingReceived, pendingSent, activities]);
 
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
