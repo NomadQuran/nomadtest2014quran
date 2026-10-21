@@ -108,7 +108,7 @@ const DuaCard: React.FC<{
   const [expanded, setExpanded] = useState(true);
 
   return (
-    <div className="rounded-xl border border-border/40 bg-background/30 p-4 space-y-3">
+    <div className="card-frosted rounded-2xl border border-border/40 shadow-soft p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
           <span className="text-[10px] font-semibold tabular-nums bg-primary/10 text-primary px-2 py-0.5 rounded-md">
