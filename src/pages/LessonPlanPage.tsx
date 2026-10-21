@@ -472,7 +472,7 @@ const LessonPlanPage: React.FC = () => {
                 <ChevronRight className="w-4 h-4 ml-auto text-muted-foreground" />
               </Button>
             </div>
-            {showPlaylists && <SurahListCourse title="Playlists & revision" smart={smartLists} onClose={() => setShowPlaylists(false)} />}
+            {showPlaylists && <SurahListCourse title="Playlists & revision" onClose={() => setShowPlaylists(false)} />}
 
             {(() => {
               const recentN =
