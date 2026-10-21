@@ -8,6 +8,10 @@ import CourseShell from './CourseShell';
 import { hisnAlMuslim, HisnChapter, HisnDua, getAllDuas, getTotalDuaCount } from '@/data/hisnAlMuslim';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { cn } from '@/lib/utils';
+import hisnReferencesJson from '@/data/hisnAlMuslimReferences.json';
+
+// Hadith source footnotes per dua id, from rn0x/hisn_almuslim_json (author's original takhrij).
+const hisnReferences = hisnReferencesJson as Record<string, string>;
 
 const BOOKMARKS_KEY = 'hisn-bookmarks';
 
@@ -149,7 +153,7 @@ const DuaCard: React.FC<{
         </div>
       </div>
 
-      <p className="font-dua text-xl md:text-2xl leading-loose text-foreground" dir="rtl">
+      <p className="font-dua font-bold text-2xl md:text-3xl leading-[2.1] text-foreground" dir="rtl" lang="ar">
         {dua.arabic}
       </p>
 
@@ -160,6 +164,12 @@ const DuaCard: React.FC<{
           )}
           <p className="text-sm text-foreground/85 leading-relaxed">{dua.translation}</p>
         </div>
+      )}
+
+      {hisnReferences[String(dua.id)] && (
+        <p className="font-dua text-sm text-muted-foreground leading-relaxed pt-2 border-t border-border/20" dir="rtl" lang="ar">
+          {hisnReferences[String(dua.id)]}
+        </p>
       )}
     </div>
   );
