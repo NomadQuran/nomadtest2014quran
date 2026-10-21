@@ -7,7 +7,30 @@ import { reciteAlong } from '@/lib/surahStreamPlayer';
 import { requestWakeLock, releaseWakeLock } from '@/lib/wakeLock';
 import ReciteAlongCard from './ReciteAlongCard';
 import { cn } from '@/lib/utils';
-import { buildPlanDays, useLessonPlans } from '@/hooks/useLessonPlan';
+import { buildPlanDays, useLessonPlans, type LessonPlan } from '@/hooks/useLessonPlan';
+import { asLessonPlan, useLeagueLessonPlans } from '@/hooks/useLeagueLessonPlans';
+
+/** Active plans + learned ranges from personal and league plans (one entry per surah). */
+export function buildSmartLists(plans: LessonPlan[], override?: SmartList[]): SmartList[] {
+  if (override) return override;
+  const active = new Map<number, QueueItem>();
+  const learned = new Map<number, QueueItem>();
+  for (const p of plans) {
+    const info = surahMap.get(p.surahNumber); if (!info) continue;
+    const days = buildPlanDays(p);
+    if (days.some(d => !d.completed)) active.set(p.surahNumber, { s: p.surahNumber, from: 1, to: info.numberOfAyahs });
+    const done = days.filter(d => d.completed);
+    if (done.length) {
+      const to = Math.max(...done.map(d => d.to));
+      const prev = learned.get(p.surahNumber);
+      if (!prev || to > prev.to) learned.set(p.surahNumber, { s: p.surahNumber, from: 1, to });
+    }
+  }
+  return [
+    { id: 'smart-active', name: 'Active plans', hint: 'Start a lesson plan to fill this list', items: [...active.values()] },
+    { id: 'smart-learned', name: 'Learned ranges', hint: 'Complete a plan day to fill this list', items: [...learned.values()] },
+  ];
+}
 
 const PLAYLISTS_KEY = 'surah-list-playlists-v2';
 const LOOP_KEY = 'surah-list-loop-v1';
@@ -38,19 +61,8 @@ const initialPlaylists = (): Playlist[] => {
 
 const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; title?: string }> = ({ onClose, smart: smartProp, title = 'Surah list' }) => {
   const { list: planList } = useLessonPlans();
-  const smart = useMemo<SmartList[]>(() => {
-    if (smartProp) return smartProp;
-    const all = planList.filter(p => surahMap.has(p.surahNumber));
-    const active = all.filter(p => buildPlanDays(p).some(d => !d.completed));
-    const learned = all.map(p => {
-      const done = buildPlanDays(p).filter(d => d.completed);
-      return done.length ? { s: p.surahNumber, from: 1, to: Math.max(...done.map(d => d.to)) } : null;
-    }).filter((x): x is QueueItem => !!x);
-    return [
-      { id: 'smart-active', name: 'Active plans', hint: 'Start a lesson plan to fill this list', items: active.map(p => ({ s: p.surahNumber, from: 1, to: surahMap.get(p.surahNumber)!.numberOfAyahs })) },
-      { id: 'smart-learned', name: 'Learned ranges', hint: 'Complete a plan day to fill this list', items: learned },
-    ];
-  }, [smartProp, planList]);
+  const { leaguePlans } = useLeagueLessonPlans();
+  const smart = useMemo<SmartList[]>(() => buildSmartLists([...planList, ...leaguePlans.map(asLessonPlan)], smartProp), [smartProp, planList, leaguePlans]);
   const { startRangePlayback, stopRangePlayback, pauseAudio, resumePlayback, isPlaying, isLoading, rangePlayback, playAyah, stopAudio } = useAudio();
   const [playlists, setPlaylists] = useState<Playlist[]>(initialPlaylists);
   const [loop, setLoop] = useState<boolean>(() => load(LOOP_KEY, true));
@@ -140,6 +152,7 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
 
   const togglePlay = () => {
     if (activeIdx !== null && playingId) { if (isPlaying) pauseAudio(); else resumePlayback(); return; }
+    if (openSmart) { if (openSmart.items.length) playAt(openSmart.id, openSmart.items, 0); return; }
     const target = opened ?? playlists[0];
     if (target?.surahs.length) playAt(target.id, toItems(target.surahs), 0);
     else if (smart[0]?.items.length) playAt(smart[0].id, smart[0].items, 0);
@@ -272,7 +285,7 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mt-5 -mb-2 px-1">Your playlists</p>
           </div>
         )}
-        {!opened && (
+        {!opened && !openSmart && (
           <>
             <button onClick={createPlaylist} className="w-full card-frosted rounded-2xl border border-border/40 p-3.5 flex items-center justify-center gap-2 text-sm font-semibold mb-4">
               <Plus className="w-4 h-4" /> Create new playlist
@@ -301,7 +314,7 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
           </>
         )}
 
-        {delayIdx > 0 && activeIdx !== null && rangePlayback && (
+        {activeIdx !== null && rangePlayback && playingQueue[activeIdx] && (
           <ReciteAlongCard surah={playingQueue[activeIdx].s} ayah={rangePlayback.current} phase={turnUntil ? 'turn' : isPlaying ? 'listening' : 'idle'} secondsLeft={secondsLeft} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} />
         )}
 
