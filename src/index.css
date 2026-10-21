@@ -46,6 +46,16 @@
 
 /* Outfit font loaded via preload in index.html */
 
+/* Quran font restricted to letters + tashkeel, so punctuation (، ؟ ؛ « ») falls back without dotted circles. Used for Hisn al-Muslim. */
+@font-face {
+  font-family: 'KFGQPC Hafs Letters';
+  src: url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0620-064A, U+064B-065F, U+0660-0669, U+0670-06D3, U+06D5-06ED;
+}
+
 @font-face {
   font-family: 'KFGQPC HAFS Uthmanic Script';
   src: url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2') format('woff2');

@@ -153,7 +153,7 @@ const DuaCard: React.FC<{
         </div>
       </div>
 
-      <p className="font-dua font-bold text-2xl md:text-3xl leading-[2.1] text-foreground" dir="rtl" lang="ar">
+      <p className="text-2xl md:text-3xl leading-[2.1] text-foreground" style={{ fontFamily: "'KFGQPC Hafs Letters', 'KFGQPC Uthman Taha Naskh', serif" }} dir="rtl" lang="ar">
         {dua.arabic}
       </p>
 
