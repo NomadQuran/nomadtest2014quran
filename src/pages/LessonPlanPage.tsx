@@ -399,131 +399,128 @@ const LessonPlanPage: React.FC = () => {
         {/* ── Home: progress card + four action squares ──────────────────── */}
         {homeView && (
           <>
-            <div className="card-frosted rounded-2xl p-5 border border-border/60 shadow-soft">
-              <div className="grid grid-cols-2 gap-3 mb-4">
-                <div>
-                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-1">
-                    Plan days
-                  </p>
-                  <p className="text-2xl font-bold tabular-nums text-foreground">
-                    {overviewPlanTotals.done}
-                    <span className="text-muted-foreground/60 font-medium text-lg">
-                      {" / "}{overviewPlanTotals.all}
-                    </span>
-                  </p>
-                </div>
-                <div className="text-right border-l border-border/40 pl-3">
-                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-1">
-                    Final reviews
-                  </p>
-                  <p className="text-2xl font-bold tabular-nums text-foreground">
-                    {overviewReviews.length}
-                  </p>
-                </div>
-              </div>
-              <div className="relative h-1.5 w-full rounded-full bg-muted/40 overflow-hidden">
-                <div
-                  className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-primary to-gold transition-all duration-500"
-                  style={{ width: `${overviewProgress}%` }}
-                />
-              </div>
-              <div className="flex justify-between mt-2 text-[11px] text-muted-foreground/70">
-                <span>Progress</span>
-                <span className="tabular-nums">{overviewProgress}%</span>
-              </div>
-            </div>
-
-            <div>
-              <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-2 px-1">
-                Lesson plan
-              </p>
-              <div className="grid grid-cols-4 gap-2">
-                {[
-                  { key: "plans", icon: BookOpen, label: "Plans" },
-                  { key: "reviews", icon: Trophy, label: "Final review" },
-                  { key: "recordings", icon: Mic2, label: "Recordings" },
-                  { key: "timings", icon: ListChecks, label: "Ayah timings" },
-                ].map(({ key, icon: Icon, label }) => (
-                  <Button
-                    key={key}
-                    type="button"
-                    variant="outline"
-                    onClick={() => setSearchParams({ view: key })}
-                    className="card-frosted relative h-auto aspect-square flex-col gap-1.5 rounded-xl border-primary/30 p-2 hover:border-primary/60 hover:bg-card/50"
-                  >
-                    <Icon className="w-6 h-6 text-primary" />
-                    <span className="text-[11px] font-semibold leading-tight whitespace-normal text-center">
-                      {label}
-                    </span>
-                  </Button>
-                ))}
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setShowPlaylists(true)}
-                className="card-frosted w-full h-auto mt-2 justify-start gap-3 rounded-xl border-primary/30 p-3 hover:border-primary/60 hover:bg-card/50"
-              >
-                <ListMusic className="w-5 h-5 text-primary" />
-                <span className="text-left">
-                  <span className="block text-sm font-semibold">Playlists &amp; revision</span>
-                  <span className="block text-[11px] text-muted-foreground">Active plans, learned ranges, your playlists</span>
-                </span>
-                <ChevronRight className="w-4 h-4 ml-auto text-muted-foreground" />
-              </Button>
-            </div>
-            {showPlaylists && <SurahListCourse title="Playlists & revision" onClose={() => setShowPlaylists(false)} />}
-
             {(() => {
-              const recentN =
-                getRecentLessonSurah() ??
-                [...list].sort((a, b) => b.completedDays.length - a.completedDays.length)[0]?.surahNumber ??
-                overviewReviews[0]?.surahNumber ??
-                null;
-              const info = recentN != null ? surahMap.get(recentN) : undefined;
-              if (recentN == null || !info) return null;
-              const rp = plans[String(recentN)];
-              const rDays = rp ? buildPlanDays(rp) : [];
-              const rDone = rDays.filter((d) => d.completed).length;
-              const rPct = rDays.length ? Math.round((rDone / rDays.length) * 100) : 0;
+              // One clear "continue" target: the recent surah's plan, else any unfinished plan.
+              const recentN = getRecentLessonSurah();
+              const ordered = [
+                ...list.filter((p) => p.surahNumber === recentN),
+                ...list.filter((p) => p.surahNumber !== recentN),
+              ];
+              const current = ordered.find((p) => buildPlanDays(p).some((d) => !d.completed)) ?? ordered[0];
+              const info = current ? surahMap.get(current.surahNumber) : undefined;
+              const cDays = current ? buildPlanDays(current) : [];
+              const cNext = cDays.find((d) => !d.completed);
+              const cDone = cDays.filter((d) => d.completed).length;
+              const cPct = cDays.length ? Math.round((cDone / cDays.length) * 100) : 0;
+
+              if (!current || !info) {
+                return (
+                  <div className="card-frosted rounded-2xl border border-border/40 p-5 text-center space-y-3 shadow-soft">
+                    <p className="text-sm font-semibold text-foreground">Start your first surah</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      Pick a surah and a daily pace. We will guide you day by day, then help you revise it.
+                    </p>
+                    <Button className="w-full h-11 rounded-xl" onClick={() => { setPickerMode("learn"); setPickerOpen(true); }}>
+                      <Plus className="w-4 h-4 mr-2" /> Choose a surah
+                    </Button>
+                  </div>
+                );
+              }
+
+              const steps = [
+                { n: 1, title: "Learn today's ayahs", text: cNext ? `Listen, repeat and record ayahs ${cNext.from}–${cNext.to}` : "Every day is learned", done: !cNext },
+                { n: 2, title: "Revise recent days", text: "Recite several learned days together and check mistakes", done: false },
+                { n: 3, title: "Final review", text: "Recite the whole surah from memory, ayah by ayah", done: !!getReviewResult(current.surahNumber) },
+                { n: 4, title: "Keep it strong", text: "Replay learned ranges in your revision playlists", done: false },
+              ];
               return (
-                <div>
-                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-2 px-1">
-                    Recently opened
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => select(recentN)}
-                    className="card-frosted w-full flex items-center gap-3 rounded-2xl border border-border/40 p-3.5 text-left transition-colors active:bg-background/50"
-                  >
-                    <span className="w-9 h-9 rounded-xl bg-primary/10 text-primary text-xs font-semibold tabular-nums flex items-center justify-center shrink-0">
-                      {recentN}
-                    </span>
-                    <span className="flex-1 min-w-0 space-y-1">
-                      <span className="flex items-baseline justify-between gap-2">
-                        <span className="text-sm font-semibold text-foreground truncate">{info.englishName}</span>
-                        <span className="font-arabic text-base text-primary shrink-0">{info.name}</span>
-                      </span>
-                      {rp ? (
-                        <>
-                          <span className="flex h-1 w-full overflow-hidden rounded-full bg-muted/40">
-                            <span className="bg-primary" style={{ width: `${rPct}%` }} />
+                <>
+                  <div className="card-frosted rounded-2xl border border-border/40 p-4 space-y-3 shadow-soft">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Continue</p>
+                        <p className="text-lg font-semibold text-foreground truncate">{info.englishName}</p>
+                        <p className="text-[11px] text-muted-foreground tabular-nums">
+                          Day {cNext?.day ?? cDays.length} of {cDays.length} · {current.ayahsPerDay} a day
+                        </p>
+                      </div>
+                      <span className="font-arabic text-xl text-primary shrink-0">{info.name}</span>
+                    </div>
+                    <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
+                      <div className="bg-primary transition-all" style={{ width: `${cPct}%` }} />
+                    </div>
+                    <Button
+                      className="w-full h-11 rounded-xl"
+                      onClick={() =>
+                        cNext
+                          ? navigate(`/plan/${current.surahNumber}/day/${cNext.day}`)
+                          : navigate(`/plan/${current.surahNumber}/review`)
+                      }
+                    >
+                      <Play className="w-4 h-4 mr-2" />
+                      {cNext ? `Start today · ayahs ${cNext.from}–${cNext.to}` : "Start final review"}
+                    </Button>
+                  </div>
+
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-2 px-1">Your path</p>
+                    <div className="card-frosted rounded-2xl border border-border/40 divide-y divide-border/30 overflow-hidden">
+                      {steps.map((s) => (
+                        <button
+                          key={s.n}
+                          type="button"
+                          onClick={() => {
+                            if (s.n === 1 && cNext) navigate(`/plan/${current.surahNumber}/day/${cNext.day}`);
+                            else if (s.n === 2 || s.n === 1) select(current.surahNumber);
+                            else if (s.n === 3) navigate(`/plan/${current.surahNumber}/review`);
+                            else setShowPlaylists(true);
+                          }}
+                          className="w-full flex items-center gap-3 p-3 text-left active:bg-background/40"
+                        >
+                          <span
+                            className={cn(
+                              "w-8 h-8 rounded-full border flex items-center justify-center text-xs font-semibold shrink-0",
+                              s.done ? "bg-primary border-primary text-primary-foreground" : "border-border/60 text-muted-foreground",
+                            )}
+                          >
+                            {s.done ? <Check className="w-4 h-4" /> : s.n}
                           </span>
-                          <span className="block text-[10px] text-muted-foreground tabular-nums">
-                            {rDone}/{rDays.length} days done · {rp.ayahsPerDay} a day
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-medium text-foreground">{s.title}</span>
+                            <span className="block text-[11px] text-muted-foreground">{s.text}</span>
                           </span>
-                        </>
-                      ) : (
-                        <span className="block text-[10px] text-muted-foreground">
-                          {info.numberOfAyahs} verses · No plan yet
-                        </span>
-                      )}
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
-                  </button>
-                </div>
+                          <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
               );
             })()}
+
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-2 px-1">Library</p>
+              <div className="card-frosted rounded-2xl border border-border/40 grid grid-cols-5 p-1.5">
+                {[
+                  { key: "plans", icon: BookOpen, label: "Plans" },
+                  { key: "reviews", icon: Trophy, label: "Reviews" },
+                  { key: "playlists", icon: ListMusic, label: "Playlists" },
+                  { key: "recordings", icon: Mic2, label: "Audio" },
+                  { key: "timings", icon: ListChecks, label: "Timings" },
+                ].map(({ key, icon: Icon, label }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => (key === "playlists" ? setShowPlaylists(true) : setSearchParams({ view: key }))}
+                    className="flex flex-col items-center gap-1 rounded-xl py-2.5 active:bg-background/40"
+                  >
+                    <Icon className="w-5 h-5 text-primary" />
+                    <span className="text-[10px] text-muted-foreground">{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            {showPlaylists && <SurahListCourse title="Playlists & revision" onClose={() => setShowPlaylists(false)} />}
           </>
         )}
 
