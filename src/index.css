@@ -1642,3 +1642,22 @@ body:has(.fixed.inset-0.z-50) {
 
 
 
+
+/* Fullscreen (focus mode) sepia reading theme — scoped variable override */
+.focus-sepia {
+  --background: 38 45% 88%;
+  --foreground: 28 30% 12%;
+  --card: 40 50% 93%;
+  --card-foreground: 28 30% 12%;
+  --primary: 28 55% 35%;
+  --primary-foreground: 40 50% 95%;
+  --muted: 36 30% 80%;
+  --muted-foreground: 28 18% 35%;
+  --border: 32 25% 70%;
+  --gold: 32 70% 38%;
+  color: hsl(var(--foreground));
+}
+.focus-sepia .card-frosted {
+  background-color: hsl(var(--card) / 0.85);
+}
+.focus-sepia .tajweed-text { color: hsl(var(--foreground)); }

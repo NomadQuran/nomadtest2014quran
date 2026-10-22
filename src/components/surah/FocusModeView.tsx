@@ -1,5 +1,5 @@
-import React, { useMemo, useRef } from 'react';
-import { ChevronLeft, ChevronRight, X, Minimize2, Play, Pause, CheckCircle2 } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, X, Minimize2, Play, Pause, CheckCircle2, Sun, Moon } from 'lucide-react';
 import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import { Button } from '@/components/ui/button';
 import { useQuran } from '@/context/QuranContext';
@@ -65,6 +65,16 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
   const { useTajweed, showTransliteration, showTranslation, tajweedColorMode, arabicFontSize, tajweedFontSize } = useQuran();
   const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio } = useAudio();
   const focusScrollRef = useRef<HTMLDivElement>(null);
+  const [sepia, setSepia] = useState(() => {
+    try { return localStorage.getItem('focus-mode-sepia') === '1'; } catch { return false; }
+  });
+  const toggleSepia = () => setSepia(v => {
+    const n = !v;
+    try { localStorage.setItem('focus-mode-sepia', n ? '1' : '0'); } catch { /* ignore */ }
+    return n;
+  });
+  // Sepia is a light background, so Tajweed must use light-mode colours.
+  const effectiveTajweedMode = sepia ? 'light' : tajweedColorMode;
 
   const currentAyahNumber = focusedAyahIndex + 1;
   const currentAyah = ayahs[focusedAyahIndex];
@@ -73,8 +83,8 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
   const focusTajweedHtml = useMemo(() => {
     if (!currentAyah?.tajweedHtml) return '';
     if (!currentAyah.hasTajweed || !useTajweed) return currentAyah.tajweedHtml;
-    return applyTajweedMode(currentAyah.tajweedHtml, surahNumber, tajweedColorMode);
-  }, [currentAyah?.tajweedHtml, currentAyah?.hasTajweed, useTajweed, surahNumber, tajweedColorMode, tajweedFontVersion]);
+    return applyTajweedMode(currentAyah.tajweedHtml, surahNumber, effectiveTajweedMode);
+  }, [currentAyah?.tajweedHtml, currentAyah?.hasTajweed, useTajweed, surahNumber, effectiveTajweedMode, tajweedFontVersion]);
 
   const swipeHandlers = useSwipeGesture({
     onSwipeLeft: onGoNext,
@@ -90,7 +100,7 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
     : (currentAyahNumber / ayahs.length) * 100;
 
   return (
-    <div className="fixed inset-0 bg-background z-50 flex flex-col overflow-hidden" {...swipeHandlers}>
+    <div className={cn("fixed inset-0 bg-background z-50", sepia && "focus-sepia", "flex flex-col overflow-hidden")}  {...swipeHandlers}>
       {/* Ambient depth */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[140%] h-[60%] rounded-full bg-primary/10 blur-3xl" />
@@ -121,6 +131,9 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
             <div className="flex items-center gap-0.5 shrink-0">
               <Button variant="ghost" size="icon" onClick={onToggleMemorized} className={cn("rounded-full h-9 w-9", isMemorized ? "text-emerald-500" : "text-muted-foreground")}>
                 <CheckCircle2 className={cn("w-5 h-5", isMemorized && "fill-emerald-500/20 stroke-emerald-500")} />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={toggleSepia} className="rounded-full h-9 w-9 text-muted-foreground" aria-label={sepia ? 'Dark reading mode' : 'Sepia reading mode'}>
+                {sepia ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
               </Button>
               {!rangePlaybackActive && (
                 <PlaybackControlSheet
