@@ -967,13 +967,14 @@ const LessonPlanReviewPage: React.FC = () => {
         <>
           <main className="flex-1 flex flex-col items-center justify-center p-4">
             <div className="w-full max-w-xl">
-              <div className="flex items-center justify-end mb-2 text-xs text-muted-foreground px-1">
+              <div className="mb-3 rounded-2xl card-frosted border border-border/50 shadow-soft p-3">
+              <div className="flex items-center justify-end mb-2 text-xs font-medium text-foreground px-1 tabular-nums">
                 <span className={cn(playing && "text-primary")}>
                   {formatTime(position)} / {formatTime(takeLength)}
                 </span>
               </div>
 
-              <div className="mb-2 flex items-center justify-center gap-2 px-1 text-xs text-muted-foreground">
+              <div className="mb-2 flex items-center justify-center gap-2 px-1 text-sm font-semibold text-foreground">
                 <span>
                   {isRange ? `Ayah ${current} · ${current - first + 1} of ${total}` : `Ayah ${current} of ${total}`}
                 </span>
@@ -983,10 +984,10 @@ const LessonPlanReviewPage: React.FC = () => {
                     onClick={() => setAutoFollow((a) => !a)}
                     aria-pressed={autoFollow}
                     className={cn(
-                      "flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors",
+                      "flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
                       autoFollow
-                        ? "bg-primary/20 border-primary/50 text-primary"
-                        : "bg-muted/40 border-border/60 text-muted-foreground",
+                        ? "bg-primary border-primary text-primary-foreground"
+                        : "bg-background/80 border-border text-foreground",
                     )}
                   >
                     <Crosshair className="w-3 h-3" />
@@ -1002,7 +1003,7 @@ const LessonPlanReviewPage: React.FC = () => {
                   onClick={() => setMarkersOpen((o) => !o)}
                   aria-expanded={markersOpen}
                   aria-label={markersOpen ? "Hide ayah markers" : "Show ayah markers"}
-                  className="mx-auto flex items-center gap-1.5 rounded-full bg-muted/40 border border-border/60 px-3 py-1 text-[11px] font-medium text-muted-foreground transition-colors active:bg-muted/60"
+                  className="mx-auto flex items-center gap-1.5 rounded-full bg-background/80 border border-border px-3 py-1 text-[11px] font-semibold text-foreground transition-colors active:bg-muted"
                 >
                   <ListChecks className="w-3.5 h-3.5" />
                   {judged}/{total} checked
@@ -1013,22 +1014,23 @@ const LessonPlanReviewPage: React.FC = () => {
               </div>
 
               {/* Recording progress bar — always visible during compare */}
-              <div className="mb-3 px-1">
+              <div className="px-1">
                 <Slider
                   value={[position]}
                   max={takeLength || 1}
                   step={0.1}
                   onValueChange={(v) => seekTo(v[0])}
-                  className="w-full"
+                  className="w-full [&_[role=slider]]:bg-primary [&_[role=slider]]:border-primary-foreground [&>span:first-child]:bg-foreground/25 [&>span:first-child>span]:bg-primary"
                   aria-label="Seek recording"
                 />
-                <div className="flex items-center justify-between mt-1 text-[10px] text-muted-foreground">
+                <div className="flex items-center justify-between mt-1 text-[11px] font-medium text-foreground/90 tabular-nums">
                   <span>{formatTime(position)}</span>
                   <span>{formatTime(takeLength)}</span>
                 </div>
               </div>
+
               {markersOpen && (
-                <div className="mb-3 flex flex-wrap gap-1.5 justify-center px-1 animate-fade-in">
+                <div className="mt-3 flex flex-wrap gap-1.5 justify-center px-1 animate-fade-in">
                 {Array.from({ length: total }, (_, i) => i + first).map((n) => {
                   const mark = marks[n];
                   return (
@@ -1042,12 +1044,12 @@ const LessonPlanReviewPage: React.FC = () => {
                       aria-label={`Ayah ${n}${mark === "pass" ? " — passed" : mark === "review" ? " — needs review" : ""}`}
                       aria-current={n === current}
                       className={cn(
-                        "h-7 min-w-7 px-1 rounded-full text-[11px] font-medium tabular-nums border transition-colors",
+                        "h-8 min-w-8 px-1 rounded-full text-xs font-semibold tabular-nums border transition-colors",
                         mark === "pass" &&
-                          "bg-primary/20 border-primary/50 text-primary",
+                          "bg-primary border-primary text-primary-foreground",
                         mark === "review" &&
-                          "bg-destructive/15 border-destructive/50 text-destructive",
-                        !mark && "bg-muted/40 border-border/60 text-muted-foreground",
+                          "bg-destructive border-destructive text-destructive-foreground",
+                        !mark && "bg-background/85 border-border text-foreground",
                         n === current && "ring-2 ring-primary ring-offset-1 ring-offset-background",
                       )}
                     >
@@ -1057,6 +1059,7 @@ const LessonPlanReviewPage: React.FC = () => {
                 })}
                 </div>
               )}
+              </div>
 
               {textLoading ? (
                 <div className="space-y-4 animate-pulse card-frosted border border-border/50 rounded-lg p-6 sm:p-8">
