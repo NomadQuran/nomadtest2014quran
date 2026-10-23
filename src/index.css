@@ -604,6 +604,42 @@ html, body {
     color-scheme: light;
   }
   [data-scheme="sepia"] .card-frosted { background-color: hsl(var(--card) / 0.85); }
+  /* Sepia must win over any saved Surah Theme Studio inline colours */
+  html[data-scheme="sepia"] {
+    --surah-theme-card-bg: 40 50% 93% !important;
+    --surah-theme-card-border: 32 25% 70% !important;
+    --surah-theme-card-title: 28 30% 12% !important;
+    --surah-theme-card-subtitle: 28 18% 35% !important;
+    --surah-theme-card-arabic: 28 55% 30% !important;
+    --surah-theme-card-arabic-bm: 32 70% 38% !important;
+    --surah-theme-card-badge: 32 40% 78% !important;
+    --surah-theme-card-badge-text: 28 30% 12% !important;
+    --surah-theme-card-badge-bm: 32 70% 38% !important;
+    --surah-theme-card-rev-bg: 36 30% 82% !important;
+    --surah-theme-card-rev-text: 28 25% 25% !important;
+    --surah-theme-card-bookmark: 28 18% 40% !important;
+    --surah-theme-card-bookmark-active: 32 70% 38% !important;
+    --surah-theme-ayah-bg: 40 50% 93% !important;
+    --surah-theme-ayah-border: 32 25% 70% !important;
+    --surah-theme-ayah-num-bg: 32 40% 78% !important;
+    --surah-theme-ayah-num-text: 28 30% 12% !important;
+    --surah-theme-ayah-arabic: 28 30% 12% !important;
+    --surah-theme-ayah-translation: 28 22% 28% !important;
+    --surah-theme-ayah-transliteration: 28 45% 32% !important;
+    --surah-theme-ayah-icon-memorize: 28 18% 40% !important;
+    --surah-theme-ayah-icon-pin: 28 18% 40% !important;
+    --surah-theme-ayah-icon-share: 28 18% 40% !important;
+    --surah-theme-ayah-icon-play: 28 55% 35% !important;
+    --surah-theme-header-bg: 40 50% 93% !important;
+    --surah-theme-header-arabic: 28 30% 12% !important;
+    --surah-theme-header-summary: 28 22% 28% !important;
+    --custom-ayah-card: 40 50% 93% !important;
+    --custom-surah-card: 40 50% 93% !important;
+    --custom-card: 40 50% 93% !important;
+    --custom-arabic-text: 28 30% 12% !important;
+    --custom-translation-text: 28 22% 28% !important;
+    --custom-transliteration-text: 28 45% 32% !important;
+  }
 
   /* Dusty Blue - Muted dusty blue with creamy tones */
   [data-scheme="nude-blue"] {
