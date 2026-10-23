@@ -200,7 +200,7 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
       {/* Floating dock */}
       <div className="relative z-10 flex flex-col items-center pb-[max(env(safe-area-inset-bottom),1rem)] pt-2">
         <div className="card-frosted rounded-full border border-border/30 shadow-xl flex items-center gap-3 p-1.5">
-          <Button variant="ghost" size="icon" onClick={onGoPrev} disabled={focusedAyahIndex === 0} className="rounded-full h-11 w-11 text-foreground" aria-label="Previous ayah">
+          <Button variant="ghost" size="icon" onClick={(e) => { e.currentTarget.blur(); onGoPrev(); }} disabled={focusedAyahIndex === 0} className="rounded-full h-11 w-11 text-foreground hover:bg-transparent active:bg-muted/60 focus-visible:ring-0 focus-visible:ring-offset-0 [@media(hover:hover)]:hover:bg-muted/50" aria-label="Previous ayah">
             <ChevronLeft className="w-5 h-5" />
           </Button>
           {rangePlaybackActive ? (
@@ -224,7 +224,7 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
               {isLoading ? <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : isCurrentPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
             </Button>
           )}
-          <Button variant="ghost" size="icon" onClick={onGoNext} disabled={focusedAyahIndex === ayahs.length - 1} className="rounded-full h-11 w-11 text-foreground" aria-label="Next ayah">
+          <Button variant="ghost" size="icon" onClick={(e) => { e.currentTarget.blur(); onGoNext(); }} disabled={focusedAyahIndex === ayahs.length - 1} className="rounded-full h-11 w-11 text-foreground hover:bg-transparent active:bg-muted/60 focus-visible:ring-0 focus-visible:ring-offset-0 [@media(hover:hover)]:hover:bg-muted/50" aria-label="Next ayah">
             <ChevronRight className="w-5 h-5" />
           </Button>
         </div>
