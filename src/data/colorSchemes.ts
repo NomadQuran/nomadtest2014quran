@@ -11,6 +11,16 @@ export interface ColorScheme {
 
 export const colorSchemes: ColorScheme[] = [
   {
+    id: 'sepia',
+    name: 'Warm Sepia',
+    description: 'Light parchment with dark ink',
+    preview: {
+      primary: '#8C5325',
+      secondary: '#A87038',
+      background: '#EBE3D3',
+    },
+  },
+  {
     id: 'emerald-gold',
     name: 'Emerald Night',
     description: 'Deep emerald with gold accents',

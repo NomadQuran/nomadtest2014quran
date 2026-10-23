@@ -5,10 +5,12 @@ import { cn } from '@/lib/utils';
 import { colorSchemes } from '@/data/colorSchemes';
 import { useProfile } from '@/context/ProfileContext';
 import { clearInlineThemeStyles } from '@/lib/themeUtils';
+import { useQuran } from '@/context/QuranContext';
 
 const ThemeSelector: React.FC = () => {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const { isAuthenticated, updateSettings } = useProfile();
+  const { tajweedColorMode, setTajweedColorMode } = useQuran();
   const [colorScheme, setColorScheme] = React.useState(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('color-scheme') || 'nude-green';
@@ -19,6 +21,9 @@ const ThemeSelector: React.FC = () => {
   const handleSchemeChange = (schemeId: string) => {
     // Clear any inline custom theme overrides so data-scheme CSS takes effect
     clearInlineThemeStyles();
+    // Sepia is a light background: switch Tajweed colours to match automatically
+    if (schemeId === 'sepia' && tajweedColorMode !== 'light') setTajweedColorMode('light');
+    else if (schemeId !== 'sepia' && colorScheme === 'sepia' && tajweedColorMode !== 'dark') setTajweedColorMode('dark');
     setColorScheme(schemeId);
     localStorage.setItem('color-scheme', schemeId);
     document.documentElement.setAttribute('data-scheme', schemeId);
