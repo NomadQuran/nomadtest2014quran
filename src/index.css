@@ -567,6 +567,44 @@ html, body {
     --sidebar-background: 140 16% 10%;
   }
 
+  /* Warm Sepia - Light parchment reading theme */
+  [data-scheme="sepia"] {
+    --background: 38 45% 88%;
+    --foreground: 28 30% 12%;
+    --card: 40 50% 93%;
+    --card-foreground: 28 30% 12%;
+    --popover: 40 50% 93%;
+    --popover-foreground: 28 30% 12%;
+    --primary: 28 55% 35%;
+    --primary-foreground: 40 50% 95%;
+    --secondary: 32 40% 45%;
+    --secondary-foreground: 40 50% 95%;
+    --muted: 36 30% 80%;
+    --muted-foreground: 28 18% 35%;
+    --accent: 32 40% 78%;
+    --accent-foreground: 28 30% 12%;
+    --destructive: 0 60% 42%;
+    --destructive-foreground: 40 50% 95%;
+    --border: 32 25% 70%;
+    --input: 32 25% 70%;
+    --ring: 28 55% 35%;
+    --gold: 32 70% 38%;
+    --gold-light: 32 50% 50%;
+    --custom-background: 38 45% 88%;
+    --custom-card: 40 50% 93%;
+    --custom-ayah-card: 40 50% 93%;
+    --custom-surah-card: 40 50% 93%;
+    --custom-surah-header: 28 55% 35%;
+    --custom-surah-header-text: 40 50% 95%;
+    --custom-arabic-text: 28 30% 12%;
+    --custom-translation-text: 28 22% 28%;
+    --custom-transliteration-text: 28 45% 32%;
+    --gradient-islamic: linear-gradient(135deg, hsl(28 55% 35%) 0%, hsl(28 55% 28%) 100%);
+    --sidebar-background: 38 40% 85%;
+    color-scheme: light;
+  }
+  [data-scheme="sepia"] .card-frosted { background-color: hsl(var(--card) / 0.85); }
+
   /* Dusty Blue - Muted dusty blue with creamy tones */
   [data-scheme="nude-blue"] {
     --background: 210 16% 8%;
