@@ -3,6 +3,7 @@ import { Surah } from '@/types/quran';
 import { FawazEdition } from '@/hooks/useEditions';
 import { getCachedTranslation, hydrateTranslationCache, setCachedTranslation, CachedSurahData } from '@/lib/translationCache';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
+import { correctTransliterationList } from '@/data/transliterationCorrections';
 
 const QURAN_API = 'https://quranapi.pages.dev/api';
 const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
@@ -133,8 +134,7 @@ export const useQuranData = () => {
     const cached = getCachedTranslation(surahNumber, cacheKey, useTajweed);
     const cachedHasTranslation = !!cached && Array.isArray(cached.translation) && cached.translation.length > 0;
     if (cached && (cachedHasTranslation || !navigator.onLine)) {
-      console.log(`Using cached translation for Surah ${surahNumber} in ${cacheKey}`);
-      return cached;
+      return { ...cached, transliteration: correctTransliterationList(surahNumber, cached.transliteration) };
     }
     setLoading(true);
 
@@ -232,6 +232,7 @@ export const useQuranData = () => {
               }));
             }
           }
+          transliterationAyahs = correctTransliterationList(surahNumber, transliterationAyahs);
         }
 
         const result: CachedSurahData = {
