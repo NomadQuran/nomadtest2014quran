@@ -640,7 +640,6 @@ html, body {
     --custom-translation-text: 28 22% 28% !important;
     --custom-transliteration-text: 28 45% 32% !important;
     --custom-surah-header-text: 28 30% 12% !important;
-    --surah-theme-header-bg: 36 40% 82% !important;
   }
   /* Warm Sepia: any hard-coded white text becomes dark brown ink, except on solid coloured buttons */
   html[data-scheme="sepia"] .text-white:not([class*="bg-green"]):not([class*="bg-red"]):not([class*="from-"]):not([class*="bg-black"]) {
