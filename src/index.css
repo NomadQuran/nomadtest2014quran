@@ -639,6 +639,11 @@ html, body {
     --custom-arabic-text: 28 30% 12% !important;
     --custom-translation-text: 28 22% 28% !important;
     --custom-transliteration-text: 28 45% 32% !important;
+    --custom-surah-header-text: 28 30% 12% !important;
+  }
+  /* Warm Sepia: any hard-coded white text becomes dark brown ink, except on solid coloured buttons */
+  html[data-scheme="sepia"] .text-white:not([class*="bg-green"]):not([class*="bg-red"]):not([class*="from-"]):not([class*="bg-black"]) {
+    color: hsl(28 30% 12%) !important;
   }
 
   /* Dusty Blue - Muted dusty blue with creamy tones */
