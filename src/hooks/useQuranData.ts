@@ -3,6 +3,7 @@ import { Surah } from '@/types/quran';
 import { FawazEdition } from '@/hooks/useEditions';
 import { getCachedTranslation, hydrateTranslationCache, setCachedTranslation, CachedSurahData } from '@/lib/translationCache';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
+import { correctTransliterationList } from '@/data/transliterationCorrections';
 
 const QURAN_API = 'https://quranapi.pages.dev/api';
 const ALQURAN_CLOUD_API = 'https://api.alquran.cloud/v1';
