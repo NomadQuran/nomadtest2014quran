@@ -58,6 +58,23 @@ const OfflineDownload: React.FC = () => {
   const [currentSurah, setCurrentSurah] = useState(0);
   const [currentType, setCurrentType] = useState<string>('');
   const [isExpanded, setIsExpanded] = useState(false);
+  const [storageInfo, setStorageInfo] = useState<{ used: number; quota: number; persisted: boolean } | null>(null);
+
+  const refreshStorage = useCallback(async () => {
+    try {
+      if (!navigator.storage?.estimate) return;
+      const est = await navigator.storage.estimate();
+      const persisted = (await navigator.storage.persisted?.()) ?? false;
+      setStorageInfo({ used: est.usage ?? 0, quota: est.quota ?? 0, persisted });
+    } catch {}
+  }, []);
+
+  useEffect(() => { refreshStorage(); }, [refreshStorage, isDownloading]);
+
+  const requestPersist = useCallback(async () => {
+    try { await navigator.storage?.persist?.(); } catch {}
+    refreshStorage();
+  }, [refreshStorage]);
   const [manifest, setManifest] = useState<OfflineManifest>(loadManifest);
   const [tajweedCount, setTajweedCount] = useState(0);
   const [wbwCount, setWbwCount] = useState(0);
@@ -544,6 +561,28 @@ const OfflineDownload: React.FC = () => {
           </p>
         </div>
       </div>
+
+      {storageInfo && (
+        <div className="p-3 bg-muted/50 rounded-xl space-y-2">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium">Storage used</span>
+            <span className="text-muted-foreground">
+              {(storageInfo.used / 1048576).toFixed(1)} MB
+              {storageInfo.quota > 0 && ` of ${(storageInfo.quota / 1073741824).toFixed(1)} GB`}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Full Quran text, Tajweed and word-by-word together need about 40 MB.
+          </p>
+          {storageInfo.persisted ? (
+            <p className="text-xs text-primary">Offline data is protected from automatic clearing.</p>
+          ) : (
+            <Button size="sm" variant="outline" className="w-full" onClick={requestPersist}>
+              Keep offline data permanently
+            </Button>
+          )}
+        </div>
+      )}
 
       {/* Expandable Download Options */}
       <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
