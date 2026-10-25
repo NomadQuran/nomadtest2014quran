@@ -778,6 +778,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           </div>
         )}
       </div>
+      )}
 
 
       <Sheet open={showReciterSheet} onOpenChange={setShowReciterSheet}>
