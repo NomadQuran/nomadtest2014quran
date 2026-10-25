@@ -636,6 +636,15 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
            During active playback the transport bar stays pinned (Quran.com-style)
            so play/skip/repeat/speed remain one tap away without a chrome cycle.
            The inactive "Reciter · Play" bar auto-hides with the top chrome. */}
+      {lessonPlan?.bottomBar ? (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="absolute bottom-0 left-0 right-0 z-20"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        >
+          {lessonPlan.bottomBar}
+        </div>
+      ) : (
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
