@@ -76,6 +76,7 @@ const RENDER_BATCH_SIZE = 24;
 
 interface AyahRowProps {
   ayah: AyahData;
+  onEnterFocus?: (index: number) => void;
   index: number;
   ayahNum: number;
   surahNum: number;
