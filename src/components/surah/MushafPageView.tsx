@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, Bookmark, Globe, Timer, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug } from 'lucide-react';
+import { ArrowLeft, Loader2, Bookmark, Globe, Timer, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
@@ -25,6 +25,8 @@ interface MushafPageViewProps {
   onExit: () => void;
   onOpenNomadMenu?: () => void;
   onOpenTimingTool?: () => void;
+  /** Lesson Plan-only mode: single tap plays an ayah, minimal header, no popups. */
+  lessonPlan?: { title: string; subtitle?: string };
 }
 
 
@@ -82,7 +84,7 @@ function juzForPage(page: number): number {
 const LONG_PRESS_MS = 300;
 const LONG_PRESS_MOVE_TOLERANCE = 14; // px — allow small finger drift
 
-const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, onOpenNomadMenu, onOpenTimingTool }) => {
+const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, onOpenNomadMenu, onOpenTimingTool, lessonPlan }) => {
   const [page, setPage] = useState(initialPage);
   const [showChrome, setShowChrome] = useState(true);
   const [loaded, setLoaded] = useState(false);
@@ -240,6 +242,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   };
 
   const startPress = (a: DBAnnotation, e: React.PointerEvent) => {
+    if (lessonPlan) return;
     longPressFired.current = false;
     pressStartPos.current = { x: e.clientX, y: e.clientY };
     clearLongPress();
@@ -278,6 +281,14 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     if (longPressFired.current) {
       e.stopPropagation();
       longPressFired.current = false;
+      return;
+    }
+    if (lessonPlan) {
+      // Lesson Plan: one tap plays that ayah.
+      e.stopPropagation();
+      triggerHaptic('light');
+      stopRangePlayback();
+      playAyah(a.surah, a.ayah);
       return;
     }
     const now = Date.now();
@@ -539,6 +550,23 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
+        {lessonPlan ? (
+        <div className="flex items-center gap-2 px-2 py-2.5 bg-card/60 backdrop-blur-xl border-b border-border/40">
+          <button
+            onClick={(e) => { e.stopPropagation(); onExit(); }}
+            className="p-2 text-foreground/80 hover:text-foreground"
+            aria-label="Back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <div className="flex-1 min-w-0">
+            <div className="text-foreground font-semibold text-[15px] leading-tight truncate">{lessonPlan.title}</div>
+            <div className="text-muted-foreground text-[11px] leading-tight mt-0.5 truncate">
+              {lessonPlan.subtitle ? `${lessonPlan.subtitle} · ` : ''}Page {page} · Tap an ayah to play
+            </div>
+          </div>
+        </div>
+        ) : (
         <div className="flex items-center justify-between px-3 py-3 bg-card/60 backdrop-blur-xl border-b border-border/40">
           <button
             type="button"
@@ -594,6 +622,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 
           </div>
         </div>
+        )}
       </div>
 
       {/* Bottom chrome overlay — frosted app theme (hidden while the ayah popup is open).
