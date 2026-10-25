@@ -26,7 +26,13 @@ interface MushafPageViewProps {
   onOpenNomadMenu?: () => void;
   onOpenTimingTool?: () => void;
   /** Lesson Plan-only mode: single tap plays an ayah, minimal header, no popups. */
-  lessonPlan?: { title: string; subtitle?: string };
+  lessonPlan?: {
+    title: string;
+    subtitle?: string;
+    /** Replaces the Mushaf bottom chrome with the Lesson Plan control bar. */
+    bottomBar?: React.ReactNode;
+    onAyahTap?: (surah: number, ayah: number) => void;
+  };
 }
 
 
@@ -287,6 +293,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       // Lesson Plan: one tap plays that ayah.
       e.stopPropagation();
       triggerHaptic('light');
+      if (lessonPlan.onAyahTap) { lessonPlan.onAyahTap(a.surah, a.ayah); return; }
       stopRangePlayback();
       playAyah(a.surah, a.ayah);
       return;
