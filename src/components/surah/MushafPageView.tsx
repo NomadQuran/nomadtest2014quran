@@ -26,7 +26,13 @@ interface MushafPageViewProps {
   onOpenNomadMenu?: () => void;
   onOpenTimingTool?: () => void;
   /** Lesson Plan-only mode: single tap plays an ayah, minimal header, no popups. */
-  lessonPlan?: { title: string; subtitle?: string };
+  lessonPlan?: {
+    title: string;
+    subtitle?: string;
+    /** Replaces the Mushaf bottom chrome with the Lesson Plan control bar. */
+    bottomBar?: React.ReactNode;
+    onAyahTap?: (surah: number, ayah: number) => void;
+  };
 }
 
 
@@ -287,6 +293,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       // Lesson Plan: one tap plays that ayah.
       e.stopPropagation();
       triggerHaptic('light');
+      if (lessonPlan.onAyahTap) { lessonPlan.onAyahTap(a.surah, a.ayah); return; }
       stopRangePlayback();
       playAyah(a.surah, a.ayah);
       return;
@@ -629,6 +636,15 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
            During active playback the transport bar stays pinned (Quran.com-style)
            so play/skip/repeat/speed remain one tap away without a chrome cycle.
            The inactive "Reciter · Play" bar auto-hides with the top chrome. */}
+      {lessonPlan?.bottomBar ? (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="absolute bottom-0 left-0 right-0 z-20"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        >
+          {lessonPlan.bottomBar}
+        </div>
+      ) : (
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
@@ -762,6 +778,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           </div>
         )}
       </div>
+      )}
 
 
       <Sheet open={showReciterSheet} onOpenChange={setShowReciterSheet}>
