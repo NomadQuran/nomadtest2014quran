@@ -984,6 +984,37 @@ const SurahPage: React.FC = () => {
     }
   }, [globalRange?.surahNumber, surahNum, navigate]);
 
+  const pendingFocusScrollRef = useRef<number | null>(null);
+  // After leaving fullscreen, center the last viewed ayah once its card is mounted.
+  useEffect(() => {
+    if (focusMode || pendingFocusScrollRef.current == null) return;
+    const target = pendingFocusScrollRef.current;
+    let attempts = 0;
+    let stable = 0;
+    let lastY = Number.NaN;
+    let cancelled = false;
+    const tick = () => {
+      if (cancelled) return;
+      const el = ayahRefs.current.get(target);
+      if (el) {
+        const r = el.getBoundingClientRect();
+        const y = Math.max(0, window.scrollY + r.top - (window.innerHeight - r.height) / 2);
+        if (!Number.isFinite(lastY) || Math.abs(y - lastY) > 1) {
+          window.scrollTo({ top: y, left: 0, behavior: 'instant' as ScrollBehavior });
+          lastY = y;
+          stable = 0;
+        } else if (++stable >= 3) {
+          pendingFocusScrollRef.current = null;
+          return;
+        }
+      }
+      if (++attempts < 30) setTimeout(() => requestAnimationFrame(tick), 50);
+      else pendingFocusScrollRef.current = null;
+    };
+    requestAnimationFrame(tick);
+    return () => { cancelled = true; };
+  }, [focusMode, renderLimit]);
+
   const enterFocusMode = useCallback((index: number) => {
     setFocusedAyahIndex(index);
     setFocusMode(true);
@@ -991,22 +1022,15 @@ const SurahPage: React.FC = () => {
   }, []);
 
   const exitFocusMode = useCallback(() => {
-    setFocusedAyahIndex(prev => {
-      requestAnimationFrame(() => {
-        const ayahElement = ayahRefs.current.get(prev);
-        if (ayahElement) {
-          ayahElement.scrollIntoView({ behavior: 'instant', block: 'center' });
-        }
-      });
-      return prev;
-    });
+    pendingFocusScrollRef.current = focusedAyahIndex;
+    setRenderLimit(prev => Math.max(prev, Math.min(ayahs.length, focusedAyahIndex + 6)));
     setSkipAnimation(true);
     setFocusMode(false);
     triggerHaptic('light');
     if (!rangePlaybackActive) {
       stopAudio();
     }
-  }, [rangePlaybackActive, stopAudio]);
+  }, [rangePlaybackActive, stopAudio, focusedAyahIndex, ayahs.length]);
 
   if (!surah) {
     return <div>Surah not found</div>;
