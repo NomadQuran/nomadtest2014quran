@@ -318,6 +318,7 @@ const LessonPlanSessionPage: React.FC = () => {
       <MushafPageView
         initialPage={getSurahFirstPage(surahNumber)}
         onExit={() => setMushafOpen(false)}
+        lessonPlan={{ title: `Day ${planDay.day} · ${surah.englishName}`, subtitle: `Ayahs ${from}–${to}` }}
       />
     );
   }
