@@ -313,7 +313,7 @@ const LessonPlanSessionPage: React.FC = () => {
   const isTajweed = !!(useTajweed && row?.hasTajweed);
 
   const bottomControls = (
-      <div className={cn("p-4 z-10", mushafOpen ? "bg-background/25 backdrop-blur-2xl backdrop-saturate-150 border-t border-border/20" : "sticky bottom-0")}>
+      <div className={cn("p-4 z-10", mushafOpen ? "pointer-events-none bg-transparent [&_button]:pointer-events-auto [&_button]:shadow-lg [&>div]:pointer-events-auto" : "sticky bottom-0")}>
         {recording && (
           <div className="max-w-xl mx-auto mt-4">
             <AyahRecorder
