@@ -558,7 +558,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         {lessonPlan ? (
-        <div className="flex items-center gap-2 px-2 py-2.5 bg-card/60 backdrop-blur-xl border-b border-border/40">
+        <div className="flex items-center gap-2 px-2 py-2.5 bg-background/25 backdrop-blur-2xl backdrop-saturate-150 border-b border-border/20 shadow-sm">
           <button
             onClick={(e) => { e.stopPropagation(); onExit(); }}
             className="p-2 text-foreground/80 hover:text-foreground"
@@ -574,7 +574,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           </div>
         </div>
         ) : (
-        <div className="flex items-center justify-between px-3 py-3 bg-card/60 backdrop-blur-xl border-b border-border/40">
+        <div className="flex items-center justify-between px-3 py-3 bg-background/25 backdrop-blur-2xl backdrop-saturate-150 border-b border-border/20 shadow-sm">
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onOpenNomadMenu?.(); }}
@@ -655,7 +655,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         {hasActiveAudio ? (
-          <div className="flex items-center justify-between gap-1 px-3 py-3 bg-card/70 backdrop-blur-xl border-t border-border/40">
+          <div className="flex items-center justify-between gap-1 px-3 py-3 bg-background/25 backdrop-blur-2xl backdrop-saturate-150 border-t border-border/20">
             <button
               onClick={(e) => { e.stopPropagation(); stopAudio(); stopRangePlayback(); }}
               className="p-2 text-foreground/80 hover:text-destructive active:scale-90 transition-transform duration-100"
@@ -752,7 +752,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             </button>
           </div>
         ) : (
-          <div className="flex items-center justify-between px-4 py-3 bg-card/60 backdrop-blur-xl border-t border-border/40">
+          <div className="flex items-center justify-between px-4 py-3 bg-background/25 backdrop-blur-2xl backdrop-saturate-150 border-t border-border/20">
             <button
               onClick={togglePlay}
               className="p-2 -ml-1 text-foreground/80 hover:text-foreground active:scale-90 transition-transform duration-100"
