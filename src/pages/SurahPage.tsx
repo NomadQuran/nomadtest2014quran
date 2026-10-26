@@ -105,15 +105,37 @@ interface AyahRowProps {
   onStopAudio: () => void;
 }
 
+let lastAyahTap: { index: number; time: number } | null = null;
+const handleAyahDoubleTap = (
+  e: React.MouseEvent<HTMLDivElement>,
+  index: number,
+  onEnterFocus?: (index: number) => void,
+) => {
+  if (!onEnterFocus) return;
+  const target = e.target as HTMLElement;
+  if (target.closest('button, a, input, select, textarea, [role="button"], [role="menuitem"], [data-no-focus-tap]')) {
+    lastAyahTap = null;
+    return;
+  }
+  const now = Date.now();
+  if (lastAyahTap && lastAyahTap.index === index && now - lastAyahTap.time < 350) {
+    lastAyahTap = null;
+    window.getSelection()?.removeAllRanges();
+    onEnterFocus(index);
+    return;
+  }
+  lastAyahTap = { index, time: now };
+};
+
 const AyahRow = React.memo(({
   ayah, index, ayahNum, surahNum, wordByWordMode, isAyahPlaying,
   isThisPlaying, isThisLoading, isCurrentAyah, rangePlaybackActive,
   isPinned, skipAnimation, solidWhiteCard, solidBeigeCard, ayahCardOpacity,
   memorizedLevel, showTransliteration, showTranslation, useTajweed, tajweedColorMode,
   arabicFontSize, tajweedFontSize, ayahRefs,
-  onTogglePin, onUpdateProgress, onPlayAyah, onStopAudio,
+  onTogglePin, onUpdateProgress, onPlayAyah, onStopAudio, onEnterFocus,
 }: AyahRowProps) => (
-  <div>
+  <div onClick={(e) => handleAyahDoubleTap(e, index, onEnterFocus)}>
     <AyahWrapper
       index={index}
       ayahRefs={ayahRefs}
@@ -1054,9 +1076,9 @@ const SurahPage: React.FC = () => {
   }
 
 
-  // Focus mode - use extracted component
-  if (focusMode && ayahs.length > 0 && surah) {
-    return (
+  // Focus mode - rendered as an overlay so the list stays mounted and the
+  // scroll position survives entering/exiting fullscreen.
+  const focusOverlay = focusMode && ayahs.length > 0 && surah ? (
       <FocusModeView
         surahNumber={surahNum}
         surahName={surah.englishName}
@@ -1078,12 +1100,12 @@ const SurahPage: React.FC = () => {
         onRangePlay={handleRangePlay}
         onExit={exitFocusMode}
       />
-    );
-  }
-
+  ) : null;
 
   return (
     <>
+      {focusOverlay}
+
       <Helmet>
         <title>{`Surah ${surah.englishName} (${surah.name}) - Nomad Quran`}</title>
         <meta name="description" content={`Read, listen and memorize Surah ${surah.englishName} — ${surah.englishNameTranslation}. ${surah.numberOfAyahs} verses with audio recitation, tajweed and translations on Nomad Quran.`} />
