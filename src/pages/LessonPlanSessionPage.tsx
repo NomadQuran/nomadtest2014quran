@@ -141,6 +141,20 @@ const LessonPlanSessionPage: React.FC = () => {
     },
     [playModeKey],
   );
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [delayIdx, setDelayIdx] = useState<number>(() => {
+    const n = Number(localStorage.getItem('lesson-plan-recite-delay'));
+    return Number.isFinite(n) && n >= 0 && n < RECITE_DELAY_STEPS.length ? n : 0;
+  });
+  useEffect(() => {
+    localStorage.setItem('lesson-plan-recite-delay', String(delayIdx));
+    reciteAlong.enabled = delayIdx > 0;
+    reciteAlong.multiplier = 1;
+    reciteAlong.extraSec = RECITE_DELAY_STEPS[delayIdx];
+    if (delayIdx > 0) requestWakeLock(); else releaseWakeLock();
+  }, [delayIdx]);
+  useEffect(() => () => { reciteAlong.enabled = false; reciteAlong.onDelay = undefined; releaseWakeLock(); }, []);
+
 
 
   useEffect(() => setCurrent(from), [from]);
@@ -325,19 +339,19 @@ const LessonPlanSessionPage: React.FC = () => {
         )}
         <div className={cn("max-w-xl mx-auto flex items-center justify-between gap-3", recording && "hidden")}>
           <Button
-            variant={playMode !== 'single' ? "default" : "outline"}
+            variant={playMode !== 'single' || delayIdx > 0 ? "default" : "outline"}
             size="icon"
-            className="h-11 w-11 rounded-full shrink-0"
-            onClick={() => setPlayMode((m) => (m === 'single' ? 'range' : m === 'range' ? 'loop' : 'single'))}
-            aria-label={
-              playMode === 'range'
-                ? "Range play on: plays from this ayah to the end of the day — tap again for loop mode"
-                : playMode === 'loop'
-                  ? "Loop play on: repeats this ayah until you stop it — tap again for single ayah mode"
-                  : "Single ayah play — tap for range play"
-            }
-            title={playMode === 'range' ? "Range play: from here to end of day" : playMode === 'loop' ? "Loop play: repeat this ayah" : "Single ayah play"}
+            className="h-11 w-11 rounded-full shrink-0 relative"
+            onClick={() => setOptionsOpen(true)}
+            aria-label="Playback options"
+            title="Playback options"
           >
+            {delayIdx > 0 && (
+              <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-background text-primary flex items-center justify-center border border-primary/50">
+                <Timer className="w-3 h-3" />
+              </span>
+            )}
+
             <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round">
               {playMode === 'range' ? (
                 <>
