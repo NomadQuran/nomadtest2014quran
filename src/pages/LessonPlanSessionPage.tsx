@@ -8,7 +8,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { setRecentLessonSurah } from "@/lib/recentLessonSurah";
-import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Mic, Pause, Play, Trophy } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Mic, Pause, Play, Timer, Trophy } from "lucide-react";
 import MushafPageView from "@/components/surah/MushafPageView";
 import { getSurahFirstPage } from "@/lib/mushafPageData";
 import { AyahRecorder } from "@/components/learn/AyahRecorder";
@@ -28,6 +28,9 @@ import { useHideBottomNav } from "@/hooks/useHideBottomNav";
 import { buildPlanDays, useLessonPlans } from "@/hooks/useLessonPlan";
 import { asLessonPlan, useLeagueLessonPlans } from "@/hooks/useLeagueLessonPlans";
 import { cn } from "@/lib/utils";
+import { PlaybackOptionsSheet, RECITE_DELAY_STEPS } from "@/components/learn/PlaybackOptionsSheet";
+import { reciteAlong } from "@/lib/surahStreamPlayer";
+import { requestWakeLock, releaseWakeLock } from "@/lib/wakeLock";
 import { toast } from "sonner";
 
 interface AyahRow {
@@ -328,6 +331,14 @@ const LessonPlanSessionPage: React.FC = () => {
 
   const bottomControls = (
       <div className={cn("p-4 z-10", mushafOpen ? "pointer-events-none bg-transparent [&_button]:pointer-events-auto [&_button]:shadow-lg" : "sticky bottom-0")}>
+        <PlaybackOptionsSheet
+          open={optionsOpen}
+          onClose={() => setOptionsOpen(false)}
+          mode={playMode}
+          onMode={(m) => { if (rangeActive || loopActive) stopRangePlayback(); setPlayMode(m); }}
+          delayIdx={delayIdx}
+          onDelay={(i) => { if (rangeActive || loopActive) stopRangePlayback(); setDelayIdx(i); }}
+        />
         {recording && (
           <div className="max-w-xl mx-auto mt-4 pointer-events-auto">
             <AyahRecorder
