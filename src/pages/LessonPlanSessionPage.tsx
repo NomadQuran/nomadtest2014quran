@@ -313,9 +313,9 @@ const LessonPlanSessionPage: React.FC = () => {
   const isTajweed = !!(useTajweed && row?.hasTajweed);
 
   const bottomControls = (
-      <div className={cn("p-4 z-10", mushafOpen ? "pointer-events-none bg-transparent [&_button]:pointer-events-auto [&_button]:shadow-lg [&>div]:pointer-events-auto" : "sticky bottom-0")}>
+      <div className={cn("p-4 z-10", mushafOpen ? "pointer-events-none bg-transparent [&_button]:pointer-events-auto [&_button]:shadow-lg" : "sticky bottom-0")}>
         {recording && (
-          <div className="max-w-xl mx-auto mt-4">
+          <div className="max-w-xl mx-auto mt-4 pointer-events-auto">
             <AyahRecorder
               surahNumber={surahNumber}
               ayahNumber={current}
