@@ -1349,6 +1349,7 @@ const SurahPage: React.FC = () => {
                   onUpdateProgress={updateProgress}
                   onPlayAyah={playAyah}
                   onStopAudio={stopAudio}
+                  onEnterFocus={enterFocusMode}
                 />
               );
             })}
