@@ -299,8 +299,22 @@ const LessonPlanSessionPage: React.FC = () => {
   const step = (delta: number) => {
     const next = current + delta;
     if (next < from || next > to) return;
-    if (rangeActive) stopRangePlayback();
+    const wasPlaying = isPlaying && (rangeActive || loopActive || singleActive);
+    lastTracked.current = next;
     setCurrent(next);
+    if (!wasPlaying) {
+      if (rangeActive || loopActive) stopRangePlayback();
+      return;
+    }
+    // Keep audio going on the newly selected ayah.
+    if (playMode === 'range') {
+      startRangePlayback(surahNumber, next, surahNumber, to, false);
+    } else if (playMode === 'loop') {
+      startRangePlayback(surahNumber, next, surahNumber, next, true);
+    } else {
+      if (rangeActive || loopActive) stopRangePlayback();
+      playAyah(surahNumber, next);
+    }
   };
 
   // While a league plan is still being fetched we must not claim the day is missing.
