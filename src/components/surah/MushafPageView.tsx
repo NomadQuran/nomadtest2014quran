@@ -443,7 +443,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             // the viewport width scaled to the page ratio. Width is then
             // derived from the aspect-ratio, guaranteeing the whole page
             // is visible with no cropping on phones, tablets, or desktop.
-            height: 'min(100vh, calc(100vw * 1890 / 1340))',
+            // Reserve room for the top and bottom bars so on wide screens
+            // (iPad/desktop) the page sits between them instead of under them.
+            // On phones the width term is smaller, so nothing changes there.
+            height: 'min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px), calc(100vw * 1890 / 1340))',
             maxHeight: '100%',
             maxWidth: '100%',
           }}
