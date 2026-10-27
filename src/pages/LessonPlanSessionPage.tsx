@@ -77,6 +77,7 @@ const LessonPlanSessionPage: React.FC = () => {
     rangePlayback,
     startRangePlayback,
     stopRangePlayback,
+    jumpToAyah,
     currentTrack,
     isPlaying,
     isLoading,
@@ -306,10 +307,13 @@ const LessonPlanSessionPage: React.FC = () => {
       if (rangeActive || loopActive) stopRangePlayback();
       return;
     }
-    // Keep audio going on the newly selected ayah.
+    // Keep audio going on the newly selected ayah. Prefer an instant seek
+    // inside the already-buffered surah audio; only restart if impossible.
     if (playMode === 'range') {
+      if ((rangeActive && jumpToAyah(surahNumber, next, 'range'))) return;
       startRangePlayback(surahNumber, next, surahNumber, to, false);
     } else if (playMode === 'loop') {
+      if ((loopActive && jumpToAyah(surahNumber, next, 'loop'))) return;
       startRangePlayback(surahNumber, next, surahNumber, next, true);
     } else {
       if (rangeActive || loopActive) stopRangePlayback();
