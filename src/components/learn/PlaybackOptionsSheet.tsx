@@ -28,16 +28,17 @@ export function PlaybackOptionsSheet({ open, onClose, mode, onMode, delayIdx, on
   return (
     <div className="fixed inset-0 z-[150] flex items-end justify-center p-3 pointer-events-auto" onClick={onClose}>
       <div className="absolute inset-0 bg-background/30 backdrop-blur-sm animate-fade-in" />
+      <div className="relative w-full max-w-xl animate-scale-in" style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }} onClick={(e) => e.stopPropagation()}>
+      <div className="flex justify-end mb-2">
+        <button onClick={onClose} aria-label="Close" className="h-10 w-10 rounded-full flex items-center justify-center border border-border/30 bg-card/60 backdrop-blur-2xl shadow-lg text-foreground">
+          <X className="w-5 h-5" />
+        </button>
+      </div>
       <div
-        className="relative w-full max-w-xl max-h-[80vh] overflow-y-auto scrollbar-hide rounded-3xl border border-border/30 bg-card/60 backdrop-blur-2xl backdrop-saturate-150 shadow-2xl p-5 animate-scale-in"
-        style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
-        onClick={(e) => e.stopPropagation()}
+        className="w-full max-h-[75vh] overflow-y-auto scrollbar-none rounded-3xl border border-border/30 bg-card/60 backdrop-blur-2xl backdrop-saturate-150 shadow-2xl p-5"
       >
-        <div className="flex items-center justify-between mb-4">
+        <div className="mb-4">
           <h2 className="text-lg font-semibold text-foreground">Playback</h2>
-          <button onClick={onClose} aria-label="Close" className="h-9 w-9 rounded-full flex items-center justify-center bg-muted/40 text-foreground">
-            <X className="w-4 h-4" />
-          </button>
         </div>
 
         <div className="space-y-2">
@@ -89,6 +90,7 @@ export function PlaybackOptionsSheet({ open, onClose, mode, onMode, delayIdx, on
             <p className="text-xs text-primary mt-3 flex items-center gap-1.5"><Repeat className="w-3.5 h-3.5" /> Switch to Range or Loop to use recite along.</p>
           )}
         </div>
+      </div>
       </div>
     </div>
   );
