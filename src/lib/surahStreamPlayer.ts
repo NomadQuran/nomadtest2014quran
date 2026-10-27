@@ -377,6 +377,32 @@ export class SurahStreamPlayer {
 
   }
 
+  /**
+   * Jump inside the already-loaded chapter file to `ayah` without reloading.
+   * Cancels any recite-along pause and retargets the range/loop bounds.
+   * Returns false when the jump can't be done in place (caller should restart).
+   */
+  jumpToAyah(surahNumber: number, ayah: number, mode: 'range' | 'loop'): boolean {
+    if (this.destroyed || this.prerollActive) return false;
+    if (surahNumber !== this.currentSurah) return false;
+    if (!this.qcomAudio || this.qcomSurah !== this.currentSurah) return false;
+    if (!this.audio.duration || !Number.isFinite(this.audio.duration)) return false;
+    if (!this.qcomAudio.timestamps.some((t) => t.ayahNumber === ayah)) return false;
+    if (this.reciteDelay) { this.reciteDelay = null; reciteAlong.onDelay?.(false); }
+    try { this.audio.muted = false; } catch {}
+    this.reciteAyah = -1;
+    this.reciteDoneAyah = -1;
+    this.currentRepeatAyah = -1;
+    this.currentRepeatCount = 1;
+    this.lastReportedAyah = -1;
+    this.opts.ayahStart = ayah;
+    if (mode === 'loop') this.opts.ayahEnd = ayah;
+    this.seekToAyah(ayah);
+    this.opts.onTrackChange?.({ surahNumber, ayahNumber: ayah });
+    if (this.audio.paused) this.playNow('jump');
+    return true;
+  }
+
   skipNext(): void {
     const ayah = this.estimateAyah();
     const surah = surahMap.get(this.currentSurah);

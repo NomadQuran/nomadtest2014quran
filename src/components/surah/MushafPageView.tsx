@@ -404,6 +404,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       .sort((a, b) => a.y - b.y);
   }, [annotations, currentTrack?.surahNumber, currentTrack?.ayahNumber]);
 
+  // Lesson Plan: follow the playing ayah across page turns.
+  useEffect(() => {
+    if (!lessonPlan || !currentTrack || annotations.length === 0) return;
+    const key = (s: number, a: number) => s * 1000 + a;
+    const t = key(currentTrack.surahNumber, currentTrack.ayahNumber);
+    const keys = annotations.map((a) => key(a.surah, a.ayah));
+    if (keys.includes(t)) return;
+    if (t > Math.max(...keys)) goNext();
+    else if (t < Math.min(...keys)) goPrev();
+  }, [lessonPlan, currentTrack?.surahNumber, currentTrack?.ayahNumber, annotations, goNext, goPrev]);
+
   const handleBookmarkPage = (e: React.MouseEvent) => {
     e.stopPropagation();
     const added = togglePageBookmark(page, firstAyahOnPage.surah);
