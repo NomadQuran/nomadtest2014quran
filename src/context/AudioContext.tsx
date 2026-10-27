@@ -65,6 +65,8 @@ interface AudioContextType {
     rangeRepeatCount?: number,
   ) => void;
   stopRangePlayback: () => void;
+  /** Instantly seek the running range/loop stream to an ayah. False = not possible in place. */
+  jumpToAyah: (surahNumber: number, ayahNumber: number, mode: 'range' | 'loop') => boolean;
   /**
    * Live-update repeat/loop settings on the active range playback without
    * tearing down audio. No-op if no range is currently playing.
@@ -637,6 +639,21 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, [startRangePlaybackDual]);
 
   const stopRangePlayback = useCallback(() => stopAudio(), [stopAudio]);
+
+  const jumpToAyah = useCallback((surahNumber: number, ayahNumber: number, mode: 'range' | 'loop') => {
+    const s = streamRef.current;
+    if (!s || engineRef.current !== 'surah-stream') return false;
+    if (!s.jumpToAyah(surahNumber, ayahNumber, mode)) return false;
+    setRangePlayback((prev) => prev ? {
+      ...prev,
+      start: ayahNumber,
+      end: mode === 'loop' ? ayahNumber : prev.end,
+      current: ayahNumber,
+      currentRepeat: 1,
+    } : prev);
+    setCurrentTrack({ surahNumber, ayahNumber });
+    return true;
+  }, []);
 
   const updateRangeRepeat = useCallback((
     loop: boolean,
