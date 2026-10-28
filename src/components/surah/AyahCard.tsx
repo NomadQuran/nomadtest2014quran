@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Play, Pause, Bookmark, CheckCircle2, Share2 } from 'lucide-react';
+import { Play, Pause, Bookmark, CheckCircle2, Share2, BookOpen } from 'lucide-react';
 import { toPng, getFontEmbedCSS } from 'html-to-image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -8,6 +8,7 @@ import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
 import { applyTajweedMode } from '@/lib/tajweedRender';
 import { useTajweedFontVersion } from '@/hooks/useTajweedRender';
 import ShareAyahDialog from './ShareAyahDialog';
+import UmalTafsirSheet from './UmalTafsirSheet';
 
 interface AyahCardProps {
   surahNumber: number;
@@ -83,6 +84,8 @@ const AyahCard: React.FC<AyahCardProps> = ({
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [tafsirOpen, setTafsirOpen] = useState(false);
+  const [tafsirOpen, setTafsirOpen] = useState(false);
   // Use pre-computed level from parent (O(1)) instead of progress.find() (O(n))
   const level = memorizedLevel ?? 0;
   const isMemorized = level >= 1;
@@ -345,6 +348,18 @@ const AyahCard: React.FC<AyahCardProps> = ({
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Somali Tafsir"
+            onClick={(e) => { e.stopPropagation(); (e.currentTarget as HTMLButtonElement).blur(); setTafsirOpen(true); }}
+            className="h-8 w-8 hover:bg-transparent"
+            style={isSolidOverride ? { color: solidWhiteCard ? '#1a1a1a' : '#4a3728' } : {
+              color: 'hsl(var(--surah-theme-ayah-icon-share, var(--muted-foreground)) / var(--surah-theme-ayah-icon-share-a, 1))',
+            }}
+          >
+            <BookOpen className="w-4 h-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={handlePlayPause}
             disabled={isThisLoading}
             className={cn("h-8 w-8 hover:bg-transparent", isThisPlaying && !isSolidOverride && "animate-pulse-gold")}
@@ -424,6 +439,9 @@ const AyahCard: React.FC<AyahCardProps> = ({
           ayahNumber={ayahNumber}
           onShareExternal={handleShareExternal}
         />
+        {tafsirOpen && (
+          <UmalTafsirSheet open={tafsirOpen} onOpenChange={setTafsirOpen} surahNumber={surahNumber} ayahNumber={ayahNumber} />
+        )}
       </div>
     </div>
   );
