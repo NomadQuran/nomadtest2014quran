@@ -11,7 +11,7 @@ interface Props {
   ayahNumber: number;
 }
 
-const surahName = (n: number) => (surahMap as any)?.get?.(n)?.englishName ?? (surahMap as any)?.[n]?.englishName ?? `Surah ${n}`;
+const surahName = (n: number) => surahMap.get(n)?.englishName ?? `Surah ${n}`;
 
 /** Somali audio Tafsir by Sheikh Maxamed Cabdi Umal for the lesson covering this ayah. */
 const UmalTafsirSheet: React.FC<Props> = ({ open, onOpenChange, surahNumber, ayahNumber }) => {
