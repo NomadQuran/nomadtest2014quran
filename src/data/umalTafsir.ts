@@ -1,7 +1,11 @@
-// Sheikh Maxamed Cabdi Umal — Somali audio Tafsir (249 lessons), mirrored to Cloudflare R2.
-// Source: archive.org/details/TafsiirSh.Umal. Row: [lesson, startSurah, startAyah, endSurah, file]
+// Sheikh Maxamed Cabdi Umal — all 250 numbered lessons, mirrored to Cloudflare R2.
+// Sources: archive.org/details/TafsiirSh.Umal and tafsiirkaquraanka.com/sheekh-umal-tafsiir/.
+// Boundaries follow source labels, not verified in-recording timestamps.
+// Row: [lesson, startSurah, startAyah, endSurah, file]
+import { surahMap } from './surahs';
+
 export const UMAL_BASE_URL = "https://pub-8cc401943ebb49b7a5754805ddbf29ac.r2.dev/tafsir/umal/";
-export type UmalLesson = { lesson: number; surah: number; ayah: number; endSurah: number; url: string };
+export type UmalLesson = { lesson: number; surah: number; ayah: number; endSurah: number; endAyah: number; url: string };
 const ROWS: [number, number, number, number, string][] = [
   [1,1,1,2,"001-Tafsiir-Al-faatixah-Al-baqarahAayah7.mp3"],
   [2,2,7,2,"02-Tafsiir-Al-baqarahAayah7-25.mp3"],
@@ -211,6 +215,7 @@ const ROWS: [number, number, number, number, string][] = [
   [206,43,57,43,"206-Tafsiir-Az-zuqrufaAayah57-89.mp3"],
   [207,44,1,44,"207-Tafsiir-Ad-duqaanAayah1-59.mp3"],
   [208,45,1,45,"208-Tafsiir-Al-jaathiyahAayah1-31.mp3"],
+  [209,45,32,46,"209-Tafsiir-Al-Jaathiyah-Al-Axkhaaf-Aayah-32-20.mp3"],
   [210,46,21,47,"210-Tafsiir-Al-axkhaafMuxamedAayah21-9.mp3"],
   [211,47,10,47,"211-Tafsiir-MuxammadAayah10-32.mp3"],
   [212,47,33,48,"212-tafsiir-MuxammadAl-fatxiAayah33-12.mp3"],
@@ -224,6 +229,7 @@ const ROWS: [number, number, number, number, string][] = [
   [220,54,9,54,"220-Tafsiir-Al-qamarAayah9-55.mp3"],
   [221,55,1,55,"221-Tafsiir-Ar-rahmanAayah1-78.mp3"],
   [222,56,1,56,"222-Tafsiir-Al-waaqicahAayah1-74.mp3"],
+  [223,56,75,57,"223-Tafsiir-Al-Waaqicah-Al-xadiid-Aayah-75-15.mp3"],
   [224,57,16,57,"224-Tafsiir-Al-xadiidAayah16-29.mp3"],
   [225,58,1,58,"225-Tafsiir-Al-mujaadilahAayah1-13.mp3"],
   [226,58,14,59,"226-Tafsiir-Al-mujaadilahAl-xashriAayah14-10.mp3"],
@@ -252,12 +258,21 @@ const ROWS: [number, number, number, number, string][] = [
   [249,100,1,105,"249-Tafsiir-Al-caadiyaatIlaaAl-fiilAayah1-5.mp3"],
   [250,106,1,114,"250-Tafsiir-QureyshIlaaAl-naasAayah1-6.mp3"],
 ];
-export const UMAL_LESSONS: UmalLesson[] = ROWS.map(([lesson, surah, ayah, endSurah, f]) => ({ lesson, surah, ayah, endSurah, url: UMAL_BASE_URL + encodeURIComponent(f) }));
-/** Lesson that explains the given ayah: the last lesson starting at or before it, if it reaches this surah. */
+export const UMAL_LESSONS: UmalLesson[] = ROWS.map(([lesson, surah, ayah, endSurah, f]) => {
+  const lastAyah = surahMap.get(endSurah)?.numberOfAyahs ?? 0;
+  const labelledEnd = f.match(/Aayah-?\d+-(\d+)\.mp3$/i)?.[1];
+  // Source labels contain typos such as 52 written as 5200 and 86:18 instead of 86:17.
+  const endAyah = Math.min(lastAyah, labelledEnd ? Number(labelledEnd) : lastAyah);
+  return { lesson, surah, ayah, endSurah, endAyah, url: UMAL_BASE_URL + encodeURIComponent(f) };
+});
+/** Source-labelled coverage only: never silently fill a gap with an unrelated lesson. */
 export function findUmalLesson(surah: number, ayah: number): UmalLesson | null {
+  const metadata = surahMap.get(surah);
+  if (!metadata || !Number.isInteger(ayah) || ayah < 1 || ayah > metadata.numberOfAyahs) return null;
   let best: UmalLesson | null = null;
   for (const l of UMAL_LESSONS) {
-    if (l.surah < surah || (l.surah === surah && l.ayah <= ayah)) best = l; else break;
+    if (l.surah > surah || (l.surah === surah && l.ayah > ayah)) break;
+    if (l.endSurah > surah || (l.endSurah === surah && l.endAyah >= ayah)) best = l;
   }
-  return best && best.endSurah >= surah ? best : null;
+  return best;
 }
