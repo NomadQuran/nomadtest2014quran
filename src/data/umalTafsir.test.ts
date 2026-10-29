@@ -1,3 +1,4 @@
+// @ts-ignore bun test runner types (matches the project's existing test convention)
 import { describe, test, expect } from 'bun:test';
 import { UMAL_LESSONS, findUmalLesson } from './umalTafsir';
 
