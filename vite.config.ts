@@ -132,8 +132,9 @@ export default defineConfig(({ mode }) => ({
             // Settings → Mushaf pages download (which writes straight into
             // `mushaf-pages-v1`) makes page swipes instant and offline-safe.
             urlPattern: ({ url }) =>
-              url.host === 'raw.githubusercontent.com' &&
-              url.pathname.includes('/quran-android-tajweed-page-provider/') &&
+              ((url.host === 'raw.githubusercontent.com' &&
+                url.pathname.includes('/quran-android-tajweed-page-provider/')) ||
+                (url.host.endsWith('.r2.dev') && url.pathname.startsWith('/mushaf/'))) &&
               url.pathname.endsWith('.png'),
             handler: 'CacheFirst',
             options: {
