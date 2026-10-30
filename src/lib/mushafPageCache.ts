@@ -14,7 +14,7 @@ export const TOTAL_MUSHAF_PAGES = 604;
 const AVG_PAGE_BYTES = 180 * 1024;
 
 export const mushafPageUrl = (n: number) =>
-  `https://raw.githubusercontent.com/HiIAmMoot/quran-android-tajweed-page-provider/main/images/${String(n).padStart(3, '0')}.png`;
+  `https://pub-8cc401943ebb49b7a5754805ddbf29ac.r2.dev/mushaf/tajweed/${String(n).padStart(3, '0')}.png`;
 
 export interface MushafDownloadProgress {
   completed: number;

@@ -11,12 +11,15 @@
 
 import { NOORANI_AUDIO_CACHE } from "@/lib/nooraniAudio";
 
+/** Legacy function URL — still referenced by some published timings. */
 const FUNCTIONS_BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/qaida-audio`;
+/** Fast public Cloudflare R2 copy of every lesson tape. */
+export const QAIDA_R2_BASE = "https://pub-8cc401943ebb49b7a5754805ddbf29ac.r2.dev/qaida/audio";
 
 /** Filename we store each lesson tape under. */
 export const hostedLessonFile = (lesson: number) => `lesson-${String(lesson).padStart(2, "0")}.mp3`;
 
-export const hostedLessonUrl = (lesson: number) => `${FUNCTIONS_BASE}/${hostedLessonFile(lesson)}`;
+export const hostedLessonUrl = (lesson: number) => `${QAIDA_R2_BASE}/${hostedLessonFile(lesson)}`;
 
 /** Archive file name → lesson number, for rewriting already-published tracks. */
 const ARCHIVE_LESSON_BY_FILE: Record<string, number> = {
@@ -42,7 +45,8 @@ const ARCHIVE_LESSON_BY_FILE: Record<string, number> = {
 /** Points any known lesson URL at our own copy. Other URLs pass through. */
 export function hostedUrl(url: string): string {
   if (!url) return url;
-  if (url.startsWith(FUNCTIONS_BASE)) return url;
+  if (url.startsWith(QAIDA_R2_BASE)) return url;
+  if (url.startsWith(FUNCTIONS_BASE)) return `${QAIDA_R2_BASE}${url.slice(FUNCTIONS_BASE.length)}`;
   if (!url.includes("/NuraniQaida/")) return url;
   const file = decodeURIComponent(url.split("/NuraniQaida/")[1] ?? "");
   const lesson = ARCHIVE_LESSON_BY_FILE[file];
