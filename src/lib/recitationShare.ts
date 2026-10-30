@@ -93,19 +93,33 @@ export interface ShareRecitationInput {
  * friend or league the same take is sent to, so one recitation is one upload.
  */
 export async function uploadRecitationAudio(
-  userId: string,
+  _userId: string,
   surahNumber: number,
   blob: Blob,
 ): Promise<string> {
-  const stamp = Date.now();
-  const path = `${userId}/${surahNumber}-${stamp}.wav`;
-  const { error } = await supabase.storage.from('recitations').upload(path, blob, {
-    contentType: 'audio/wav',
-    upsert: false,
+  const { data: sess } = await supabase.auth.getSession();
+  const token = sess.session?.access_token;
+  if (!token) throw new Error('Please sign in first.');
+  const base = import.meta.env.VITE_SUPABASE_URL as string;
+  const res = await fetch(`${base}/functions/v1/recitation-upload?surah=${surahNumber}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string,
+      'Content-Type': 'audio/wav',
+    },
+    body: blob,
   });
-  if (error) throw error;
-  return path;
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok || typeof out?.path !== 'string') {
+    throw new Error(out?.error || `Upload failed (${res.status})`);
+  }
+  return out.path as string;
 }
+
+/** Public Cloudflare R2 base for shared recitations. */
+export const R2_PUBLIC_BASE = 'https://pub-8cc401943ebb49b7a5754805ddbf29ac.r2.dev/';
+export const R2_PATH_PREFIX = 'r2:';
 
 /** Creates one shared-recitation row for a friend or a league. */
 export async function createSharedRecitation(
@@ -189,6 +203,9 @@ export async function getSharedRecitation(id: string): Promise<SharedRecitation 
 
 /** A temporary playable link for a shared recitation's audio file. */
 export async function getSharedRecitationUrl(audioPath: string): Promise<string | null> {
+  if (audioPath.startsWith(R2_PATH_PREFIX)) {
+    return R2_PUBLIC_BASE + audioPath.slice(R2_PATH_PREFIX.length);
+  }
   const { data, error } = await supabase.storage
     .from('recitations')
     .createSignedUrl(audioPath, 60 * 60 * 6);

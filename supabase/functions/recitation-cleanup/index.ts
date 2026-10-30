@@ -6,6 +6,7 @@
  * - every call also sweeps anything past its expiry (league posts last 3 days).
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+import { R2_PREFIX, r2Delete } from "../_shared/r2.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -27,7 +28,11 @@ const admin = createClient(
 
 /** Removes the audio file and marks the row so the UI can say it expired. */
 async function purge(row: { id: string; audio_path: string }) {
-  await admin.storage.from("recitations").remove([row.audio_path]);
+  if (row.audio_path.startsWith(R2_PREFIX)) {
+    await r2Delete(row.audio_path.slice(R2_PREFIX.length)).catch(() => {});
+  } else {
+    await admin.storage.from("recitations").remove([row.audio_path]);
+  }
   await admin
     .from("shared_recitations")
     .update({ audio_deleted_at: new Date().toISOString() })
