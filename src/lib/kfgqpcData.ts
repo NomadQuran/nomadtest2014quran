@@ -1,3 +1,4 @@
+import { KFGQPC_R2_URL } from './quranDataHost';
 /**
  * KFGQPC Hafs v18 Dataset Fetcher
  *
@@ -110,7 +111,7 @@ async function loadFullDataset(): Promise<Map<number, { verse: number; text: str
   }
 
   // 2) Fetch from network and persist
-  const urls = [KFGQPC_JSON_URL, KFGQPC_JSON_FALLBACK];
+  const urls = [KFGQPC_R2_URL, KFGQPC_JSON_URL, KFGQPC_JSON_FALLBACK];
 
   // Retry a few times before giving up — this is our ONLY Arabic source now,
   // so we prefer to wait/loop rather than serve a font-incompatible fallback.

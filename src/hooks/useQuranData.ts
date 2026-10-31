@@ -1,3 +1,4 @@
+import { fetchTranslation, fetchWbwChapter } from '@/lib/quranDataHost';
 import { useState, useCallback, useRef } from 'react';
 import { Surah } from '@/types/quran';
 import { FawazEdition } from '@/hooks/useEditions';
@@ -23,7 +24,7 @@ function stripEndOfAyahMarkers(text: string): string {
 // Per-surah Fawaz fetch. Single source of truth used by every code path.
 async function fetchSurahFileFromFawazDir(edition: string, surahNumber: number): Promise<any> {
   try {
-    const res = await fetch(`${FAWAZ_AHMED_API}/editions/${edition}/${surahNumber}.json`);
+    const res = await fetchTranslation(edition, surahNumber).catch(() => new Response(null, { status: 404 }));
     if (!res.ok) return null;
     const data = await res.json();
 

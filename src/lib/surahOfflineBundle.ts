@@ -1,3 +1,4 @@
+import { fetchTranslation, fetchWbwChapter } from '@/lib/quranDataHost';
 /**
  * Bundle every text/font/translation resource needed to use a single
  * surah fully offline. Called right after the audio download finishes
@@ -54,7 +55,7 @@ export interface BundleProgress {
 // these names). raw.github per-surah is the only path that still works.
 async function fetchFawazSurah(edition: string, surahNumber: number): Promise<any[] | null> {
   try {
-    const r = await fetch(`${FAWAZ_RAW}/editions/${edition}/${surahNumber}.json`);
+    const r = await fetchTranslation(edition, surahNumber).catch(() => new Response(null, { status: 404 }));
     if (!r.ok) return null;
     const data = await r.json();
     if (Array.isArray(data)) return data.map((v: any) => ({ verse: v.verse, text: v.text }));

@@ -1,3 +1,4 @@
+import { fetchTranslation, fetchWbwChapter } from '@/lib/quranDataHost';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Download, Wifi, WifiOff, Trash2, CheckCircle2, Loader2, BookOpen, Type, Palette, Globe, ChevronDown, ChevronUp, ArrowDownToLine, PackageCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -227,7 +228,7 @@ const OfflineDownload: React.FC = () => {
         } else {
           let data = null;
           try {
-            const res = await fetch(`${FAWAZ_AHMED_API}/editions/${editionId}/${surahNumber}.json`);
+            const res = await fetchTranslation(editionId, surahNumber).catch(() => new Response(null, { status: 404 }));
             if (res.ok) data = await res.json();
           } catch {
             try {
