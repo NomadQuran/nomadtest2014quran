@@ -1,3 +1,4 @@
+import { fetchWbwChapter } from '@/lib/quranDataHost';
 import { useState, useCallback } from 'react';
 import { getWBWData, setWBWData } from '@/lib/wbwStorage';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
