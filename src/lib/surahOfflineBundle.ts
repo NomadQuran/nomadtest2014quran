@@ -82,6 +82,26 @@ async function fetchWBWForSurah(surahNumber: number): Promise<any[] | null> {
   if (!meta) return null;
   const total = meta.numberOfAyahs;
 
+  try {
+    const chapter = await fetchWbwChapter(surahNumber);
+    if (chapter.length === total) {
+      return chapter.map((verse: any) => ({
+        verseNumber: parseInt(String(verse.verse_key).split(':')[1], 10),
+        words: (verse.words || [])
+          .filter((w: any) => w.char_type_name === 'word')
+          .map((w: any) => ({
+            id: w.id,
+            position: w.position,
+            text: w.text_uthmani || w.text_imlaei || w.text || '',
+            translation: w.translation?.text || '',
+            transliteration: w.transliteration?.text || '',
+            charType: 'word' as const,
+          })),
+      }));
+    }
+  } catch {}
+
+
   const verses: { verseNumber: number; words: any[] }[] = [];
   const BATCH = 10;
 
