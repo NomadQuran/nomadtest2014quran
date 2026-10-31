@@ -1,3 +1,4 @@
+import { fetchTranslation, fetchWbwChapter } from '@/lib/quranDataHost';
 /**
  * First-visit background pre-warm.
  *
@@ -43,7 +44,7 @@ const FLAG_KEY = 'first_visit_prefetch_v2';
 /** Per-surah Fawaz fetch — raw.github only (jsDelivr can no longer serve this repo). */
 async function fetchFawazSurah(edition: string, surahNumber: number): Promise<{ verse: number; text: string }[] | null> {
   try {
-    const r = await fetch(`${FAWAZ_RAW}/editions/${edition}/${surahNumber}.json`);
+    const r = await fetchTranslation(edition, surahNumber).catch(() => new Response(null, { status: 404 }));
     if (!r.ok) return null;
     const data = await r.json();
     if (Array.isArray(data)) {

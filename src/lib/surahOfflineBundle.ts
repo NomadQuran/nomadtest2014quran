@@ -1,3 +1,4 @@
+import { fetchTranslation, fetchWbwChapter } from '@/lib/quranDataHost';
 /**
  * Bundle every text/font/translation resource needed to use a single
  * surah fully offline. Called right after the audio download finishes
@@ -54,7 +55,7 @@ export interface BundleProgress {
 // these names). raw.github per-surah is the only path that still works.
 async function fetchFawazSurah(edition: string, surahNumber: number): Promise<any[] | null> {
   try {
-    const r = await fetch(`${FAWAZ_RAW}/editions/${edition}/${surahNumber}.json`);
+    const r = await fetchTranslation(edition, surahNumber).catch(() => new Response(null, { status: 404 }));
     if (!r.ok) return null;
     const data = await r.json();
     if (Array.isArray(data)) return data.map((v: any) => ({ verse: v.verse, text: v.text }));
@@ -80,6 +81,26 @@ async function fetchWBWForSurah(surahNumber: number): Promise<any[] | null> {
   const meta = surahMap.get(surahNumber);
   if (!meta) return null;
   const total = meta.numberOfAyahs;
+
+  try {
+    const chapter = await fetchWbwChapter(surahNumber);
+    if (chapter.length === total) {
+      return chapter.map((verse: any) => ({
+        verseNumber: parseInt(String(verse.verse_key).split(':')[1], 10),
+        words: (verse.words || [])
+          .filter((w: any) => w.char_type_name === 'word')
+          .map((w: any) => ({
+            id: w.id,
+            position: w.position,
+            text: w.text_uthmani || w.text_imlaei || w.text || '',
+            translation: w.translation?.text || '',
+            transliteration: w.transliteration?.text || '',
+            charType: 'word' as const,
+          })),
+      }));
+    }
+  } catch {}
+
 
   const verses: { verseNumber: number; words: any[] }[] = [];
   const BATCH = 10;

@@ -1,3 +1,4 @@
+import { fetchWbwChapter } from '@/lib/quranDataHost';
 import { useState, useCallback } from 'react';
 import { getWBWData, setWBWData } from '@/lib/wbwStorage';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
@@ -157,16 +158,21 @@ export const useWordByWord = () => {
 
       try {
         const verseKey = `${surahNumber}:${verseNumber}`;
-        const response = await fetch(
-          `${QURAN_COM_API}/verses/by_key/${verseKey}?language=en&words=true&word_fields=text_uthmani,text_imlaei&translation_fields=text`
-        );
-
-        if (!response.ok) {
-          throw new Error(`Failed to fetch word data: ${response.status}`);
+        let verse: any = null;
+        try {
+          const chapter = await fetchWbwChapter(surahNumber);
+          verse = chapter.find((v: any) => v.verse_key === verseKey) || null;
+        } catch {}
+        if (!verse) {
+          const response = await fetch(
+            `${QURAN_COM_API}/verses/by_key/${verseKey}?language=en&words=true&word_fields=text_uthmani,text_imlaei&translation_fields=text`
+          );
+          if (!response.ok) {
+            throw new Error(`Failed to fetch word data: ${response.status}`);
+          }
+          verse = (await response.json()).verse;
         }
 
-        const data = await response.json();
-        const verse = data.verse;
 
         if (!verse || !verse.words) {
           throw new Error('No word data found');
