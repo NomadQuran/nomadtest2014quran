@@ -326,31 +326,7 @@ const OfflineDownload: React.FC = () => {
     if (existing && existing.length > 0) return true;
     
     try {
-      const WBW_API = 'https://api.quran.com/api/v4';
-      const allVerses: any[] = [];
-      let page = 1;
-      let totalPages = 1;
-
-      while (page <= totalPages) {
-        const res = await fetchWithRetry(
-          `${WBW_API}/verses/by_chapter/${surahNumber}?language=en&words=true&word_fields=text_uthmani,text_imlaei&translation_fields=text&per_page=50&page=${page}`
-        );
-        const data = await res.json();
-        
-        if (data.verses) {
-          allVerses.push(...data.verses);
-        }
-        
-        if (data.pagination) {
-          totalPages = data.pagination.total_pages || 1;
-        }
-        page++;
-        
-        // Longer delay between pages to avoid rate limiting
-        if (page <= totalPages) {
-          await new Promise(resolve => setTimeout(resolve, 500));
-        }
-      }
+      const allVerses: any[] = await fetchWbwChapter(surahNumber);
 
       if (allVerses.length > 0) {
         const versesWithWords = allVerses.map((verse: any) => ({
