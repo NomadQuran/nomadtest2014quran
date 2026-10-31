@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useProfile } from '@/context/ProfileContext';
+import { QURAN_R2_BASE } from '@/lib/quranDataHost';
 
 const FAWAZ_EDITIONS_URL = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions.json';
 const FAWAZ_EDITIONS_FALLBACK = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions.json';
@@ -222,8 +223,10 @@ export function useEditions() {
     setError(null);
 
     try {
-      let response = await fetch(FAWAZ_EDITIONS_URL);
-      
+      let response = await fetch(`${QURAN_R2_BASE}/editions.json`).catch(() => new Response(null, { status: 404 }));
+      if (!response.ok) {
+        response = await fetch(FAWAZ_EDITIONS_URL);
+      }
       if (!response.ok) {
         response = await fetch(FAWAZ_EDITIONS_FALLBACK);
       }
