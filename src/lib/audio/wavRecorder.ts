@@ -200,6 +200,8 @@ export class WavRecorder {
   }
 
   async stop(): Promise<WavRecording> {
+    // Let WebKit/CoreAudio deliver in-flight buffers before tearing anything down.
+    await new Promise<void>((r) => window.setTimeout(r, 250));
     if (this.worklet) {
       const node = this.worklet;
       // Ask the worklet for its partially-filled batch so the last syllable isn't cut.
@@ -287,14 +289,22 @@ function concat(chunks: Float32Array[]): Float32Array {
 
 /** Drop dead air at both ends so playback starts on the voice. */
 function trimSilence(input: Float32Array): Float32Array {
-  const threshold = 0.006;
+  // Threshold relative to the take's own peak, so quiet mics (iOS) don't lose soft endings.
+  let peak = 0;
+  for (let i = 0; i < input.length; i++) {
+    const a = Math.abs(input[i]);
+    if (a > peak) peak = a;
+  }
+  const threshold = Math.min(0.006, peak * 0.02);
+  if (threshold <= 0) return input;
   let start = 0;
   let end = input.length;
   while (start < end && Math.abs(input[start]) < threshold) start++;
   while (end > start && Math.abs(input[end - 1]) < threshold) end--;
   if (end - start < 512) return input;
-  const pad = 800;
-  return input.subarray(Math.max(0, start - pad), Math.min(input.length, end + pad));
+  const headPad = 4800; // ~100 ms at 48 kHz
+  const tailPad = 48000; // ~1 s — keep fading madd / breath at the end
+  return input.subarray(Math.max(0, start - headPad), Math.min(input.length, end + tailPad));
 }
 
 /** Lift a quiet take to a comfortable level without clipping. */
