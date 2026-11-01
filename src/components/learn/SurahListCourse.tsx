@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUp, ArrowDown, X, Plus, Play, Pause, SkipBack, SkipForward, Repeat, Search, Trash2, ListMusic, Check, Pencil, ChevronRight, ChevronDown, Timer } from 'lucide-react';
+import { ArrowLeft, ArrowUp, ArrowDown, X, Plus, Play, Pause, SkipBack, SkipForward, Repeat, Search, Trash2, ListMusic, Check, Pencil, ChevronRight, ChevronLeft, ChevronDown, Timer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { surahList, surahMap } from '@/data/surahs';
 import { useAudio } from '@/context/AudioContext';
@@ -63,7 +63,7 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
   const { list: planList } = useLessonPlans();
   const { leaguePlans } = useLeagueLessonPlans();
   const smart = useMemo<SmartList[]>(() => buildSmartLists([...planList, ...leaguePlans.map(asLessonPlan)], smartProp), [smartProp, planList, leaguePlans]);
-  const { startRangePlayback, stopRangePlayback, pauseAudio, resumePlayback, isPlaying, isLoading, rangePlayback, playAyah, stopAudio } = useAudio();
+  const { startRangePlayback, stopRangePlayback, pauseAudio, resumePlayback, isPlaying, isLoading, rangePlayback, playAyah, stopAudio, skipNextAyah, skipPrevAyah } = useAudio();
   const [playlists, setPlaylists] = useState<Playlist[]>(initialPlaylists);
   const [loop, setLoop] = useState<boolean>(() => load(LOOP_KEY, true));
   const [openId, setOpenId] = useState<string | null>(null);
@@ -375,16 +375,18 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
               <ListMusic className="w-3.5 h-3.5" /> {active.englishName}{rangePlayback ? ` · Ayah ${rangePlayback.current}` : ''}
             </p>
           )}
-          <div className="pointer-events-auto mx-auto w-fit flex items-center gap-3 rounded-full border border-border/50 bg-card/50 backdrop-blur-xl shadow-lg px-3 py-2">
-            <button onClick={() => setLoop(l => !l)} aria-label="Loop" className={cn('h-11 w-11 rounded-full flex items-center justify-center', loop ? 'text-primary bg-primary/15' : 'text-muted-foreground')}>
-              <Repeat className="w-5 h-5" />
+          <div className="pointer-events-auto mx-auto w-fit flex items-center gap-1 rounded-full border border-border/50 bg-card/50 backdrop-blur-xl shadow-lg px-2 py-2">
+            <button onClick={() => setLoop(l => !l)} aria-label="Loop" className={cn('h-9 w-9 rounded-full flex items-center justify-center', loop ? 'text-primary bg-primary/15' : 'text-muted-foreground')}>
+              <Repeat className="w-4 h-4" />
             </button>
-            <button onClick={() => skip(-1)} aria-label="Previous surah" className="h-11 w-11 rounded-full flex items-center justify-center bg-muted/40"><SkipBack className="w-5 h-5" /></button>
-            <button onClick={togglePlay} aria-label="Play" className="h-14 w-14 rounded-full flex items-center justify-center bg-primary text-primary-foreground shadow-[0_0_24px_hsl(var(--primary)/0.5)]">
+            <button onClick={() => skip(-1)} aria-label="Previous surah" className="h-9 w-9 rounded-full flex items-center justify-center bg-muted/40"><SkipBack className="w-4 h-4" /></button>
+            <button onClick={() => activeIdx !== null && skipPrevAyah()} disabled={activeIdx === null} aria-label="Previous ayah" className="h-9 w-9 rounded-full flex items-center justify-center disabled:opacity-40"><ChevronLeft className="w-5 h-5" /></button>
+            <button onClick={togglePlay} aria-label="Play" className="h-12 w-12 mx-0.5 rounded-full flex items-center justify-center bg-primary text-primary-foreground shadow-[0_0_24px_hsl(var(--primary)/0.5)]">
               {isLoading && activeIdx !== null ? <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : isPlaying && activeIdx !== null ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
             </button>
-            <button onClick={() => skip(1)} aria-label="Next surah" className="h-11 w-11 rounded-full flex items-center justify-center bg-muted/40"><SkipForward className="w-5 h-5" /></button>
-            <button onClick={() => { setDelayIdx(i => (i + 1) % DELAY_STEPS.length); }} aria-label="Recite-along pause" className={cn('h-11 min-w-11 px-1 rounded-full flex flex-col items-center justify-center leading-none', delayIdx > 0 ? 'text-primary bg-primary/15' : 'text-muted-foreground')}>
+            <button onClick={() => activeIdx !== null && skipNextAyah()} disabled={activeIdx === null} aria-label="Next ayah" className="h-9 w-9 rounded-full flex items-center justify-center disabled:opacity-40"><ChevronRight className="w-5 h-5" /></button>
+            <button onClick={() => skip(1)} aria-label="Next surah" className="h-9 w-9 rounded-full flex items-center justify-center bg-muted/40"><SkipForward className="w-4 h-4" /></button>
+            <button onClick={() => { setDelayIdx(i => (i + 1) % DELAY_STEPS.length); }} aria-label="Recite-along pause" className={cn('h-9 min-w-9 px-1 rounded-full flex flex-col items-center justify-center leading-none', delayIdx > 0 ? 'text-primary bg-primary/15' : 'text-muted-foreground')}>
               <Timer className="w-4 h-4" />
               <span className="text-[9px] mt-0.5">{delayIdx === 0 ? 'Off' : delayIdx === 1 ? '1×' : `+${DELAY_STEPS[delayIdx]}s`}</span>
             </button>
