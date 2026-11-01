@@ -226,6 +226,11 @@ export async function getSharedRecitation(id: string): Promise<SharedRecitation 
     .maybeSingle();
   senderName = profile?.username ?? null;
 
+  // Prefer the Cloudflare copy of the timings; fall back to the database row.
+  const r2 = data.audio_deleted_at ? null : await fetchR2Timings(data.audio_path);
+  const r2Timings = r2?.ayahTimings ? numberKeyed<AyahTiming>(r2.ayahTimings) : null;
+  const r2Marks = r2?.marks ? numberKeyed<AyahMark>(r2.marks) : null;
+
   return {
     id: data.id,
     userId: data.user_id,
@@ -233,8 +238,11 @@ export async function getSharedRecitation(id: string): Promise<SharedRecitation 
     audioPath: data.audio_path,
     durationSeconds: data.duration_seconds ?? 0,
     totalAyahs: data.total_ayahs ?? 0,
-    ayahTimings: numberKeyed<AyahTiming>(data.ayah_timings),
-    marks: numberKeyed<AyahMark>(data.marks),
+    ayahTimings:
+      r2Timings && Object.keys(r2Timings).length > 0
+        ? r2Timings
+        : numberKeyed<AyahTiming>(data.ayah_timings),
+    marks: r2Marks ?? numberKeyed<AyahMark>(data.marks),
     targetType: data.target_type === 'league' ? 'league' : 'friend',
     targetId: data.target_id,
     createdAt: data.created_at,
