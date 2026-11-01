@@ -29,7 +29,9 @@ const admin = createClient(
 /** Removes the audio file and marks the row so the UI can say it expired. */
 async function purge(row: { id: string; audio_path: string }) {
   if (row.audio_path.startsWith(R2_PREFIX)) {
-    await r2Delete(row.audio_path.slice(R2_PREFIX.length)).catch(() => {});
+    const key = row.audio_path.slice(R2_PREFIX.length);
+    await r2Delete(key).catch(() => {});
+    if (key.endsWith(".wav")) await r2Delete(key.replace(/\.wav$/, ".json")).catch(() => {});
   } else {
     await admin.storage.from("recitations").remove([row.audio_path]);
   }

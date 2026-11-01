@@ -117,6 +117,49 @@ export async function uploadRecitationAudio(
   return out.path as string;
 }
 
+/**
+ * Stores the ayah timings + marks as a JSON file next to the R2 recording
+ * (same name, `.json`). Best effort: the database row keeps a copy too.
+ */
+export async function uploadRecitationTimings(
+  audioPath: string,
+  data: { surahNumber: number; totalAyahs: number; durationSeconds: number; ayahTimings: Record<number, AyahTiming>; marks: Record<number, AyahMark> },
+): Promise<void> {
+  if (!audioPath.startsWith(R2_PATH_PREFIX)) return;
+  const { data: sess } = await supabase.auth.getSession();
+  const token = sess.session?.access_token;
+  if (!token) return;
+  const base = import.meta.env.VITE_SUPABASE_URL as string;
+  const res = await fetch(
+    `${base}/functions/v1/recitation-upload?timings_for=${encodeURIComponent(audioPath)}`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ version: 1, ...data }),
+    },
+  );
+  if (!res.ok) throw new Error(`Timings upload failed (${res.status})`);
+}
+
+/** Reads the R2 timings sidecar for a recording, or null. */
+async function fetchR2Timings(
+  audioPath: string,
+): Promise<{ ayahTimings?: unknown; marks?: unknown } | null> {
+  if (!audioPath.startsWith(R2_PATH_PREFIX) || !audioPath.endsWith('.wav')) return null;
+  try {
+    const url = R2_PUBLIC_BASE + audioPath.slice(R2_PATH_PREFIX.length).replace(/\.wav$/, '.json');
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
 /** Public Cloudflare R2 base for shared recitations. */
 export const R2_PUBLIC_BASE = 'https://pub-8cc401943ebb49b7a5754805ddbf29ac.r2.dev/';
 export const R2_PATH_PREFIX = 'r2:';
@@ -183,6 +226,11 @@ export async function getSharedRecitation(id: string): Promise<SharedRecitation 
     .maybeSingle();
   senderName = profile?.username ?? null;
 
+  // Prefer the Cloudflare copy of the timings; fall back to the database row.
+  const r2 = data.audio_deleted_at ? null : await fetchR2Timings(data.audio_path);
+  const r2Timings = r2?.ayahTimings ? numberKeyed<AyahTiming>(r2.ayahTimings) : null;
+  const r2Marks = r2?.marks ? numberKeyed<AyahMark>(r2.marks) : null;
+
   return {
     id: data.id,
     userId: data.user_id,
@@ -190,8 +238,11 @@ export async function getSharedRecitation(id: string): Promise<SharedRecitation 
     audioPath: data.audio_path,
     durationSeconds: data.duration_seconds ?? 0,
     totalAyahs: data.total_ayahs ?? 0,
-    ayahTimings: numberKeyed<AyahTiming>(data.ayah_timings),
-    marks: numberKeyed<AyahMark>(data.marks),
+    ayahTimings:
+      r2Timings && Object.keys(r2Timings).length > 0
+        ? r2Timings
+        : numberKeyed<AyahTiming>(data.ayah_timings),
+    marks: r2Marks ?? numberKeyed<AyahMark>(data.marks),
     targetType: data.target_type === 'league' ? 'league' : 'friend',
     targetId: data.target_id,
     createdAt: data.created_at,

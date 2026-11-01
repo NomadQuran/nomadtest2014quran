@@ -31,6 +31,7 @@ import {
   createSharedRecitation,
   encodeRecitationMessage,
   uploadRecitationAudio,
+  uploadRecitationTimings,
 } from '@/lib/recitationShare';
 import type { AyahMark, AyahTiming } from '@/lib/lessonPlanReview';
 import { surahMap } from '@/data/surahs';
@@ -90,6 +91,13 @@ const ShareRecitationDialog: React.FC<ShareRecitationDialogProps> = ({
     if (audioPath) return audioPath;
     if (!blob || !user?.id) throw new Error('missing recording');
     const path = await uploadRecitationAudio(user.id, surahNumber, blob);
+    await uploadRecitationTimings(path, {
+      surahNumber,
+      totalAyahs,
+      durationSeconds,
+      ayahTimings,
+      marks,
+    }).catch((err) => console.warn('Timings upload to Cloudflare failed', err));
     setAudioPath(path);
     return path;
   };

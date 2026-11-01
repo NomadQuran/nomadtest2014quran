@@ -31,7 +31,25 @@ Deno.serve(async (req) => {
     const uid = userData?.user?.id;
     if (!uid) return json({ error: "Please sign in first." }, 401);
 
-    const surah = Number(new URL(req.url).searchParams.get("surah"));
+    const params = new URL(req.url).searchParams;
+
+    // Sidecar: ayah timings + marks JSON stored next to an uploaded recording.
+    const timingsFor = params.get("timings_for");
+    if (timingsFor) {
+      const audioKey = timingsFor.startsWith(R2_PREFIX) ? timingsFor.slice(R2_PREFIX.length) : timingsFor;
+      if (!audioKey.startsWith(`recitations/${uid}/`) || !audioKey.endsWith(".wav") || audioKey.includes("..")) {
+        return json({ error: "Invalid recording path" }, 400);
+      }
+      const text = await req.text();
+      if (text.length > 512 * 1024) return json({ error: "Timings too large" }, 413);
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== "object") return json({ error: "Invalid timings" }, 400);
+      const jsonKey = audioKey.replace(/\.wav$/, ".json");
+      await r2Put(jsonKey, new TextEncoder().encode(JSON.stringify(parsed)), "application/json");
+      return json({ path: `${R2_PREFIX}${jsonKey}` });
+    }
+
+    const surah = Number(params.get("surah"));
     if (!Number.isInteger(surah) || surah < 1 || surah > 114) {
       return json({ error: "Invalid surah" }, 400);
     }
