@@ -29,3 +29,11 @@ export async function r2Delete(key: string) {
   const res = await aws.fetch(objectUrl(key), { method: "DELETE" });
   if (!res.ok && res.status !== 404) throw new Error(`Storage delete failed (${res.status})`);
 }
+
+/** Private read through the signed S3 API; returns null when missing. */
+export async function r2GetText(key: string): Promise<string | null> {
+  const res = await aws.fetch(objectUrl(key), { method: "GET" });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Storage read failed (${res.status})`);
+  return await res.text();
+}
