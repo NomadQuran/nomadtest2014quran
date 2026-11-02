@@ -403,8 +403,27 @@ export class SurahStreamPlayer {
     return true;
   }
 
+  /** Leave a recite-along silent pause immediately (user took control). */
+  cancelReciteDelay(): void {
+    if (this.reciteDelay) { this.reciteDelay = null; reciteAlong.onDelay?.(false); }
+    try { this.audio.muted = false; } catch {}
+    this.reciteAyah = -1;
+    this.reciteDoneAyah = -1;
+    this.currentRepeatAyah = -1;
+    this.currentRepeatCount = 1;
+  }
+
   skipNext(): void {
+    // During the silent turn the audio replays the finished ayah, so
+    // "next" means the ayah after it.
+    const d = this.reciteDelay;
     const ayah = this.estimateAyah();
+    this.cancelReciteDelay();
+    if (d && d.resumeTo != null) {
+      this.audio.currentTime = d.resumeTo;
+      if (this.audio.paused) this.playNow('skip');
+      return;
+    }
     const surah = surahMap.get(this.currentSurah);
     if (!surah) return;
     if (ayah < surah.numberOfAyahs) {
@@ -412,10 +431,13 @@ export class SurahStreamPlayer {
     } else {
       this.advanceToNextSurah();
     }
+    if (this.audio.paused) this.playNow('skip');
   }
 
   skipPrev(): void {
     const ayah = this.estimateAyah();
+    this.cancelReciteDelay();
+    if (this.audio.paused) this.playNow('skip');
     if (ayah > 1) {
       this.seekToAyah(ayah - 1);
     } else {
@@ -622,6 +644,7 @@ export class SurahStreamPlayer {
   /** Seek to an absolute position (seconds) inside the current chapter file. */
   seekTo(seconds: number): void {
     if (!Number.isFinite(seconds)) return;
+    this.cancelReciteDelay();
     const max = Number.isFinite(this.audio.duration) ? this.audio.duration - 0.05 : seconds;
     this.audio.currentTime = Math.max(0, Math.min(seconds, max));
   }
@@ -844,6 +867,14 @@ export class SurahStreamPlayer {
 
   private handleRepeatBoundary(): boolean {
     const repeatTotal = Math.max(1, this.opts.repeatCount ?? 1);
+    if (this.reciteDelay && !reciteAlong.enabled) {
+      // Recite-along switched off mid-pause: continue straight away.
+      const d = this.reciteDelay;
+      this.cancelReciteDelay();
+      if (d.resumeTo == null) { this.audio.currentTime = d.endAt; this.handleRangeEnd(); }
+      else this.audio.currentTime = d.resumeTo;
+      return true;
+    }
     if (this.reciteDelay && !this.destroyed && !this.audio.paused && !this.audio.seeking) {
       const d = this.reciteDelay;
       if (Date.now() >= d.until) {

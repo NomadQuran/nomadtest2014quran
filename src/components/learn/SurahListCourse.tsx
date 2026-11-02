@@ -151,7 +151,11 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
   };
 
   const togglePlay = () => {
-    if (activeIdx !== null && playingId) { if (isPlaying) pauseAudio(); else resumePlayback(); return; }
+    if (activeIdx !== null && playingId) {
+      // During "your turn", play means "I'm done, continue".
+      if (turnUntil) { skipNextAyah(); if (!isPlaying) resumePlayback(); return; }
+      if (isPlaying) pauseAudio(); else resumePlayback(); return;
+    }
     if (openSmart) { if (openSmart.items.length) playAt(openSmart.id, openSmart.items, 0); return; }
     const target = opened ?? playlists[0];
     if (target?.surahs.length) playAt(target.id, toItems(target.surahs), 0);
