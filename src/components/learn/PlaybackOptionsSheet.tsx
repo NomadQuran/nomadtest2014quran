@@ -17,13 +17,16 @@ const MODES: { id: PlayMode; title: string; desc: string }[] = [
 interface Props {
   open: boolean;
   onClose: () => void;
-  mode: PlayMode;
-  onMode: (m: PlayMode) => void;
+  mode?: PlayMode;
+  onMode?: (m: PlayMode) => void;
   delayIdx: number;
   onDelay: (i: number) => void;
+  /** Extra content shown above recite-along (e.g. playlist toggles). */
+  extra?: React.ReactNode;
+  reciteNote?: string;
 }
 
-export function PlaybackOptionsSheet({ open, onClose, mode, onMode, delayIdx, onDelay }: Props) {
+export function PlaybackOptionsSheet({ open, onClose, mode, onMode, delayIdx, onDelay, extra, reciteNote }: Props) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[150] flex items-end justify-center p-3 pointer-events-auto" onClick={onClose}>
@@ -41,7 +44,7 @@ export function PlaybackOptionsSheet({ open, onClose, mode, onMode, delayIdx, on
           <h2 className="text-lg font-semibold text-foreground">Playback</h2>
         </div>
 
-        <div className="space-y-2">
+        {mode && onMode && <div className="space-y-2">
           {MODES.map((m) => {
             const active = mode === m.id;
             return (
@@ -61,7 +64,8 @@ export function PlaybackOptionsSheet({ open, onClose, mode, onMode, delayIdx, on
               </button>
             );
           })}
-        </div>
+        </div>}
+        {extra}
 
         <div className="mt-5">
           <div className="flex items-center gap-2 mb-1">

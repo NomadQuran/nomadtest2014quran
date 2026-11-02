@@ -8,6 +8,7 @@ import { reciteAlong } from '@/lib/surahStreamPlayer';
 import { requestWakeLock, releaseWakeLock } from '@/lib/wakeLock';
 import ReciteAlongCard from './ReciteAlongCard';
 import { cn } from '@/lib/utils';
+import { PlaybackOptionsSheet } from '@/components/learn/PlaybackOptionsSheet';
 import { buildPlanDays, useLessonPlans, type LessonPlan } from '@/hooks/useLessonPlan';
 import { asLessonPlan, useLeagueLessonPlans } from '@/hooks/useLeagueLessonPlans';
 
@@ -96,6 +97,7 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
   }, [playlists]);
   useEffect(() => { localStorage.setItem(LOOP_KEY, JSON.stringify(loop)); }, [loop]);
   const [delayIdx, setDelayIdx] = useState<number>(() => Math.min(DELAY_STEPS.length - 1, Math.max(0, load(DELAY_KEY, 0))));
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [hidden, setHidden] = useState<boolean>(() => load(HIDE_KEY, false));
   useEffect(() => { localStorage.setItem(HIDE_KEY, JSON.stringify(hidden)); }, [hidden]);
   const [turnUntil, setTurnUntil] = useState<number | null>(null);
@@ -409,13 +411,31 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
             </button>
             <button onClick={() => activeIdx !== null && skipNextAyah()} disabled={activeIdx === null} aria-label="Next ayah" className="h-9 w-9 rounded-full flex items-center justify-center disabled:opacity-40"><ChevronRight className="w-5 h-5" /></button>
             <button onClick={() => skip(1)} aria-label="Next surah" className="h-9 w-9 rounded-full flex items-center justify-center bg-muted/40"><SkipForward className="w-4 h-4" /></button>
-            <button onClick={() => { setDelayIdx(i => (i + 1) % DELAY_STEPS.length); }} aria-label="Recite-along pause" className={cn('h-9 min-w-9 px-1 rounded-full flex flex-col items-center justify-center leading-none', delayIdx > 0 ? 'text-primary bg-primary/15' : 'text-muted-foreground')}>
+            <button onClick={() => setOptionsOpen(true)} aria-label="Playback options" className={cn('h-9 min-w-9 px-1 rounded-full flex flex-col items-center justify-center leading-none', delayIdx > 0 ? 'text-primary bg-primary/15' : 'text-muted-foreground')}>
               <Timer className="w-4 h-4" />
               <span className="text-[9px] mt-0.5">{delayIdx === 0 ? 'Off' : delayIdx === 1 ? '1×' : `+${DELAY_STEPS[delayIdx]}s`}</span>
             </button>
           </div>
         </div>
       )}
+
+      <PlaybackOptionsSheet
+        open={optionsOpen}
+        onClose={() => setOptionsOpen(false)}
+        delayIdx={delayIdx}
+        onDelay={setDelayIdx}
+        reciteNote="Pauses after each ayah so you can recite it back."
+        extra={
+          <button onClick={() => setLoop(l => !l)} className={cn('w-full flex items-center gap-3 rounded-2xl px-4 py-3.5 text-left border transition-colors', loop ? 'border-primary/60 bg-primary/15' : 'border-border/30 bg-background/20')}>
+            <Repeat className="w-4 h-4 text-primary" />
+            <div className="flex-1 min-w-0">
+              <div className="font-medium text-foreground">Loop playlist</div>
+              <div className="text-xs text-muted-foreground mt-0.5">Starts again from the first surah when the list ends.</div>
+            </div>
+            {loop && <Check className="w-5 h-5 text-primary shrink-0" />}
+          </button>
+        }
+      />
 
       {adding && opened && (
         <div className="fixed inset-0 z-20 flex flex-col justify-end">
