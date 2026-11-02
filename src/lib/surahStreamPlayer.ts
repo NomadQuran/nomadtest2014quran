@@ -867,6 +867,14 @@ export class SurahStreamPlayer {
 
   private handleRepeatBoundary(): boolean {
     const repeatTotal = Math.max(1, this.opts.repeatCount ?? 1);
+    if (this.reciteDelay && !reciteAlong.enabled) {
+      // Recite-along switched off mid-pause: continue straight away.
+      const d = this.reciteDelay;
+      this.cancelReciteDelay();
+      if (d.resumeTo == null) { this.audio.currentTime = d.endAt; this.handleRangeEnd(); }
+      else this.audio.currentTime = d.resumeTo;
+      return true;
+    }
     if (this.reciteDelay && !this.destroyed && !this.audio.paused && !this.audio.seeking) {
       const d = this.reciteDelay;
       if (Date.now() >= d.until) {
