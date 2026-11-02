@@ -48,15 +48,15 @@ const load = <T,>(k: string, d: T): T => {
   try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; }
 };
 
+/** The old auto-created starter list ("My list" with pre-picked surahs). */
+const isSeedList = (p: Playlist) => p.name === 'My list' && p.surahs.join(',') === '82,85,72,1,90';
+
 const initialPlaylists = (): Playlist[] => {
   const v2 = load<Playlist[] | null>(PLAYLISTS_KEY, null);
-  if (v2) return v2;
+  if (v2) return v2.filter(p => !isSeedList(p));
   // Migrate older saved lists
   const old = load<{ name: string; surahs: number[] }[]>('surah-list-saved-v1', []);
-  const migrated = old.map((l, i) => ({ id: `m${i}-${Date.now()}`, name: l.name, surahs: l.surahs }));
-  if (migrated.length) return migrated;
-  const q = load<number[]>('surah-list-queue-v1', [82, 85, 72, 1, 90]);
-  return q.length ? [{ id: `p${Date.now()}`, name: 'My list', surahs: q }] : [];
+  return old.map((l, i) => ({ id: `m${i}-${Date.now()}`, name: l.name, surahs: l.surahs }));
 };
 
 const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; title?: string }> = ({ onClose, smart: smartProp, title = 'Surah list' }) => {
@@ -74,7 +74,25 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
   const [search, setSearch] = useState('');
   const [justAdded, setJustAdded] = useState<number | null>(null);
 
-  useEffect(() => { localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(playlists)); }, [playlists]);
+  const cloudReady = useRef(false);
+  // Pull the cloud copy once; cloud wins, but a cloud-empty account gets the local lists uploaded.
+  useEffect(() => {
+    let cancelled = false;
+    loadCloudPlaylists<Playlist>().then(cloud => {
+      if (cancelled) return;
+      if (Array.isArray(cloud)) setPlaylists(cloud.filter(p => !isSeedList(p)));
+      else if (cloud === null) saveCloudPlaylists(playlists).catch(() => {});
+      cloudReady.current = true;
+    }).catch(() => { cloudReady.current = true; });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(playlists));
+    if (!cloudReady.current) return;
+    const t = setTimeout(() => { saveCloudPlaylists(playlists).catch(() => {}); }, 800);
+    return () => clearTimeout(t);
+  }, [playlists]);
   useEffect(() => { localStorage.setItem(LOOP_KEY, JSON.stringify(loop)); }, [loop]);
   const [delayIdx, setDelayIdx] = useState<number>(() => Math.min(DELAY_STEPS.length - 1, Math.max(0, load(DELAY_KEY, 0))));
   const [hidden, setHidden] = useState<boolean>(() => load(HIDE_KEY, false));
