@@ -1,3 +1,4 @@
+import type React from "react";
 import { Check, Repeat, Timer, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
