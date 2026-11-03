@@ -445,7 +445,7 @@ const SurahPage: React.FC = () => {
   const isMemorized = currentAyahLevel >= 1;
 
   // Global audio engine
-  const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback: globalRange, startRangePlayback, stopRangePlayback } = useAudio();
+  const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio, resumePlayback, stopAudio, rangePlayback: globalRange, startRangePlayback, stopRangePlayback, skipNextAyah, skipPrevAyah } = useAudio();
 
   // Derive range state from global audio
   const rangePlaybackActive = globalRange !== null && globalRange.surahNumber === surahNum;
@@ -561,6 +561,16 @@ const SurahPage: React.FC = () => {
   const handleRangeHeaderBack = useCallback(() => {
     navigate('/');
   }, [navigate]);
+
+  // Header surah skip: start full-surah range in the adjacent surah; the
+  // auto-navigate effect follows the stream to the new page.
+  const jumpSurah = useCallback((dir: -1 | 1) => {
+    const next = surahNum + dir;
+    const s = surahMap.get(next);
+    if (!s) return;
+    triggerHaptic('light');
+    startRangePlayback(next, 1, next, s.numberOfAyahs, globalRange?.loop ?? rangeLoop, globalRange?.repeatCount ?? 1);
+  }, [surahNum, startRangePlayback, globalRange?.loop, globalRange?.repeatCount, rangeLoop]);
 
   const [rangePanelOpen, setRangePanelOpen] = useState(false);
   const handleToggleRangeControls = useCallback(() => {
@@ -1130,6 +1140,7 @@ const SurahPage: React.FC = () => {
       <div className={cn("min-h-screen overflow-x-hidden overscroll-x-none touch-pan-y", !showRangeHeader && "pb-4")}>
       {showRangeHeader ? (
         <RangePlaybackHeader
+          surahName={surah.englishName}
           currentAyah={currentRangeAyah}
           startAyah={rangeStart}
           endAyah={rangeEnd}
@@ -1137,10 +1148,16 @@ const SurahPage: React.FC = () => {
           isLoading={isLoading}
           isLooping={globalRange?.loop ?? rangeLoop}
           repeatInfo={(globalRange?.repeatCount ?? 1) > 1 ? `${globalRange?.currentRepeat ?? 1}/${globalRange?.repeatCount ?? 1}` : undefined}
+          canPrevSurah={surah.number > 1}
+          canNextSurah={surah.number < 114}
           onPause={handleRangePause}
           onResume={handleRangeResume}
           onStop={handleRangeStop}
           onBack={handleRangeHeaderBack}
+          onPrevAyah={skipPrevAyah}
+          onNextAyah={skipNextAyah}
+          onPrevSurah={() => jumpSurah(-1)}
+          onNextSurah={() => jumpSurah(1)}
         />
       ) : (
         <Header
@@ -1179,7 +1196,7 @@ const SurahPage: React.FC = () => {
 
 
 
-      <main className={cn("max-w-lg mx-auto px-4 pb-4", showRangeHeader ? "pt-4" : "pt-20")}>
+      <main className={cn("max-w-lg mx-auto px-4 pb-4", showRangeHeader ? "pt-[calc(10rem+env(safe-area-inset-top))]" : "pt-20")}>
         {/* Surah Header Card */}
         <div data-opc="surah-header" className="rounded-2xl p-6 mb-6" style={{ background: `linear-gradient(135deg, hsl(var(--surah-theme-header-bg, var(--custom-surah-header, var(--primary))) / calc(calc(1 * var(--opacity-surah-header, 1)) * var(--surah-theme-header-bg-a, 1))), hsl(var(--surah-theme-header-bg, var(--custom-surah-header, var(--primary))) / calc(calc(0.85 * var(--opacity-surah-header, 1)) * var(--surah-theme-header-bg-a, 1))))` }}>
           <SurahDisplayToggles
