@@ -420,7 +420,7 @@ export class SurahStreamPlayer {
     const ayah = this.estimateAyah();
     this.cancelReciteDelay();
     if (d && d.resumeTo != null) {
-      this.audio.currentTime = d.resumeTo;
+      this.audio.currentTime = d.resumeTo + 0.05;
       if (this.audio.paused) this.playNow('skip');
       return;
     }
@@ -885,7 +885,19 @@ export class SurahStreamPlayer {
           this.audio.currentTime = d.endAt;
           this.handleRangeEnd();
         } else {
-          this.audio.currentTime = d.resumeTo;
+          // Explicitly advance to the next ayah. Seeking lands on frame
+          // boundaries (often a few ms early), which would otherwise be read
+          // as the finished ayah's end and re-trigger the pause forever.
+          const ts = this.qcomAudio?.timestamps ?? [];
+          const nextAyah = ayahFromTimestamps(ts, d.resumeTo + 0.05);
+          this.currentRepeatAyah = nextAyah;
+          this.currentRepeatCount = 1;
+          this.reciteAyah = nextAyah;
+          this.reciteSurah = this.currentSurah;
+          this.reciteDoneAyah = -1;
+          this.lastReportedAyah = nextAyah;
+          this.audio.currentTime = d.resumeTo + 0.05;
+          this.opts.onTrackChange?.({ surahNumber: this.currentSurah, ayahNumber: nextAyah });
         }
       } else if (this.audio.currentTime >= d.to - 0.4) {
         this.audio.currentTime = d.from;
