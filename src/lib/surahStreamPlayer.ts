@@ -420,7 +420,7 @@ export class SurahStreamPlayer {
     const ayah = this.estimateAyah();
     this.cancelReciteDelay();
     if (d && d.resumeTo != null) {
-      this.audio.currentTime = d.resumeTo;
+      this.audio.currentTime = d.resumeTo + 0.05;
       if (this.audio.paused) this.playNow('skip');
       return;
     }
