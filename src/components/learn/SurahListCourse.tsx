@@ -133,16 +133,27 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
   const lastRangeRef = useRef<typeof rangePlayback>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  const [cued, setCued] = useState(false);
   const playAt = (pid: string, items: QueueItem[], i: number) => {
     const it = items[i];
     const s = it && surahMap.get(it.s);
     if (!s) return;
     if (delayIdx > 0) requestWakeLock();
     setTurnUntil(null);
+    setCued(false);
     setPlayingId(pid);
     setActiveIdx(i);
     lastRangeRef.current = null;
     startRangePlayback(s.number, it.from, s.number, it.to, false, 1, 1);
+  };
+  /** Select a surah without playing; the learner presses Play to start. */
+  const cueAt = (pid: string, i: number) => {
+    lastRangeRef.current = null;
+    stopAudio();
+    setTurnUntil(null);
+    setPlayingId(pid);
+    setActiveIdx(i);
+    setCued(true);
   };
 
   useEffect(() => {
@@ -172,6 +183,7 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
   };
 
   const togglePlay = () => {
+    if (cued && !rangePlayback && activeIdx !== null && playingId) { playAt(playingId, playingQueue, activeIdx); return; }
     if (activeIdx !== null && playingId) {
       // During "your turn", play means "I'm done, continue".
       if (turnUntil) { skipNextAyah(); if (!isPlaying) resumePlayback(); return; }
