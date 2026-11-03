@@ -570,7 +570,9 @@ const SurahPage: React.FC = () => {
     if (!s) return;
     triggerHaptic('light');
     startRangePlayback(next, 1, next, s.numberOfAyahs, globalRange?.loop ?? rangeLoop, globalRange?.repeatCount ?? 1);
-  }, [surahNum, startRangePlayback, globalRange?.loop, globalRange?.repeatCount, rangeLoop]);
+    setShowRangeHeader(true);
+    navigate(`/surah/${next}`, { replace: true });
+  }, [surahNum, startRangePlayback, globalRange?.loop, globalRange?.repeatCount, rangeLoop, navigate]);
 
   const [rangePanelOpen, setRangePanelOpen] = useState(false);
   const handleToggleRangeControls = useCallback(() => {
@@ -988,9 +990,8 @@ const SurahPage: React.FC = () => {
     if (shouldAutoPlay && surahNumber && autoPlayTriggered.current !== surahNumber) {
       autoPlayTriggered.current = surahNumber;
       sessionStorage.removeItem('autoPlayNextSurah');
-      // Audio is already playing from the global AudioContext
-      // Don't show range header — scroll first ayah to center of screen
-      setShowRangeHeader(false);
+      // Audio is already playing from the global AudioContext; the range
+      // header stays visible (driven by rangePlaybackActive).
       // (Cross-surah continuation now handled via explicit End Surah picker.)
       // Wait for DOM to render ayah cards, then scroll first one to center
       const scrollToFirst = () => {
