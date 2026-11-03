@@ -283,13 +283,13 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
               const s = surahMap.get(it.s); if (!s) return null;
               const on = playingId === openSmart.id && activeIdx === i;
               return (
-                <button key={`${it.s}-${i}`} onClick={() => { playAt(openSmart.id, openSmart.items, i); requestAnimationFrame(() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })); }} className={cn('w-full flex items-center gap-3 p-3 text-left', on && 'bg-primary/10')}>
+                <button key={`${it.s}-${i}`} onClick={() => { cueAt(openSmart.id, i); requestAnimationFrame(() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })); }} className={cn('w-full flex items-center gap-3 p-3 text-left', on && 'bg-primary/10')}>
                   <span className={cn('w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold tabular-nums shrink-0', on ? 'bg-primary text-primary-foreground' : 'bg-muted/40')}>{s.number}</span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold truncate">{s.englishName}</p>
                     <p className="text-xs text-muted-foreground">Ayahs {it.from}–{it.to}</p>
                   </div>
-                  <Play className="w-4 h-4 text-primary" />
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
                 </button>
               );
             })}
@@ -351,8 +351,8 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
           </>
         )}
 
-        {activeIdx !== null && rangePlayback && playingQueue[activeIdx] && (
-          <ReciteAlongCard surah={playingQueue[activeIdx].s} ayah={rangePlayback.current} phase={turnUntil ? 'turn' : isPlaying ? 'listening' : 'idle'} secondsLeft={secondsLeft} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} />
+        {activeIdx !== null && (rangePlayback || cued) && playingQueue[activeIdx] && (
+          <ReciteAlongCard surah={playingQueue[activeIdx].s} ayah={rangePlayback?.current ?? playingQueue[activeIdx].from} phase={turnUntil ? 'turn' : isPlaying ? 'listening' : 'idle'} secondsLeft={secondsLeft} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} />
         )}
 
         {opened && (
@@ -382,7 +382,7 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
                 const on = isOpenedPlaying && activeIdx === i;
                 return (
                   <div key={`${n}-${i}`} className={cn('flex items-center gap-2 p-3', on && 'bg-primary/10')}>
-                    <button onClick={() => { setListExpanded(false); playAt(opened.id, toItems(opened.surahs), i); requestAnimationFrame(() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })); }} className="flex-1 min-w-0 flex items-center gap-3 text-left">
+                    <button onClick={() => { setListExpanded(false); cueAt(opened.id, i); requestAnimationFrame(() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })); }} className="flex-1 min-w-0 flex items-center gap-3 text-left">
                       <span className={cn('w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold tabular-nums shrink-0', on ? 'bg-primary text-primary-foreground' : 'bg-muted/40')}>{s.number}</span>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold truncate">{s.englishName}</p>
@@ -417,11 +417,11 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
               <Repeat className="w-4 h-4" />
             </button>
             <button onClick={() => skip(-1)} aria-label="Previous surah" className="h-9 w-9 rounded-full flex items-center justify-center bg-muted/40"><SkipBack className="w-4 h-4" /></button>
-            <button onClick={() => activeIdx !== null && skipPrevAyah()} disabled={activeIdx === null} aria-label="Previous ayah" className="h-9 w-9 rounded-full flex items-center justify-center disabled:opacity-40"><ChevronLeft className="w-5 h-5" /></button>
+            <button onClick={() => activeIdx !== null && skipPrevAyah()} disabled={activeIdx === null || !rangePlayback} aria-label="Previous ayah" className="h-9 w-9 rounded-full flex items-center justify-center disabled:opacity-40"><ChevronLeft className="w-5 h-5" /></button>
             <button onClick={togglePlay} aria-label="Play" className="h-12 w-12 mx-0.5 rounded-full flex items-center justify-center bg-primary text-primary-foreground shadow-[0_0_24px_hsl(var(--primary)/0.5)]">
               {isLoading && activeIdx !== null ? <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : isPlaying && activeIdx !== null ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
             </button>
-            <button onClick={() => activeIdx !== null && skipNextAyah()} disabled={activeIdx === null} aria-label="Next ayah" className="h-9 w-9 rounded-full flex items-center justify-center disabled:opacity-40"><ChevronRight className="w-5 h-5" /></button>
+            <button onClick={() => activeIdx !== null && skipNextAyah()} disabled={activeIdx === null || !rangePlayback} aria-label="Next ayah" className="h-9 w-9 rounded-full flex items-center justify-center disabled:opacity-40"><ChevronRight className="w-5 h-5" /></button>
             <button onClick={() => skip(1)} aria-label="Next surah" className="h-9 w-9 rounded-full flex items-center justify-center bg-muted/40"><SkipForward className="w-4 h-4" /></button>
             <button onClick={() => setOptionsOpen(true)} aria-label="Playback options" className={cn('h-9 min-w-9 px-1 rounded-full flex flex-col items-center justify-center leading-none', delayIdx > 0 ? 'text-primary bg-primary/15' : 'text-muted-foreground')}>
               <Timer className="w-4 h-4" />
