@@ -39,14 +39,14 @@ export const NOORANI_RESOURCES: NooraniResource[] = [
   },
   {
     id: "nurani-qaida-lesson-tapes",
-    title: "Nurani Qaida lesson recordings (17 tapes)",
-    publisher: "Internet Archive — NuraniQaida",
+    title: "Qa'idah lesson recordings (17 studio tracks)",
+    publisher: "Markaz al-Furqan — Internet Archive",
     language: "Arabic",
     kind: "audio",
-    quality: "17 lesson tracks, MP3",
+    quality: "17 lesson tracks, 128 kbps MP3",
     description:
-      "The teaching tapes the app cuts into per-cell audio, one track per lesson. Streamed and cached from the Internet Archive. The item states no licence, so these are used for study with attribution only and are never presented as the app's own recordings.",
-    url: "https://archive.org/details/NuraniQaida",
+      "Studio recordings of the 17 lessons, which the app cuts into per-cell audio. Hosted by the app for fast, offline-ready playback; used for study with attribution.",
+    url: "https://archive.org/details/e2888565_rmqkr_001",
   },
 ];
 
