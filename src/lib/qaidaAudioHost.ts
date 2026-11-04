@@ -31,10 +31,7 @@ export function hostedUrl(url: string): string {
   const hq = `${QAIDA_R2_BASE}-hq`;
   if (url.startsWith(hq)) return `${QAIDA_R2_BASE}${url.slice(hq.length)}`;
   if (url.startsWith(FUNCTIONS_BASE)) return `${QAIDA_R2_BASE}${url.slice(FUNCTIONS_BASE.length)}`;
-  if (!url.includes("/NuraniQaida/")) return url;
-  const file = decodeURIComponent(url.split("/NuraniQaida/")[1] ?? "");
-  const lesson = ARCHIVE_LESSON_BY_FILE[file];
-  return lesson ? hostedLessonUrl(lesson) : url;
+  return url;
 }
 
 // ── Offline playback ────────────────────────────────────────────────────────
