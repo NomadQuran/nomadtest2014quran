@@ -21,6 +21,15 @@ export const hostedLessonFile = (lesson: number) => `lesson-${String(lesson).pad
 
 export const hostedLessonUrl = (lesson: number) => `${QAIDA_R2_BASE}/${hostedLessonFile(lesson)}`;
 
+/**
+ * Studio-quality copy (44.1 kHz stereo, 128 kbps) of the Markaz al-Furqan
+ * lessons, mirrored from Internet Archive item `e2888565_rmqkr_001`.
+ * The older tape rip under QAIDA_R2_BASE stays in place because cell timings
+ * published earlier were marked against it.
+ */
+export const QAIDA_R2_HQ_BASE = "https://pub-8cc401943ebb49b7a5754805ddbf29ac.r2.dev/qaida/audio-hq";
+export const hqLessonUrl = (lesson: number) => `${QAIDA_R2_HQ_BASE}/${hostedLessonFile(lesson)}`;
+
 /** Archive file name → lesson number, for rewriting already-published tracks. */
 const ARCHIVE_LESSON_BY_FILE: Record<string, number> = {
   "02 - Tape # 1 - qnorania-2A - lesson 1.mp3": 1,
@@ -45,7 +54,7 @@ const ARCHIVE_LESSON_BY_FILE: Record<string, number> = {
 /** Points any known lesson URL at our own copy. Other URLs pass through. */
 export function hostedUrl(url: string): string {
   if (!url) return url;
-  if (url.startsWith(QAIDA_R2_BASE)) return url;
+  if (url.startsWith(QAIDA_R2_HQ_BASE) || url.startsWith(QAIDA_R2_BASE)) return url;
   if (url.startsWith(FUNCTIONS_BASE)) return `${QAIDA_R2_BASE}${url.slice(FUNCTIONS_BASE.length)}`;
   if (!url.includes("/NuraniQaida/")) return url;
   const file = decodeURIComponent(url.split("/NuraniQaida/")[1] ?? "");

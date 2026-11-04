@@ -8,7 +8,7 @@
  * Archive.org with redistribution status unclear; keep attribution visible.
  */
 
-import { hostedLessonUrl } from "@/lib/qaidaAudioHost";
+import { hqLessonUrl } from "@/lib/qaidaAudioHost";
 
 export interface QaidaLessonAudioTrack {
   lesson: number;
@@ -23,38 +23,39 @@ export interface QaidaLessonAudioTrack {
 }
 
 const archive = (file: string) =>
-  `https://archive.org/download/NuraniQaida/${encodeURIComponent(file)}`;
+  `https://archive.org/download/e2888565_rmqkr_001/${encodeURIComponent(file)}`;
 
-const source = "Internet Archive — NuraniQaida";
+const source = "Markaz al-Furqan studio recording — Internet Archive e2888565_rmqkr_001";
 
 
-export const QAIDA_LESSON_AUDIO: QaidaLessonAudioTrack[] = [
-  [1, "02 - Tape # 1 - qnorania-2A - lesson 1.mp3", 73.77],
-  [2, "03 - Tape # 1 - qnorania-2A - lesson 2.mp3", 373.47],
-  [3, "04 - Tape # 1 - qnorania-2A - lesson 3.mp3", 164.62],
-  [4, "05 - Tape # 1 - qnorania-2A - lesson 4.mp3", 269.74],
-  [5, "06 - Tape # 1 - qnorania-2A - lesson 5.mp3", 294.9],
-  [6, "07 - Tape # 1 - qnorania-2A - lesson 6.mp3", 370],
-  [7, "08 - Tape # 1 - qnorania-2A - lesson 7.mp3", 113.06],
-  [8, "01 - Tape # 1 - qnorania-2B - lesson 8.mp3", 606.17],
-  [9, "02 - Tape # 1 - qnorania-2B - lesson 9.mp3", 980.43],
-  [10, "03 - Tape # 1 - qnorania-2B - lesson 10.mp3", 397.06],
-  [11, "02 - Tape # 2 - qnorania-1A - lesson 11.mp3", 1056.7],
-  [12, "03 - Tape # 2 - qnorania-1A - lesson 12.mp3", 249.65],
-  [13, "04 - Tape # 2 - qnorania-1A - lesson 13.mp3", 402.31],
-  [14, "02 - Tape # 2 - qnorania-1B - lesson 14.mp3", 215.61],
-  [15, "03 - Tape # 2 - qnorania-1B - lesson 15.mp3", 291.68],
-  [16, "04 - Tape # 2 - qnorania-1B - lesson 16.mp3", 315.56],
-  [17, "05 - Tape # 2 - qnorania-1B - lesson 17 - last lesson.mp3", 740.07],
-].map(([lesson, file, durationSeconds]) => ({
-  lesson: lesson as number,
-  label: file as string,
-  url: hostedLessonUrl(lesson as number),
-  archiveUrl: archive(file as string),
-  durationSeconds: durationSeconds as number,
+export const QAIDA_LESSON_AUDIO: QaidaLessonAudioTrack[] = (
+  [
+  [1, "001.mp3", 73.82],
+  [2, "002.mp3", 373.52],
+  [3, "003.mp3", 164.68],
+  [4, "004.mp3", 269.82],
+  [5, "005.mp3", 294.95],
+  [6, "006.mp3", 370.08],
+  [7, "007.mp3", 113.11],
+  [8, "008.mp3", 805.56],
+  [9, "009.mp3", 980.48],
+  [10, "010.mp3", 397.11],
+  [11, "011.mp3", 1056.76],
+  [12, "012.mp3", 249.73],
+  [13, "013.mp3", 603.3],
+  [14, "014.mp3", 215.69],
+  [15, "015.mp3", 291.74],
+  [16, "016.mp3", 315.61],
+  [17, "017.mp3", 740.13],
+  ] as const
+).map(([lesson, file, durationSeconds]) => ({
+  lesson,
+  label: `Lesson ${lesson}`,
+  url: hqLessonUrl(lesson),
+  archiveUrl: archive(file),
+  durationSeconds,
   source,
   license: "unclear" as const,
 }));
-
 
 export const allQaidaLessonAudioUrls = () => QAIDA_LESSON_AUDIO.map((track) => track.url);
