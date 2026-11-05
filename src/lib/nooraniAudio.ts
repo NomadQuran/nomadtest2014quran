@@ -10,7 +10,7 @@
 import type { NooraniAudioRef } from "@/data/nooraniAudioTypes";
 
 export type { NooraniAudioRef };
-export const NOORANI_AUDIO_CACHE = "noorani-audio-v1";
+export const NOORANI_AUDIO_CACHE = "noorani-audio-v2";
 
 export interface ResolvedNooraniAudio {
   urls: string[];
