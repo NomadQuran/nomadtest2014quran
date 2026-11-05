@@ -12,6 +12,7 @@ import {
   cellKey,
   getPageCells,
   hasCellOverride,
+  renumberCells,
   resetPageCells,
   setPageCells,
   type NooraniCell,
@@ -70,8 +71,10 @@ const NooraniAnnotatorPage: React.FC = () => {
   };
 
   const persist = (next: NooraniCell[]) => {
-    setCells(next);
-    setPageCells(page, next);
+    const numbered = renumberCells(next);
+    setCells(numbered);
+    setPageCells(page, numbered);
+    setSelectedKey(null);
   };
 
   const save = async () => {
@@ -166,7 +169,7 @@ const NooraniAnnotatorPage: React.FC = () => {
   };
 
   const onEditPointerUp = () => {
-    if (dragRef.current) setPageCells(page, cells);
+    if (dragRef.current) persist(cells);
     setDragging(false);
     dragRef.current = null;
   };
