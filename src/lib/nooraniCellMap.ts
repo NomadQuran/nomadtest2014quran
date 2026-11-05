@@ -39,15 +39,25 @@ export function getPageCells(page: number): NooraniCell[] {
   return NOORANI_CELLS[page] ?? [];
 }
 
+/**
+ * Renumbers every row's boxes 1..n in reading order (right to left, by the
+ * box's right edge), so adding or moving a box keeps numbering sequential.
+ */
+export function renumberCells(cells: NooraniCell[]): NooraniCell[] {
+  const sorted = [...cells].sort(
+    (a, b) => a.row - b.row || (b.x + b.width) - (a.x + a.width),
+  );
+  const counts = new Map<number, number>();
+  return sorted.map((c) => {
+    const col = (counts.get(c.row) ?? 0) + 1;
+    counts.set(c.row, col);
+    return { ...c, col };
+  });
+}
+
 export function setPageCells(page: number, cells: NooraniCell[]): void {
   const map = readOverrides();
-  map[String(page)] = [...cells]
-    .sort((a, b) => a.row - b.row || a.col - b.col)
-    .map((c, i, all) => ({
-      ...c,
-      // Renumber columns within each row so keys stay stable and contiguous.
-      col: all.slice(0, i).filter((o) => o.row === c.row).length + 1,
-    }));
+  map[String(page)] = renumberCells(cells);
   writeOverrides(map);
 }
 
