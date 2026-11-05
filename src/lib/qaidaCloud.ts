@@ -81,7 +81,7 @@ export async function hydrateQaidaCloud(): Promise<void> {
 
     for (const row of cellRes.data ?? []) {
       const cells = row.cells as unknown as NooraniCell[] | null;
-      if (Array.isArray(cells) && cells.length) setPageCells(row.page, cells);
+      if (Array.isArray(cells)) setPageCells(row.page, cells);
     }
 
     for (const row of audioRes.data ?? []) {
