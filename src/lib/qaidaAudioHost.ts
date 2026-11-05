@@ -31,6 +31,15 @@ export function hostedUrl(url: string): string {
   const hq = `${QAIDA_R2_BASE}-hq`;
   if (url.startsWith(hq)) return `${QAIDA_R2_BASE}${url.slice(hq.length)}`;
   if (url.startsWith(FUNCTIONS_BASE)) return `${QAIDA_R2_BASE}${url.slice(FUNCTIONS_BASE.length)}`;
+  // Old Archive.org links (tape rip or studio item) → our studio copy on R2.
+  if (url.includes("archive.org/download/NuraniQaida/")) {
+    const m = decodeURIComponent(url).match(/lesson\s*(\d+)\.mp3/i);
+    if (m) return hostedLessonUrl(Number(m[1]));
+  }
+  if (url.includes("archive.org/download/e2888565_rmqkr_001/")) {
+    const m = url.match(/\/(\d{3})\.mp3/);
+    if (m) return hostedLessonUrl(Number(m[1]));
+  }
   return url;
 }
 
