@@ -71,10 +71,13 @@ const NooraniAnnotatorPage: React.FC = () => {
   };
 
   const persist = (next: NooraniCell[]) => {
+    const prevSel = next.find((c) => cellKey(page, c) === selectedKey);
     const numbered = renumberCells(next);
     setCells(numbered);
     setPageCells(page, numbered);
-    setSelectedKey(null);
+    // Keep the same box selected after its number changes.
+    const moved = prevSel && numbered.find((c) => c.row === prevSel.row && c.x === prevSel.x && c.y === prevSel.y);
+    setSelectedKey(moved ? cellKey(page, moved) : null);
   };
 
   const save = async () => {
@@ -121,9 +124,8 @@ const NooraniAnnotatorPage: React.FC = () => {
     const rowNumber = parseInt(row, 10);
     if (!rowNumber) { toast.error("Enter a row number first"); return; }
 
-    const col = cells.filter((c) => c.row === rowNumber).length + 1;
-    persist([...cells, { row: rowNumber, col, x, y, width, height }]);
-    toast.success(`Added row ${rowNumber} cell ${col}`);
+    persist([...cells, { row: rowNumber, col: 999, x, y, width, height }]);
+    toast.success(`Added box to row ${rowNumber}`);
   };
 
   // ── Edit ──────────────────────────────────
