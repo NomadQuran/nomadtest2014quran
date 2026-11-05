@@ -151,7 +151,7 @@ export default defineConfig(({ mode }) => ({
               url.host === 'audio.qurancdn.com' && url.pathname.startsWith('/wbw/'),
             handler: 'CacheFirst',
             options: {
-              cacheName: 'noorani-audio-v1',
+              cacheName: 'noorani-audio-v2',
               expiration: { maxEntries: 4000, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200, 206] },
               rangeRequests: true,
