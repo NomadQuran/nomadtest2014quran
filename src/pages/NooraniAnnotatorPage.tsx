@@ -179,6 +179,46 @@ const NooraniAnnotatorPage: React.FC = () => {
     setSelectedKey(null);
   };
 
+  const adjustSelected = (dx: number, dy: number, dw: number, dh: number) => {
+    if (!selected) return;
+    const width = Math.max(1, Math.min(100, selected.width + dw));
+    const height = Math.max(1, Math.min(100, selected.height + dh));
+    const x = Math.max(0, Math.min(100 - width, selected.x + dx));
+    const y = Math.max(0, Math.min(100 - height, selected.y + dy));
+    persist(cells.map((c) => (c === selected ? { ...c, x, y, width, height } : c)));
+  };
+
+  const duplicateSelected = () => {
+    if (!selected) return;
+    const col = cells.filter((c) => c.row === selected.row).length + 1;
+    const x = Math.max(0, selected.x - selected.width);
+    persist([...cells, { ...selected, col, x }]);
+    toast.success(`Duplicated into row ${selected.row}`);
+  };
+
+  const deleteSelectedRow = () => {
+    if (!selected || !confirm(`Delete every box in row ${selected.row}?`)) return;
+    persist(cells.filter((c) => c.row !== selected.row));
+    setSelectedKey(null);
+  };
+
+  const clearPage = () => {
+    if (!confirm(`Delete all ${cells.length} boxes on page ${page}?`)) return;
+    persist([]);
+    setSelectedKey(null);
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.key === "Delete" || e.key === "Backspace") && selected && !(e.target instanceof HTMLInputElement)) {
+        e.preventDefault();
+        deleteSelected();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   const drawnRect = useMemo(() => {
     if (!drawStart || !drawCurrent) return null;
     return {
@@ -351,15 +391,36 @@ const NooraniAnnotatorPage: React.FC = () => {
         </div>
 
         {selected && (
-          <div className="flex items-center gap-2 rounded-xl border border-border/40 bg-card/40 p-3">
-            <span className="text-sm">
-              Row {selected.row}, cell {selected.col}
-            </span>
-            <Button size="sm" variant="destructive" className="gap-1 ml-auto" onClick={deleteSelected}>
-              <Trash2 className="w-4 h-4" /> Delete
-            </Button>
+          <div className="space-y-2 rounded-xl border border-border/40 bg-card/40 p-3">
+            <div className="flex items-center gap-2">
+              <span className="text-sm">Row {selected.row}, cell {selected.col}</span>
+              <Button size="sm" variant="destructive" className="gap-1 ml-auto" onClick={deleteSelected}>
+                <Trash2 className="w-4 h-4" /> Delete box
+              </Button>
+            </div>
+            <div className="grid grid-cols-4 gap-1">
+              {([["←", -0.25, 0, 0, 0], ["→", 0.25, 0, 0, 0], ["↑", 0, -0.25, 0, 0], ["↓", 0, 0.25, 0, 0],
+                 ["Wider", 0, 0, 0.25, 0], ["Narrower", 0, 0, -0.25, 0], ["Taller", 0, 0, 0, 0.25], ["Shorter", 0, 0, 0, -0.25]] as [string, number, number, number, number][]).map(
+                ([label, dx, dy, dw, dh]) => (
+                  <Button key={label} size="sm" variant="outline" onClick={() => adjustSelected(dx, dy, dw, dh)}>{label}</Button>
+                ),
+              )}
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" className="flex-1" onClick={duplicateSelected}>Duplicate</Button>
+              <Button size="sm" variant="outline" className="flex-1 text-destructive" onClick={deleteSelectedRow}>
+                Delete row {selected.row}
+              </Button>
+            </div>
           </div>
         )}
+
+        <div className="flex gap-2 rounded-xl border border-border/40 bg-card/40 p-3">
+          <span className="text-sm flex-1 self-center">Page {page}: {cells.length} boxes</span>
+          <Button size="sm" variant="destructive" className="gap-1" disabled={!cells.length} onClick={clearPage}>
+            <Trash2 className="w-4 h-4" /> Delete all boxes
+          </Button>
+        </div>
       </div>
     </div>
   );
