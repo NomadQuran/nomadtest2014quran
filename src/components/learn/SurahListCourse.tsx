@@ -40,6 +40,13 @@ const DELAY_KEY = 'surah-list-recite-delay-v1';
 const HIDE_KEY = 'surah-list-recite-hidden-v1';
 /** Index 0 = off; 1 = same length as the ayah; then extra seconds on top. */
 const DELAY_STEPS = [0, 0, 1, 2, 3, 5, 10];
+const END_KEY = 'surah-list-end-mode-v1';
+type EndMode = 'loop' | 'next' | 'stop';
+const END_MODES: { id: EndMode; title: string; desc: string }[] = [
+  { id: 'loop', title: 'Loop surah', desc: 'Repeats the same surah until you stop it.' },
+  { id: 'next', title: 'Next in playlist', desc: 'Moves on to the next surah when this one ends.' },
+  { id: 'stop', title: 'Stop after surah', desc: 'Stops on the last ayah when the surah ends.' },
+];
 
 interface Playlist { id: string; name: string; surahs: number[] }
 export interface QueueItem { s: number; from: number; to: number }
@@ -65,7 +72,7 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
   const { list: planList } = useLessonPlans();
   const { leaguePlans } = useLeagueLessonPlans();
   const smart = useMemo<SmartList[]>(() => buildSmartLists([...planList, ...leaguePlans.map(asLessonPlan)], smartProp), [smartProp, planList, leaguePlans]);
-  const { startRangePlayback, stopRangePlayback, pauseAudio, resumePlayback, isPlaying, isLoading, rangePlayback, playAyah, stopAudio, skipNextAyah, skipPrevAyah } = useAudio();
+  const { startRangePlayback, stopRangePlayback, pauseAudio, resumePlayback, isPlaying, isLoading, rangePlayback, playAyah, stopAudio, skipNextAyah, skipPrevAyah, updateRangeRepeat } = useAudio();
   const [playlists, setPlaylists] = useState<Playlist[]>(initialPlaylists);
   const [loop, setLoop] = useState<boolean>(() => load(LOOP_KEY, true));
   const [openId, setOpenId] = useState<string | null>(null);
@@ -96,6 +103,9 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
     return () => clearTimeout(t);
   }, [playlists]);
   useEffect(() => { localStorage.setItem(LOOP_KEY, JSON.stringify(loop)); }, [loop]);
+  /** What happens when a surah finishes: loop it, advance in the playlist, or stop. */
+  const [endMode, setEndMode] = useState<EndMode>(() => load<EndMode>(END_KEY, 'next'));
+  useEffect(() => { localStorage.setItem(END_KEY, JSON.stringify(endMode)); }, [endMode]);
   const [delayIdx, setDelayIdx] = useState<number>(() => Math.min(DELAY_STEPS.length - 1, Math.max(0, load(DELAY_KEY, 0))));
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [hidden, setHidden] = useState<boolean>(() => load(HIDE_KEY, false));
@@ -128,8 +138,8 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
   const openSmart = smart.find(p => p.id === openSmartId) ?? null;
   const playingQueue: QueueItem[] = smart.find(p => p.id === playingId)?.items ?? toItems(playlists.find(p => p.id === playingId)?.surahs ?? []);
 
-  const stateRef = useRef({ q: playingQueue, loop, activeIdx });
-  stateRef.current = { q: playingQueue, loop, activeIdx };
+  const stateRef = useRef({ q: playingQueue, loop, activeIdx, endMode: 'next' as EndMode });
+  stateRef.current = { q: playingQueue, loop, activeIdx, endMode };
   const lastRangeRef = useRef<typeof rangePlayback>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -144,7 +154,7 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
     setPlayingId(pid);
     setActiveIdx(i);
     lastRangeRef.current = null;
-    startRangePlayback(s.number, it.from, s.number, it.to, false, 1, 1);
+    startRangePlayback(s.number, it.from, s.number, it.to, endMode === 'loop', 1, 1);
   };
   /** Select a surah without playing; the learner presses Play to start. */
   const cueAt = (pid: string, i: number) => {
@@ -159,10 +169,15 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
   useEffect(() => {
     const prev = lastRangeRef.current;
     lastRangeRef.current = rangePlayback;
-    const { q, loop: lp, activeIdx: idx } = stateRef.current;
+    const { q, loop: lp, activeIdx: idx, endMode: em } = stateRef.current;
     if (idx === null) return;
     if (rangePlayback && rangePlayback.surahNumber !== q[idx]?.s) {
       if (prev) setActiveIdx(null);
+      return;
+    }
+    if (!rangePlayback && prev && prev.current >= prev.end && em === 'stop') {
+      // Stay on this surah, cued at the start, ready to play again.
+      setCued(true);
       return;
     }
     if (!rangePlayback && prev && prev.current >= prev.end) {
@@ -186,7 +201,11 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
     if (cued && !rangePlayback && activeIdx !== null && playingId) { playAt(playingId, playingQueue, activeIdx); return; }
     if (activeIdx !== null && playingId) {
       // During "your turn", play means "I'm done, continue".
-      if (turnUntil) { skipNextAyah(); if (!isPlaying) resumePlayback(); return; }
+      if (turnUntil) {
+        // On the last ayah, play/pause pauses — it never jumps to the next surah.
+        if (rangePlayback && rangePlayback.current >= rangePlayback.end) { pauseAudio(); setTurnUntil(null); return; }
+        skipNextAyah(); if (!isPlaying) resumePlayback(); return;
+      }
       if (isPlaying) pauseAudio(); else resumePlayback(); return;
     }
     if (openSmart) { if (openSmart.items.length) playAt(openSmart.id, openSmart.items, 0); return; }
@@ -438,14 +457,29 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
         onDelay={setDelayIdx}
         reciteNote="Pauses after each ayah so you can recite it back."
         extra={
-          <button onClick={() => setLoop(l => !l)} className={cn('w-full flex items-center gap-3 rounded-2xl px-4 py-3.5 text-left border transition-colors', loop ? 'border-primary/60 bg-primary/15' : 'border-border/30 bg-background/20')}>
+          <div className="space-y-2">
+          <h3 className="font-semibold text-foreground text-sm">When the surah ends</h3>
+          {END_MODES.map(m => (
+            <button key={m.id} onClick={() => {
+              setEndMode(m.id);
+              if (rangePlayback) updateRangeRepeat(m.id === 'loop', 1, 1);
+            }} className={cn('w-full flex items-center gap-3 rounded-2xl px-4 py-3.5 text-left border transition-colors', endMode === m.id ? 'border-primary/60 bg-primary/15' : 'border-border/30 bg-background/20')}>
+              <div className="flex-1 min-w-0">
+                <div className="font-medium text-foreground">{m.title}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">{m.desc}</div>
+              </div>
+              {endMode === m.id && <Check className="w-5 h-5 text-primary shrink-0" />}
+            </button>
+          ))}
+          {endMode === 'next' && <button onClick={() => setLoop(l => !l)} className={cn('w-full flex items-center gap-3 rounded-2xl px-4 py-3.5 text-left border transition-colors', loop ? 'border-primary/60 bg-primary/15' : 'border-border/30 bg-background/20')}>
             <Repeat className="w-4 h-4 text-primary" />
             <div className="flex-1 min-w-0">
               <div className="font-medium text-foreground">Loop playlist</div>
               <div className="text-xs text-muted-foreground mt-0.5">Starts again from the first surah when the list ends.</div>
             </div>
             {loop && <Check className="w-5 h-5 text-primary shrink-0" />}
-          </button>
+          </button>}
+          </div>
         }
       />
 
