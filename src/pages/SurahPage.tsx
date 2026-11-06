@@ -681,6 +681,16 @@ const SurahPage: React.FC = () => {
     }
   }, [focusedAyahIndex, stopAudio]);
 
+  // Focus mode surah skip: stay in focus mode, start at ayah 1 of the adjacent surah.
+  const focusJumpSurah = useCallback((dir: -1 | 1) => {
+    const next = surahNum + dir;
+    if (!surahMap.get(next)) return;
+    triggerHaptic('light');
+    if (rangePlayback) stopRangePlayback(); else stopAudio();
+    setFocusedAyahIndex(0);
+    navigate(`/surah/${next}`, { replace: true });
+  }, [surahNum, stopAudio, stopRangePlayback, rangePlayback, navigate]);
+
   const handlePlayPause = async () => {
     if (!surahNumber) return;
     if (isPlaying) {
@@ -1110,6 +1120,8 @@ const SurahPage: React.FC = () => {
         onRangeStop={handleRangeStop}
         onRangePlay={handleRangePlay}
         onExit={exitFocusMode}
+        onPrevSurah={() => focusJumpSurah(-1)}
+        onNextSurah={() => focusJumpSurah(1)}
       />
   ) : null;
 

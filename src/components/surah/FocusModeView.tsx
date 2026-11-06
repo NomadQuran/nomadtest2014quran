@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, X, Minimize2, Play, Pause, CheckCircle2, Sun, Moon } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, Minimize2, Play, Pause, CheckCircle2, Sun, Moon, SkipBack, SkipForward } from 'lucide-react';
 import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import { Button } from '@/components/ui/button';
 import { useQuran } from '@/context/QuranContext';
@@ -39,6 +39,8 @@ interface FocusModeViewProps {
   onRangeStop: () => void;
   onRangePlay: (start: number, end: number, loop: boolean, repeatCount: number, continueNext: boolean) => void;
   onExit: () => void;
+  onPrevSurah?: () => void;
+  onNextSurah?: () => void;
 }
 
 const FocusModeView: React.FC<FocusModeViewProps> = ({
@@ -61,6 +63,8 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
   onRangeStop,
   onRangePlay,
   onExit,
+  onPrevSurah,
+  onNextSurah,
 }) => {
   const { useTajweed, showTransliteration, showTranslation, tajweedColorMode, arabicFontSize, tajweedFontSize } = useQuran();
   const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio } = useAudio();
@@ -199,7 +203,10 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
 
       {/* Floating dock */}
       <div className="relative z-10 flex flex-col items-center pb-[max(env(safe-area-inset-bottom),1rem)] pt-2">
-        <div className="card-frosted rounded-full border border-border/30 shadow-xl flex items-center gap-3 p-1.5">
+        <div className="card-frosted rounded-full border border-border/30 shadow-xl flex items-center gap-2 p-1.5">
+          <Button variant="ghost" size="icon" onClick={(e) => { e.currentTarget.blur(); onPrevSurah?.(); }} disabled={surahNumber <= 1 || !onPrevSurah} className="rounded-full h-10 w-10 bg-muted/40 text-foreground focus-visible:ring-0 focus-visible:ring-offset-0" aria-label="Previous surah">
+            <SkipBack className="w-4 h-4" />
+          </Button>
           <Button variant="ghost" size="icon" onClick={(e) => { e.currentTarget.blur(); onGoPrev(); }} disabled={focusedAyahIndex === 0} className="rounded-full h-11 w-11 text-foreground hover:bg-transparent active:bg-muted/60 focus-visible:ring-0 focus-visible:ring-offset-0 [@media(hover:hover)]:hover:bg-muted/50" aria-label="Previous ayah">
             <ChevronLeft className="w-5 h-5" />
           </Button>
@@ -226,6 +233,9 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
           )}
           <Button variant="ghost" size="icon" onClick={(e) => { e.currentTarget.blur(); onGoNext(); }} disabled={focusedAyahIndex === ayahs.length - 1} className="rounded-full h-11 w-11 text-foreground hover:bg-transparent active:bg-muted/60 focus-visible:ring-0 focus-visible:ring-offset-0 [@media(hover:hover)]:hover:bg-muted/50" aria-label="Next ayah">
             <ChevronRight className="w-5 h-5" />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={(e) => { e.currentTarget.blur(); onNextSurah?.(); }} disabled={surahNumber >= 114 || !onNextSurah} className="rounded-full h-10 w-10 bg-muted/40 text-foreground focus-visible:ring-0 focus-visible:ring-offset-0" aria-label="Next surah">
+            <SkipForward className="w-4 h-4" />
           </Button>
         </div>
         <p className="mt-2 text-[10px] tracking-wide text-muted-foreground/60">Swipe to move between ayahs</p>
