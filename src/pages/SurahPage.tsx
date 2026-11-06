@@ -686,10 +686,10 @@ const SurahPage: React.FC = () => {
     const next = surahNum + dir;
     if (!surahMap.get(next)) return;
     triggerHaptic('light');
-    if (rangePlayback) stopRangePlayback(); else stopAudio();
+    if (globalRange) stopRangePlayback(); else stopAudio();
     setFocusedAyahIndex(0);
     navigate(`/surah/${next}`, { replace: true });
-  }, [surahNum, stopAudio, stopRangePlayback, rangePlayback, navigate]);
+  }, [surahNum, stopAudio, stopRangePlayback, globalRange, navigate]);
 
   const handlePlayPause = async () => {
     if (!surahNumber) return;
