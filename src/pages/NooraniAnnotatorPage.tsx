@@ -269,7 +269,7 @@ const NooraniAnnotatorPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen pb-40">
+    <div className="min-h-screen pb-[50vh]">
       <div className="sticky top-0 z-30 bg-background/95 backdrop-blur border-b border-border">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center gap-3">
           <button onClick={() => navigate("/noorani")} className="p-1"><ArrowLeft className="w-5 h-5" /></button>
@@ -329,7 +329,7 @@ const NooraniAnnotatorPage: React.FC = () => {
       <div className="max-w-4xl mx-auto px-4 py-4 space-y-3">
         <div
           ref={imgRef}
-          className="relative w-full select-none touch-none rounded-lg overflow-hidden bg-white"
+          className={`relative w-full select-none rounded-lg overflow-hidden bg-white ${mode === "draw" || dragging ? "touch-none" : ""}`}
           onPointerDown={onCanvasPointerDown}
           onPointerMove={(e) => { onCanvasPointerMove(e); onEditPointerMove(e); }}
           onPointerUp={() => { onCanvasPointerUp(); onEditPointerUp(); }}
@@ -365,7 +365,7 @@ const NooraniAnnotatorPage: React.FC = () => {
                   top: `${cell.y}%`,
                   width: `${cell.width}%`,
                   height: `${cell.height}%`,
-                  touchAction: "none",
+                  touchAction: isSel ? "none" : "auto",
                 }}
               >
                 <span className="absolute -top-4 left-0 text-[9px] bg-primary text-primary-foreground rounded px-1 whitespace-nowrap">
@@ -408,9 +408,12 @@ const NooraniAnnotatorPage: React.FC = () => {
             />
           )}
         </div>
+      </div>
 
+      <div className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur shadow-lg pb-[env(safe-area-inset-bottom)]">
+       <div className="max-w-4xl mx-auto px-3 py-2 space-y-2 max-h-[45vh] overflow-y-auto scrollbar-hide">
         {selected && (
-          <div className="space-y-2 rounded-xl border border-border/40 bg-card/40 p-3">
+          <div className="space-y-2">
             <div className="flex items-center gap-2">
               <span className="text-sm">Row {selected.row}, cell {selected.col}</span>
               <Button size="sm" variant="destructive" className="gap-1 ml-auto" onClick={deleteSelected}>
@@ -444,7 +447,7 @@ const NooraniAnnotatorPage: React.FC = () => {
           </div>
         )}
 
-        <div className="flex gap-2 rounded-xl border border-border/40 bg-card/40 p-3">
+        <div className="flex gap-2">
           <span className="text-sm flex-1 self-center">Page {page}: {cells.length} boxes</span>
           <Button size="sm" variant="outline" disabled={!cells.length}
             onClick={() => { persist(autoGroupRows(cells)); setSelectedKey(null); toast.success("Rows renumbered by position"); }}>
