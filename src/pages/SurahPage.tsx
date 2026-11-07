@@ -206,7 +206,7 @@ const SurahPage: React.FC = () => {
   const [bismillahTranslation, setBismillahTranslation] = useState<string>('');
   const [infoDialogOpen, setInfoDialogOpen] = useState(false);
   const [nomadMenuOpen, setNomadMenuOpen] = useState(false);
-  const [focusMode, setFocusMode] = useState(false);
+  const [focusMode, setFocusMode] = useState(() => searchParams.get('focus') === '1');
   const [mushafMode, setMushafMode] = useState(() => searchParams.get('mushaf') === '1');
   const [mushafInitialPage, setMushafInitialPage] = useState<number | null>(() => {
     const p = parseInt(searchParams.get('page') || '', 10);
@@ -688,7 +688,7 @@ const SurahPage: React.FC = () => {
     triggerHaptic('light');
     if (globalRange) stopRangePlayback(); else stopAudio();
     setFocusedAyahIndex(0);
-    navigate(`/surah/${next}`, { replace: true });
+    navigate(`/surah/${next}?focus=1`, { replace: true });
   }, [surahNum, stopAudio, stopRangePlayback, globalRange, navigate]);
 
   const handlePlayPause = async () => {
@@ -1070,11 +1070,14 @@ const SurahPage: React.FC = () => {
     setRenderLimit(prev => Math.max(prev, Math.min(ayahs.length, focusedAyahIndex + 6)));
     setSkipAnimation(true);
     setFocusMode(false);
+    if (new URLSearchParams(window.location.search).has('focus')) {
+      navigate(window.location.pathname, { replace: true });
+    }
     triggerHaptic('light');
     if (!rangePlaybackActive) {
       stopAudio();
     }
-  }, [rangePlaybackActive, stopAudio, focusedAyahIndex, ayahs.length]);
+  }, [rangePlaybackActive, stopAudio, focusedAyahIndex, ayahs.length, navigate]);
 
   if (!surah) {
     return <div>Surah not found</div>;
@@ -1123,6 +1126,8 @@ const SurahPage: React.FC = () => {
         onPrevSurah={() => focusJumpSurah(-1)}
         onNextSurah={() => focusJumpSurah(1)}
       />
+  ) : focusMode ? (
+    <div className="fixed inset-0 z-50 bg-background" />
   ) : null;
 
   return (
