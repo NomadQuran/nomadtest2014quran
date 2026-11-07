@@ -55,6 +55,29 @@ export function renumberCells(cells: NooraniCell[]): NooraniCell[] {
   });
 }
 
+/**
+ * Re-assigns rows from the boxes' positions: scans top to bottom, a box joins
+ * the current row when its vertical centre falls inside that row's band,
+ * otherwise it starts a new row. Columns are then numbered right to left.
+ */
+export function autoGroupRows(cells: NooraniCell[]): NooraniCell[] {
+  const byCenter = [...cells].sort((a, b) => (a.y + a.height / 2) - (b.y + b.height / 2));
+  const out: NooraniCell[] = [];
+  let row = 0;
+  let top = -Infinity;
+  let bottom = -Infinity;
+  for (const c of byCenter) {
+    const center = c.y + c.height / 2;
+    if (center < top || center > bottom) {
+      row += 1;
+      top = c.y;
+      bottom = c.y + c.height;
+    }
+    out.push({ ...c, row });
+  }
+  return renumberCells(out);
+}
+
 export function setPageCells(page: number, cells: NooraniCell[]): void {
   const map = readOverrides();
   map[String(page)] = renumberCells(cells);

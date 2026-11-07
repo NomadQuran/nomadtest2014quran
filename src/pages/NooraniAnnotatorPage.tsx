@@ -12,6 +12,7 @@ import {
   cellKey,
   getPageCells,
   hasCellOverride,
+  autoGroupRows,
   renumberCells,
   resetPageCells,
   setPageCells,
@@ -422,6 +423,10 @@ const NooraniAnnotatorPage: React.FC = () => {
 
         <div className="flex gap-2 rounded-xl border border-border/40 bg-card/40 p-3">
           <span className="text-sm flex-1 self-center">Page {page}: {cells.length} boxes</span>
+          <Button size="sm" variant="outline" disabled={!cells.length}
+            onClick={() => { persist(autoGroupRows(cells)); setSelectedKey(null); toast.success("Rows renumbered by position"); }}>
+            Auto-number
+          </Button>
           <Button size="sm" variant="destructive" className="gap-1" disabled={!cells.length} onClick={clearPage}>
             <Trash2 className="w-4 h-4" /> Delete all boxes
           </Button>
