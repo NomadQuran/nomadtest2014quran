@@ -688,7 +688,7 @@ const SurahPage: React.FC = () => {
     triggerHaptic('light');
     if (globalRange) stopRangePlayback(); else stopAudio();
     setFocusedAyahIndex(0);
-    navigate(`/surah/${next}`, { replace: true });
+    navigate(`/surah/${next}?focus=1`, { replace: true });
   }, [surahNum, stopAudio, stopRangePlayback, globalRange, navigate]);
 
   const handlePlayPause = async () => {
