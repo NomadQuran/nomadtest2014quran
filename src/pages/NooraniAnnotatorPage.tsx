@@ -202,6 +202,19 @@ const NooraniAnnotatorPage: React.FC = () => {
     toast.success(`Duplicated into row ${selected.row}`);
   };
 
+  const splitSelected = (dir: "rows" | "cols", n: number) => {
+    if (!selected || n < 2) return;
+    const parts: NooraniCell[] = Array.from({ length: n }, (_, i) =>
+      dir === "rows"
+        ? { ...selected, y: selected.y + (selected.height / n) * i, height: selected.height / n }
+        : { ...selected, col: 999, x: selected.x + (selected.width / n) * i, width: selected.width / n },
+    );
+    const next = [...cells.filter((c) => c !== selected), ...parts];
+    persist(dir === "rows" ? autoGroupRows(next) : next);
+    setSelectedKey(null);
+    toast.success(dir === "rows" ? `Split into ${n} rows and renumbered` : `Split into ${n} boxes`);
+  };
+
   const deleteSelectedRow = () => {
     if (!selected || !confirm(`Delete every box in row ${selected.row}?`)) return;
     persist(cells.filter((c) => c.row !== selected.row));
@@ -411,6 +424,16 @@ const NooraniAnnotatorPage: React.FC = () => {
                   <Button key={label} size="sm" variant="outline" onClick={() => adjustSelected(dx, dy, dw, dh)}>{label}</Button>
                 ),
               )}
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" className="flex-1" onClick={() => splitSelected("rows", 2)}>Split rows ↕</Button>
+              <Button size="sm" variant="outline" className="flex-1" onClick={() => splitSelected("cols", 2)}>Split half ↔</Button>
+              <Button size="sm" variant="outline" onClick={() => {
+                const v = prompt("Split into how many rows? (add 'c' for boxes side by side, e.g. 4c)", "3");
+                if (!v) return;
+                const n = parseInt(v, 10);
+                splitSelected(/c/i.test(v) ? "cols" : "rows", n);
+              }}>Split N…</Button>
             </div>
             <div className="flex gap-2">
               <Button size="sm" variant="outline" className="flex-1" onClick={duplicateSelected}>Duplicate</Button>
