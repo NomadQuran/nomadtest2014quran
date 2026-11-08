@@ -1746,3 +1746,15 @@ body:has(.fixed.inset-0.z-50) {
   -webkit-backdrop-filter: none !important;
 }
 .focus-sepia .tajweed-text { color: hsl(var(--foreground)); }
+
+/* Additional light focus-mode colourways (extend .focus-sepia) */
+.focus-sepia.focus-theme-blue { --background: 205 60% 88%; --card: 205 65% 94%; --foreground: 215 40% 14%; --card-foreground: 215 40% 14%; --primary: 210 55% 35%; --muted: 205 35% 80%; --muted-foreground: 215 20% 35%; --border: 205 30% 72%; background-color: hsl(205 60% 88%) !important; }
+.focus-sepia.focus-theme-blue .card-frosted { background-color: hsl(205 65% 94% / 0.94) !important; }
+.focus-sepia.focus-theme-green { --background: 115 30% 86%; --card: 110 35% 93%; --foreground: 130 30% 12%; --card-foreground: 130 30% 12%; --primary: 135 40% 28%; --muted: 115 22% 78%; --muted-foreground: 130 15% 32%; --border: 115 20% 70%; background-color: hsl(115 30% 86%) !important; }
+.focus-sepia.focus-theme-green .card-frosted { background-color: hsl(110 35% 93% / 0.94) !important; }
+.focus-sepia.focus-theme-lavender { --background: 260 40% 90%; --card: 260 45% 95%; --foreground: 265 30% 15%; --card-foreground: 265 30% 15%; --primary: 265 40% 38%; --muted: 260 25% 82%; --muted-foreground: 265 15% 35%; --border: 260 20% 74%; background-color: hsl(260 40% 90%) !important; }
+.focus-sepia.focus-theme-lavender .card-frosted { background-color: hsl(260 45% 95% / 0.94) !important; }
+.focus-sepia.focus-theme-mint { --background: 165 40% 86%; --card: 165 45% 93%; --foreground: 175 35% 12%; --card-foreground: 175 35% 12%; --primary: 175 50% 26%; --muted: 165 25% 78%; --muted-foreground: 175 15% 32%; --border: 165 20% 70%; background-color: hsl(165 40% 86%) !important; }
+.focus-sepia.focus-theme-mint .card-frosted { background-color: hsl(165 45% 93% / 0.94) !important; }
+.focus-sepia.focus-theme-white { --background: 40 20% 95%; --card: 0 0% 99%; --foreground: 30 10% 12%; --card-foreground: 30 10% 12%; --primary: 30 30% 30%; --muted: 40 10% 86%; --muted-foreground: 30 8% 35%; --border: 40 10% 78%; background-color: hsl(40 20% 95%) !important; }
+.focus-sepia.focus-theme-white .card-frosted { background-color: hsl(0 0% 99% / 0.96) !important; }
