@@ -68,15 +68,30 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
 }) => {
   const { useTajweed, showTransliteration, showTranslation, tajweedColorMode, arabicFontSize, tajweedFontSize } = useQuran();
   const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio } = useAudio();
+  const FOCUS_THEMES = [
+    { id: 'dark', label: 'Dark', swatch: 'hsl(var(--background))' },
+    { id: 'sepia', label: 'Sepia', swatch: 'hsl(38 45% 82%)' },
+    { id: 'blue', label: 'Baby blue', swatch: 'hsl(205 70% 85%)' },
+    { id: 'green', label: 'Light green', swatch: 'hsl(120 35% 84%)' },
+    { id: 'lavender', label: 'Lavender', swatch: 'hsl(260 45% 88%)' },
+    { id: 'mint', label: 'Mint', swatch: 'hsl(165 45% 85%)' },
+    { id: 'white', label: 'Paper white', swatch: 'hsl(40 20% 96%)' },
+  ];
   const focusScrollRef = useRef<HTMLDivElement>(null);
-  const [sepia, setSepia] = useState(() => {
-    try { return localStorage.getItem('focus-mode-sepia') === '1'; } catch { return false; }
+  const [focusTheme, setFocusTheme] = useState<string>(() => {
+    try {
+      const t = localStorage.getItem('focus-mode-theme');
+      if (t) return t;
+      return localStorage.getItem('focus-mode-sepia') === '1' ? 'sepia' : 'dark';
+    } catch { return 'dark'; }
   });
-  const toggleSepia = () => setSepia(v => {
-    const n = !v;
-    try { localStorage.setItem('focus-mode-sepia', n ? '1' : '0'); } catch { /* ignore */ }
-    return n;
-  });
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const pickTheme = (id: string) => {
+    setFocusTheme(id);
+    setThemeMenuOpen(false);
+    try { localStorage.setItem('focus-mode-theme', id); } catch { /* ignore */ }
+  };
+  const sepia = focusTheme !== 'dark';
   // Sepia is a light background, so Tajweed must use light-mode colours.
   const effectiveTajweedMode = sepia ? 'light' : tajweedColorMode;
 
@@ -104,7 +119,7 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
     : (currentAyahNumber / ayahs.length) * 100;
 
   return (
-    <div className={cn("fixed inset-0 bg-background z-50", sepia && "focus-sepia", "flex flex-col overflow-hidden")}  {...swipeHandlers}>
+    <div className={cn("fixed inset-0 bg-background z-50", sepia && "focus-sepia", sepia && `focus-theme-${focusTheme}`, "flex flex-col overflow-hidden")}  {...swipeHandlers}>
       {/* Ambient depth */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[140%] h-[60%] rounded-full bg-primary/10 blur-3xl" />
@@ -136,9 +151,28 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
               <Button variant="ghost" size="icon" onClick={onToggleMemorized} className={cn("rounded-full h-9 w-9", isMemorized ? "text-emerald-500" : "text-muted-foreground")}>
                 <CheckCircle2 className={cn("w-5 h-5", isMemorized && "fill-emerald-500/20 stroke-emerald-500")} />
               </Button>
-              <Button variant="ghost" size="icon" onClick={toggleSepia} className="rounded-full h-9 w-9 text-muted-foreground" aria-label={sepia ? 'Dark reading mode' : 'Sepia reading mode'}>
-                {sepia ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
-              </Button>
+              <div className="relative">
+                <Button variant="ghost" size="icon" onClick={() => setThemeMenuOpen(o => !o)} className="rounded-full h-9 w-9 text-muted-foreground" aria-label="Reading colour">
+                  {sepia ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                </Button>
+                {themeMenuOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setThemeMenuOpen(false)} />
+                    <div className="absolute right-0 top-11 z-50 flex flex-col gap-2 p-2 rounded-full bg-card border border-border/40 shadow-xl">
+                      {FOCUS_THEMES.map(t => (
+                        <button
+                          key={t.id}
+                          onClick={() => pickTheme(t.id)}
+                          aria-label={t.label}
+                          title={t.label}
+                          className={cn("w-7 h-7 rounded-full border border-border/60 transition-transform", focusTheme === t.id && "ring-2 ring-primary ring-offset-2 ring-offset-card scale-110")}
+                          style={{ backgroundColor: t.swatch }}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
               {!rangePlaybackActive && (
                 <PlaybackControlSheet
                   key={surahNumber}
