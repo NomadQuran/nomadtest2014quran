@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "asset_id": "b205f81f-8080-46e3-8149-c859f4ef3915",
+  "asset_id": "b075bc23-8a0c-4ea0-9710-8b693b903529",
   "project_id": "5d990ba6-166f-491a-bd1b-b635584e3b15",
-  "url": "/__l5e/assets-v1/b205f81f-8080-46e3-8149-c859f4ef3915/qaida-16.webp",
-  "r2_key": "a/v1/5d990ba6-166f-491a-bd1b-b635584e3b15/b205f81f-8080-46e3-8149-c859f4ef3915/qaida-16.webp",
-  "original_filename": "qaida-16.webp",
-  "size": 211058,
+  "url": "/__l5e/assets-v1/b075bc23-8a0c-4ea0-9710-8b693b903529/qaida-16-clean.webp",
+  "r2_key": "a/v1/5d990ba6-166f-491a-bd1b-b635584e3b15/b075bc23-8a0c-4ea0-9710-8b693b903529/qaida-16-clean.webp",
+  "original_filename": "qaida-16-clean.webp",
+  "size": 248930,
   "content_type": "image/webp",
-  "created_at": "2026-08-28T17:49:46Z"
+  "created_at": "2026-11-08T08:11:05Z"
 }
