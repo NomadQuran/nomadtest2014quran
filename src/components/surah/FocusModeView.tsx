@@ -68,15 +68,14 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
 }) => {
   const { useTajweed, showTransliteration, showTranslation, tajweedColorMode, arabicFontSize, tajweedFontSize } = useQuran();
   const { isPlaying, isLoading, currentTrack, playAyah, pauseAudio } = useAudio();
-  const FOCUS_THEMES = [
-    { id: 'dark', label: 'Dark', swatch: 'hsl(var(--background))' },
-    { id: 'sepia', label: 'Sepia', swatch: 'hsl(38 45% 82%)' },
-    { id: 'blue', label: 'Baby blue', swatch: 'hsl(205 70% 85%)' },
-    { id: 'green', label: 'Light green', swatch: 'hsl(120 35% 84%)' },
-    { id: 'lavender', label: 'Lavender', swatch: 'hsl(260 45% 88%)' },
-    { id: 'mint', label: 'Mint', swatch: 'hsl(165 45% 85%)' },
-    { id: 'white', label: 'Paper white', swatch: 'hsl(40 20% 96%)' },
-  ];
+  const [textScale, setTextScale] = useState<number>(() => {
+    const v = parseFloat(localStorage.getItem('focus-mode-text-scale') || ''); return isFinite(v) ? v : 1;
+  });
+  const [lineH, setLineH] = useState<number>(() => {
+    const v = parseFloat(localStorage.getItem('focus-mode-line-height') || ''); return isFinite(v) ? v : 2.8;
+  });
+  const updateScale = (v: number) => { setTextScale(v); try { localStorage.setItem('focus-mode-text-scale', String(v)); } catch { /* ignore */ } };
+  const updateLineH = (v: number) => { setLineH(v); try { localStorage.setItem('focus-mode-line-height', String(v)); } catch { /* ignore */ } };
   const focusScrollRef = useRef<HTMLDivElement>(null);
   const [focusTheme, setFocusTheme] = useState<string>(() => {
     try {
@@ -88,7 +87,6 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const pickTheme = (id: string) => {
     setFocusTheme(id);
-    setThemeMenuOpen(false);
     try { localStorage.setItem('focus-mode-theme', id); } catch { /* ignore */ }
   };
   const sepia = focusTheme !== 'dark';
@@ -152,26 +150,9 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
                 <CheckCircle2 className={cn("w-5 h-5", isMemorized && "fill-emerald-500/20 stroke-emerald-500")} />
               </Button>
               <div className="relative">
-                <Button variant="ghost" size="icon" onClick={() => setThemeMenuOpen(o => !o)} className="rounded-full h-9 w-9 text-muted-foreground" aria-label="Reading colour">
-                  {sepia ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                <Button variant="ghost" size="icon" onClick={() => setThemeMenuOpen(true)} className="rounded-full h-9 w-9 text-muted-foreground" aria-label="Reading settings">
+                  <Settings className="w-5 h-5" />
                 </Button>
-                {themeMenuOpen && (
-                  <>
-                    <div className="fixed inset-0 z-40" onClick={() => setThemeMenuOpen(false)} />
-                    <div className="absolute right-0 top-11 z-50 flex flex-col gap-2 p-2 rounded-full bg-card border border-border/40 shadow-xl">
-                      {FOCUS_THEMES.map(t => (
-                        <button
-                          key={t.id}
-                          onClick={() => pickTheme(t.id)}
-                          aria-label={t.label}
-                          title={t.label}
-                          className={cn("w-7 h-7 rounded-full border border-border/60 transition-transform", focusTheme === t.id && "ring-2 ring-primary ring-offset-2 ring-offset-card scale-110")}
-                          style={{ backgroundColor: t.swatch }}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
               </div>
               {!rangePlaybackActive && (
                 <PlaybackControlSheet
@@ -209,12 +190,12 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
             {(currentAyah.hasTajweed && useTajweed) ? (
               <p
                 className="tajweed-text text-center inline-block w-full mb-6"
-                style={{ fontSize: `${2.1 * tajweedFontSize}rem`, lineHeight: isFatihaBismillah ? '2.5' : '3', maxWidth: '100%', whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal', overflow: 'visible' }}
+                style={{ fontSize: `${2.1 * tajweedFontSize * textScale}rem`, lineHeight: isFatihaBismillah ? '2.5' : String(lineH), maxWidth: '100%', whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal', overflow: 'visible' }}
                 dir="rtl"
                 dangerouslySetInnerHTML={{ __html: focusTajweedHtml }}
               />
             ) : (
-              <p className="arabic-text text-foreground leading-loose mb-6 text-center" style={{ fontSize: `${1.875 * arabicFontSize}rem` }}>
+              <p className="arabic-text text-foreground mb-6 text-center" style={{ fontSize: `${1.875 * arabicFontSize * textScale}rem`, lineHeight: lineH }}>
                 {currentAyah.plainArabic}
               </p>
             )}
