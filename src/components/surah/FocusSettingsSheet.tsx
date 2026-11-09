@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, Minus, Plus, Palette, Type, X } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
@@ -43,8 +44,8 @@ const FocusSettingsSheet: React.FC<Props> = ({ open, onClose, theme, onTheme, te
   if (!open) return null;
   const clampScale = (v: number) => Math.round(Math.min(1.6, Math.max(0.7, v)) * 100) / 100;
 
-  return (
-    <div className="fixed inset-0 z-[150] flex flex-col bg-background/40 backdrop-blur-xl animate-fade-in" onClick={onClose}>
+  return createPortal(
+    <div onTouchStart={e => e.stopPropagation()} onTouchEnd={e => e.stopPropagation()} className="fixed inset-0 z-[150] flex flex-col bg-background/40 backdrop-blur-xl animate-fade-in" onClick={onClose}>
       <div className="flex-1 flex flex-col w-full max-w-xl mx-auto px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),1rem)] overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-semibold text-foreground">Reading settings</h2>
@@ -108,7 +109,8 @@ const FocusSettingsSheet: React.FC<Props> = ({ open, onClose, theme, onTheme, te
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
