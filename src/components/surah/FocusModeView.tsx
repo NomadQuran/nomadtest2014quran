@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, X, Minimize2, Play, Pause, CheckCircle2, Sun, Moon, SkipBack, SkipForward } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, Minimize2, Play, Pause, CheckCircle2, Settings, SkipBack, SkipForward } from 'lucide-react';
+import FocusSettingsSheet from '@/components/surah/FocusSettingsSheet';
 import PlaybackControlSheet from '@/components/surah/PlaybackControlSheet';
 import { Button } from '@/components/ui/button';
 import { useQuran } from '@/context/QuranContext';
@@ -117,6 +118,7 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
     : (currentAyahNumber / ayahs.length) * 100;
 
   return (
+    <>
     <div className={cn("fixed inset-0 bg-background z-50", sepia && "focus-sepia", sepia && `focus-theme-${focusTheme}`, "flex flex-col overflow-hidden")}  {...swipeHandlers}>
       {/* Ambient depth */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -256,6 +258,10 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
         <p className="mt-2 text-[10px] tracking-wide text-muted-foreground/60">Swipe to move between ayahs</p>
       </div>
     </div>
+    <div className={cn(sepia && "focus-sepia", sepia && `focus-theme-${focusTheme}`)}>
+      <FocusSettingsSheet open={themeMenuOpen} onClose={() => setThemeMenuOpen(false)} theme={focusTheme} onTheme={pickTheme} textScale={textScale} onTextScale={updateScale} lineHeight={lineH} onLineHeight={updateLineH} />
+    </div>
+    </>
   );
 };
 
