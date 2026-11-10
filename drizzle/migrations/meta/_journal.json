@@ -15,6 +15,13 @@
       "when": 1794302062896,
       "tag": "0001_tighten_select_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794302352705,
+      "tag": "0002_tighten_storage_policies",
+      "breakpoints": true
     }
   ]
 }
