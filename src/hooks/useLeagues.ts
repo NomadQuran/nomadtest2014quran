@@ -124,19 +124,16 @@ export const useLeagues = (userId: string | undefined) => {
 
     try {
       // Find league by invite code
-      const { data: league, error: leagueError } = await supabase
-        .from('friend_leagues')
-        .select('id')
-        .eq('invite_code', inviteCode.toLowerCase().trim())
-        .maybeSingle();
+      const { data: leagueId, error: leagueError } = await supabase
+        .rpc('find_league_by_invite_code', { _code: inviteCode });
 
       if (leagueError) throw leagueError;
 
-      if (!league) {
+      if (!leagueId) {
         return { error: new Error('Invalid invite code') };
       }
 
-      return joinLeagueById(league.id);
+      return joinLeagueById(leagueId as string);
     } catch (error) {
       return { error };
     }
