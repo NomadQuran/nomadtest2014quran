@@ -98,7 +98,6 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
 
   const currentAyahNumber = focusedAyahIndex + 1;
   const currentAyah = ayahs[focusedAyahIndex];
-  const isFatihaBismillah = surahNumber === 1 && currentAyahNumber === 1;
   const tajweedFontVersion = useTajweedFontVersion();
   const focusTajweedHtml = useMemo(() => {
     if (!currentAyah?.tajweedHtml) return '';
