@@ -194,9 +194,7 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
             {(currentAyah.hasTajweed && useTajweed) ? (
               <p
                 className="tajweed-text text-center inline-block w-full mb-6"
-                style={isFatihaBismillah
-                  ? { fontSize: `${2.1 * tajweedFontSize * textScale}rem`, lineHeight: String(lineH), maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'visible' }
-                  : { fontSize: `min(${2.1 * tajweedFontSize * textScale}rem, 17vw)`, lineHeight: String(lineH), maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere' }}
+                style={{ fontSize: `min(${2.1 * tajweedFontSize * textScale}rem, 17vw)`, lineHeight: String(lineH), maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere' }}
                 dir="rtl"
                 dangerouslySetInnerHTML={{ __html: focusTajweedHtml }}
               />
