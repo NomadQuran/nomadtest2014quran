@@ -21,11 +21,17 @@ export const FOCUS_THEMES: FocusTheme[] = [
   { id: 'white', label: 'Paper white', bg: 'hsl(40 20% 95%)', card: 'hsl(0 0% 99%)' },
 ];
 
-export const LINE_PRESETS = [
-  { label: 'Compact', v: 2.2 },
+const PLAIN_PRESETS = [
+  { label: 'Compact', v: 1.8 },
+  { label: 'Normal', v: 2.0 },
+  { label: 'Relaxed', v: 2.3 },
+  { label: 'Loose', v: 2.6 },
+];
+const TAJWEED_PRESETS = [
+  { label: 'Compact', v: 2.4 },
   { label: 'Normal', v: 2.8 },
-  { label: 'Relaxed', v: 3.3 },
-  { label: 'Loose', v: 3.8 },
+  { label: 'Relaxed', v: 3.2 },
+  { label: 'Loose', v: 3.6 },
 ];
 
 interface Props {
@@ -36,10 +42,12 @@ interface Props {
   textScale: number;
   onTextScale: (v: number) => void;
   lineHeight: number;
-  onLineHeight: (v: number) => void;
+  isTajweed?: boolean;
+  onLineHeight: (v: number | null) => void;
 }
 
-const FocusSettingsSheet: React.FC<Props> = ({ open, onClose, theme, onTheme, textScale, onTextScale, lineHeight, onLineHeight }) => {
+const FocusSettingsSheet: React.FC<Props> = ({ open, onClose, theme, onTheme, textScale, onTextScale, lineHeight, onLineHeight, isTajweed }) => {
+  const LINE_PRESETS = isTajweed ? TAJWEED_PRESETS : PLAIN_PRESETS;
   const [tab, setTab] = useState<'theme' | 'text'>('theme');
   if (!open) return null;
   const clampScale = (v: number) => Math.round(Math.min(1.6, Math.max(0.7, v)) * 100) / 100;
@@ -96,7 +104,7 @@ const FocusSettingsSheet: React.FC<Props> = ({ open, onClose, theme, onTheme, te
                   <span className="text-sm font-medium text-foreground">Line spacing</span>
                   <span className="text-sm font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">{lineHeight.toFixed(1)}</span>
                 </div>
-                <Slider value={[lineHeight]} min={1.8} max={4.2} step={0.1} onValueChange={v => onLineHeight(Math.round(v[0] * 10) / 10)} />
+                <Slider value={[lineHeight]} min={isTajweed ? 2.2 : 1.6} max={isTajweed ? 4.2 : 3.2} step={0.1} onValueChange={v => onLineHeight(Math.round(v[0] * 10) / 10)} />
                 <div className="grid grid-cols-4 gap-2">
                   {LINE_PRESETS.map(p => (
                     <button key={p.label} onClick={() => onLineHeight(p.v)} className={cn('h-9 rounded-full text-xs font-medium border', Math.abs(lineHeight - p.v) < 0.05 ? 'bg-primary text-primary-foreground border-primary' : 'border-border/40 text-muted-foreground')}>{p.label}</button>
@@ -104,7 +112,7 @@ const FocusSettingsSheet: React.FC<Props> = ({ open, onClose, theme, onTheme, te
                 </div>
               </div>
 
-              <button onClick={() => { onTextScale(1); onLineHeight(2.8); }} className="w-full h-10 rounded-full border border-border/40 text-sm text-muted-foreground">Reset to default</button>
+              <button onClick={() => { onTextScale(1); onLineHeight(null); }} className="w-full h-10 rounded-full border border-border/40 text-sm text-muted-foreground">Reset to default</button>
             </div>
           )}
         </div>

@@ -72,11 +72,13 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
   const [textScale, setTextScale] = useState<number>(() => {
     const v = parseFloat(localStorage.getItem('focus-mode-text-scale') || ''); return isFinite(v) ? v : 1;
   });
-  const [lineH, setLineH] = useState<number>(() => {
-    const v = parseFloat(localStorage.getItem('focus-mode-line-height') || ''); return isFinite(v) ? v : 2.8;
+  const [customLineH, setCustomLineH] = useState<number | null>(() => {
+    const v = parseFloat(localStorage.getItem('focus-mode-line-height') || ''); return isFinite(v) ? v : null;
   });
+  const defaultLineH = useTajweed ? 2.8 : 2.0;
+  const lineH = customLineH ?? defaultLineH;
   const updateScale = (v: number) => { setTextScale(v); try { localStorage.setItem('focus-mode-text-scale', String(v)); } catch { /* ignore */ } };
-  const updateLineH = (v: number) => { setLineH(v); try { localStorage.setItem('focus-mode-line-height', String(v)); } catch { /* ignore */ } };
+  const updateLineH = (v: number | null) => { setCustomLineH(v); try { if (v == null) localStorage.removeItem('focus-mode-line-height'); else localStorage.setItem('focus-mode-line-height', String(v)); } catch { /* ignore */ } };
   const focusScrollRef = useRef<HTMLDivElement>(null);
   const [focusTheme, setFocusTheme] = useState<string>(() => {
     try {
@@ -192,7 +194,7 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
             {(currentAyah.hasTajweed && useTajweed) ? (
               <p
                 className="tajweed-text text-center inline-block w-full mb-6"
-                style={{ fontSize: `${2.1 * tajweedFontSize * textScale}rem`, lineHeight: isFatihaBismillah ? '2.5' : String(lineH), maxWidth: '100%', whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal', overflow: 'visible' }}
+                style={{ fontSize: `${2.1 * tajweedFontSize * textScale}rem`, lineHeight: String(lineH), maxWidth: '100%', whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal', overflow: 'visible' }}
                 dir="rtl"
                 dangerouslySetInnerHTML={{ __html: focusTajweedHtml }}
               />
@@ -259,7 +261,7 @@ const FocusModeView: React.FC<FocusModeViewProps> = ({
       </div>
     </div>
     <div className={cn(sepia && "focus-sepia", sepia && `focus-theme-${focusTheme}`)}>
-      <FocusSettingsSheet open={themeMenuOpen} onClose={() => setThemeMenuOpen(false)} theme={focusTheme} onTheme={pickTheme} textScale={textScale} onTextScale={updateScale} lineHeight={lineH} onLineHeight={updateLineH} />
+      <FocusSettingsSheet open={themeMenuOpen} onClose={() => setThemeMenuOpen(false)} theme={focusTheme} onTheme={pickTheme} textScale={textScale} onTextScale={updateScale} lineHeight={lineH} onLineHeight={updateLineH} isTajweed={useTajweed} />
     </div>
     </>
   );
