@@ -35,7 +35,7 @@ const HisnPractice: React.FC<{ duas: HisnDua[]; title: string; onExit: () => voi
         </div>
       ) : (
         <div className="card-frosted rounded-2xl border border-border/40 p-5 space-y-4 min-h-[380px] flex flex-col">
-          <p className="font-dua text-2xl leading-loose text-center text-foreground flex-1 break-words" dir="rtl">{dua.arabic}</p>
+          <p className="text-2xl leading-[2.1] text-center text-foreground flex-1 break-words" style={{ fontFamily: "'KFGQPC Hafs Letters', 'KFGQPC Uthman Taha Naskh', serif" }} dir="rtl" lang="ar">{dua.arabic}</p>
           {!revealed && !result && (
             <div className="flex flex-col items-center gap-3">
               <VoiceRecall references={[dua.translation]} onResult={r => { setResult(r); setRevealed(true); }} />
