@@ -6,6 +6,7 @@ import { useQuran } from '@/context/QuranContext';
 import { useQuranAudio } from '@/hooks/useQuranAudio';
 import { sanitizeTajweedHTML } from '@/lib/sanitize';
 import { useTajweedRender } from '@/hooks/useTajweedRender';
+import VoiceRecall, { VoiceResultPanel, type VoiceResult } from './VoiceRecall';
 
 type QuizMode = 'flashcard' | 'audio' | 'fillblank' | 'choice';
 
@@ -62,6 +63,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
   useTajweed = false,
 }) => {
   const [isFlipped, setIsFlipped] = useState(false);
+  const [voiceResult, setVoiceResult] = useState<VoiceResult | null>(null);
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [showHint, setShowHint] = useState(false);
@@ -195,7 +197,12 @@ const QuizCard: React.FC<QuizCardProps> = ({
               )}
             </div>
             
-            <p className="text-center text-sm mt-4 shrink-0" style={{ color: 'hsl(var(--learn-studio-ff-hint) / var(--learn-studio-ff-hint-a, 1))' }}>Tap to reveal</p>
+            <VoiceRecall
+              className="mt-3 shrink-0"
+              references={[displayedContent.translation]}
+              onResult={(r) => { setVoiceResult(r); setIsFlipped(true); }}
+            />
+            <p className="text-center text-sm mt-2 shrink-0" style={{ color: 'hsl(var(--learn-studio-ff-hint) / var(--learn-studio-ff-hint-a, 1))' }}>Tap to reveal</p>
           </div>
 
           {/* Back */}
@@ -216,9 +223,15 @@ const QuizCard: React.FC<QuizCardProps> = ({
               <p className="text-base sm:text-lg leading-relaxed text-center break-words" style={{ color: 'hsl(var(--learn-studio-fb-translation) / var(--learn-studio-fb-translation-a, 1))' }}>{displayedContent.translation}</p>
             </div>
             
+            {voiceResult && (
+              <VoiceResultPanel
+                result={voiceResult}
+                onAccept={() => { setVoiceResult(null); handleFlashcardAnswer(true); }}
+              />
+            )}
             <div className="flex items-center justify-center gap-4 mt-4 shrink-0">
               <button
-                onClick={(e) => { e.stopPropagation(); handleFlashcardAnswer(false); }}
+                onClick={(e) => { e.stopPropagation(); setVoiceResult(null); handleFlashcardAnswer(false); }}
                 className="inline-flex items-center justify-center px-4 py-2 rounded-md text-sm font-medium transition-colors"
                 style={{ backgroundColor: 'hsl(var(--learn-studio-fb-again-bg) / var(--learn-studio-fb-again-bg-a, 1))', color: 'hsl(var(--learn-studio-fb-again-text) / var(--learn-studio-fb-again-text-a, 1))' }}
               >
@@ -226,7 +239,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
                 Again
               </button>
               <button
-                onClick={(e) => { e.stopPropagation(); handleFlashcardAnswer(true); }}
+                onClick={(e) => { e.stopPropagation(); setVoiceResult(null); handleFlashcardAnswer(true); }}
                 className="inline-flex items-center justify-center px-4 py-2 rounded-md text-sm font-medium transition-colors"
                 style={{ backgroundColor: 'hsl(var(--learn-studio-fb-gotit-bg) / var(--learn-studio-fb-gotit-bg-a, 1))', color: 'hsl(var(--learn-studio-fb-gotit-text) / var(--learn-studio-fb-gotit-text-a, 1))' }}
               >

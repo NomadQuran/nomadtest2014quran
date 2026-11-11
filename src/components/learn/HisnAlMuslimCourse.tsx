@@ -5,6 +5,8 @@ import { scrollToTopAll } from '@/hooks/useScrollToTop';
 import { Search, Book, ChevronDown, ChevronUp, Bookmark, BookmarkCheck, Play, Pause, Loader2, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import CourseShell from './CourseShell';
+import HisnPractice from './HisnPractice';
+import { Mic } from 'lucide-react';
 import { hisnAlMuslim, HisnChapter, HisnDua, getAllDuas, getTotalDuaCount } from '@/data/hisnAlMuslim';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 import { cn } from '@/lib/utils';
@@ -205,6 +207,7 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
   const [bookmarks, setBookmarks] = useState<string[]>(loadBookmarks);
   const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
   const { playingId, loading: audioLoading, toggle: toggleAudio } = useDuaAudio();
+  const [practice, setPractice] = useState<{ duas: HisnDua[]; title: string } | null>(null);
 
 
   // Scroll to top on mount and when content changes
@@ -282,6 +285,9 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
       subtitle="Fortress of the Muslim"
       onClose={onClose}
     >
+      {practice ? (
+        <HisnPractice duas={practice.duas} title={practice.title} onExit={() => { setPractice(null); scrollToTopAll(); }} />
+      ) : (<>
       {/* Overview */}
       <div className="card-frosted rounded-2xl border border-border/40 p-4 space-y-3 mb-5">
         <div className="grid grid-cols-3 divide-x divide-border/30 rounded-xl border border-border/40 bg-background/30 py-2.5">
@@ -336,6 +342,21 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
             </button>
           ))}
         </div>
+
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-1 flex items-center gap-1"><Mic className="w-3 h-3" /> Practice meanings by voice</p>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => { setPractice({ duas: getAllDuas(), title: 'Random mix' }); scrollToTopAll(); }}
+              className="h-10 rounded-xl border border-border/40 bg-background/30 text-xs font-medium text-foreground"
+            >Random mix</button>
+            <button
+              disabled={bookmarks.length === 0}
+              onClick={() => { setPractice({ duas: getAllDuas().filter(d => bookmarks.includes(String(d.id))), title: 'Saved duas' }); scrollToTopAll(); }}
+              className="h-10 rounded-xl border border-border/40 bg-background/30 text-xs font-medium text-foreground disabled:opacity-40"
+            >Saved duas</button>
+          </div>
+        </div>
       </div>
 
       {filteredContent.type === 'chapters' && (
@@ -354,6 +375,10 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
                   />
                   {open && (
                     <div className="p-3 pt-0 space-y-3">
+                      <button
+                        onClick={() => { setPractice({ duas: chapter.duas, title: chapter.name }); scrollToTopAll(); }}
+                        className="w-full h-9 rounded-xl bg-primary text-primary-foreground text-xs font-medium flex items-center justify-center gap-1.5"
+                      ><Mic className="w-3.5 h-3.5" /> Practice this chapter</button>
                       {chapter.duas.map(renderDua)}
                     </div>
                   )}
@@ -388,6 +413,7 @@ const HisnAlMuslimCourse: React.FC<HisnAlMuslimCourseProps> = ({ onClose }) => {
           </div>
         )
       )}
+      </>)}
     </CourseShell>
   );
 };
