@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+// @ts-ignore bun test runner types
+import { describe, it, expect } from 'bun:test';
 import { matchScore, PASS_THRESHOLD } from './translationMatch';
 
 const ref = 'All praise is for Allah who gave us life after having taken it from us and unto Him is the resurrection.';
