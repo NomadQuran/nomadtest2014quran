@@ -10,7 +10,7 @@ export function keywords(text: string): string[] {
     .replace(/'/g, '')
     .split(/\s+/)
     .filter(w => w && !STOP.has(w))
-    .map(w => SYN[w] ?? w.replace(/(ing|ed|es|s)$/, '') || w)
+    .map(w => SYN[w] ?? (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w))
     .map(w => SYN[w] ?? w);
 }
 
