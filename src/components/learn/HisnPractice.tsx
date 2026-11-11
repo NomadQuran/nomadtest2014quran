@@ -18,7 +18,7 @@ const HisnPractice: React.FC<{ duas: HisnDua[]; title: string; onExit: () => voi
 
   const next = (ok: boolean) => {
     if (ok) setCorrect(c => c + 1);
-    triggerHaptic(ok ? 'success' as any : 'light');
+    triggerHaptic(ok ? 'success' : 'light');
     setResult(null); setRevealed(false); setI(n => n + 1);
   };
 
