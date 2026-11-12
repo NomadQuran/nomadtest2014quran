@@ -118,7 +118,7 @@ export function findMadds(text: string): MaddSpot[] {
       for (let j = i - 1; j >= 0 && text[j] !== '|'; j--) if (!HARAKAT.has(text[j])) return text.slice(j + 1, i);
       return '';
     })();
-    if (marks.includes(MADDAH)) {
+    if (marks.includes(MADDAH) || c === 'آ') {
       spots.push({ charIndex: i, endIndex: end, kind: 'long', wordIndex: word });
     } else if (c === DAGGER_ALIF) {
       spots.push({ charIndex: i, endIndex: end, kind: 'natural', wordIndex: word });
