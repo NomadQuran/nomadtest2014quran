@@ -16,6 +16,7 @@ import ExpectedPronunciation from "./ExpectedPronunciation";
 import RecitationReport from "./RecitationReport";
 import { checkOnDevice, MODEL_SIZE_MB } from "@/lib/tajweed/onDeviceTajweed";
 import type { MaddFinding } from "@/lib/tajweed/ctcAlign";
+import { startLiveFollow, type LiveFollower } from "@/lib/audio/liveFollower";
 
 interface AyahRecorderProps {
   surahNumber: number;
@@ -48,6 +49,8 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
   const [dl, setDl] = useState<number | null>(null);
   const [madds, setMadds] = useState<MaddFinding[] | null>(null);
 
+  const [followN, setFollowN] = useState(0);
+  const followRef = useRef<LiveFollower | null>(null);
   const recorderRef = useRef<WavRecorder | null>(null);
   const recordingRef = useRef<WavRecording | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -79,6 +82,7 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
 
   useEffect(() => () => {
     recorderRef.current?.cancel();
+    followRef.current?.stop();
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current = null;
@@ -100,11 +104,15 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
       recorderRef.current = recorder;
       setState("recording");
       setMessage("Recording… recite this ayah now.");
+      setFollowN(0);
+      if (expected) {
+        try { followRef.current = startLiveFollow(expected.words.map((w) => w.text), setFollowN); } catch { followRef.current = null; }
+      }
     } catch {
       recorder.cancel();
       setMessage("Microphone permission was denied or is unavailable here.");
     }
-  }, [stopAudio]);
+  }, [stopAudio, expected]);
 
   const accept = useCallback((result: WavRecording) => {
     releaseRecording();
@@ -121,6 +129,8 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
   const stop = useCallback(async () => {
     const recorder = recorderRef.current;
     if (!recorder?.recording) return;
+    followRef.current?.stop();
+    followRef.current = null;
     const result = await recorder.stop();
     recorderRef.current = null;
 
@@ -267,6 +277,16 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
           </>
         )}
       </div>
+
+      {state === "recording" && expected && (
+        <p dir="rtl" lang="ar" className="text-xl leading-[2.2] text-center" style={{ fontFamily: "'KFGQPC Hafs Letters', serif" }}>
+          {expected.words.map((w, i) => (
+            <span key={i} className={cn("transition-colors duration-200", i < followN ? "text-primary" : "text-muted-foreground/60")}>
+              {w.text}{" "}
+            </span>
+          ))}
+        </p>
+      )}
 
       {state === "idle" && <PhoneRecorderButton onRecording={accept} />}
 
