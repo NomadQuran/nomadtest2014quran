@@ -1,3 +1,4 @@
+// @ts-ignore
 import { describe, expect, test } from 'bun:test';
 import { ctcAlign, findMadds, greedyDecode } from './ctcAlign';
 
