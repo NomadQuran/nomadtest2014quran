@@ -14,6 +14,8 @@ import type { PhonemizedAyah } from "@/lib/tajweed/phonemizer";
 import type { RecitationReportData } from "@/lib/tajweed/recitationScore";
 import ExpectedPronunciation from "./ExpectedPronunciation";
 import RecitationReport from "./RecitationReport";
+import { checkOnDevice, MODEL_SIZE_MB } from "@/lib/tajweed/onDeviceTajweed";
+import type { MaddFinding } from "@/lib/tajweed/ctcAlign";
 
 interface AyahRecorderProps {
   surahNumber: number;
@@ -43,6 +45,8 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
   const [showExpected, setShowExpected] = useState(false);
   const [report, setReport] = useState<RecitationReportData | null>(null);
   const [checking, setChecking] = useState(false);
+  const [dl, setDl] = useState<number | null>(null);
+  const [madds, setMadds] = useState<MaddFinding[] | null>(null);
 
   const recorderRef = useRef<WavRecorder | null>(null);
   const recordingRef = useRef<WavRecording | null>(null);
@@ -146,6 +150,7 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
     audioRef.current?.pause();
     releaseRecording();
     setReport(null);
+    setMadds(null);
     setState("idle");
     setMessage(hideHearReciter ? IDLE_PRACTICE : IDLE_LESSON);
   }, [releaseRecording, hideHearReciter]);
@@ -176,6 +181,30 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
       setChecking(false);
     }
   }, [aiKey, ayahNumber, surahNumber, user?.id]);
+
+  const runOnDevice = useCallback(async () => {
+    const recording = recordingRef.current;
+    if (!recording) return;
+    setChecking(true);
+    setMessage("Checking your Tajweed on this phone…");
+    try {
+      const result = await checkOnDevice(surahNumber, ayahNumber, recording.checkBlob ?? recording.blob, (p) => {
+        setDl(p);
+        setMessage(`Downloading the Tajweed checker once (${MODEL_SIZE_MB} MB)… ${Math.round(p * 100)}%`);
+      });
+      setDl(null);
+      setReport(result.report);
+      setExpected(result.expected);
+      setMadds(result.madds);
+      setMessage("Here is how it compared.");
+    } catch (error) {
+      toast.error((error as Error).message);
+      setMessage("The Tajweed check could not be completed.");
+    } finally {
+      setDl(null);
+      setChecking(false);
+    }
+  }, [ayahNumber, surahNumber]);
 
   return (
     <Card className="card-frosted rounded-2xl border-border/40 shadow-soft p-4 space-y-3">
@@ -226,6 +255,12 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
                 Check my recitation
               </Button>
             ) : null}
+            {!report ? (
+              <Button size="sm" variant="outline" onClick={() => void runOnDevice()} disabled={checking}>
+                {checking ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 mr-1.5" />}
+                Check my Tajweed
+              </Button>
+            ) : null}
             <Button size="sm" variant="ghost" onClick={reset}>
               <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Retry
             </Button>
@@ -238,6 +273,32 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
       <p className={cn("text-[11px]", state === "recording" ? "text-primary" : "text-muted-foreground")}>
         {message}
       </p>
+
+      {dl !== null && (
+        <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+          <div className="h-full bg-primary transition-all" style={{ width: `${Math.round(dl * 100)}%` }} />
+        </div>
+      )}
+
+      {madds && madds.length > 0 && (
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-semibold text-foreground">Stretches (Madd)</p>
+          <div className="flex flex-wrap gap-1.5" dir="rtl">
+            {madds.map((m, i) => (
+              <span
+                key={i}
+                className={cn(
+                  "rounded-full border px-2 py-0.5 text-[11px]",
+                  m.verdict === "ok" ? "border-primary/40 text-primary" : "border-destructive/50 text-destructive",
+                )}
+              >
+                <span className="font-arabic">{m.word}</span>{" "}
+                <span dir="ltr">{m.counts.toFixed(1)}/{m.expectedCounts} {m.verdict === "ok" ? "✓" : "rushed"}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       {report && expected ? (
         <RecitationReport
