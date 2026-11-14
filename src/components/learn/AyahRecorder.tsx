@@ -106,7 +106,7 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
       setMessage("Recording… recite this ayah now.");
       setFollowN(0);
       if (expected) {
-        try { followRef.current = startLiveFollow(expected.words.map((w) => w.text), setFollowN); } catch { followRef.current = null; }
+        try { followRef.current = startLiveFollow(expected.words.map((w) => w.text), recorder, setFollowN); } catch { followRef.current = null; }
       }
     } catch {
       recorder.cancel();
