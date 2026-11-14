@@ -1,0 +1,82 @@
+/**
+ * Pure helpers for live following with the small Quran phoneme model.
+ * Model ids: 0 blank, 2–28 consonants in Arabic alphabetical order (ب..ي),
+ * 29 hamza, 30 a, 31 i, 32 u, 33 long a. Other ids are ignored.
+ */
+
+const CONSONANTS = "بتثجحخدذرزسشصضطظعغفقكلمنهوي";
+const A = 30, I = 31, U = 32, HAMZA = 29;
+
+function letterId(c: string): number | null {
+  if ("ءأإؤئآ".includes(c)) return HAMZA;
+  if (c === "ة") return 3;
+  const k = CONSONANTS.indexOf(c);
+  return k >= 0 ? k + 2 : null;
+}
+
+/** Ayah words → model token ids (consonants + short vowels), with the word each token belongs to. */
+export function textToTokens(words: string[]): { tokens: number[]; wordOf: number[] } {
+  const tokens: number[] = [];
+  const wordOf: number[] = [];
+  words.forEach((word, wi) => {
+    let lastCons = -1;
+    for (const c of word.replace(/\u0671/g, "ا")) {
+      let id: number | null = null;
+      if (c === "\u064E") id = A;
+      else if (c === "\u0650") id = I;
+      else if (c === "\u064F") id = U;
+      else if (c === "\u064B") { tokens.push(A, 25); wordOf.push(wi, wi); continue; }
+      else if (c === "\u064D") { tokens.push(I, 25); wordOf.push(wi, wi); continue; }
+      else if (c === "\u064C") { tokens.push(U, 25); wordOf.push(wi, wi); continue; }
+      else if (c === "\u0651" && lastCons >= 0) id = lastCons;
+      else {
+        id = letterId(c);
+        if (id !== null) lastCons = id;
+      }
+      if (id !== null) { tokens.push(id); wordOf.push(wi); }
+    }
+  });
+  return { tokens, wordOf };
+}
+
+/** Greedy CTC decode of argmax ids, mapped into the target alphabet. */
+export function collapseIds(ids: ArrayLike<number>): number[] {
+  const out: number[] = [];
+  let prev = -1;
+  for (let i = 0; i < ids.length; i++) {
+    const v = ids[i];
+    if (v !== prev && v !== 0) {
+      const m = v === 33 ? A : v;
+      if (m >= 2 && m <= 32) out.push(m);
+    }
+    prev = v;
+  }
+  return out;
+}
+
+/**
+ * Forward-only progress: local-aligns recently heard tokens against the ayah,
+ * starting just before the current word, and returns words reached.
+ */
+export function advance(heard: number[], tokens: number[], wordOf: number[], pos: number, minScore = 6): number {
+  if (!heard.length || !tokens.length) return pos;
+  let start = 0;
+  while (start < tokens.length && wordOf[start] < pos - 1) start++;
+  const end = Math.min(tokens.length, start + 90);
+  const n = heard.length, m = end - start;
+  let prevRow = new Float32Array(m + 1);
+  let best = 0, bestJ = -1;
+  for (let i = 1; i <= n; i++) {
+    const row = new Float32Array(m + 1);
+    for (let j = 1; j <= m; j++) {
+      const sub = prevRow[j - 1] + (heard[i - 1] === tokens[start + j - 1] ? 2 : -1);
+      const v = Math.max(0, sub, prevRow[j] - 1, row[j - 1] - 1);
+      row[j] = v;
+      // Only trust endings near the latest audio.
+      if (i >= n - 2 && v > best) { best = v; bestJ = j; }
+    }
+    prevRow = row;
+  }
+  if (best < minScore || bestJ < 0) return pos;
+  return Math.max(pos, wordOf[start + bestJ - 1] + 1);
+}
