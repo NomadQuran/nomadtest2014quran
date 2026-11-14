@@ -194,6 +194,26 @@ export class WavRecorder {
     this.silent.connect(ctx.destination);
   }
 
+  /** Latest captured audio (mono, recorder's native rate) — feeds live following from the same mic stream. */
+  getRecentSamples(seconds: number): { samples: Float32Array; sampleRate: number } {
+    const want = Math.floor(seconds * this.sampleRate);
+    const parts: Float32Array[] = [];
+    let n = 0;
+    for (let i = this.chunks.length - 1; i >= 0 && n < want; i--) {
+      parts.unshift(this.chunks[i]);
+      n += this.chunks[i].length;
+    }
+    const out = new Float32Array(Math.min(n, want));
+    let o = out.length;
+    for (let i = parts.length - 1; i >= 0 && o > 0; i--) {
+      const c = parts[i];
+      const take = Math.min(c.length, o);
+      out.set(c.subarray(c.length - take), o - take);
+      o -= take;
+    }
+    return { samples: out, sampleRate: this.sampleRate };
+  }
+
   /** Current input peak, 0–1+ (for a live level meter). */
   getLevel(): number {
     return this.peakHold;
