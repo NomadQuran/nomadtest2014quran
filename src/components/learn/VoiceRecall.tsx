@@ -62,7 +62,6 @@ const VoiceRecall: React.FC<Props> = ({ references, onResult, className }) => {
       if (ev.error === 'aborted' || ev.error === 'no-speech') return;
       failedRef.current = true;
       setError(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Microphone or Speech Recognition is blocked — allow it in Settings › Safari / Siri' : ev.error === 'audio-capture' ? 'Microphone is busy — stop other audio and retry' : 'Speech not recognised'); setListening(false); };
-    const _unused = (ev: any) => { setError(ev.error === 'not-allowed' ? 'Microphone access is blocked' : 'Speech not recognised'); setListening(false); };
     rec.onend = finish;
     recRef.current = rec;
     try { rec.start(); setListening(true); } catch { setError('Could not start the microphone'); }
