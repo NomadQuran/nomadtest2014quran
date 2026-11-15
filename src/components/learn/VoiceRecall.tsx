@@ -6,6 +6,8 @@ import { matchScore, PASS_THRESHOLD, CLOSE_THRESHOLD } from '@/lib/translationMa
 type SR = any;
 const getSR = (): SR | null => (typeof window !== 'undefined' ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition : null) || null;
 
+const isIOS = () => typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
 export interface VoiceResult { transcript: string; score: number; passed: boolean }
 
 interface Props {
@@ -20,6 +22,7 @@ const VoiceRecall: React.FC<Props> = ({ references, onResult, className }) => {
   const [error, setError] = useState<string | null>(null);
   const recRef = useRef<SR | null>(null);
   const textRef = useRef('');
+  const failedRef = useRef(false);
   const Ctor = getSR();
 
   useEffect(() => () => { try { recRef.current?.abort(); } catch { /* noop */ } }, []);
@@ -28,6 +31,7 @@ const VoiceRecall: React.FC<Props> = ({ references, onResult, className }) => {
 
   const finish = () => {
     setListening(false);
+    if (failedRef.current && !textRef.current.trim()) return;
     const t = textRef.current.trim();
     if (!t) { setError("Didn't catch that — try again"); return; }
     const score = Math.max(...references.map(r => matchScore(t, r)));
@@ -39,16 +43,26 @@ const VoiceRecall: React.FC<Props> = ({ references, onResult, className }) => {
     if (listening) { recRef.current?.stop(); return; }
     setError(null);
     textRef.current = '';
+    failedRef.current = false;
+    // iOS refuses the mic while app audio is playing.
+    document.querySelectorAll('audio,video').forEach(m => { try { (m as HTMLMediaElement).pause(); } catch { /* noop */ } });
     const rec = new Ctor();
     rec.lang = 'en-US';
-    rec.continuous = true;
-    rec.interimResults = false;
+    // WebKit on iOS breaks with continuous mode and drops the final text on stop
+    // unless interim results stream in.
+    rec.continuous = !isIOS();
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
     rec.onresult = (ev: any) => {
       let s = '';
       for (let i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript + ' ';
       textRef.current = s;
     };
-    rec.onerror = (ev: any) => { setError(ev.error === 'not-allowed' ? 'Microphone access is blocked' : 'Speech not recognised'); setListening(false); };
+    rec.onerror = (ev: any) => {
+      if (ev.error === 'aborted' || ev.error === 'no-speech') return;
+      failedRef.current = true;
+      setError(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Microphone or Speech Recognition is blocked — allow it in Settings › Safari / Siri' : ev.error === 'audio-capture' ? 'Microphone is busy — stop other audio and retry' : 'Speech not recognised'); setListening(false); };
+    const _unused = (ev: any) => { setError(ev.error === 'not-allowed' ? 'Microphone access is blocked' : 'Speech not recognised'); setListening(false); };
     rec.onend = finish;
     recRef.current = rec;
     try { rec.start(); setListening(true); } catch { setError('Could not start the microphone'); }
