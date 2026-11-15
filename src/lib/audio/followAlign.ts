@@ -28,6 +28,7 @@ export function textToTokens(words: string[]): { tokens: number[]; wordOf: numbe
       else if (c === "\u064B") { tokens.push(A, 25); wordOf.push(wi, wi); continue; }
       else if (c === "\u064D") { tokens.push(I, 25); wordOf.push(wi, wi); continue; }
       else if (c === "\u064C") { tokens.push(U, 25); wordOf.push(wi, wi); continue; }
+      else if (c === "\u0670") id = A; // dagger alif = long a
       else if (c === "\u0651" && lastCons >= 0) id = lastCons;
       else {
         id = letterId(c);
@@ -58,7 +59,7 @@ export function collapseIds(ids: ArrayLike<number>): number[] {
  * Forward-only progress: local-aligns recently heard tokens against the ayah,
  * starting just before the current word, and returns words reached.
  */
-export function advance(heard: number[], tokens: number[], wordOf: number[], pos: number, minScore = 6): number {
+export function advance(heard: number[], tokens: number[], wordOf: number[], pos: number, minScore?: number): number {
   if (!heard.length || !tokens.length) return pos;
   let start = 0;
   while (start < tokens.length && wordOf[start] < pos - 1) start++;
@@ -77,6 +78,11 @@ export function advance(heard: number[], tokens: number[], wordOf: number[], pos
     }
     prevRow = row;
   }
-  if (best < minScore || bestJ < 0) return pos;
+  if (bestJ < 0) return pos;
+  // Short words (wa, fi, min) can't reach a fixed score, so scale by word length.
+  const w = wordOf[start + bestJ - 1];
+  let len = 0; for (const x of wordOf) if (x === w) len++;
+  const need = minScore ?? Math.min(6, Math.max(3, Math.ceil(len * 1.2)));
+  if (best < need) return pos;
   return Math.max(pos, wordOf[start + bestJ - 1] + 1);
 }

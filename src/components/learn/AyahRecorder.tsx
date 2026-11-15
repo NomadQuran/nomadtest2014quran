@@ -16,7 +16,7 @@ import ExpectedPronunciation from "./ExpectedPronunciation";
 import RecitationReport from "./RecitationReport";
 import { checkOnDevice, MODEL_SIZE_MB } from "@/lib/tajweed/onDeviceTajweed";
 import type { MaddFinding } from "@/lib/tajweed/ctcAlign";
-import { startLiveFollow, type LiveFollower } from "@/lib/audio/liveFollower";
+import { loadFollower, startLiveFollow, type LiveFollower } from "@/lib/audio/liveFollower";
 
 interface AyahRecorderProps {
   surahNumber: number;
@@ -94,6 +94,9 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
     setMessage("Playing the reciter…");
     void playAyah(surahNumber, ayahNumber);
   }, [playAyah, surahNumber, ayahNumber]);
+
+  // Warm the follower model before Record so the first words are caught.
+  useEffect(() => { void loadFollower().catch(() => undefined); }, []);
 
   const start = useCallback(async () => {
     stopAudio();
@@ -281,7 +284,7 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
       {state === "recording" && expected && (
         <p dir="rtl" lang="ar" className="text-xl leading-[2.2] text-center" style={{ fontFamily: "'KFGQPC Hafs Letters', serif" }}>
           {expected.words.map((w, i) => (
-            <span key={i} className={cn("transition-colors duration-200", i < followN ? "text-primary" : "text-muted-foreground/60")}>
+            <span key={i} className={cn("transition-colors duration-200", i < followN ? "text-primary" : i === followN ? "rounded-md bg-primary/15 text-foreground" : "text-muted-foreground/60")}>
               {w.text}{" "}
             </span>
           ))}
