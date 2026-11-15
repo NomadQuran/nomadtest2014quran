@@ -471,6 +471,7 @@ const LessonPlanSessionPage: React.FC = () => {
           title: `Day ${planDay.day} · ${surah.englishName}`,
           subtitle: `Ayah ${current} · ${from}–${to}`,
           bottomBar: bottomControls,
+          hideRange: { surah: surahNumber, from, to },
           onAyahTap: (s, a) => {
             if (s !== surahNumber || a < from || a > to) return;
             if (rangeActive || loopActive) stopRangePlayback();
