@@ -12,8 +12,8 @@ const MODEL_URL = `${BASE}/model.onnx`;
 const FB_URL = `${BASE}/mel80.json`;
 const CACHE = 'follower-model-v1';
 export const FOLLOWER_SIZE_MB = 12;
-const WINDOW_S = 5;
-const STEP_MS = 600;
+const WINDOW_S = 2.5;
+const STEP_MS = 250;
 
 async function cached(url: string): Promise<Response> {
   const c = 'caches' in self ? await caches.open(CACHE) : null;
