@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Loader2, Bookmark, Globe, Timer, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug } from 'lucide-react';
+import { ArrowLeft, Loader2, Bookmark, Globe, Timer, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug, Eye, EyeOff, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
@@ -32,6 +32,8 @@ interface MushafPageViewProps {
     /** Replaces the Mushaf bottom chrome with the Lesson Plan control bar. */
     bottomBar?: React.ReactNode;
     onAyahTap?: (surah: number, ayah: number) => void;
+    /** Ayah range that Hide & Reveal (memorisation) mode can cover. */
+    hideRange?: { surah: number; from: number; to: number };
   };
 }
 
@@ -98,6 +100,19 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [popupTarget, setPopupTarget] = useState<MushafAyahPopupTarget | null>(null);
   const [pressedId, setPressedId] = useState<string | null>(null);
   const [showReciterSheet, setShowReciterSheet] = useState(false);
+  // Hide & Reveal (lesson plan only): ayahs in hideRange stay covered until
+  // recited along with the audio or tapped to peek.
+  const hideRange = lessonPlan?.hideRange;
+  const [hideMode, setHideMode] = useState(false);
+  const [revealedUpTo, setRevealedUpTo] = useState(0);
+  const [peeked, setPeeked] = useState<Set<number>>(() => new Set());
+  const resetHidden = useCallback(() => {
+    setRevealedUpTo(hideRange ? hideRange.from - 1 : 0);
+    setPeeked(new Set());
+  }, [hideRange?.from]);
+  const isHidden = (s: number, a: number) =>
+    !!hideMode && !!hideRange && s === hideRange.surah && a >= hideRange.from && a <= hideRange.to
+    && a > revealedUpTo && !peeked.has(a);
   const [showRangeSheet, setShowRangeSheet] = useState(false);
   const [highlights, setHighlights] = useState<HighlightMap>(() => readHighlights());
   useEffect(() => {
@@ -282,6 +297,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const DOUBLE_TAP_MS = 300;
 
   const handleAyahClick = (e: React.MouseEvent, a: DBAnnotation) => {
+    if (lessonPlan && isHidden(a.surah, a.ayah)) {
+      e.stopPropagation();
+      triggerHaptic('light');
+      setPeeked((prev) => new Set(prev).add(a.ayah));
+      return;
+    }
     // A short tap on an ayah acts like a page tap — toggle chrome.
     // Long press already handled by timer.
     if (longPressFired.current) {
@@ -404,6 +425,25 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       .sort((a, b) => a.y - b.y);
   }, [annotations, currentTrack?.surahNumber, currentTrack?.ayahNumber]);
 
+  // Hide & Reveal: playback reveals each ayah as it's reached.
+  useEffect(() => {
+    if (!hideMode || !hideRange || !currentTrack || !isPlaying) return;
+    if (currentTrack.surahNumber !== hideRange.surah) return;
+    const n = currentTrack.ayahNumber;
+    setRevealedUpTo((prev) => (n > prev ? n : prev));
+  }, [hideMode, hideRange?.surah, currentTrack?.surahNumber, currentTrack?.ayahNumber, isPlaying]);
+
+  // Last line of each ayah on this page keeps its ayah-number circle visible.
+  const lastLineIds = useMemo(() => {
+    const best = new Map<string, DBAnnotation>();
+    for (const a of annotations) {
+      const k = `${a.surah}:${a.ayah}`;
+      const b = best.get(k);
+      if (!b || a.y > b.y) best.set(k, a);
+    }
+    return new Set([...best.values()].map((a) => a.id));
+  }, [annotations]);
+
   // Lesson Plan: follow the playing ayah across page turns.
   useEffect(() => {
     if (!lessonPlan || !currentTrack || annotations.length === 0) return;
@@ -482,6 +522,25 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                     active={isPlaying && !!currentTrack}
                   />
                 )}
+
+                {loaded && hideMode && annotations.map((a) => {
+                  if (!isHidden(a.surah, a.ayah)) return null;
+                  const keepNum = lastLineIds.has(a.id) ? Math.min(4.5, a.width) : 0;
+                  return (
+                    <div
+                      key={`mask-${a.id}`}
+                      aria-hidden
+                      className="absolute pointer-events-none rounded-sm transition-opacity duration-500"
+                      style={{
+                        left: `${a.x + keepNum}%`,
+                        top: `${a.y}%`,
+                        width: `${Math.max(0, a.width - keepNum)}%`,
+                        height: `${a.height}%`,
+                        backgroundColor: 'hsl(var(--mushaf-mask, 40 55% 93%))',
+                      }}
+                    />
+                  );
+                })}
 
                 {loaded && annotations.map((a) => {
                   const pressedAnn = pressedId ? annotations.find((x) => x.id === pressedId) : null;
@@ -583,9 +642,32 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           <div className="flex-1 min-w-0">
             <div className="text-foreground font-semibold text-[15px] leading-tight truncate">{lessonPlan.title}</div>
             <div className="text-muted-foreground text-[11px] leading-tight mt-0.5 truncate">
-              {lessonPlan.subtitle ? `${lessonPlan.subtitle} · ` : ''}Page {page} · Tap an ayah to play
+              {lessonPlan.subtitle ? `${lessonPlan.subtitle} · ` : ''}Page {page} · {hideMode ? 'Tap a hidden ayah to peek' : 'Tap an ayah to play'}
             </div>
           </div>
+          {hideRange && hideMode && (
+            <button
+              onClick={(e) => { e.stopPropagation(); resetHidden(); }}
+              className="p-2 text-foreground/80 hover:text-foreground"
+              aria-label="Hide all ayahs again"
+            >
+              <RotateCcw className="w-5 h-5" />
+            </button>
+          )}
+          {hideRange && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!hideMode) resetHidden();
+                setHideMode((v) => !v);
+              }}
+              className={cn('p-2 rounded-full', hideMode ? 'text-primary bg-primary/15' : 'text-foreground/80 hover:text-foreground')}
+              aria-label={hideMode ? 'Show all ayahs' : 'Hide ayahs to memorise'}
+              aria-pressed={hideMode}
+            >
+              {hideMode ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+            </button>
+          )}
         </div>
         ) : (
         <div className="flex items-center justify-between px-3 py-3 bg-background/25 backdrop-blur-2xl backdrop-saturate-150 border-b border-border/20 shadow-sm">
