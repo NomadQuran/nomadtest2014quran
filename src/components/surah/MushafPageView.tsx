@@ -18,6 +18,8 @@ import { isPageBookmarked, togglePageBookmark, MUSHAF_PAGE_BOOKMARKS_KEY } from 
 import RangePlayerControls, { type RangeEndAtPreset } from './RangePlayerControls';
 import MushafRangePanel from './MushafRangePanel';
 import { mushafPageUrl, prefetchMushafPages } from '@/lib/mushafPageCache';
+import MushafTypeSheet from '@/components/settings/MushafTypeSheet';
+import { getShowTajweed, MUSHAF_SETTINGS_EVENT } from '@/lib/mushafCatalog';
 
 
 interface MushafPageViewProps {
@@ -100,6 +102,13 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [popupTarget, setPopupTarget] = useState<MushafAyahPopupTarget | null>(null);
   const [pressedId, setPressedId] = useState<string | null>(null);
   const [showReciterSheet, setShowReciterSheet] = useState(false);
+  const [showBookSettings, setShowBookSettings] = useState(false);
+  const [showTajweed, setShowTajweedState] = useState(getShowTajweed);
+  useEffect(() => {
+    const r = () => setShowTajweedState(getShowTajweed());
+    window.addEventListener(MUSHAF_SETTINGS_EVENT, r);
+    return () => window.removeEventListener(MUSHAF_SETTINGS_EVENT, r);
+  }, []);
   // Hide & Reveal (lesson plan only): ayahs in hideRange stay covered until
   // recited along with the audio or tapped to peek.
   const hideRange = lessonPlan?.hideRange;
@@ -506,6 +515,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               src={pageUrl(page)}
               alt={`Mushaf page ${page}`}
               onLoad={() => setLoaded(true)}
+              style={!showTajweed ? { filter: 'grayscale(1) contrast(1.8)' } : undefined}
               className={cn(
                 'absolute inset-0 w-full h-full object-fill select-none transition-opacity duration-200',
                 loaded ? 'opacity-100' : 'opacity-0'
@@ -668,6 +678,13 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               {hideMode ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
             </button>
           )}
+          <button
+            onClick={(e) => { e.stopPropagation(); setShowBookSettings(true); }}
+            className="p-2 text-foreground/80 hover:text-foreground"
+            aria-label="Book settings"
+          >
+            <Settings2 className="w-5 h-5" />
+          </button>
         </div>
         ) : (
         <div className="flex items-center justify-between px-3 py-3 bg-background/25 backdrop-blur-2xl backdrop-saturate-150 border-b border-border/20 shadow-sm">
@@ -693,6 +710,13 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               title={pageBookmarked ? 'Remove bookmark' : 'Bookmark page'}
             >
               <Bookmark className={cn('w-5 h-5', pageBookmarked && 'fill-current')} />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); setShowBookSettings(true); }}
+              className="p-2 text-foreground/80 hover:text-foreground"
+              aria-label="Book settings"
+            >
+              <Settings2 className="w-5 h-5" />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); setDebugOverlay((v) => !v); }}
@@ -957,6 +981,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
         </div>
       )}
     </div>
+      <MushafTypeSheet open={showBookSettings} onClose={() => setShowBookSettings(false)} />
   );
 };
 
