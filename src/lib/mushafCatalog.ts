@@ -1,0 +1,40 @@
+/** Mushaf edition lineup (Tarteel-style). Madani 1421 is the standard. */
+export type MushafType = 'madani_1421' | 'madani_1405' | 'madani_1441' | 'indopak_15';
+
+export interface MushafEdition {
+  id: MushafType;
+  title: string;
+  description: string;
+  lines: number;
+  pages: number;
+  /** Page images hosted and ready to read. */
+  available: boolean;
+}
+
+export const MUSHAF_EDITIONS: MushafEdition[] = [
+  { id: 'madani_1421', title: 'Madani Mushaf (1421)', description: 'The standard King Fahd Complex edition by Uthman Taha, used worldwide for hifz.', lines: 15, pages: 604, available: true },
+  { id: 'madani_1405', title: 'Madani Mushaf (1405)', description: 'The original Madinah edition with the classic ayah placements of older prints.', lines: 15, pages: 604, available: false },
+  { id: 'madani_1441', title: 'Madani Mushaf (1441)', description: 'The latest King Fahd edition: surahs never start at the bottom of a page.', lines: 15, pages: 604, available: false },
+  { id: 'indopak_15', title: 'Indopak Mushaf (Naskh)', description: 'South Asian Naskh script, popular in Pakistan, India, Bangladesh and East Africa.', lines: 15, pages: 610, available: false },
+];
+
+const TYPE_KEY = 'mushaf_type';
+const TAJWEED_KEY = 'mushaf_show_tajweed';
+export const MUSHAF_SETTINGS_EVENT = 'mushaf-settings-changed';
+
+export function getMushafType(): MushafType {
+  const v = localStorage.getItem(TYPE_KEY) as MushafType | null;
+  const ed = MUSHAF_EDITIONS.find((e) => e.id === v);
+  return ed?.available ? ed.id : 'madani_1421';
+}
+export function setMushafType(t: MushafType) {
+  localStorage.setItem(TYPE_KEY, t);
+  window.dispatchEvent(new Event(MUSHAF_SETTINGS_EVENT));
+}
+export function getShowTajweed(): boolean {
+  return localStorage.getItem(TAJWEED_KEY) !== 'false';
+}
+export function setShowTajweed(v: boolean) {
+  localStorage.setItem(TAJWEED_KEY, String(v));
+  window.dispatchEvent(new Event(MUSHAF_SETTINGS_EVENT));
+}
