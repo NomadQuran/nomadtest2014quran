@@ -18,6 +18,7 @@ import { isPageBookmarked, togglePageBookmark, MUSHAF_PAGE_BOOKMARKS_KEY } from 
 import RangePlayerControls, { type RangeEndAtPreset } from './RangePlayerControls';
 import MushafRangePanel from './MushafRangePanel';
 import { mushafPageUrl, prefetchMushafPages } from '@/lib/mushafPageCache';
+import SvgMushafPage from './SvgMushafPage';
 import MushafTypeSheet from '@/components/settings/MushafTypeSheet';
 import { getShowTajweed, MUSHAF_SETTINGS_EVENT } from '@/lib/mushafCatalog';
 
@@ -104,8 +105,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [showReciterSheet, setShowReciterSheet] = useState(false);
   const [showBookSettings, setShowBookSettings] = useState(false);
   const [showTajweed, setShowTajweedState] = useState(getShowTajweed);
+  const [mushafType, setMushafTypeState] = useState(getMushafType);
+  const isVector = mushafType === 'madani_1441';
+  const [svgRatio, setSvgRatio] = useState(0.62);
   useEffect(() => {
-    const r = () => setShowTajweedState(getShowTajweed());
+    const r = () => { setShowTajweedState(getShowTajweed()); setMushafTypeState(getMushafType()); };
     window.addEventListener(MUSHAF_SETTINGS_EVENT, r);
     return () => window.removeEventListener(MUSHAF_SETTINGS_EVENT, r);
   }, []);
@@ -222,6 +226,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   useEffect(() => {
     let cancelled = false;
     setAnnotations([]);
+    if (isVector) return;
     // Derive per-line ayah boxes from the HiIAmMoot glyph metadata.
     getAyahLineRectsForPage(page)
       .then((rects) => {
@@ -229,7 +234,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       })
       .catch(() => { /* ignore — annotations stay empty */ });
     return () => { cancelled = true; };
-  }, [page]);
+  }, [page, isVector]);
+  useEffect(() => { setLoaded(false); }, [isVector]);
 
 
   // Track swipe direction so the page container can animate accordingly.
@@ -484,7 +490,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
         <div
           className="relative bg-[#fbf5e6] overflow-visible"
           style={{
-            aspectRatio: aspectRatioFor(),
+            aspectRatio: isVector ? String(svgRatio) : aspectRatioFor(),
             // Fit the entire mushaf page within the viewport in both
             // portrait and landscape. The page's intrinsic ratio is
             // 1340:1890 (portrait). We pick the height that fits both
@@ -495,7 +501,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             // Reserve room for the top and bottom bars so on wide screens
             // (iPad/desktop) the page sits between them instead of under them.
             // On phones the width term is smaller, so nothing changes there.
-            height: 'min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px), calc(100vw * 1890 / 1340))',
+            height: `min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px), calc(100vw * ${isVector ? 1 / svgRatio : 1890 / 1340}))`,
             maxHeight: '100%',
             maxWidth: '100%',
           }}
@@ -510,6 +516,17 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               slideDir === 'prev' && 'mushaf-slide-next',
             )}
           >
+            {isVector ? (
+              <SvgMushafPage
+                key={`svg-${page}`}
+                page={page}
+                onLoaded={(rects, crop) => {
+                  setSvgRatio(crop.w / crop.h);
+                  setAnnotations(rects as DBAnnotation[]);
+                  setLoaded(true);
+                }}
+              />
+            ) : (
             <img
               key={`page-${page}`}
               src={pageUrl(page)}
@@ -522,6 +539,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               )}
               draggable={false}
             />
+            )}
 
                 {/* Smooth playing-ayah overlay: fixed slots that morph position/size
                     between the current ayah's per-line rects. Multi-line ayahs get

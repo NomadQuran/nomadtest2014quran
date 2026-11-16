@@ -1768,3 +1768,9 @@ body:has(.fixed.inset-0.z-50) {
 .focus-sepia.focus-theme-lilac .card-frosted { background-color: hsl(290 45% 95% / 0.95) !important; }
 .focus-sepia.focus-theme-stone { --background: 30 10% 86%; --card: 30 15% 94%; --foreground: 30 10% 13%; --card-foreground: 30 10% 13%; --primary: 30 20% 30%; --muted: 30 8% 78%; --muted-foreground: 30 6% 34%; --border: 30 8% 70%; background-color: hsl(30 10% 86%) !important; }
 .focus-sepia.focus-theme-stone .card-frosted { background-color: hsl(30 15% 94% / 0.95) !important; }
+
+/* Vector Mushaf ink: crisp, theme-independent dark ink on the parchment page. */
+.mushaf-svg path { fill: hsl(30 25% 8%); }
+.mushaf-svg [data-type="aya-mark"] path { fill: hsl(150 45% 28%); }
+.mushaf-svg [data-type="surah-name"] path,
+.mushaf-svg [data-type="bismillah"] path { fill: hsl(150 45% 24%); }
