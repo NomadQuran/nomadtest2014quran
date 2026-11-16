@@ -4,6 +4,7 @@ import { ArrowLeft, Check } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { mushafPageUrl } from '@/lib/mushafPageCache';
+import { mushafSvgUrl } from '@/lib/mushafSvg';
 import {
   MUSHAF_EDITIONS, MUSHAF_SETTINGS_EVENT, getMushafType, setMushafType, getShowTajweed, setShowTajweed,
 } from '@/lib/mushafCatalog';
@@ -46,7 +47,7 @@ const MushafTypeSheet: React.FC<{ open: boolean; onClose: () => void }> = ({ ope
                 )}
                 <div className="rounded-xl overflow-hidden bg-muted aspect-[1340/1890] mb-3 flex items-center justify-center">
                   {ed.available ? (
-                    <img src={mushafPageUrl(597)} alt="" loading="lazy" className="w-full h-full object-cover"
+                    <img src={ed.id === 'madani_1441' ? mushafSvgUrl(597) : mushafPageUrl(597)} alt="" loading="lazy" className="w-full h-full object-cover"
                       style={!tajweed ? { filter: 'grayscale(1) contrast(1.8)' } : undefined} />
                   ) : (
                     <span className="text-xs text-muted-foreground">Coming soon</span>
