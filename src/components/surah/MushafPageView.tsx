@@ -980,8 +980,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           </div>
         </div>
       )}
-    </div>
       <MushafTypeSheet open={showBookSettings} onClose={() => setShowBookSettings(false)} />
+    </div>
   );
 };
 
