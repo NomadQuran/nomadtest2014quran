@@ -20,7 +20,7 @@ import MushafRangePanel from './MushafRangePanel';
 import { mushafPageUrl, prefetchMushafPages } from '@/lib/mushafPageCache';
 import SvgMushafPage from './SvgMushafPage';
 import MushafTypeSheet from '@/components/settings/MushafTypeSheet';
-import { getShowTajweed, MUSHAF_SETTINGS_EVENT } from '@/lib/mushafCatalog';
+import { getShowTajweed, getMushafType, MUSHAF_SETTINGS_EVENT } from '@/lib/mushafCatalog';
 
 
 interface MushafPageViewProps {
