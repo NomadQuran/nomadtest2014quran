@@ -479,7 +479,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 
   return (
     <div
-      className="fixed inset-0 z-[200] bg-[#fbf5e6] overflow-hidden"
+      className={cn('fixed inset-0 z-[200] overflow-hidden', isVector ? 'mushaf-paper-white' : 'bg-[#fbf5e6]')}
       onClick={toggleChrome}
       {...swipe}
     >
@@ -488,7 +488,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
         {!loaded && <Loader2 className="w-7 h-7 animate-spin text-foreground/50 absolute z-10" />}
 
         <div
-          className="relative bg-[#fbf5e6] overflow-visible"
+          className={cn('relative overflow-visible', !isVector && 'bg-[#fbf5e6]')}
           style={{
             aspectRatio: isVector ? String(svgRatio) : aspectRatioFor(),
             // Fit the entire mushaf page within the viewport in both
@@ -501,11 +501,24 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             // Reserve room for the top and bottom bars so on wide screens
             // (iPad/desktop) the page sits between them instead of under them.
             // On phones the width term is smaller, so nothing changes there.
-            height: `min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px), calc(100vw * ${isVector ? 1 / svgRatio : 1890 / 1340}))`,
+            height: isVector
+              // Vector pages: width-first, edge-to-edge with ~10px gutters.
+              ? `min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px), calc((100vw - 20px) * ${1 / svgRatio}))`
+              : `min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px), calc(100vw * ${1890 / 1340}))`,
             maxHeight: '100%',
             maxWidth: '100%',
           }}
         >
+          {isVector && loaded && (
+            <>
+              <div className="mushaf-page-meta absolute left-0 right-0 -top-6 flex items-center justify-between px-1 text-[11px] font-medium pointer-events-none">
+                <span>{surah?.englishName ?? ''}</span>
+                <span>Juz {juzNum}</span>
+                <span className="font-dua" dir="rtl">{surah?.name ?? ''}</span>
+              </div>
+              <div className="mushaf-page-meta absolute left-0 right-0 -bottom-6 text-center text-[11px] font-medium pointer-events-none">{page}</div>
+            </>
+          )}
           <div
             key={`page-${page}`}
             className={cn(
