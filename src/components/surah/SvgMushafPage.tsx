@@ -1,40 +1,91 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import bannerSvg from '@/assets/surah-banner-madinah.svg?raw';
+import { loadV4Font, loadV4Lines, type V4Lines } from '@/lib/qcfV4Page';
 import { cropFromSvg, loadMushafSvg, measureAyahRects, prefetchMushafSvgs, type SvgAyahRect, type SvgCrop } from '@/lib/mushafSvg';
 
 interface Props {
   page: number;
   onLoaded: (rects: SvgAyahRect[], crop: SvgCrop) => void;
   onError?: () => void;
+  /** Render text lines with the QPC V4 Tajweed colour font (Tarteel's method). */
+  tajweed?: boolean;
 }
 
 const NS = 'http://www.w3.org/2000/svg';
-/** Draws a Madani-style double-framed cartouche behind every surah-name line. */
+const XHTML = 'http://www.w3.org/1999/xhtml';
+
+/** Official Madinah Mushaf surah cartouche (King Fahd Complex print, via quran-ws/quran-assets). */
+const bannerDoc = typeof DOMParser !== 'undefined'
+  ? new DOMParser().parseFromString(bannerSvg, 'image/svg+xml').documentElement
+  : null;
+
+function innerRect(svg: SVGSVGElement) {
+  const r = svg.querySelector('#md-page-inner')?.getAttribute('data-rect')?.split(',').map(Number);
+  if (r && r.length === 4 && r.every(Number.isFinite)) return { x: r[0], w: r[2] - r[0] };
+  const vb = svg.viewBox.baseVal;
+  return { x: vb.x, w: vb.width };
+}
+
+/** Places the official cartouche behind every surah-name line, spanning the text block. */
 function injectSurahBanners(svg: SVGSVGElement) {
+  if (!bannerDoc) return;
+  const [, , bw, bh] = (bannerDoc.getAttribute('viewBox') ?? '0 0 854.688 100').split(/\s+/).map(Number);
+  const { x, w } = innerRect(svg);
   svg.querySelectorAll<SVGGraphicsElement>('[data-type="surah-name"]').forEach((g) => {
     let b: DOMRect;
     try { b = g.getBBox(); } catch { return; }
     if (!b.width) return;
-    const vb = svg.viewBox.baseVal;
-    const padY = b.height * 0.45;
-    const x = vb.x + vb.width * 0.01, w = vb.width * 0.98;
-    const y = b.y - padY, h = b.height + padY * 2;
-    const frame = document.createElementNS(NS, 'g');
-    frame.setAttribute('class', 'mushaf-banner');
-    const r = h * 0.18, ins = h * 0.1, d = h * 0.32;
-    frame.innerHTML =
-      `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="mb-fill"/>` +
-      `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="mb-line" stroke-width="${h * 0.045}"/>` +
-      `<rect x="${x + ins}" y="${y + ins}" width="${w - ins * 2}" height="${h - ins * 2}" rx="${r * 0.6}" class="mb-line" stroke-width="${h * 0.02}"/>` +
-      [x + ins * 2.2 + d / 2, x + w - ins * 2.2 - d / 2].map((cx) =>
-        `<path d="M${cx} ${y + h / 2 - d / 2} L${cx + d / 2} ${y + h / 2} L${cx} ${y + h / 2 + d / 2} L${cx - d / 2} ${y + h / 2} Z" class="mb-orn"/>`).join('');
-    g.parentNode?.insertBefore(frame, g);
+    const h = w * (bh / bw);
+    const banner = bannerDoc.cloneNode(true) as SVGSVGElement;
+    banner.setAttribute('class', 'mushaf-banner');
+    banner.setAttribute('x', String(x));
+    banner.setAttribute('y', String(b.y + b.height / 2 - h / 2));
+    banner.setAttribute('width', String(w));
+    banner.setAttribute('height', String(h));
+    banner.setAttribute('preserveAspectRatio', 'none');
+    svg.insertBefore(banner, svg.firstChild);
+  });
+}
+
+/** Replaces each text line's ink with the QPC V4 Tajweed colour-font line. */
+function applyTajweedFont(svg: SVGSVGElement, lines: V4Lines, family: string) {
+  svg.querySelectorAll<SVGGElement>('g[id^="md-line-"][data-type="text"]').forEach((g) => {
+    const ln = Number(g.getAttribute('data-line-number'));
+    const words = lines[ln];
+    if (!words?.length) return;
+    let b: DOMRect;
+    try { b = g.getBBox(); } catch { return; }
+    if (!b.width) return;
+    const fo = document.createElementNS(NS, 'foreignObject');
+    const boxH = b.height * 3;
+    fo.setAttribute('x', String(b.x));
+    fo.setAttribute('y', String(b.y + b.height / 2 - boxH / 2));
+    fo.setAttribute('width', String(b.width));
+    fo.setAttribute('height', String(boxH));
+    fo.setAttribute('class', 'mushaf-v4-line');
+    const div = document.createElementNS(XHTML, 'div') as HTMLDivElement;
+    div.setAttribute('dir', 'rtl');
+    div.style.cssText = `font-family:'${family}';font-size:10px;line-height:${boxH}px;height:${boxH}px;white-space:nowrap;display:flex;justify-content:space-between;align-items:center;width:max-content;`;
+    for (const w of words) {
+      const s = document.createElementNS(XHTML, 'span');
+      s.textContent = w.code;
+      div.appendChild(s);
+    }
+    fo.appendChild(div);
+    g.parentNode?.insertBefore(fo, g.nextSibling);
+    const natural = div.scrollWidth || 1;
+    const fs = Math.min(10 * (b.width / natural), b.height * 1.6);
+    div.style.fontSize = `${fs}px`;
+    div.style.width = `${b.width}px`;
+    g.style.opacity = '0';
   });
 }
 
 /** Renders one vector Mushaf page, cropped to its text block, in theme ink. */
-const SvgMushafPage: React.FC<Props> = ({ page, onLoaded, onError }) => {
+const SvgMushafPage: React.FC<Props> = ({ page, onLoaded, onError, tajweed = false }) => {
   const host = useRef<HTMLDivElement>(null);
   const [svg, setSvg] = useState<string | null>(null);
+  const [v4, setV4] = useState<{ lines: V4Lines; family: string } | null>(null);
   const cb = useRef(onLoaded); cb.current = onLoaded;
 
   useEffect(() => {
@@ -44,6 +95,16 @@ const SvgMushafPage: React.FC<Props> = ({ page, onLoaded, onError }) => {
     prefetchMushafSvgs(page);
     return () => { off = true; };
   }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    setV4(null);
+    if (!tajweed) return;
+    let off = false;
+    Promise.all([loadV4Lines(page), loadV4Font(page)])
+      .then(([lines, family]) => { if (!off) setV4({ lines, family }); })
+      .catch((e) => console.warn('QPC V4 Tajweed unavailable, showing plain page', e));
+    return () => { off = true; };
+  }, [page, tajweed]);
 
   useLayoutEffect(() => {
     if (!svg || !host.current) return;
@@ -57,7 +118,8 @@ const SvgMushafPage: React.FC<Props> = ({ page, onLoaded, onError }) => {
     el.style.width = '100%'; el.style.height = '100%'; el.style.display = 'block';
     injectSurahBanners(el);
     cb.current(measureAyahRects(el, crop), crop);
-  }, [svg]);
+    if (v4) applyTajweedFont(el, v4.lines, v4.family);
+  }, [svg, v4]);
 
   return (
     <div
