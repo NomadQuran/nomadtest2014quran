@@ -19,6 +19,7 @@ import RangePlayerControls, { type RangeEndAtPreset } from './RangePlayerControl
 import MushafRangePanel from './MushafRangePanel';
 import { mushafPageUrl, prefetchMushafPages } from '@/lib/mushafPageCache';
 import SvgMushafPage from './SvgMushafPage';
+import { hizbOfPage } from '@/data/pageHizb';
 import MushafTypeSheet from '@/components/settings/MushafTypeSheet';
 import { getShowTajweed, getMushafType, MUSHAF_SETTINGS_EVENT } from '@/lib/mushafCatalog';
 
@@ -514,7 +515,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               <div className="mushaf-page-meta absolute left-0 right-0 -top-6 flex items-center justify-between px-1 text-[11px] font-medium pointer-events-none">
                 <span>{surah?.englishName ?? ''}</span>
                 <span>Juz {juzNum}</span>
-                <span className="font-dua" dir="rtl">{surah?.name ?? ''}</span>
+                <span>Hizb {hizbOfPage(page)}</span>
               </div>
               <div className="mushaf-page-meta absolute left-0 right-0 -bottom-6 text-center text-[11px] font-medium pointer-events-none">{page}</div>
             </>
@@ -533,6 +534,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               <SvgMushafPage
                 key={`svg-${page}`}
                 page={page}
+                tajweed={showTajweed}
                 onLoaded={(rects, crop) => {
                   setSvgRatio(crop.w / crop.h);
                   setAnnotations(rects as DBAnnotation[]);
@@ -728,7 +730,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               Surah {surahEn}
             </div>
             <div className="text-muted-foreground text-[12px] leading-tight mt-0.5">
-              Page {page} · Juz {juzNum}
+              Page {page} · Juz {juzNum} · Hizb {hizbOfPage(page)}
             </div>
           </button>
 
