@@ -1774,3 +1774,14 @@ body:has(.fixed.inset-0.z-50) {
 .mushaf-svg [data-type="aya-mark"] path { fill: hsl(150 45% 28%); }
 .mushaf-svg [data-type="surah-name"] path,
 .mushaf-svg [data-type="bismillah"] path { fill: hsl(150 45% 24%); }
+
+/* Tarteel-style crisp white paper for vector Mushaf pages */
+.mushaf-paper-white { background: #ffffff; }
+.mushaf-paper-white .mushaf-svg path { fill: #000000; }
+.mushaf-paper-white .mushaf-svg [data-type="aya-mark"] path { fill: hsl(150 55% 24%); }
+.mushaf-paper-white .mushaf-svg [data-type="surah-name"] path,
+.mushaf-paper-white .mushaf-svg [data-type="bismillah"] path { fill: #000000; }
+.mushaf-paper-white .mushaf-page-meta { color: hsl(0 0% 25%); }
+.mushaf-svg .mushaf-banner .mb-fill { fill: hsl(150 35% 94%) !important; }
+.mushaf-svg .mushaf-banner .mb-line { fill: none !important; stroke: hsl(150 45% 26%); }
+.mushaf-svg .mushaf-banner .mb-orn { fill: hsl(150 45% 26%) !important; }
