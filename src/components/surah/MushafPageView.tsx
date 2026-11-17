@@ -503,7 +503,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             // On phones the width term is smaller, so nothing changes there.
             height: isVector
               // Vector pages: width-first, edge-to-edge with ~10px gutters.
-              ? `min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 64px), calc((100vw - 20px) * ${1 / svgRatio}))`
+              ? `min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px), calc((100vw - 20px) * ${1 / svgRatio}))`
               : `min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px), calc(100vw * ${1890 / 1340}))`,
             maxHeight: '100%',
             maxWidth: '100%',
