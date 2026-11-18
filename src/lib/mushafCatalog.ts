@@ -38,3 +38,14 @@ export function setShowTajweed(v: boolean) {
   localStorage.setItem(TAJWEED_KEY, String(v));
   window.dispatchEvent(new Event(MUSHAF_SETTINGS_EVENT));
 }
+
+export type MushafPaper = 'white' | 'sepia' | 'dark';
+const PAPER_KEY = 'mushaf_paper';
+export function getMushafPaper(): MushafPaper {
+  const v = localStorage.getItem(PAPER_KEY);
+  return v === 'sepia' || v === 'dark' ? v : 'white';
+}
+export function setMushafPaper(v: MushafPaper) {
+  localStorage.setItem(PAPER_KEY, v);
+  window.dispatchEvent(new Event(MUSHAF_SETTINGS_EVENT));
+}

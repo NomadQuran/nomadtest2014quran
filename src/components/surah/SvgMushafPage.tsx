@@ -90,6 +90,7 @@ function applyTajweedFont(svg: SVGSVGElement, lines: V4Lines, family: string) {
     fo.setAttribute('class', 'mushaf-v4-line');
     const div = document.createElementNS(XHTML, 'div') as HTMLDivElement;
     div.setAttribute('dir', 'rtl');
+    div.dataset.fam = family;
     div.style.cssText = `font-family:'${family}';font-size:10px;line-height:${boxH}px;height:${boxH}px;white-space:nowrap;display:flex;justify-content:space-between;align-items:center;width:max-content;`;
     for (const w of words) {
       const s = document.createElementNS(XHTML, 'span');

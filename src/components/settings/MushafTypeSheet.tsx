@@ -6,14 +6,15 @@ import { cn } from '@/lib/utils';
 import { mushafPageUrl } from '@/lib/mushafPageCache';
 import { mushafSvgUrl } from '@/lib/mushafSvg';
 import {
-  MUSHAF_EDITIONS, MUSHAF_SETTINGS_EVENT, getMushafType, setMushafType, getShowTajweed, setShowTajweed,
+  MUSHAF_EDITIONS, MUSHAF_SETTINGS_EVENT, getMushafType, setMushafType, getShowTajweed, setShowTajweed, getMushafPaper, setMushafPaper, type MushafPaper,
 } from '@/lib/mushafCatalog';
 
 const MushafTypeSheet: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
   const [type, setType] = useState(getMushafType());
   const [tajweed, setTajweed] = useState(getShowTajweed());
+  const [paper, setPaper] = useState(getMushafPaper());
   useEffect(() => {
-    const r = () => { setType(getMushafType()); setTajweed(getShowTajweed()); };
+    const r = () => { setType(getMushafType()); setTajweed(getShowTajweed()); setPaper(getMushafPaper()); };
     window.addEventListener(MUSHAF_SETTINGS_EVENT, r);
     return () => window.removeEventListener(MUSHAF_SETTINGS_EVENT, r);
   }, []);
@@ -61,6 +62,18 @@ const MushafTypeSheet: React.FC<{ open: boolean; onClose: () => void }> = ({ ope
               </button>
             );
           })}
+        </div>
+        <div className="rounded-2xl bg-card border border-border/30 p-4">
+          <div className="font-semibold text-foreground mb-1">Page Colour</div>
+          <p className="text-xs text-muted-foreground mb-3">For the Madani 1441 Mushaf.</p>
+          <div className="flex gap-3">
+            {([['white', 'White', '#ffffff'], ['sepia', 'Sepia', 'hsl(40 55% 92%)'], ['dark', 'Dark', 'hsl(160 18% 8%)']] as [MushafPaper, string, string][]).map(([id, label, bg]) => (
+              <button key={id} onClick={() => setMushafPaper(id)} className="flex flex-col items-center gap-1.5">
+                <span className={cn('w-11 h-11 rounded-full border-2', paper === id ? 'border-primary' : 'border-border/40')} style={{ background: bg }} />
+                <span className={cn('text-xs', paper === id ? 'text-primary font-semibold' : 'text-muted-foreground')}>{label}</span>
+              </button>
+            ))}
+          </div>
         </div>
         <div className="flex items-center gap-3 rounded-2xl bg-card border border-border/30 p-4">
           <span className="w-10 h-10 rounded-full bg-muted flex items-center justify-center font-dua text-xl text-primary">و</span>

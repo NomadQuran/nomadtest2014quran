@@ -1783,3 +1783,19 @@ body:has(.fixed.inset-0.z-50) {
 .mushaf-paper-white .mushaf-svg [data-type="bismillah"] path { fill: #000000; }
 .mushaf-paper-white .mushaf-page-meta { color: hsl(0 0% 25%); }
 .mushaf-svg .mushaf-v4-line div { color: #000000; }
+
+/* Vector Mushaf Sepia / Dark pages */
+.mushaf-paper-white.mushaf-paper-sepia { background: hsl(40 55% 92%); }
+.mushaf-paper-sepia .mushaf-svg #md-page path,
+.mushaf-paper-sepia .mushaf-svg [data-type="surah-name"] path,
+.mushaf-paper-sepia .mushaf-svg [data-type="bismillah"] path { fill: hsl(28 35% 12%); }
+.mushaf-paper-sepia .mushaf-v4-line div { color: hsl(28 35% 12%); }
+.mushaf-paper-sepia .mushaf-page-meta { color: hsl(28 20% 30%); }
+.mushaf-paper-white.mushaf-paper-dark { background: hsl(160 18% 8%); }
+.mushaf-paper-dark .mushaf-svg #md-page path,
+.mushaf-paper-dark .mushaf-svg [data-type="surah-name"] path,
+.mushaf-paper-dark .mushaf-svg [data-type="bismillah"] path { fill: hsl(40 30% 92%); }
+.mushaf-paper-dark .mushaf-svg [data-type="aya-mark"] path { fill: hsl(150 45% 60%); }
+.mushaf-paper-dark .mushaf-v4-line div { color: hsl(40 30% 92%); }
+.mushaf-paper-dark .mushaf-page-meta { color: hsl(40 15% 70%); }
+.mushaf-paper-dark .mushaf-banner { filter: brightness(0.85); }

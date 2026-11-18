@@ -21,7 +21,7 @@ import { mushafPageUrl, prefetchMushafPages } from '@/lib/mushafPageCache';
 import SvgMushafPage from './SvgMushafPage';
 import { hizbOfPage } from '@/data/pageHizb';
 import MushafTypeSheet from '@/components/settings/MushafTypeSheet';
-import { getShowTajweed, getMushafType, MUSHAF_SETTINGS_EVENT } from '@/lib/mushafCatalog';
+import { getShowTajweed, getMushafType, getMushafPaper, MUSHAF_SETTINGS_EVENT } from '@/lib/mushafCatalog';
 
 
 interface MushafPageViewProps {
@@ -106,11 +106,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [showReciterSheet, setShowReciterSheet] = useState(false);
   const [showBookSettings, setShowBookSettings] = useState(false);
   const [showTajweed, setShowTajweedState] = useState(getShowTajweed);
+  const [paper, setPaper] = useState(getMushafPaper);
   const [mushafType, setMushafTypeState] = useState(getMushafType);
   const isVector = mushafType === 'madani_1441';
   const [svgRatio, setSvgRatio] = useState(0.62);
   useEffect(() => {
-    const r = () => { setShowTajweedState(getShowTajweed()); setMushafTypeState(getMushafType()); };
+    const r = () => { setShowTajweedState(getShowTajweed()); setMushafTypeState(getMushafType()); setPaper(getMushafPaper()); };
     window.addEventListener(MUSHAF_SETTINGS_EVENT, r);
     return () => window.removeEventListener(MUSHAF_SETTINGS_EVENT, r);
   }, []);
@@ -480,7 +481,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 
   return (
     <div
-      className={cn('fixed inset-0 z-[200] overflow-hidden', isVector ? 'mushaf-paper-white' : 'bg-[#fbf5e6]')}
+      className={cn('fixed inset-0 z-[200] overflow-hidden', isVector ? `mushaf-paper-white mushaf-paper-${paper}` : 'bg-[#fbf5e6]')}
       onClick={toggleChrome}
       {...swipe}
     >

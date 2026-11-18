@@ -18,6 +18,13 @@ const linePromises = new Map<number, Promise<V4Lines>>();
 
 export function v4FontFamily(page: number) { return `p${page}-v4-tajweed`; }
 
+/** Dark-background Tajweed palette (base-palette 1 in the COLRv1 font). */
+function registerDarkPalette(fam: string) {
+  let el = document.getElementById('qcf4-palettes');
+  if (!el) { el = document.createElement('style'); el.id = 'qcf4-palettes'; document.head.appendChild(el); }
+  if (!el.textContent?.includes(`'${fam}'`)) el.textContent += `\n@font-palette-values --${fam}-dark { font-family: '${fam}'; base-palette: 1; }\n.mushaf-paper-dark [data-fam='${fam}'] { font-palette: --${fam}-dark; }`;
+}
+
 export function loadV4Font(page: number): Promise<string> {
   const hit = fontPromises.get(page);
   if (hit) return hit;
@@ -29,6 +36,7 @@ export function loadV4Font(page: number): Promise<string> {
         const face = new FontFace(fam, `url('${url}')`, { display: 'block' });
         await face.load();
         document.fonts.add(face);
+        registerDarkPalette(fam);
         return fam;
       } catch (e) { lastErr = e; }
     }
