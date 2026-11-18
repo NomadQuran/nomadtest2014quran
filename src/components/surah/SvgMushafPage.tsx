@@ -49,15 +49,21 @@ function injectSurahBanners(svg: SVGSVGElement) {
 
 /** Replaces each text line's ink with the QPC V4 Tajweed colour-font line. */
 function applyTajweedFont(svg: SVGSVGElement, lines: V4Lines, family: string) {
-  svg.querySelectorAll<SVGGElement>('g[id^="md-line-"][data-type="text"]').forEach((g) => {
+  const groups = Array.from(svg.querySelectorAll<SVGGElement>('g[id^="md-line-"][data-type="text"]'))
+    .sort((a, b) => Number(a.getAttribute('data-line-number')) - Number(b.getAttribute('data-line-number')));
+  const apiKeys = Object.keys(lines).map(Number).sort((a, b) => a - b);
+  // Pages 1-2 number lines differently in the API than in the 15-line template,
+  // so pair lines by order whenever the counts agree.
+  const byOrder = apiKeys.length === groups.length;
+  groups.forEach((g, i) => {
     const ln = Number(g.getAttribute('data-line-number'));
-    const words = lines[ln];
+    const words = byOrder ? lines[apiKeys[i]] : lines[ln];
     if (!words?.length) return;
     let b: DOMRect;
     try { b = g.getBBox(); } catch { return; }
     if (!b.width) return;
     const fo = document.createElementNS(NS, 'foreignObject');
-    const boxH = b.height * 3;
+    const boxH = b.height * 2;
     fo.setAttribute('x', String(b.x));
     fo.setAttribute('y', String(b.y + b.height / 2 - boxH / 2));
     fo.setAttribute('width', String(b.width));
