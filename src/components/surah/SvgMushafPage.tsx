@@ -47,6 +47,25 @@ function injectSurahBanners(svg: SVGSVGElement) {
   });
 }
 
+
+/** Pages 1-2 leave a tall empty panel under the title; slide the title + banner down to the text. */
+function compactOpening(svg: SVGSVGElement): number {
+  const name = svg.querySelector<SVGGraphicsElement>('[data-type="surah-name"]');
+  const banner = svg.querySelector<SVGSVGElement>('.mushaf-banner');
+  const first = svg.querySelector<SVGGraphicsElement>('g[id^="md-line-"][data-type="bismillah"], g[id^="md-line-"][data-type="text"]');
+  if (!name || !banner || !first) return 0;
+  let nb: DOMRect, fb: DOMRect;
+  try { nb = name.getBBox(); fb = first.getBBox(); } catch { return 0; }
+  const bh = Number(banner.getAttribute('height'));
+  const by = Number(banner.getAttribute('y'));
+  const dy = fb.y - bh * 0.6 - (by + bh);
+  if (dy <= 4) return 0;
+  banner.setAttribute('y', String(by + dy));
+  name.setAttribute('transform', `translate(0 ${dy}) ${name.getAttribute('transform') ?? ''}`.trim());
+  void nb;
+  return dy;
+}
+
 /** Replaces each text line's ink with the QPC V4 Tajweed colour-font line. */
 function applyTajweedFont(svg: SVGSVGElement, lines: V4Lines, family: string) {
   const groups = Array.from(svg.querySelectorAll<SVGGElement>('g[id^="md-line-"][data-type="text"]'))
@@ -114,18 +133,23 @@ const SvgMushafPage: React.FC<Props> = ({ page, onLoaded, onError, tajweed = fal
 
   useLayoutEffect(() => {
     if (!svg || !host.current) return;
-    const crop = cropFromSvg(svg);
+    const crop = { ...cropFromSvg(svg) };
     host.current.innerHTML = svg.replace(/^\uFEFF?<\?xml[^>]*>/, '');
     const el = host.current.querySelector('svg');
     if (!el) return;
+    el.removeAttribute('x'); el.removeAttribute('y');
+    injectSurahBanners(el);
+    if (page <= 2) {
+      // Trim the freed space above the title so the opening page sits centred.
+      const cut = compactOpening(el) * 0.85;
+      if (cut > 0) { crop.y += cut; crop.h -= cut; }
+    }
     el.setAttribute('viewBox', `${crop.x} ${crop.y} ${crop.w} ${crop.h}`);
     el.setAttribute('preserveAspectRatio', 'none');
-    el.removeAttribute('x'); el.removeAttribute('y');
     el.style.width = '100%'; el.style.height = '100%'; el.style.display = 'block';
-    injectSurahBanners(el);
     cb.current(measureAyahRects(el, crop), crop);
     if (v4) applyTajweedFont(el, v4.lines, v4.family);
-  }, [svg, v4]);
+  }, [svg, v4]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div
