@@ -1803,3 +1803,5 @@ body:has(.fixed.inset-0.z-50) {
 /* Hide & Reveal (Tarteel-style): hidden words vanish, ayah markers stay. */
 .mushaf-word-hidden { opacity: 0 !important; transition: opacity 250ms ease; }
 .mushaf-svg g[data-type="text"][data-aya], .mushaf-v4-line span { transition: opacity 250ms ease; }
+/* The vector ayah markings stay on screen; the duplicate colour-font markings stay invisible. */
+.mushaf-v4-line span[data-mark] { opacity: 0 !important; }

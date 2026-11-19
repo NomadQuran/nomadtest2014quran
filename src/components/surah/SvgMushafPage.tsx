@@ -36,6 +36,11 @@ function applyHidden(root: HTMLElement, isHidden?: Props['isWordHidden']) {
     const h = !!isHidden?.(Number(sp.dataset.surah), Number(sp.dataset.aya), Number(sp.dataset.word));
     sp.classList.toggle('mushaf-word-hidden', h);
   });
+  // Ayah markings always stay; only the number inside hides while the ayah is hidden.
+  root.querySelectorAll<SVGGElement>('g[data-type="aya-mark"][data-aya]').forEach((g) => {
+    const h = !!isHidden?.(Number(g.dataset.surah), Number(g.dataset.aya), 9999);
+    g.querySelectorAll<SVGGElement>('g[id^="md-number-"]').forEach((n) => n.classList.toggle('mushaf-word-hidden', h));
+  });
 }
 
 function countWords(root: SVGSVGElement) {
@@ -142,7 +147,10 @@ function applyTajweedFont(svg: SVGSVGElement, lines: V4Lines, family: string, to
     const fs = Math.min(10 * (b.width / natural), b.height * 1.6);
     div.style.fontSize = `${fs}px`;
     div.style.width = `${b.width}px`;
-    g.style.opacity = '0';
+    // Hide the line's ink but keep the vector ayah markings, so their numbers can hide on their own.
+    Array.from(g.children).forEach((c) => {
+      if ((c as SVGElement).getAttribute('data-type') !== 'aya-mark') (c as SVGElement).style.opacity = '0';
+    });
   });
 }
 
