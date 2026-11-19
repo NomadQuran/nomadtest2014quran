@@ -108,7 +108,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [showTajweed, setShowTajweedState] = useState(getShowTajweed);
   const [paper, setPaper] = useState(getMushafPaper);
   const [mushafType, setMushafTypeState] = useState(getMushafType);
-  const isVector = mushafType === 'madani_1441';
+  // Hide & Reveal runs on the vector page so words can be hidden one by one (Tarteel's method).
+  const [hideMode, setHideMode] = useState(false);
+  const isVector = mushafType === 'madani_1441' || (!!lessonPlan?.hideRange && hideMode);
   const [svgRatio, setSvgRatio] = useState(0.62);
   useEffect(() => {
     const r = () => { setShowTajweedState(getShowTajweed()); setMushafTypeState(getMushafType()); setPaper(getMushafPaper()); };
@@ -118,16 +120,33 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   // Hide & Reveal (lesson plan only): ayahs in hideRange stay covered until
   // recited along with the audio or tapped to peek.
   const hideRange = lessonPlan?.hideRange;
-  const [hideMode, setHideMode] = useState(false);
-  const [revealedUpTo, setRevealedUpTo] = useState(0);
-  const [peeked, setPeeked] = useState<Set<number>>(() => new Set());
-  const resetHidden = useCallback(() => {
-    setRevealedUpTo(hideRange ? hideRange.from - 1 : 0);
-    setPeeked(new Set());
-  }, [hideRange?.from]);
+  // ayah -> number of words revealed (Infinity = whole ayah).
+  const [revealed, setRevealed] = useState<Map<number, number>>(() => new Map());
+  const [wordCounts, setWordCounts] = useState<Record<string, number>>({});
+  const resetHidden = useCallback(() => setRevealed(new Map()), []);
+  const inHideRange = (s: number, a: number) =>
+    !!hideMode && !!hideRange && s === hideRange.surah && a >= hideRange.from && a <= hideRange.to;
+  const revealedCount = (a: number) => revealed.get(a) ?? 0;
   const isHidden = (s: number, a: number) =>
+    inHideRange(s, a) && revealedCount(a) < (wordCounts[`${s}:${a}`] ?? Infinity);
+  const revealAyah = (a: number) => setRevealed((m) => new Map(m).set(a, Infinity));
+  const isWordHidden = useCallback((s: number, a: number, w: number) =>
     !!hideMode && !!hideRange && s === hideRange.surah && a >= hideRange.from && a <= hideRange.to
-    && a > revealedUpTo && !peeked.has(a);
+    && w > (revealed.get(a) ?? 0), [hideMode, hideRange?.surah, hideRange?.from, hideRange?.to, revealed]);
+  const firstHiddenAyah = () => {
+    if (!hideRange) return null;
+    for (let a = hideRange.from; a <= hideRange.to; a++) if (isHidden(hideRange.surah, a)) return a;
+    return null;
+  };
+  const revealNextWord = () => {
+    const a = firstHiddenAyah(); if (a == null) return;
+    triggerHaptic('light');
+    setRevealed((m) => new Map(m).set(a, (m.get(a) ?? 0) + 1));
+  };
+  const revealNextAyah = () => {
+    const a = firstHiddenAyah(); if (a == null) return;
+    triggerHaptic('light'); revealAyah(a);
+  };
   const [showRangeSheet, setShowRangeSheet] = useState(false);
   const [highlights, setHighlights] = useState<HighlightMap>(() => readHighlights());
   useEffect(() => {
@@ -317,7 +336,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     if (lessonPlan && isHidden(a.surah, a.ayah)) {
       e.stopPropagation();
       triggerHaptic('light');
-      setPeeked((prev) => new Set(prev).add(a.ayah));
+      revealAyah(a.ayah);
       return;
     }
     // A short tap on an ayah acts like a page tap — toggle chrome.
@@ -447,19 +466,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     if (!hideMode || !hideRange || !currentTrack || !isPlaying) return;
     if (currentTrack.surahNumber !== hideRange.surah) return;
     const n = currentTrack.ayahNumber;
-    setRevealedUpTo((prev) => (n > prev ? n : prev));
+    setRevealed((m) => (m.get(n) === Infinity ? m : new Map(m).set(n, Infinity)));
   }, [hideMode, hideRange?.surah, currentTrack?.surahNumber, currentTrack?.ayahNumber, isPlaying]);
 
-  // Last line of each ayah on this page keeps its ayah-number circle visible.
-  const lastLineIds = useMemo(() => {
-    const best = new Map<string, DBAnnotation>();
-    for (const a of annotations) {
-      const k = `${a.surah}:${a.ayah}`;
-      const b = best.get(k);
-      if (!b || a.y > b.y) best.set(k, a);
-    }
-    return new Set([...best.values()].map((a) => a.id));
-  }, [annotations]);
 
   // Lesson Plan: follow the playing ayah across page turns.
   useEffect(() => {
@@ -536,6 +545,8 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                 key={`svg-${page}`}
                 page={page}
                 tajweed={showTajweed}
+                isWordHidden={hideMode ? isWordHidden : undefined}
+                onWordCounts={setWordCounts}
                 onLoaded={(rects, crop) => {
                   setSvgRatio(crop.w / crop.h);
                   setAnnotations(rects as DBAnnotation[]);
@@ -566,25 +577,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                     active={isPlaying && !!currentTrack}
                   />
                 )}
-
-                {loaded && hideMode && annotations.map((a) => {
-                  if (!isHidden(a.surah, a.ayah)) return null;
-                  const keepNum = lastLineIds.has(a.id) ? Math.min(4.5, a.width) : 0;
-                  return (
-                    <div
-                      key={`mask-${a.id}`}
-                      aria-hidden
-                      className="absolute pointer-events-none rounded-sm transition-opacity duration-500"
-                      style={{
-                        left: `${a.x + keepNum}%`,
-                        top: `${a.y}%`,
-                        width: `${Math.max(0, a.width - keepNum)}%`,
-                        height: `${a.height}%`,
-                        backgroundColor: 'hsl(var(--mushaf-mask, 40 55% 93%))',
-                      }}
-                    />
-                  );
-                })}
 
                 {loaded && annotations.map((a) => {
                   const pressedAnn = pressedId ? annotations.find((x) => x.id === pressedId) : null;
@@ -796,6 +788,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           className="absolute bottom-0 left-0 right-0 z-20"
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
         >
+          {hideRange && hideMode && (
+            <div className="flex items-center justify-center gap-2 px-3 pb-2">
+              <button onClick={(e) => { e.stopPropagation(); revealNextWord(); }} className="px-4 py-2 rounded-full bg-primary/15 text-primary text-sm font-semibold">Next word</button>
+              <button onClick={(e) => { e.stopPropagation(); revealNextAyah(); }} className="px-4 py-2 rounded-full bg-primary/15 text-primary text-sm font-semibold">Reveal ayah</button>
+            </div>
+          )}
           {lessonPlan.bottomBar}
         </div>
       ) : (

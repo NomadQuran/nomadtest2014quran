@@ -9,6 +9,43 @@ interface Props {
   onError?: () => void;
   /** Render text lines with the QPC V4 Tajweed colour font (Tarteel's method). */
   tajweed?: boolean;
+  /** Hide & Reveal: returns true for words that stay hidden. Ayah markers are never hidden. */
+  isWordHidden?: (surah: number, ayah: number, wordIndex: number) => boolean;
+  onWordCounts?: (counts: Record<string, number>) => void;
+}
+
+/** Tags v4 spans with surah/ayah/word so hiding can target single words. */
+function tagV4Span(s: HTMLElement, verseKey: string, counter: Map<string, number>, total: Record<string, number>) {
+  const [su, a] = verseKey.split(':');
+  const n = (counter.get(verseKey) ?? 0) + 1;
+  counter.set(verseKey, n);
+  s.dataset.surah = su; s.dataset.aya = a;
+  // Last glyph of each verse in the V4 data is the ayah-number marker.
+  if (n > (total[`${Number(su)}:${Number(a)}`] ?? Infinity)) s.dataset.mark = '1';
+  else s.dataset.word = String(n);
+}
+
+function applyHidden(root: HTMLElement, isHidden?: Props['isWordHidden']) {
+  root.querySelectorAll<SVGGElement>('g[data-type="text"][data-aya]').forEach((g) => {
+    const w = Number(g.getAttribute('data-word-index-in-ayah'));
+    const h = !!isHidden?.(Number(g.dataset.surah), Number(g.dataset.aya), w);
+    g.classList.toggle('mushaf-word-hidden', h);
+    // Diacritic/dot groups that belong to the same word follow it.
+  });
+  root.querySelectorAll<HTMLElement>('.mushaf-v4-line span[data-word]').forEach((sp) => {
+    const h = !!isHidden?.(Number(sp.dataset.surah), Number(sp.dataset.aya), Number(sp.dataset.word));
+    sp.classList.toggle('mushaf-word-hidden', h);
+  });
+}
+
+function countWords(root: SVGSVGElement) {
+  const c: Record<string, number> = {};
+  root.querySelectorAll<SVGGElement>('g[data-type="text"][data-aya]').forEach((g) => {
+    const k = `${Number(g.dataset.surah)}:${Number(g.dataset.aya)}`;
+    const w = Number(g.getAttribute('data-word-index-in-ayah')) || 0;
+    c[k] = Math.max(c[k] ?? 0, w);
+  });
+  return c;
 }
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -67,7 +104,8 @@ function compactOpening(svg: SVGSVGElement): number {
 }
 
 /** Replaces each text line's ink with the QPC V4 Tajweed colour-font line. */
-function applyTajweedFont(svg: SVGSVGElement, lines: V4Lines, family: string) {
+function applyTajweedFont(svg: SVGSVGElement, lines: V4Lines, family: string, total: Record<string, number>) {
+  const counter = new Map<string, number>();
   const groups = Array.from(svg.querySelectorAll<SVGGElement>('g[id^="md-line-"][data-type="text"]'))
     .sort((a, b) => Number(a.getAttribute('data-line-number')) - Number(b.getAttribute('data-line-number')));
   const apiKeys = Object.keys(lines).map(Number).sort((a, b) => a - b);
@@ -95,6 +133,7 @@ function applyTajweedFont(svg: SVGSVGElement, lines: V4Lines, family: string) {
     for (const w of words) {
       const s = document.createElementNS(XHTML, 'span');
       s.textContent = w.code;
+      tagV4Span(s, w.verseKey, counter, total);
       div.appendChild(s);
     }
     fo.appendChild(div);
@@ -108,7 +147,7 @@ function applyTajweedFont(svg: SVGSVGElement, lines: V4Lines, family: string) {
 }
 
 /** Renders one vector Mushaf page, cropped to its text block, in theme ink. */
-const SvgMushafPage: React.FC<Props> = ({ page, onLoaded, onError, tajweed = false }) => {
+const SvgMushafPage: React.FC<Props> = ({ page, onLoaded, onError, tajweed = false, isWordHidden, onWordCounts }) => {
   const host = useRef<HTMLDivElement>(null);
   const [svg, setSvg] = useState<string | null>(null);
   const [v4, setV4] = useState<{ lines: V4Lines; family: string } | null>(null);
@@ -149,8 +188,13 @@ const SvgMushafPage: React.FC<Props> = ({ page, onLoaded, onError, tajweed = fal
     el.setAttribute('preserveAspectRatio', 'none');
     el.style.width = '100%'; el.style.height = '100%'; el.style.display = 'block';
     cb.current(measureAyahRects(el, crop), crop);
-    if (v4) applyTajweedFont(el, v4.lines, v4.family);
+    const counts = countWords(el);
+    onWordCounts?.(counts);
+    if (v4) applyTajweedFont(el, v4.lines, v4.family, counts);
+    applyHidden(host.current, isWordHidden);
   }, [svg, v4]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { if (host.current) applyHidden(host.current, isWordHidden); }, [isWordHidden, svg, v4]);
 
   return (
     <div

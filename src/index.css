@@ -1799,3 +1799,7 @@ body:has(.fixed.inset-0.z-50) {
 .mushaf-paper-dark .mushaf-v4-line div { color: hsl(40 30% 92%); }
 .mushaf-paper-dark .mushaf-page-meta { color: hsl(40 15% 70%); }
 .mushaf-paper-dark .mushaf-banner { filter: brightness(0.85); }
+
+/* Hide & Reveal (Tarteel-style): hidden words vanish, ayah markers stay. */
+.mushaf-word-hidden { opacity: 0 !important; transition: opacity 250ms ease; }
+.mushaf-svg g[data-type="text"][data-aya], .mushaf-v4-line span { transition: opacity 250ms ease; }
