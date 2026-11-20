@@ -171,7 +171,10 @@ const SvgMushafPage: React.FC<Props> = ({ page, onLoaded, onError, tajweed = fal
 
   useEffect(() => {
     setV4(null);
-    if (!tajweed) return;
+    // The V4 colour-font lines come from a different print layout than these
+    // 1441 vector pages, so overlaying them duplicated ayah marks and resized lines.
+    // Pages always render as native vectors, like Tarteel's vector Mushaf.
+    if (!tajweed || true) return;
     let off = false;
     Promise.all([loadV4Lines(page), loadV4Font(page)])
       .then(([lines, family]) => { if (!off) setV4({ lines, family }); })
