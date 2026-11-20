@@ -554,9 +554,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                 }}
               />
             ) : null}
-              draggable={false}
-            />
-            )}
 
                 {/* Smooth playing-ayah overlay: fixed slots that morph position/size
                     between the current ayah's per-line rects. Multi-line ayahs get
