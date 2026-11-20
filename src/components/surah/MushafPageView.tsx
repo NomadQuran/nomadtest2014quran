@@ -110,7 +110,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [mushafType, setMushafTypeState] = useState(getMushafType);
   // Hide & Reveal runs on the vector page so words can be hidden one by one (Tarteel's method).
   const [hideMode, setHideMode] = useState(false);
-  const isVector = mushafType === 'madani_1441' || (!!lessonPlan?.hideRange && hideMode);
+  const isVector = true; void mushafType; // Vector pages only — scanned images were removed.
   const [svgRatio, setSvgRatio] = useState(0.62);
   useEffect(() => {
     const r = () => { setShowTajweedState(getShowTajweed()); setMushafTypeState(getMushafType()); setPaper(getMushafPaper()); };
@@ -553,17 +553,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                   setLoaded(true);
                 }}
               />
-            ) : (
-            <img
-              key={`page-${page}`}
-              src={pageUrl(page)}
-              alt={`Mushaf page ${page}`}
-              onLoad={() => setLoaded(true)}
-              style={!showTajweed ? { filter: 'grayscale(1) contrast(1.8)' } : undefined}
-              className={cn(
-                'absolute inset-0 w-full h-full object-fill select-none transition-opacity duration-200',
-                loaded ? 'opacity-100' : 'opacity-0'
-              )}
+            ) : null}
               draggable={false}
             />
             )}

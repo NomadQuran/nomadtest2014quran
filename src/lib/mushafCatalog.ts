@@ -1,4 +1,4 @@
-/** Mushaf edition lineup (Tarteel-style). Madani 1421 is the standard. */
+/** Mushaf edition lineup (Tarteel-style). Every edition renders as vector pages only — no scanned images. */
 export type MushafType = 'madani_1421' | 'madani_1405' | 'madani_1441' | 'indopak_15';
 
 export interface MushafEdition {
@@ -12,10 +12,10 @@ export interface MushafEdition {
 }
 
 export const MUSHAF_EDITIONS: MushafEdition[] = [
-  { id: 'madani_1421', title: 'Madani Mushaf (1421)', description: 'The standard King Fahd Complex edition by Uthman Taha, used worldwide for hifz.', lines: 15, pages: 604, available: true },
-  { id: 'madani_1405', title: 'Madani Mushaf (1405)', description: 'The original Madinah edition with the classic ayah placements of older prints.', lines: 15, pages: 604, available: false },
-  { id: 'madani_1441', title: 'Madani Mushaf (1441)', description: 'The latest King Fahd edition, drawn as sharp vectors that stay crisp on any screen. Plain print, no Tajweed colours.', lines: 15, pages: 604, available: true },
-  { id: 'indopak_15', title: 'Indopak Mushaf (Naskh)', description: 'South Asian Naskh script, popular in Pakistan, India, Bangladesh and East Africa.', lines: 15, pages: 610, available: false },
+  { id: 'madani_1421', title: 'Madani Mushaf (1421)', description: 'The standard King Fahd Complex edition by Uthman Taha. Vector version coming soon.', lines: 15, pages: 604, available: false },
+  { id: 'madani_1405', title: 'Madani Mushaf (1405)', description: 'The original Madinah edition with the classic ayah placements of older prints. Vector version coming soon.', lines: 15, pages: 604, available: false },
+  { id: 'madani_1441', title: 'Madani Mushaf (1441)', description: 'The latest King Fahd edition, drawn as sharp vectors that stay crisp on any screen. Optional Tajweed colours.', lines: 15, pages: 604, available: true },
+  { id: 'indopak_15', title: 'Indopak Mushaf (Naskh)', description: 'South Asian Naskh script, popular in Pakistan, India, Bangladesh and East Africa. Vector version coming soon.', lines: 15, pages: 610, available: false },
 ];
 
 const TYPE_KEY = 'mushaf_type';
@@ -25,7 +25,7 @@ export const MUSHAF_SETTINGS_EVENT = 'mushaf-settings-changed';
 export function getMushafType(): MushafType {
   const v = localStorage.getItem(TYPE_KEY) as MushafType | null;
   const ed = MUSHAF_EDITIONS.find((e) => e.id === v);
-  return ed?.available ? ed.id : 'madani_1421';
+  return ed?.available ? ed.id : 'madani_1441';
 }
 export function setMushafType(t: MushafType) {
   localStorage.setItem(TYPE_KEY, t);
