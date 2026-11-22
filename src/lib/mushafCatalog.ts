@@ -12,7 +12,7 @@ export interface MushafEdition {
 }
 
 export const MUSHAF_EDITIONS: MushafEdition[] = [
-  { id: 'madani_1421', title: 'Madani Mushaf (1421)', description: 'The standard King Fahd Complex edition by Uthman Taha. Vector version coming soon.', lines: 15, pages: 604, available: false },
+  { id: 'madani_1421', title: 'Madani Mushaf (1421)', description: 'The standard King Fahd Complex edition by Uthman Taha, drawn as sharp vectors with built-in Tajweed colours.', lines: 15, pages: 604, available: true },
   { id: 'madani_1405', title: 'Madani Mushaf (1405)', description: 'The original Madinah edition with the classic ayah placements of older prints. Vector version coming soon.', lines: 15, pages: 604, available: false },
   { id: 'madani_1441', title: 'Madani Mushaf (1441)', description: 'The latest King Fahd edition, drawn as sharp vectors that stay crisp on any screen. Optional Tajweed colours.', lines: 15, pages: 604, available: true },
   { id: 'indopak_15', title: 'Indopak Mushaf (Naskh)', description: 'South Asian Naskh script, popular in Pakistan, India, Bangladesh and East Africa. Vector version coming soon.', lines: 15, pages: 610, available: false },

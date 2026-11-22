@@ -1805,3 +1805,20 @@ body:has(.fixed.inset-0.z-50) {
 .mushaf-svg g[data-type="text"][data-aya], .mushaf-v4-line span { transition: opacity 250ms ease; }
 /* The vector ayah markings stay on screen; the duplicate colour-font markings stay invisible. */
 .mushaf-v4-line span[data-mark] { opacity: 0 !important; }
+
+/* Madani 1421 vector pages: Tajweed classes are baked per letter by scripts/mushaf-builder. */
+.mushaf-svg .tj { fill: currentColor; }
+.mushaf-svg .mushaf-tj-on .tj-ham_wasl, .mushaf-svg .mushaf-tj-on .tj-slnt, .mushaf-svg .mushaf-tj-on .tj-laam_shamsiyah { fill: #aaaaaa; }
+.mushaf-svg .mushaf-tj-on .tj-madda_normal { fill: #537fff; }
+.mushaf-svg .mushaf-tj-on .tj-madda_permissible { fill: #4050ff; }
+.mushaf-svg .mushaf-tj-on .tj-madda_necessary { fill: #000ebc; }
+.mushaf-svg .mushaf-tj-on .tj-madda_obligatory_monfasel, .mushaf-svg .mushaf-tj-on .tj-madda_obligatory_mottasel { fill: #2144c1; }
+.mushaf-svg .mushaf-tj-on .tj-qalaqah { fill: #dd0008; }
+.mushaf-svg .mushaf-tj-on .tj-ikhafa_shafawi, .mushaf-svg .mushaf-tj-on .tj-ikhafa { fill: #9400a8; }
+.mushaf-svg .mushaf-tj-on .tj-iqlab { fill: #26bffd; }
+.mushaf-svg .mushaf-tj-on .tj-idgham_shafawi, .mushaf-svg .mushaf-tj-on .tj-idgham_ghunnah { fill: #169777; }
+.mushaf-svg .mushaf-tj-on .tj-idgham_wo_ghunnah, .mushaf-svg .mushaf-tj-on .tj-idgham_mutajanisayn, .mushaf-svg .mushaf-tj-on .tj-idgham_mutaqaribayn { fill: #169200; }
+.mushaf-svg .mushaf-tj-on .tj-ghunnah { fill: #ff7e1e; }
+.mushaf-paper-dark .mushaf-svg .mushaf-tj-on .tj-madda_necessary { fill: #6f7bff; }
+.mushaf-paper-dark .mushaf-svg .mushaf-tj-on .tj-madda_obligatory_monfasel, .mushaf-paper-dark .mushaf-svg .mushaf-tj-on .tj-madda_obligatory_mottasel { fill: #5f86ff; }
+.mushaf-paper-dark .mushaf-svg .mushaf-tj-on .tj-ham_wasl, .mushaf-paper-dark .mushaf-svg .mushaf-tj-on .tj-slnt, .mushaf-paper-dark .mushaf-svg .mushaf-tj-on .tj-laam_shamsiyah { fill: #777777; }

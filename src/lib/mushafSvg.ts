@@ -5,15 +5,19 @@
  */
 export const MUSHAF_SVG_CACHE = 'mushaf-svg-v1';
 const R2 = 'https://pub-8cc401943ebb49b7a5754805ddbf29ac.r2.dev';
-export const mushafSvgUrl = (n: number) => `${R2}/mushaf/svg/v1/${String(n).padStart(3, '0')}.svg`;
+export type SvgEdition = 'madani_1441' | 'madani_1421';
+/** R2 folder per vector edition; 1421 pages come from scripts/mushaf-builder. */
+const EDITION_PATH: Record<SvgEdition, string> = { madani_1441: 'mushaf/svg/v1', madani_1421: 'mushaf/svg/1421/v1' };
+export const mushafSvgUrl = (n: number, ed: SvgEdition = 'madani_1441') => `${R2}/${EDITION_PATH[ed]}/${String(n).padStart(3, '0')}.svg`;
 
-const mem = new Map<number, Promise<string>>();
+const mem = new Map<string, Promise<string>>();
 
-export function loadMushafSvg(n: number): Promise<string> {
-  let p = mem.get(n);
+export function loadMushafSvg(n: number, ed: SvgEdition = 'madani_1441'): Promise<string> {
+  const key = `${ed}:${n}`;
+  let p = mem.get(key);
   if (!p) {
     p = (async () => {
-      const url = mushafSvgUrl(n);
+      const url = mushafSvgUrl(n, ed);
       try {
         if (typeof caches !== 'undefined') {
           const c = await caches.open(MUSHAF_SVG_CACHE);
@@ -29,17 +33,17 @@ export function loadMushafSvg(n: number): Promise<string> {
       if (!res.ok) throw new Error(`SVG page ${n} failed`);
       return res.text();
     })();
-    p.catch(() => mem.delete(n));
-    mem.set(n, p);
-    if (mem.size > 12) mem.delete(mem.keys().next().value as number);
+    p.catch(() => mem.delete(key));
+    mem.set(key, p);
+    if (mem.size > 12) mem.delete(mem.keys().next().value as string);
   }
   return p;
 }
 
-export function prefetchMushafSvgs(center: number, radius = 2) {
+export function prefetchMushafSvgs(center: number, ed: SvgEdition = 'madani_1441', radius = 2) {
   for (let d = 1; d <= radius; d++) {
-    if (center + d <= 604) loadMushafSvg(center + d).catch(() => {});
-    if (center - d >= 1) loadMushafSvg(center - d).catch(() => {});
+    if (center + d <= 604) loadMushafSvg(center + d, ed).catch(() => {});
+    if (center - d >= 1) loadMushafSvg(center - d, ed).catch(() => {});
   }
 }
 

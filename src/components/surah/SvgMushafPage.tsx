@@ -1,10 +1,12 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import bannerSvg from '@/assets/surah-banner-madinah.svg?raw';
 import { loadChapterTajweed, paintTajweed, type ChapterTajweed } from '@/lib/svgTajweed';
-import { cropFromSvg, loadMushafSvg, measureAyahRects, prefetchMushafSvgs, type SvgAyahRect, type SvgCrop } from '@/lib/mushafSvg';
+import { cropFromSvg, loadMushafSvg, measureAyahRects, prefetchMushafSvgs, type SvgAyahRect, type SvgCrop, type SvgEdition } from '@/lib/mushafSvg';
 
 interface Props {
   page: number;
+  /** Which vector edition to load. 1421 pages carry built-in Tajweed classes. */
+  edition?: SvgEdition;
   onLoaded: (rects: SvgAyahRect[], crop: SvgCrop) => void;
   onError?: () => void;
   /** Colour letters by Tajweed rule, painted on the page's own vector letters. */
@@ -92,7 +94,7 @@ function compactOpening(svg: SVGSVGElement): number {
 }
 
 /** Renders one vector Mushaf page, cropped to its text block, in theme ink. */
-const SvgMushafPage: React.FC<Props> = ({ page, onLoaded, onError, tajweed = false, isWordHidden, onWordCounts }) => {
+const SvgMushafPage: React.FC<Props> = ({ page, edition = 'madani_1441', onLoaded, onError, tajweed = false, isWordHidden, onWordCounts }) => {
   const host = useRef<HTMLDivElement>(null);
   const [svg, setSvg] = useState<string | null>(null);
   const [tj, setTj] = useState<Record<number, ChapterTajweed> | null>(null);
@@ -101,21 +103,21 @@ const SvgMushafPage: React.FC<Props> = ({ page, onLoaded, onError, tajweed = fal
   useEffect(() => {
     let off = false;
     setSvg(null);
-    loadMushafSvg(page).then((t) => { if (!off) setSvg(t); }).catch(() => onError?.());
-    prefetchMushafSvgs(page);
+    loadMushafSvg(page, edition).then((t) => { if (!off) setSvg(t); }).catch(() => onError?.());
+    prefetchMushafSvgs(page, edition);
     return () => { off = true; };
-  }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [page, edition]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     setTj(null);
-    if (!tajweed || !svg) return;
+    if (!tajweed || !svg || edition === 'madani_1421') return;
     let off = false;
     const chapters = Array.from(new Set(Array.from(svg.matchAll(/data-surah="(\d+)"/g), (m) => Number(m[1])))).filter((n) => n >= 1 && n <= 114);
     Promise.all(chapters.map((c) => loadChapterTajweed(c).then((d) => [c, d] as const)))
       .then((pairs) => { if (!off) setTj(Object.fromEntries(pairs)); })
       .catch((e) => console.warn('Tajweed colours unavailable, showing plain page', e));
     return () => { off = true; };
-  }, [svg, tajweed]);
+  }, [svg, tajweed, edition]);
 
   useLayoutEffect(() => {
     if (!svg || !host.current) return;
@@ -141,8 +143,11 @@ const SvgMushafPage: React.FC<Props> = ({ page, onLoaded, onError, tajweed = fal
 
   useEffect(() => {
     const el = host.current?.querySelector('svg');
-    if (el) paintTajweed(el, tajweed ? tj : null);
-  }, [tj, tajweed, svg]);
+    if (!el) return;
+    // 1421 pages are built with per-letter .tj classes; colour them with CSS only.
+    if (edition === 'madani_1421') { el.classList.toggle('mushaf-tj-on', tajweed); return; }
+    paintTajweed(el, tajweed ? tj : null);
+  }, [tj, tajweed, svg, edition]);
 
   useEffect(() => { if (host.current) applyHidden(host.current, isWordHidden); }, [isWordHidden, svg]);
 

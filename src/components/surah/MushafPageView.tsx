@@ -542,8 +542,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           >
             {isVector ? (
               <SvgMushafPage
-                key={`svg-${page}`}
+                key={`svg-${mushafType}-${page}`}
                 page={page}
+                edition={mushafType === 'madani_1421' ? 'madani_1421' : 'madani_1441'}
                 tajweed={showTajweed}
                 isWordHidden={hideMode ? isWordHidden : undefined}
                 onWordCounts={setWordCounts}
