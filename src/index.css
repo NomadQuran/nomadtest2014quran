@@ -1822,3 +1822,13 @@ body:has(.fixed.inset-0.z-50) {
 .mushaf-paper-dark .mushaf-svg .mushaf-tj-on .tj-madda_necessary { fill: #6f7bff; }
 .mushaf-paper-dark .mushaf-svg .mushaf-tj-on .tj-madda_obligatory_monfasel, .mushaf-paper-dark .mushaf-svg .mushaf-tj-on .tj-madda_obligatory_mottasel { fill: #5f86ff; }
 .mushaf-paper-dark .mushaf-svg .mushaf-tj-on .tj-ham_wasl, .mushaf-paper-dark .mushaf-svg .mushaf-tj-on .tj-slnt, .mushaf-paper-dark .mushaf-svg .mushaf-tj-on .tj-laam_shamsiyah { fill: #777777; }
+
+/* Madani 1421 ink: glyphs are <use> clones filled with currentColor, so set color per paper. */
+.mushaf-svg svg[data-edition="madani_1421"] { color: hsl(30 25% 8%); }
+.mushaf-svg svg[data-edition="madani_1421"] use { fill: currentColor; }
+.mushaf-svg svg[data-edition="madani_1421"] [data-type="aya-mark"] { color: hsl(150 45% 28%); }
+.mushaf-paper-white .mushaf-svg svg[data-edition="madani_1421"] { color: #000000; }
+.mushaf-paper-white .mushaf-svg svg[data-edition="madani_1421"] [data-type="aya-mark"] { color: hsl(150 55% 24%); }
+.mushaf-paper-sepia .mushaf-svg svg[data-edition="madani_1421"] { color: hsl(28 35% 12%); }
+.mushaf-paper-dark .mushaf-svg svg[data-edition="madani_1421"] { color: hsl(40 30% 92%); }
+.mushaf-paper-dark .mushaf-svg svg[data-edition="madani_1421"] [data-type="aya-mark"] { color: hsl(150 45% 60%); }
