@@ -1832,3 +1832,12 @@ body:has(.fixed.inset-0.z-50) {
 .mushaf-paper-sepia .mushaf-svg svg[data-edition="madani_1421"] { color: hsl(28 35% 12%); }
 .mushaf-paper-dark .mushaf-svg svg[data-edition="madani_1421"] { color: hsl(40 30% 92%); }
 .mushaf-paper-dark .mushaf-svg svg[data-edition="madani_1421"] [data-type="aya-mark"] { color: hsl(150 45% 60%); }
+
+/* Madani 1421 drawn with King Fahd per-page fonts (QcfMushafPage). */
+.mushaf-qcf { color: #000; font-feature-settings: normal; }
+.mushaf-paper-sepia .mushaf-qcf { color: hsl(28 35% 12%); }
+.mushaf-paper-dark .mushaf-qcf { color: hsl(40 30% 92%); }
+.mushaf-qcf-banner { filter: grayscale(1) contrast(1.8) brightness(0.9); }
+.mushaf-paper-dark .mushaf-qcf-banner { filter: grayscale(1) invert(1) contrast(1.4); }
+.mushaf-qcf-title { line-height: 1; }
+.mushaf-qcf span[data-aya] { transition: opacity 250ms ease; }

@@ -19,6 +19,7 @@ import RangePlayerControls, { type RangeEndAtPreset } from './RangePlayerControl
 import MushafRangePanel from './MushafRangePanel';
 import { mushafPageUrl, prefetchMushafPages } from '@/lib/mushafPageCache';
 import SvgMushafPage from './SvgMushafPage';
+import QcfMushafPage from './QcfMushafPage';
 import { hizbOfPage } from '@/data/pageHizb';
 import MushafTypeSheet from '@/components/settings/MushafTypeSheet';
 import { getShowTajweed, getMushafType, getMushafPaper, MUSHAF_SETTINGS_EVENT } from '@/lib/mushafCatalog';
@@ -540,7 +541,20 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               slideDir === 'prev' && 'mushaf-slide-next',
             )}
           >
-            {isVector ? (
+            {isVector && mushafType === 'madani_1421' ? (
+              <QcfMushafPage
+                key={`qcf-${page}-${showTajweed}`}
+                page={page}
+                tajweed={showTajweed}
+                isWordHidden={hideMode ? isWordHidden : undefined}
+                onWordCounts={setWordCounts}
+                onLoaded={(rects, crop) => {
+                  setSvgRatio(crop.w / crop.h);
+                  setAnnotations(rects as DBAnnotation[]);
+                  setLoaded(true);
+                }}
+              />
+            ) : isVector ? (
               <SvgMushafPage
                 key={`svg-${mushafType}-${page}`}
                 page={page}
