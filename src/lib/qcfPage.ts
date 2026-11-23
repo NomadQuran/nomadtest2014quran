@@ -91,7 +91,7 @@ export function headerSlots(lines: QcfLines, total = 15, page = 3): Record<numbe
   let l = total; const tail: number[] = [];
   while (l >= 1 && !lines[l] && !out[l]) tail.unshift(l--);
   if (page > 2 && tail.length && l >= 1) {
-    const last = lines[l]?.at(-1); const s = last ? last.s + 1 : 0;
+    const last = lines[l]?.[lines[l].length - 1]; const s = last ? last.s + 1 : 0;
     if (s >= 2 && s <= 114) { out[tail[0]] = { kind: 'surah-name', s }; if (tail[1] && s !== 9) out[tail[1]] = { kind: 'bismillah', s }; }
   }
   return out;
