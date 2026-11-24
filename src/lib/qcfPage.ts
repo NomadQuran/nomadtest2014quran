@@ -18,10 +18,22 @@ const pages = new Map<number, Promise<QcfLines>>();
 
 export const qcfFamily = (p: number, tj: boolean) => `qcf-p${p}-${tj ? 'v4' : 'v2'}`;
 
-function registerDarkPalette(fam: string) {
+/** Quran.com's published V4 palettes, unchanged from the font's CPAL table.
+ * Source: quran/quran.com-frontend-next, src/components/Verse/TajweedFontPalettes.tsx.
+ * All three include grey hamzat al-wasl; none is a verified Tarteel-native palette.
+ */
+function registerPalettes(fam: string) {
   let el = document.getElementById('qcf-palettes');
   if (!el) { el = document.createElement('style'); el.id = 'qcf-palettes'; document.head.appendChild(el); }
-  if (!el.textContent?.includes(`'${fam}'`)) el.textContent += `\n@font-palette-values --${fam}-dark { font-family: '${fam}'; base-palette: 1; }\n.mushaf-paper-dark [data-fam='${fam}'] { font-palette: --${fam}-dark; }`;
+  if (el.textContent?.includes(`'${fam}'`)) return;
+  el.textContent += `
+@font-palette-values --${fam}-light { font-family: '${fam}'; base-palette: 0; }
+@font-palette-values --${fam}-sepia { font-family: '${fam}'; base-palette: 2; }
+@font-palette-values --${fam}-dark { font-family: '${fam}'; base-palette: 1; }
+.mushaf-paper-white [data-fam='${fam}'] { font-palette: --${fam}-light; }
+.mushaf-paper-sepia [data-fam='${fam}'] { font-palette: --${fam}-sepia; }
+.mushaf-paper-dark [data-fam='${fam}'] { font-palette: --${fam}-dark; }
+`;
 }
 
 export function loadQcfFont(p: number, tj: boolean): Promise<string> {
@@ -34,7 +46,7 @@ export function loadQcfFont(p: number, tj: boolean): Promise<string> {
       try {
         const face = new FontFace(fam, `url('${url}')`, { display: 'block' });
         await face.load(); document.fonts.add(face);
-        if (tj) registerDarkPalette(fam);
+        if (tj) registerPalettes(fam);
         return fam;
       } catch (e) { err = e; }
     }

@@ -25,7 +25,7 @@ export const MUSHAF_SETTINGS_EVENT = 'mushaf-settings-changed';
 export function getMushafType(): MushafType {
   const v = localStorage.getItem(TYPE_KEY) as MushafType | null;
   const ed = MUSHAF_EDITIONS.find((e) => e.id === v);
-  return ed?.available ? ed.id : 'madani_1441';
+  return ed?.available ? ed.id : 'madani_1421';
 }
 export function setMushafType(t: MushafType) {
   localStorage.setItem(TYPE_KEY, t);

@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Verify Madani 1421 official font/glyph pairing and published palette definitions
+- [x] Apply Quran.com's unmodified light/sepia/dark font palettes without manual glyph recoloring; default new selections to 1421
+- [x] Check pages 587 and 589 in the live Mushaf viewer (phone/desktop, all paper palettes, plain toggle)
+- [ ] Match the supplied Tarteel screenshot exactly. Blocker: its native palette/source is not verified; every embedded V4 Tajweed palette keeps wasla grey and colored ornaments, contrary to the earlier claim. No custom recoloring was applied.
+
 - [x] Mirror missing Sheikh Umal lessons 209 and 223 to R2
 - [x] Audit all 250 recordings (250 public audio files verified), restore verified missing ranges, and expose every lesson in the selector
 - [x] Test Tafsir lookup and actual playback in Nomad (209 and 223 playing successfully)
