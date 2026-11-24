@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Use official calligraphic glyphs for ayah cards in both modes, with no plain-font fallback
+- [ ] Verify ayah-card monochrome/Tajweed switching and font-load failure states
+
 - [x] Verify Madani 1421 official font/glyph pairing and published palette definitions
 - [x] Apply Quran.com's unmodified light/sepia/dark font palettes without manual glyph recoloring; default new selections to 1421
 - [x] Check pages 587 and 589 in the live Mushaf viewer (phone/desktop, all paper palettes, plain toggle)

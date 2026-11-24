@@ -30,9 +30,9 @@ function registerPalettes(fam: string) {
 @font-palette-values --${fam}-light { font-family: '${fam}'; base-palette: 0; }
 @font-palette-values --${fam}-sepia { font-family: '${fam}'; base-palette: 2; }
 @font-palette-values --${fam}-dark { font-family: '${fam}'; base-palette: 1; }
-.mushaf-paper-white [data-fam='${fam}'] { font-palette: --${fam}-light; }
-.mushaf-paper-sepia [data-fam='${fam}'] { font-palette: --${fam}-sepia; }
-.mushaf-paper-dark [data-fam='${fam}'] { font-palette: --${fam}-dark; }
+.mushaf-paper-white [data-fam='${fam}'], [data-fam='${fam}'][data-palette='light'] { font-palette: --${fam}-light; }
+.mushaf-paper-sepia [data-fam='${fam}'], [data-fam='${fam}'][data-palette='sepia'] { font-palette: --${fam}-sepia; }
+.mushaf-paper-dark [data-fam='${fam}'], [data-fam='${fam}'][data-palette='dark'] { font-palette: --${fam}-dark; }
 `;
 }
 

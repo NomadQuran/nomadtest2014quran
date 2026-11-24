@@ -1,12 +1,11 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Play, Pause, Bookmark, CheckCircle2, Share2, BookOpen } from 'lucide-react';
 import { toPng, getFontEmbedCSS } from 'html-to-image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { incrementDailyChallengeProgress } from '@/data/dailyChallenges';
-import { applyTajweedMode } from '@/lib/tajweedRender';
-import { useTajweedFontVersion } from '@/hooks/useTajweedRender';
+import QcfAyahText from './QcfAyahText';
 import ShareAyahDialog from './ShareAyahDialog';
 import UmalTafsirSheet from './UmalTafsirSheet';
 
@@ -213,23 +212,6 @@ const AyahCard: React.FC<AyahCardProps> = ({
   // Use props instead of DOM reads (lifted to parent)
   const isSolidOverride = solidWhiteCard || solidBeigeCard;
   const solidColor = solidWhiteCard ? '#ffffff' : solidBeigeCard ? '#e8dcc8' : undefined;
-  const effectivePlainArabicFontSize = useTajweed && !isTajweed ? tajweedFontSize : arabicFontSize;
-  const effectiveTajweedFontSizeRem = `${2.1 * tajweedFontSize}rem`;
-  const isFatihaBismillah = surahNumber === 1 && ayahNumber === 1;
-
-  // Tajweed font variant selection:
-  // - Light toggle (default) → COLRv1 from quran.com (mustard/red/blue palette).
-  // - Dark toggle → COLRv2 dark palette.
-  // - Solid white/beige cards always force the Light (COLRv1) palette
-  //   regardless of the tajweedColorMode setting, so colors stay legible on a
-  //   bright background.
-  // Routed through the centralized applyTajweedMode helper so every Quranic
-  // ayah in the app uses the same render pipeline.
-  const tajweedFontVersion = useTajweedFontVersion();
-  const tajweedHtml = useMemo(() => {
-    if (!isTajweed || !useTajweed) return arabicText;
-    return applyTajweedMode(arabicText, surahNumber, tajweedColorMode, { forceLight: isSolidOverride });
-  }, [isTajweed, useTajweed, arabicText, surahNumber, tajweedColorMode, isSolidOverride, tajweedFontVersion]);
 
   // Staggered fade-in caused visible "cards popping in" stutter on surah open,
   // especially with content-visibility reflow + backdrop-blur. Disable it.
@@ -382,32 +364,10 @@ const AyahCard: React.FC<AyahCardProps> = ({
       )}
 
       {/* Arabic text */}
-      {(isTajweed && useTajweed) ? (
-        <p
-          className={cn("tajweed-text text-center", !hideActions && "mb-4")}
-          style={{
-            fontSize: isFatihaBismillah
-              ? `min(${effectiveTajweedFontSizeRem}, 8vw)`
-              : effectiveTajweedFontSizeRem,
-            lineHeight: isFatihaBismillah ? '2.4' : '2.8',
-            maxWidth: '100%',
-            whiteSpace: isFatihaBismillah ? 'nowrap' : 'normal',
-            overflow: 'visible',
-          }}
-          dir="rtl"
-          dangerouslySetInnerHTML={{ __html: tajweedHtml }}
-        />
-      ) : (
-        <p 
-          className={cn("arabic-text leading-loose text-right", !hideActions && "mb-4")}
-          style={{ 
-            color: isSolidOverride ? '#1a1a1a' : 'hsl(var(--surah-theme-ayah-arabic, var(--custom-arabic-text)) / var(--surah-theme-ayah-arabic-a, 1))',
-            fontSize: `${2 * effectivePlainArabicFontSize}rem`,
-          }}
-        >
-          {arabicText}
-        </p>
-      )}
+      <QcfAyahText surah={surahNumber} ayah={ayahNumber} tajweed={useTajweed}
+        palette={solidWhiteCard ? 'light' : solidBeigeCard ? 'sepia' : tajweedColorMode}
+        fontSize={useTajweed ? tajweedFontSize : arabicFontSize}
+        solid={isSolidOverride} className={!hideActions ? 'mb-4' : undefined} />
 
       {/* Transliteration */}
       {showTransliteration && transliteration && (

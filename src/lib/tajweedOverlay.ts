@@ -204,8 +204,11 @@ async function saveToStorage(surahNumber: number, verses: QcfVerse[]): Promise<v
  * Fetch QCF V4 word-level data for an entire surah from Quran.com API v4.
  * Uses mushaf=19 which returns code_v2 glyph codes for QCF V4 color fonts.
  */
-async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
-  if (qcfCache.has(surahNumber)) return qcfCache.get(surahNumber)!;
+export async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
+  const cached = qcfCache.get(surahNumber);
+  if (cached) return cached;
+  const pending = qcfFetchPromises.get(surahNumber);
+  if (pending) return pending;
   
   // Check persistent storage first
   const stored = await loadFromStorage(surahNumber);
@@ -214,7 +217,8 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
     return stored;
   }
   
-  if (qcfFetchPromises.has(surahNumber)) return qcfFetchPromises.get(surahNumber)!;
+  const existing = qcfFetchPromises.get(surahNumber);
+  if (existing) return existing;
 
   const promise = (async () => {
     try {
@@ -235,7 +239,7 @@ async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | null> {
           allVerses.push({
             verse_number: verse.verse_number,
             words: (verse.words || []).map((w: any) => ({
-              code_v2: w.code_v2 || w.text || '',
+              code_v2: w.code_v2 || '',
               page_number: w.page_number,
               char_type_name: w.char_type_name,
               text_qpc_hafs: w.text_qpc_hafs,

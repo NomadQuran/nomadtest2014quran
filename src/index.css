@@ -1383,6 +1383,15 @@ html, body {
   }
 
   /* QCF V4 per-page color font words */
+  .qcf-ayah-text {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 2.8;
+    color: hsl(var(--surah-theme-ayah-arabic, var(--custom-arabic-text)) / var(--surah-theme-ayah-arabic-a, 1));
+  }
+
+  .qcf-ayah-text[data-solid="true"] { color: inherit; }
+
   .qcf-word {
     display: inline;
     font-size: inherit;
