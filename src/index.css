@@ -1846,13 +1846,13 @@ body:has(.fixed.inset-0.z-50) {
 .mushaf-qcf { color: #000; font-feature-settings: normal; }
 .mushaf-paper-sepia .mushaf-qcf { color: hsl(28 35% 12%); }
 .mushaf-paper-dark .mushaf-qcf { color: hsl(40 30% 92%); }
-.mushaf-qcf-banner { filter: grayscale(1) contrast(1.8) brightness(0.9); }
-.mushaf-paper-dark .mushaf-qcf-banner { filter: grayscale(1) invert(1) contrast(1.4); }
+.mushaf-qcf-banner { color: inherit; }
+.mushaf-qcf-banner svg, .mushaf-qcf-frame svg, .mushaf-qcf-bism svg { display: block; }
 .mushaf-qcf-title { line-height: 1; }
 .mushaf-qcf span[data-aya] { transition: opacity 250ms ease; }
 
 /* Madani 1421 printed-page furniture: double-rule frame, running head, page number. */
-.mushaf-qcf-frame { border: 2px solid currentColor; outline: 1px solid currentColor; outline-offset: 3px; border-radius: 2px; opacity: .75; }
+.mushaf-qcf-frame { opacity: .9; }
 .mushaf-qcf-sheet { color: #1d3b2a; }
 .mushaf-paper-sepia .mushaf-qcf-sheet { color: hsl(28 40% 25%); }
 .mushaf-paper-dark .mushaf-qcf-sheet { color: hsl(40 25% 75%); }
