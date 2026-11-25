@@ -521,7 +521,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             maxWidth: '100%',
           }}
         >
-          {isVector && loaded && (
+          {isVector && loaded && mushafType !== 'madani_1421' && (
             <>
               <div className="mushaf-page-meta absolute left-0 right-0 -top-6 flex items-center justify-between px-1 text-[11px] font-medium pointer-events-none">
                 <span>{surah?.englishName ?? ''}</span>

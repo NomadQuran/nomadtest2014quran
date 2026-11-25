@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import bannerSvg from '@/assets/surah-banner-madinah.svg?raw';
 import { surahMap } from '@/data/surahs';
+import { juzOfPage, hizbOfPage } from '@/data/pageHizb';
 import { headerSlots, loadQcfFont, loadQcfLines, prefetchQcf, type QcfLines } from '@/lib/qcfPage';
 import type { SvgAyahRect, SvgCrop } from '@/lib/mushafSvg';
 
@@ -14,10 +15,13 @@ interface Props {
 }
 
 const W = 400, H = 640, LINES = 15;
+const AR = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+const JUZ_AR = ['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون','الحادي والعشرون','الثاني والعشرون','الثالث والعشرون','الرابع والعشرون','الخامس والعشرون','السادس والعشرون','السابع والعشرون','الثامن والعشرون','التاسع والعشرون','الثلاثون'];
 const bannerUrl = `data:image/svg+xml;utf8,${encodeURIComponent(bannerSvg)}`;
 
 /** Madani 1421 page drawn with the King Fahd per-page fonts: one calligraphic glyph per word. */
 const QcfMushafPage: React.FC<Props> = ({ page, tajweed = true, onLoaded, onError, isWordHidden, onWordCounts }) => {
+  const outer = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<{ lines: QcfLines; fam: string } | null>(null);
   const [fs, setFs] = useState(0);
@@ -48,31 +52,38 @@ const QcfMushafPage: React.FC<Props> = ({ page, tajweed = true, onLoaded, onErro
 
   useLayoutEffect(() => {
     const el = host.current; if (!el || !data || !fs) return;
-    const r0 = el.getBoundingClientRect();
+    if (!outer.current) return;
     const boxes = new Map<string, { s: number; a: number; x1: number; y1: number; x2: number; y2: number }>();
     const counts: Record<string, number> = {};
     el.querySelectorAll<HTMLElement>('[data-aya]').forEach((w) => {
       const s = Number(w.dataset.surah), a = Number(w.dataset.aya), k = `${s}:${a}:${w.dataset.line}`;
       if (w.dataset.word) counts[`${s}:${a}`] = Math.max(counts[`${s}:${a}`] ?? 0, Number(w.dataset.word));
       const b = w.getBoundingClientRect();
-      const x1 = b.left - r0.left, x2 = b.right - r0.left;
-      const ln = Number(w.dataset.line); const y1 = ((ln - 1) / LINES) * r0.height, y2 = (ln / LINES) * r0.height;
+      const ox = outer.current!.getBoundingClientRect(); const x1 = b.left - ox.left, x2 = b.right - ox.left;
+      const o = outer.current!.getBoundingClientRect(); const lr = w.parentElement!.getBoundingClientRect(); const y1 = lr.top - o.top, y2 = lr.bottom - o.top;
       const c = boxes.get(k);
       if (!c) boxes.set(k, { s, a, x1, y1, x2, y2 }); else { c.x1 = Math.min(c.x1, x1); c.x2 = Math.max(c.x2, x2); }
     });
     const rects: SvgAyahRect[] = [];
-    boxes.forEach((b, k) => rects.push({ id: `qcf-${k}`, surah: b.s, ayah: b.a, x: (b.x1 / r0.width) * 100, y: (b.y1 / r0.height) * 100, width: ((b.x2 - b.x1) / r0.width) * 100, height: ((b.y2 - b.y1) / r0.height) * 100 }));
+    boxes.forEach((b, k) => { const O = outer.current!.getBoundingClientRect(); rects.push({ id: `qcf-${k}`, surah: b.s, ayah: b.a, x: (b.x1 / O.width) * 100, y: (b.y1 / O.height) * 100, width: ((b.x2 - b.x1) / O.width) * 100, height: ((b.y2 - b.y1) / O.height) * 100 }); });
     cb.current(rects, { x: 0, y: 0, w: W, h: H });
     onWordCounts?.(counts);
   }, [data, fs]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!data) return <div ref={host} className="absolute inset-0" />;
+  if (!data) return <div ref={outer} className="absolute inset-0"><div ref={host} className="absolute inset-0" /></div>;
   const { lines, fam } = data;
   const slots = headerSlots(lines, LINES, page);
   const opening = page <= 2;
 
   return (
-    <div ref={host} aria-hidden data-fam={fam} className="mushaf-qcf absolute inset-0 select-none pointer-events-none" style={{ fontFamily: `'${fam}'`, fontSize: fs || 100, visibility: fs ? 'visible' : 'hidden' }}>
+    <div ref={outer} className="mushaf-qcf-sheet absolute inset-0 select-none pointer-events-none" dir="rtl">
+      <div className="mushaf-qcf-head absolute inset-x-[5%] top-0 h-[5%] flex items-center justify-between font-dua">
+        <span>سُورَةُ {surahMap.get(lines[Object.keys(lines).map(Number).sort((a, b) => a - b)[0]]?.[0]?.s ?? 1)?.name ?? ''}</span>
+        <span>الجزء {JUZ_AR[juzOfPage(page)]} · الحزب {AR(hizbOfPage(page))}</span>
+      </div>
+      <div className="mushaf-qcf-frame absolute inset-x-[1.5%] top-[5%] bottom-[5%]" />
+      <div className="mushaf-qcf-foot absolute inset-x-0 bottom-0 h-[5%] flex items-center justify-center font-dua"><span className="mushaf-qcf-pnum">{AR(page)}</span></div>
+    <div ref={host} aria-hidden data-fam={fam} className="mushaf-qcf absolute inset-x-[4.5%] top-[7%] bottom-[7%] select-none pointer-events-none" style={{ fontFamily: `'${fam}'`, fontSize: fs || 100, visibility: fs ? 'visible' : 'hidden' }}>
       {Array.from({ length: LINES }, (_, i) => {
         const ln = i + 1, top = `${(i / LINES) * 100}%`, h = `${100 / LINES}%`;
         const slot = slots[ln];
@@ -104,6 +115,7 @@ const QcfMushafPage: React.FC<Props> = ({ page, tajweed = true, onLoaded, onErro
           </div>
         );
       })}
+    </div>
     </div>
   );
 };

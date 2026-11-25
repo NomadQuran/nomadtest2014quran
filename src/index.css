@@ -1850,3 +1850,11 @@ body:has(.fixed.inset-0.z-50) {
 .mushaf-paper-dark .mushaf-qcf-banner { filter: grayscale(1) invert(1) contrast(1.4); }
 .mushaf-qcf-title { line-height: 1; }
 .mushaf-qcf span[data-aya] { transition: opacity 250ms ease; }
+
+/* Madani 1421 printed-page furniture: double-rule frame, running head, page number. */
+.mushaf-qcf-frame { border: 2px solid currentColor; outline: 1px solid currentColor; outline-offset: 3px; border-radius: 2px; opacity: .75; }
+.mushaf-qcf-sheet { color: #1d3b2a; }
+.mushaf-paper-sepia .mushaf-qcf-sheet { color: hsl(28 40% 25%); }
+.mushaf-paper-dark .mushaf-qcf-sheet { color: hsl(40 25% 75%); }
+.mushaf-qcf-head, .mushaf-qcf-foot { font-size: clamp(10px, 3.2vw, 15px); line-height: 1; }
+.mushaf-qcf-pnum { padding: 0 .9em; border-inline: 1px solid currentColor; border-radius: 999px; }
