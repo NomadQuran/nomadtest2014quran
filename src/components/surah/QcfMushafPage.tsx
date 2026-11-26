@@ -1,5 +1,4 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import frameSvg from '@/assets/mushaf-frame-madinah.svg?raw';
 import cartoucheSvg from '@/assets/surah-cartouche-madinah.svg?raw';
 import bismillahSvg from '@/assets/bismillah-madinah.svg?raw';
 import suraNamesFont from '@/assets/sura_names.woff2.asset.json';
@@ -17,19 +16,17 @@ interface Props {
   onWordCounts?: (counts: Record<string, number>) => void;
 }
 
-const W = 400, H = 640, LINES = 15;
+const W = 400, H = 740, LINES = 15;
 const AR = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
 const JUZ_AR = ['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون','الحادي والعشرون','الثاني والعشرون','الثالث والعشرون','الرابع والعشرون','الخامس والعشرون','السادس والعشرون','السابع والعشرون','الثامن والعشرون','التاسع والعشرون','الثلاثون'];
 const fill = (svg: string) => svg.replace('<svg ', '<svg preserveAspectRatio="none" width="100%" height="100%" ');
-const FRAME = fill(frameSvg), CARTOUCHE = fill(cartoucheSvg);
+const CARTOUCHE = fill(cartoucheSvg);
 const BISM = bismillahSvg.replace(/<svg ([^>]*?)width="[^"]*" height="[^"]*"/, '<svg $1width="100%" height="100%"');
 if (typeof document !== 'undefined' && !document.getElementById('sura-names-font')) {
   const st = document.createElement('style'); st.id = 'sura-names-font';
   st.textContent = `@font-face{font-family:'SuraNames';src:url('${suraNamesFont.url}') format('woff2');font-display:block}`;
   document.head.appendChild(st);
 }
-// Inner text slot of the official Medina frame (viewBox 69.084×100, slot 9.338,9.338 50.408×81.233).
-const SLOT = { l: 9.3382 / 69.084, t: 9.3382 / 100, w: 50.408 / 69.084, h: 81.233 / 100 };
 
 /** Madani 1421 page drawn with the King Fahd per-page fonts: one calligraphic glyph per word. */
 const QcfMushafPage: React.FC<Props> = ({ page, tajweed = true, onLoaded, onError, isWordHidden, onWordCounts }) => {
@@ -93,9 +90,8 @@ const QcfMushafPage: React.FC<Props> = ({ page, tajweed = true, onLoaded, onErro
         <span>سُورَةُ {surahMap.get(lines[Object.keys(lines).map(Number).sort((a, b) => a - b)[0]]?.[0]?.s ?? 1)?.name ?? ''}</span>
         <span>الجزء {JUZ_AR[juzOfPage(page)]} · الحزب {AR(hizbOfPage(page))}</span>
       </div>
-      <div className="mushaf-qcf-frame absolute inset-x-[1.5%] top-[5%] bottom-[5%]" dangerouslySetInnerHTML={{ __html: FRAME }} />
       <div className="mushaf-qcf-foot absolute inset-x-0 bottom-0 h-[5%] flex items-center justify-center font-dua"><span className="mushaf-qcf-pnum">{AR(page)}</span></div>
-    <div ref={host} aria-hidden data-fam={fam} className="mushaf-qcf absolute select-none pointer-events-none" style={{ left: `${1.5 + 97 * SLOT.l}%`, width: `${97 * SLOT.w}%`, top: `${5 + 90 * SLOT.t}%`, height: `${90 * SLOT.h}%`, fontFamily: `'${fam}'`, fontSize: fs || 100, visibility: fs ? 'visible' : 'hidden' }}>
+    <div ref={host} aria-hidden data-fam={fam} className="mushaf-qcf absolute select-none pointer-events-none" style={{ left: '1%', width: '98%', top: '5%', height: '90%', fontFamily: `'${fam}'`, fontSize: fs || 100, visibility: fs ? 'visible' : 'hidden' }}>
       {Array.from({ length: LINES }, (_, i) => {
         const ln = i + 1, top = `${(i / LINES) * 100}%`, h = `${100 / LINES}%`;
         const slot = slots[ln];
