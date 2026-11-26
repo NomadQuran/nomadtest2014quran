@@ -105,10 +105,10 @@ const QcfMushafPage: React.FC<Props> = ({ page, tajweed = true, onLoaded, onErro
               {slot.kind === 'surah-name' ? (
                 <div className="relative w-full h-[92%] flex items-center justify-center">
                   <div className="mushaf-qcf-banner absolute inset-0" dangerouslySetInnerHTML={{ __html: CARTOUCHE }} />
-                  <span className="mushaf-qcf-title relative" style={{ fontFamily: "'SuraNames'", fontSize: (fs || 100) * 0.9 }} aria-label={`سورة ${surahMap.get(slot.s)?.name ?? ''}`}>{String(slot.s).padStart(3, '0')}</span>
+                  <span className="mushaf-qcf-title relative" style={{ fontFamily: "'SuraNames'", fontSize: (fs || 100) * 1.6, lineHeight: 1 }} aria-label={`سورة ${surahMap.get(slot.s)?.name ?? ''}`}>{String(slot.s).padStart(3, '0')}</span>
                 </div>
               ) : (
-                <div className="mushaf-qcf-bism h-[80%] w-[60%]" aria-label="بسم الله الرحمن الرحيم" dangerouslySetInnerHTML={{ __html: BISM }} />
+                <div className="mushaf-qcf-bism h-[92%] w-[66%]" aria-label="بسم الله الرحمن الرحيم" dangerouslySetInnerHTML={{ __html: BISM }} />
               )}
             </div>
           );
