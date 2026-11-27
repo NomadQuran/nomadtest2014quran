@@ -502,6 +502,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
         <div
           className={cn('relative overflow-visible', !isVector && 'bg-[#fbf5e6]')}
           style={{
+            ...(isVector && mushafType === 'madani_1421' ? {
+              // Live-font page fills the screen like a printed phone Mushaf; the bars overlay it.
+              height: 'calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 12px)',
+              width: 'min(calc(100vw - 8px), calc((100dvh - 12px) * 0.62))',
+            } : {
             aspectRatio: isVector ? String(svgRatio) : aspectRatioFor(),
             // Fit the entire mushaf page within the viewport in both
             // portrait and landscape. The page's intrinsic ratio is
@@ -517,6 +522,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               // Vector pages: width-first, edge-to-edge with ~10px gutters.
               ? `min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px), calc((100vw - 20px) * ${1 / svgRatio}))`
               : `min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px), calc(100vw * ${1890 / 1340}))`,
+            }),
             maxHeight: '100%',
             maxWidth: '100%',
           }}

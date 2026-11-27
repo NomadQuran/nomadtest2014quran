@@ -1,6 +1,6 @@
 // @ts-ignore -- Bun runs tests; the application's TS config excludes Bun ambient types.
 import { afterAll, describe, expect, test } from 'bun:test';
-import { loadQcfLines } from './qcfPage';
+import { isCenteredLine, loadQcfLines } from './qcfPage';
 import { getMushafType } from './mushafCatalog';
 
 const originalFetch = globalThis.fetch;
@@ -17,6 +17,13 @@ afterAll(() => {
 });
 
 describe('official Madani glyph data', () => {
+  test('centres only the printed short closing lines, e.g. page 603 lines 10 and 15', () => {
+    expect(isCenteredLine(603, 10)).toBe(true);
+    expect(isCenteredLine(603, 15)).toBe(true);
+    expect(isCenteredLine(603, 9)).toBe(false);
+    expect(isCenteredLine(1, 4)).toBe(true);
+    expect(isCenteredLine(50, 15)).toBe(false);
+  });
   test('Madani 1421 is the default without replacing an explicitly selected 1441', () => {
     expect(getMushafType()).toBe('madani_1421');
     storage.set('mushaf_type', 'madani_1441');

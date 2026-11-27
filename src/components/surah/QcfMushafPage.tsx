@@ -4,7 +4,7 @@ import bismillahSvg from '@/assets/bismillah-madinah.svg?raw';
 import suraNamesFont from '@/assets/sura_names.woff2.asset.json';
 import { surahMap } from '@/data/surahs';
 import { juzOfPage, hizbOfPage } from '@/data/pageHizb';
-import { headerSlots, loadQcfFont, loadQcfLines, prefetchQcf, type QcfLines } from '@/lib/qcfPage';
+import { headerSlots, isCenteredLine, loadQcfFont, loadQcfLines, prefetchQcf, type QcfLines } from '@/lib/qcfPage';
 import type { SvgAyahRect, SvgCrop } from '@/lib/mushafSvg';
 
 interface Props {
@@ -110,9 +110,9 @@ const QcfMushafPage: React.FC<Props> = ({ page, tajweed = true, onLoaded, onErro
           );
         }
         const words = lines[ln]; if (!words) return null;
-        const full = !opening && words.length > 3;
+        const full = !isCenteredLine(page, ln);
         return (
-          <div key={ln} dir="rtl" className="absolute inset-x-0 flex items-center whitespace-nowrap leading-none" style={{ top, height: h, justifyContent: full ? 'space-between' : 'center', gap: full ? 0 : '0.08em' }}>
+          <div key={ln} dir="rtl" className="absolute inset-x-0 flex items-center whitespace-nowrap leading-none" style={{ top, height: h, justifyContent: full ? 'space-between' : 'center', gap: full ? 0 : '0.12em' }}>
             {!fs && <span data-measure className="absolute opacity-0 whitespace-nowrap" style={{ right: 0 }}>{words.map((w) => w.code).join('')}</span>}
             {words.map((w, j) => {
               const hidden = !w.end && !!isWordHidden?.(w.s, w.a, w.pos);

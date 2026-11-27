@@ -88,6 +88,16 @@ export function prefetchQcf(p: number, tj: boolean) {
   for (const n of [p + 1, p - 1]) if (n >= 1 && n <= 604) { loadQcfLines(n).catch(() => {}); loadQcfFont(n, tj).catch(() => {}); }
 }
 
+/** Lines the printed Madani Mushaf centres with natural word spacing instead of justifying.
+ * Source: quran/quran.com-frontend-next, src/components/Verse/pageUtils.ts. */
+const CENTER_PAGES = [1, 2];
+const CENTER_LINES: Record<number, number[]> = {
+  255: [2], 528: [9], 534: [6], 545: [6], 586: [1], 593: [2], 594: [5],
+  600: [10], 602: [5, 15], 603: [10, 15], 604: [4, 9, 14, 15],
+};
+export const isCenteredLine = (page: number, line: number) =>
+  CENTER_PAGES.includes(page) || (CENTER_LINES[page]?.includes(line) ?? false);
+
 /** Empty line slots before an ayah-1 line hold the surah title and Bismillah. */
 export function headerSlots(lines: QcfLines, total = 15, page = 3): Record<number, { kind: 'surah-name' | 'bismillah'; s: number }> {
   const out: Record<number, { kind: 'surah-name' | 'bismillah'; s: number }> = {};
