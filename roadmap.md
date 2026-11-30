@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Save and integrate DigitalKhatt's actual letter-stretching/shaping algorithm
+- [ ] Replace Madani 1421 text with shaped New Madina pages, preserving ayah interactions
+- [ ] Verify page 604 against the supplied Tarteel reference and test mobile/desktop rendering
+
 - [ ] Use official calligraphic glyphs for ayah cards in both modes, with no plain-font fallback
 - [ ] Verify ayah-card monochrome/Tajweed switching and font-load failure states
 
