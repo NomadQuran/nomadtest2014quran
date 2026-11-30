@@ -16,6 +16,11 @@ Tarteel's Mushaf text uses DigitalKhatt's New Madina typeface and justification.
 ## Licences
 See `LICENSE-*` files (MIT code, SIL OFL font). Keep attribution when shipping.
 
-## Next step
-Port `page_view.ts` + `qurantext.service.ts` logic to a React page renderer, load the
-woff2 from the app, and compare page 604 with the Tarteel screenshot.
+## Pre-shaped New Madina pages
+- `fonts/DigitalKhattNewMadina-HB.otf` is the upstream `apps/site-angular/src/assets/fonts/hb/madina.otf`, SHA-256 `1017c5bfdcbdf97c4e6dc3f7fed57d1bbef5c839750892d6c80a994474d1244c`.
+- This HB font contains `cv01`, `cv02`, `cv03`, and `cv10`–`cv18`; the earlier variable web font does not contain these and cannot run the per-character justification algorithm.
+- `source/harfbuzz-justification.ts`, `harfbuzz.ts`, `harfbuzz-page-view.ts`, and `native-justification.ts` preserve the upstream MIT engine sources.
+- `engine/justify.ts` ports the upstream HB justification unchanged except imports and guarded optional values; `engine/harfbuzz.ts` bridges to HarfBuzz JS v1.
+- Run `bun scripts/mushaf-builder/digitalkhatt/generate.ts` to generate all 604 semantic SVGs and metadata under `/tmp/digitalkhatt-pages`; `DK_PAGES=604` selects a page and `DK_OUTPUT` changes the output directory.
+- The generated pages are uploaded as 10-page gzip bundles in `src/assets/digitalkhatt/`, referenced by immutable asset pointers. Quran text is entirely pre-shaped; runtime does not load the Quran font or alter line spacing.
+- Tajweed colors are not baked into this first text-focused version; no visual-parity claim is made without reference verification.

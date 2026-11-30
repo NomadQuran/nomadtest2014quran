@@ -9,7 +9,7 @@ import { HarfBuzzFont, getWidth, shape, type HBFeature } from './engine/harfbuzz
 const root = import.meta.dir;
 const output = process.env.DK_OUTPUT ?? '/tmp/digitalkhatt-pages';
 mkdirSync(output, { recursive: true });
-const W = 17000, M = 400, STEP = 1800, TOP = 3500, H = 33000;
+const W = 17000, M = 400, STEP = 1900, TOP = 3700, H = 36500;
 const FONT = W / 16.4; // DigitalKhatt upstream New Madina defaultFontSize.
 const scale = FONT / 1000;
 const widths = new Map<number, number>([[255*15+2,.74],[528*15+9,.6],[534*15+6,.7],[545*15+6,.75],[586*15+1,.81],[593*15+2,.81],[594*15+5,.63],[600*15+10,.75],[602*15+5,.63],[602*15+11,.9],[602*15+15,.53],[603*15+10,.66],[603*15+15,.6],[604*15+4,.55],[604*15+9,.55],[604*15+14,.675],[604*15+15,.5]]);

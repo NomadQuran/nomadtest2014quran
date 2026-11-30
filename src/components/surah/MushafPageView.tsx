@@ -19,7 +19,7 @@ import RangePlayerControls, { type RangeEndAtPreset } from './RangePlayerControl
 import MushafRangePanel from './MushafRangePanel';
 import { mushafPageUrl, prefetchMushafPages } from '@/lib/mushafPageCache';
 import SvgMushafPage from './SvgMushafPage';
-import QcfMushafPage from './QcfMushafPage';
+import DigitalKhattMushafPage from './DigitalKhattMushafPage';
 import { hizbOfPage } from '@/data/pageHizb';
 import MushafTypeSheet from '@/components/settings/MushafTypeSheet';
 import { getShowTajweed, getMushafType, getMushafPaper, MUSHAF_SETTINGS_EVENT } from '@/lib/mushafCatalog';
@@ -503,9 +503,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           className={cn('relative overflow-visible', !isVector && 'bg-[#fbf5e6]')}
           style={{
             ...(isVector && mushafType === 'madani_1421' ? {
-              // Live-font page fills the screen like a printed phone Mushaf; the bars overlay it.
-              height: 'calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 12px)',
-              width: 'min(calc(100vw - 8px), calc((100dvh - 12px) * 0.62))',
+              // Keep the pre-shaped vectors isotropic: fill phone width without distorting strokes.
+              aspectRatio: '17000 / 36500',
+              width: 'min(calc(100vw - 8px), calc((100dvh - 12px) * 17000 / 36500))',
             } : {
             aspectRatio: isVector ? String(svgRatio) : aspectRatioFor(),
             // Fit the entire mushaf page within the viewport in both
@@ -548,10 +548,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             )}
           >
             {isVector && mushafType === 'madani_1421' ? (
-              <QcfMushafPage
-                key={`qcf-${page}-${showTajweed}`}
+              <DigitalKhattMushafPage
+                key={`digitalkhatt-${page}`}
                 page={page}
-                tajweed={showTajweed}
                 isWordHidden={hideMode ? isWordHidden : undefined}
                 onWordCounts={setWordCounts}
                 onLoaded={(rects, crop) => {

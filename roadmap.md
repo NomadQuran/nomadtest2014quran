@@ -1,8 +1,9 @@
 # Roadmap
 
-- [ ] Save and integrate DigitalKhatt's actual letter-stretching/shaping algorithm
-- [ ] Replace Madani 1421 text with shaped New Madina pages, preserving ayah interactions
-- [ ] Verify page 604 against the supplied Tarteel reference and test mobile/desktop rendering
+- [x] Save and integrate DigitalKhatt's actual letter-stretching/shaping algorithm
+- [x] Replace Madani 1421 text with shaped New Madina pages, preserving ayah interactions
+- [x] Compare page 604 against the supplied Tarteel reference and test mobile/desktop rendering, three paper themes, ayah popup and real playback
+- [ ] Exact screenshot parity remains unverified: engraved heading artwork and final text calibration still differ; Tajweed and ayah-number colors are deferred as requested
 
 - [ ] Use official calligraphic glyphs for ayah cards in both modes, with no plain-font fallback
 - [ ] Verify ayah-card monochrome/Tajweed switching and font-load failure states
@@ -12,7 +13,7 @@
 - [x] Verify Madani 1421 official font/glyph pairing and published palette definitions
 - [x] Apply Quran.com's unmodified light/sepia/dark font palettes without manual glyph recoloring; default new selections to 1421
 - [x] Check pages 587 and 589 in the live Mushaf viewer (phone/desktop, all paper palettes, plain toggle)
-- [ ] Match the supplied Tarteel screenshot exactly. Blocker: its native palette/source is not verified; every embedded V4 Tajweed palette keeps wasla grey and colored ornaments, contrary to the earlier claim. No custom recoloring was applied.
+- [ ] Match the supplied Tarteel screenshot exactly: New Madina shaping is active; heading artwork and final calibration remain different, with colors deferred.
 
 - [x] Mirror missing Sheikh Umal lessons 209 and 223 to R2
 - [x] Audit all 250 recordings (250 public audio files verified), restore verified missing ranges, and expose every lesson in the selector
