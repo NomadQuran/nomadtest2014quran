@@ -67,9 +67,9 @@ export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, o
       <span>Juz {juzOfPage(page)} <span className="ml-4">◉ Hizb {hizbOfPage(page)}</span></span>
     </div>
     <div ref={host} className="digitalkhatt-vectors absolute inset-0" aria-label={`Mushaf page ${page}`} dangerouslySetInnerHTML={{ __html: data.svg }} />
-    {data.meta.headers.map(header => <div key={header.line} className="digitalkhatt-heading absolute flex items-center justify-center" style={{ top: `${(3700 + (header.line - 1) * 1900) / data.meta.height * 100}%` }}>
+    {data.meta.headers.map(header => <div key={header.line} className="digitalkhatt-heading absolute flex items-center justify-center" style={{ top: `${(3700 + 120 + (header.line - 1) * 1900) / data.meta.height * 100}%` }}>
       <div className="digitalkhatt-cartouche absolute inset-0" dangerouslySetInnerHTML={{ __html: cartoucheSvg }} />
-      <span className="digitalkhatt-surah-name relative" aria-label={surahMap.get(header.surah)?.englishName}>{String(header.surah).padStart(3, '0')}</span>
+      <span className="digitalkhatt-surah-name relative" dir="ltr" aria-label={`Surah ${surahMap.get(header.surah)?.englishName ?? header.surah}`}>{`${String(header.surah).padStart(3, '0')}surah`}</span>
     </div>)}
     <div className={`digitalkhatt-book-side absolute inset-y-0 ${page % 2 === 0 ? 'left-0' : 'right-0'}`} />
     <span className="digitalkhatt-page-number absolute">{page}</span>
