@@ -17,21 +17,22 @@ export type Database = {
       activity_feed: {
         Row: {
           created_at: string
-          event_data: Json
+          event_data: NonNullable<Json>
           event_type: string
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          event_data?: Json
+          event_data?: NonNullable<Json>
           event_type: string
           id?: string
           user_id: string
         }
         Update: {
           created_at?: string
-          event_data?: Json
+          event_data?: NonNullable<Json>
           event_type?: string
           id?: string
           user_id?: string
@@ -44,6 +45,7 @@ export type Database = {
           reason: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           banned_at?: string
           reason?: string | null
@@ -69,6 +71,7 @@ export type Database = {
           user_id: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: Json | null
@@ -108,6 +111,7 @@ export type Database = {
           surah_number: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           challenged_id: string
           challenged_score?: number | null
@@ -144,6 +148,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           creator_id: string
@@ -172,6 +177,7 @@ export type Database = {
           session_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           joined_at?: string
@@ -213,6 +219,7 @@ export type Database = {
           surah_number: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content_type?: string
           current_ayah?: number
@@ -259,6 +266,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           challenge_id: string
           created_at?: string
@@ -301,6 +309,7 @@ export type Database = {
           status: string
           surah_number: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -340,6 +349,7 @@ export type Database = {
           surah_number: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ayahs_per_day?: number
           created_at?: string
@@ -378,6 +388,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           joined_at?: string
@@ -410,6 +421,7 @@ export type Database = {
           league_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -436,7 +448,7 @@ export type Database = {
       }
       league_plan_progress: {
         Row: {
-          completed_days: Json
+          completed_days: NonNullable<Json>
           created_at: string
           id: string
           league_id: string
@@ -444,8 +456,9 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          completed_days?: Json
+          completed_days?: NonNullable<Json>
           created_at?: string
           id?: string
           league_id: string
@@ -454,7 +467,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          completed_days?: Json
+          completed_days?: NonNullable<Json>
           created_at?: string
           id?: string
           league_id?: string
@@ -482,7 +495,7 @@ export type Database = {
       lesson_plans: {
         Row: {
           ayahs_per_day: number
-          completed_days: Json
+          completed_days: NonNullable<Json>
           created_at: string
           id: string
           start_date: string
@@ -490,9 +503,10 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ayahs_per_day?: number
-          completed_days?: Json
+          completed_days?: NonNullable<Json>
           created_at?: string
           id?: string
           start_date?: string
@@ -502,7 +516,7 @@ export type Database = {
         }
         Update: {
           ayahs_per_day?: number
-          completed_days?: Json
+          completed_days?: NonNullable<Json>
           created_at?: string
           id?: string
           start_date?: string
@@ -524,6 +538,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ayah_number: number
           created_at?: string
@@ -557,6 +572,7 @@ export type Database = {
           receiver_id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -590,6 +606,7 @@ export type Database = {
           x: number
           y: number
         }
+        ComputedFields: never
         Insert: {
           ayah: number
           created_at?: string
@@ -622,25 +639,26 @@ export type Database = {
       }
       noorani_progress: {
         Row: {
-          completed_lessons: Json
+          completed_lessons: NonNullable<Json>
           created_at: string
-          review_items: Json
+          review_items: NonNullable<Json>
           total_score: number
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          completed_lessons?: Json
+          completed_lessons?: NonNullable<Json>
           created_at?: string
-          review_items?: Json
+          review_items?: NonNullable<Json>
           total_score?: number
           updated_at?: string
           user_id: string
         }
         Update: {
-          completed_lessons?: Json
+          completed_lessons?: NonNullable<Json>
           created_at?: string
-          review_items?: Json
+          review_items?: NonNullable<Json>
           total_score?: number
           updated_at?: string
           user_id?: string
@@ -654,8 +672,8 @@ export type Database = {
           ayah_bookmarks: Json | null
           background_image: string | null
           background_opacity: number | null
-          bookmark_folder_items: Json
-          bookmark_folders: Json
+          bookmark_folder_items: NonNullable<Json>
+          bookmark_folders: NonNullable<Json>
           color_scheme: string | null
           created_at: string
           custom_theme_colors: Json | null
@@ -671,7 +689,7 @@ export type Database = {
           show_translation: boolean | null
           show_transliteration: boolean | null
           streak: number
-          surah_bookmarks: Json
+          surah_bookmarks: NonNullable<Json>
           tajweed_color_mode: string
           tajweed_font_size: number | null
           tajweed_theme_id: string | null
@@ -684,14 +702,15 @@ export type Database = {
           word_by_word_mode: boolean | null
           xp: number
         }
+        ComputedFields: never
         Insert: {
           arabic_font_size?: number | null
           avatar_url?: string | null
           ayah_bookmarks?: Json | null
           background_image?: string | null
           background_opacity?: number | null
-          bookmark_folder_items?: Json
-          bookmark_folders?: Json
+          bookmark_folder_items?: NonNullable<Json>
+          bookmark_folders?: NonNullable<Json>
           color_scheme?: string | null
           created_at?: string
           custom_theme_colors?: Json | null
@@ -707,7 +726,7 @@ export type Database = {
           show_translation?: boolean | null
           show_transliteration?: boolean | null
           streak?: number
-          surah_bookmarks?: Json
+          surah_bookmarks?: NonNullable<Json>
           tajweed_color_mode?: string
           tajweed_font_size?: number | null
           tajweed_theme_id?: string | null
@@ -726,8 +745,8 @@ export type Database = {
           ayah_bookmarks?: Json | null
           background_image?: string | null
           background_opacity?: number | null
-          bookmark_folder_items?: Json
-          bookmark_folders?: Json
+          bookmark_folder_items?: NonNullable<Json>
+          bookmark_folders?: NonNullable<Json>
           color_scheme?: string | null
           created_at?: string
           custom_theme_colors?: Json | null
@@ -743,7 +762,7 @@ export type Database = {
           show_translation?: boolean | null
           show_transliteration?: boolean | null
           streak?: number
-          surah_bookmarks?: Json
+          surah_bookmarks?: NonNullable<Json>
           tajweed_color_mode?: string
           tajweed_font_size?: number | null
           tajweed_theme_id?: string | null
@@ -760,21 +779,22 @@ export type Database = {
       }
       qaida_cell_maps: {
         Row: {
-          cells: Json
+          cells: NonNullable<Json>
           created_at: string
           page: number
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
-          cells?: Json
+          cells?: NonNullable<Json>
           created_at?: string
           page: number
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
-          cells?: Json
+          cells?: NonNullable<Json>
           created_at?: string
           page?: number
           updated_at?: string
@@ -786,15 +806,16 @@ export type Database = {
         Row: {
           created_at: string
           page: number
-          slices: Json
+          slices: NonNullable<Json>
           track: Json | null
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           page: number
-          slices?: Json
+          slices?: NonNullable<Json>
           track?: Json | null
           updated_at?: string
           updated_by?: string | null
@@ -802,7 +823,7 @@ export type Database = {
         Update: {
           created_at?: string
           page?: number
-          slices?: Json
+          slices?: NonNullable<Json>
           track?: Json | null
           updated_at?: string
           updated_by?: string | null
@@ -813,7 +834,7 @@ export type Database = {
         Row: {
           ayah_number: number
           created_at: string
-          flags: Json
+          flags: NonNullable<Json>
           id: string
           letter_score: number
           rule_score: number
@@ -821,10 +842,11 @@ export type Database = {
           transcript: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ayah_number: number
           created_at?: string
-          flags?: Json
+          flags?: NonNullable<Json>
           id?: string
           letter_score: number
           rule_score: number
@@ -835,7 +857,7 @@ export type Database = {
         Update: {
           ayah_number?: number
           created_at?: string
-          flags?: Json
+          flags?: NonNullable<Json>
           id?: string
           letter_score?: number
           rule_score?: number
@@ -849,13 +871,13 @@ export type Database = {
         Row: {
           audio_deleted_at: string | null
           audio_path: string
-          ayah_timings: Json
+          ayah_timings: NonNullable<Json>
           created_at: string
           downloaded_at: string | null
           duration_seconds: number
           expires_at: string | null
           id: string
-          marks: Json
+          marks: NonNullable<Json>
           surah_number: number
           target_id: string
           target_type: string
@@ -863,16 +885,17 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           audio_deleted_at?: string | null
           audio_path: string
-          ayah_timings?: Json
+          ayah_timings?: NonNullable<Json>
           created_at?: string
           downloaded_at?: string | null
           duration_seconds?: number
           expires_at?: string | null
           id?: string
-          marks?: Json
+          marks?: NonNullable<Json>
           surah_number: number
           target_id: string
           target_type: string
@@ -883,13 +906,13 @@ export type Database = {
         Update: {
           audio_deleted_at?: string | null
           audio_path?: string
-          ayah_timings?: Json
+          ayah_timings?: NonNullable<Json>
           created_at?: string
           downloaded_at?: string | null
           duration_seconds?: number
           expires_at?: string | null
           id?: string
-          marks?: Json
+          marks?: NonNullable<Json>
           surah_number?: number
           target_id?: string
           target_type?: string
@@ -909,6 +932,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           key_ciphertext: string
@@ -937,6 +961,7 @@ export type Database = {
           id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           follower_id: string
@@ -955,52 +980,53 @@ export type Database = {
       }
       user_learning_data: {
         Row: {
-          achievements: Json
-          arabic_review_stats: Json
-          ayah_review_stats: Json
+          achievements: NonNullable<Json>
+          arabic_review_stats: NonNullable<Json>
+          ayah_review_stats: NonNullable<Json>
           created_at: string
-          daily_challenge: Json
-          daily_stats: Json
-          harakat_progress: Json
-          hisn_bookmarks: Json
+          daily_challenge: NonNullable<Json>
+          daily_stats: NonNullable<Json>
+          harakat_progress: NonNullable<Json>
+          hisn_bookmarks: NonNullable<Json>
           id: string
-          names_of_allah: Json
-          quran_words: Json
+          names_of_allah: NonNullable<Json>
+          quran_words: NonNullable<Json>
           updated_at: string
           user_id: string
-          user_stats: Json
+          user_stats: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
-          achievements?: Json
-          arabic_review_stats?: Json
-          ayah_review_stats?: Json
+          achievements?: NonNullable<Json>
+          arabic_review_stats?: NonNullable<Json>
+          ayah_review_stats?: NonNullable<Json>
           created_at?: string
-          daily_challenge?: Json
-          daily_stats?: Json
-          harakat_progress?: Json
-          hisn_bookmarks?: Json
+          daily_challenge?: NonNullable<Json>
+          daily_stats?: NonNullable<Json>
+          harakat_progress?: NonNullable<Json>
+          hisn_bookmarks?: NonNullable<Json>
           id?: string
-          names_of_allah?: Json
-          quran_words?: Json
+          names_of_allah?: NonNullable<Json>
+          quran_words?: NonNullable<Json>
           updated_at?: string
           user_id: string
-          user_stats?: Json
+          user_stats?: NonNullable<Json>
         }
         Update: {
-          achievements?: Json
-          arabic_review_stats?: Json
-          ayah_review_stats?: Json
+          achievements?: NonNullable<Json>
+          arabic_review_stats?: NonNullable<Json>
+          ayah_review_stats?: NonNullable<Json>
           created_at?: string
-          daily_challenge?: Json
-          daily_stats?: Json
-          harakat_progress?: Json
-          hisn_bookmarks?: Json
+          daily_challenge?: NonNullable<Json>
+          daily_stats?: NonNullable<Json>
+          harakat_progress?: NonNullable<Json>
+          hisn_bookmarks?: NonNullable<Json>
           id?: string
-          names_of_allah?: Json
-          quran_words?: Json
+          names_of_allah?: NonNullable<Json>
+          quran_words?: NonNullable<Json>
           updated_at?: string
           user_id?: string
-          user_stats?: Json
+          user_stats?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1016,6 +1042,7 @@ export type Database = {
           reviewed_by: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: string | null
@@ -1046,6 +1073,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1067,6 +1095,7 @@ export type Database = {
           week_start: string
           xp: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
