@@ -1868,6 +1868,6 @@ body:has(.fixed.inset-0.z-50) {
 .digitalkhatt-head { left: 6%; right: 3%; top: 4.7%; font-size: 14px; line-height: 1; }
 .digitalkhatt-heading { left: 2.35%; right: 2.35%; height: 4.55%; }
 .digitalkhatt-cartouche svg { display: block; width: 100%; height: 100%; }
-.digitalkhatt-surah-name { font-family: 'DigitalKhattSurahNames'; font-size: 30px; font-size: 6.6cqw; line-height: 1; font-feature-settings: 'liga' 1; }
+.digitalkhatt-surah-name { font-family: 'DigitalKhattSurahNames'; font-size: 38px; font-size: 8.4cqw; line-height: 1; font-feature-settings: 'liga' 1; }
 .digitalkhatt-book-side { border-inline-start: 1px solid currentColor; opacity: .45; }
 .digitalkhatt-page-number { left: 6%; bottom: 6.8%; font-size: 16px; line-height: 1; }

@@ -10,3 +10,5 @@
 - Madani 1421 uses offline DigitalKhatt New Madina HarfBuzz-font SVGs with the upstream per-character justification algorithm and line-width ratios; the variable web font lacks cv01/cv02 features and must not replace the HB font in the generator.
 - New Madina pages ship in immutable gzip asset bundles, cached through Cache Storage; the reader preserves the intrinsic aspect ratio and uses precomputed word boxes for ayah interactions, so no browser font shaping or spacing changes the Quranic strokes.
 - New Madina text currently renders monochrome in every paper theme; Tajweed/ayah-marker colors are deferred until separately implemented and verified, so do not claim full Tarteel parity.
+- New Madina surah banners use the QUL quran-common.ttf "header" glyph (uniE000) exported to src/assets/surah-header-qul.svg, the same frame Tarteel shows; it fills the heading box in currentColor so it follows the paper theme.
+- Mushaf view hides the app bottom nav via useHideBottomNav(true) in MushafPageView, keeping the reading page immersive.

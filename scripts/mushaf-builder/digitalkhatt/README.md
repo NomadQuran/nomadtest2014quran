@@ -24,3 +24,8 @@ See `LICENSE-*` files (MIT code, SIL OFL font). Keep attribution when shipping.
 - Run `bun scripts/mushaf-builder/digitalkhatt/generate.ts` to generate all 604 semantic SVGs and metadata under `/tmp/digitalkhatt-pages`; `DK_PAGES=604` selects a page and `DK_OUTPUT` changes the output directory.
 - The generated pages are uploaded as 10-page gzip bundles in `src/assets/digitalkhatt/`, referenced by immutable asset pointers. Quran text is entirely pre-shaped; runtime does not load the Quran font or alter line spacing.
 - Tajweed colors are not baked into this first text-focused version; no visual-parity claim is made without reference verification.
+
+## Surah banner
+`src/assets/surah-header-qul.svg` is glyph `uniE000` (ligature `header`) from QUL's `quran-common.ttf`
+(https://static-cdn.tarteel.ai/qul/fonts/common/quran-common.ttf, https://qul.tarteel.ai/resources/font/459),
+exported with fontTools SVGPathPen.

@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import cartoucheSvg from '@/assets/surah-cartouche-madinah.svg?raw';
+import cartoucheSvg from '@/assets/surah-header-qul.svg?raw';
 import suraNamesFont from '@/assets/sura_names.woff2.asset.json';
 import { surahMap } from '@/data/surahs';
 import { juzOfPage, hizbOfPage } from '@/data/pageHizb';

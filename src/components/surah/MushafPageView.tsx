@@ -22,6 +22,7 @@ import SvgMushafPage from './SvgMushafPage';
 import DigitalKhattMushafPage from './DigitalKhattMushafPage';
 import { hizbOfPage } from '@/data/pageHizb';
 import MushafTypeSheet from '@/components/settings/MushafTypeSheet';
+import { useHideBottomNav } from '@/hooks/useHideBottomNav';
 import { getShowTajweed, getMushafType, getMushafPaper, MUSHAF_SETTINGS_EVENT } from '@/lib/mushafCatalog';
 
 
@@ -98,6 +99,7 @@ const LONG_PRESS_MS = 300;
 const LONG_PRESS_MOVE_TOLERANCE = 14; // px — allow small finger drift
 
 const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, onOpenNomadMenu, onOpenTimingTool, lessonPlan }) => {
+  useHideBottomNav(true);
   const [page, setPage] = useState(initialPage);
   const [showChrome, setShowChrome] = useState(true);
   const [loaded, setLoaded] = useState(false);
