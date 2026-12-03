@@ -1860,6 +1860,15 @@ body:has(.fixed.inset-0.z-50) {
 .mushaf-qcf-pnum { padding: 0 .9em; border-inline: 1px solid currentColor; border-radius: 999px; }
 
 /* New Madina pre-shaped vector pages. All geometry is composed offline. */
+.digitalkhatt-page-frame {
+  aspect-ratio: 17000 / 36500;
+  width: min(calc(100vw - 8px), calc((100dvh - 12px) * 17000 / 36500));
+  flex-shrink: 0;
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  .digitalkhatt-page-area { overflow-y: auto; overflow-x: hidden; align-items: flex-start; }
+  .digitalkhatt-page-frame { width: calc(100% - 6px); margin-block: auto; }
+}
 .mushaf-paper-white { --mushaf-dk-ink: 0 0% 0%; }
 .mushaf-paper-sepia { --mushaf-dk-ink: 28 35% 12%; }
 .mushaf-paper-dark { --mushaf-dk-ink: 40 30% 92%; }

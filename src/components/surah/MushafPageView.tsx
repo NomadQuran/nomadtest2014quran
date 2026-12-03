@@ -101,6 +101,8 @@ const LONG_PRESS_MOVE_TOLERANCE = 14; // px — allow small finger drift
 const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, onOpenNomadMenu, onOpenTimingTool, lessonPlan }) => {
   useHideBottomNav(true);
   const [page, setPage] = useState(initialPage);
+  const pageArea = useRef<HTMLDivElement>(null);
+  useEffect(() => { pageArea.current?.scrollTo({ top: 0 }); }, [page]);
   const [showChrome, setShowChrome] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const [annotations, setAnnotations] = useState<DBAnnotation[]>([]);
@@ -507,16 +509,14 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
         </div>
       )}
       {/* Page area */}
-      <div className="absolute inset-0 flex items-center justify-center">
+      <div ref={pageArea} className={cn('absolute inset-0 flex items-center justify-center', isVector && mushafType === 'madani_1421' && 'digitalkhatt-page-area')}>
         {!loaded && <Loader2 className="w-7 h-7 animate-spin text-foreground/50 absolute z-10" />}
 
         <div
-          className={cn('relative overflow-visible', !isVector && 'bg-[#fbf5e6]')}
+          className={cn('relative overflow-visible', isVector && mushafType === 'madani_1421' && 'digitalkhatt-page-frame', !isVector && 'bg-[#fbf5e6]')}
           style={{
             ...(isVector && mushafType === 'madani_1421' ? {
-              // Keep the pre-shaped vectors isotropic: fill phone width without distorting strokes.
-              aspectRatio: '17000 / 36500',
-              width: 'min(calc(100vw - 8px), calc((100dvh - 12px) * 17000 / 36500))',
+              // Responsive frame CSS preserves the SVG ratio at full phone width.
             } : {
             aspectRatio: isVector ? String(svgRatio) : aspectRatioFor(),
             // Fit the entire mushaf page within the viewport in both
@@ -534,7 +534,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               ? `min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px), calc((100vw - 20px) * ${1 / svgRatio}))`
               : `min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px), calc(100vw * ${1890 / 1340}))`,
             }),
-            maxHeight: '100%',
+            maxHeight: isVector && mushafType === 'madani_1421' ? undefined : '100%',
             maxWidth: '100%',
           }}
         >

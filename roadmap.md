@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Step 3: New Madina text fills 93.7–94.0% of portrait phone width without distortion; verified 360×662, 390×844, 443×960, desktop and landscape, scrolled ayah popup, footer access and page-turn scroll reset. Short phones scroll vertically to retain the complete page.
+
 - [x] Step 2: replace the New Madina single page-side line with three viewport-edge lines; verified pages 597/598 at 360×662, 443×960 and 1280×1800 without changing text or page sizing.
 
 - [x] Save and integrate DigitalKhatt's actual letter-stretching/shaping algorithm
