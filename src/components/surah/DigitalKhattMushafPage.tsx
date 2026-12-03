@@ -67,7 +67,8 @@ export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, o
       <span>Juz {juzOfPage(page)} <span className="ml-4">◉ Hizb {hizbOfPage(page)}</span></span>
     </div>
     <div ref={host} className="digitalkhatt-vectors absolute inset-0" aria-label={`Mushaf page ${page}`} dangerouslySetInnerHTML={{ __html: data.svg }} />
-    {data.meta.headers.map(header => <div key={header.line} className="digitalkhatt-heading absolute flex items-center justify-center" style={{ top: `${(3700 + 120 + (header.line - 1) * 1900) / data.meta.height * 100}%` }}>
+    {/* Reserve space for the preceding Ayn descenders without moving any Quran vectors. */}
+    {data.meta.headers.map(header => <div key={header.line} className="digitalkhatt-heading absolute flex items-center justify-center" style={{ top: `${(3700 + 340 + (header.line - 1) * 1900) / data.meta.height * 100}%` }}>
       <div className="digitalkhatt-cartouche absolute inset-0" dangerouslySetInnerHTML={{ __html: cartoucheSvg }} />
       <span className="digitalkhatt-surah-name relative" dir="ltr" aria-label={`Surah ${surahMap.get(header.surah)?.englishName ?? header.surah}`}>{`${String(header.surah).padStart(3, '0')}surah`}</span>
     </div>)}
