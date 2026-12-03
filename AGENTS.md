@@ -12,3 +12,4 @@
 - New Madina text currently renders monochrome in every paper theme; Tajweed/ayah-marker colors are deferred until separately implemented and verified, so do not claim full Tarteel parity.
 - New Madina surah banners use the QUL quran-common.ttf "header" glyph (uniE000) exported to src/assets/surah-header-qul.svg, the same frame Tarteel shows; it fills the heading box in currentColor so it follows the paper theme.
 - Mushaf view hides the app bottom nav via useHideBottomNav(true) in MushafPageView, keeping the reading page immersive.
+- New Madina's three-line book-side indicator belongs to the viewport-level MushafPageView, not the scaled or animated page, so it stays at the screen edge without affecting Quran geometry.

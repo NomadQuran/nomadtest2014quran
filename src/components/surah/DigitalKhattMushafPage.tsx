@@ -72,7 +72,6 @@ export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, o
       <div className="digitalkhatt-cartouche absolute inset-0" dangerouslySetInnerHTML={{ __html: cartoucheSvg }} />
       <span className="digitalkhatt-surah-name relative" dir="ltr" aria-label={`Surah ${surahMap.get(header.surah)?.englishName ?? header.surah}`}>{`${String(header.surah).padStart(3, '0')}surah`}</span>
     </div>)}
-    <div className={`digitalkhatt-book-side absolute inset-y-0 ${page % 2 === 0 ? 'left-0' : 'right-0'}`} />
     <span className="digitalkhatt-page-number absolute">{page}</span>
   </div>;
 }

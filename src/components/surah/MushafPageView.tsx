@@ -497,6 +497,15 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       onClick={toggleChrome}
       {...swipe}
     >
+      {isVector && mushafType === 'madani_1421' && (
+        <div
+          aria-hidden="true"
+          className={cn('digitalkhatt-book-side absolute inset-y-0 pointer-events-none', page % 2 === 0 ? 'left-0' : 'right-0')}
+          data-side={page % 2 === 0 ? 'left' : 'right'}
+        >
+          <span /><span /><span />
+        </div>
+      )}
       {/* Page area */}
       <div className="absolute inset-0 flex items-center justify-center">
         {!loaded && <Loader2 className="w-7 h-7 animate-spin text-foreground/50 absolute z-10" />}

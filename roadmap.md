@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Step 2: replace the New Madina single page-side line with three viewport-edge lines; verified pages 597/598 at 360×662, 443×960 and 1280×1800 without changing text or page sizing.
+
 - [x] Save and integrate DigitalKhatt's actual letter-stretching/shaping algorithm
 - [x] Replace Madani 1421 text with shaped New Madina pages, preserving ayah interactions
 - [x] Compare page 604 against the supplied Tarteel reference and test mobile/desktop rendering, three paper themes, ayah popup and real playback
