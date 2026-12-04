@@ -1881,4 +1881,15 @@ body:has(.fixed.inset-0.z-50) {
 .digitalkhatt-book-side span:nth-child(2) { opacity: .45; }
 .digitalkhatt-book-side span:nth-child(3) { opacity: .6; }
 .digitalkhatt-book-side[data-side="right"] { flex-direction: row-reverse; }
+/* DigitalKhatt Tajweed classes (Dar Al-Maarifah scheme), sampled from Tarteel's New Madina page. */
+.digitalkhatt-tj-on .tj-dk-lgray { fill: #a6a6a6; }
+.digitalkhatt-tj-on .tj-dk-green { fill: #00a750; }
+.digitalkhatt-tj-on .tj-dk-tafkim { fill: #1f5f8b; }
+.digitalkhatt-tj-on .tj-dk-lkalkala { fill: #00adf1; }
+.digitalkhatt-tj-on .tj-dk-red1 { fill: #c9a227; }
+.digitalkhatt-tj-on .tj-dk-red2 { fill: #f27010; }
+.digitalkhatt-tj-on .tj-dk-red3 { fill: #ed008c; }
+.digitalkhatt-tj-on .tj-dk-red4 { fill: #c8102e; }
+.mushaf-paper-dark .digitalkhatt-tj-on .tj-dk-lgray { fill: #7a7a7a; }
+.mushaf-paper-dark .digitalkhatt-tj-on .tj-dk-tafkim { fill: #6fa8dc; }
 .digitalkhatt-page-number { left: 6%; bottom: 6.8%; font-size: 16px; line-height: 1; }

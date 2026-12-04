@@ -13,6 +13,7 @@ interface Props {
   onLoaded: (rects: SvgAyahRect[], crop: SvgCrop) => void;
   isWordHidden?: (surah: number, ayah: number, word: number) => boolean;
   onWordCounts?: (counts: Record<string, number>) => void;
+  tajweed?: boolean;
 }
 
 let headingFont: Promise<void> | undefined;
@@ -28,7 +29,7 @@ function loadHeadingFont() {
 }
 
 /** Offline HarfBuzz vectors: browser never re-shapes, stretches, or spaces Quranic letters. */
-export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, onWordCounts }: Props) {
+export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, onWordCounts, tajweed = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onLoaded, onWordCounts });
   callbacks.current = { onLoaded, onWordCounts };
@@ -66,7 +67,7 @@ export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, o
       <span>{surahMap.get(firstSurah)?.englishName}</span>
       <span>Juz {juzOfPage(page)} <span className="ml-4">◉ Hizb {hizbOfPage(page)}</span></span>
     </div>
-    <div ref={host} className="digitalkhatt-vectors absolute inset-0" aria-label={`Mushaf page ${page}`} dangerouslySetInnerHTML={{ __html: data.svg }} />
+    <div ref={host} className={`digitalkhatt-vectors absolute inset-0${tajweed ? ' digitalkhatt-tj-on' : ''}`} aria-label={`Mushaf page ${page}`} dangerouslySetInnerHTML={{ __html: data.svg }} />
     {/* Reserve space for the preceding Ayn descenders without moving any Quran vectors. */}
     {data.meta.headers.map(header => <div key={header.line} className="digitalkhatt-heading absolute flex items-center justify-center" style={{ top: `${(3700 + 340 + (header.line - 1) * 1900) / data.meta.height * 100}%` }}>
       <div className="digitalkhatt-cartouche absolute inset-0" dangerouslySetInnerHTML={{ __html: cartoucheSvg }} />

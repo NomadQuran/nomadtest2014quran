@@ -562,6 +562,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               <DigitalKhattMushafPage
                 key={`digitalkhatt-${page}`}
                 page={page}
+                tajweed={showTajweed}
                 isWordHidden={hideMode ? isWordHidden : undefined}
                 onWordCounts={setWordCounts}
                 onLoaded={(rects, crop) => {

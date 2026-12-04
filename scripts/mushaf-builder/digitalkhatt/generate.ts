@@ -5,6 +5,7 @@ import * as HB from 'harfbuzzjs';
 import { quranText } from './source/quran_text_madina';
 import { analyzeLineForJust, justifyLine, SpaceType } from './engine/justify';
 import { HarfBuzzFont, getWidth, shape, type HBFeature } from './engine/harfbuzz';
+import { TajweedService, LineType } from './engine/tajweed';
 
 const root = import.meta.dir;
 const output = process.env.DK_OUTPUT ?? '/tmp/digitalkhatt-pages';
@@ -16,6 +17,10 @@ const widths = new Map<number, number>([[255*15+2,.74],[528*15+9,.6],[534*15+6,.
 for (let p=1;p<=2;p++) [.5,.7,.9,1,.9,.7,.4].forEach((r,i)=>widths.set(p*15+i+2,.95*(p===2 && i===0?.45:r)));
 const pages = quranText.map(p => p.map(text => text.replaceAll('\u0627\u0653','\u0627\u034F\u0653').replaceAll('\u0627\u0654','\u0627\u034F\u0654\u034F').replaceAll('\u0648\u0654','\u0648\u034F\u0654\u034F').replaceAll('\u064A\u0654','\u064A\u034F\u0654\u034F')));
 const service = { quranText: pages, getLineInfo: (p:number,l:number) => ({lineType:0,lineWidthRatio:widths.get((p+1)*15+l+1)??1}) };
+const isSura = (p:number,l:number) => pages[p][l].startsWith('سُورَةُ');
+// Upstream Tajweed tagging runs on the same CGJ-adjusted text that HarfBuzz shapes, so clusters line up.
+const tajweedService = new TajweedService();
+const tajweedText = { quranText: pages, mushafType: 1, getLineInfo: (p:number,l:number) => ({ lineType: isSura(p,l) ? LineType.Sura : l>0 && isSura(p,l-1) && p>1 ? LineType.Basmala : LineType.Content, lineWidthRatio: 1 }) };
 const bytes = readFileSync(join(root,'fonts/DigitalKhattNewMadina-HB.otf'));
 const font = new HarfBuzzFont(new HB.Font(new HB.Face(new HB.Blob(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset+bytes.byteLength)))));
 font.native.setScale(1000,1000);
@@ -25,6 +30,7 @@ const numeric = (s:string) => Number(s.replace(/[٠-٩]/g,d=>String('٠١٢٣٤�
 const selected = process.env.DK_PAGES?.split(',').map(Number);
 for (let pi=0;pi<pages.length;pi++) {
  const page=pi+1, defs=new Map<number,string>(), lines:string[]=[], headers:{line:number;surah:number}[]=[], counts:Record<string,number>={}, stats:{line:number;features:number;ratio:number}[]=[];
+ const tajweed = tajweedService.applyTajweedByPage(tajweedText as never, pi);
  const glyph = (id:number) => { if(!defs.has(id)) defs.set(id,font.glyphToSvgPath(id)); return `dk-${page}-${id}`; };
  for (let li=0;li<pages[pi].length;li++) {
   const text=pages[pi][li];
@@ -62,7 +68,8 @@ for (let pi=0;pi<pages.length;pi++) {
    if(wi<0) throw new Error(`Unmapped glyph ${page}:${li+1}:${g.Cluster}`);
    const group=groups.get(wi)??{paths:[],x1:pen,x2:pen+advance};
    group.x1=Math.min(group.x1,pen);group.x2=Math.max(group.x2,pen+advance);
-   group.paths.push(`<use href="#${glyph(g.GlyphId)}" transform="translate(${pen+g.XOffset} ${g.YOffset})"/>`);groups.set(wi,group);
+   const tj = tajweed[li]?.get(text[g.Cluster]==='\u034F' ? g.Cluster+1 : g.Cluster);
+   group.paths.push(`<use href="#${glyph(g.GlyphId)}"${tj?` class="tj-dk-${tj}"`:''} transform="translate(${pen+g.XOffset} ${g.YOffset})"/>`);groups.set(wi,group);
   }
   lines.push(`<g data-line="${li+1}" data-kind="${bism?'bismillah':'content'}" transform="translate(${start} ${baseline}) scale(${scale*xScale} ${-scale})">`+Array.from(groups,([wi,g])=>{
    const wd=wordData[wi]; const attrs=bism?'':` data-surah="${wd.surah}" data-aya="${wd.ayah}" data-word="${wd.word}" data-end="${wd.end}"`;
