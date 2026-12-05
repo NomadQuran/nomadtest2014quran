@@ -1893,3 +1893,12 @@ body:has(.fixed.inset-0.z-50) {
 .mushaf-paper-dark .digitalkhatt-tj-on .tj-dk-lgray { fill: #7a7a7a; }
 .mushaf-paper-dark .digitalkhatt-tj-on .tj-dk-tafkim { fill: #6fa8dc; }
 .digitalkhatt-page-number { left: 6%; bottom: 6.8%; font-size: 16px; line-height: 1; }
+.digitalkhatt-page-number[data-side="right"] { left: auto; right: 6%; }
+/* Tarteel-style Mushaf chrome: paper-toned bars, capsule title, white pills, mint mic button. */
+.mushaf-tarteel-bar { background: hsl(var(--mushaf-dk-chrome, 0 0% 97%) / .97); border-color: hsl(var(--mushaf-dk-ink, 0 0% 0%) / .08); }
+.mushaf-tarteel-capsule { background: hsl(var(--mushaf-dk-ink, 0 0% 0%) / .06); border-color: hsl(var(--mushaf-dk-ink, 0 0% 0%) / .12); }
+.mushaf-tarteel-pill { background: hsl(var(--mushaf-dk-chrome, 0 0% 100%)); color: hsl(var(--mushaf-dk-ink, 0 0% 0%)); box-shadow: 0 2px 10px hsl(0 0% 0% / .12); }
+.mushaf-tarteel-fab { background: radial-gradient(circle at 50% 40%, #4ee39a 0%, #3ccf8e 55%, #7ae8c0 100%); box-shadow: 0 6px 22px #3ccf8e66; }
+.mushaf-paper-white { --mushaf-dk-chrome: 0 0% 100%; }
+.mushaf-paper-sepia { --mushaf-dk-chrome: 40 45% 94%; }
+.mushaf-paper-dark { --mushaf-dk-chrome: 0 0% 12%; }

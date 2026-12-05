@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Loader2, Bookmark, Globe, Timer, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug, Eye, EyeOff, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Loader2, Bookmark, Globe, Timer, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug, Eye, EyeOff, RotateCcw, Menu, Search, Settings, BookOpen, Mic } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
@@ -732,67 +732,53 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           </button>
         </div>
         ) : (
-        <div className="flex items-center justify-between px-3 py-3 bg-background/25 backdrop-blur-2xl backdrop-saturate-150 border-b border-border/20 shadow-sm">
+        <div className="mushaf-tarteel-bar flex items-center gap-2 px-2 py-2 border-b">
           <button
-            type="button"
             onClick={(e) => { e.stopPropagation(); onOpenNomadMenu?.(); }}
-            className="flex-1 min-w-0 text-center px-2 cursor-pointer active:opacity-70 transition-opacity"
+            className="p-2 text-foreground"
+            aria-label="Menu"
           >
-            <div className="text-foreground font-semibold text-[17px] leading-tight truncate">
-              Surah {surahEn}
-            </div>
-            <div className="text-muted-foreground text-[12px] leading-tight mt-0.5">
-              Page {page} · Juz {juzNum} · Hizb {hizbOfPage(page)}
-            </div>
+            <Menu className="w-7 h-7" strokeWidth={2.5} />
           </button>
-
-
-          <div className="flex items-center gap-1">
+          <div className="mushaf-tarteel-capsule flex-1 min-w-0 flex items-center rounded-lg border pl-3 pr-1">
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onOpenNomadMenu?.(); }}
+              className="flex-1 min-w-0 text-left py-1.5"
+            >
+              <div className="text-foreground text-[15px] leading-tight truncate">{surahEn}</div>
+              <div className="text-foreground/75 text-[12px] leading-tight mt-0.5 truncate">
+                Page {page} | Juz {juzNum} | Hizb {hizbOfPage(page)}
+              </div>
+            </button>
             <button
               onClick={handleBookmarkPage}
-              className={cn('p-2', pageBookmarked ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
+              className={cn('p-2', pageBookmarked ? 'text-primary' : 'text-foreground/40')}
               aria-label={pageBookmarked ? 'Remove bookmark' : 'Bookmark page'}
-              title={pageBookmarked ? 'Remove bookmark' : 'Bookmark page'}
             >
-              <Bookmark className={cn('w-5 h-5', pageBookmarked && 'fill-current')} />
+              <Bookmark className="w-6 h-6 fill-current" />
             </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); setShowBookSettings(true); }}
-              className="p-2 text-foreground/80 hover:text-foreground"
-              aria-label="Book settings"
-            >
-              <Settings2 className="w-5 h-5" />
-            </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); setDebugOverlay((v) => !v); }}
-              className={cn('p-2', debugOverlay ? 'text-primary' : 'text-foreground/80 hover:text-foreground')}
-              aria-label="Toggle ayah box overlay debug"
-              aria-pressed={debugOverlay}
-              title={debugOverlay ? 'Hide ayah box overlay' : 'Show ayah box overlay'}
-            >
-              <Bug className="w-5 h-5" />
-            </button>
-
-            <button
-              onClick={(e) => { e.stopPropagation(); onExit(); }}
-              className="p-2 text-foreground/80 hover:text-foreground"
-              aria-label="Switch to inline ayah view"
-              title="Switch to inline ayah view"
-            >
-              <Globe className="w-5 h-5" />
-            </button>
-            {onOpenTimingTool && (
-              <button
-                className="p-2 -mr-1 text-destructive hover:opacity-80"
-                aria-label="Timing calibration (admin)"
-                title="Timing calibration (admin)"
-                onClick={(e) => { e.stopPropagation(); onOpenTimingTool(); }}
-              >
-                <Timer className="w-5 h-5" />
-              </button>
-            )}
-
           </div>
+          <button
+            onClick={(e) => { e.stopPropagation(); toast('Search is coming soon'); }}
+            className="p-2 text-foreground"
+            aria-label="Search"
+          >
+            <Search className="w-6 h-6" strokeWidth={3} />
+          </button>
+          <button
+            onClick={(e) => { e.stopPropagation(); setShowBookSettings(true); }}
+            className="p-2 text-foreground"
+            aria-label="Book settings"
+          >
+            <Settings className="w-6 h-6 fill-current" />
+          </button>
+          {onOpenTimingTool && (
+            <>
+              <button onClick={(e) => { e.stopPropagation(); setDebugOverlay((v) => !v); }} className={cn('p-1', debugOverlay ? 'text-primary' : 'text-foreground/60')} aria-label="Toggle ayah box overlay debug"><Bug className="w-4 h-4" /></button>
+              <button onClick={(e) => { e.stopPropagation(); onOpenTimingTool(); }} className="p-1 text-destructive" aria-label="Timing calibration (admin)"><Timer className="w-4 h-4" /></button>
+            </>
+          )}
         </div>
         )}
       </div>
@@ -923,28 +909,33 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             </button>
           </div>
         ) : (
-          <div className="flex items-center justify-between px-4 py-3 bg-background/25 backdrop-blur-2xl backdrop-saturate-150 border-t border-border/20">
+          <div className="flex items-end gap-3 px-4 pb-3 pt-2">
             <button
-              onClick={togglePlay}
-              className="p-2 -ml-1 text-foreground/80 hover:text-foreground active:scale-90 transition-transform duration-100"
-              aria-label="Play"
+              onClick={(e) => { e.stopPropagation(); toast('Mistakes are coming soon'); }}
+              className="mushaf-tarteel-pill h-12 px-5 rounded-full text-[16px] font-semibold"
             >
-              <Play className="w-6 h-6 fill-current" />
+              Mistakes
             </button>
-
             <button
-              onClick={(e) => { e.stopPropagation(); setShowReciterSheet(true); }}
-              className="flex-1 text-center text-foreground font-medium text-[15px] truncate px-3 hover:text-primary transition-colors"
+              onClick={(e) => { e.stopPropagation(); onExit(); }}
+              className="mushaf-tarteel-pill w-12 h-12 rounded-full flex items-center justify-center"
+              aria-label="Switch to inline ayah view"
             >
-              {selectedReciter?.name ?? 'Reciter'}
+              <BookOpen className="w-5 h-5 fill-current" />
             </button>
-
+            <button
+              onClick={(e) => { e.stopPropagation(); toast('Hide & Reveal is coming soon'); }}
+              className="mushaf-tarteel-pill w-12 h-12 rounded-full flex items-center justify-center"
+              aria-label="Hide ayahs to memorise"
+            >
+              <EyeOff className="w-5 h-5" strokeWidth={2.5} />
+            </button>
             <button
               onClick={(e) => { e.stopPropagation(); setShowRangeSheet(true); }}
-              className="p-2 -mr-1 text-foreground/80 hover:text-foreground active:scale-90 transition-transform duration-100"
-              aria-label="Range player"
+              className="mushaf-tarteel-fab ml-auto w-[76px] h-[76px] rounded-full flex items-center justify-center text-white"
+              aria-label="Listen, recite or test"
             >
-              <ChevronDown className="w-6 h-6" />
+              <Mic className="w-9 h-9" strokeWidth={2.5} />
             </button>
           </div>
         )}

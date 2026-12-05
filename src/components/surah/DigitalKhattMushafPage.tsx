@@ -63,9 +63,10 @@ export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, o
   if (!data) return null;
   const firstSurah = Number(Object.keys(data.meta.counts)[0]?.split(':')[0]) || data.meta.headers[0]?.surah;
   return <div className="digitalkhatt-sheet absolute inset-0 select-none pointer-events-none" data-page={page}>
-    <div className="digitalkhatt-head absolute flex items-center justify-between">
+    <div className="digitalkhatt-head absolute grid grid-cols-3 items-center">
       <span>{surahMap.get(firstSurah)?.englishName}</span>
-      <span>Juz {juzOfPage(page)} <span className="ml-4">◉ Hizb {hizbOfPage(page)}</span></span>
+      <span className="text-center">Juz {juzOfPage(page)}</span>
+      <span className="text-right">◑ Hizb {hizbOfPage(page)}</span>
     </div>
     <div ref={host} className={`digitalkhatt-vectors absolute inset-0${tajweed ? ' digitalkhatt-tj-on' : ''}`} aria-label={`Mushaf page ${page}`} dangerouslySetInnerHTML={{ __html: data.svg }} />
     {/* Reserve space for the preceding Ayn descenders without moving any Quran vectors. */}
@@ -73,6 +74,6 @@ export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, o
       <div className="digitalkhatt-cartouche absolute inset-0" dangerouslySetInnerHTML={{ __html: cartoucheSvg }} />
       <span className="digitalkhatt-surah-name relative" dir="ltr" aria-label={`Surah ${surahMap.get(header.surah)?.englishName ?? header.surah}`}>{`${String(header.surah).padStart(3, '0')}surah`}</span>
     </div>)}
-    <span className="digitalkhatt-page-number absolute">{page}</span>
+    <span className="digitalkhatt-page-number absolute" data-side={page % 2 === 0 ? 'left' : 'right'}>{page}</span>
   </div>;
 }
