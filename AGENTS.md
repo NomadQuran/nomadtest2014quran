@@ -14,3 +14,5 @@
 - Mushaf view hides the app bottom nav via useHideBottomNav(true) in MushafPageView, keeping the reading page immersive.
 - New Madina's three-line book-side indicator belongs to the viewport-level MushafPageView, not the scaled or animated page, so it stays at the screen edge without affecting Quran geometry.
 - New Madina pages use a no-scroll contain fit (width-first, capped by viewport height) on every screen so lettering and ayah hit boxes never distort.
+
+- Mushaf chrome uses paper-scoped ink/surface tokens and a dedicated persistent action dial; this prevents dark-app foreground leakage and permits reversible long-press animations without changing vector geometry.

@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button';
+import MushafActionControls from './MushafActionControls';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Loader2, Bookmark, Globe, Timer, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug, Eye, EyeOff, RotateCcw, Menu, Search, Settings, BookOpen, Mic } from 'lucide-react';
 import { toast } from 'sonner';
@@ -104,6 +106,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const pageArea = useRef<HTMLDivElement>(null);
   useEffect(() => { pageArea.current?.scrollTo({ top: 0 }); }, [page]);
   const [showChrome, setShowChrome] = useState(true);
+  const [actionMenuOpen, setActionMenuOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [annotations, setAnnotations] = useState<DBAnnotation[]>([]);
   const [popupTarget, setPopupTarget] = useState<MushafAyahPopupTarget | null>(null);
@@ -496,8 +499,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   return (
     <div
       className={cn('fixed inset-0 z-[200] overflow-hidden', isVector ? `mushaf-paper-white mushaf-paper-${paper}` : 'bg-[#fbf5e6]')}
+      data-chrome={showChrome && !popupTarget ? 'visible' : 'hidden'}
       onClick={toggleChrome}
-      {...swipe}
+      {...(actionMenuOpen ? {} : swipe)}
     >
       {isVector && mushafType === 'madani_1421' && (
         <div
@@ -679,7 +683,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          'absolute top-0 left-0 right-0 z-20 transform-gpu will-change-transform transition-transform duration-250 ease-out',
+          'mushaf-top-chrome absolute top-0 left-0 right-0 z-20',
           (showChrome && !popupTarget) ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
         )}
 
@@ -732,51 +736,51 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           </button>
         </div>
         ) : (
-        <div className="mushaf-tarteel-bar flex items-center gap-2 px-2 py-2 border-b">
-          <button
+        <div className="mushaf-tarteel-bar flex items-center gap-1 px-2 py-2">
+          <Button variant="ghost"
             onClick={(e) => { e.stopPropagation(); onOpenNomadMenu?.(); }}
-            className="p-2 text-foreground"
+            className="mushaf-chrome-icon"
             aria-label="Menu"
           >
-            <Menu className="w-7 h-7" strokeWidth={2.5} />
-          </button>
-          <div className="mushaf-tarteel-capsule flex-1 min-w-0 flex items-center rounded-lg border pl-3 pr-1">
-            <button
+            <Menu className="w-6 h-6" strokeWidth={2.5} />
+          </Button>
+          <div className="mushaf-tarteel-capsule flex-1 min-w-0 flex items-center rounded border pl-2 pr-0">
+            <Button variant="ghost"
               type="button"
               onClick={(e) => { e.stopPropagation(); onOpenNomadMenu?.(); }}
-              className="flex-1 min-w-0 text-left py-1.5"
+              aria-label="Open Quran navigation" className="mushaf-title-button flex-1 min-w-0 text-left py-1.5 px-0 h-auto block"
             >
-              <div className="text-foreground text-[15px] leading-tight truncate">{surahEn}</div>
-              <div className="text-foreground/75 text-[12px] leading-tight mt-0.5 truncate">
+              <div className="text-[14px] font-medium leading-tight truncate">{surahEn}</div>
+              <div className="mushaf-chrome-secondary text-[12px] leading-tight mt-0.5 truncate">
                 Page {page} | Juz {juzNum} | Hizb {hizbOfPage(page)}
               </div>
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               onClick={handleBookmarkPage}
-              className={cn('p-2', pageBookmarked ? 'text-primary' : 'text-foreground/40')}
+              className={cn('mushaf-chrome-icon mushaf-bookmark-icon', pageBookmarked && 'mushaf-bookmarked')}
               aria-label={pageBookmarked ? 'Remove bookmark' : 'Bookmark page'}
             >
-              <Bookmark className="w-6 h-6 fill-current" />
-            </button>
+              <Bookmark className="w-5 h-5 fill-current" />
+            </Button>
           </div>
-          <button
+          <Button variant="ghost"
             onClick={(e) => { e.stopPropagation(); toast('Search is coming soon'); }}
-            className="p-2 text-foreground"
+            className="mushaf-chrome-icon"
             aria-label="Search"
           >
             <Search className="w-6 h-6" strokeWidth={3} />
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             onClick={(e) => { e.stopPropagation(); setShowBookSettings(true); }}
-            className="p-2 text-foreground"
+            className="mushaf-chrome-icon"
             aria-label="Book settings"
           >
-            <Settings className="w-6 h-6 fill-current" />
-          </button>
+            <Settings className="w-6 h-6" strokeWidth={2.5} />
+          </Button>
           {onOpenTimingTool && (
             <>
-              <button onClick={(e) => { e.stopPropagation(); setDebugOverlay((v) => !v); }} className={cn('p-1', debugOverlay ? 'text-primary' : 'text-foreground/60')} aria-label="Toggle ayah box overlay debug"><Bug className="w-4 h-4" /></button>
-              <button onClick={(e) => { e.stopPropagation(); onOpenTimingTool(); }} className="p-1 text-destructive" aria-label="Timing calibration (admin)"><Timer className="w-4 h-4" /></button>
+              <Button variant="ghost" onClick={(e) => { e.stopPropagation(); setDebugOverlay((v) => !v); }} className={cn('p-1', debugOverlay ? 'text-primary' : 'text-foreground/60')} aria-label="Toggle ayah box overlay debug"><Bug className="w-4 h-4" /></Button>
+              <Button variant="ghost" onClick={(e) => { e.stopPropagation(); onOpenTimingTool(); }} className="p-1 text-destructive" aria-label="Timing calibration (admin)"><Timer className="w-4 h-4" /></Button>
             </>
           )}
         </div>
@@ -805,14 +809,13 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          'absolute bottom-0 left-0 right-0 z-20 transform-gpu will-change-transform',
-          'transition-transform duration-250 ease-out',
+          'mushaf-bottom-chrome absolute bottom-0 left-0 right-0 z-20',
           ((showChrome || hasActiveAudio) && !popupTarget) ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
         )}
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         {hasActiveAudio ? (
-          <div className="flex items-center justify-between gap-1 px-3 py-3 bg-background/25 backdrop-blur-2xl backdrop-saturate-150 border-t border-border/20">
+          <div className="mushaf-tarteel-bar mushaf-audio-bar flex items-center justify-between gap-1 px-3 py-3">
             <button
               onClick={(e) => { e.stopPropagation(); stopAudio(); stopRangePlayback(); }}
               className="p-2 text-foreground/80 hover:text-destructive active:scale-90 transition-transform duration-100"
@@ -909,35 +912,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             </button>
           </div>
         ) : (
-          <div className="flex items-end gap-3 px-4 pb-3 pt-2">
-            <button
-              onClick={(e) => { e.stopPropagation(); toast('Mistakes are coming soon'); }}
-              className="mushaf-tarteel-pill h-12 px-5 rounded-full text-[16px] font-semibold"
-            >
-              Mistakes
-            </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); onExit(); }}
-              className="mushaf-tarteel-pill w-12 h-12 rounded-full flex items-center justify-center"
-              aria-label="Switch to inline ayah view"
-            >
-              <BookOpen className="w-5 h-5 fill-current" />
-            </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); toast('Hide & Reveal is coming soon'); }}
-              className="mushaf-tarteel-pill w-12 h-12 rounded-full flex items-center justify-center"
-              aria-label="Hide ayahs to memorise"
-            >
-              <EyeOff className="w-5 h-5" strokeWidth={2.5} />
-            </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); setShowRangeSheet(true); }}
-              className="mushaf-tarteel-fab ml-auto w-[76px] h-[76px] rounded-full flex items-center justify-center text-white"
-              aria-label="Listen, recite or test"
-            >
-              <Mic className="w-9 h-9" strokeWidth={2.5} />
-            </button>
-          </div>
+          <MushafActionControls
+            onListen={() => setShowRangeSheet(true)}
+            onExit={onExit}
+            onUnavailable={label => toast(`${label} is not connected yet`)}
+            onExpandedChange={setActionMenuOpen}
+          />
         )}
       </div>
       )}

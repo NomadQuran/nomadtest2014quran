@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Fix Mushaf chrome contrast/duplicate running head and match the reference long-press action dial; verified settled phone/tablet/desktop views, paper themes, gesture dismissal, and existing ayah long-press actions.
+- Scope note: Recite/Test setup and full-screen audio redesign remain deferred to the functionality phase; Listen opens the existing range settings.
+
 - [x] Step 4: New Madina page never scrolls; contain-fit sizing fills width on tall phones and shrinks evenly on short screens.
 
 - [x] Step 3: New Madina text fills 93.7–94.0% of portrait phone width without distortion; verified 360×662, 390×844, 443×960, desktop and landscape, scrolled ayah popup, footer access and page-turn scroll reset. Short phones scroll vertically to retain the complete page.
