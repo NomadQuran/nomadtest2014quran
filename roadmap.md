@@ -1,7 +1,9 @@
 # Roadmap
 
+- [ ] Implement and verify full-screen Mushaf Play Audio: verse pickers, reciter/downloads, six speeds, verse/range loops, exact Quick Select boundaries and pinned playback button.
+
 - [x] Fix Mushaf chrome contrast/duplicate running head and match the reference long-press action dial; verified settled phone/tablet/desktop views, paper themes, gesture dismissal, and existing ayah long-press actions.
-- Scope note: Recite/Test setup and full-screen audio redesign remain deferred to the functionality phase; Listen opens the existing range settings.
+- Scope note: Recite/Test setup remains deferred; Listen opens full-screen Play Audio settings.
 
 - [x] Step 4: New Madina page never scrolls; contain-fit sizing fills width on tall phones and shrinks evenly on short screens.
 

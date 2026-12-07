@@ -16,3 +16,4 @@
 - New Madina pages use a no-scroll contain fit (width-first, capped by viewport height) on every screen so lettering and ayah hit boxes never distort.
 
 - Mushaf chrome uses paper-scoped ink/surface tokens and a dedicated persistent action dial; this prevents dark-app foreground leakage and permits reversible long-press animations without changing vector geometry.
+- Mushaf Play Audio uses its own full-screen scrollable setup and source-attributed bundled page/Hizb boundaries, handing playback to the shared audio context; the inline Surah range panel stays independent to avoid changing unrelated reading flows.

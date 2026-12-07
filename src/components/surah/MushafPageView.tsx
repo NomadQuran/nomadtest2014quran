@@ -18,7 +18,7 @@ import { readHighlights, ayahKey, MUSHAF_HIGHLIGHTS_KEY, type HighlightMap } fro
 import { toggleAyahBookmark, isAyahBookmarked } from '@/components/home/NomadMenu';
 import { isPageBookmarked, togglePageBookmark, MUSHAF_PAGE_BOOKMARKS_KEY } from '@/lib/mushafPageBookmarks';
 import RangePlayerControls, { type RangeEndAtPreset } from './RangePlayerControls';
-import MushafRangePanel from './MushafRangePanel';
+import MushafPlayAudioPanel from './MushafPlayAudioPanel';
 import { mushafPageUrl, prefetchMushafPages } from '@/lib/mushafPageCache';
 import SvgMushafPage from './SvgMushafPage';
 import DigitalKhattMushafPage from './DigitalKhattMushafPage';
@@ -939,32 +939,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       </Sheet>
 
       {showRangeSheet && (
-        <MushafRangePanel
+        <MushafPlayAudioPanel
+          page={page}
           onClose={() => setShowRangeSheet(false)}
-          rangeStartSurah={rangeStartSurah}
-          rangeStartAyah={rangeStartAyah}
-          rangeEndSurah={rangeEndSurah}
-          rangeEndAyah={rangeEndAyah}
-          rangeLoop={rangeLoop}
-          rangeRepeatCount={rangeRepeat}
-          rangeLoopCount={rangeLoopCount}
-          rangeEndAtPreset={rangeEndAtPreset}
-          rangePlaybackActive={!!rangePlayback}
-          isPlaying={isPlaying}
-          isLoading={isLoading}
-          currentRangeAyah={currentRangeAyah}
-          onSetRangeStartSurah={setRangeStartSurah}
-          onSetRangeStartAyah={setRangeStartAyah}
-          onSetRangeEndSurah={setRangeEndSurah}
-          onSetRangeEndAyah={setRangeEndAyah}
-          onSetRangeLoop={setRangeLoop}
-          onSetRangeRepeatCount={setRangeRepeat}
-          onSetRangeLoopCount={setRangeLoopCount}
-          onSetRangeEndAtPreset={setRangeEndAtPreset}
-          onPlay={handleStartRange}
-          onPause={pauseAudio}
-          onResume={resumePlayback}
-          onStop={() => { stopRangePlayback(); setShowRangeSheet(false); }}
         />
       )}
 
