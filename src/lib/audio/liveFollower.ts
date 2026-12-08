@@ -5,7 +5,7 @@
  * Tajweed grading (pass 2) runs only after the recording stops.
  */
 import type { WavRecorder } from './wavRecorder';
-import { advance, collapseIds, textToTokens } from './followAlign';
+import { advance, collapseIds, textToTokens, confirmWords } from './followAlign';
 
 const BASE = 'https://pub-8cc401943ebb49b7a5754805ddbf29ac.r2.dev/models/follower/v1';
 const MODEL_URL = `${BASE}/model.onnx`;
@@ -39,7 +39,10 @@ export function loadFollower(): Promise<void> {
     ]);
     worker = new Worker(new URL('../../workers/followerWorker.ts', import.meta.url), { type: 'module' });
     await new Promise<void>((resolve, reject) => {
-      worker!.onmessage = (e) => {
+      const instance = worker;
+      if (!instance) { reject(new Error('Follower unavailable')); return; }
+      instance.onerror = () => reject(new Error('Could not start word recognition. Please retry.'));
+      instance.onmessage = (e) => {
         const d = e.data;
         if (d.type === 'loaded') resolve();
         else if (d.type === 'result') { pending.get(d.id)?.(d.ids); pending.delete(d.id); }
@@ -48,7 +51,7 @@ export function loadFollower(): Promise<void> {
           else { pending.get(d.id)?.([]); pending.delete(d.id); }
         }
       };
-      worker!.postMessage({ type: 'load', model, fb }, [model]);
+      instance.postMessage({ type: 'load', model, fb }, [model]);
     });
   })().catch((e) => { ready = null; worker?.terminate(); worker = null; throw e; });
   return ready;
@@ -56,9 +59,10 @@ export function loadFollower(): Promise<void> {
 
 function run(audio: Float32Array): Promise<number[]> {
   return new Promise((resolve) => {
+    if (!worker) { resolve([]); return; }
     const id = ++seq;
     pending.set(id, resolve);
-    worker!.postMessage({ type: 'run', id, audio }, [audio.buffer]);
+    worker.postMessage({ type: 'run', id, audio }, [audio.buffer]);
   });
 }
 
@@ -82,27 +86,44 @@ export function startLiveFollow(
   targetWords: string[],
   recorder: WavRecorder,
   onProgress: (n: number) => void,
+  options?: { confirmedOnly?: boolean; onError?: (error: Error) => void },
 ): LiveFollower {
   const { tokens, wordOf } = textToTokens(targetWords);
   let active = true;
   let pos = 0;
   let timer: number | undefined;
+  let processedClock = recorder.sampleClock;
+  let previousId = 0;
+  let heardBuffer: number[] = [];
+  const wordTokens = targetWords.map(w => textToTokens([w]).tokens);
 
   const tick = async () => {
     if (!active) return;
     try {
       const { samples, sampleRate } = recorder.getRecentSamples(WINDOW_S);
+      const clock = recorder.sampleClock;
       if (samples.length > sampleRate * 0.5) {
         const ids = await run(to16k(samples, sampleRate));
         if (!active) return;
-        const n = advance(collapseIds(ids), tokens, wordOf, pos);
+        let n: number;
+        if (options?.confirmedOnly) {
+          const freshFrames = Math.min(ids.length, Math.round(ids.length * (clock - processedClock) / samples.length));
+          for (const id of ids.slice(ids.length - freshFrames)) {
+            if (id !== previousId && id !== 0) heardBuffer.push(...collapseIds([id]));
+            previousId = id;
+          }
+          processedClock = clock;
+          const confirmed = confirmWords(heardBuffer, wordTokens, pos);
+          n = confirmed.position;
+          heardBuffer = heardBuffer.slice(confirmed.consumed).slice(-120);
+        } else n = advance(collapseIds(ids), tokens, wordOf, pos);
         if (n > pos) { pos = n; onProgress(n); }
       }
     } catch { /* skip this step */ }
     if (active && pos < targetWords.length) timer = window.setTimeout(tick, STEP_MS);
   };
 
-  void loadFollower().then(() => { if (active) void tick(); }).catch(() => undefined);
+  void loadFollower().then(() => { if (active) void tick(); }).catch(error => { if (active) options?.onError?.(error); });
   return {
     stop() { active = false; if (timer) window.clearTimeout(timer); },
   };

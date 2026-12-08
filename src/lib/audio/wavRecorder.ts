@@ -74,6 +74,20 @@ const workletUrls = (): string[] => [
 ];
 
 export class WavRecorder {
+  constructor(private readonly retainSeconds = Infinity) {}
+  private capturedSamples = 0;
+  /** Absolute microphone sample clock, unaffected by bounded live buffering. */
+  get sampleClock(): number { return this.capturedSamples; }
+  private capture(samples: Float32Array): void {
+    this.capturedSamples += samples.length;
+    this.chunks.push(samples);
+    if (Number.isFinite(this.retainSeconds)) {
+      let retained = this.chunks.reduce((n, c) => n + c.length, 0);
+      while (this.chunks.length > 1 && retained - this.chunks[0].length >= this.retainSeconds * this.sampleRate) {
+        retained -= this.chunks.shift()?.length ?? 0;
+      }
+    }
+  }
   private stream: MediaStream | null = null;
   private ctx: AudioContext | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
@@ -115,6 +129,7 @@ export class WavRecorder {
     this.ctx = ctx;
     this.sampleRate = ctx.sampleRate;
     this.chunks = [];
+    this.capturedSamples = 0;
     this.level = 0;
     this.peakHold = 0;
     this.source = ctx.createMediaStreamSource(this.stream);
@@ -164,7 +179,7 @@ export class WavRecorder {
     if (worklet) {
       worklet.port.onmessage = (event: MessageEvent<{ samples: Float32Array; peak: number }>) => {
         const { samples, peak } = event.data;
-        this.chunks.push(samples);
+        this.capture(samples);
         this.level = peak;
         this.peakHold = Math.max(peak, this.peakHold * 0.85);
       };
@@ -183,7 +198,7 @@ export class WavRecorder {
           const a = Math.abs(data[i]);
           if (a > peak) peak = a;
         }
-        this.chunks.push(copy);
+        this.capture(copy);
         this.level = peak;
         this.peakHold = Math.max(peak, this.peakHold * 0.9);
       };

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Wire and verify New Madina Recite: live blue word following, speech-confirmed hide/reveal, timer/stop, rewind/previous verse, microphone cleanup and real-audio checks.
+
 - [ ] Implement and verify full-screen Mushaf Play Audio: verse pickers, reciter/downloads, six speeds, verse/range loops, exact Quick Select boundaries and pinned playback button.
 
 - [x] Fix Mushaf chrome contrast/duplicate running head and match the reference long-press action dial; verified settled phone/tablet/desktop views, paper themes, gesture dismissal, and existing ayah long-press actions.

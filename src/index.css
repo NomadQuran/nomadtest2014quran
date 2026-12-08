@@ -1897,6 +1897,9 @@ body:has(.fixed.inset-0.z-50) {
 /* Paper-scoped chrome tokens never inherit the dark app's text on light paper. */
 .mushaf-paper-white {
   --mushaf-dk-chrome: 0 0% 98%;
+  --mushaf-recite-blue: 198 76% 51%;
+  --mushaf-recording-red: 0 78% 48%;
+  --mushaf-recording-surface: 0 80% 96%;
   --mushaf-chrome-muted: 0 0% 45%;
   --mushaf-chrome-capsule: 0 0% 92%;
   --mushaf-chrome-border: 0 0% 84%;
@@ -1907,6 +1910,15 @@ body:has(.fixed.inset-0.z-50) {
 }
 .mushaf-paper-sepia { --mushaf-dk-chrome: 40 45% 94%; --mushaf-chrome-capsule: 40 30% 88%; --mushaf-chrome-border: 28 20% 76%; --mushaf-chrome-muted: 28 20% 40%; }
 .mushaf-paper-dark { --mushaf-dk-chrome: 160 18% 10%; --mushaf-chrome-capsule: 160 12% 16%; --mushaf-chrome-border: 160 10% 24%; --mushaf-chrome-muted: 40 10% 65%; }
+.mushaf-paper-dark { --mushaf-recording-surface: 0 35% 15%; --mushaf-recording-red: 0 85% 70%; }
+.digitalkhatt-vectors .mushaf-word-active, .digitalkhatt-vectors .mushaf-word-active use { fill: hsl(var(--mushaf-recite-blue)) !important; color: hsl(var(--mushaf-recite-blue)) !important; }
+.digitalkhatt-vectors g[data-word] { transition: opacity 180ms ease; }
+.mushaf-hide-toggle[aria-pressed="true"], .mushaf-hide-toggle[aria-pressed="true"]:hover { background: hsl(var(--mushaf-dk-ink)); color: hsl(var(--mushaf-dk-chrome)); }
+.mushaf-recite-timer { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; height: 32px; padding: 0 8px; border-radius: 16px; color: hsl(var(--mushaf-recording-red)); background: hsl(var(--mushaf-recording-surface)); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mushaf-recite-timer > span { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.mushaf-tarteel-fab[data-reciting="true"] { animation: mushaf-recite-pulse 1.8s ease-in-out infinite; }
+.mushaf-tarteel-fab .mushaf-recite-stop { width: 24px; height: 24px; }
+@keyframes mushaf-recite-pulse { 50% { box-shadow: 0 0 0 7px hsl(var(--mushaf-action-green) / .18), 0 4px 18px hsl(var(--mushaf-action-green) / .45); } }
 .mushaf-tarteel-bar { background: hsl(var(--mushaf-dk-chrome)); color: hsl(var(--mushaf-dk-ink)); }
 .mushaf-tarteel-bar .mushaf-chrome-icon { width: 36px; height: 40px; padding: 6px; flex-shrink: 0; border-radius: 4px; color: inherit; }
 .mushaf-tarteel-bar .mushaf-chrome-icon svg { width: 24px; height: 24px; }
@@ -1989,5 +2001,6 @@ body:has(.mushaf-play-audio[data-downloads="true"]) > .fixed.inset-0.z-50 { z-in
 @keyframes mushaf-audio-enter { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .mushaf-play-audio { animation: none; }
+  .mushaf-tarteel-fab[data-reciting="true"] { animation: none; }
   .mushaf-top-chrome, .mushaf-bottom-chrome, .mushaf-action-backdrop, .mushaf-action-dial, .mushaf-dial-choice, .mushaf-fab-symbol, .mushaf-tarteel-fab { transition: none; }
 }

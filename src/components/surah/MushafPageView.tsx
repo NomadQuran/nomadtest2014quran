@@ -1,5 +1,7 @@
 import { Button } from '@/components/ui/button';
 import MushafActionControls from './MushafActionControls';
+import { useMushafRecite } from '@/hooks/useMushafRecite';
+import { reciteWordHidden } from '@/lib/mushafRecite';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Loader2, Bookmark, Globe, Timer, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug, Eye, EyeOff, RotateCcw, Menu, Search, Settings, BookOpen, Mic } from 'lucide-react';
 import { toast } from 'sonner';
@@ -118,6 +120,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [mushafType, setMushafTypeState] = useState(getMushafType);
   // Hide & Reveal runs on the vector page so words can be hidden one by one (Tarteel's method).
   const [hideMode, setHideMode] = useState(false);
+  const recite = useMushafRecite(page);
   const isVector = true; void mushafType; // Vector pages only — scanned images were removed.
   const [svgRatio, setSvgRatio] = useState(0.62);
   useEffect(() => {
@@ -139,8 +142,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     inHideRange(s, a) && revealedCount(a) < (wordCounts[`${s}:${a}`] ?? Infinity);
   const revealAyah = (a: number) => setRevealed((m) => new Map(m).set(a, Infinity));
   const isWordHidden = useCallback((s: number, a: number, w: number) =>
+    !lessonPlan ? hideMode && reciteWordHidden(recite.revealedWords, s, a, w) :
     !!hideMode && !!hideRange && s === hideRange.surah && a >= hideRange.from && a <= hideRange.to
-    && w > (revealed.get(a) ?? 0), [hideMode, hideRange?.surah, hideRange?.from, hideRange?.to, revealed]);
+    && w > (revealed.get(a) ?? 0), [hideMode, hideRange?.surah, hideRange?.from, hideRange?.to, revealed, lessonPlan, recite.revealedWords]);
   const firstHiddenAyah = () => {
     if (!hideRange) return null;
     for (let a = hideRange.from; a <= hideRange.to; a++) if (isHidden(hideRange.surah, a)) return a;
@@ -196,6 +200,13 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     playbackRate, setPlaybackRate,
   } = useAudio();
   const { selectedReciter } = useQuran();
+  const startRecite = () => {
+    if (!loaded) { toast('Please wait for the page to load'); return; }
+    if (mushafType !== 'madani_1421') { toast('Recite is available with the New Madina Mushaf'); return; }
+    stopAudio(); stopRangePlayback(); setShowChrome(true);
+    void recite.start();
+  };
+  useEffect(() => { recite.stop(); }, [mushafType]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const SPEED_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5];
 
@@ -245,9 +256,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   }, [isPlaying, cancelAudioLinger]);
 
   const toggleChrome = useCallback(() => {
+    if (recite.status !== 'idle') return;
     cancelAudioLinger();
     setShowChrome((v) => !v);
-  }, [cancelAudioLinger]);
+  }, [cancelAudioLinger, recite.status]);
 
 
   useEffect(() => { prefetchTajweedGlyphs(); }, []);
@@ -341,6 +353,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const DOUBLE_TAP_MS = 300;
 
   const handleAyahClick = (e: React.MouseEvent, a: DBAnnotation) => {
+    if (!lessonPlan && (hideMode || recite.status !== 'idle')) { e.stopPropagation(); return; }
     if (lessonPlan && isHidden(a.surah, a.ayah)) {
       e.stopPropagation();
       triggerHaptic('light');
@@ -567,6 +580,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                 key={`digitalkhatt-${page}`}
                 page={page}
                 tajweed={showTajweed}
+                activeWord={recite.activeWord}
                 isWordHidden={hideMode ? isWordHidden : undefined}
                 onWordCounts={setWordCounts}
                 onLoaded={(rects, crop) => {
@@ -750,9 +764,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               onClick={(e) => { e.stopPropagation(); onOpenNomadMenu?.(); }}
               aria-label="Open Quran navigation" className="mushaf-title-button flex-1 min-w-0 text-left py-1.5 px-0 h-auto block"
             >
-              <div className="text-[14px] font-medium leading-tight truncate">{surahEn}</div>
+              <div className="text-[14px] font-medium leading-tight truncate">{recite.activeWord ? surahMap.get(recite.activeWord.surah)?.englishName ?? surahEn : surahEn}</div>
               <div className="mushaf-chrome-secondary text-[12px] leading-tight mt-0.5 truncate">
                 Page {page} | Juz {juzNum} | Hizb {hizbOfPage(page)}
+                {recite.activeWord && ` | ${recite.activeWord.surah}:${recite.activeWord.ayah}`}
               </div>
             </Button>
             <Button variant="ghost"
@@ -913,7 +928,15 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           </div>
         ) : (
           <MushafActionControls
-            onListen={() => setShowRangeSheet(true)}
+            onListen={() => { recite.stop(); setShowRangeSheet(true); }}
+            onRecite={startRecite}
+            onStopRecite={recite.stop}
+            reciteStatus={recite.status}
+            reciteSeconds={recite.seconds}
+            hideVerses={hideMode}
+            onToggleHide={() => { setHideMode(v => !v); toast(`Hidden Verses: ${hideMode ? 'Disabled' : 'Enabled'}`, { position: 'top-center', duration: 1400 }); }}
+            onPreviousVerse={recite.previousVerse}
+            onRewind={recite.rewind}
             onExit={onExit}
             onUnavailable={label => toast(`${label} is not connected yet`)}
             onExpandedChange={setActionMenuOpen}

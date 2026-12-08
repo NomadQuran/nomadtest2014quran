@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, EyeOff, Mic, Play, X, Brain } from 'lucide-react';
+import { BookOpen, EyeOff, Mic, Play, X, Brain, Square, Loader2, ChevronLeft, ChevronsLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
 
@@ -15,10 +15,18 @@ interface Props {
   onExit: () => void;
   onUnavailable: (label: string) => void;
   onExpandedChange: (expanded: boolean) => void;
+  onRecite: () => void;
+  onStopRecite: () => void;
+  reciteStatus: 'idle' | 'loading' | 'reciting';
+  reciteSeconds: number;
+  hideVerses: boolean;
+  onToggleHide: () => void;
+  onPreviousVerse: () => void;
+  onRewind: () => void;
 }
 
 /** The dial stays mounted for reversible opening/closing transitions. */
-export default function MushafActionControls({ onListen, onExit, onUnavailable, onExpandedChange }: Props) {
+export default function MushafActionControls({ onListen, onExit, onUnavailable, onExpandedChange, onRecite, onStopRecite, reciteStatus, reciteSeconds, hideVerses, onToggleHide, onPreviousVerse, onRewind }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [mode, setMode] = useState<Mode>('recite');
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -35,37 +43,46 @@ export default function MushafActionControls({ onListen, onExit, onUnavailable, 
     return () => window.removeEventListener('keydown', escape);
   }, [expanded]);
   const Icon = choices.find(choice => choice.mode === mode)?.Icon ?? Mic;
+  const busy = reciteStatus !== 'idle';
+  const time = `${String(Math.floor(reciteSeconds / 60)).padStart(2, '0')}:${String(reciteSeconds % 60).padStart(2, '0')}`;
 
   return <>
     <div className="mushaf-action-backdrop" data-open={expanded} aria-hidden="true" onClick={() => setExpanded(false)} />
     <div className="mushaf-action-controls" data-expanded={expanded}>
       <div className="mushaf-reading-tools">
-        <Button variant="ghost" className="mushaf-tarteel-pill mushaf-mistakes" onClick={() => onUnavailable('Mistakes')}>Mistakes</Button>
-        <Button variant="ghost" size="icon" className="mushaf-tarteel-pill" onClick={onExit} aria-label="Switch to inline ayah view"><BookOpen /></Button>
-        <Button variant="ghost" size="icon" className="mushaf-tarteel-pill" onClick={() => onUnavailable('Hide & Reveal')} aria-label="Hide ayahs to memorise"><EyeOff /></Button>
+        {busy ? <>
+          <span className="mushaf-recite-timer" role="timer" aria-label={`Reciting ${time}`}><span aria-hidden="true" />{time}</span>
+          <Button variant="ghost" size="icon" className="mushaf-tarteel-pill" onClick={onRewind} disabled={reciteStatus === 'loading'} aria-label="Rewind recitation to page start" title="Rewind to page start"><ChevronsLeft /></Button>
+          <Button variant="ghost" size="icon" className="mushaf-tarteel-pill" onClick={onPreviousVerse} disabled={reciteStatus === 'loading'} aria-label="Previous recitation verse" title="Previous verse"><ChevronLeft /></Button>
+        </> : <>
+          <Button variant="ghost" className="mushaf-tarteel-pill mushaf-mistakes" onClick={() => onUnavailable('Mistakes')}>Mistakes</Button>
+          <Button variant="ghost" size="icon" className="mushaf-tarteel-pill" onClick={onExit} aria-label="Switch to inline ayah view"><BookOpen /></Button>
+        </>}
+        <Button variant="ghost" size="icon" className="mushaf-tarteel-pill mushaf-hide-toggle" onClick={onToggleHide} aria-pressed={hideVerses} aria-label={hideVerses ? 'Show verses' : 'Hide verses'} title={hideVerses ? 'Show verses' : 'Hide verses'}><EyeOff /></Button>
       </div>
       <div className="mushaf-action-dial" id="mushaf-action-dial" aria-label="Reading mode" role="group" aria-hidden={!expanded}>
-        {choices.map(({ mode: nextMode, label, Icon: ChoiceIcon }) => <Button key={nextMode} variant="ghost" className="mushaf-dial-choice" tabIndex={expanded ? 0 : -1} aria-label={label} onClick={() => { setMode(nextMode); setExpanded(false); fab.current?.focus(); }}>
+        {choices.map(({ mode: nextMode, label, Icon: ChoiceIcon }) => <Button key={nextMode} variant="ghost" className="mushaf-dial-choice" tabIndex={expanded ? 0 : -1} aria-label={label} onClick={() => { setMode(nextMode); setExpanded(false); fab.current?.focus(); if (nextMode === 'recite') onRecite(); }}>
           <span className="mushaf-dial-label">{label}</span><span className="mushaf-dial-icon"><ChoiceIcon /></span>
         </Button>)}
       </div>
-      <Button ref={fab} variant="ghost" className="mushaf-tarteel-fab" aria-label={expanded ? 'Close reading modes' : 'Listen, recite or test'} aria-expanded={expanded} aria-controls="mushaf-action-dial"
+      <Button ref={fab} variant="ghost" className="mushaf-tarteel-fab" data-reciting={reciteStatus === 'reciting'} aria-label={busy ? reciteStatus === 'loading' ? 'Cancel Recite preparation' : 'Stop Recite' : expanded ? 'Close reading modes' : mode === 'recite' ? 'Start Recite' : 'Listen, recite or test'} aria-expanded={expanded} aria-controls="mushaf-action-dial"
         onPointerDown={event => {
           if (event.button !== 0) return;
           fired.current = false; start.current = { x: event.clientX, y: event.clientY };
           clear();
-          if (expanded) return;
+          if (expanded || busy) return;
           timer.current = setTimeout(() => { fired.current = true; triggerHaptic('medium'); setExpanded(true); }, 450);
         }}
         onPointerMove={event => { if (start.current && Math.hypot(event.clientX - start.current.x, event.clientY - start.current.y) > 14) clear(); }}
         onPointerUp={clear} onPointerCancel={clear} onPointerLeave={clear} onContextMenu={event => event.preventDefault()}
-        onKeyDown={event => { if (event.key === 'ArrowUp') { event.preventDefault(); setExpanded(true); } }}
+        onKeyDown={event => { if (event.key === 'ArrowUp' && !busy) { event.preventDefault(); setExpanded(true); } }}
         onClick={() => {
           if (fired.current) { fired.current = false; return; }
+          if (busy) { onStopRecite(); return; }
           if (expanded) { setExpanded(false); return; }
-          if (mode === 'listen') onListen(); else onUnavailable(mode === 'recite' ? 'Recite' : 'Test');
+          if (mode === 'listen') onListen(); else if (mode === 'recite') onRecite(); else onUnavailable('Test');
         }}>
-        <span className="mushaf-fab-symbol" data-visible={!expanded}><Icon /></span>
+        <span className="mushaf-fab-symbol" data-visible={!expanded}>{reciteStatus === 'loading' ? <Loader2 className="animate-spin" /> : reciteStatus === 'reciting' ? <Square className="fill-current mushaf-recite-stop" /> : <Icon />}</span>
         <span className="mushaf-fab-symbol mushaf-fab-close" data-visible={expanded}><X /></span>
       </Button>
     </div>

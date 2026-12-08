@@ -7,6 +7,7 @@ import { surahMap } from '@/data/surahs';
 import { juzOfPage, hizbOfPage } from '@/data/pageHizb';
 import { digitalKhattRects, loadDigitalKhattPage, type DigitalKhattPage } from '@/lib/digitalKhattPage';
 import type { SvgAyahRect, SvgCrop } from '@/lib/mushafSvg';
+import type { MushafReciteWord } from '@/lib/mushafRecite';
 
 interface Props {
   page: number;
@@ -14,6 +15,7 @@ interface Props {
   isWordHidden?: (surah: number, ayah: number, word: number) => boolean;
   onWordCounts?: (counts: Record<string, number>) => void;
   tajweed?: boolean;
+  activeWord?: MushafReciteWord;
 }
 
 let headingFont: Promise<void> | undefined;
@@ -29,7 +31,7 @@ function loadHeadingFont() {
 }
 
 /** Offline HarfBuzz vectors: browser never re-shapes, stretches, or spaces Quranic letters. */
-export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, onWordCounts, tajweed = false }: Props) {
+export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, onWordCounts, tajweed = false, activeWord }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onLoaded, onWordCounts });
   callbacks.current = { onLoaded, onWordCounts };
@@ -54,10 +56,12 @@ export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, o
 
   useLayoutEffect(() => {
     host.current?.querySelectorAll<SVGGElement>('g[data-word]').forEach(word => {
-      const hidden = word.dataset.end !== 'true' && !!isWordHidden?.(Number(word.dataset.surah), Number(word.dataset.aya), Number(word.dataset.word));
+      const s = Number(word.dataset.surah), a = Number(word.dataset.aya), w = Number(word.dataset.word);
+      const hidden = w > 0 && word.dataset.end !== 'true' && !!isWordHidden?.(s, a, w);
       word.classList.toggle('mushaf-word-hidden', hidden);
+      word.classList.toggle('mushaf-word-active', w > 0 && s === activeWord?.surah && a === activeWord?.ayah && w === activeWord?.word);
     });
-  }, [data, isWordHidden]);
+  }, [data, isWordHidden, activeWord]);
 
   if (failed) return <div className="absolute inset-0 flex items-center justify-center z-20"><Button onClick={e => { e.stopPropagation(); setAttempt(a => a + 1); }}><RotateCcw /> Retry page</Button></div>;
   if (!data) return null;

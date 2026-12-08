@@ -86,3 +86,30 @@ export function advance(heard: number[], tokens: number[], wordOf: number[], pos
   if (best < need) return pos;
   return Math.max(pos, wordOf[start + bestJ - 1] + 1);
 }
+
+/** Conservative whole-word matching for hidden text: never skip an unread word.
+ * Returns consumed audio tokens so a sliding microphone window cannot reveal twice.
+ */
+export function confirmWords(heard: number[], words: number[][], pos: number): { position: number; consumed: number } {
+  let cursor = 0, position = pos;
+  while (position < words.length) {
+    const target = words[position];
+    if (!target?.length) break;
+    const tolerance = Math.floor(target.length * .2);
+    let found = -1;
+    for (let start = cursor; start < heard.length && found < 0; start++) {
+      for (let length = Math.max(1, target.length - tolerance); length <= target.length + tolerance && start + length <= heard.length; length++) {
+        let row = Array.from({ length: target.length + 1 }, (_, i) => i);
+        for (let i = 1; i <= length; i++) {
+          const next = [i];
+          for (let j = 1; j <= target.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (heard[start + i - 1] === target[j - 1] ? 0 : 1));
+          row = next;
+        }
+        if (row[target.length] <= tolerance) { found = start + length; break; }
+      }
+    }
+    if (found < 0) break;
+    cursor = found; position++;
+  }
+  return { position, consumed: cursor };
+}
