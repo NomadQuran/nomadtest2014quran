@@ -21,12 +21,13 @@ interface Props {
   reciteSeconds: number;
   hideVerses: boolean;
   onToggleHide: () => void;
-  onPreviousVerse: () => void;
-  onRewind: () => void;
+  onRevealNextWord: () => void;
+  onRevealFullAyah: () => void;
+  hintsReady: boolean;
 }
 
 /** The dial stays mounted for reversible opening/closing transitions. */
-export default function MushafActionControls({ onListen, onExit, onUnavailable, onExpandedChange, onRecite, onStopRecite, reciteStatus, reciteSeconds, hideVerses, onToggleHide, onPreviousVerse, onRewind }: Props) {
+export default function MushafActionControls({ onListen, onExit, onUnavailable, onExpandedChange, onRecite, onStopRecite, reciteStatus, reciteSeconds, hideVerses, onToggleHide, onRevealNextWord, onRevealFullAyah, hintsReady }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [mode, setMode] = useState<Mode>('recite');
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -50,11 +51,13 @@ export default function MushafActionControls({ onListen, onExit, onUnavailable, 
     <div className="mushaf-action-backdrop" data-open={expanded} aria-hidden="true" onClick={() => setExpanded(false)} />
     <div className="mushaf-action-controls" data-expanded={expanded}>
       <div className="mushaf-reading-tools">
-        {busy ? <>
+        {busy && <>
           <span className="mushaf-recite-timer" role="timer" aria-label={`Reciting ${time}`}><span aria-hidden="true" />{time}</span>
-          <Button variant="ghost" size="icon" className="mushaf-tarteel-pill" onClick={onRewind} disabled={reciteStatus === 'loading'} aria-label="Rewind recitation to page start" title="Rewind to page start"><ChevronsLeft /></Button>
-          <Button variant="ghost" size="icon" className="mushaf-tarteel-pill" onClick={onPreviousVerse} disabled={reciteStatus === 'loading'} aria-label="Previous recitation verse" title="Previous verse"><ChevronLeft /></Button>
-        </> : <>
+        </>}
+        {hideVerses ? <>
+          <Button variant="ghost" size="icon" className="mushaf-tarteel-pill" onClick={onRevealFullAyah} disabled={!hintsReady} aria-label="Reveal full ayah" title="Reveal full ayah"><ChevronsLeft /></Button>
+          <Button variant="ghost" size="icon" className="mushaf-tarteel-pill" onClick={onRevealNextWord} disabled={!hintsReady} aria-label="Reveal next word" title="Reveal next word"><ChevronLeft /></Button>
+        </> : !busy && <>
           <Button variant="ghost" className="mushaf-tarteel-pill mushaf-mistakes" onClick={() => onUnavailable('Mistakes')}>Mistakes</Button>
           <Button variant="ghost" size="icon" className="mushaf-tarteel-pill" onClick={onExit} aria-label="Switch to inline ayah view"><BookOpen /></Button>
         </>}

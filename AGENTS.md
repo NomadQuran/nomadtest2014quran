@@ -17,4 +17,4 @@
 
 - Mushaf chrome uses paper-scoped ink/surface tokens and a dedicated persistent action dial; this prevents dark-app foreground leakage and permits reversible long-press animations without changing vector geometry.
 - Mushaf Play Audio uses its own full-screen scrollable setup and source-attributed bundled page/Hizb boundaries, handing playback to the shared audio context; the inline Surah range panel stays independent to avoid changing unrelated reading flows.
-- New Madina Recite aligns the exact bundled shaping-source words to semantic SVG word IDs; speech-confirmed sequential matching consumes only fresh microphone frames, and bounded PCM capture is cancelled on navigation or backgrounding so hiding cannot reveal skipped words or leak microphone resources.
+- New Madina Recite aligns bundled shaping-source words to SVG word IDs; explicit word/ayah hints only change visibility, never speech progress. Sequential matching consumes fresh microphone frames, and bounded PCM capture ends on completion, cancellation, navigation or backgrounding to prevent skipped-word confirmation and microphone leaks.

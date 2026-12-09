@@ -935,8 +935,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             reciteSeconds={recite.seconds}
             hideVerses={hideMode}
             onToggleHide={() => { setHideMode(v => !v); toast(`Hidden Verses: ${hideMode ? 'Disabled' : 'Enabled'}`, { position: 'top-center', duration: 1400 }); }}
-            onPreviousVerse={recite.previousVerse}
-            onRewind={recite.rewind}
+            onRevealNextWord={recite.revealNextWord}
+            onRevealFullAyah={recite.revealFullAyah}
+            hintsReady={recite.wordsReady}
             onExit={onExit}
             onUnavailable={label => toast(`${label} is not connected yet`)}
             onExpandedChange={setActionMenuOpen}

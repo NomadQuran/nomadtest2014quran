@@ -5,14 +5,15 @@
  * Tajweed grading (pass 2) runs only after the recording stops.
  */
 import type { WavRecorder } from './wavRecorder';
-import { advance, collapseIds, textToTokens, confirmWords } from './followAlign';
+import { advance, collapseIds, textToTokens, confirmFrameWords, followerWordTokens } from './followAlign';
 
 const BASE = 'https://pub-8cc401943ebb49b7a5754805ddbf29ac.r2.dev/models/follower/v1';
 const MODEL_URL = `${BASE}/model.onnx`;
 const FB_URL = `${BASE}/mel80.json`;
 const CACHE = 'follower-model-v1';
 export const FOLLOWER_SIZE_MB = 12;
-const WINDOW_S = 2.5;
+// Keep elongated Quranic words in one recognition window through their ending.
+const WINDOW_S = 4;
 const STEP_MS = 250;
 
 async function cached(url: string): Promise<Response> {
@@ -28,7 +29,7 @@ async function cached(url: string): Promise<Response> {
 let worker: Worker | null = null;
 let ready: Promise<void> | null = null;
 let seq = 0;
-const pending = new Map<number, (ids: number[]) => void>();
+const pending = new Map<number, { resolve: (ids: number[]) => void; reject: (error: Error) => void }>();
 
 export function loadFollower(): Promise<void> {
   if (ready) return ready;
@@ -41,14 +42,20 @@ export function loadFollower(): Promise<void> {
     await new Promise<void>((resolve, reject) => {
       const instance = worker;
       if (!instance) { reject(new Error('Follower unavailable')); return; }
-      instance.onerror = () => reject(new Error('Could not start word recognition. Please retry.'));
+      instance.onerror = () => {
+        const error = new Error('Word recognition stopped. Please retry Recite.');
+        for (const request of pending.values()) request.reject(error);
+        pending.clear(); ready = null;
+        instance.terminate(); if (worker === instance) worker = null;
+        reject(error);
+      };
       instance.onmessage = (e) => {
         const d = e.data;
         if (d.type === 'loaded') resolve();
-        else if (d.type === 'result') { pending.get(d.id)?.(d.ids); pending.delete(d.id); }
+        else if (d.type === 'result') { pending.get(d.id)?.resolve(d.ids); pending.delete(d.id); }
         else if (d.type === 'error') {
           if (d.id == null) reject(new Error(d.message));
-          else { pending.get(d.id)?.([]); pending.delete(d.id); }
+          else { pending.get(d.id)?.reject(new Error(d.message)); pending.delete(d.id); }
         }
       };
       instance.postMessage({ type: 'load', model, fb }, [model]);
@@ -58,10 +65,10 @@ export function loadFollower(): Promise<void> {
 }
 
 function run(audio: Float32Array): Promise<number[]> {
-  return new Promise((resolve) => {
-    if (!worker) { resolve([]); return; }
+  return new Promise((resolve, reject) => {
+    if (!worker) { reject(new Error('Word recognition unavailable. Please retry Recite.')); return; }
     const id = ++seq;
-    pending.set(id, resolve);
+    pending.set(id, { resolve, reject });
     worker.postMessage({ type: 'run', id, audio }, [audio.buffer]);
   });
 }
@@ -92,10 +99,8 @@ export function startLiveFollow(
   let active = true;
   let pos = 0;
   let timer: number | undefined;
-  let processedClock = recorder.sampleClock;
-  let previousId = 0;
-  let heardBuffer: number[] = [];
-  const wordTokens = targetWords.map(w => textToTokens([w]).tokens);
+  let consumedClock = recorder.sampleClock;
+  const wordTokens = targetWords.map(followerWordTokens);
 
   const tick = async () => {
     if (!active) return;
@@ -107,19 +112,17 @@ export function startLiveFollow(
         if (!active) return;
         let n: number;
         if (options?.confirmedOnly) {
-          const freshFrames = Math.min(ids.length, Math.round(ids.length * (clock - processedClock) / samples.length));
-          for (const id of ids.slice(ids.length - freshFrames)) {
-            if (id !== previousId && id !== 0) heardBuffer.push(...collapseIds([id]));
-            previousId = id;
-          }
-          processedClock = clock;
-          const confirmed = confirmWords(heardBuffer, wordTokens, pos);
+          const windowStart = clock - samples.length;
+          const startFrame = Math.min(ids.length, Math.max(0, Math.ceil((consumedClock - windowStart) / samples.length * ids.length)));
+          const confirmed = confirmFrameWords(ids, wordTokens, pos, startFrame);
           n = confirmed.position;
-          heardBuffer = heardBuffer.slice(confirmed.consumed).slice(-120);
+          if (n > pos) consumedClock = windowStart + confirmed.consumedFrame / ids.length * samples.length;
         } else n = advance(collapseIds(ids), tokens, wordOf, pos);
         if (n > pos) { pos = n; onProgress(n); }
       }
-    } catch { /* skip this step */ }
+    } catch (error) {
+      if (active) { active = false; options?.onError?.(error instanceof Error ? error : new Error('Word recognition stopped. Please retry Recite.')); }
+    }
     if (active && pos < targetWords.length) timer = window.setTimeout(tick, STEP_MS);
   };
 

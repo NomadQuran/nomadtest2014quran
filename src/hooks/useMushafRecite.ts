@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { loadFollower, startLiveFollow, type LiveFollower } from '@/lib/audio/liveFollower';
 import { WavRecorder } from '@/lib/audio/wavRecorder';
-import { loadReciteWords, previousVerseStart, reciteWordKey, type MushafReciteWord } from '@/lib/mushafRecite';
+import { loadReciteWords, revealReciteHint, reciteWordKey, type MushafReciteWord } from '@/lib/mushafRecite';
 
 /** One microphone; bounded PCM memory; generation guards cancel late asynchronous starts. */
 export function useMushafRecite(page: number) {
@@ -14,6 +14,7 @@ export function useMushafRecite(page: number) {
   const follower = useRef<LiveFollower>();
   const generation = useRef(0);
   const words = useRef<MushafReciteWord[]>([]);
+  const [wordsReady, setWordsReady] = useState(false);
   const confirmed = useRef(0);
   const elapsedTimer = useRef<ReturnType<typeof setInterval>>();
 
@@ -26,7 +27,12 @@ export function useMushafRecite(page: number) {
   const stop = useCallback(() => { release(); setStatus('idle'); setActiveWord(undefined); }, [release]);
   useEffect(() => {
     stop(); setRevealedWords(new Set()); setSeconds(0); confirmed.current = 0;
-    return release;
+    words.current = []; setWordsReady(false);
+    let cancelled = false;
+    void loadReciteWords(page).then(target => {
+      if (!cancelled) { words.current = target; setWordsReady(true); }
+    }).catch(() => { if (!cancelled) toast.error('Recitation words unavailable. Please reload this page.'); });
+    return () => { cancelled = true; release(); };
   }, [page, stop, release]);
   useEffect(() => {
     const visibility = () => { if (document.hidden) stop(); };
@@ -42,8 +48,6 @@ export function useMushafRecite(page: number) {
     follower.current?.stop();
     confirmed.current = start;
     setActiveWord(undefined);
-    const retained = new Set(words.current.slice(0, start).map(w => reciteWordKey(w.surah, w.ayah, w.word)));
-    setRevealedWords(retained);
     const token = generation.current;
     follower.current = startLiveFollow(words.current.slice(start).map(w => w.text), mic, n => {
       if (generation.current !== token) return;
@@ -56,16 +60,16 @@ export function useMushafRecite(page: number) {
       });
       confirmed.current = end;
       setActiveWord(words.current[end - 1]);
-      if (end >= words.current.length) { follower.current?.stop(); toast.success('Page recited', { position: 'top-center' }); }
+      if (end >= words.current.length) { release(); setStatus('idle'); toast.success('Page recited', { position: 'top-center' }); }
     }, { confirmedOnly: true, onError: error => { stop(); toast.error(error.message); } });
-  }, [stop]);
+  }, [stop, release]);
 
   const start = useCallback(async () => {
     release();
     const token = generation.current;
     const mic = new WavRecorder(4);
     recorder.current = mic;
-    setStatus('loading'); setSeconds(0); setActiveWord(undefined); setRevealedWords(new Set());
+    setStatus('loading'); setSeconds(0); setActiveWord(undefined);
     try {
       // Request the mic directly from the button gesture, before awaiting downloads.
       const pendingWords = Promise.all([loadFollower(), loadReciteWords(page)]);
@@ -87,6 +91,7 @@ export function useMushafRecite(page: number) {
     }
   }, [page, release, followFrom, stop]);
 
-  return { status, seconds, activeWord, revealedWords, start, stop,
-    rewind: () => followFrom(0), previousVerse: () => followFrom(previousVerseStart(words.current, confirmed.current)) };
+  return { status, seconds, activeWord, revealedWords, wordsReady, start, stop,
+    revealNextWord: () => setRevealedWords(previous => revealReciteHint(words.current, previous, false)),
+    revealFullAyah: () => setRevealedWords(previous => revealReciteHint(words.current, previous, true)) };
 }

@@ -40,6 +40,17 @@ export function textToTokens(words: string[]): { tokens: number[]; wordOf: numbe
   return { tokens, wordOf };
 }
 
+/** Pronounced, not written, carriers for the live model's short/long-vowel alphabet. */
+export function followerWordTokens(word: string): number[] {
+  const pronounced = word.replace(/\u034f/g, '')
+    // The article's lam is silent before sun letters, including Allah's doubled lam.
+    .replace(/[ٱا]ل(?=[تثدذرزسشصضطظلن])/g, 'ا')
+    .replace(/َٰ/g, 'َ')
+    .replace(/ِي(?=$|[^\u064B-\u0652])/g, 'ِ')
+    .replace(/ُو(?=$|[^\u064B-\u0652])/g, 'ُ');
+  return textToTokens([pronounced]).tokens;
+}
+
 /** Greedy CTC decode of argmax ids, mapped into the target alphabet. */
 export function collapseIds(ids: ArrayLike<number>): number[] {
   const out: number[] = [];
@@ -112,4 +123,19 @@ export function confirmWords(heard: number[], words: number[][], pos: number): {
     cursor = found; position++;
   }
   return { position, consumed: cursor };
+}
+
+/** Revisit unconfirmed context, but never consume the same audio frame twice. */
+export function confirmFrameWords(ids: readonly number[], words: number[][], pos: number, startFrame: number): { position: number; consumedFrame: number } {
+  const heard: number[] = [], ends: number[] = [];
+  let previous = startFrame > 0 ? ids[startFrame - 1] : 0;
+  for (let frame = startFrame; frame < ids.length; frame++) {
+    const id = ids[frame];
+    if (id !== previous && id !== 0) {
+      for (const token of collapseIds([id])) { heard.push(token); ends.push(frame + 1); }
+    }
+    previous = id;
+  }
+  const result = confirmWords(heard, words, pos);
+  return { position: result.position, consumedFrame: result.consumed ? ends[result.consumed - 1] : startFrame };
 }

@@ -12,16 +12,19 @@ export async function loadReciteWords(page: number): Promise<MushafReciteWord[]>
   return words;
 }
 
-/** Only speech-confirmed words reveal; a current-word indicator alone is not confirmation. */
+/** Speech confirmation or an explicit hint reveals; highlighting alone never reveals. */
 export function reciteWordHidden(words: ReadonlySet<string>, s: number, a: number, w: number): boolean {
   return w > 0 && !words.has(reciteWordKey(s, a, w));
 }
 
-export function previousVerseStart(words: MushafReciteWord[], confirmed: number): number {
-  const current = words[Math.max(0, Math.min(confirmed - 1, words.length - 1))];
-  if (!current) return 0;
-  const start = words.findIndex(w => w.surah === current.surah && w.ayah === current.ayah);
-  if (confirmed > start + 1) return Math.max(0, start);
-  const previous = words[start - 1];
-  return previous ? words.findIndex(w => w.surah === previous.surah && w.ayah === previous.ayah) : 0;
+export function revealReciteHint(words: readonly MushafReciteWord[], revealed: ReadonlySet<string>, wholeAyah: boolean): Set<string> {
+  const next = new Set(revealed);
+  const first = words.find(w => !next.has(reciteWordKey(w.surah, w.ayah, w.word)));
+  if (!first) return next;
+  for (const w of words) {
+    if (wholeAyah ? w.surah === first.surah && w.ayah === first.ayah : w === first) {
+      next.add(reciteWordKey(w.surah, w.ayah, w.word));
+    }
+  }
+  return next;
 }

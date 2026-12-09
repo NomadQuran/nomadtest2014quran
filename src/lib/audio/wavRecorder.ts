@@ -76,6 +76,7 @@ const workletUrls = (): string[] => [
 export class WavRecorder {
   constructor(private readonly retainSeconds = Infinity) {}
   private capturedSamples = 0;
+  private generation = 0;
   /** Absolute microphone sample clock, unaffected by bounded live buffering. */
   get sampleClock(): number { return this.capturedSamples; }
   private capture(samples: Float32Array): void {
@@ -105,6 +106,7 @@ export class WavRecorder {
   }
 
   async start(): Promise<void> {
+    const generation = ++this.generation;
     // Open the audio engine first so the mic can be asked for the same rate —
     // no live resampling between them (a classic cause of clicks).
     const ctx = new AudioContext({ latencyHint: 'interactive' });
@@ -112,7 +114,7 @@ export class WavRecorder {
       // Hardware gain control engages the phone's mic preamp protection, so
       // sharp plosives (ق ط ب) don't clip inside the mic before we see them.
       // Echo cancellation and noise suppression stay off to keep the voice natural.
-      this.stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: false,
           noiseSuppression: false,
@@ -121,8 +123,13 @@ export class WavRecorder {
           sampleRate: { ideal: ctx.sampleRate },
         },
       });
+      if (generation !== this.generation) { stream.getTracks().forEach(track => track.stop()); await ctx.close(); return; }
+      this.stream = stream;
       await ctx.resume();
+      if (generation !== this.generation) { stream.getTracks().forEach(track => track.stop()); await ctx.close().catch(() => undefined); return; }
     } catch (err) {
+      this.stream?.getTracks().forEach(track => track.stop());
+      this.stream = null;
       void ctx.close().catch(() => undefined);
       throw err;
     }
@@ -176,6 +183,7 @@ export class WavRecorder {
       }
     }
 
+    if (generation !== this.generation) { worklet?.disconnect(); void ctx.close().catch(() => undefined); return; }
     if (worklet) {
       worklet.port.onmessage = (event: MessageEvent<{ samples: Float32Array; peak: number }>) => {
         const { samples, peak } = event.data;
@@ -288,6 +296,7 @@ export class WavRecorder {
   }
 
   cancel(): void {
+    this.generation++;
     if (this.worklet) { this.worklet.port.onmessage = null; this.worklet.disconnect(); }
     this.worklet = null;
     this.processor?.disconnect();

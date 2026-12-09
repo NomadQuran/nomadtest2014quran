@@ -15,6 +15,8 @@ for (let k = 0; k < BINS; k++) for (let n = 0; n < N_FFT; n++) {
 
 /** Whisper-style 80-bin log-mel, laid out [80][T]. */
 function logMel(x: Float32Array): { data: Float32Array; T: number } {
+  const filters = fb;
+  if (!filters) throw new Error('Follower filters unavailable');
   const pad = N_FFT / 2;
   const L = x.length + 2 * pad;
   const p = new Float32Array(L);
@@ -37,7 +39,7 @@ function logMel(x: Float32Array): { data: Float32Array; T: number } {
     }
     for (let m = 0; m < 80; m++) {
       let s = 0; const o = m * BINS;
-      for (let k = 0; k < BINS; k++) s += fb![o + k] * pw[k];
+      for (let k = 0; k < BINS; k++) s += filters[o + k] * pw[k];
       const v = Math.log10(Math.max(s, 1e-10));
       mel[m * T + t] = v; if (v > max) max = v;
     }
