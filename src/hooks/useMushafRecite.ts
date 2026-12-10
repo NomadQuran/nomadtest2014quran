@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { loadFollower, startLiveFollow, type LiveFollower } from '@/lib/audio/liveFollower';
-import { WavRecorder } from '@/lib/audio/wavRecorder';
+import { followSegment, loadTilawa, prepareMicrophone, type TilawaFollow, type PreparedMicrophone } from '@/lib/audio/tilawaFollower';
 import { loadReciteWords, revealReciteHint, reciteWordKey, type MushafReciteWord } from '@/lib/mushafRecite';
 
 /** One microphone; bounded PCM memory; generation guards cancel late asynchronous starts. */
@@ -10,8 +9,7 @@ export function useMushafRecite(page: number) {
   const [seconds, setSeconds] = useState(0);
   const [activeWord, setActiveWord] = useState<MushafReciteWord>();
   const [revealedWords, setRevealedWords] = useState<Set<string>>(() => new Set());
-  const recorder = useRef<WavRecorder>();
-  const follower = useRef<LiveFollower>();
+  const follower = useRef<TilawaFollow>();
   const generation = useRef(0);
   const words = useRef<MushafReciteWord[]>([]);
   const [wordsReady, setWordsReady] = useState(false);
@@ -20,8 +18,7 @@ export function useMushafRecite(page: number) {
 
   const release = useCallback(() => {
     generation.current++;
-    follower.current?.stop(); follower.current = undefined;
-    recorder.current?.cancel(); recorder.current = undefined;
+    void follower.current?.stop(); follower.current = undefined;
     clearInterval(elapsedTimer.current);
   }, []);
   const stop = useCallback(() => { release(); setStatus('idle'); setActiveWord(undefined); }, [release]);
@@ -42,54 +39,57 @@ export function useMushafRecite(page: number) {
     return () => { document.removeEventListener('visibilitychange', visibility); window.removeEventListener('keydown', escape); };
   }, [stop]);
 
-  const followFrom = useCallback((start: number) => {
-    const mic = recorder.current;
-    if (!mic) return;
-    follower.current?.stop();
-    confirmed.current = start;
-    setActiveWord(undefined);
+  const finish = useCallback(() => { release(); setStatus('idle'); toast.success('Page recited', { position: 'top-center' }); }, [release]);
+
+  const followFrom = useCallback(async (start: number, prepared?: PreparedMicrophone) => {
     const token = generation.current;
-    follower.current = startLiveFollow(words.current.slice(start).map(w => w.text), mic, n => {
+    const tilawa = await loadTilawa();
+    if (generation.current !== token) { prepared?.release(); return; }
+    confirmed.current = start;
+    const seg = await followSegment(tilawa, words.current, start, index => {
       if (generation.current !== token) return;
-      const end = start + n;
-      const newlyRead = words.current.slice(confirmed.current, end);
+      const newlyRead = words.current.slice(confirmed.current, index + 1);
       setRevealedWords(previous => {
         const next = new Set(previous);
         for (const w of newlyRead) next.add(reciteWordKey(w.surah, w.ayah, w.word));
         return next;
       });
-      confirmed.current = end;
-      setActiveWord(words.current[end - 1]);
-      if (end >= words.current.length) { release(); setStatus('idle'); toast.success('Page recited', { position: 'top-center' }); }
-    }, { confirmedOnly: true, onError: error => { stop(); toast.error(error.message); } });
-  }, [stop, release]);
+      confirmed.current = index + 1;
+      setActiveWord(words.current[index]);
+      if (index >= words.current.length - 1) finish();
+      else if (index >= seg.end) { void seg.stop(); void followFrom(index + 1).catch(fail); }
+    }, e => { if (generation.current === token) fail(e); }, prepared);
+    if (generation.current !== token) { void seg.stop(); return; }
+    follower.current = seg;
+  }, [finish]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const fail = useCallback((error: unknown) => {
+    stop();
+    const denied = error instanceof Error && /denied|NotAllowed/i.test(`${error.name} ${(error as { reason?: string }).reason ?? ''} ${error.message}`);
+    toast.error(denied ? 'Microphone access was denied. Allow it to start Recite.' : error instanceof Error ? error.message : 'Could not start Recite. Please retry.');
+  }, [stop]);
 
   const start = useCallback(async () => {
     release();
+    // Ask for the microphone synchronously inside the tap (required on iOS Safari).
+    const prepared = prepareMicrophone();
     const token = generation.current;
-    const mic = new WavRecorder(4);
-    recorder.current = mic;
     setStatus('loading'); setSeconds(0); setActiveWord(undefined);
     try {
-      // Request the mic directly from the button gesture, before awaiting downloads.
-      const pendingWords = Promise.all([loadFollower(), loadReciteWords(page)]);
-      pendingWords.catch(() => undefined);
-      await mic.start();
-      if (generation.current !== token) { mic.cancel(); return; }
-      const [, target] = await pendingWords;
-      if (generation.current !== token) { mic.cancel(); return; }
+      const target = await loadReciteWords(page);
+      if (generation.current !== token) { prepared.release(); return; }
       words.current = target;
+      await followFrom(0, prepared);
+      if (generation.current !== token) return;
       setStatus('reciting');
       const began = Date.now();
       elapsedTimer.current = setInterval(() => setSeconds(Math.floor((Date.now() - began) / 1000)), 1000);
-      followFrom(0);
     } catch (error) {
-      mic.cancel();
+      prepared.release();
       if (generation.current !== token) return;
-      stop();
-      toast.error(error instanceof DOMException && error.name === 'NotAllowedError' ? 'Microphone access was denied. Allow it to start Recite.' : error instanceof Error ? error.message : 'Could not start Recite. Please retry.');
+      fail(error);
     }
-  }, [page, release, followFrom, stop]);
+  }, [page, release, followFrom, fail]);
 
   return { status, seconds, activeWord, revealedWords, wordsReady, start, stop,
     revealNextWord: () => setRevealedWords(previous => revealReciteHint(words.current, previous, false)),
