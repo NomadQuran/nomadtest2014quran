@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { followSegment, loadTilawa, prepareMicrophone, type TilawaFollow, type PreparedMicrophone } from '@/lib/audio/tilawaFollower';
+import { followPage, loadTilawa, prepareMicrophone, type TilawaFollow } from '@/lib/audio/tilawaFollower';
 import { loadReciteWords, revealReciteHint, reciteWordKey, type MushafReciteWord } from '@/lib/mushafRecite';
 
 /** One microphone; bounded PCM memory; generation guards cancel late asynchronous starts. */
@@ -13,7 +13,7 @@ export function useMushafRecite(page: number) {
   const generation = useRef(0);
   const words = useRef<MushafReciteWord[]>([]);
   const [wordsReady, setWordsReady] = useState(false);
-  const confirmed = useRef(0);
+  const confirmed = useRef(-1);
   const elapsedTimer = useRef<ReturnType<typeof setInterval>>();
 
   const release = useCallback(() => {
@@ -23,7 +23,7 @@ export function useMushafRecite(page: number) {
   }, []);
   const stop = useCallback(() => { release(); setStatus('idle'); setActiveWord(undefined); }, [release]);
   useEffect(() => {
-    stop(); setRevealedWords(new Set()); setSeconds(0); confirmed.current = 0;
+    stop(); setRevealedWords(new Set()); setSeconds(0); confirmed.current = -1;
     words.current = []; setWordsReady(false);
     let cancelled = false;
     void loadReciteWords(page).then(target => {
@@ -39,29 +39,7 @@ export function useMushafRecite(page: number) {
     return () => { document.removeEventListener('visibilitychange', visibility); window.removeEventListener('keydown', escape); };
   }, [stop]);
 
-  const finish = useCallback(() => { release(); setStatus('idle'); toast.success('Page recited', { position: 'top-center' }); }, [release]);
-
-  const followFrom = useCallback(async (start: number, prepared?: PreparedMicrophone) => {
-    const token = generation.current;
-    const tilawa = await loadTilawa();
-    if (generation.current !== token) { prepared?.release(); return; }
-    confirmed.current = start;
-    const seg = await followSegment(tilawa, words.current, start, index => {
-      if (generation.current !== token) return;
-      const newlyRead = words.current.slice(confirmed.current, index + 1);
-      setRevealedWords(previous => {
-        const next = new Set(previous);
-        for (const w of newlyRead) next.add(reciteWordKey(w.surah, w.ayah, w.word));
-        return next;
-      });
-      confirmed.current = index + 1;
-      setActiveWord(words.current[index]);
-      if (index >= words.current.length - 1) finish();
-      else if (index >= seg.end) { void seg.stop(); void followFrom(index + 1).catch(fail); }
-    }, e => { if (generation.current === token) fail(e); }, prepared);
-    if (generation.current !== token) { void seg.stop(); return; }
-    follower.current = seg;
-  }, [finish]); // eslint-disable-line react-hooks/exhaustive-deps
+  const finish = useCallback(() => { release(); setStatus('idle'); toast.success('Recitation complete', { position: 'top-center' }); }, [release]);
 
   const fail = useCallback((error: unknown) => {
     stop();
@@ -72,26 +50,48 @@ export function useMushafRecite(page: number) {
   const start = useCallback(async () => {
     release();
     // Ask for the microphone synchronously inside the tap (required on iOS Safari).
-    const prepared = prepareMicrophone();
     const token = generation.current;
     setStatus('loading'); setSeconds(0); setActiveWord(undefined);
+    confirmed.current = -1;
+    let prepared: ReturnType<typeof prepareMicrophone> | undefined;
     try {
+      prepared = prepareMicrophone();
       const target = await loadReciteWords(page);
       if (generation.current !== token) { prepared.release(); return; }
       words.current = target;
-      await followFrom(0, prepared);
+      const tilawa = await loadTilawa();
+      if (generation.current !== token) { prepared.release(); return; }
+      const follow = await followPage(tilawa, target, (index, from) => {
+        if (generation.current !== token) return;
+        setRevealedWords(previous => {
+          const next = new Set(previous);
+          for (const w of target.slice(from, index + 1)) next.add(reciteWordKey(w.surah, w.ayah, w.word));
+          return next;
+        });
+        confirmed.current = index;
+        setActiveWord(target[index]);
+        if (index === target.length - 1) finish();
+      }, error => { if (generation.current === token) fail(error); }, prepared);
+      if (generation.current !== token) { void follow.stop(); return; }
+      follower.current = follow;
       if (generation.current !== token) return;
       setStatus('reciting');
       const began = Date.now();
       elapsedTimer.current = setInterval(() => setSeconds(Math.floor((Date.now() - began) / 1000)), 1000);
     } catch (error) {
-      prepared.release();
+      prepared?.release();
       if (generation.current !== token) return;
       fail(error);
     }
-  }, [page, release, followFrom, fail]);
+  }, [page, release, finish, fail]);
 
+  const hintWords = () => {
+    const current = words.current[confirmed.current];
+    return current && status === 'reciting'
+      ? words.current.slice(confirmed.current).filter(w => w.surah === current.surah)
+      : words.current;
+  };
   return { status, seconds, activeWord, revealedWords, wordsReady, start, stop,
-    revealNextWord: () => setRevealedWords(previous => revealReciteHint(words.current, previous, false)),
-    revealFullAyah: () => setRevealedWords(previous => revealReciteHint(words.current, previous, true)) };
+    revealNextWord: () => setRevealedWords(previous => revealReciteHint(hintWords(), previous, false)),
+    revealFullAyah: () => setRevealedWords(previous => revealReciteHint(hintWords(), previous, true)) };
 }

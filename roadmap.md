@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add anywhere-on-page Recite acquisition, focused-surah following, evidence-only reveal and continuous microphone cleanup; 19 tests pass and cached-model browser checks with real Ayah 1:2 and Surah 99 audio pass. Physical-phone and cold-download speech timing remain unverified.
+
 - [ ] Correct and verify New Madina Recite: blue word following, speech-confirmed reveal, next-word/full-ayah hints during silent and microphone review, timer/stop and microphone cleanup with real audio.
 
 - [ ] Implement and verify full-screen Mushaf Play Audio: verse pickers, reciter/downloads, six speeds, verse/range loops, exact Quick Select boundaries and pinned playback button.

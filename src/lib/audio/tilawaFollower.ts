@@ -4,6 +4,7 @@
  * Words are matched by {surah, ayah, word} (1-based), the same keys as the Mushaf vectors.
  */
 import { createTilawa, prepareMicrophone, type Tilawa, type Microphone, type PreparedMicrophone } from '@tilawa/core/web';
+import type { PositionEvent } from '@tilawa/core';
 import type { MushafReciteWord } from '@/lib/mushafRecite';
 
 const ORT_WASM = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
@@ -35,6 +36,53 @@ export function advanceTo(words: readonly MushafReciteWord[], current: number, r
 }
 
 export interface TilawaFollow { stop(): Promise<void> }
+
+/** Resolve global ambiguity only when there is one well-fitting location on this page. */
+export function matchPagePosition(words: readonly MushafReciteWord[], event: PositionEvent, focusedSurah?: number) {
+  if (event.state !== 'locked' && event.state !== 'ambiguous') return undefined;
+  const candidates = event.observed.flatMap(candidate => {
+    if (candidate.per > 0.35 || candidate.cost > 0.35) return [];
+    const index = words.findIndex(w => w.surah === candidate.word.surah && w.ayah === candidate.word.ayah && w.word === candidate.word.word);
+    if (index < 0 || (focusedSurah !== undefined && candidate.word.surah !== focusedSurah)) return [];
+    const start = words.findIndex(w => w.surah === candidate.span.start.surah && w.ayah === candidate.span.start.ayah && w.word === candidate.span.start.word);
+    // A clipped span can begin on the previous page; never fill an unobserved page prefix.
+    const from = start < 0 ? index : Math.min(start, index);
+    return [{ index, from, surah: candidate.word.surah }];
+  });
+  if (!candidates.length) return undefined;
+  const first = candidates[0];
+  if (event.state === 'ambiguous' && (first.index <= first.from || candidates.some(c => c.index !== first.index))) return undefined;
+  return first;
+}
+
+/** One continuous microphone, acquisition anywhere on the page, then forward following within that surah. */
+export async function followPage(tilawa: Tilawa, words: readonly MushafReciteWord[],
+  onWord: (index: number, from: number) => void, onError: (e: unknown) => void,
+  prepared?: PreparedMicrophone): Promise<TilawaFollow> {
+  const session = tilawa.startFreeRecitation();
+  let focusedSurah: number | undefined;
+  let pos = -1;
+  let stopped = false;
+  session.subscribe(e => {
+    if (stopped || e.type !== 'position') return;
+    const match = matchPagePosition(words, e, focusedSurah);
+    if (!match || match.index <= pos) return;
+    focusedSurah = match.surah;
+    const previous = pos;
+    pos = match.index;
+    onWord(pos, Math.max(match.from, previous + 1));
+    if (!words[pos + 1] || words[pos + 1].surah !== focusedSurah) focusedSurah = undefined;
+  });
+  let mic: Microphone | undefined;
+  try { mic = await tilawa.listen(session, { prepared, onError }); }
+  catch (e) { stopped = true; session.dispose(); throw e; }
+  let stopping: Promise<void> | undefined;
+  return { stop: () => {
+    stopped = true;
+    stopping ??= (async () => { await mic?.stop().catch(() => undefined); session.dispose(); })();
+    return stopping;
+  } };
+}
 
 /** Follows one surah segment; `onWord(index)` fires with the furthest recited page index. */
 export async function followSegment(tilawa: Tilawa, words: readonly MushafReciteWord[], from: number,
