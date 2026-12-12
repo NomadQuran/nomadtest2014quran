@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Connect and style the Mushaf Quran picker, record Recently Read pages, remove debug/timing controls; verified chapter/Juz/bookmark jumps, sorting, Juz shortcuts, Escape dismissal, phone/desktop layout and paper themes; four navigation tests pass.
+
 - [x] Add anywhere-on-page Recite acquisition, focused-surah following, evidence-only reveal and continuous microphone cleanup; 19 tests pass and cached-model browser checks with real Ayah 1:2 and Surah 99 audio pass. Physical-phone and cold-download speech timing remain unverified.
 
 - [ ] Correct and verify New Madina Recite: blue word following, speech-confirmed reveal, next-word/full-ayah hints during silent and microphone review, timer/stop and microphone cleanup with real audio.

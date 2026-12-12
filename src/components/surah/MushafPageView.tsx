@@ -3,7 +3,7 @@ import MushafActionControls from './MushafActionControls';
 import { useMushafRecite } from '@/hooks/useMushafRecite';
 import { reciteWordHidden } from '@/lib/mushafRecite';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Loader2, Bookmark, Globe, Timer, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Bug, Eye, EyeOff, RotateCcw, Menu, Search, Settings, BookOpen, Mic } from 'lucide-react';
+import { ArrowLeft, Loader2, Bookmark, Globe, Play, Pause, ChevronDown, X, Square, SkipBack, SkipForward, Repeat, Gauge, Settings2, Eye, EyeOff, RotateCcw, Menu, Search, Settings, BookOpen, Mic } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { triggerHaptic } from '@/hooks/useHapticFeedback';
@@ -21,6 +21,9 @@ import { toggleAyahBookmark, isAyahBookmarked } from '@/components/home/NomadMen
 import { isPageBookmarked, togglePageBookmark, MUSHAF_PAGE_BOOKMARKS_KEY } from '@/lib/mushafPageBookmarks';
 import RangePlayerControls, { type RangeEndAtPreset } from './RangePlayerControls';
 import MushafPlayAudioPanel from './MushafPlayAudioPanel';
+import MushafNavigationSheet from './MushafNavigationSheet';
+import { recordMushafPage } from '@/lib/mushafNavigation';
+import { AUDIO_PAGE_RANGES } from '@/data/mushafAudioBoundaries';
 import { mushafPageUrl, prefetchMushafPages } from '@/lib/mushafPageCache';
 import SvgMushafPage from './SvgMushafPage';
 import DigitalKhattMushafPage from './DigitalKhattMushafPage';
@@ -102,7 +105,7 @@ function juzForPage(page: number): number {
 const LONG_PRESS_MS = 300;
 const LONG_PRESS_MOVE_TOLERANCE = 14; // px — allow small finger drift
 
-const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, onOpenNomadMenu, onOpenTimingTool, lessonPlan }) => {
+const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, onOpenNomadMenu, lessonPlan }) => {
   useHideBottomNav(true);
   const [page, setPage] = useState(initialPage);
   const pageArea = useRef<HTMLDivElement>(null);
@@ -115,6 +118,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [pressedId, setPressedId] = useState<string | null>(null);
   const [showReciterSheet, setShowReciterSheet] = useState(false);
   const [showBookSettings, setShowBookSettings] = useState(false);
+  const [showNavigation, setShowNavigation] = useState(false);
+  useEffect(() => {
+    const first = AUDIO_PAGE_RANGES[page - 1];
+    if (first) recordMushafPage({ page, surah: first[0], ayah: first[1] });
+  }, [page]);
   const [showTajweed, setShowTajweedState] = useState(getShowTajweed);
   const [paper, setPaper] = useState(getMushafPaper);
   const [mushafType, setMushafTypeState] = useState(getMushafType);
@@ -211,8 +219,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const SPEED_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5];
 
 
-  const [debugOverlay, setDebugOverlay] = useState<boolean>(() => localStorage.getItem('mushaf-debug-overlay') === '1');
-  useEffect(() => { localStorage.setItem('mushaf-debug-overlay', debugOverlay ? '1' : '0'); }, [debugOverlay]);
+
 
   // Warm a window of neighbouring pages both into the browser image decoder
   // and into Cache Storage, so rapid swiping never waits on the network.
@@ -514,7 +521,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       className={cn('fixed inset-0 z-[200] overflow-hidden', isVector ? `mushaf-paper-white mushaf-paper-${paper}` : 'bg-[#fbf5e6]')}
       data-chrome={showChrome && !popupTarget ? 'visible' : 'hidden'}
       onClick={toggleChrome}
-      {...(actionMenuOpen ? {} : swipe)}
+      {...(actionMenuOpen || showNavigation ? {} : swipe)}
     >
       {isVector && mushafType === 'madani_1421' && (
         <div
@@ -621,8 +628,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                   const userHighlight = highlights[ayahKey(a.surah, a.ayah)];
                   const isUserHighlighted = !!userHighlight;
                   const hasNote = !!userHighlight?.note;
-                  // Deterministic hue per ayah so boxes are easy to tell apart in debug mode.
-                  const hue = ((a.surah * 47) + (a.ayah * 113)) % 360;
                   return (
                     <button
                       key={a.id}
@@ -635,7 +640,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                       aria-label={`Ayah ${a.surah}:${a.ayah}`}
                       className={cn(
                         'absolute mushaf-ayah-highlight rounded-sm',
-                        !debugOverlay && (highlighted
+                        (highlighted
                           ? 'bg-amber-400/30 ring-2 ring-amber-500/60'
                           : isUserHighlighted
                             ? 'bg-yellow-300/35 ring-1 ring-yellow-500/60 mix-blend-multiply'
@@ -649,24 +654,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                         height: `${a.height}%`,
                         touchAction: 'manipulation',
                         WebkitTouchCallout: 'none',
-                        ...(debugOverlay ? {
-                          backgroundColor: `hsla(${hue}, 90%, 55%, 0.18)`,
-                          boxShadow: `inset 0 0 0 1px hsla(${hue}, 90%, 45%, 0.9)`,
-                        } : null),
                       }}
                     >
-                      {debugOverlay && (
-                        <span
-                          className="absolute top-0 left-0 px-1 py-[1px] text-[9px] font-bold leading-none rounded-br-sm pointer-events-none"
-                          style={{
-                            backgroundColor: `hsla(${hue}, 90%, 30%, 0.95)`,
-                            color: 'white',
-                          }}
-                        >
-                          {a.surah}:{a.ayah}
-                        </span>
-                      )}
-                      {hasNote && !debugOverlay && (
+                      {hasNote && (
                         <span
                           className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-yellow-500 ring-1 ring-white/80 pointer-events-none"
                           aria-hidden
@@ -675,15 +665,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                     </button>
                   );
                 })}
-
-                {debugOverlay && loaded && (
-                  <div
-                    className="absolute top-1 left-1 px-2 py-1 rounded bg-black/70 text-white text-[10px] font-mono leading-tight pointer-events-none z-10"
-                  >
-                    <div>DBG · page {page} · tajweed</div>
-                    <div>{annotations.length} ayah box{annotations.length === 1 ? '' : 'es'}</div>
-                  </div>
-                )}
 
                 <MushafAyahPopup
                   target={popupTarget}
@@ -761,7 +742,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           <div className="mushaf-tarteel-capsule flex-1 min-w-0 flex items-center rounded border pl-2 pr-0">
             <Button variant="ghost"
               type="button"
-              onClick={(e) => { e.stopPropagation(); onOpenNomadMenu?.(); }}
+              onClick={(e) => { e.stopPropagation(); setShowChrome(true); setShowNavigation(true); }}
               aria-label="Open Quran navigation" className="mushaf-title-button flex-1 min-w-0 text-left py-1.5 px-0 h-auto block"
             >
               <div className="text-[14px] font-medium leading-tight truncate">{recite.activeWord ? surahMap.get(recite.activeWord.surah)?.englishName ?? surahEn : surahEn}</div>
@@ -792,12 +773,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
           >
             <Settings className="w-6 h-6" strokeWidth={2.5} />
           </Button>
-          {onOpenTimingTool && (
-            <>
-              <Button variant="ghost" onClick={(e) => { e.stopPropagation(); setDebugOverlay((v) => !v); }} className={cn('p-1', debugOverlay ? 'text-primary' : 'text-foreground/60')} aria-label="Toggle ayah box overlay debug"><Bug className="w-4 h-4" /></Button>
-              <Button variant="ghost" onClick={(e) => { e.stopPropagation(); onOpenTimingTool(); }} className="p-1 text-destructive" aria-label="Timing calibration (admin)"><Timer className="w-4 h-4" /></Button>
-            </>
-          )}
         </div>
         )}
       </div>
@@ -1002,6 +977,22 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             </div>
           </div>
         </div>
+      )}
+      {showNavigation && (
+        <MushafNavigationSheet
+          page={page}
+          paper={paper}
+          onClose={() => setShowNavigation(false)}
+          onSelect={(target) => {
+            recite.stop();
+            setSlideDir(target > page ? 'next' : target < page ? 'prev' : null);
+            setPage(target);
+            setPopupTarget(null);
+            setPressedId(null);
+            setShowChrome(true);
+            setShowNavigation(false);
+          }}
+        />
       )}
       <MushafTypeSheet open={showBookSettings} onClose={() => setShowBookSettings(false)} />
     </div>

@@ -41,7 +41,12 @@ export default function MushafNavigationSheet({ page, paper, onClose, onSelect }
   const choose = (target: number | undefined) => { if (target !== undefined) onSelect(target); };
   const jumpToJuz = (juz: number) => {
     setSort('ascending');
-    requestAnimationFrame(() => document.getElementById(`mushaf-nav-juz-${juz}`)?.scrollIntoView({ block: 'start' }));
+    const start = JUZ_STARTS.find(item => item.juz === juz);
+    requestAnimationFrame(() => {
+      const target = document.getElementById(`mushaf-nav-juz-${juz}`)
+        ?? (start ? document.getElementById(`mushaf-nav-chapter-${start.surah}`) : null);
+      target?.scrollIntoView({ block: 'start' });
+    });
   };
 
   return <Dialog.Root open onOpenChange={open => { if (!open) onClose(); }}>
@@ -79,12 +84,12 @@ export default function MushafNavigationSheet({ page, paper, onClose, onSelect }
               const previousPage = index > 0 ? pageForVerse(chapters[index - 1].number) : undefined;
               const group = sort === 'ascending' && (!previousPage || PAGE_JUZ[previousPage - 1] !== juz);
               const percent = Math.round((mastered.get(s.number)?.size ?? 0) / s.numberOfAyahs * 100);
-              return <div key={s.number}>
+              return <div key={s.number} id={`mushaf-nav-chapter-${s.number}`}>
                 {group && <h4 id={`mushaf-nav-juz-${juz}`} className="mushaf-navigation-group">Juz {juz}</h4>}
                 <Button variant="ghost" className="mushaf-navigation-row" aria-label={`Open ${s.englishName}`} onClick={() => choose(target)}>
                   <span className="mushaf-navigation-number">{s.number}</span>
                   <span className="min-w-0 flex-1"><span className="block font-medium truncate">{s.englishName}</span><span className="block text-xs mt-1">{s.numberOfAyahs} verses</span><span className="block text-xs">{s.revelationType}</span></span>
-                  <span className="mushaf-navigation-arabic" lang="ar" dir="rtl">{s.name}</span>
+                  <span className="mushaf-navigation-arabic" lang="ar" dir="ltr" aria-label={s.name}>{`${String(s.number).padStart(3, '0')}surah`}</span>
                   <span role="progressbar" aria-label={`${s.englishName} memorization`} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="mushaf-navigation-progress"><span style={{ width: `${percent}%` }} /></span>
                 </Button>
               </div>;
