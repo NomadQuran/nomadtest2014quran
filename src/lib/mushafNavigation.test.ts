@@ -1,3 +1,4 @@
+/// <reference types="bun" />
 import { describe, expect, it } from 'bun:test';
 import { pageForVerse, sortedChapters } from './mushafNavigation';
 import { surahList } from '@/data/surahs';
