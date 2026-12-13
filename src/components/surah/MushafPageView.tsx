@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { useAudio } from '@/context/AudioContext';
 import { useQuran } from '@/context/QuranContext';
-import MushafAyahPopup, { type MushafAyahPopupTarget } from './MushafAyahPopup';
+import MushafAyahActionSheet, { type MushafAyahTarget } from './MushafAyahActionSheet';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import ReciterSelector from '@/components/settings/ReciterSelector';
 import { getAyahLineRectsForPage, prefetchTajweedGlyphs } from '@/lib/tajweedGlyphs';
@@ -114,7 +114,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [actionMenuOpen, setActionMenuOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [annotations, setAnnotations] = useState<DBAnnotation[]>([]);
-  const [popupTarget, setPopupTarget] = useState<MushafAyahPopupTarget | null>(null);
+  const [popupTarget, setPopupTarget] = useState<MushafAyahTarget | null>(null);
   const [pressedId, setPressedId] = useState<string | null>(null);
   const [showReciterSheet, setShowReciterSheet] = useState(false);
   const [showBookSettings, setShowBookSettings] = useState(false);
@@ -325,8 +325,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     }
   };
 
+  useEffect(() => () => clearLongPress(), [page]);
+
   const startPress = (a: DBAnnotation, e: React.PointerEvent) => {
-    if (lessonPlan) return;
+    if (lessonPlan || e.button !== 0) return;
     longPressFired.current = false;
     pressStartPos.current = { x: e.clientX, y: e.clientY };
     clearLongPress();
@@ -336,7 +338,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       setPressedId(a.id);
       setPopupTarget({
         surah: a.surah, ayah: a.ayah,
-        x: a.x, y: a.y, width: a.width, height: a.height,
       });
     }, LONG_PRESS_MS);
   };
@@ -354,10 +355,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   };
 
 
-
-  // Double-tap detection per ayah — second tap within 300ms plays that ayah only.
-  const lastTapRef = useRef<{ id: string; t: number } | null>(null);
-  const DOUBLE_TAP_MS = 300;
 
   const handleAyahClick = (e: React.MouseEvent, a: DBAnnotation) => {
     if (!lessonPlan && (hideMode || recite.status !== 'idle')) { e.stopPropagation(); return; }
@@ -383,18 +380,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       playAyah(a.surah, a.ayah);
       return;
     }
-    const now = Date.now();
-    const last = lastTapRef.current;
-    if (last && last.id === a.id && now - last.t < DOUBLE_TAP_MS) {
-      // Double tap → play this single ayah.
-      e.stopPropagation();
-      lastTapRef.current = null;
-      triggerHaptic('medium');
-      stopRangePlayback();
-      playAyah(a.surah, a.ayah);
-      return;
-    }
-    lastTapRef.current = { id: a.id, t: now };
     // let click bubble to root -> toggles chrome
   };
 
@@ -521,7 +506,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       className={cn('fixed inset-0 z-[200] overflow-hidden', isVector ? `mushaf-paper-white mushaf-paper-${paper}` : 'bg-[#fbf5e6]')}
       data-chrome={showChrome && !popupTarget ? 'visible' : 'hidden'}
       onClick={toggleChrome}
-      {...(actionMenuOpen || showNavigation ? {} : swipe)}
+      {...(actionMenuOpen || showNavigation || popupTarget ? {} : swipe)}
     >
       {isVector && mushafType === 'madani_1421' && (
         <div
@@ -665,15 +650,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                     </button>
                   );
                 })}
-
-                <MushafAyahPopup
-                  target={popupTarget}
-                  onClose={() => { setPopupTarget(null); setPressedId(null); }}
-                />
               </div>
             </div>
           </div>
 
+      {popupTarget && <MushafAyahActionSheet key={`${popupTarget.surah}:${popupTarget.ayah}`} target={popupTarget} paper={paper} onClose={() => { setPopupTarget(null); setPressedId(null); }} />}
       {/* Top chrome overlay — frosted app theme (hidden while the ayah popup is open) */}
       <div
         onClick={(e) => e.stopPropagation()}

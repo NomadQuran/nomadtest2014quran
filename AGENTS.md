@@ -20,3 +20,6 @@
 - New Madina Recite aligns bundled shaping-source words to SVG word IDs; explicit word/ayah hints only change visibility, never speech progress. Sequential matching consumes fresh microphone frames, and bounded PCM capture ends on completion, cancellation, navigation or backgrounding to prevent skipped-word confirmation and microphone leaks.
 
 - Mushaf title navigation uses its own paper-themed chapter/Juz/bookmark dialog and the shared New Madina page boundaries; the hamburger alone opens NOMAD, keeping reader navigation independent of the home menu.
+
+- Mushaf long-press actions use a viewport-level paper-themed Radix dialog; short taps only toggle chrome outside lesson plans, preventing accidental playback.
+- Mushaf text Tafsir uses TanStack Query for Quran.com editions and by-ayah commentary, validates returned verse coverage and sanitizes HTML with DOMPurify; keep Somali audio Tafsir separate.

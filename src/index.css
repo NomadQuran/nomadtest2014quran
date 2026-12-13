@@ -2032,9 +2032,35 @@ body:has(.mushaf-play-audio[data-downloads="true"]) > .fixed.inset-0.z-50 { z-in
 .mushaf-navigation-bookmark .mushaf-navigation-row { min-height: 64px; }
 .mushaf-navigation-empty { padding: 28px 8px; text-align: center; font-size: 14px; color: hsl(var(--mushaf-chrome-muted)); }
 .mushaf-navigation ::-webkit-scrollbar { display: none; }
+.mushaf-ayah-sheet { position: fixed; inset: auto 0 0; z-index: 251; margin: auto; width: 100%; max-width: 640px; max-height: 90dvh; display: flex; flex-direction: column; border-radius: 14px 14px 0 0; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: hsl(var(--mushaf-dk-chrome)); color: hsl(var(--mushaf-dk-ink)); box-shadow: 0 -4px 24px hsl(var(--mushaf-action-shadow) / .18); animation: mushaf-audio-enter 240ms cubic-bezier(.16,1,.3,1) both; }
+.mushaf-ayah-sheet[data-view="tafsir"], .mushaf-ayah-sheet[data-view="translation"] { height: 90dvh; }
+.mushaf-ayah-sheet button { color: hsl(var(--mushaf-dk-ink)) !important; background: transparent; }
+.mushaf-ayah-sheet button:hover { background: hsl(var(--mushaf-chrome-capsule)); }
+.mushaf-ayah-sheet button:focus-visible { outline: 2px solid hsl(var(--mushaf-action-green)); outline-offset: -2px; }
+.mushaf-ayah-sheet-header { display: flex; gap: 12px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid hsl(var(--mushaf-chrome-border)); flex-shrink: 0; }
+.mushaf-ayah-sheet-header h2 { flex: 1; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.mushaf-ayah-sheet-header svg { width: 22px !important; height: 22px !important; }
+.mushaf-ayah-reference { border: 1px solid hsl(var(--mushaf-chrome-border)); border-radius: 6px; font-size: 14px; font-variant-numeric: tabular-nums; padding: 6px 8px; }
+.mushaf-ayah-sheet-body { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; min-height: 0; }
+.mushaf-ayah-sheet-body::-webkit-scrollbar { display: none; }
+.mushaf-ayah-sheet .mushaf-ayah-action { display: flex; justify-content: flex-start; align-items: center; width: 100%; height: 54px; gap: 18px; font-size: 16px; font-weight: 400; border-radius: 6px; padding: 0 10px; }
+.mushaf-ayah-action svg { width: 22px !important; height: 22px !important; flex-shrink: 0; }
+.mushaf-ayah-loading { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 12px; text-align: center; }
+.mushaf-tafsir-reader, .mushaf-ayah-translation { padding: 18px 4px 24px; }
+.mushaf-tafsir-edition { display: block; font-size: 13px; font-weight: 600; }
+.mushaf-tafsir-edition select { display: block; width: 100%; margin-top: 8px; padding: 12px 8px; border: 1px solid hsl(var(--mushaf-chrome-border)); border-radius: 8px; color: inherit; background: hsl(var(--mushaf-chrome-capsule)); font-size: 15px; }
+.mushaf-tafsir-coverage { margin-top: 16px; font-size: 12px; color: hsl(var(--mushaf-chrome-muted)); }
+.mushaf-tafsir-text { font-size: 17px; line-height: 1.85; overflow-wrap: anywhere; }
+.mushaf-tafsir-text h2, .mushaf-tafsir-text h3 { font-size: 19px; font-weight: 600; margin: 22px 0 12px; line-height: 1.5; }
+.mushaf-tafsir-text p { margin: 14px 0; }
+.mushaf-tafsir-text .arabic, .mushaf-tafsir-text[dir="rtl"] { font-family: 'KFGQPC Uthman Taha Naskh', serif; font-size: 24px; line-height: 2; }
+.mushaf-tafsir-text a, .mushaf-tafsir-source a { color: inherit; text-decoration: underline; }
+.mushaf-tafsir-source { margin-top: 24px; padding-top: 16px; border-top: 1px solid hsl(var(--mushaf-chrome-border)); color: hsl(var(--mushaf-chrome-muted)); font-size: 13px; line-height: 1.8; }
+.mushaf-ayah-translation { font-size: 19px; line-height: 1.8; }
+.mushaf-ayah-translation small { display: block; margin-top: 20px; font-size: 13px; color: hsl(var(--mushaf-chrome-muted)); }
 @keyframes mushaf-audio-enter { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .mushaf-play-audio, .mushaf-navigation, .mushaf-navigation-scrim { animation: none; }
+  .mushaf-play-audio, .mushaf-navigation, .mushaf-navigation-scrim, .mushaf-ayah-sheet { animation: none; }
   .mushaf-tarteel-fab[data-reciting="true"] { animation: none; }
   .mushaf-top-chrome, .mushaf-bottom-chrome, .mushaf-action-backdrop, .mushaf-action-dial, .mushaf-dial-choice, .mushaf-fab-symbol, .mushaf-tarteel-fab { transition: none; }
 }

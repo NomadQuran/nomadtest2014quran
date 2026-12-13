@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Replace the Mushaf floating ayah popup with a long-press action sheet and Quran.com text Tafsir; verified short taps, real playback/pause, bookmarks, translations, copy/share, English/Arabic editions, failure/retry, Escape and phone/desktop paper themes. Eight focused tests pass. Full-edition offline downloads and multi-edition comparison are not included.
+
 - [x] Connect and style the Mushaf Quran picker, record Recently Read pages, remove debug/timing controls; verified chapter/Juz/bookmark jumps, sorting, Juz shortcuts, Escape dismissal, phone/desktop layout and paper themes; four navigation tests pass.
 
 - [x] Add anywhere-on-page Recite acquisition, focused-surah following, evidence-only reveal and continuous microphone cleanup; 19 tests pass and cached-model browser checks with real Ayah 1:2 and Surah 99 audio pass. Physical-phone and cold-download speech timing remain unverified.
