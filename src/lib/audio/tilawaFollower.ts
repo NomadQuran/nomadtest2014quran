@@ -9,14 +9,20 @@ import type { MushafReciteWord } from '@/lib/mushafRecite';
 
 const ORT_WASM = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
 let engine: Promise<Tilawa> | null = null;
+const progressListeners = new Set<(fraction: number) => void>();
 
 export function loadTilawa(onProgress?: (fraction: number) => void): Promise<Tilawa> {
+  if (onProgress) progressListeners.add(onProgress);
   if (!engine) {
     engine = createTilawa({ tier: 'lite', wasmPaths: ORT_WASM, telemetry: false,
-      onProgress: p => onProgress?.(p.stage === 'model' ? p.fraction : p.stage === 'warmup' ? 1 : 0) });
+      onProgress: p => {
+        const fraction = p.stage === 'model' ? p.fraction : p.stage === 'warmup' ? 1 : 0;
+        progressListeners.forEach(listener => listener(fraction));
+      } });
     engine.catch(() => { engine = null; });
   }
-  return engine;
+  const pending = engine;
+  return pending.finally(() => { if (onProgress) progressListeners.delete(onProgress); });
 }
 
 export { prepareMicrophone, type PreparedMicrophone };

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Upgrade Tilawa to 2.4.0 and reuse Lite for recorded Tajweed checks; removed separate pronunciation/AI controls and letter scores. Eleven Tajweed tests and nineteen follower/recording tests pass; browser import of real Bismillah audio followed 4/4 words with no legacy model request. Physical-phone accuracy remains unverified.
+
 - [x] Replace the Mushaf floating ayah popup with a long-press action sheet and Quran.com text Tafsir; verified short taps, real playback/pause, bookmarks, translations, copy/share, English/Arabic editions, failure/retry, Escape and phone/desktop paper themes. Eight focused tests pass. Full-edition offline downloads and multi-edition comparison are not included.
 
 - [x] Connect and style the Mushaf Quran picker, record Recently Read pages, remove debug/timing controls; verified chapter/Juz/bookmark jumps, sorting, Juz shortcuts, Escape dismissal, phone/desktop layout and paper themes; four navigation tests pass.

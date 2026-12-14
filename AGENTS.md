@@ -23,3 +23,5 @@
 
 - Mushaf long-press actions use a viewport-level paper-themed Radix dialog; short taps only toggle chrome outside lesson plans, preventing accidental playback.
 - Mushaf text Tafsir uses TanStack Query for Quran.com editions and by-ayah commentary, validates returned verse coverage and sanitizes HTML with DOMPurify; keep Somali audio Tafsir separate.
+
+- Recorded Tajweed checks reuse the shared Tilawa Lite engine after recording stops, filter to Tajweed classes and show evidence coverage/uncertainty without synthetic scores; this avoids a second large model and unsupported grading.

@@ -35,7 +35,7 @@
         "@radix-ui/react-tooltip": "^1.2.7",
         "@supabase/supabase-js": "^2.89.0",
         "@tanstack/react-query": "^5.83.0",
-        "@tilawa/core": "2.3.0",
+        "@tilawa/core": "2.4.0",
         "@types/dompurify": "^3.0.5",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
@@ -633,7 +633,7 @@
 
     "@tanstack/react-query": ["@tanstack/react-query@5.83.0", "", { "dependencies": { "@tanstack/query-core": "5.83.0" }, "peerDependencies": { "react": "^18 || ^19" } }, "sha512-/XGYhZ3foc5H0VM2jLSD/NyBRIOK4q9kfeml4+0x2DlL6xVuAcVEW+hTlTapAmejObg0i3eNqhkr2dT+eciwoQ=="],
 
-    "@tilawa/core": ["@tilawa/core@2.3.0", "", { "peerDependencies": { "onnxruntime-node": ">=1.20.0", "onnxruntime-react-native": ">=1.20.0", "onnxruntime-web": ">=1.19.0" }, "optionalPeers": ["onnxruntime-node", "onnxruntime-react-native", "onnxruntime-web"] }, "sha512-uveCrDD3zAfgieJq+VbbmEmidg8Q11uSKDAzKNyLSb2XVE06zxClf/hTdRyWPe6RO6hkGMuMvFfzMGFQG0dSfw=="],
+    "@tilawa/core": ["@tilawa/core@2.4.0", "", { "peerDependencies": { "onnxruntime-node": ">=1.20.0", "onnxruntime-react-native": ">=1.20.0", "onnxruntime-web": ">=1.19.0" }, "optionalPeers": ["onnxruntime-node", "onnxruntime-react-native", "onnxruntime-web"] }, "sha512-ECtf7e/qpFLUZ41/s3Y4LelecrBEVj/3o0VbH8CmhRJaomGeOxCaglqK4k5NFsQZfkV6RmX8G5CeqTWkkg3N1w=="],
 
     "@types/bun": ["@types/bun@1.4.3", "", { "dependencies": { "bun-types": "1.4.3" } }, "sha512-N67Pqy8JXbAY/j0tNraS3V5mubGvc6rrrNDmDCtZLlFzccbUJPDb0tvgUBC5q4m8ybkP93Jcn1QB+RYQ6PvBhw=="],
 
