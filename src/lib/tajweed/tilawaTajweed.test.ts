@@ -54,3 +54,16 @@ describe('Tajweed-only checks', () => {
     expect((await evaluateTajweed(fake, 1, 1, new Float32Array(6000), 4)).coverage).toBe(2);
   });
 });
+
+import { toRecitationReport } from './tilawaTajweed';
+describe('Scorecard from Tilawa evidence', () => {
+  const expected = { surah: 1, ayah: 1, phonemes: [], rules: [], words: [0, 1, 2, 3].map(i => ({ text: `w${i}`, index: i, segments: [], phonemes: [], rules: [] })) } as never;
+  const ev = (word: number, state: 'confirmed' | 'uncertain') => ({ type: 'checker', v: 1, id: `${word}${state}`, timeMs: 0, state, errorClass: 'ghunna', location: { surah: 1, ayah: 1, word }, confidence: 1 }) as never;
+  test('followed words score letters; confirmed alerts lower Tajweed; unfollowed words are missed', () => {
+    const r = toRecitationReport(expected, { findings: [ev(2, 'confirmed')], uncertain: [ev(3, 'uncertain')], coverage: 3, totalWords: 4, coveredWords: [1, 2, 3] });
+    expect(r.letterScore).toBe(75);
+    expect(r.ruleScore).toBe(67);
+    expect(r.words.map(w => w.verdict)).toEqual(['correct', 'wrong', 'unsure', 'wrong']);
+    expect(r.missedWords).toBe(1);
+  });
+});

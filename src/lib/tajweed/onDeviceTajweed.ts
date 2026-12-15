@@ -1,7 +1,7 @@
 /** Recorded Tajweed checks reuse Mushaf's Tilawa Lite; no separate large download. */
 import { getExpectedAyah } from '@/lib/ai/recitationCheck';
 import { loadTilawa } from '@/lib/audio/tilawaFollower';
-import { evaluateTajweed } from './tilawaTajweed';
+import { evaluateTajweed, toRecitationReport } from './tilawaTajweed';
 export const MODEL_SIZE_MB = 24.9;
 
 /** Decode locally, closing the audio context even when decoding fails. */
@@ -25,5 +25,6 @@ export async function checkOnDevice(surah: number, ayah: number, audio: Blob, on
   if (!expected) throw new Error('Could not load the verse text for comparison.');
   const engine = await loadTilawa(onProgress);
   signal?.throwIfAborted();
-  return { report: await evaluateTajweed(engine, surah, ayah, samples, expected.words.length, signal) };
+  const check = await evaluateTajweed(engine, surah, ayah, samples, expected.words.length, signal);
+  return { report: toRecitationReport(expected, check), expected, check };
 }

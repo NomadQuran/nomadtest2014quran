@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Mic, Play, Square, RotateCcw, Volume2, X, Sparkles, Loader2 } from "lucide-react";
+import { Mic, Play, Square, RotateCcw, Volume2, X, Sparkles, Loader2, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useAudio } from "@/context/AudioContext";
@@ -9,7 +9,8 @@ import { WavRecorder, isTooQuiet, type WavRecording } from "@/lib/audio/wavRecor
 import { PhoneRecorderButton } from "@/components/learn/PhoneRecorderButton";
 import { getExpectedAyah } from "@/lib/ai/recitationCheck";
 import type { PhonemizedAyah } from "@/lib/tajweed/phonemizer";
-import type { TajweedCheckReport } from "@/lib/tajweed/tilawaTajweed";
+import type { RecitationReportData } from "@/lib/tajweed/recitationScore";
+import ExpectedPronunciation from "./ExpectedPronunciation";
 import RecitationReport from "./RecitationReport";
 import { checkOnDevice, MODEL_SIZE_MB } from "@/lib/tajweed/onDeviceTajweed";
 import { loadFollower, startLiveFollow, type LiveFollower } from "@/lib/audio/liveFollower";
@@ -33,7 +34,8 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
   const [state, setState] = useState<RecordingState>("idle");
   const [message, setMessage] = useState(hideHearReciter ? IDLE_PRACTICE : IDLE_LESSON);
   const [expected, setExpected] = useState<PhonemizedAyah | null>(null);
-  const [report, setReport] = useState<TajweedCheckReport | null>(null);
+  const [report, setReport] = useState<RecitationReportData | null>(null);
+  const [showExpected, setShowExpected] = useState(false);
   const [checking, setChecking] = useState(false);
   const [dl, setDl] = useState<number | null>(null);
   const checkRef = useRef<AbortController | null>(null);
@@ -177,6 +179,7 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
       if (controller.signal.aborted) return;
       setDl(null);
       setReport(result.report);
+      setExpected(result.expected);
       setMessage("Here is how it compared.");
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -252,6 +255,14 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
         </p>
       )}
 
+      {state === "idle" && expected && (
+        <Button size="sm" variant="ghost" onClick={() => setShowExpected((v) => !v)}>
+          <Eye className="w-3.5 h-3.5 mr-1.5" />
+          {showExpected ? "Hide expected pronunciation" : "Show expected pronunciation"}
+        </Button>
+      )}
+      {state === "idle" && showExpected && expected && <ExpectedPronunciation expected={expected} />}
+
       {state === "idle" && <PhoneRecorderButton onRecording={accept} />}
 
       <p className={cn("text-[11px]", state === "recording" ? "text-primary" : "text-muted-foreground")}>
@@ -264,7 +275,7 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
         </div>
       )}
 
-      {report && <RecitationReport report={report} onHearReciter={hideHearReciter ? undefined : hearReference} onRetry={reset} />}
+      {report && expected && <RecitationReport expected={expected} report={report} onHearReciter={hideHearReciter ? undefined : hearReference} onRetry={reset} />}
 
     </Card>
   );
