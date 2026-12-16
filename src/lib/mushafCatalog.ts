@@ -49,3 +49,15 @@ export function setMushafPaper(v: MushafPaper) {
   localStorage.setItem(PAPER_KEY, v);
   window.dispatchEvent(new Event(MUSHAF_SETTINGS_EVENT));
 }
+
+/** Page display: 'auto' opens two facing pages on wide screens and one page elsewhere. */
+export type MushafSpreadMode = 'auto' | 'single' | 'double';
+const SPREAD_KEY = 'mushaf_spread_mode';
+export function getMushafSpreadMode(): MushafSpreadMode {
+  const v = localStorage.getItem(SPREAD_KEY);
+  return v === 'single' || v === 'double' ? v : 'auto';
+}
+export function setMushafSpreadMode(v: MushafSpreadMode) {
+  localStorage.setItem(SPREAD_KEY, v);
+  window.dispatchEvent(new Event(MUSHAF_SETTINGS_EVENT));
+}

@@ -30,7 +30,8 @@ import DigitalKhattMushafPage from './DigitalKhattMushafPage';
 import { hizbOfPage } from '@/data/pageHizb';
 import MushafTypeSheet from '@/components/settings/MushafTypeSheet';
 import { useHideBottomNav } from '@/hooks/useHideBottomNav';
-import { getShowTajweed, getMushafType, getMushafPaper, MUSHAF_SETTINGS_EVENT } from '@/lib/mushafCatalog';
+import { getShowTajweed, getMushafType, getMushafPaper, getMushafSpreadMode, MUSHAF_SETTINGS_EVENT } from '@/lib/mushafCatalog';
+import { nextMushafPage, prevMushafPage, spreadPages } from '@/lib/mushafSpread';
 
 
 interface MushafPageViewProps {
@@ -102,6 +103,9 @@ function juzForPage(page: number): number {
   return result;
 }
 
+const NO_RECTS: DBAnnotation[] = [];
+// Two facing pages only pay off when the screen is wider than one page pair is tall.
+const WIDE_SCREEN = '(min-width: 900px) and (min-aspect-ratio: 11/10)';
 const LONG_PRESS_MS = 300;
 const LONG_PRESS_MOVE_TOLERANCE = 14; // px — allow small finger drift
 
@@ -112,8 +116,15 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   useEffect(() => { pageArea.current?.scrollTo({ top: 0 }); }, [page]);
   const [showChrome, setShowChrome] = useState(true);
   const [actionMenuOpen, setActionMenuOpen] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  const [annotations, setAnnotations] = useState<DBAnnotation[]>([]);
+  // Ayah boxes per shown page; a page counts as loaded once its boxes arrive.
+  const [rectsByPage, setRectsByPage] = useState<Record<number, DBAnnotation[]>>({});
+  const setPageRects = useCallback((p: number, rects: DBAnnotation[]) => setRectsByPage((m) => {
+    const next: Record<number, DBAnnotation[]> = { [p]: rects };
+    for (const k of Object.keys(m)) if (Math.abs(Number(k) - p) === 1) next[Number(k)] = m[Number(k)];
+    return next;
+  }), []);
+  const annotations = rectsByPage[page] ?? NO_RECTS;
+  const loaded = !!rectsByPage[page];
   const [popupTarget, setPopupTarget] = useState<MushafAyahTarget | null>(null);
   const [pressedId, setPressedId] = useState<string | null>(null);
   const [showReciterSheet, setShowReciterSheet] = useState(false);
@@ -126,13 +137,27 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [showTajweed, setShowTajweedState] = useState(getShowTajweed);
   const [paper, setPaper] = useState(getMushafPaper);
   const [mushafType, setMushafTypeState] = useState(getMushafType);
+  const [spreadMode, setSpreadMode] = useState(getMushafSpreadMode);
+  const [wideScreen, setWideScreen] = useState(() => window.matchMedia(WIDE_SCREEN).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE_SCREEN);
+    const update = () => setWideScreen(mq.matches);
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  const isNewMadina = mushafType === 'madani_1421';
+  const spread = isNewMadina && (spreadMode === 'double' || (spreadMode === 'auto' && wideScreen));
+  const pair = spreadPages(page);
+  // Book order on screen: the even page on the left, the odd page on the right.
+  const shownPages = spread ? [pair.left, pair.right] : [page];
+  useEffect(() => { setRectsByPage({}); }, [mushafType]);
   // Hide & Reveal runs on the vector page so words can be hidden one by one (Tarteel's method).
   const [hideMode, setHideMode] = useState(false);
   const recite = useMushafRecite(page);
   const isVector = true; void mushafType; // Vector pages only — scanned images were removed.
   const [svgRatio, setSvgRatio] = useState(0.62);
   useEffect(() => {
-    const r = () => { setShowTajweedState(getShowTajweed()); setMushafTypeState(getMushafType()); setPaper(getMushafPaper()); };
+    const r = () => { setShowTajweedState(getShowTajweed()); setMushafTypeState(getMushafType()); setPaper(getMushafPaper()); setSpreadMode(getMushafSpreadMode()); };
     window.addEventListener(MUSHAF_SETTINGS_EVENT, r);
     return () => window.removeEventListener(MUSHAF_SETTINGS_EVENT, r);
   }, []);
@@ -142,6 +167,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   // ayah -> number of words revealed (Infinity = whole ayah).
   const [revealed, setRevealed] = useState<Map<number, number>>(() => new Map());
   const [wordCounts, setWordCounts] = useState<Record<string, number>>({});
+  const mergeWordCounts = useCallback((counts: Record<string, number>) => setWordCounts((c) => ({ ...c, ...counts })), []);
   const resetHidden = useCallback(() => setRevealed(new Map()), []);
   const inHideRange = (s: number, a: number) =>
     !!hideMode && !!hideRange && s === hideRange.surah && a >= hideRange.from && a <= hideRange.to;
@@ -234,8 +260,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     prefetchMushafPages(neighbours);
   }, [page]);
 
-  useEffect(() => { setLoaded(false); }, [page]);
-
   const audioLingerTimer = useRef<number | null>(null);
   const cancelAudioLinger = useCallback(() => {
     if (audioLingerTimer.current !== null) {
@@ -273,17 +297,15 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 
   useEffect(() => {
     let cancelled = false;
-    setAnnotations([]);
     if (isVector) return;
     // Derive per-line ayah boxes from the HiIAmMoot glyph metadata.
     getAyahLineRectsForPage(page)
       .then((rects) => {
-        if (!cancelled) setAnnotations(rects as DBAnnotation[]);
+        if (!cancelled) setPageRects(page, rects as DBAnnotation[]);
       })
       .catch(() => { /* ignore — annotations stay empty */ });
     return () => { cancelled = true; };
-  }, [page, isVector]);
-  useEffect(() => { setLoaded(false); }, [isVector]);
+  }, [page, isVector, setPageRects]);
 
 
   // Track swipe direction so the page container can animate accordingly.
@@ -291,22 +313,25 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [slideDir, setSlideDir] = useState<'next' | 'prev' | null>(null);
   const goPrev = useCallback(() => {
     setPage((p) => {
-      if (p <= 1) return p;
+      const target = prevMushafPage(p, spread);
+      if (target === p) return p;
       triggerHaptic('light');
       setSlideDir('prev');
-      return p - 1;
+      return target;
     });
-  }, []);
+  }, [spread]);
   const goNext = useCallback(() => {
     setPage((p) => {
-      if (p >= TOTAL_PAGES) return p;
+      const target = nextMushafPage(p, spread);
+      if (target === p) return p;
       triggerHaptic('light');
       setSlideDir('next');
-      return p + 1;
+      return target;
     });
-  }, []);
+  }, [spread]);
 
   const swipe = useSwipeGesture({ onSwipeLeft: goPrev, onSwipeRight: goNext, threshold: 50 });
+  const pressedAnn = pressedId ? shownPages.flatMap((p) => rectsByPage[p] ?? NO_RECTS).find((x) => x.id === pressedId) : null;
 
   const surahNum = useMemo(() => surahForPage(page), [page]);
   const juzNum = useMemo(() => juzForPage(page), [page]);
@@ -467,12 +492,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 
   // Per-line rects for the currently playing ayah on this page. Sorted top→bottom
   // so slot indexes are stable across ayahs and the overlay morphs smoothly.
-  const playingLineRects = useMemo(() => {
-    if (!currentTrack) return [] as DBAnnotation[];
-    return annotations
+  const playingRectsFor = (p: number) => {
+    if (!currentTrack) return NO_RECTS;
+    return (rectsByPage[p] ?? NO_RECTS)
       .filter((a) => a.surah === currentTrack.surahNumber && a.ayah === currentTrack.ayahNumber)
       .sort((a, b) => a.y - b.y);
-  }, [annotations, currentTrack?.surahNumber, currentTrack?.ayahNumber]);
+  };
 
   // Hide & Reveal: playback reveals each ayah as it's reached.
   useEffect(() => {
@@ -490,9 +515,25 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     const t = key(currentTrack.surahNumber, currentTrack.ayahNumber);
     const keys = annotations.map((a) => key(a.surah, a.ayah));
     if (keys.includes(t)) return;
+    // Book view: the ayah may sit on the facing page, which needs no page turn.
+    const facing = shownPages.find((p) => p !== page && (rectsByPage[p] ?? NO_RECTS).some((a) => key(a.surah, a.ayah) === t));
+    if (facing) { setPage(facing); return; }
     if (t > Math.max(...keys)) goNext();
     else if (t < Math.min(...keys)) goPrev();
-  }, [lessonPlan, currentTrack?.surahNumber, currentTrack?.ayahNumber, annotations, goNext, goPrev]);
+  }, [lessonPlan, currentTrack?.surahNumber, currentTrack?.ayahNumber, annotations, goNext, goPrev]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Keyboard page turns for screens without touch: the book reads right to left, so Left goes forward.
+  const overlayOpen = actionMenuOpen || showNavigation || !!popupTarget || showRangeSheet || showBookSettings || showReciterSheet || showSurahPicker;
+  useEffect(() => {
+    if (overlayOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      if (e.key === 'ArrowLeft') goNext();
+      else if (e.key === 'ArrowRight') goPrev();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [overlayOpen, goNext, goPrev]);
 
   const handleBookmarkPage = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -508,21 +549,23 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       onClick={toggleChrome}
       {...(actionMenuOpen || showNavigation || popupTarget ? {} : swipe)}
     >
-      {isVector && mushafType === 'madani_1421' && (
+      {isVector && isNewMadina && shownPages.map((p) => (
         <div
+          key={`side-${p % 2}`}
           aria-hidden="true"
-          className={cn('digitalkhatt-book-side absolute inset-y-0 pointer-events-none', page % 2 === 0 ? 'left-0' : 'right-0')}
-          data-side={page % 2 === 0 ? 'left' : 'right'}
+          className={cn('digitalkhatt-book-side absolute inset-y-0 pointer-events-none', p % 2 === 0 ? 'left-0' : 'right-0')}
+          data-side={p % 2 === 0 ? 'left' : 'right'}
         >
           <span /><span /><span />
         </div>
-      )}
+      ))}
       {/* Page area */}
       <div ref={pageArea} className={cn('absolute inset-0 flex items-center justify-center', isVector && mushafType === 'madani_1421' && 'digitalkhatt-page-area')}>
         {!loaded && <Loader2 className="w-7 h-7 animate-spin text-foreground/50 absolute z-10" />}
 
         <div
           className={cn('relative overflow-visible', isVector && mushafType === 'madani_1421' && 'digitalkhatt-page-frame', !isVector && 'bg-[#fbf5e6]')}
+          data-spread={spread ? 'true' : undefined}
           style={{
             ...(isVector && mushafType === 'madani_1421' ? {
               // Responsive frame CSS preserves the SVG ratio at full phone width.
@@ -558,7 +601,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             </>
           )}
           <div
-            key={`page-${page}`}
+            key={`page-${spread ? pair.right : page}`}
             className={cn(
               'absolute inset-0',
               // Flip the transition animation order vs. the navigation
@@ -567,32 +610,41 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               slideDir === 'prev' && 'mushaf-slide-next',
             )}
           >
+            {shownPages.map((p) => {
+              const leafRects = rectsByPage[p] ?? NO_RECTS;
+              const leafLoaded = !!rectsByPage[p];
+              return (
+              <div
+                key={p}
+                data-leaf={p}
+                className={cn('absolute inset-y-0', spread ? 'w-1/2' : 'inset-x-0', spread && (p % 2 === 0 ? 'left-0' : 'left-1/2'))}
+                // Book view: the page last touched is the one the title, bookmark and Recite act on.
+                onClick={() => { if (p !== page && !lessonPlan && recite.status === 'idle') setPage(p); }}
+              >
             {isVector && mushafType === 'madani_1421' ? (
               <DigitalKhattMushafPage
-                key={`digitalkhatt-${page}`}
-                page={page}
+                key={`digitalkhatt-${p}`}
+                page={p}
                 tajweed={showTajweed}
                 activeWord={recite.activeWord}
                 isWordHidden={hideMode ? isWordHidden : undefined}
-                onWordCounts={setWordCounts}
+                onWordCounts={mergeWordCounts}
                 onLoaded={(rects, crop) => {
                   setSvgRatio(crop.w / crop.h);
-                  setAnnotations(rects as DBAnnotation[]);
-                  setLoaded(true);
+                  setPageRects(p, rects as DBAnnotation[]);
                 }}
               />
             ) : isVector ? (
               <SvgMushafPage
-                key={`svg-${mushafType}-${page}`}
-                page={page}
+                key={`svg-${mushafType}-${p}`}
+                page={p}
                 edition={mushafType === 'madani_1421' ? 'madani_1421' : 'madani_1441'}
                 tajweed={showTajweed}
                 isWordHidden={hideMode ? isWordHidden : undefined}
-                onWordCounts={setWordCounts}
+                onWordCounts={mergeWordCounts}
                 onLoaded={(rects, crop) => {
                   setSvgRatio(crop.w / crop.h);
-                  setAnnotations(rects as DBAnnotation[]);
-                  setLoaded(true);
+                  setPageRects(p, rects as DBAnnotation[]);
                 }}
               />
             ) : null}
@@ -600,15 +652,14 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                 {/* Smooth playing-ayah overlay: fixed slots that morph position/size
                     between the current ayah's per-line rects. Multi-line ayahs get
                     multiple boxes; slots not needed fade out without teleporting. */}
-                {loaded && (
+                {leafLoaded && (
                   <PlayingAyahOverlay
-                    rects={playingLineRects}
+                    rects={playingRectsFor(p)}
                     active={isPlaying && !!currentTrack}
                   />
                 )}
 
-                {loaded && annotations.map((a) => {
-                  const pressedAnn = pressedId ? annotations.find((x) => x.id === pressedId) : null;
+                {leafLoaded && leafRects.map((a) => {
                   const highlighted = !!pressedAnn && pressedAnn.surah === a.surah && pressedAnn.ayah === a.ayah;
                   const userHighlight = highlights[ayahKey(a.surah, a.ayah)];
                   const isUserHighlighted = !!userHighlight;
@@ -650,6 +701,9 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                     </button>
                   );
                 })}
+              </div>
+              );
+            })}
               </div>
             </div>
           </div>
@@ -728,7 +782,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             >
               <div className="text-[14px] font-medium leading-tight truncate">{recite.activeWord ? surahMap.get(recite.activeWord.surah)?.englishName ?? surahEn : surahEn}</div>
               <div className="mushaf-chrome-secondary text-[12px] leading-tight mt-0.5 truncate">
-                Page {page} | Juz {juzNum} | Hizb {hizbOfPage(page)}
+                {spread ? `Pages ${pair.right}–${pair.left}` : `Page ${page}`} | Juz {juzNum} | Hizb {hizbOfPage(page)}
                 {recite.activeWord && ` | ${recite.activeWord.surah}:${recite.activeWord.ayah}`}
               </div>
             </Button>

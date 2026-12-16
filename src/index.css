@@ -1863,9 +1863,28 @@ body:has(.fixed.inset-0.z-50) {
 .digitalkhatt-page-area { overflow: hidden; touch-action: pan-x pinch-zoom; }
 /* Contain-fit: full width on tall phones, shrinks evenly on short screens; never scrolls. */
 .digitalkhatt-page-frame {
-  aspect-ratio: 17000 / 36500;
-  width: min(calc(100vw - 6px), calc(100dvh * 17000 / 36500));
+  /* Page units (of 36500) that must stay on screen, and how far that window sits below the page centre. */
+  --dk-visible: 36500;
+  --dk-shift: 0;
+  --dk-leaves: 1;
+  --dk-leaf: min(calc((100vw - 6px) / var(--dk-leaves)), calc(100dvh * 17000 / var(--dk-visible)));
+  width: calc(var(--dk-leaf) * var(--dk-leaves));
+  height: calc(var(--dk-leaf) * 36500 / 17000);
+  top: calc(var(--dk-leaf) * var(--dk-shift) / 17000);
   flex-shrink: 0;
+}
+.digitalkhatt-page-frame[data-spread="true"] { --dk-leaves: 2; }
+/* Two facing pages: a soft fold where they meet. */
+.digitalkhatt-page-frame[data-spread="true"]::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - 14px); width: 28px; pointer-events: none;
+  background: linear-gradient(to right, transparent, hsl(var(--mushaf-dk-ink) / .09) 48%, hsl(var(--mushaf-dk-ink) / .16) 50%, hsl(var(--mushaf-dk-ink) / .09) 52%, transparent);
+}
+/* Tablets and computers: the empty paper above and below the 15 lines runs off-screen so the lettering can grow.
+   Only blank margins are cut; the vectors keep their exact proportions. */
+@media (min-width: 600px) {
+  .digitalkhatt-page-frame { --dk-visible: 31100; --dk-shift: 300; }
+  .digitalkhatt-head { top: 7.3%; }
+  .digitalkhatt-page-number { bottom: 9%; }
 }
 .mushaf-paper-white { --mushaf-dk-ink: 0 0% 0%; }
 .mushaf-paper-sepia { --mushaf-dk-ink: 28 35% 12%; }

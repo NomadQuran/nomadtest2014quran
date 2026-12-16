@@ -7,14 +7,16 @@ import { mushafPageUrl } from '@/lib/mushafPageCache';
 import { mushafSvgUrl } from '@/lib/mushafSvg';
 import {
   MUSHAF_EDITIONS, MUSHAF_SETTINGS_EVENT, getMushafType, setMushafType, getShowTajweed, setShowTajweed, getMushafPaper, setMushafPaper, type MushafPaper,
+  getMushafSpreadMode, setMushafSpreadMode, type MushafSpreadMode,
 } from '@/lib/mushafCatalog';
 
 const MushafTypeSheet: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
   const [type, setType] = useState(getMushafType());
   const [tajweed, setTajweed] = useState(getShowTajweed());
   const [paper, setPaper] = useState(getMushafPaper());
+  const [spreadMode, setSpreadMode] = useState(getMushafSpreadMode());
   useEffect(() => {
-    const r = () => { setType(getMushafType()); setTajweed(getShowTajweed()); setPaper(getMushafPaper()); };
+    const r = () => { setType(getMushafType()); setTajweed(getShowTajweed()); setPaper(getMushafPaper()); setSpreadMode(getMushafSpreadMode()); };
     window.addEventListener(MUSHAF_SETTINGS_EVENT, r);
     return () => window.removeEventListener(MUSHAF_SETTINGS_EVENT, r);
   }, []);
@@ -71,6 +73,18 @@ const MushafTypeSheet: React.FC<{ open: boolean; onClose: () => void }> = ({ ope
               <button key={id} onClick={() => setMushafPaper(id)} className="flex flex-col items-center gap-1.5">
                 <span className={cn('w-11 h-11 rounded-full border-2', paper === id ? 'border-primary' : 'border-border/40')} style={{ background: bg }} />
                 <span className={cn('text-xs', paper === id ? 'text-primary font-semibold' : 'text-muted-foreground')}>{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-2xl bg-card border border-border/30 p-4">
+          <div className="font-semibold text-foreground mb-1">Page Display</div>
+          <p className="text-xs text-muted-foreground mb-3">Automatic opens two facing pages on wide screens and one page on phones.</p>
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Page Display">
+            {([['auto', 'Automatic'], ['single', 'One page'], ['double', 'Two pages']] as [MushafSpreadMode, string][]).map(([id, label]) => (
+              <button key={id} role="radio" aria-checked={spreadMode === id} onClick={() => setMushafSpreadMode(id)}
+                className={cn('rounded-xl border-2 px-2 py-2.5 text-sm transition-colors', spreadMode === id ? 'border-primary text-primary font-semibold' : 'border-border/30 text-muted-foreground')}>
+                {label}
               </button>
             ))}
           </div>
