@@ -64,7 +64,7 @@ export function matchPagePosition(words: readonly MushafReciteWord[], event: Pos
 /** One continuous microphone, acquisition anywhere on the page, then forward following within that surah. */
 export async function followPage(tilawa: Tilawa, words: readonly MushafReciteWord[],
   onWord: (index: number, from: number) => void, onError: (e: unknown) => void,
-  prepared?: PreparedMicrophone): Promise<TilawaFollow> {
+  prepared?: PreparedMicrophone, onPageEnd?: () => readonly MushafReciteWord[] | undefined): Promise<TilawaFollow> {
   const session = tilawa.startFreeRecitation();
   let focusedSurah: number | undefined;
   let pos = -1;
@@ -78,6 +78,10 @@ export async function followPage(tilawa: Tilawa, words: readonly MushafReciteWor
     pos = match.index;
     onWord(pos, Math.max(match.from, previous + 1));
     if (!words[pos + 1] || words[pos + 1].surah !== focusedSurah) focusedSurah = undefined;
+    if (pos === words.length - 1 && onPageEnd) {
+      const next = onPageEnd();
+      if (next?.length) { words = next; pos = -1; focusedSurah = undefined; }
+    }
   });
   let mic: Microphone | undefined;
   try { mic = await tilawa.listen(session, { prepared, onError }); }
@@ -88,6 +92,22 @@ export async function followPage(tilawa: Tilawa, words: readonly MushafReciteWor
     stopping ??= (async () => { await mic?.stop().catch(() => undefined); session.dispose(); })();
     return stopping;
   } };
+}
+
+/** Swap page targets synchronously; never restart the microphone at a printed page boundary. */
+export function followMushafPages(tilawa: Tilawa, pages: readonly (readonly MushafReciteWord[])[], startPage: number,
+  onWord: (page: number, index: number, from: number) => void,
+  onAdvance: (page: number) => void, onComplete: () => void, onError: (e: unknown) => void,
+  prepared?: PreparedMicrophone): Promise<TilawaFollow> {
+  let page = startPage;
+  return followPage(tilawa, pages[page - 1], (index, from) => onWord(page, index, from), onError, prepared, () => {
+    if (page === 604) { onComplete(); return undefined; }
+    const next = pages[page];
+    if (!next?.length) { onError(new Error('Recitation words unavailable for the next page.')); return undefined; }
+    page++;
+    onAdvance(page);
+    return next;
+  });
 }
 
 /** Follows one surah segment; `onWord(index)` fires with the furthest recited page index. */

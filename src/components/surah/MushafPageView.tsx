@@ -163,7 +163,12 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   useEffect(() => { setRectsByPage({}); }, [mushafType]);
   // Hide & Reveal runs on the vector page so words can be hidden one by one (Tarteel's method).
   const [hideMode, setHideMode] = useState(false);
-  const recite = useMushafRecite(page);
+  const advanceRecitePage = useCallback((nextPage: number) => {
+    // Speech advances one printed page, even when swipes advance a whole spread.
+    setPage(nextPage);
+    if (!spread || spreadPages(nextPage).right !== spreadPages(nextPage - 1).right) setSlideDir('next');
+  }, [spread]);
+  const recite = useMushafRecite(page, advanceRecitePage);
   const isVector = true; void mushafType; // Vector pages only — scanned images were removed.
   const [svgRatio, setSvgRatio] = useState(0.62);
   useEffect(() => {

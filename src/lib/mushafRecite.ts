@@ -5,8 +5,13 @@
 export interface MushafReciteWord { surah: number; ayah: number; word: number; text: string }
 export const reciteWordKey = (s: number, a: number, w: number) => `${s}:${a}:${w}`;
 
-export async function loadReciteWords(page: number): Promise<MushafReciteWord[]> {
+export async function loadRecitePages(): Promise<MushafReciteWord[][]> {
   const { default: pages } = await import('@/data/mushafReciteWords.json');
+  return pages;
+}
+
+export async function loadReciteWords(page: number): Promise<MushafReciteWord[]> {
+  const pages = await loadRecitePages();
   const words = pages[page - 1];
   if (!words?.length) throw new Error('Recitation words unavailable for this page.');
   return words;

@@ -1,7 +1,7 @@
 // @ts-ignore -- Tests run with Bun.
 import { describe, it, expect, mock } from 'bun:test';
 mock.module('@tilawa/core/web', () => ({ createTilawa: () => undefined, prepareMicrophone: () => undefined }));
-const { advanceTo, surahSegment, matchPagePosition, followPage } = await import('./tilawaFollower');
+const { advanceTo, surahSegment, matchPagePosition, followPage, followMushafPages } = await import('./tilawaFollower');
 import type { PositionEvent, PositionCandidate } from '@tilawa/core';
 const w = (surah: number, ayah: number, word: number) => ({ surah, ayah, word, text: '' });
 const page = [w(96, 19, 1), w(96, 19, 2), w(97, 1, 1), w(97, 1, 2), w(97, 2, 1)];
@@ -57,5 +57,64 @@ describe('tilawa follower helpers', () => {
     await follow.stop(); await follow.stop();
     expect(read).toEqual([0, 1, 3]);
     expect(listens).toBe(1); expect(stops).toBe(1); expect(disposed).toBe(1);
+  });
+});
+
+
+describe('continuous Mushaf page following', () => {
+  function fakeEngine() {
+    let receive: (e: PositionEvent) => void = () => undefined;
+    const counts = { microphones: 0, sessions: 0, stops: 0, disposed: 0 };
+    const engine = {
+      startFreeRecitation: () => { counts.sessions++; return { subscribe: (fn: typeof receive) => { receive = fn; }, dispose: () => { counts.disposed++; } }; },
+      listen: async () => { counts.microphones++; return { stop: async () => { counts.stops++; } }; },
+    };
+    return { engine: engine as unknown as Parameters<typeof followMushafPages>[0], counts, emit: (c: PositionCandidate) => receive(event(c)) };
+  }
+  it('turns immediately, follows across a split ayah and never restarts the microphone', async () => {
+    const fake = fakeEngine();
+    const pages = [[w(2, 1, 1), w(2, 1, 2)], [w(2, 1, 3), w(2, 2, 1)]];
+    const read: number[][] = [], turns: number[] = [];
+    const follower = await followMushafPages(fake.engine, pages, 1, (p, i, from) => read.push([p, i, from]), p => turns.push(p), () => { throw Error('premature completion'); }, e => { throw e; });
+    fake.emit(candidate(2, 1, 2)); // Mid-page start must not reveal the unread prefix.
+    expect(turns).toEqual([2]);
+    expect(fake.counts.stops).toBe(0);
+    fake.emit(candidate(2, 1, 2)); // Stale last-page position cannot confirm a new-page word.
+    fake.emit(candidate(2, 1, 3, 1));
+    expect(read).toEqual([[1, 1, 1], [2, 0, 0]]);
+    expect(fake.counts.microphones).toBe(1); expect(fake.counts.sessions).toBe(1);
+    await follower.stop(); fake.emit(candidate(2, 2, 1));
+    expect(read).toHaveLength(2); expect(fake.counts.stops).toBe(1);
+  });
+  it('advances exactly one printed page across the facing page and then the next spread', async () => {
+    const fake = fakeEngine();
+    const pages = Array.from({ length: 6 }, (_, i) => [w(2, i + 1, 1)]);
+    const turns: number[] = [];
+    const follower = await followMushafPages(fake.engine, pages, 3, () => undefined, p => turns.push(p), () => undefined, e => { throw e; });
+    fake.emit(candidate(2, 3, 1)); fake.emit(candidate(2, 4, 1));
+    expect(turns).toEqual([4, 5]); expect(fake.counts.stops).toBe(0);
+    await follower.stop();
+  });
+  it('completes only at the final word on page 604 and releases the session once', async () => {
+    const fake = fakeEngine();
+    const pages = Array.from({ length: 604 }, () => [w(114, 6, 1), w(114, 6, 3)]);
+    let completed = 0;
+    const turns: number[] = [];
+    let follower: Awaited<ReturnType<typeof followMushafPages>>;
+    follower = await followMushafPages(fake.engine, pages, 604, () => undefined, p => turns.push(p), () => { completed++; void follower.stop(); }, e => { throw e; });
+    fake.emit(candidate(114, 6, 1)); expect(completed).toBe(0);
+    fake.emit(candidate(114, 6, 3)); await follower.stop();
+    expect(completed).toBe(1); expect(turns).toEqual([]);
+    expect(fake.counts.stops).toBe(1); expect(fake.counts.disposed).toBe(1);
+    fake.emit(candidate(114, 6, 3)); expect(completed).toBe(1);
+  });
+  it('changes surah focus at a page boundary without inventing an unread prefix', async () => {
+    const fake = fakeEngine();
+    const pages = [[w(96, 19, 2)], [w(97, 1, 1), w(97, 1, 2), w(97, 2, 1)]];
+    const read: number[][] = [];
+    const follower = await followMushafPages(fake.engine, pages, 1, (p, i, from) => read.push([p, i, from]), () => undefined, () => undefined, e => { throw e; });
+    fake.emit(candidate(96, 19, 2)); fake.emit(candidate(97, 1, 2));
+    expect(read).toEqual([[1, 0, 0], [2, 1, 1]]);
+    await follower.stop();
   });
 });
