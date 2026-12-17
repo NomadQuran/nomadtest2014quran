@@ -31,7 +31,7 @@ import { hizbOfPage } from '@/data/pageHizb';
 import MushafTypeSheet from '@/components/settings/MushafTypeSheet';
 import { useHideBottomNav } from '@/hooks/useHideBottomNav';
 import { getShowTajweed, getMushafType, getMushafPaper, getMushafSpreadMode, MUSHAF_SETTINGS_EVENT } from '@/lib/mushafCatalog';
-import { nextMushafPage, prevMushafPage, spreadPages } from '@/lib/mushafSpread';
+import { nextMushafPage, prevMushafPage, spreadPages, MUSHAF_LARGE_SCREEN, MUSHAF_WIDE_SCREEN, shouldShowMushafSpread } from '@/lib/mushafSpread';
 
 
 interface MushafPageViewProps {
@@ -104,8 +104,6 @@ function juzForPage(page: number): number {
 }
 
 const NO_RECTS: DBAnnotation[] = [];
-// Two facing pages only pay off when the screen is wider than one page pair is tall.
-const WIDE_SCREEN = '(min-width: 900px) and (min-aspect-ratio: 11/10)';
 const LONG_PRESS_MS = 300;
 const LONG_PRESS_MOVE_TOLERANCE = 14; // px — allow small finger drift
 
@@ -138,15 +136,27 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [paper, setPaper] = useState(getMushafPaper);
   const [mushafType, setMushafTypeState] = useState(getMushafType);
   const [spreadMode, setSpreadMode] = useState(getMushafSpreadMode);
-  const [wideScreen, setWideScreen] = useState(() => window.matchMedia(WIDE_SCREEN).matches);
+  const [screenLayout, setScreenLayout] = useState(() => ({
+    large: window.matchMedia(MUSHAF_LARGE_SCREEN).matches,
+    wide: window.matchMedia(MUSHAF_WIDE_SCREEN).matches,
+  }));
   useEffect(() => {
-    const mq = window.matchMedia(WIDE_SCREEN);
-    const update = () => setWideScreen(mq.matches);
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    const large = window.matchMedia(MUSHAF_LARGE_SCREEN);
+    const wide = window.matchMedia(MUSHAF_WIDE_SCREEN);
+    const update = () => setScreenLayout({ large: large.matches, wide: wide.matches });
+    const queries = [large, wide];
+    queries.forEach((mq) => mq.addEventListener ? mq.addEventListener('change', update) : mq.addListener(update));
+    window.addEventListener('resize', update);
+    window.addEventListener('orientationchange', update);
+    update();
+    return () => {
+      queries.forEach((mq) => mq.removeEventListener ? mq.removeEventListener('change', update) : mq.removeListener(update));
+      window.removeEventListener('resize', update);
+      window.removeEventListener('orientationchange', update);
+    };
   }, []);
   const isNewMadina = mushafType === 'madani_1421';
-  const spread = isNewMadina && (spreadMode === 'double' || (spreadMode === 'auto' && wideScreen));
+  const spread = isNewMadina && shouldShowMushafSpread(spreadMode, screenLayout.large, screenLayout.wide);
   const pair = spreadPages(page);
   // Book order on screen: the even page on the left, the odd page on the right.
   const shownPages = spread ? [pair.left, pair.right] : [page];
@@ -330,7 +340,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     });
   }, [spread]);
 
-  const swipe = useSwipeGesture({ onSwipeLeft: goPrev, onSwipeRight: goNext, threshold: 50 });
+  const { onTouchStart, onTouchMove, onTouchEnd } = useSwipeGesture({ onSwipeLeft: goNext, onSwipeRight: goPrev, threshold: 50 });
   const pressedAnn = pressedId ? shownPages.flatMap((p) => rectsByPage[p] ?? NO_RECTS).find((x) => x.id === pressedId) : null;
 
   const surahNum = useMemo(() => surahForPage(page), [page]);
@@ -544,10 +554,10 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 
   return (
     <div
-      className={cn('fixed inset-0 z-[200] overflow-hidden', isVector ? `mushaf-paper-white mushaf-paper-${paper}` : 'bg-[#fbf5e6]')}
+      className={cn('mushaf-reader-viewport fixed inset-0 z-[200] overflow-hidden', isVector ? `mushaf-paper-white mushaf-paper-${paper}` : 'bg-[#fbf5e6]')}
       data-chrome={showChrome && !popupTarget ? 'visible' : 'hidden'}
       onClick={toggleChrome}
-      {...(actionMenuOpen || showNavigation || popupTarget ? {} : swipe)}
+      {...(actionMenuOpen || showNavigation || popupTarget ? {} : { onTouchStart, onTouchMove, onTouchEnd })}
     >
       {isVector && isNewMadina && shownPages.map((p) => (
         <div

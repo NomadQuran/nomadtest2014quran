@@ -1860,7 +1860,8 @@ body:has(.fixed.inset-0.z-50) {
 .mushaf-qcf-pnum { padding: 0 .9em; border-inline: 1px solid currentColor; border-radius: 999px; }
 
 /* New Madina pre-shaped vector pages. All geometry is composed offline. */
-.digitalkhatt-page-area { overflow: hidden; touch-action: pan-x pinch-zoom; }
+.mushaf-reader-viewport { overscroll-behavior-x: none; }
+.digitalkhatt-page-area { overflow: hidden; touch-action: pan-y pinch-zoom; overscroll-behavior-x: none; }
 /* Contain-fit: full width on tall phones, shrinks evenly on short screens; never scrolls. */
 .digitalkhatt-page-frame {
   /* Page units (of 36500) that must stay on screen, and how far that window sits below the page centre. */

@@ -79,7 +79,7 @@ const MushafTypeSheet: React.FC<{ open: boolean; onClose: () => void }> = ({ ope
         </div>
         <div className="rounded-2xl bg-card border border-border/30 p-4">
           <div className="font-semibold text-foreground mb-1">Page Display</div>
-          <p className="text-xs text-muted-foreground mb-3">Automatic opens two facing pages on wide screens and one page on phones.</p>
+          <p className="text-xs text-muted-foreground mb-3">Automatic opens facing pages on wide tablet and computer screens. Phones always show one page, including in landscape.</p>
           <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Page Display">
             {([['auto', 'Automatic'], ['single', 'One page'], ['double', 'Two pages']] as [MushafSpreadMode, string][]).map(([id, label]) => (
               <button key={id} role="radio" aria-checked={spreadMode === id} onClick={() => setMushafSpreadMode(id)}

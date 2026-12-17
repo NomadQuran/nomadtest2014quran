@@ -1,8 +1,19 @@
 /// <reference types="bun" />
 import { describe, expect, it } from 'bun:test';
-import { nextMushafPage, prevMushafPage, spreadPages } from './mushafSpread';
+import { nextMushafPage, prevMushafPage, spreadPages, shouldShowMushafSpread } from './mushafSpread';
 
 describe('Mushaf two-page book view', () => {
+  it('keeps phones single-page even with a saved two-page preference', () => {
+    expect(shouldShowMushafSpread('auto', false, false)).toBe(false);
+    expect(shouldShowMushafSpread('double', false, false)).toBe(false);
+    expect(shouldShowMushafSpread('double', false, true)).toBe(false);
+  });
+  it('automatically opens facing pages only on wide larger screens', () => {
+    expect(shouldShowMushafSpread('auto', true, true)).toBe(true);
+    expect(shouldShowMushafSpread('auto', true, false)).toBe(false);
+    expect(shouldShowMushafSpread('single', true, true)).toBe(false);
+    expect(shouldShowMushafSpread('double', true, false)).toBe(true);
+  });
   it('puts the odd page on the right and the next even page on the left', () => {
     expect(spreadPages(1)).toEqual({ right: 1, left: 2 });
     expect(spreadPages(600)).toEqual({ right: 599, left: 600 });
