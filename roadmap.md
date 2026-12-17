@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Enable immediate page turns during live Recite, keeping one microphone/timer and evidence-only reveal across single pages and spreads; verify completion and cancellation.
+- [x] Enable immediate page turns during live Recite; 28 focused tests pass for page/ayah boundaries, spreads, final-page completion and cleanup. Real Tilawa Lite browser checks with Alafasy audio verify phone page 1 → 2 and iPad facing-page focus, continuous timer/one live microphone, retained Hide Verses and Stop cleanup. Physical-device microphone behavior remains unverified.
 
 - [x] Keep phones single-page in both orientations, including saved Two pages; verified iPad/PC facing pages, iPad rotation and real-touch left/right swipes on phone/tablet. Five focused tests pass; physical-device Safari edge gestures remain unverified.
 
