@@ -345,7 +345,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     });
   }, [spread]);
 
-  const { onTouchStart, onTouchMove, onTouchEnd } = useSwipeGesture({ onSwipeLeft: goNext, onSwipeRight: goPrev, threshold: 50 });
+  const { onTouchStart, onTouchMove, onTouchEnd } = useSwipeGesture({ onSwipeLeft: goPrev, onSwipeRight: goNext, threshold: 50 });
   const pressedAnn = pressedId ? shownPages.flatMap((p) => rectsByPage[p] ?? NO_RECTS).find((x) => x.id === pressedId) : null;
 
   const surahNum = useMemo(() => surahForPage(page), [page]);
@@ -564,7 +564,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       onClick={toggleChrome}
       {...(actionMenuOpen || showNavigation || popupTarget ? {} : { onTouchStart, onTouchMove, onTouchEnd })}
     >
-      {isVector && isNewMadina && shownPages.map((p) => (
+      {isVector && isNewMadina && !spread && shownPages.map((p) => (
         <div
           key={`side-${p % 2}`}
           aria-hidden="true"
@@ -605,6 +605,13 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
             maxWidth: '100%',
           }}
         >
+          {isNewMadina && spread && shownPages.map((p) => (
+            <div key={`book-side-${p % 2}`} aria-hidden="true"
+              className={cn('digitalkhatt-book-side absolute inset-y-0 pointer-events-none', p % 2 === 0 ? 'left-0' : 'right-0')}
+              data-side={p % 2 === 0 ? 'left' : 'right'}>
+              <span /><span /><span />
+            </div>
+          ))}
           {isVector && loaded && mushafType !== 'madani_1421' && (
             <>
               <div className="mushaf-page-meta absolute left-0 right-0 -top-6 flex items-center justify-between px-1 text-[11px] font-medium pointer-events-none">

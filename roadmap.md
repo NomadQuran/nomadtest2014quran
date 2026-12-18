@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Restore original Mushaf swipes, book-edge facing-page indicators, and cross-page Bismillah shaping/word numbering; real-touch phone/iPad/desktop checks pass. All 604 SVG word-ID sets match live following, including restored Tawbah first ayah. Physical-device Safari gestures remain unverified.
+
 - [x] Enable immediate page turns during live Recite; 28 focused tests pass for page/ayah boundaries, spreads, final-page completion and cleanup. Real Tilawa Lite browser checks with Alafasy audio verify phone page 1 → 2 and iPad facing-page focus, continuous timer/one live microphone, retained Hide Verses and Stop cleanup. Physical-device microphone behavior remains unverified.
 
 - [x] Keep phones single-page in both orientations, including saved Two pages; verified iPad/PC facing pages, iPad rotation and real-touch left/right swipes on phone/tablet. Five focused tests pass; physical-device Safari edge gestures remain unverified.

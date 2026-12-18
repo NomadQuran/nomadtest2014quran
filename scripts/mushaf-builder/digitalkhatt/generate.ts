@@ -6,6 +6,7 @@ import { quranText } from './source/quran_text_madina';
 import { analyzeLineForJust, justifyLine, SpaceType } from './engine/justify';
 import { HarfBuzzFont, getWidth, shape, type HBFeature } from './engine/harfbuzz';
 import { TajweedService, LineType } from './engine/tajweed';
+import { isStandaloneBasmala } from './basmala';
 
 const root = import.meta.dir;
 const output = process.env.DK_OUTPUT ?? '/tmp/digitalkhatt-pages';
@@ -20,7 +21,7 @@ const service = { quranText: pages, getLineInfo: (p:number,l:number) => ({lineTy
 const isSura = (p:number,l:number) => pages[p][l].startsWith('سُورَةُ');
 // Upstream Tajweed tagging runs on the same CGJ-adjusted text that HarfBuzz shapes, so clusters line up.
 const tajweedService = new TajweedService();
-const tajweedText = { quranText: pages, mushafType: 1, getLineInfo: (p:number,l:number) => ({ lineType: isSura(p,l) ? LineType.Sura : l>0 && isSura(p,l-1) && p>1 ? LineType.Basmala : LineType.Content, lineWidthRatio: 1 }) };
+const tajweedText = { quranText: pages, mushafType: 1, getLineInfo: (p:number,l:number) => ({ lineType: isSura(p,l) ? LineType.Sura : isStandaloneBasmala(pages,p,l) ? LineType.Basmala : LineType.Content, lineWidthRatio: 1 }) };
 const bytes = readFileSync(join(root,'fonts/DigitalKhattNewMadina-HB.otf'));
 const font = new HarfBuzzFont(new HB.Font(new HB.Face(new HB.Blob(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset+bytes.byteLength)))));
 font.native.setScale(1000,1000);
@@ -35,7 +36,7 @@ for (let pi=0;pi<pages.length;pi++) {
  for (let li=0;li<pages[pi].length;li++) {
   const text=pages[pi][li];
   if(text.startsWith('سُورَةُ')) { surah++; ayah=1;wordNumber=0;headers.push({line:li+1,surah}); continue; }
-  const bism=li>0 && pages[pi][li-1].startsWith('سُورَةُ') && page>2;
+  const bism=isStandaloneBasmala(pages,pi,li);
   const info=analyzeLineForJust(service,pi,li), ratio=widths.get(page*15+li+1)??1;
   const features:HBFeature[] = [...(info.features??[])];
   let spacing=spaceWidth, ayaSpacing=spaceWidth, xScale=1;

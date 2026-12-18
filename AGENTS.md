@@ -12,7 +12,7 @@
 - New Madina Tajweed is tagged offline by the vendored upstream DigitalKhatt tajweed engine (engine/tajweed.ts) as tj-dk-* classes on each glyph; the app only toggles colors via CSS, so coloring never changes Quranic shapes.
 - New Madina surah banners use the QUL quran-common.ttf "header" glyph (uniE000) exported to src/assets/surah-header-qul.svg, the same frame Tarteel shows; it fills the heading box in currentColor so it follows the paper theme.
 - Mushaf view hides the app bottom nav via useHideBottomNav(true) in MushafPageView, keeping the reading page immersive.
-- New Madina's three-line book-side indicator belongs to the viewport-level MushafPageView, not the scaled or animated page, so it stays at the screen edge without affecting Quran geometry.
+- New Madina's three-line book-side indicators stay at viewport edges in single-page view and at the stationary book-frame outer edges in facing-page view, so they remain close to the book without changing Quran geometry.
 - New Madina pages use a no-scroll contain fit (width-first, capped by viewport height) on every screen so lettering and ayah hit boxes never distort.
 
 - Mushaf chrome uses paper-scoped ink/surface tokens and a dedicated persistent action dial; this prevents dark-app foreground leakage and permits reversible long-press animations without changing vector geometry.
