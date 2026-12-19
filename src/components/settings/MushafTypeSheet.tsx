@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, Info } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { mushafPageUrl } from '@/lib/mushafPageCache';
@@ -9,95 +9,94 @@ import {
   MUSHAF_EDITIONS, MUSHAF_SETTINGS_EVENT, getMushafType, setMushafType, getShowTajweed, setShowTajweed, getMushafPaper, setMushafPaper, type MushafPaper,
   getMushafSpreadMode, setMushafSpreadMode, type MushafSpreadMode,
 } from '@/lib/mushafCatalog';
+import MushafTajweedRules from './MushafTajweedRules';
 
 const MushafTypeSheet: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
   const [type, setType] = useState(getMushafType());
   const [tajweed, setTajweed] = useState(getShowTajweed());
   const [paper, setPaper] = useState(getMushafPaper());
   const [spreadMode, setSpreadMode] = useState(getMushafSpreadMode());
+  const [showRules, setShowRules] = useState(false);
   useEffect(() => {
     const r = () => { setType(getMushafType()); setTajweed(getShowTajweed()); setPaper(getMushafPaper()); setSpreadMode(getMushafSpreadMode()); };
     window.addEventListener(MUSHAF_SETTINGS_EVENT, r);
     return () => window.removeEventListener(MUSHAF_SETTINGS_EVENT, r);
   }, []);
+  useEffect(() => { if (!open) setShowRules(false); }, [open]);
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-[300] bg-background flex flex-col" onClick={(e) => e.stopPropagation()}>
-      <div className="flex items-center gap-2 px-3 py-3 border-b border-border/30">
-        <button onClick={onClose} className="p-2 text-foreground" aria-label="Back"><ArrowLeft className="w-5 h-5" /></button>
-        <h2 className="text-foreground font-semibold text-lg">Book Settings</h2>
-      </div>
-      <div className="flex-1 overflow-y-auto scrollbar-hide p-4 space-y-5">
-        <h3 className="text-sm font-semibold text-muted-foreground">Mushaf Type</h3>
-        <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2">
+    <div role="dialog" aria-modal="true" aria-label="Book Settings" className={cn('mushaf-paper-white', `mushaf-paper-${paper}`, 'mushaf-book-settings')} onClick={(e) => e.stopPropagation()}>
+      <header className="mushaf-settings-header">
+        <button onClick={onClose} className="mushaf-settings-round" aria-label="Back"><ArrowLeft className="w-5 h-5" /></button>
+        <h2>Mushaf Type</h2>
+      </header>
+      <div className="mushaf-settings-scroll">
+        <h3 className="flex items-center gap-2 text-xl">Book Settings <Info className="mushaf-settings-muted w-4 h-4" aria-hidden="true" /></h3>
+        <p className="mushaf-settings-intro">Please select the Mushaf that best matches your recitation and memorization preferences.</p>
+        <div className="mushaf-settings-editions">
           {MUSHAF_EDITIONS.map((ed) => {
             const selected = ed.id === type;
             return (
               <button
                 key={ed.id}
                 disabled={!ed.available}
+                aria-pressed={selected}
                 onClick={() => setMushafType(ed.id)}
-                className={cn(
-                  'relative snap-center shrink-0 w-[240px] text-left rounded-2xl bg-card border-2 p-3 transition-colors',
-                  selected ? 'border-primary' : 'border-border/30',
-                  !ed.available && 'opacity-60',
-                )}
+                className={cn('mushaf-settings-edition', !ed.available && 'opacity-60')}
               >
-                {selected && (
-                  <span className="absolute top-2 right-2 z-10 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
-                    <Check className="w-4 h-4" />
-                  </span>
-                )}
-                <div className="rounded-xl overflow-hidden bg-muted aspect-[1340/1890] mb-3 flex items-center justify-center">
+                <span className="block text-center font-semibold mb-3">{ed.title}</span>
+                <span className="mushaf-settings-preview">
+                  {selected && <span className="mushaf-settings-check"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>}
                   {ed.available ? (
-                    <img src={ed.id === 'madani_1441' ? mushafSvgUrl(597) : mushafPageUrl(597)} alt="" loading="lazy" className="w-full h-full object-cover"
+                    <img src={ed.id === 'madani_1441' ? mushafSvgUrl(597) : mushafPageUrl(597)} alt="" loading="lazy"
                       style={!tajweed ? { filter: 'grayscale(1) contrast(1.8)' } : undefined} />
                   ) : (
-                    <span className="text-xs text-muted-foreground">Coming soon</span>
+                    <span className="mushaf-settings-muted text-xs">Coming soon</span>
                   )}
-                </div>
-                <div className="font-semibold text-foreground">{ed.title}</div>
-                <p className="text-xs text-muted-foreground mt-1 leading-snug min-h-[48px]">{ed.description}</p>
-                <span className="inline-block mt-2 text-[11px] px-2 py-0.5 rounded-full bg-muted text-foreground/80">
-                  {ed.lines} Lines / {ed.pages} pages
                 </span>
+                <span className="mushaf-settings-muted block text-sm mt-3 leading-snug min-h-[80px]">{ed.description}</span>
+                <span className="mushaf-settings-muted block text-sm mt-2"><b>{ed.lines} Lines /</b> {ed.pages} pages</span>
               </button>
             );
           })}
         </div>
-        <div className="rounded-2xl bg-card border border-border/30 p-4">
-          <div className="font-semibold text-foreground mb-1">Page Colour</div>
-          <p className="text-xs text-muted-foreground mb-3">For the Madani 1441 Mushaf.</p>
-          <div className="flex gap-3">
+        <section className="mushaf-settings-card p-4">
+          <div className="font-semibold mb-1">Page Colour</div>
+          <p className="mushaf-settings-muted text-xs mb-3">Colours the Mushaf page and its menus.</p>
+          <div className="flex gap-4">
             {([['white', 'White', '#ffffff'], ['sepia', 'Sepia', 'hsl(40 55% 92%)'], ['dark', 'Dark', 'hsl(160 18% 8%)']] as [MushafPaper, string, string][]).map(([id, label, bg]) => (
-              <button key={id} onClick={() => setMushafPaper(id)} className="flex flex-col items-center gap-1.5">
-                <span className={cn('w-11 h-11 rounded-full border-2', paper === id ? 'border-primary' : 'border-border/40')} style={{ background: bg }} />
-                <span className={cn('text-xs', paper === id ? 'text-primary font-semibold' : 'text-muted-foreground')}>{label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="rounded-2xl bg-card border border-border/30 p-4">
-          <div className="font-semibold text-foreground mb-1">Page Display</div>
-          <p className="text-xs text-muted-foreground mb-3">Automatic opens facing pages on wide tablet and computer screens. Phones always show one page, including in landscape.</p>
-          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Page Display">
-            {([['auto', 'Automatic'], ['single', 'One page'], ['double', 'Two pages']] as [MushafSpreadMode, string][]).map(([id, label]) => (
-              <button key={id} role="radio" aria-checked={spreadMode === id} onClick={() => setMushafSpreadMode(id)}
-                className={cn('rounded-xl border-2 px-2 py-2.5 text-sm transition-colors', spreadMode === id ? 'border-primary text-primary font-semibold' : 'border-border/30 text-muted-foreground')}>
+              <button key={id} aria-pressed={paper === id} onClick={() => setMushafPaper(id)} className="mushaf-settings-swatch">
+                <span style={{ background: bg }} />
                 {label}
               </button>
             ))}
           </div>
-        </div>
-        <div className="flex items-center gap-3 rounded-2xl bg-card border border-border/30 p-4">
-          <span className="w-10 h-10 rounded-full bg-muted flex items-center justify-center font-dua text-xl text-primary">و</span>
-          <div className="flex-1">
-            <div className="font-semibold text-foreground">Show Tajweed Colors</div>
-            <p className="text-xs text-muted-foreground">Colour the letters by tajweed rule.</p>
+        </section>
+        <section className="mushaf-settings-card p-4">
+          <div className="font-semibold mb-1">Page Display</div>
+          <p className="mushaf-settings-muted text-xs mb-3">Automatic opens facing pages on wide tablet and computer screens. Phones always show one page, including in landscape.</p>
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Page Display">
+            {([['auto', 'Automatic'], ['single', 'One page'], ['double', 'Two pages']] as [MushafSpreadMode, string][]).map(([id, label]) => (
+              <button key={id} role="radio" aria-checked={spreadMode === id} onClick={() => setMushafSpreadMode(id)} className="mushaf-settings-option">
+                {label}
+              </button>
+            ))}
           </div>
-          <Switch checked={tajweed} onCheckedChange={setShowTajweed} />
-        </div>
+        </section>
+        <section className="mushaf-settings-card">
+          <div className="mushaf-settings-row">
+            <span className="font-dua text-2xl w-7 text-center" style={{ color: '#c0392b' }} aria-hidden="true">و</span>
+            <label htmlFor="mushaf-show-tajweed" className="flex-1 text-[17px]">Show Tajweed Colors</label>
+            <Switch id="mushaf-show-tajweed" className="mushaf-settings-switch" checked={tajweed} onCheckedChange={setShowTajweed} />
+          </div>
+          <button className="mushaf-settings-row w-full text-left" onClick={() => setShowRules(true)}>
+            <Info className="w-6 h-6 shrink-0 mx-0.5" />
+            <span className="flex-1 text-[17px]">Tajweed Rules</span>
+            <ChevronRight className="mushaf-settings-muted w-5 h-5" />
+          </button>
+        </section>
       </div>
+      {showRules && <MushafTajweedRules edition={type} paper={paper} onClose={() => setShowRules(false)} />}
     </div>,
     document.body,
   );
