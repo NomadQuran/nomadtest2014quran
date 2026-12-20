@@ -2105,6 +2105,7 @@ body:has(.mushaf-play-audio[data-downloads="true"]) > .fixed.inset-0.z-50 { z-in
 .mushaf-settings-edition { flex: 0 0 min(72%, 280px); scroll-snap-align: center; text-align: left; }
 .mushaf-settings-preview { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1340 / 1890; border: 2px solid hsl(var(--mushaf-chrome-border)); border-radius: 8px; background: #ffffff; }
 .mushaf-settings-preview img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.mushaf-settings-vector-preview { position: absolute; inset: 0 8%; display: block; }
 .mushaf-paper-sepia .mushaf-settings-preview { background: hsl(40 55% 92%); }
 .mushaf-paper-sepia .mushaf-settings-preview img { mix-blend-mode: multiply; }
 .mushaf-settings-edition[aria-pressed="true"] .mushaf-settings-preview { border-color: hsl(var(--mushaf-action-green)); }

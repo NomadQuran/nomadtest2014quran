@@ -3,13 +3,15 @@ import { createPortal } from 'react-dom';
 import { ArrowLeft, Check, ChevronRight, Info } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
-import { mushafPageUrl } from '@/lib/mushafPageCache';
+import DigitalKhattMushafPage from '@/components/surah/DigitalKhattMushafPage';
 import { mushafSvgUrl } from '@/lib/mushafSvg';
 import {
   MUSHAF_EDITIONS, MUSHAF_SETTINGS_EVENT, getMushafType, setMushafType, getShowTajweed, setShowTajweed, getMushafPaper, setMushafPaper, type MushafPaper,
   getMushafSpreadMode, setMushafSpreadMode, type MushafSpreadMode,
 } from '@/lib/mushafCatalog';
 import MushafTajweedRules from './MushafTajweedRules';
+
+const ignorePreviewRects = () => {};
 
 const MushafTypeSheet: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
   const [type, setType] = useState(getMushafType());
@@ -47,8 +49,12 @@ const MushafTypeSheet: React.FC<{ open: boolean; onClose: () => void }> = ({ ope
                 <span className="block text-center font-semibold mb-3">{ed.title}</span>
                 <span className="mushaf-settings-preview">
                   {selected && <span className="mushaf-settings-check"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>}
-                  {ed.available ? (
-                    <img src={ed.id === 'madani_1441' ? mushafSvgUrl(597) : mushafPageUrl(597)} alt="" loading="lazy"
+                  {ed.id === 'madani_1421' ? (
+                    <span className="mushaf-settings-vector-preview mushaf-paper-white">
+                      <DigitalKhattMushafPage page={597} tajweed={tajweed} preview onLoaded={ignorePreviewRects} />
+                    </span>
+                  ) : ed.available ? (
+                    <img src={mushafSvgUrl(597)} alt="" loading="lazy"
                       style={!tajweed ? { filter: 'grayscale(1) contrast(1.8)' } : undefined} />
                   ) : (
                     <span className="mushaf-settings-muted text-xs">Coming soon</span>

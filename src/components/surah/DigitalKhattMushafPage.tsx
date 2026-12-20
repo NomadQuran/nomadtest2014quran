@@ -16,6 +16,7 @@ interface Props {
   onWordCounts?: (counts: Record<string, number>) => void;
   tajweed?: boolean;
   activeWord?: MushafReciteWord;
+  preview?: boolean;
 }
 
 let headingFont: Promise<void> | undefined;
@@ -31,7 +32,7 @@ function loadHeadingFont() {
 }
 
 /** Offline HarfBuzz vectors: browser never re-shapes, stretches, or spaces Quranic letters. */
-export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, onWordCounts, tajweed = false, activeWord }: Props) {
+export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, onWordCounts, tajweed = false, activeWord, preview = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onLoaded, onWordCounts });
   callbacks.current = { onLoaded, onWordCounts };
@@ -64,20 +65,20 @@ export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, o
   }, [data, isWordHidden, activeWord]);
 
   if (failed) return <div className="absolute inset-0 flex items-center justify-center z-20"><Button onClick={e => { e.stopPropagation(); setAttempt(a => a + 1); }}><RotateCcw /> Retry page</Button></div>;
-  if (!data) return null;
+  if (!data) return preview ? <span role="status" className="absolute inset-0 flex items-center justify-center text-xs">Loading preview…</span> : null;
   const firstSurah = Number(Object.keys(data.meta.counts)[0]?.split(':')[0]) || data.meta.headers[0]?.surah;
   return <div className="digitalkhatt-sheet absolute inset-0 select-none pointer-events-none" data-page={page}>
-    <div className="digitalkhatt-head absolute grid grid-cols-3 items-center">
+    {!preview && <div className="digitalkhatt-head absolute grid grid-cols-3 items-center">
       <span>{surahMap.get(firstSurah)?.englishName}</span>
       <span className="text-center">Juz {juzOfPage(page)}</span>
       <span className="text-right">◑ Hizb {hizbOfPage(page)}</span>
-    </div>
+    </div>}
     <div ref={host} className={`digitalkhatt-vectors absolute inset-0${tajweed ? ' digitalkhatt-tj-on' : ''}`} aria-label={`Mushaf page ${page}`} dangerouslySetInnerHTML={{ __html: data.svg }} />
     {/* Reserve space for the preceding Ayn descenders without moving any Quran vectors. */}
     {data.meta.headers.map(header => <div key={header.line} className="digitalkhatt-heading absolute flex items-center justify-center" style={{ top: `${(3700 + 340 + (header.line - 1) * 1900) / data.meta.height * 100}%` }}>
       <div className="digitalkhatt-cartouche absolute inset-0" dangerouslySetInnerHTML={{ __html: cartoucheSvg }} />
       <span className="digitalkhatt-surah-name relative" dir="ltr" aria-label={`Surah ${surahMap.get(header.surah)?.englishName ?? header.surah}`}>{`${String(header.surah).padStart(3, '0')}surah`}</span>
     </div>)}
-    <span className="digitalkhatt-page-number absolute" data-side={page % 2 === 0 ? 'left' : 'right'}>{page}</span>
+    {!preview && <span className="digitalkhatt-page-number absolute" data-side={page % 2 === 0 ? 'left' : 'right'}>{page}</span>}
   </div>;
 }
