@@ -59,10 +59,14 @@ export default function MushafNavigationSheet({ page, paper, onClose, onSelect }
         <section className="mushaf-navigation-recent">
           <h3>Recently Read</h3>
           <div className="mushaf-navigation-history">
-            {recent.map(item => <Button variant="ghost" key={item.page} className="mushaf-navigation-recent-item" aria-current={item.page === page ? 'page' : undefined} onClick={() => choose(item.page)}>
+            {recent.map(item => {
+              // History keeps the verse; the page it sits on depends on the edition being read.
+              const target = pageForVerse(item.surah, item.ayah) ?? item.page;
+              return <Button variant="ghost" key={item.page} className="mushaf-navigation-recent-item" aria-current={target === page ? 'page' : undefined} onClick={() => choose(target)}>
               <span className="mushaf-navigation-verse">{item.surah}:{item.ayah}</span>
-              <span className="min-w-0 text-left"><span className="block truncate">{surahMap.get(item.surah)?.englishName}</span><small>PG. {item.page}</small></span><ChevronRight className="w-5 h-5 shrink-0" />
-            </Button>)}
+              <span className="min-w-0 text-left"><span className="block truncate">{surahMap.get(item.surah)?.englishName}</span><small>PG. {target}</small></span><ChevronRight className="w-5 h-5 shrink-0" />
+            </Button>;
+            })}
             {recent.length === 0 && <p className="mushaf-chrome-secondary text-sm">No recently read pages</p>}
           </div>
         </section>
