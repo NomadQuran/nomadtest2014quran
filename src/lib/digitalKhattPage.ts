@@ -1,4 +1,5 @@
 import type { SvgAyahRect } from './mushafSvg';
+import type { DigitalKhattEdition } from './mushafCatalog';
 
 export interface DigitalKhattPage {
   svg: string;
@@ -11,16 +12,18 @@ export interface DigitalKhattPage {
 }
 
 const pointers = import.meta.glob<{ default: { url: string } }>('../assets/digitalkhatt/*.asset.json', { eager: true });
-const pending = new Map<number, Promise<Record<string, DigitalKhattPage>>>();
+const PREFIX: Record<DigitalKhattEdition, string> = { madani_1421: 'new-madina', madani_1405: 'old-madina' };
+const pending = new Map<string, Promise<Record<string, DigitalKhattPage>>>();
 const CACHE = 'mushaf-digitalkhatt-v1';
 
-export async function loadDigitalKhattPage(page: number): Promise<DigitalKhattPage> {
+export async function loadDigitalKhattPage(page: number, edition: DigitalKhattEdition = 'madani_1421'): Promise<DigitalKhattPage> {
   if (!Number.isInteger(page) || page < 1 || page > 604) throw new Error('Invalid Mushaf page');
   const start = Math.floor((page - 1) / 10) * 10 + 1;
-  let promise = pending.get(start);
+  const key = `${edition}:${start}`;
+  let promise = pending.get(key);
   if (!promise) {
     promise = (async () => {
-      const pointer = pointers[`../assets/digitalkhatt/new-madina-${String(start).padStart(3, '0')}.json.gz.asset.json`]?.default;
+      const pointer = pointers[`../assets/digitalkhatt/${PREFIX[edition]}-${String(start).padStart(3, '0')}.json.gz.asset.json`]?.default;
       if (!pointer) throw new Error('Shaped page asset is missing');
       let cache: Cache | undefined;
       try { cache = await caches.open(CACHE); } catch { /* Private browsing may disable Cache Storage. */ }
@@ -38,15 +41,17 @@ export async function loadDigitalKhattPage(page: number): Promise<DigitalKhattPa
         : new TextDecoder().decode(bytes);
       return JSON.parse(text) as Record<string, DigitalKhattPage>;
     })();
-    pending.set(start, promise);
-    promise.catch(() => pending.delete(start));
-    if (pending.size > 3) {
+    pending.set(key, promise);
+    promise.catch(() => pending.delete(key));
+    // Book Settings previews both editions beside the page being read.
+    if (pending.size > 5) {
       const oldest = pending.keys().next().value;
       if (oldest !== undefined) pending.delete(oldest);
     }
   }
   const data = (await promise)[String(page)];
-  if (!data || data.meta.page !== page || !data.svg.includes('data-engine="digitalkhatt"')) throw new Error('Invalid shaped page');
+  const oldLayout = data?.svg.includes('data-layout="old-madina"');
+  if (!data || data.meta.page !== page || !data.svg.includes('data-engine="digitalkhatt"') || oldLayout !== (edition === 'madani_1405')) throw new Error('Invalid shaped page');
   return data;
 }
 

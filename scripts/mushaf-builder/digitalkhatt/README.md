@@ -29,3 +29,11 @@ See `LICENSE-*` files (MIT code, SIL OFL font). Keep attribution when shipping.
 `src/assets/surah-header-qul.svg` is glyph `uniE000` (ligature `header`) from QUL's `quran-common.ttf`
 (https://static-cdn.tarteel.ai/qul/fonts/common/quran-common.ttf, https://qul.tarteel.ai/resources/font/459),
 exported with fontTools SVGPathPen.
+
+## Madani 1405 (Old Madina)
+
+`DK_EDITION=old-madina` builds the 1405 edition with the same engine: `source/quran_text_old_madinah.ts` and
+`fonts/DigitalKhattOldMadina-HB.otf` (upstream `oldmadina.otf`, sha256 `c1dbd344…801f9b`), upstream
+`MushafLayoutType.OldMadinah` line widths. The run also writes `recite-words.json` and `page-ranges.json`,
+which become `src/data/mushafReciteWordsOldMadina.json` and `src/data/mushafOldMadinaBoundaries.ts`.
+Upload with `DK_EDITION=old-madina python3 upload.py` (bundles are named `old-madina-NNN.json.gz`).

@@ -15,6 +15,14 @@ describe('Mushaf chapter navigation', () => {
     expect(pageForVerse(1, 2)).toBe(1);
     expect(pageForVerse(115, 1)).toBeUndefined();
   });
+  it('follows the Madani 1405 page breaks when that edition is read', () => {
+    // 1405 keeps At-Tin and Al-'Alaq whole on page 597; 1421 runs Al-'Alaq onto 598.
+    expect(pageForVerse(95, 1, 'madani_1405')).toBe(597);
+    expect(pageForVerse(96, 19, 'madani_1405')).toBe(597);
+    expect(pageForVerse(96, 19, 'madani_1421')).toBe(598);
+    expect(pageForVerse(94, 8, 'madani_1405')).toBe(596);
+    expect(surahList.filter(s => pageForVerse(s.number, 1, 'madani_1405') === undefined)).toEqual([]);
+  });
   it('sorts chapters in either direction without changing the source list', () => {
     expect(sortedChapters(surahList, 'ascending')[0].number).toBe(1);
     expect(sortedChapters(surahList, 'descending')[0].number).toBe(114);

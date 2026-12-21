@@ -25,3 +25,4 @@
 - Mushaf text Tafsir uses TanStack Query for Quran.com editions and by-ayah commentary, validates returned verse coverage and sanitizes HTML with DOMPurify; keep Somali audio Tafsir separate.
 
 - Recorded Tajweed checks reuse the shared Tilawa Lite engine after recording stops, filter to Tajweed classes and show evidence coverage/uncertainty without synthetic scores; this avoids a second large model and unsupported grading.
+- Madani 1405 is the upstream DigitalKhatt Old Madina layout built by the same offline generator (DK_EDITION=old-madina) and read through the same reader as 1421; page lookups, page audio and Recite words resolve through the selected edition's own generated boundaries, because 36 pages break on different verses.

@@ -1,4 +1,6 @@
-import { AUDIO_PAGE_RANGES, AUDIO_HIZB_STARTS } from '@/data/mushafAudioBoundaries';
+import { AUDIO_HIZB_STARTS } from '@/data/mushafAudioBoundaries';
+import { mushafPageRanges } from './mushafEditionPages';
+import type { MushafType } from './mushafCatalog';
 import { JUZ_STARTS } from '@/data/juzStarts';
 import { surahMap } from '@/data/surahs';
 
@@ -13,9 +15,9 @@ const previous = (v: VerseRef): VerseRef => v.ayah > 1
   ? { surah: v.surah, ayah: v.ayah - 1 }
   : { surah: v.surah - 1, ayah: surahMap.get(v.surah - 1)?.numberOfAyahs ?? 1 };
 
-export function pageAudioRange(page: number): AudioRange {
+export function pageAudioRange(page: number, type?: MushafType): AudioRange {
   const index = Math.min(604, Math.max(1, page)) - 1;
-  const bounds = AUDIO_PAGE_RANGES[index];
+  const bounds = mushafPageRanges(type)[index];
   return { start: { surah: bounds[0], ayah: bounds[1] }, end: { surah: bounds[2], ayah: bounds[3] } };
 }
 export function divisionAudioRange(kind: 'juz' | 'hizb', number: number): AudioRange {

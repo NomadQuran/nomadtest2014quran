@@ -1,4 +1,5 @@
-import { AUDIO_PAGE_RANGES } from '@/data/mushafAudioBoundaries';
+import { mushafPageRanges } from './mushafEditionPages';
+import type { MushafType } from './mushafCatalog';
 import { REVELATION_ORDER } from '@/data/mushafRevelationOrder';
 import { type SurahInfo } from '@/types/quran';
 
@@ -6,10 +7,10 @@ export type ChapterSort = 'ascending' | 'descending' | 'revelation';
 export interface RecentMushafPage { page: number; surah: number; ayah: number }
 const HISTORY_KEY = 'mushaf-recent-pages';
 
-/** Use the same New Madina boundaries as playback, not another edition's page table. */
-export function pageForVerse(surah: number, ayah = 1): number | undefined {
+/** Use the selected edition's own boundaries, the same ones playback uses. */
+export function pageForVerse(surah: number, ayah = 1, type?: MushafType): number | undefined {
   const key = surah * 1000 + ayah;
-  const index = AUDIO_PAGE_RANGES.findIndex(([s, a, es, ea]) => key >= s * 1000 + a && key <= es * 1000 + ea);
+  const index = mushafPageRanges(type).findIndex(([s, a, es, ea]) => key >= s * 1000 + a && key <= es * 1000 + ea);
   return index < 0 ? undefined : index + 1;
 }
 

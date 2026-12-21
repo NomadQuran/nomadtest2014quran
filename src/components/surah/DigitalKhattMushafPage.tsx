@@ -8,6 +8,7 @@ import { juzOfPage, hizbOfPage } from '@/data/pageHizb';
 import { digitalKhattRects, loadDigitalKhattPage, type DigitalKhattPage } from '@/lib/digitalKhattPage';
 import type { SvgAyahRect, SvgCrop } from '@/lib/mushafSvg';
 import type { MushafReciteWord } from '@/lib/mushafRecite';
+import type { DigitalKhattEdition } from '@/lib/mushafCatalog';
 
 interface Props {
   page: number;
@@ -17,6 +18,7 @@ interface Props {
   tajweed?: boolean;
   activeWord?: MushafReciteWord;
   preview?: boolean;
+  edition?: DigitalKhattEdition;
 }
 
 let headingFont: Promise<void> | undefined;
@@ -32,7 +34,7 @@ function loadHeadingFont() {
 }
 
 /** Offline HarfBuzz vectors: browser never re-shapes, stretches, or spaces Quranic letters. */
-export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, onWordCounts, tajweed = false, activeWord, preview = false }: Props) {
+export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, onWordCounts, tajweed = false, activeWord, preview = false, edition = 'madani_1421' }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onLoaded, onWordCounts });
   callbacks.current = { onLoaded, onWordCounts };
@@ -42,11 +44,11 @@ export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, o
   useEffect(() => {
     let cancelled = false;
     setData(undefined); setFailed(false);
-    Promise.all([loadDigitalKhattPage(page), loadHeadingFont()])
+    Promise.all([loadDigitalKhattPage(page, edition), loadHeadingFont()])
       .then(([result]) => { if (!cancelled) setData(result); })
       .catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
-  }, [page, attempt]);
+  }, [page, edition, attempt]);
 
   useLayoutEffect(() => {
     const svg = host.current?.querySelector('svg');

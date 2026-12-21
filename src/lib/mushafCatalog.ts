@@ -1,6 +1,10 @@
 /** Mushaf edition lineup (Tarteel-style). Every edition renders as vector pages only — no scanned images. */
 export type MushafType = 'madani_1421' | 'madani_1405' | 'madani_1441' | 'indopak_15';
 
+/** Editions composed offline by the DigitalKhatt engine; they share the reader, banner and Tajweed classes. */
+export type DigitalKhattEdition = 'madani_1421' | 'madani_1405';
+export const isDigitalKhattEdition = (t: MushafType): t is DigitalKhattEdition => t === 'madani_1421' || t === 'madani_1405';
+
 export interface MushafEdition {
   id: MushafType;
   title: string;
@@ -12,8 +16,8 @@ export interface MushafEdition {
 }
 
 export const MUSHAF_EDITIONS: MushafEdition[] = [
-  { id: 'madani_1421', title: 'Madani Mushaf (1421)', description: 'The standard King Fahd Complex edition by Uthman Taha, drawn as sharp vectors with built-in Tajweed colours.', lines: 15, pages: 604, available: true },
-  { id: 'madani_1405', title: 'Madani Mushaf (1405)', description: 'The original Madinah edition with the classic ayah placements of older prints. Vector version coming soon.', lines: 15, pages: 604, available: false },
+  { id: 'madani_1421', title: 'Madani Mushaf (1421)', description: 'This updated newer version features refined layout changes, including modified line breaks and ayah positions, to enhance readability.', lines: 15, pages: 604, available: true },
+  { id: 'madani_1405', title: 'Madani Mushaf (1405)', description: 'The original layout, widely used in many parts of the world. This edition maintains the classic ayah placements.', lines: 15, pages: 604, available: true },
   { id: 'madani_1441', title: 'Madani Mushaf (1441)', description: 'The latest King Fahd edition, drawn as sharp vectors that stay crisp on any screen. Optional Tajweed colours.', lines: 15, pages: 604, available: true },
   { id: 'indopak_15', title: 'Indopak Mushaf (Naskh)', description: 'South Asian Naskh script, popular in Pakistan, India, Bangladesh and East Africa. Vector version coming soon.', lines: 15, pages: 610, available: false },
 ];
@@ -23,7 +27,9 @@ const TAJWEED_KEY = 'mushaf_show_tajweed';
 export const MUSHAF_SETTINGS_EVENT = 'mushaf-settings-changed';
 
 export function getMushafType(): MushafType {
-  const v = localStorage.getItem(TYPE_KEY) as MushafType | null;
+  // Storage can be missing (tests) or blocked (private browsing); reading then falls back to 1421.
+  let v: string | null = null;
+  try { v = localStorage.getItem(TYPE_KEY); } catch { /* default edition */ }
   const ed = MUSHAF_EDITIONS.find((e) => e.id === v);
   return ed?.available ? ed.id : 'madani_1421';
 }

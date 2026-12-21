@@ -23,14 +23,14 @@ import RangePlayerControls, { type RangeEndAtPreset } from './RangePlayerControl
 import MushafPlayAudioPanel from './MushafPlayAudioPanel';
 import MushafNavigationSheet from './MushafNavigationSheet';
 import { recordMushafPage } from '@/lib/mushafNavigation';
-import { AUDIO_PAGE_RANGES } from '@/data/mushafAudioBoundaries';
+import { mushafPageRanges } from '@/lib/mushafEditionPages';
 import { mushafPageUrl, prefetchMushafPages } from '@/lib/mushafPageCache';
 import SvgMushafPage from './SvgMushafPage';
 import DigitalKhattMushafPage from './DigitalKhattMushafPage';
 import { hizbOfPage } from '@/data/pageHizb';
 import MushafTypeSheet from '@/components/settings/MushafTypeSheet';
 import { useHideBottomNav } from '@/hooks/useHideBottomNav';
-import { getShowTajweed, getMushafType, getMushafPaper, getMushafSpreadMode, MUSHAF_SETTINGS_EVENT } from '@/lib/mushafCatalog';
+import { getShowTajweed, getMushafType, getMushafPaper, getMushafSpreadMode, MUSHAF_SETTINGS_EVENT, isDigitalKhattEdition } from '@/lib/mushafCatalog';
 import { nextMushafPage, prevMushafPage, spreadPages, MUSHAF_LARGE_SCREEN, MUSHAF_WIDE_SCREEN, shouldShowMushafSpread } from '@/lib/mushafSpread';
 
 
@@ -128,10 +128,6 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [showReciterSheet, setShowReciterSheet] = useState(false);
   const [showBookSettings, setShowBookSettings] = useState(false);
   const [showNavigation, setShowNavigation] = useState(false);
-  useEffect(() => {
-    const first = AUDIO_PAGE_RANGES[page - 1];
-    if (first) recordMushafPage({ page, surah: first[0], ayah: first[1] });
-  }, [page]);
   const [showTajweed, setShowTajweedState] = useState(getShowTajweed);
   const [paper, setPaper] = useState(getMushafPaper);
   const [mushafType, setMushafTypeState] = useState(getMushafType);
@@ -155,7 +151,13 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
       window.removeEventListener('orientationchange', update);
     };
   }, []);
-  const isNewMadina = mushafType === 'madani_1421';
+  // Both DigitalKhatt editions (1421 and 1405) share this reader; the name predates 1405.
+  const isNewMadina = isDigitalKhattEdition(mushafType);
+  const reciteEdition = mushafType === 'madani_1405' ? 'madani_1405' : 'madani_1421';
+  useEffect(() => {
+    const first = mushafPageRanges(mushafType)[page - 1];
+    if (first) recordMushafPage({ page, surah: first[0], ayah: first[1] });
+  }, [page, mushafType]);
   const spread = isNewMadina && shouldShowMushafSpread(spreadMode, screenLayout.large, screenLayout.wide);
   const pair = spreadPages(page);
   // Book order on screen: the even page on the left, the odd page on the right.
@@ -168,7 +170,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
     setPage(nextPage);
     if (!spread || spreadPages(nextPage).right !== spreadPages(nextPage - 1).right) setSlideDir('next');
   }, [spread]);
-  const recite = useMushafRecite(page, advanceRecitePage);
+  const recite = useMushafRecite(page, advanceRecitePage, reciteEdition);
   const isVector = true; void mushafType; // Vector pages only — scanned images were removed.
   const [svgRatio, setSvgRatio] = useState(0.62);
   useEffect(() => {
@@ -251,7 +253,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const { selectedReciter } = useQuran();
   const startRecite = () => {
     if (!loaded) { toast('Please wait for the page to load'); return; }
-    if (mushafType !== 'madani_1421') { toast('Recite is available with the New Madina Mushaf'); return; }
+    if (!isNewMadina) { toast('Recite is available with the Madani 1421 and 1405 Mushafs'); return; }
     stopAudio(); stopRangePlayback(); setShowChrome(true);
     void recite.start();
   };
@@ -575,14 +577,14 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
         </div>
       ))}
       {/* Page area */}
-      <div ref={pageArea} className={cn('absolute inset-0 flex items-center justify-center', isVector && mushafType === 'madani_1421' && 'digitalkhatt-page-area')}>
+      <div ref={pageArea} className={cn('absolute inset-0 flex items-center justify-center', isVector && isNewMadina && 'digitalkhatt-page-area')}>
         {!loaded && <Loader2 className="w-7 h-7 animate-spin text-foreground/50 absolute z-10" />}
 
         <div
-          className={cn('relative overflow-visible', isVector && mushafType === 'madani_1421' && 'digitalkhatt-page-frame', !isVector && 'bg-[#fbf5e6]')}
+          className={cn('relative overflow-visible', isVector && isNewMadina && 'digitalkhatt-page-frame', !isVector && 'bg-[#fbf5e6]')}
           data-spread={spread ? 'true' : undefined}
           style={{
-            ...(isVector && mushafType === 'madani_1421' ? {
+            ...(isVector && isNewMadina ? {
               // Responsive frame CSS preserves the SVG ratio at full phone width.
             } : {
             aspectRatio: isVector ? String(svgRatio) : aspectRatioFor(),
@@ -601,7 +603,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               ? `min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px), calc((100vw - 20px) * ${1 / svgRatio}))`
               : `min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px), calc(100vw * ${1890 / 1340}))`,
             }),
-            maxHeight: isVector && mushafType === 'madani_1421' ? undefined : '100%',
+            maxHeight: isVector && isNewMadina ? undefined : '100%',
             maxWidth: '100%',
           }}
         >
@@ -612,7 +614,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               <span /><span /><span />
             </div>
           ))}
-          {isVector && loaded && mushafType !== 'madani_1421' && (
+          {isVector && loaded && !isNewMadina && (
             <>
               <div className="mushaf-page-meta absolute left-0 right-0 -top-6 flex items-center justify-between px-1 text-[11px] font-medium pointer-events-none">
                 <span>{surah?.englishName ?? ''}</span>
@@ -643,10 +645,11 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
                 // Book view: the page last touched is the one the title, bookmark and Recite act on.
                 onClick={() => { if (p !== page && !lessonPlan && recite.status === 'idle') setPage(p); }}
               >
-            {isVector && mushafType === 'madani_1421' ? (
+            {isVector && isNewMadina ? (
               <DigitalKhattMushafPage
-                key={`digitalkhatt-${p}`}
+                key={`digitalkhatt-${mushafType}-${p}`}
                 page={p}
+                edition={reciteEdition}
                 tajweed={showTajweed}
                 activeWord={recite.activeWord}
                 isWordHidden={hideMode ? isWordHidden : undefined}
@@ -660,7 +663,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
               <SvgMushafPage
                 key={`svg-${mushafType}-${p}`}
                 page={p}
-                edition={mushafType === 'madani_1421' ? 'madani_1421' : 'madani_1441'}
+                edition="madani_1441"
                 tajweed={showTajweed}
                 isWordHidden={hideMode ? isWordHidden : undefined}
                 onWordCounts={mergeWordCounts}

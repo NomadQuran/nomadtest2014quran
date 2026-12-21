@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import DigitalKhattMushafPage from '@/components/surah/DigitalKhattMushafPage';
 import { mushafSvgUrl } from '@/lib/mushafSvg';
 import {
-  MUSHAF_EDITIONS, MUSHAF_SETTINGS_EVENT, getMushafType, setMushafType, getShowTajweed, setShowTajweed, getMushafPaper, setMushafPaper, type MushafPaper,
+  MUSHAF_EDITIONS, MUSHAF_SETTINGS_EVENT, isDigitalKhattEdition, getMushafType, setMushafType, getShowTajweed, setShowTajweed, getMushafPaper, setMushafPaper, type MushafPaper,
   getMushafSpreadMode, setMushafSpreadMode, type MushafSpreadMode,
 } from '@/lib/mushafCatalog';
 import MushafTajweedRules from './MushafTajweedRules';
@@ -49,9 +49,9 @@ const MushafTypeSheet: React.FC<{ open: boolean; onClose: () => void }> = ({ ope
                 <span className="block text-center font-semibold mb-3">{ed.title}</span>
                 <span className="mushaf-settings-preview">
                   {selected && <span className="mushaf-settings-check"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>}
-                  {ed.id === 'madani_1421' ? (
+                  {isDigitalKhattEdition(ed.id) ? (
                     <span className="mushaf-settings-vector-preview mushaf-paper-white">
-                      <DigitalKhattMushafPage page={597} tajweed={tajweed} preview onLoaded={ignorePreviewRects} />
+                      <DigitalKhattMushafPage page={597} edition={ed.id} tajweed={tajweed} preview onLoaded={ignorePreviewRects} />
                     </span>
                   ) : ed.available ? (
                     <img src={mushafSvgUrl(597)} alt="" loading="lazy"

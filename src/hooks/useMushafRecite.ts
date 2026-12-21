@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { followMushafPages, loadTilawa, prepareMicrophone, type TilawaFollow } from '@/lib/audio/tilawaFollower';
+import type { DigitalKhattEdition } from '@/lib/mushafCatalog';
 import { loadRecitePages, loadReciteWords, revealReciteHint, reciteWordKey, type MushafReciteWord } from '@/lib/mushafRecite';
 
 /** One microphone; bounded PCM memory; generation guards cancel late asynchronous starts. */
-export function useMushafRecite(page: number, onAdvancePage: (page: number) => void) {
+export function useMushafRecite(page: number, onAdvancePage: (page: number) => void, edition: DigitalKhattEdition = 'madani_1421') {
   const [status, setStatus] = useState<'idle' | 'loading' | 'reciting'>('idle');
   const [seconds, setSeconds] = useState(0);
   const [activeWord, setActiveWord] = useState<MushafReciteWord>();
@@ -12,6 +13,7 @@ export function useMushafRecite(page: number, onAdvancePage: (page: number) => v
   const follower = useRef<TilawaFollow>();
   const generation = useRef(0);
   const sessionPage = useRef<number>();
+  const sessionEdition = useRef(edition);
   const advancePage = useRef(onAdvancePage);
   advancePage.current = onAdvancePage;
   const words = useRef<MushafReciteWord[]>([]);
@@ -29,15 +31,16 @@ export function useMushafRecite(page: number, onAdvancePage: (page: number) => v
   useEffect(() => () => release(), [release]);
   useEffect(() => {
     // Only an automatic turn owns the live session; manual navigation still stops safely.
-    if (sessionPage.current === page) return;
+    if (sessionPage.current === page && sessionEdition.current === edition) return;
+    sessionEdition.current = edition;
     stop(); setRevealedWords(new Set()); setSeconds(0); confirmed.current = -1;
     words.current = []; setWordsReady(false);
     let cancelled = false;
-    void loadReciteWords(page).then(target => {
+    void loadReciteWords(page, edition).then(target => {
       if (!cancelled) { words.current = target; setWordsReady(true); }
     }).catch(() => { if (!cancelled) toast.error('Recitation words unavailable. Please reload this page.'); });
     return () => { cancelled = true; };
-  }, [page, stop, release]);
+  }, [page, edition, stop, release]);
   useEffect(() => {
     const visibility = () => { if (document.hidden) stop(); };
     const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') stop(); };
@@ -64,7 +67,7 @@ export function useMushafRecite(page: number, onAdvancePage: (page: number) => v
     let prepared: ReturnType<typeof prepareMicrophone> | undefined;
     try {
       prepared = prepareMicrophone();
-      const pages = await loadRecitePages();
+      const pages = await loadRecitePages(edition);
       const target = pages[page - 1];
       if (!target?.length) throw new Error('Recitation words unavailable for this page.');
       if (generation.current !== token) { prepared.release(); return; }
@@ -101,7 +104,7 @@ export function useMushafRecite(page: number, onAdvancePage: (page: number) => v
       if (generation.current !== token) return;
       fail(error);
     }
-  }, [page, release, finish, fail]);
+  }, [page, edition, release, finish, fail]);
 
   const hintWords = () => {
     const current = words.current[confirmed.current];
