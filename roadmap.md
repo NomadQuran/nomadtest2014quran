@@ -52,3 +52,11 @@
 - [x] Finish Surah list collapse/expand and verify the shared recite-along ayah card
 - [x] Build sourced Quran vocabulary curriculum and learning path (completed in prior work)
 - [x] Add word study, quizzes, spaced review, and synced progress (completed in prior work)
+
+## Learn redesign (paper look + memorisation workflow)
+- [x] Phase 1: paper look, fonts, and the Learn hub with Today, Revise, Journey and Reflections.
+- [ ] Phase 2: session runner — 6446 counter, 3x3 linking, tap to hide, Page/Card toggle, 4-stage path.
+- [ ] Phase 3: seal recording, word-tap mistakes, pass/miss self-grading, Close stage with reflections (Reflections tab is empty until then).
+- [ ] Phase 4: surah review ladder (1d → every 3 months), daily time budget, five review types, repair.
+- [ ] Phase 5: teacher inbox with side-by-side marks and the 3-day rule.
+- [ ] Plan (/plan) and session screens still use the dark look; move them to paper with Phases 2–3.

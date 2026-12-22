@@ -2139,3 +2139,78 @@ button.mushaf-settings-row:hover { background: hsl(var(--mushaf-chrome-capsule) 
 .mushaf-tajweed-body { padding: 0 18px 18px 72px; font-size: 16px; line-height: 1.5; }
 .mushaf-tajweed-arabic { display: inline-block; font-size: 24px; line-height: 1.8; }
 @media (prefers-reduced-motion: reduce) { .mushaf-tajweed-rules { animation: none; } .mushaf-tajweed-chevron { transition: none; } }
+
+/* ───── Learn paper look ─────
+   Warm cream paper, deep ink and one muted sage accent, scoped to the Learn
+   hub so the rest of the app keeps its own theme. */
+.learn-paper,
+body[data-learn-paper] [data-bottom-nav] {
+  --background: 40 45% 94%;
+  --foreground: 36 11% 9%;
+  --card: 42 50% 96%;
+  --card-foreground: 36 11% 9%;
+  --popover: var(--card);
+  --popover-foreground: 36 11% 9%;
+  --primary: 118 11% 49%;
+  --primary-foreground: 40 45% 97%;
+  --secondary: 40 30% 90%;
+  --secondary-foreground: 36 11% 9%;
+  --muted: 40 30% 90%;
+  --muted-foreground: 34 8% 38%;
+  --accent: 40 30% 90%;
+  --accent-foreground: 36 11% 9%;
+  --border: 40 26% 86%;
+  --input: 40 26% 86%;
+  --ring: 118 11% 49%;
+}
+.learn-paper {
+  --learn-studio-course-arrow: var(--muted-foreground); --learn-studio-course-arrow-a: 1;
+  --learn-studio-course-bg: var(--card); --learn-studio-course-bg-a: 1;
+  --learn-studio-course-border: var(--border); --learn-studio-course-border-a: 1;
+  --learn-studio-course-subtitle: var(--muted-foreground); --learn-studio-course-subtitle-a: 1;
+  --learn-studio-course-title: var(--foreground); --learn-studio-course-title-a: 1;
+  --learn-studio-practice-bg: var(--card); --learn-studio-practice-bg-a: 1;
+  --learn-studio-practice-border: var(--border); --learn-studio-practice-border-a: 1;
+  --learn-studio-practice-icon: var(--primary); --learn-studio-practice-icon-a: 1;
+  --learn-studio-practice-subtitle: var(--muted-foreground); --learn-studio-practice-subtitle-a: 1;
+  --learn-studio-practice-title: var(--foreground); --learn-studio-practice-title-a: 1;
+  --learn-studio-review-badge-bg: var(--primary); --learn-studio-review-badge-bg-a: 1;
+  --learn-studio-review-badge-text: var(--primary); --learn-studio-review-badge-text-a: 1;
+  --learn-studio-review-bg: var(--card); --learn-studio-review-bg-a: 1;
+  --learn-studio-review-border: var(--border); --learn-studio-review-border-a: 1;
+  --learn-studio-review-icon: var(--primary); --learn-studio-review-icon-a: 1;
+  --learn-studio-review-subtitle: var(--muted-foreground); --learn-studio-review-subtitle-a: 1;
+  --learn-studio-review-title: var(--foreground); --learn-studio-review-title-a: 1;
+  --learn-studio-surah-arabic: var(--foreground); --learn-studio-surah-arabic-a: 1;
+  --learn-studio-surah-arrow: var(--muted-foreground); --learn-studio-surah-arrow-a: 1;
+  --learn-studio-surah-bg: var(--card); --learn-studio-surah-bg-a: 1;
+  --learn-studio-surah-border: var(--border); --learn-studio-surah-border-a: 1;
+  --learn-studio-surah-english: var(--foreground); --learn-studio-surah-english-a: 1;
+  --learn-studio-surah-progress: var(--primary); --learn-studio-surah-progress-a: 1;
+  --learn-studio-surah-verses: var(--muted-foreground); --learn-studio-surah-verses-a: 1;
+  --opacity-learn-course: 1; --opacity-learn-practice: 1; --opacity-learn-review: 1; --opacity-learn-surah: 1;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: "Source Sans 3", system-ui, sans-serif;
+}
+body[data-learn-paper] [data-bottom-nav] > div { box-shadow: none; border-color: hsl(var(--border)); }
+.learn-paper .shadow-soft, .learn-paper .shadow-lg { box-shadow: none; }
+.learn-paper .card-frosted { background-color: hsl(var(--card)) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.learn-paper-hub { max-width: 32rem; margin: 0 auto; padding: max(1.25rem, env(safe-area-inset-top)) 1.5rem 7rem; }
+.learn-paper-label { font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--muted-foreground)); margin-bottom: 0.5rem; }
+.learn-paper-tabs { display: flex; gap: 1.5rem; margin: 1.25rem 0 2rem; border-bottom: 1px solid hsl(var(--border)); overflow-x: auto; scrollbar-width: none; }
+.learn-paper-tabs::-webkit-scrollbar { display: none; }
+.learn-paper-tab { padding: 0.625rem 0; margin-bottom: -1px; font-size: 0.9375rem; font-weight: 300; color: hsl(var(--muted-foreground)); border-bottom: 1px solid transparent; white-space: nowrap; }
+.learn-paper-tab.is-active { color: hsl(var(--foreground)); font-weight: 400; border-bottom-color: hsl(var(--foreground)); }
+.learn-paper-card { border: 1px solid hsl(var(--border)); border-radius: 0.875rem; background: hsl(var(--card)); padding: 1.25rem; }
+.learn-paper-card .learn-paper-label { margin-bottom: 0; }
+.learn-paper-list { border: 1px solid hsl(var(--border)); border-radius: 0.875rem; background: hsl(var(--card)); overflow: hidden; }
+.learn-paper-row { display: flex; width: 100%; align-items: center; gap: 0.75rem; padding: 0.875rem 1.25rem; }
+.learn-paper-row + .learn-paper-row { border-top: 1px solid hsl(var(--border)); }
+.learn-paper-row:active { background: hsl(var(--muted)); }
+.learn-paper-link { font-size: 0.875rem; color: hsl(var(--foreground)); text-decoration: underline; text-decoration-color: hsl(var(--border)); text-underline-offset: 4px; }
+.learn-paper-back { display: inline-flex; height: 2.5rem; width: 2.5rem; align-items: center; justify-content: center; margin: 0 0 0.25rem -0.625rem; color: hsl(var(--foreground)); }
+.learn-paper-action { position: sticky; bottom: 6rem; padding-top: 0.5rem; }
+.learn-paper .learn-paper-main { height: 3.25rem; width: 100%; border-radius: 9999px; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-family: inherit; font-size: 1rem; font-weight: 600; box-shadow: none; }
+.learn-paper-juz { position: relative; display: flex; aspect-ratio: 1; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; border: 1px solid hsl(var(--border)); border-radius: 0.625rem; background: hsl(var(--card)); }
+.learn-paper-juz-fill { position: absolute; inset: auto 0 0 0; background: hsl(var(--primary) / 0.28); }

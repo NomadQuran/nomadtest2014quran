@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import LearnHub, { type LearnTab } from '@/components/learn/LearnHub';
 import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X, Swords, ChevronRight, Shapes, Type, HandHeart, Landmark, ShieldCheck } from 'lucide-react';
 import { buildTajweedForSurah, ensureColrv2TajweedForSurah } from '@/lib/tajweedOverlay';
 import Header from '@/components/layout/Header';
@@ -200,6 +201,15 @@ const LearnPage: React.FC = () => {
   // Surah search state
   const [surahSearch, setSurahSearch] = useState('');
   const [track, setTrack] = useState<LearnTrackId>('all');
+  // ?tab= keeps the open Learn section in the address so back returns to it.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const tab: LearnTab = (['revise', 'journey', 'reflections', 'courses'] as const).find(t => t === tabParam) ?? 'today';
+  const setTab = (next: LearnTab) => setSearchParams(prev => {
+    const params = new URLSearchParams(prev);
+    if (next === 'today') params.delete('tab'); else params.set('tab', next);
+    return params;
+  }, { replace: next !== 'courses' && tab !== 'courses' });
   const [surahFilter, setSurahFilter] = useState<'juz' | 'progress'>('juz');
   const courses: { group: LearnTrackId; title: string; subtitle: string; badge?: string; icon: React.ComponentType<{ className?: string }>; onClick: () => void }[] = [
     { group: 'foundations', title: "Noorani Qa'idah", subtitle: 'Tajweed foundations & pronunciation', badge: '17 lessons', icon: BookOpen, onClick: () => navigate('/noorani') },
@@ -635,8 +645,8 @@ const LearnPage: React.FC = () => {
 
   return (
     <>
-      <div className="min-h-screen pb-20 overflow-x-hidden">
-      <Header 
+      <div className={cn('min-h-screen overflow-x-hidden', practiceMode ? 'pb-20' : 'learn-paper')}>
+      {practiceMode && <Header 
         title="Practice"
         subtitle={practiceMode ? `${currentIndex + 1} / ${session.length}` : "Train your memory"}
         showBack={!!practiceMode}
@@ -652,7 +662,7 @@ const LearnPage: React.FC = () => {
             />
           ) : null
         }
-      />
+      />}
 
       {/* Progress bar */}
       {practiceMode && !isSessionComplete && (
@@ -661,99 +671,17 @@ const LearnPage: React.FC = () => {
         </div>
       )}
 
-      <main className="max-w-lg mx-auto px-4 py-4">
+      <main className={practiceMode ? 'max-w-lg mx-auto px-4 py-4' : undefined}>
         {!practiceMode ? (
-          <>
-            {/* Stats hero */}
-            <div className="card-frosted rounded-2xl border border-border/40 p-4 mb-4 space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                  <GraduationCap className="w-5 h-5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-foreground">Your learning</p>
-                  <p className="text-xs text-muted-foreground">{100 - (gameState.xp % 100)} XP to level {gameState.level + 1}</p>
-                </div>
-              </div>
-              <div className="rounded-xl border border-border/40 bg-background/30 p-3 space-y-2.5">
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
-                  <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${gameState.xp % 100}%` }} />
-                </div>
-                <div className="grid grid-cols-3 divide-x divide-border/30 text-center">
-                  <div>
-                    <p className="text-lg font-semibold tabular-nums text-foreground">{gameState.level}</p>
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Level</p>
-                  </div>
-                  <div>
-                    <p className="text-lg font-semibold tabular-nums text-foreground flex items-center justify-center gap-1"><Zap className="w-4 h-4 text-primary" />{gameState.xp}</p>
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Total XP</p>
-                  </div>
-                  <div>
-                    <p className="text-lg font-semibold tabular-nums text-foreground">{memorizedAyahs.length}</p>
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Memorized</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Today */}
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-1 mb-2">Today</p>
-            {hasAyahsDueForReview && (
-              <button
-                onClick={() => setShowReviewModeSelector(true)}
-                data-opc="learn-review"
-                className="w-full mb-2 rounded-2xl border backdrop-blur-md p-4 flex items-center gap-3 text-left active:scale-[0.99] transition-transform"
-                style={{
-                  backgroundColor: 'hsl(var(--learn-studio-review-bg) / calc(calc(0.95 * var(--opacity-learn-review, 1)) * var(--learn-studio-review-bg-a, 1)))',
-                  borderColor: 'hsl(var(--learn-studio-review-border) / calc(calc(0.6 * var(--opacity-learn-review, 1)) * var(--learn-studio-review-border-a, 1)))',
-                }}
-              >
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--learn-studio-review-badge-bg) / calc(0.18 * var(--learn-studio-review-badge-bg-a, 1)))' }}>
-                  <RotateCcw className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-review-icon) / var(--learn-studio-review-icon-a, 1))' }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold" style={{ color: 'hsl(var(--learn-studio-review-title) / var(--learn-studio-review-title-a, 1))' }}>Review due</p>
-                  <p className="text-xs" style={{ color: 'hsl(var(--learn-studio-review-subtitle) / var(--learn-studio-review-subtitle-a, 1))' }}>
-                    {ayahsDueForReview.length} ayah{ayahsDueForReview.length !== 1 ? 's' : ''} ready for spaced review
-                  </p>
-                </div>
-                <span className="text-xs font-semibold tabular-nums px-2 py-0.5 rounded-full" style={{ backgroundColor: 'hsl(var(--learn-studio-review-badge-bg) / calc(0.18 * var(--learn-studio-review-badge-bg-a, 1)))', color: 'hsl(var(--learn-studio-review-badge-text) / var(--learn-studio-review-badge-text-a, 1))' }}>
-                  {ayahsDueForReview.length}
-                </span>
-              </button>
-            )}
-            <div className={cn('grid gap-2 mb-5', hasMemorizedContent ? 'grid-cols-2' : 'grid-cols-1')}>
-              {hasMemorizedContent && (
-                <button
-                  onClick={() => setShowModeSelector(true)}
-                  data-opc="learn-practice"
-                  className="rounded-2xl border backdrop-blur-md p-4 text-left space-y-2 active:scale-[0.99] transition-transform"
-                  style={{
-                    backgroundColor: 'hsl(var(--learn-studio-practice-bg) / calc(calc(0.95 * var(--opacity-learn-practice, 1)) * var(--learn-studio-practice-bg-a, 1)))',
-                    borderColor: 'hsl(var(--learn-studio-practice-border) / calc(calc(0.6 * var(--opacity-learn-practice, 1)) * var(--learn-studio-practice-border-a, 1)))',
-                  }}
-                >
-                  <Play className="w-5 h-5" style={{ color: 'hsl(var(--learn-studio-practice-icon) / var(--learn-studio-practice-icon-a, 1))' }} />
-                  <div>
-                    <p className="text-sm font-semibold" style={{ color: 'hsl(var(--learn-studio-practice-title) / var(--learn-studio-practice-title-a, 1))' }}>Practice memorized</p>
-                    <p className="text-xs" style={{ color: 'hsl(var(--learn-studio-practice-subtitle) / var(--learn-studio-practice-subtitle-a, 1))' }}>{memorizedAyahs.length} verses</p>
-                  </div>
-                </button>
-              )}
-              <button
-                onClick={() => navigate('/plan')}
-                data-opc="learn-course"
-                className="rounded-2xl border backdrop-blur-md p-4 text-left space-y-2 active:scale-[0.99] transition-transform"
-                style={{ backgroundColor: 'hsl(var(--learn-studio-course-bg) / calc(calc(0.95 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-bg-a, 1)))', borderColor: 'hsl(var(--learn-studio-course-border) / calc(calc(0.6 * var(--opacity-learn-course, 1)) * var(--learn-studio-course-border-a, 1)))' }}
-              >
-                <Clock className="w-5 h-5 text-primary" />
-                <div>
-                  <p className="text-sm font-semibold" style={{ color: 'hsl(var(--learn-studio-course-title) / var(--learn-studio-course-title-a, 1))' }}>Lesson plan</p>
-                  <p className="text-xs" style={{ color: 'hsl(var(--learn-studio-course-subtitle) / var(--learn-studio-course-subtitle-a, 1))' }}>Daily schedule with audio</p>
-                </div>
-              </button>
-            </div>
-
+          <LearnHub
+            tab={tab}
+            onTab={setTab}
+            progress={progress}
+            dueCount={ayahsDueForReview.length}
+            memorizedCount={memorizedAyahs.length}
+            onStartReview={() => setShowReviewModeSelector(true)}
+            onPractice={() => setShowModeSelector(true)}
+          >
             {/* Track switcher — swipes here scroll the list, never switch tabs */}
             <div
               data-no-swipe-nav
@@ -831,6 +759,186 @@ const LearnPage: React.FC = () => {
               );
             })}
 
+            {(track === 'all' || track === 'surahs') && (<>
+            <div className="flex items-center justify-between mb-2 px-1">
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Practice by surah</p>
+              <div className="flex gap-1.5">
+                {([['juz', "Juz 'Amma"], ['progress', 'In progress']] as const).map(([id, label]) => (
+                  <button key={id} onClick={() => setSurahFilter(id)} className={cn('h-7 px-2.5 rounded-full text-[11px] font-medium border transition-colors', surahFilter === id ? 'bg-primary/15 text-primary border-primary/40' : 'bg-background/30 text-muted-foreground border-border/40')}>{label}</button>
+                ))}
+              </div>
+            </div>
+
+            {/* Search Input */}
+            <div className="relative mb-4">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Search all 114 surahs..."
+                value={surahSearch}
+                onChange={(e) => setSurahSearch(e.target.value)}
+                className="w-full pl-10 pr-10 py-2.5 bg-background/30 backdrop-blur-md border border-border/40 rounded-xl text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+              />
+              {surahSearch && (
+                <button
+                  onClick={() => setSurahSearch('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+            
+            {surahSearch && (
+              <p className="text-xs text-muted-foreground mb-3">
+                {displayedSurahs.length} surah{displayedSurahs.length !== 1 ? 's' : ''} found
+              </p>
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
+              {displayedSurahs.map((surah) => {
+                const surahProgress = progress.filter(
+                  p => p.surahNumber === surah.number && p.level >= 5
+                ).length;
+                const progressPercent = Math.round((surahProgress / surah.numberOfAyahs) * 100);
+                const activeChallenge = getChallengeBySurah(surah.number);
+
+                return (
+                  <div key={surah.number} className="flex flex-col gap-1.5">
+                    <button
+                      onClick={() => handleSurahClick(surah.number)}
+                      data-opc="learn-surah"
+                      className="relative rounded-xl p-4 border transition-all text-left overflow-hidden group"
+                      style={{
+                        backgroundColor: 'hsl(var(--learn-studio-surah-bg) / calc(calc(0.95 * var(--opacity-learn-surah, 1)) * var(--learn-studio-surah-bg-a, 1)))',
+                        borderColor: 'hsl(var(--learn-studio-surah-border) / calc(calc(0.6 * var(--opacity-learn-surah, 1)) * var(--learn-studio-surah-border-a, 1)))',
+                      }}
+                    >
+                      <div
+                        className="absolute bottom-0 left-0 h-1"
+                        style={{ width: `${progressPercent}%`, backgroundColor: 'hsl(var(--learn-studio-surah-progress) / var(--learn-studio-surah-progress-a, 1))' }}
+                      />
+                      <p className="font-arabic text-lg mb-1" style={{ color: 'hsl(var(--learn-studio-surah-arabic) / var(--learn-studio-surah-arabic-a, 1))' }}>{surah.name}</p>
+                      <p className="text-sm font-medium" style={{ color: 'hsl(var(--learn-studio-surah-english) / var(--learn-studio-surah-english-a, 1))' }}>{surah.englishName}</p>
+                      <p className="text-xs" style={{ color: 'hsl(var(--learn-studio-surah-verses) / var(--learn-studio-surah-verses-a, 1))' }}>{surah.numberOfAyahs} verses</p>
+                      <ArrowRight className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: 'hsl(var(--learn-studio-surah-arrow) / var(--learn-studio-surah-arrow-a, 1))' }} />
+                    </button>
+                    {activeChallenge && (
+                      <button
+                        onClick={() => startChallengePractice(surah.number, activeChallenge.id, activeChallenge.league_name)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/15 border border-primary/30 text-primary text-xs font-medium hover:bg-primary/25 transition-colors"
+                      >
+                        <Swords className="w-3 h-3" />
+                        <span className="truncate">{activeChallenge.league_name} Challenge</span>
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            {!surahSearch && displayedSurahs.length === 0 && (
+              <p className="text-xs text-muted-foreground text-center py-6">No surahs in progress yet.</p>
+            )}
+            </>)}
+          </LearnHub>
+        ) : loading || sessionPreparing ? (
+          <div className="flex items-center justify-center h-96">
+            <div className="text-center">
+              <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+              <p className="text-muted-foreground">Preparing your practice session...</p>
+            </div>
+          </div>
+        ) : session.length > 0 ? (
+          <div key={`quiz-${currentIndex}`} className="pt-1 pb-8 animate-fade-in">
+            {/* Combo Indicator */}
+            {!isSessionComplete && gameState.streak >= 2 && (
+              <div className="mb-2 flex justify-center">
+                <ComboIndicator streak={gameState.streak} />
+              </div>
+            )}
+            
+            {!isSessionComplete ? (
+              currentQuizMode === 'recitation' ? (
+                <RecitationTest
+                  key={`recitation-${session[currentIndex].surahNumber}-${session[currentIndex].ayahNumber}`}
+                  arabicText={useTajweed && session[currentIndex].tajweedHtml ? session[currentIndex].tajweedHtml! : session[currentIndex].arabic}
+                  surahNumber={session[currentIndex].surahNumber}
+                  ayahNumber={session[currentIndex].ayahNumber}
+                  transliteration={showTransliteration ? session[currentIndex].transliteration : undefined}
+                  onCorrect={handleCorrect}
+                  onIncorrect={handleIncorrect}
+                  onSkip={handleIncorrect}
+                  useTajweed={useTajweed && !!session[currentIndex].tajweedHtml}
+                />
+              ) : currentQuizMode === 'fillblank' ? (
+                <FillInBlankCard
+                  key={`fillblank-${session[currentIndex].surahNumber}-${session[currentIndex].ayahNumber}-${currentIndex}`}
+                  surahNumber={session[currentIndex].surahNumber}
+                  ayahNumber={session[currentIndex].ayahNumber}
+                  surahName={surahMap.get(session[currentIndex].surahNumber)?.englishName || ''}
+                  transliteration={session[currentIndex].transliteration}
+                  onCorrect={handleCorrect}
+                  onIncorrect={handleIncorrect}
+                />
+
+              ) : (
+                <QuizCard
+                  mode={currentQuizMode as 'flashcard' | 'audio' | 'choice' | 'fillblank'}
+                  arabicText={useTajweed && session[currentIndex].tajweedHtml ? session[currentIndex].tajweedHtml! : session[currentIndex].arabic}
+                  translation={session[currentIndex].translation}
+                  transliteration={session[currentIndex].transliteration}
+                  surahName={surahMap.get(session[currentIndex].surahNumber)?.englishName || ''}
+                  surahNumber={session[currentIndex].surahNumber}
+                  ayahNumber={session[currentIndex].ayahNumber}
+                  choices={choices}
+                  correctChoice={correctChoice}
+                  onCorrect={handleCorrect}
+                  onIncorrect={handleIncorrect}
+                  showTransliteration={showTransliteration}
+                  useTajweed={useTajweed && !!session[currentIndex].tajweedHtml}
+                />
+              )
+            ) : (
+              <SessionComplete
+                correct={gameState.correct}
+                total={gameState.total}
+                xpEarned={gameState.correct * 10 + gameState.maxStreak * 5}
+                maxStreak={gameState.maxStreak}
+                level={gameState.level}
+                challengeInfo={challengeSubmitRef.current ? {
+                  leagueName: challengeSubmitRef.current.leagueName,
+                } : undefined}
+                onPlayAgain={() => {
+                  if (practiceMode === 'memorized') {
+                    startMemorizedSession();
+                  } else if (selectedSurah) {
+                    startSurahSession(selectedSurah, gameMode);
+                  }
+                }}
+                onChooseNew={resetSession}
+              />
+            )}
+          </div>
+        ) : (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">No verses to practice yet.</p>
+            <Button variant="outline" onClick={resetSession} className="mt-4">
+              Go Back
+            </Button>
+          </div>
+        )}
+      </main>
+
+      {/* Animations */}
+      <XPGainAnimation xp={xpGained} show={showXPGain} streak={gameState.streak} onComplete={() => setShowXPGain(false)} />
+      <StreakCelebration streak={gameState.streak} show={showStreakCelebration} onComplete={() => setShowStreakCelebration(false)} />
+      <LevelUpCelebration level={gameState.level} show={showLevelUp} onComplete={() => setShowLevelUp(false)} />
+      <ConfettiEffect show={showConfetti} onComplete={() => setShowConfetti(false)} />
+
+      </div>
+
+      {!practiceMode && (
+          <>
             {/* Course Modals */}
             {showPopularVerses && (
               <PopularVersesCourse onClose={() => setShowPopularVerses(false)} />
@@ -950,184 +1058,8 @@ const LearnPage: React.FC = () => {
               sessionSize={reviewSessionSize}
               onSessionSizeChange={setReviewSessionSize}
             />
-
-            {(track === 'all' || track === 'surahs') && (<>
-            <div className="flex items-center justify-between mb-2 px-1">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Practice by surah</p>
-              <div className="flex gap-1.5">
-                {([['juz', "Juz 'Amma"], ['progress', 'In progress']] as const).map(([id, label]) => (
-                  <button key={id} onClick={() => setSurahFilter(id)} className={cn('h-7 px-2.5 rounded-full text-[11px] font-medium border transition-colors', surahFilter === id ? 'bg-primary/15 text-primary border-primary/40' : 'bg-background/30 text-muted-foreground border-border/40')}>{label}</button>
-                ))}
-              </div>
-            </div>
-
-            {/* Search Input */}
-            <div className="relative mb-4">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input
-                type="text"
-                placeholder="Search all 114 surahs..."
-                value={surahSearch}
-                onChange={(e) => setSurahSearch(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 bg-background/30 backdrop-blur-md border border-border/40 rounded-xl text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
-              />
-              {surahSearch && (
-                <button
-                  onClick={() => setSurahSearch('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-            
-            {surahSearch && (
-              <p className="text-xs text-muted-foreground mb-3">
-                {displayedSurahs.length} surah{displayedSurahs.length !== 1 ? 's' : ''} found
-              </p>
-            )}
-
-            <div className="grid grid-cols-2 gap-3">
-              {displayedSurahs.map((surah) => {
-                const surahProgress = progress.filter(
-                  p => p.surahNumber === surah.number && p.level >= 5
-                ).length;
-                const progressPercent = Math.round((surahProgress / surah.numberOfAyahs) * 100);
-                const activeChallenge = getChallengeBySurah(surah.number);
-
-                return (
-                  <div key={surah.number} className="flex flex-col gap-1.5">
-                    <button
-                      onClick={() => handleSurahClick(surah.number)}
-                      data-opc="learn-surah"
-                      className="relative rounded-xl p-4 border transition-all text-left overflow-hidden group"
-                      style={{
-                        backgroundColor: 'hsl(var(--learn-studio-surah-bg) / calc(calc(0.95 * var(--opacity-learn-surah, 1)) * var(--learn-studio-surah-bg-a, 1)))',
-                        borderColor: 'hsl(var(--learn-studio-surah-border) / calc(calc(0.6 * var(--opacity-learn-surah, 1)) * var(--learn-studio-surah-border-a, 1)))',
-                      }}
-                    >
-                      <div
-                        className="absolute bottom-0 left-0 h-1"
-                        style={{ width: `${progressPercent}%`, backgroundColor: 'hsl(var(--learn-studio-surah-progress) / var(--learn-studio-surah-progress-a, 1))' }}
-                      />
-                      <p className="font-arabic text-lg mb-1" style={{ color: 'hsl(var(--learn-studio-surah-arabic) / var(--learn-studio-surah-arabic-a, 1))' }}>{surah.name}</p>
-                      <p className="text-sm font-medium" style={{ color: 'hsl(var(--learn-studio-surah-english) / var(--learn-studio-surah-english-a, 1))' }}>{surah.englishName}</p>
-                      <p className="text-xs" style={{ color: 'hsl(var(--learn-studio-surah-verses) / var(--learn-studio-surah-verses-a, 1))' }}>{surah.numberOfAyahs} verses</p>
-                      <ArrowRight className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: 'hsl(var(--learn-studio-surah-arrow) / var(--learn-studio-surah-arrow-a, 1))' }} />
-                    </button>
-                    {activeChallenge && (
-                      <button
-                        onClick={() => startChallengePractice(surah.number, activeChallenge.id, activeChallenge.league_name)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/15 border border-primary/30 text-primary text-xs font-medium hover:bg-primary/25 transition-colors"
-                      >
-                        <Swords className="w-3 h-3" />
-                        <span className="truncate">{activeChallenge.league_name} Challenge</span>
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            {!surahSearch && displayedSurahs.length === 0 && (
-              <p className="text-xs text-muted-foreground text-center py-6">No surahs in progress yet.</p>
-            )}
-            </>)}
           </>
-        ) : loading || sessionPreparing ? (
-          <div className="flex items-center justify-center h-96">
-            <div className="text-center">
-              <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-              <p className="text-muted-foreground">Preparing your practice session...</p>
-            </div>
-          </div>
-        ) : session.length > 0 ? (
-          <div key={`quiz-${currentIndex}`} className="pt-1 pb-8 animate-fade-in">
-            {/* Combo Indicator */}
-            {!isSessionComplete && gameState.streak >= 2 && (
-              <div className="mb-2 flex justify-center">
-                <ComboIndicator streak={gameState.streak} />
-              </div>
-            )}
-            
-            {!isSessionComplete ? (
-              currentQuizMode === 'recitation' ? (
-                <RecitationTest
-                  key={`recitation-${session[currentIndex].surahNumber}-${session[currentIndex].ayahNumber}`}
-                  arabicText={useTajweed && session[currentIndex].tajweedHtml ? session[currentIndex].tajweedHtml! : session[currentIndex].arabic}
-                  surahNumber={session[currentIndex].surahNumber}
-                  ayahNumber={session[currentIndex].ayahNumber}
-                  transliteration={showTransliteration ? session[currentIndex].transliteration : undefined}
-                  onCorrect={handleCorrect}
-                  onIncorrect={handleIncorrect}
-                  onSkip={handleIncorrect}
-                  useTajweed={useTajweed && !!session[currentIndex].tajweedHtml}
-                />
-              ) : currentQuizMode === 'fillblank' ? (
-                <FillInBlankCard
-                  key={`fillblank-${session[currentIndex].surahNumber}-${session[currentIndex].ayahNumber}-${currentIndex}`}
-                  surahNumber={session[currentIndex].surahNumber}
-                  ayahNumber={session[currentIndex].ayahNumber}
-                  surahName={surahMap.get(session[currentIndex].surahNumber)?.englishName || ''}
-                  transliteration={session[currentIndex].transliteration}
-                  onCorrect={handleCorrect}
-                  onIncorrect={handleIncorrect}
-                />
-
-              ) : (
-                <QuizCard
-                  mode={currentQuizMode as 'flashcard' | 'audio' | 'choice' | 'fillblank'}
-                  arabicText={useTajweed && session[currentIndex].tajweedHtml ? session[currentIndex].tajweedHtml! : session[currentIndex].arabic}
-                  translation={session[currentIndex].translation}
-                  transliteration={session[currentIndex].transliteration}
-                  surahName={surahMap.get(session[currentIndex].surahNumber)?.englishName || ''}
-                  surahNumber={session[currentIndex].surahNumber}
-                  ayahNumber={session[currentIndex].ayahNumber}
-                  choices={choices}
-                  correctChoice={correctChoice}
-                  onCorrect={handleCorrect}
-                  onIncorrect={handleIncorrect}
-                  showTransliteration={showTransliteration}
-                  useTajweed={useTajweed && !!session[currentIndex].tajweedHtml}
-                />
-              )
-            ) : (
-              <SessionComplete
-                correct={gameState.correct}
-                total={gameState.total}
-                xpEarned={gameState.correct * 10 + gameState.maxStreak * 5}
-                maxStreak={gameState.maxStreak}
-                level={gameState.level}
-                challengeInfo={challengeSubmitRef.current ? {
-                  leagueName: challengeSubmitRef.current.leagueName,
-                } : undefined}
-                onPlayAgain={() => {
-                  if (practiceMode === 'memorized') {
-                    startMemorizedSession();
-                  } else if (selectedSurah) {
-                    startSurahSession(selectedSurah, gameMode);
-                  }
-                }}
-                onChooseNew={resetSession}
-              />
-            )}
-          </div>
-        ) : (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground">No verses to practice yet.</p>
-            <Button variant="outline" onClick={resetSession} className="mt-4">
-              Go Back
-            </Button>
-          </div>
-        )}
-      </main>
-
-      {/* Animations */}
-      <XPGainAnimation xp={xpGained} show={showXPGain} streak={gameState.streak} onComplete={() => setShowXPGain(false)} />
-      <StreakCelebration streak={gameState.streak} show={showStreakCelebration} onComplete={() => setShowStreakCelebration(false)} />
-      <LevelUpCelebration level={gameState.level} show={showLevelUp} onComplete={() => setShowLevelUp(false)} />
-      <ConfettiEffect show={showConfetti} onComplete={() => setShowConfetti(false)} />
-
-      </div>
+      )}
     </>
   );
 };

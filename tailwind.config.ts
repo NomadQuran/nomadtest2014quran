@@ -17,6 +17,8 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Outfit', 'system-ui', 'sans-serif'],
+        serif: ['Newsreader', 'Georgia', 'serif'],
+        paper: ['"Source Sans 3"', 'system-ui', 'sans-serif'],
         arabic: ['KFGQPC HAFS Uthmanic Script', 'Traditional Arabic', 'serif'],
         dua: ['KFGQPC Uthman Taha Naskh', 'Traditional Arabic', 'serif'],
       },
