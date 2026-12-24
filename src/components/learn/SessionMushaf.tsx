@@ -50,7 +50,10 @@ const SessionMushaf: React.FC<Props> = ({ surah, focus, hidden, onTap }) => {
   // Bring the first ayah of this step into view once its page is drawn.
   useEffect(() => {
     const word = host.current?.querySelector(`g[data-surah="${surah}"][data-aya="${focus.from}"]`);
-    word?.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (!word) return;
+    // Only the window scrolls: scrollIntoView would also shift the cropped page frame.
+    const box = word.getBoundingClientRect();
+    window.scrollTo({ top: Math.max(0, window.scrollY + box.top - window.innerHeight * 0.3), behavior: "smooth" });
   }, [loaded, surah, focus.from]);
 
   if (!pages.length) return null;

@@ -2253,3 +2253,14 @@ body[data-learn-paper] [data-bottom-nav] > div { box-shadow: none; border-color:
 .learn-session-words button { padding: 0 0.3rem; border-radius: 0.375rem; border-bottom: 2px solid transparent; }
 .learn-session-words button[aria-pressed="true"] { background: hsl(8 55% 48% / 0.12); border-bottom-color: hsl(8 55% 48%); }
 
+/* Ayah cards inside a session take the paper colours, whatever the reader's own theme is. */
+.learn-session {
+  --custom-ayah-card: 42 50% 96%; --custom-arabic-text: 36 11% 9%; --custom-translation-text: 34 8% 26%; --custom-transliteration-text: 34 8% 38%;
+  --surah-theme-ayah-bg: 42 50% 96%; --surah-theme-ayah-bg-a: 1; --surah-theme-ayah-border: 40 26% 80%; --surah-theme-ayah-border-a: 1;
+  --surah-theme-ayah-translation: 34 8% 26%; --surah-theme-ayah-translation-a: 1; --surah-theme-ayah-transliteration: 34 8% 38%; --surah-theme-ayah-transliteration-a: 1;
+  --surah-theme-ayah-num-bg: 40 30% 90%; --surah-theme-ayah-num-bg-a: 1; --surah-theme-ayah-num-text: 36 11% 9%; --surah-theme-ayah-num-text-a: 1;
+  --opacity-surah-ayah: 1;
+}
+.learn-session [data-opc="surah-ayah"] { border-width: 1px; box-shadow: none; color: hsl(var(--foreground)); }
+.learn-session-page { overflow: clip; }
+.learn-session-round { font-size: 0.8125rem; color: hsl(var(--muted-foreground)); }

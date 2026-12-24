@@ -1,20 +1,18 @@
 /**
- * Lesson plan study session.
+ * Daily memorisation session.
  *
- * One ayah on screen at a time (Halaqa-style), covering a single day of a
- * memorisation plan. Playing the day's range moves the card along with the
- * audio, ayah by ayah.
+ * One day of a plan in four stages: Prepare (listen and understand), Learn
+ * (6446 for each ayah, joined to today's earlier ayahs), Seal (the whole
+ * portion from memory) and Close. The learner drives everything by tapping;
+ * nothing here listens, advances or grades by itself.
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Check, Mic, Pause, Play, Undo2 } from "lucide-react";
 import { setRecentLessonSurah } from "@/lib/recentLessonSurah";
-import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Mic, Pause, Play, Timer, Trophy } from "lucide-react";
-import MushafPageView from "@/components/surah/MushafPageView";
-import { getSurahFirstPage } from "@/lib/mushafPageData";
-import { AyahRecorder } from "@/components/learn/AyahRecorder";
 import { Button } from "@/components/ui/button";
 import AyahCard from "@/components/surah/AyahCard";
-import { Progress } from "@/components/ui/progress";
+import SessionMushaf from "@/components/learn/SessionMushaf";
 import { surahMap } from "@/data/surahs";
 import { useAudio } from "@/context/AudioContext";
 import { useQuran } from "@/context/QuranContext";
@@ -27,11 +25,29 @@ import {
 import { useHideBottomNav } from "@/hooks/useHideBottomNav";
 import { buildPlanDays, useLessonPlans } from "@/hooks/useLessonPlan";
 import { asLessonPlan, useLeagueLessonPlans } from "@/hooks/useLeagueLessonPlans";
-import { cn } from "@/lib/utils";
-import { PlaybackOptionsSheet, RECITE_DELAY_STEPS } from "@/components/learn/PlaybackOptionsSheet";
-import { reciteAlong } from "@/lib/surahStreamPlayer";
-import { requestWakeLock, releaseWakeLock } from "@/lib/wakeLock";
-import { toast } from "sonner";
+import {
+  STAGES,
+  advance,
+  buildSteps,
+  clearSession,
+  focusRange,
+  getSessionView,
+  grade,
+  hiddenRange,
+  loadSession,
+  roundDone,
+  roundsFor,
+  saveSession,
+  sessionKey,
+  setSessionView,
+  stageOf,
+  tapRep,
+  toggleFlag,
+  undoRep,
+  type SessionState,
+  type SessionView,
+  type Step,
+} from "@/lib/memorisationSession";
 
 interface AyahRow {
   number: number;
@@ -40,6 +56,28 @@ interface AyahRow {
   hasTajweed: boolean;
   translation: string;
   transliteration: string;
+}
+
+/** Calm, stage-specific guidance for the bar above the main action. */
+function copyFor(step: Step, state: SessionState, from: number, to: number): string {
+  if (step.kind === "prepare") return "Listen to today's ayahs and read their meaning before you begin.";
+  if (step.kind === "close") return "Today's portion is sealed. Recite it in your next prayer to settle it.";
+  if (state.grading) {
+    return step.kind === "seal"
+      ? "How did the whole portion go? Tap any word you slipped on."
+      : "How did the last round go? Tap any word you slipped on.";
+  }
+  if (step.kind === "seal") {
+    return from === to
+      ? `Recite ayah ${from} from memory, start to finish.`
+      : `Recite ayahs ${from}–${to} from memory, start to finish.`;
+  }
+  const round = roundsFor(step)[state.round];
+  const what = step.kind === "learn" ? `ayah ${step.ayah}` : `ayahs ${step.from}–${step.to} together`;
+  const again = state.tries > 0 && state.round === roundsFor(step).length - 1 ? " Once more, gently." : "";
+  return round.mode === "look"
+    ? `Recite ${what} while looking, ${round.target} times.`
+    : `Now recite ${what} from memory, ${round.target} times.${again}`;
 }
 
 const LessonPlanSessionPage: React.FC = () => {
@@ -65,11 +103,11 @@ const LessonPlanSessionPage: React.FC = () => {
   const {
     selectedEdition,
     useTajweed,
-    showTranslation,
     showTransliteration,
     arabicFontSize,
     tajweedFontSize,
     tajweedColorMode,
+    progress,
     updateProgress,
   } = useQuran();
   const { fetchSurah } = useQuranData();
@@ -77,7 +115,6 @@ const LessonPlanSessionPage: React.FC = () => {
     rangePlayback,
     startRangePlayback,
     stopRangePlayback,
-    jumpToAyah,
     currentTrack,
     isPlaying,
     isLoading,
@@ -87,81 +124,49 @@ const LessonPlanSessionPage: React.FC = () => {
     stopAudio,
   } = useAudio();
 
-  const [ayahCardOpacity] = useState(() =>
-    parseFloat(localStorage.getItem("ayah-card-opacity") || "0.85"),
-  );
-  const [pinnedAyahs, setPinnedAyahs] = useState<Set<number>>(() => {
-    try {
-      return new Set(JSON.parse(localStorage.getItem(`pinned-ayahs-${surahNumber}`) || "[]"));
-    } catch {
-      return new Set();
-    }
-  });
-  const togglePin = useCallback(
-    (n: number) => {
-      setPinnedAyahs((prev) => {
-        const next = new Set(prev);
-        if (next.has(n)) next.delete(n);
-        else next.add(n);
-        localStorage.setItem(`pinned-ayahs-${surahNumber}`, JSON.stringify([...next]));
-        return next;
-      });
-    },
-    [surahNumber],
-  );
-
   const surah = surahMap.get(surahNumber);
   const leaguePlan = leaguePlanId ? leaguePlansById.get(leaguePlanId) : undefined;
   const plan = leaguePlan ? asLessonPlan(leaguePlan) : plans[String(surahNumber)];
   const days = useMemo(() => (plan ? buildPlanDays(plan) : []), [plan]);
   const planDay = days.find((d) => d.day === dayNumber);
-  const markDone = () => {
-    if (leaguePlan) void toggleLeagueDay(leaguePlan.id, dayNumber);
-    else toggleDay(surahNumber, dayNumber);
-  };
 
   const from = planDay?.from ?? 1;
-  const to = planDay?.to ?? surah?.numberOfAyahs ?? 1;
+  const to = planDay?.to ?? 1;
+  const day = useMemo(() => ({ from, to }), [from, to]);
+  const steps = useMemo(() => buildSteps(day), [day]);
+  const key = sessionKey(surahNumber, dayNumber, leaguePlanId);
+
+  // The session is restored once the day's range is known, then saved on every change.
+  const [session, setSession] = useState<{ key: string; state: SessionState } | null>(null);
+  useEffect(() => {
+    if (!planDay) return;
+    setSession({ key: `${key}:${from}-${to}`, state: loadSession(key, { from, to }) });
+  }, [key, from, to, !!planDay]); // eslint-disable-line react-hooks/exhaustive-deps
+  const state = session?.state;
+  const update = useCallback(
+    (fn: (s: SessionState) => SessionState) =>
+      setSession((prev) => {
+        if (!prev) return prev;
+        const next = fn(prev.state);
+        if (next === prev.state) return prev;
+        saveSession(key, day, next);
+        return { ...prev, state: next };
+      }),
+    [key, day],
+  );
+
+  const [view, setView] = useState<SessionView>(() => getSessionView(surahNumber, leaguePlanId));
+  const chooseView = (next: SessionView) => {
+    setView(next);
+    setSessionView(surahNumber, leaguePlanId, next);
+  };
+
+  // A peek lasts until the next tap, round or step.
+  const [peek, setPeek] = useState(false);
+  useEffect(() => setPeek(false), [state?.step, state?.round, state?.count, state?.grading]);
 
   const [ayahs, setAyahs] = useState<AyahRow[]>([]);
   const [textLoading, setTextLoading] = useState(true);
-  const [current, setCurrent] = useState(from);
-  const [recording, setRecording] = useState(false);
-  const [mushafOpen, setMushafOpen] = useState(false);
-  // single = only the visible ayah · range = from the visible ayah to the end
-  // of the day · loop = repeat the visible ayah indefinitely until stopped
-  const playModeKey = `lesson-plan-play-mode-${surahNumber}`;
-  const [playMode, setPlayModeState] = useState<'single' | 'range' | 'loop'>(() => {
-    const saved = localStorage.getItem(playModeKey);
-    return saved === 'range' || saved === 'loop' ? saved : 'single';
-  });
-  const setPlayMode = useCallback(
-    (updater: 'single' | 'range' | 'loop' | ((m: 'single' | 'range' | 'loop') => 'single' | 'range' | 'loop')) => {
-      setPlayModeState((prev) => {
-        const next = typeof updater === 'function' ? updater(prev) : updater;
-        localStorage.setItem(playModeKey, next);
-        return next;
-      });
-    },
-    [playModeKey],
-  );
-  const [optionsOpen, setOptionsOpen] = useState(false);
-  const [delayIdx, setDelayIdx] = useState<number>(() => {
-    const n = Number(localStorage.getItem('lesson-plan-recite-delay'));
-    return Number.isFinite(n) && n >= 0 && n < RECITE_DELAY_STEPS.length ? n : 0;
-  });
-  useEffect(() => {
-    localStorage.setItem('lesson-plan-recite-delay', String(delayIdx));
-    reciteAlong.enabled = delayIdx > 0;
-    reciteAlong.multiplier = 1;
-    reciteAlong.extraSec = RECITE_DELAY_STEPS[delayIdx];
-    if (delayIdx > 0) requestWakeLock(); else releaseWakeLock();
-  }, [delayIdx]);
-  useEffect(() => () => { reciteAlong.enabled = false; reciteAlong.onDelay = undefined; releaseWakeLock(); }, []);
-
-
-
-  useEffect(() => setCurrent(from), [from]);
 
   useEffect(() => {
     if (useTajweed && surahNumber) prefetchTajweedData(surahNumber);
@@ -215,116 +220,15 @@ const LessonPlanSessionPage: React.FC = () => {
     };
   }, [surahNumber, selectedEdition, fetchSurah, useTajweed, tajweedColorMode]);
 
-  // ── Follow the audio: the card tracks whatever ayah is being recited ──
-  const rangeActive =
-    rangePlayback?.surahNumber === surahNumber &&
-    rangePlayback != null &&
-    !rangePlayback.loop &&
-    rangePlayback.start >= from &&
-    rangePlayback.start <= to &&
-    rangePlayback?.end === to;
+  // Leaving the session never leaves the reciter playing behind it.
+  useEffect(() => () => stopRangePlayback(), []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const loopActive =
-    rangePlayback?.surahNumber === surahNumber &&
-    rangePlayback != null &&
-    rangePlayback.loop &&
-    rangePlayback.start === rangePlayback.end &&
-    rangePlayback.start >= from &&
-    rangePlayback.start <= to;
-
-  const lastTracked = useRef<number | null>(null);
-  useEffect(() => {
-    if ((!rangeActive && !loopActive) || !currentTrack) return;
-    if (currentTrack.surahNumber !== surahNumber) return;
-    const n = currentTrack.ayahNumber;
-    if (n < from || n > to) return;
-    if (lastTracked.current === n) return;
-    lastTracked.current = n;
-    setCurrent(n);
-  }, [rangeActive, currentTrack, surahNumber, from, to]);
-
-  const row = ayahs.find((a) => a.number === current);
-  const position = current - from + 1;
-  const total = to - from + 1;
-
-  const singleActive =
-    !rangeActive &&
-    !loopActive &&
-    currentTrack?.surahNumber === surahNumber &&
-    currentTrack?.ayahNumber === current;
-
-  const playActive = playMode === 'range' ? rangeActive : playMode === 'loop' ? loopActive : singleActive;
-
-  const togglePlay = () => {
-    if (playMode === 'range') {
-      if (rangeActive) {
-        if (isPlaying) {
-          pauseAudio();
-        } else {
-          resumePlayback();
-        }
-        return;
-      }
-      // A paused loop from the other mode would fight the new range — stop it first.
-      if (loopActive) stopRangePlayback();
-      // Start from the ayah card currently on screen, then continue to the
-      // end of the day — never jump back to the first ayah of the day.
-      startRangePlayback(surahNumber, current, surahNumber, to, false);
-      return;
-    }
-    if (playMode === 'loop') {
-      if (loopActive) {
-        if (isPlaying) {
-          pauseAudio();
-        } else {
-          resumePlayback();
-        }
-        return;
-      }
-      // A paused range from the other mode would fight the loop — stop it first.
-      if (rangeActive) stopRangePlayback();
-      // Loop the visible ayah indefinitely until the user stops it.
-      startRangePlayback(surahNumber, current, surahNumber, current, true);
-      return;
-    }
-    // Single-ayah mode: the middle button recites only the visible ayah
-    if (rangeActive || loopActive) stopRangePlayback();
-    if (singleActive) {
-      if (isPlaying) pauseAudio();
-      else resumePlayback();
-      return;
-    }
-    playAyah(surahNumber, current);
-  };
-
-  const step = (delta: number) => {
-    const next = current + delta;
-    if (next < from || next > to) return;
-    const wasPlaying = isPlaying && (rangeActive || loopActive || singleActive);
-    lastTracked.current = next;
-    setCurrent(next);
-    if (!wasPlaying) {
-      if (rangeActive || loopActive) stopRangePlayback();
-      return;
-    }
-    // Keep audio going on the newly selected ayah. Prefer an instant seek
-    // inside the already-buffered surah audio; only restart if impossible.
-    if (playMode === 'range') {
-      if ((rangeActive && jumpToAyah(surahNumber, next, 'range'))) return;
-      startRangePlayback(surahNumber, next, surahNumber, to, false);
-    } else if (playMode === 'loop') {
-      if ((loopActive && jumpToAyah(surahNumber, next, 'loop'))) return;
-      startRangePlayback(surahNumber, next, surahNumber, next, true);
-    } else {
-      if (rangeActive || loopActive) stopRangePlayback();
-      playAyah(surahNumber, next);
-    }
-  };
+  const planUrl = leaguePlanId ? `/plan?league=${leaguePlanId}` : `/plan?surah=${surahNumber}`;
 
   // While a league plan is still being fetched we must not claim the day is missing.
   if (leaguePlanId && leaguePlansLoading && !planDay) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6">
+      <div className="learn-paper min-h-screen flex items-center justify-center p-6">
         <div className="h-8 w-8 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
       </div>
     );
@@ -332,295 +236,330 @@ const LessonPlanSessionPage: React.FC = () => {
 
   if (!surah || !planDay) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6">
+      <div className="learn-paper min-h-screen flex flex-col items-center justify-center gap-5 p-6">
         <p className="text-muted-foreground text-center">This lesson day isn't available.</p>
-        <Button
-          onClick={() =>
-            navigate(leaguePlanId ? `/plan?league=${leaguePlanId}` : `/plan?surah=${surahNumber}`)
-          }
-        >
+        <Button className="learn-paper-main max-w-xs" onClick={() => navigate(planUrl)}>
           Back to plan
         </Button>
       </div>
     );
   }
 
-  const isTajweed = !!(useTajweed && row?.hasTajweed);
+  if (!state) return <div className="learn-paper min-h-screen" />;
 
-  const bottomControls = (
-      <div className={cn("p-4 z-10", mushafOpen ? "pointer-events-none bg-transparent [&_button]:pointer-events-auto [&_button]:shadow-lg" : "sticky bottom-0")}>
-        <PlaybackOptionsSheet
-          open={optionsOpen}
-          onClose={() => setOptionsOpen(false)}
-          mode={playMode}
-          onMode={(m) => { if (rangeActive || loopActive) stopRangePlayback(); setPlayMode(m); }}
-          delayIdx={delayIdx}
-          onDelay={(i) => { if (rangeActive || loopActive) stopRangePlayback(); setDelayIdx(i); }}
-        />
-        {recording && (
-          <div className="max-w-xl mx-auto mt-4 pointer-events-auto">
-            <AyahRecorder
+  const step = steps[state.step];
+  const stage = stageOf(step);
+  const focus = focusRange(step, day);
+  const covered = peek ? null : hiddenRange(step, state, day);
+  const rounds = roundsFor(step);
+  const round = rounds[state.round];
+  const full = roundDone(state, step);
+  const focusRows = ayahs.filter((a) => a.number >= focus.from && a.number <= focus.to);
+  const flagged = Object.values(state.flags).reduce((n, words) => n + words.length, 0);
+
+  // ── Listening: the reciter plays exactly the ayahs this step is about ──
+  const listenActive =
+    currentTrack?.surahNumber === surahNumber &&
+    currentTrack.ayahNumber >= focus.from &&
+    currentTrack.ayahNumber <= focus.to &&
+    (focus.from === focus.to || rangePlayback?.surahNumber === surahNumber);
+  const toggleListen = () => {
+    if (listenActive) {
+      if (isPlaying) pauseAudio();
+      else resumePlayback();
+      return;
+    }
+    if (rangePlayback) stopRangePlayback();
+    if (focus.from === focus.to) playAyah(surahNumber, focus.from);
+    else startRangePlayback(surahNumber, focus.from, surahNumber, focus.to, false);
+  };
+  const quiet = () => {
+    if (rangePlayback) stopRangePlayback();
+    else if (isPlaying) pauseAudio();
+  };
+
+  const next = () => {
+    quiet();
+    update((s) => advance(s, steps));
+  };
+  const mark = (passed: boolean) => update((s) => grade(s, steps, passed));
+
+  const finish = () => {
+    quiet();
+    for (let a = from; a <= to; a++) {
+      const known = progress.some((p) => p.surahNumber === surahNumber && p.ayahNumber === a && p.level >= 1);
+      if (!known) updateProgress(surahNumber, a, 1);
+    }
+    if (!planDay.completed) {
+      if (leaguePlan) void toggleLeagueDay(leaguePlan.id, dayNumber);
+      else toggleDay(surahNumber, dayNumber);
+    }
+    clearSession(key);
+    navigate(leaguePlanId ? planUrl : "/learn", { replace: true });
+  };
+
+  const recordSeal = () => {
+    quiet();
+    const q = new URLSearchParams({ range: `${from}-${to}`, day: String(dayNumber) });
+    if (leaguePlanId) q.set("league", leaguePlanId);
+    navigate(`/plan/${surahNumber}/review?${q.toString()}`);
+  };
+
+  const subLabel =
+    step.kind === "learn"
+      ? `Ayah ${step.ayah} · ${step.ayah - from + 1} of ${to - from + 1}`
+      : step.kind === "join"
+        ? `Joining ayahs ${step.from}–${step.to}`
+        : from === to
+          ? `Ayah ${from}`
+          : `Ayahs ${from}–${to}`;
+
+  const cards = (withMeaning: boolean) =>
+    textLoading && !focusRows.length ? (
+      <div className="learn-paper-card animate-pulse space-y-4">
+        <div className="h-8 rounded bg-muted" />
+        <div className="h-8 w-5/6 rounded bg-muted" />
+      </div>
+    ) : (
+      <div className="space-y-3">
+        {focusRows.map((row, i) => {
+          const isTajweed = !!(useTajweed && row.hasTajweed);
+          const mine = currentTrack?.surahNumber === surahNumber && currentTrack?.ayahNumber === row.number;
+          return (
+            <AyahCard
+              key={row.number}
               surahNumber={surahNumber}
-              ayahNumber={current}
-              onClose={() => setRecording(false)}
+              ayahNumber={row.number}
+              arabicText={isTajweed ? row.tajweedHtml : row.plainArabic}
+              translation={row.translation}
+              transliteration={row.transliteration}
+              isTajweed={isTajweed}
+              index={i}
+              skipAnimation
+              isPinned={false}
+              onTogglePin={() => {}}
+              ayahCardOpacity={1}
+              showTransliteration={withMeaning && showTransliteration}
+              showTranslation={withMeaning}
+              useTajweed={useTajweed}
+              tajweedColorMode={tajweedColorMode}
+              arabicFontSize={arabicFontSize}
+              tajweedFontSize={tajweedFontSize}
+              onUpdateProgress={updateProgress}
+              isThisPlaying={isPlaying && mine}
+              isThisLoading={isLoading && mine}
+              isCurrentAyah={mine}
+              onPlayAyah={playAyah}
+              onStopAudio={stopAudio}
+              hideActions
+              hideNumber={focusRows.length === 1}
             />
+          );
+        })}
+      </div>
+    );
+
+  let body: React.ReactNode;
+  if (step.kind === "close") {
+    body = (
+      <div className="pt-10 text-center">
+        <span className="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <Check className="h-6 w-6" />
+        </span>
+        <h2 className="font-serif text-3xl">Sealed for today</h2>
+        <p className="mx-auto mt-3 max-w-xs text-muted-foreground">
+          {surah.englishName}, {from === to ? `ayah ${from}` : `ayahs ${from}–${to}`}. Recite it in your next prayer, and
+          it will come back for review tomorrow.
+        </p>
+        {flagged > 0 && (
+          <p className="mx-auto mt-6 max-w-xs text-sm text-muted-foreground">
+            You marked {flagged} {flagged === 1 ? "word" : "words"} to watch. Glance at {flagged === 1 ? "it" : "them"}{" "}
+            once more before you close the mushaf.
+          </p>
+        )}
+      </div>
+    );
+  } else if (state.grading) {
+    body = (
+      <div className="space-y-3">
+        {focusRows.map((row) => (
+          <div key={row.number} className="learn-paper-card">
+            <p className="learn-paper-label">Ayah {row.number}</p>
+            <div className="learn-session-words font-arabic mt-2">
+              {row.plainArabic.split(/\s+/).filter(Boolean).map((word, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-pressed={!!state.flags[row.number]?.includes(i)}
+                  onClick={() => update((s) => toggleFlag(s, row.number, i))}
+                >
+                  {word}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  } else if (view === "card") {
+    body = covered ? (
+      <button type="button" className="learn-session-cover" onClick={() => setPeek(true)}>
+        {focus.from === focus.to ? `Ayah ${focus.from} is covered` : `Ayahs ${focus.from}–${focus.to} are covered`} · tap
+        to peek
+      </button>
+    ) : (
+      <div onClick={peek ? () => setPeek(false) : undefined}>{cards(step.kind === "prepare")}</div>
+    );
+  } else {
+    body = (
+      <>
+        <SessionMushaf surah={surahNumber} focus={focus} hidden={covered} onTap={() => setPeek(true)} />
+        {step.kind === "prepare" && focusRows.length > 0 && (
+          <div className="learn-paper-list mt-4">
+            {focusRows.map((row) => (
+              <div key={row.number} className="learn-paper-row items-start">
+                <span className="w-5 shrink-0 text-sm text-muted-foreground">{row.number}</span>
+                <span className="text-[0.9375rem] leading-relaxed">{row.translation}</span>
+              </div>
+            ))}
           </div>
         )}
-        <div className={cn("max-w-xl mx-auto flex items-center justify-between gap-3", recording && "hidden")}>
-          <Button
-            variant={playMode !== 'single' || delayIdx > 0 ? "default" : "outline"}
-            size="icon"
-            className="h-11 w-11 rounded-full shrink-0 relative"
-            onClick={() => setOptionsOpen(true)}
-            aria-label="Playback options"
-            title="Playback options"
-          >
-            {delayIdx > 0 && (
-              <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-background text-primary flex items-center justify-center border border-primary/50">
-                <Timer className="w-3 h-3" />
-              </span>
-            )}
-
-            <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round">
-              {playMode === 'range' ? (
-                <>
-                  <line x1="5" y1="7" x2="19" y2="7" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <line x1="5" y1="17" x2="19" y2="17" />
-                </>
-              ) : playMode === 'loop' ? (
-                <>
-                  {/* one line for the single ayah, an infinite loop above it */}
-                  <line x1="5" y1="16" x2="19" y2="16" />
-                  <path d="M8.5 9.5c-1.6 0-2.75-1.12-2.75-2.5S6.9 4.5 8.5 4.5c1.9 0 2.6 2.5 3.5 2.5s1.6-2.5 3.5-2.5c1.6 0 2.75 1.12 2.75 2.5s-1.15 2.5-2.75 2.5c-1.9 0-2.6-2.5-3.5-2.5s-1.6 2.5-3.5 2.5z" strokeWidth={2} />
-                </>
-              ) : (
-                <line x1="5" y1="12" x2="19" y2="12" />
-              )}
-            </svg>
-          </Button>
-
-          <div className="flex items-center justify-center gap-3">
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-11 w-11 rounded-full"
-              disabled={current <= from}
-              onClick={() => step(-1)}
-              aria-label="Previous ayah"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </Button>
-
-            <Button
-              size="icon"
-              className={cn("h-14 w-14 rounded-full")}
-              onClick={togglePlay}
-              disabled={isLoading}
-              aria-label={
-                playActive && isPlaying
-                  ? "Pause"
-                  : playMode === 'range'
-                    ? "Play from this ayah to the end of the day"
-                    : playMode === 'loop'
-                      ? "Loop this ayah"
-                      : "Play this ayah"
-              }
-            >
-              {isLoading ? (
-                <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              ) : playActive && isPlaying ? (
-                <Pause className="w-6 h-6" />
-              ) : (
-                <Play className="w-6 h-6 ml-0.5" />
-              )}
-            </Button>
-
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-11 w-11 rounded-full"
-              disabled={current >= to}
-              onClick={() => step(1)}
-              aria-label="Next ayah"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </Button>
-          </div>
-
-          <Button
-            variant={recording ? "default" : "outline"}
-            size="icon"
-            className="h-11 w-11 rounded-full shrink-0"
-            onClick={() => setRecording((v) => !v)}
-            aria-label="Record your recitation"
-          >
-            <Mic className="w-5 h-5" />
-          </Button>
-        </div>
-      </div>
-  );
-
-  // Mushaf reading mode: swap the ayah cards for the full mushaf view.
-  if (mushafOpen) {
-    return (
-      <MushafPageView
-        initialPage={getSurahFirstPage(surahNumber)}
-        onExit={() => setMushafOpen(false)}
-        lessonPlan={{
-          title: `Day ${planDay.day} · ${surah.englishName}`,
-          subtitle: `Ayah ${current} · ${from}–${to}`,
-          bottomBar: bottomControls,
-          hideRange: { surah: surahNumber, from, to },
-          onAyahTap: (s, a) => {
-            if (s !== surahNumber || a < from || a > to) return;
-            if (rangeActive || loopActive) stopRangePlayback();
-            setCurrent(a);
-            playAyah(surahNumber, a);
-          },
-        }}
-      />
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Header */}
-      <div className="flex items-center gap-3 p-4 border-b border-border/40 bg-card/80 backdrop-blur-md sticky top-0 z-20">
-        <Button variant="ghost" size="icon" onClick={() => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate(leaguePlanId ? `/plan?league=${leaguePlanId}` : `/plan?surah=${surahNumber}`))} aria-label="Back">
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
-        <div className="flex-1 min-w-0">
-          <h1 className="font-semibold truncate">
-            Day {planDay.day} · {surah.englishName}
-          </h1>
-          <p className="text-xs text-muted-foreground truncate flex items-center gap-1.5">
-            {leaguePlan && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 text-primary px-1.5 py-0.5 text-[10px] font-medium">
-                <Trophy className="w-2.5 h-2.5" />
-                {leaguePlan.leagueName}
-              </span>
-            )}
-            Ayahs {from}–{to}
-          </p>
-        </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 rounded-full shrink-0"
-          onClick={() => setMushafOpen(true)}
-          aria-label="Open mushaf view"
-        >
-          <BookOpen className="w-4 h-4" />
-        </Button>
-        <Button
-          variant={planDay.completed ? "default" : "outline"}
-          size="sm"
-          className="h-8 gap-1 px-2 rounded-full shrink-0"
-          onClick={() => {
-            markDone();
-            toast.success(planDay.completed ? "Day reopened" : "Day marked done");
-          }}
-        >
-          <Check className="w-3.5 h-3.5" />
-          <span className="text-xs">{planDay.completed ? "Done" : "Mark done"}</span>
-        </Button>
-      </div>
-
-      {/* Single ayah card */}
-      <main className="flex-1 flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-xl">
-          {textLoading ? (
-            <div className="space-y-4 animate-pulse card-frosted border border-border/50 rounded-lg p-6 sm:p-8">
-              <div className="h-8 bg-muted/50 rounded" />
-              <div className="h-8 bg-muted/50 rounded w-5/6 mx-auto" />
-              <div className="h-4 bg-muted/30 rounded mt-6" />
-              <div className="h-4 bg-muted/30 rounded w-3/4" />
-            </div>
-          ) : row ? (
-            <>
-              <div className="flex items-center justify-between mb-2 text-xs text-muted-foreground px-1">
-                <span>
-                  Ayah {current} · {position} of {total}
-                </span>
-                {playActive && isPlaying && <span className="text-primary">Playing</span>}
-              </div>
-              <AyahCard
-                key={row.number}
-                surahNumber={surahNumber}
-                ayahNumber={row.number}
-                arabicText={isTajweed ? row.tajweedHtml : row.plainArabic}
-                translation={row.translation}
-                transliteration={row.transliteration}
-                isTajweed={isTajweed}
-                index={position - 1}
-                skipAnimation
-                isPinned={pinnedAyahs.has(row.number)}
-                onTogglePin={togglePin}
-                ayahCardOpacity={ayahCardOpacity}
-                showTransliteration={showTransliteration}
-                showTranslation={showTranslation}
-                useTajweed={useTajweed}
-                tajweedColorMode={tajweedColorMode}
-                arabicFontSize={arabicFontSize}
-                tajweedFontSize={tajweedFontSize}
-                onUpdateProgress={updateProgress}
-                isThisPlaying={
-                  isPlaying &&
-                  currentTrack?.surahNumber === surahNumber &&
-                  currentTrack?.ayahNumber === row.number
-                }
-                isThisLoading={
-                  isLoading &&
-                  currentTrack?.surahNumber === surahNumber &&
-                  currentTrack?.ayahNumber === row.number
-                }
-                isCurrentAyah={
-                  currentTrack?.surahNumber === surahNumber &&
-                  currentTrack?.ayahNumber === row.number
-                }
-                onPlayAyah={playAyah}
-                onStopAudio={stopAudio}
-                hideActions
-                hideNumber
-              />
-            </>
-          ) : null}
-        </div>
-
-        <Progress value={(position / total) * 100} className="h-1.5 mt-4 w-full max-w-xl" />
-
-        {position === total && total > 0 && (
-          <div className="mt-4 w-full max-w-xl grid grid-cols-2 gap-3 animate-fade-in">
-            <Button
-              variant="outline"
-              className="h-11 rounded-full"
-              onClick={() => {
-                const q = new URLSearchParams({ range: `${from}-${to}`, day: String(dayNumber) });
-                if (leaguePlanId) q.set("league", leaguePlanId);
-                navigate(`/plan/${surahNumber}/review?${q.toString()}`);
-              }}
-            >
-              <Mic className="w-4 h-4 mr-1.5" /> Review day
-            </Button>
-            <Button
-              className="h-11 rounded-full"
-              disabled={!days.some((d) => d.day === dayNumber + 1)}
-              onClick={() =>
-                navigate(
-                  `/plan/${surahNumber}/day/${dayNumber + 1}${leaguePlanId ? `?league=${leaguePlanId}` : ""}`,
-                  { replace: true },
-                )
-              }
-            >
-              {days.some((d) => d.day === dayNumber + 1) ? `Day ${dayNumber + 1}` : "Last day"}
-              <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
+    <div className="learn-paper learn-session">
+      <header className="learn-session-top">
+        <div className="learn-session-bar">
+          <button
+            type="button"
+            className="learn-paper-back"
+            onClick={() => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate(planUrl))}
+            aria-label="Back"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate font-serif text-lg leading-tight">
+              Day {planDay.day} · {surah.englishName}
+            </h1>
+            <p className="truncate text-xs text-muted-foreground">
+              {leaguePlan ? `${leaguePlan.leagueName} · ` : ""}
+              {subLabel}
+            </p>
           </div>
-        )}
-      </main>
+          <div className="learn-session-view" role="group" aria-label="View">
+            <button type="button" aria-pressed={view === "page"} onClick={() => chooseView("page")}>
+              Page
+            </button>
+            <button type="button" aria-pressed={view === "card"} onClick={() => chooseView("card")}>
+              Card
+            </button>
+          </div>
+        </div>
+        <ol className="learn-session-path" aria-label="Today's stages">
+          {STAGES.map((name, i) => (
+            <li
+              key={name}
+              className="learn-session-stage"
+              data-state={i < stage ? "done" : i === stage ? "current" : "todo"}
+              aria-current={i === stage ? "step" : undefined}
+            >
+              <i aria-hidden>{i < stage && <Check className="h-2.5 w-2.5" />}</i>
+              {name}
+            </li>
+          ))}
+        </ol>
+      </header>
 
-      {bottomControls}
+      <main className="learn-session-main">{body}</main>
+
+      <footer className="learn-session-foot">
+        <div>
+          <p className="learn-session-copy" aria-live="polite">
+            {copyFor(step, state, from, to)}
+          </p>
+
+          {round && !state.grading && (
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="learn-session-round">
+                  Round {state.round + 1} of {rounds.length}
+                </span>
+                <div
+                  className="learn-session-dots"
+                  role="img"
+                  aria-label={`${state.count} of ${round.target} recited`}
+                >
+                  {Array.from({ length: round.target }, (_, d) => (
+                    <span key={d} data-on={d < state.count} />
+                  ))}
+                </div>
+              </div>
+              <button
+                type="button"
+                className="learn-session-quiet"
+                disabled={state.round === 0 && state.count === 0}
+                onClick={() => update((s) => undoRep(s, step))}
+              >
+                <Undo2 className="h-4 w-4" /> Undo
+              </button>
+            </div>
+          )}
+
+          <div className="mt-3 space-y-2">
+            {step.kind === "close" ? (
+              <Button className="learn-paper-main" onClick={finish}>
+                Finish day
+              </Button>
+            ) : state.grading ? (
+              <>
+                <Button className="learn-paper-main" onClick={() => mark(true)}>
+                  I got through
+                </Button>
+                <Button className="learn-paper-second" onClick={() => mark(false)}>
+                  Needed help
+                </Button>
+              </>
+            ) : step.kind === "prepare" ? (
+              <Button className="learn-paper-main" onClick={next}>
+                Begin learning
+              </Button>
+            ) : step.kind === "seal" ? (
+              <Button className="learn-paper-main" onClick={next}>
+                I've recited it
+              </Button>
+            ) : full ? (
+              <Button className="learn-paper-main" onClick={next}>
+                Next
+              </Button>
+            ) : (
+              <Button className="learn-paper-main" onClick={() => update((s) => tapRep(s, step))}>
+                Recited · {state.count} of {round.target}
+              </Button>
+            )}
+          </div>
+
+          {!state.grading && step.kind !== "close" && (
+            <div className="mt-1 flex items-center justify-between">
+              {step.kind !== "seal" && (!round || round.mode === "look") ? (
+                <button type="button" className="learn-session-quiet" onClick={toggleListen} disabled={isLoading}>
+                  {listenActive && isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                  {listenActive && isPlaying ? "Pause reciter" : "Listen to the reciter"}
+                </button>
+              ) : (
+                <span />
+              )}
+              {step.kind === "seal" && (
+                <button type="button" className="learn-session-quiet" onClick={recordSeal}>
+                  <Mic className="h-4 w-4" /> Record it instead
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </footer>
     </div>
   );
 };
