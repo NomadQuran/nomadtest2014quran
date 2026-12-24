@@ -26,3 +26,8 @@
 
 - Recorded Tajweed checks reuse the shared Tilawa Lite engine after recording stops, filter to Tajweed classes and show evidence coverage/uncertainty without synthetic scores; this avoids a second large model and unsupported grading.
 - Madani 1405 is the upstream DigitalKhatt Old Madina layout built by the same offline generator (DK_EDITION=old-madina) and read through the same reader as 1421; page lookups, page audio and Recite words resolve through the selected edition's own generated boundaries, because 36 pages break on different verses.
+
+- The app runs on TanStack Start with file routes in src/routes; the root route is `ssr: false` and lazy-loads src/AppShell.tsx (providers + global chrome), because the contexts and pages read browser storage, audio and service-worker state at load. Pages keep react-router call conventions through src/lib/router-compat.
+- Colour tokens stay HSL triplets wrapped as `hsl(var(--x))` in the `@theme inline` block of src/styles.css, because the theme editor and the early head script write triplets at runtime.
+- Server logic lives in src/lib/*.functions.ts with the caller's token attached by src/lib/server-auth.ts; admin-manage-user, recitation-upload and qaida-audio remain backend functions (admin auth-link call, raw audio body, public streaming URL).
+- There is no service worker after the TanStack move: public/sw.js is a kill-switch that retires the old Workbox worker, so offline app-shell caching is absent until rebuilt for the new stack.
