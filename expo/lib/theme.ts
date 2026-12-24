@@ -13,36 +13,36 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
-    card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
-    primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
-    destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    background: "#141f14",
+    foreground: "#f1ede4",
+    card: "#1c2a1c",
+    cardForeground: "#f1ede4",
+    primary: "#7fa57a",
+    primaryForeground: "#0f170f",
+    secondary: "#243424",
+    secondaryForeground: "#f1ede4",
+    muted: "#243424",
+    mutedForeground: "#a9b3a3",
+    destructive: "#ff6b5e",
+    destructiveForeground: "#1a0a08",
+    border: "#2c3b2c",
+    input: "#243424",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#141f14",
+    foreground: "#f1ede4",
+    card: "#1c2a1c",
+    cardForeground: "#f1ede4",
+    primary: "#7fa57a",
+    primaryForeground: "#0f170f",
+    secondary: "#243424",
+    secondaryForeground: "#f1ede4",
+    muted: "#243424",
+    mutedForeground: "#a9b3a3",
+    destructive: "#ff6b5e",
+    destructiveForeground: "#1a0a08",
+    border: "#2c3b2c",
+    input: "#243424",
   },
 } as const;
 
@@ -51,7 +51,8 @@ export type ThemeColors = (typeof palette)[ColorScheme];
 
 // NativeWind's store is what `dark:` utilities read, so hook colors and utilities cannot disagree.
 export function useAppColorScheme(): ColorScheme {
-  return useColorScheme().colorScheme === "dark" ? "dark" : "light";
+  // Nomad Quran has one look, its dark one, whatever the phone's appearance is set to.
+  return "dark";
 }
 
 export function useThemeColors(): ThemeColors {

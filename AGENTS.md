@@ -31,3 +31,6 @@
 - Colour tokens stay HSL triplets wrapped as `hsl(var(--x))` in the `@theme inline` block of src/styles.css, because the theme editor and the early head script write triplets at runtime.
 - Server logic lives in src/lib/*.functions.ts with the caller's token attached by src/lib/server-auth.ts; admin-manage-user, recitation-upload and qaida-audio remain backend functions (admin auth-link call, raw audio body, public streaming URL).
 - There is no service worker after the TanStack move: public/sw.js is a kill-switch that retires the old Workbox worker, so offline app-shell caching is absent until rebuilt for the new stack.
+
+- The phone app lives in `expo/` (Expo Router, NativeWind) beside the website and has one fixed dark look; verses there render only in the bundled KFGQPC Hafs font from the bundled Hafs v18 text, so reading works offline and matches the site's lettering.
+- Test files are excluded from the root type check because they import `bun:test`, whose global `fetch` type breaks the generated backend clients; tests are still run with `bun test`.

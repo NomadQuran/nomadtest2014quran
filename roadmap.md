@@ -60,3 +60,9 @@
 - [ ] Phase 4: surah review ladder (1d → every 3 months), daily time budget, five review types, repair.
 - [ ] Phase 5: teacher inbox with side-by-side marks and the 3-day rule.
 - [ ] Plan (/plan) and session screens still use the dark look; move them to paper with Phases 2–3.
+
+## Phone app (expo/)
+- [x] First version: surah list, reading with translation, continue where you stopped, saved verses (on this phone).
+- [ ] Sign-in and sync with the website account (progress, bookmarks); waits on the account connection that is set up at the start of the next request.
+- [ ] Verse audio, surah search, memorisation sessions, Mushaf page view, account deletion and privacy page before a store release.
+- [ ] Not yet checked on a real iPhone or Android phone, only in Quick view.
