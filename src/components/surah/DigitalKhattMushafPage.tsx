@@ -13,14 +13,14 @@ import type { DigitalKhattEdition } from '@/lib/mushafCatalog';
 interface Props {
   page: number;
   onLoaded: (rects: SvgAyahRect[], crop: SvgCrop) => void;
-  isWordHidden?: (surah: number, ayah: number, word: number) => boolean;
+  isWordHidden?: ((surah: number, ayah: number, word: number) => boolean) | undefined;
   /** Learn session: fades the words outside the ayahs being learned. */
-  isWordDimmed?: (surah: number, ayah: number) => boolean;
-  onWordCounts?: (counts: Record<string, number>) => void;
-  tajweed?: boolean;
-  activeWord?: MushafReciteWord;
-  preview?: boolean;
-  edition?: DigitalKhattEdition;
+  isWordDimmed?: ((surah: number, ayah: number) => boolean) | undefined;
+  onWordCounts?: ((counts: Record<string, number>) => void) | undefined;
+  tajweed?: boolean | undefined;
+  activeWord?: MushafReciteWord | undefined;
+  preview?: boolean | undefined;
+  edition?: DigitalKhattEdition | undefined;
 }
 
 let headingFont: Promise<void> | undefined;
@@ -61,8 +61,8 @@ export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, i
 
   useLayoutEffect(() => {
     host.current?.querySelectorAll<SVGGElement>('g[data-word]').forEach(word => {
-      const s = Number(word.dataset.surah), a = Number(word.dataset.aya), w = Number(word.dataset.word);
-      const hidden = w > 0 && word.dataset.end !== 'true' && !!isWordHidden?.(s, a, w);
+      const s = Number(word.dataset["surah"]), a = Number(word.dataset["aya"]), w = Number(word.dataset["word"]);
+      const hidden = w > 0 && word.dataset["end"] !== 'true' && !!isWordHidden?.(s, a, w);
       word.classList.toggle('mushaf-word-hidden', hidden);
       word.classList.toggle('mushaf-word-dim', !!isWordDimmed?.(s, a));
       word.classList.toggle('mushaf-word-active', w > 0 && s === activeWord?.surah && a === activeWord?.ayah && w === activeWord?.word);
@@ -74,7 +74,7 @@ export default function DigitalKhattMushafPage({ page, onLoaded, isWordHidden, i
   const firstSurah = Number(Object.keys(data.meta.counts)[0]?.split(':')[0]) || data.meta.headers[0]?.surah;
   return <div className="digitalkhatt-sheet absolute inset-0 select-none pointer-events-none" data-page={page}>
     {!preview && <div className="digitalkhatt-head absolute grid grid-cols-3 items-center">
-      <span>{surahMap.get(firstSurah)?.englishName}</span>
+      <span>{surahMap.get(firstSurah!)?.englishName}</span>
       <span className="text-center">Juz {juzOfPage(page)}</span>
       <span className="text-right">◑ Hizb {hizbOfPage(page)}</span>
     </div>}

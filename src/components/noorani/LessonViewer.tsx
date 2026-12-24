@@ -14,8 +14,8 @@ import { NOORANI_LESSON_PAGES } from "@/data/nooraniPages.generated";
 
 interface LessonViewerProps {
   lesson: NooraniLesson;
-  isLocked?: boolean;
-  onComplete?: () => void;
+  isLocked?: boolean | undefined;
+  onComplete?: (() => void) | undefined;
 }
 
 type Tab = "book" | "write" | "drills" | "test";

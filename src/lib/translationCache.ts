@@ -177,7 +177,7 @@ if (typeof indexedDB !== 'undefined') {
       try {
         const raw = localStorage.getItem(k);
         if (raw) {
-          const parsed = JSON.parse(raw) as CachedEntry & { languageCode?: string };
+          const parsed = JSON.parse(raw) as CachedEntry & { languageCode?: string | undefined };
           // Old key shape: quran_translation_v22_{surah}_{lang}_{plain|tajweed}
           const newKey = k.slice(LEGACY_PREFIX.length);
           if (newKey.startsWith(`${CACHE_VERSION}_`) && parsed?.data) {
@@ -237,7 +237,7 @@ export function getCachedSurahNumbers(
     // key shape: v22_{surah}_{lang}_{plain|tajweed}
     const parts = key.split('_');
     if (parts.length < 4) continue;
-    const surahNum = parseInt(parts[1], 10);
+    const surahNum = parseInt(parts[1]!, 10);
     if (!Number.isFinite(surahNum) || surahNum < 1 || surahNum > 114) continue;
     const arr = entry.data?.[type];
     if (Array.isArray(arr) && arr.length > 0) surahNumbers.add(surahNum);
@@ -257,7 +257,7 @@ export function hasTranslationCached(surahNumber: number, languageCode: string):
     if (entry.languageCode !== languageCode) continue;
     const parts = key.split('_');
     if (parts.length < 4) continue;
-    if (parseInt(parts[1], 10) !== surahNumber) continue;
+    if (parseInt(parts[1]!, 10) !== surahNumber) continue;
     if ((entry.data?.translation?.length ?? 0) > 0) return true;
   }
   return false;
@@ -268,7 +268,7 @@ export function hasTransliterationCached(surahNumber: number): boolean {
   for (const [key, entry] of memCache) {
     const parts = key.split('_');
     if (parts.length < 4) continue;
-    if (parseInt(parts[1], 10) !== surahNumber) continue;
+    if (parseInt(parts[1]!, 10) !== surahNumber) continue;
     if ((entry.data?.transliteration?.length ?? 0) > 0) return true;
   }
   return false;

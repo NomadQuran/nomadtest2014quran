@@ -69,11 +69,11 @@ export const updateDailyStats = (reviews: number, correct: number, ayahsLearned:
   const existingIndex = stats.findIndex(s => s.date === today);
   
   if (existingIndex >= 0) {
-    stats[existingIndex].reviews += reviews;
-    stats[existingIndex].correct += correct;
-    stats[existingIndex].ayahsLearned += ayahsLearned;
+    stats[existingIndex]!.reviews += reviews;
+    stats[existingIndex]!.correct += correct;
+    stats[existingIndex]!.ayahsLearned += ayahsLearned;
   } else {
-    stats.push({ date: today, reviews, correct, ayahsLearned });
+    stats.push({ date: today!, reviews, correct, ayahsLearned });
   }
   
   saveDailyStats(stats);
@@ -108,7 +108,7 @@ const AyahReviewStatsDashboard: React.FC<AyahReviewStatsDashboardProps> = ({ onC
     
     memorizedAyahs.forEach(p => {
       if (p.level >= 0 && p.level <= 5) {
-        levelCounts[p.level]++;
+        levelCounts[p.level]!++;
       }
     });
 

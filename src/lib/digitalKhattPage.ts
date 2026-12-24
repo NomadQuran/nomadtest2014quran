@@ -58,13 +58,13 @@ export async function loadDigitalKhattPage(page: number, edition: DigitalKhattEd
 export function digitalKhattRects(root: SVGSVGElement, width: number, height: number): SvgAyahRect[] {
   const boxes = new Map<string, SvgAyahRect>();
   root.querySelectorAll<SVGGElement>('g[data-surah][data-aya]').forEach(word => {
-    const surah = Number(word.dataset.surah), ayah = Number(word.dataset.aya);
+    const surah = Number(word.dataset["surah"]), ayah = Number(word.dataset["aya"]);
     const line = word.parentElement?.getAttribute('data-line');
     const key = `${surah}:${ayah}:${line}`;
-    const x = Number(word.dataset.x) / width * 100;
-    const y = Number(word.dataset.y) / height * 100;
-    const w = Number(word.dataset.width) / width * 100;
-    const h = Number(word.dataset.height) / height * 100;
+    const x = Number(word.dataset["x"]) / width * 100;
+    const y = Number(word.dataset["y"]) / height * 100;
+    const w = Number(word.dataset["width"]) / width * 100;
+    const h = Number(word.dataset["height"]) / height * 100;
     const box = boxes.get(key);
     if (box) {
       const right = Math.max(box.x + box.width, x + w);

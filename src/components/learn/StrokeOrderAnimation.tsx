@@ -8,10 +8,10 @@ import { triggerHaptic } from '@/hooks/useHapticFeedback';
 interface StrokeOrderAnimationProps {
   letterId: string;
   letter: string;
-  size?: number;
-  autoPlay?: boolean;
-  onComplete?: () => void;
-  className?: string;
+  size?: number | undefined;
+  autoPlay?: boolean | undefined;
+  onComplete?: (() => void) | undefined;
+  className?: string | undefined;
 }
 
 const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
@@ -76,7 +76,7 @@ const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
         
         ctx.save();
         ctx.beginPath();
-        ctx.arc(point.x, point.y, dotSize * scale, 0, Math.PI * 2);
+        ctx.arc(point!.x, point!.y, dotSize * scale, 0, Math.PI * 2);
         ctx.fillStyle = isActive ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.7)';
         ctx.fill();
         
@@ -101,7 +101,7 @@ const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
 
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(points[0].x, points[0].y);
+    ctx.moveTo(points[0]!.x, points[0]!.y);
 
     if (stroke.type === 'curve' && points.length >= 3) {
       // Use smooth Catmull-Rom style interpolation for curves
@@ -115,22 +115,22 @@ const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
           const segProgress = (i < upToSegment) ? 1 : partial;
 
           // Calculate control points for smooth curve
-          const cp1x = p1.x + (p2.x - p0.x) / 6;
-          const cp1y = p1.y + (p2.y - p0.y) / 6;
-          const cp2x = p2.x - (p3.x - p1.x) / 6;
-          const cp2y = p2.y - (p3.y - p1.y) / 6;
+          const cp1x = p1!.x + (p2!.x - p0!.x) / 6;
+          const cp1y = p1!.y + (p2!.y - p0!.y) / 6;
+          const cp2x = p2!.x - (p3!.x - p1!.x) / 6;
+          const cp2y = p2!.y - (p3!.y - p1!.y) / 6;
 
           if (segProgress >= 1) {
-            ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+            ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2!.x, p2!.y);
           } else {
             // Subdivide bezier at segProgress using De Casteljau
             const t = segProgress;
-            const ax = p1.x + (cp1x - p1.x) * t;
-            const ay = p1.y + (cp1y - p1.y) * t;
+            const ax = p1!.x + (cp1x - p1!.x) * t;
+            const ay = p1!.y + (cp1y - p1!.y) * t;
             const bx = cp1x + (cp2x - cp1x) * t;
             const by = cp1y + (cp2y - cp1y) * t;
-            const cx = cp2x + (p2.x - cp2x) * t;
-            const cy = cp2y + (p2.y - cp2y) * t;
+            const cx = cp2x + (p2!.x - cp2x) * t;
+            const cy = cp2y + (p2!.y - cp2y) * t;
             const dx = ax + (bx - ax) * t;
             const dy = ay + (by - ay) * t;
             const ex = bx + (cx - bx) * t;
@@ -145,15 +145,15 @@ const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
     } else {
       // Draw full segments as straight lines
       for (let i = 0; i < fullSegments && i < totalPoints; i++) {
-        ctx.lineTo(points[i + 1].x, points[i + 1].y);
+        ctx.lineTo(points[i + 1]!.x, points[i + 1]!.y);
       }
 
       // Draw partial segment
       if (fullSegments < totalPoints) {
         const startPoint = points[fullSegments];
         const endPoint = points[fullSegments + 1];
-        const partialX = startPoint.x + (endPoint.x - startPoint.x) * partialProgress;
-        const partialY = startPoint.y + (endPoint.y - startPoint.y) * partialProgress;
+        const partialX = startPoint!.x + (endPoint!.x - startPoint!.x) * partialProgress;
+        const partialY = startPoint!.y + (endPoint!.y - startPoint!.y) * partialProgress;
         ctx.lineTo(partialX, partialY);
       }
     }
@@ -180,15 +180,15 @@ const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
       if (fullSegments < totalPoints) {
         const startPoint = points[fullSegments];
         const endPoint = points[fullSegments + 1];
-        currentX = startPoint.x + (endPoint.x - startPoint.x) * partialProgress;
-        currentY = startPoint.y + (endPoint.y - startPoint.y) * partialProgress;
+        currentX = startPoint!.x + (endPoint!.x - startPoint!.x) * partialProgress;
+        currentY = startPoint!.y + (endPoint!.y - startPoint!.y) * partialProgress;
       } else {
-        currentX = points[totalPoints].x;
-        currentY = points[totalPoints].y;
+        currentX = points[totalPoints]!.x;
+        currentY = points[totalPoints]!.y;
       }
 
       const prevPoint = points[prevIndex];
-      const angle = Math.atan2(currentY - prevPoint.y, currentX - prevPoint.x);
+      const angle = Math.atan2(currentY - prevPoint!.y, currentX - prevPoint!.x);
 
       // Draw direction indicator (small circle at current position)
       ctx.save();
@@ -216,12 +216,12 @@ const StrokeOrderAnimation: React.FC<StrokeOrderAnimationProps> = ({
 
     // Draw completed strokes
     for (let i = 0; i < currentStrokeIndex; i++) {
-      drawStroke(strokeOrder.strokes[i], 1, false);
+      drawStroke(strokeOrder.strokes[i]!, 1, false);
     }
 
     // Draw current stroke with progress
     if (currentStrokeIndex < strokeOrder.strokes.length) {
-      drawStroke(strokeOrder.strokes[currentStrokeIndex], strokeProgress, true);
+      drawStroke(strokeOrder.strokes[currentStrokeIndex]!, strokeProgress, true);
     }
   }, [getCanvasContext, strokeOrder, currentStrokeIndex, strokeProgress, size, drawGuide, drawStroke]);
 

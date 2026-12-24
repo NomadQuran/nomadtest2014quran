@@ -22,7 +22,7 @@ export const preloadImage = (src?: string | null): Promise<void> => {
     const img = new Image();
     img.decoding = 'async';
     // Avatars are tiny; keep them out of the way of the main render work.
-    (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = 'low';
+    (img as HTMLImageElement & { fetchPriority?: string | undefined }).fetchPriority = 'low';
     const finish = () => {
       done.add(src);
       inFlight.delete(src);
@@ -52,7 +52,7 @@ export const preloadImages = (sources: Array<string | null | undefined>) => {
 
 const idle = (cb: () => void, timeout = 3000) => {
   const ric = (window as unknown as {
-    requestIdleCallback?: (fn: () => void, o?: { timeout: number }) => void;
+    requestIdleCallback?: ((fn: () => void, o?: { timeout: number }) => void) | undefined;
   }).requestIdleCallback;
   if (ric) ric(cb, { timeout });
   else window.setTimeout(cb, Math.min(timeout, 1500));

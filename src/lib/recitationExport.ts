@@ -26,7 +26,7 @@ interface PackageMeta {
   durationSeconds: number;
   totalAyahs: number;
   marks: Record<number, AyahMark>;
-  ayahTimings?: Record<number, AyahTiming>;
+  ayahTimings?: Record<number, AyahTiming> | undefined;
 }
 
 const safeName = (surahNumber: number): string => {

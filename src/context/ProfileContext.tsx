@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { supabase } from '@/integrations/supabase/client';
 import { User } from '@supabase/supabase-js';
 import { Json } from '@/integrations/supabase/types';
@@ -66,8 +67,8 @@ interface ProfileContextType {
   profile: Profile | null;
   loading: boolean;
   settingsLoaded: boolean;
-  updateProfile: (updates: Partial<Omit<Profile, 'translation_edition'>> & { translation_edition?: Json | null }) => Promise<{ error: Error | null }>;
-  updateSettings: (settings: Partial<Omit<UserSettings, 'translation_edition'>> & { translation_edition?: Json | null }) => Promise<{ error: Error | null }>;
+  updateProfile: (updates: Partial<Omit<Profile, 'translation_edition'>> & { translation_edition?: Json | null | undefined }) => Promise<{ error: Error | null }>;
+  updateSettings: (settings: Partial<Omit<UserSettings, 'translation_edition'>> & { translation_edition?: Json | null | undefined }) => Promise<{ error: Error | null }>;
   uploadAvatar: (file: File) => Promise<{ error: unknown; url: string | null }>;
   syncXP: (xp: number, level: number, streak: number) => Promise<void>;
   addWeeklyXP: (xpToAdd: number) => Promise<void>;
@@ -266,36 +267,36 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     }
   };
 
-  const updateProfile = useCallback(async (updates: Partial<Omit<Profile, 'translation_edition'>> & { translation_edition?: Json | null }) => {
+  const updateProfile = useCallback(async (updates: Partial<Omit<Profile, 'translation_edition'>> & { translation_edition?: Json | null | undefined }) => {
     if (!user) return { error: new Error('Not authenticated') };
 
     try {
       const { error } = await supabase
         .from('profiles')
-        .update(updates)
+        .update(updates as unknown as TablesUpdate<'profiles'>)
         .eq('id', user.id);
 
       if (error) throw error;
       
-      setProfile(prev => prev ? { ...prev, ...updates } : null);
+      setProfile(prev => prev ? ({ ...prev, ...updates } as Profile) : null);
       return { error: null };
     } catch (error) {
       return { error: error as Error };
     }
   }, [user]);
 
-  const updateSettings = useCallback(async (settings: Partial<Omit<UserSettings, 'translation_edition'>> & { translation_edition?: Json | null }) => {
+  const updateSettings = useCallback(async (settings: Partial<Omit<UserSettings, 'translation_edition'>> & { translation_edition?: Json | null | undefined }) => {
     if (!user) return { error: new Error('Not authenticated') };
 
     try {
       const { error } = await supabase
         .from('profiles')
-        .update(settings)
+        .update(settings as unknown as TablesUpdate<'profiles'>)
         .eq('id', user.id);
 
       if (error) throw error;
       
-      setProfile(prev => prev ? { ...prev, ...settings } : null);
+      setProfile(prev => prev ? ({ ...prev, ...settings } as Profile) : null);
       return { error: null };
     } catch (error) {
       console.error('Error updating settings:', error);
@@ -377,7 +378,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
       .from('weekly_xp')
       .select('id, xp')
       .eq('user_id', user.id)
-      .eq('week_start', weekStart)
+      .eq('week_start', weekStart!)
       .maybeSingle();
 
     if (existing) {
@@ -400,7 +401,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     const day = now.getDay();
     const diff = now.getDate() - day + (day === 0 ? -6 : 1); // Adjust for Monday
     const monday = new Date(now.setDate(diff));
-    return monday.toISOString().split('T')[0];
+    return monday.toISOString().split('T')[0]!;
   };
 
   const signOut = useCallback(async () => {

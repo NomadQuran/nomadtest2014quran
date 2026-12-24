@@ -10,8 +10,8 @@ interface LetterProgress {
   learned: boolean;
   practiceCount: number;
   quizScore: number;
-  lastPracticed?: string;
-  nextReview?: string;
+  lastPracticed?: string | undefined;
+  nextReview?: string | undefined;
   interval: number;
   easeFactor: number;
   consecutiveCorrect: number;
@@ -26,7 +26,7 @@ interface CourseProgress {
 interface ReviewStats {
   totalReviews: number;
   correctReviews: number;
-  lastReviewDate?: string;
+  lastReviewDate?: string | undefined;
   reviewStreak: number;
 }
 
@@ -93,7 +93,7 @@ export const updateReviewStats = (wasCorrect: boolean): ReviewStats => {
 interface ArabicCourseStatsProps {
   courseProgress: CourseProgress;
   totalLetters: number;
-  className?: string;
+  className?: string | undefined;
 }
 
 const ArabicCourseStats: React.FC<ArabicCourseStatsProps> = ({

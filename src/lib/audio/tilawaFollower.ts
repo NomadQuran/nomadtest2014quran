@@ -31,8 +31,8 @@ export { prepareMicrophone, type PreparedMicrophone };
 export function surahSegment(words: readonly MushafReciteWord[], from: number) {
   const first = words[from];
   let end = from;
-  while (end + 1 < words.length && words[end + 1].surah === first.surah) end++;
-  return { end, passage: { surah: first.surah, fromAyah: first.ayah, toAyah: words[end].ayah } };
+  while (end + 1 < words.length && words[end + 1]!.surah === first!.surah) end++;
+  return { end, passage: { surah: first!.surah, fromAyah: first!.ayah, toAyah: words[end]!.ayah } };
 }
 
 /** Index of the furthest recited page word, never moving backward. */
@@ -57,7 +57,7 @@ export function matchPagePosition(words: readonly MushafReciteWord[], event: Pos
   });
   if (!candidates.length) return undefined;
   const first = candidates[0];
-  if (event.state === 'ambiguous' && (first.index <= first.from || candidates.some(c => c.index !== first.index))) return undefined;
+  if (event.state === 'ambiguous' && (first!.index <= first!.from || candidates.some(c => c.index !== first!.index))) return undefined;
   return first;
 }
 
@@ -77,14 +77,14 @@ export async function followPage(tilawa: Tilawa, words: readonly MushafReciteWor
     const previous = pos;
     pos = match.index;
     onWord(pos, Math.max(match.from, previous + 1));
-    if (!words[pos + 1] || words[pos + 1].surah !== focusedSurah) focusedSurah = undefined;
+    if (!words[pos + 1] || words[pos + 1]!.surah !== focusedSurah) focusedSurah = undefined;
     if (pos === words.length - 1 && onPageEnd) {
       const next = onPageEnd();
       if (next?.length) { words = next; pos = -1; focusedSurah = undefined; }
     }
   });
   let mic: Microphone | undefined;
-  try { mic = await tilawa.listen(session, { prepared, onError }); }
+  try { mic = await tilawa.listen(session, { ...(prepared ? { prepared } : {}), onError }); }
   catch (e) { stopped = true; session.dispose(); throw e; }
   let stopping: Promise<void> | undefined;
   return { stop: () => {
@@ -100,7 +100,7 @@ export function followMushafPages(tilawa: Tilawa, pages: readonly (readonly Mush
   onAdvance: (page: number) => void, onComplete: () => void, onError: (e: unknown) => void,
   prepared?: PreparedMicrophone): Promise<TilawaFollow> {
   let page = startPage;
-  return followPage(tilawa, pages[page - 1], (index, from) => onWord(page, index, from), onError, prepared, () => {
+  return followPage(tilawa, pages[page - 1]!, (index, from) => onWord(page, index, from), onError, prepared, () => {
     if (page === 604) { onComplete(); return undefined; }
     const next = pages[page];
     if (!next?.length) { onError(new Error('Recitation words unavailable for the next page.')); return undefined; }
@@ -124,7 +124,7 @@ export async function followSegment(tilawa: Tilawa, words: readonly MushafRecite
     if (next > pos && next <= end) { pos = next; onWord(next); }
   });
   let mic: Microphone | undefined;
-  try { mic = await tilawa.listen(session, { prepared, onError }); }
+  try { mic = await tilawa.listen(session, { ...(prepared ? { prepared } : {}), onError }); }
   catch (e) { session.dispose(); throw e; }
   return { end, stop: async () => { await mic?.stop().catch(() => undefined); session.dispose(); } };
 }

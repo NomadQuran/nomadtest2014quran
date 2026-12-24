@@ -25,7 +25,7 @@ export function MaddDurationDrill({ drill, lessonId, onComplete }: DrillProps<Dr
   const [result, setResult] = useState<null | { counts: number; correct: boolean }>(null);
   const [score, setScore] = useState(0);
   const startRef = useRef(0);
-  const rafRef = useRef<number>();
+  const rafRef = useRef<number | undefined>(undefined);
 
   const item = drill.items[index];
 

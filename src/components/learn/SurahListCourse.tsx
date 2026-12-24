@@ -68,7 +68,7 @@ const initialPlaylists = (): Playlist[] => {
   return old.map((l, i) => ({ id: `m${i}-${Date.now()}`, name: l.name, surahs: l.surahs }));
 };
 
-const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; title?: string }> = ({ onClose, smart: smartProp, title = 'Surah list' }) => {
+const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[] | undefined; title?: string | undefined }> = ({ onClose, smart: smartProp, title = 'Surah list' }) => {
   const { list: planList } = useLessonPlans();
   const { leaguePlans } = useLeagueLessonPlans();
   const smart = useMemo<SmartList[]>(() => buildSmartLists([...planList, ...leaguePlans.map(asLessonPlan)], smartProp), [smartProp, planList, leaguePlans]);
@@ -118,7 +118,7 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
     // so phones never block the next ayah).
     reciteAlong.enabled = delayIdx > 0;
     reciteAlong.multiplier = 1;
-    reciteAlong.extraSec = DELAY_STEPS[delayIdx];
+    reciteAlong.extraSec = DELAY_STEPS[delayIdx]!;
     reciteAlong.onDelay = (on, until) => setTurnUntil(on && until ? until : null);
   }, [delayIdx]);
   useEffect(() => () => {
@@ -223,7 +223,7 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
   const move = (i: number, d: number) => {
     if (!opened) return;
     const j = i + d; if (j < 0 || j >= opened.surahs.length) return;
-    updateOpened(s => { const n = [...s]; [n[i], n[j]] = [n[j], n[i]]; return n; });
+    updateOpened(s => { const n = [...s]; [n[i], n[j]] = [n[j]!, n[i]!]; return n; });
     if (isOpenedPlaying) { if (activeIdx === i) setActiveIdx(j); else if (activeIdx === j) setActiveIdx(i); }
   };
   const remove = (i: number) => {
@@ -485,12 +485,12 @@ const SurahListCourse: React.FC<{ onClose: () => void; smart?: SmartList[]; titl
 
       {adding && opened && (
         <div className="fixed inset-0 z-20 flex flex-col justify-end">
-          <button aria-label="Close" className="absolute inset-0 bg-background/60 backdrop-blur-sm" onClick={() => setAdding(false)} />
+          <button aria-label="Close" className="absolute inset-0 bg-background/60 backdrop-blur-xs" onClick={() => setAdding(false)} />
           <div className="relative max-w-lg w-full mx-auto h-[75vh] flex flex-col rounded-t-3xl border border-border/50 bg-card/80 backdrop-blur-xl shadow-2xl pb-[env(safe-area-inset-bottom)]">
             <div className="flex items-center gap-2 p-3 pb-2">
               <div className="flex-1 flex items-center gap-2 px-3 rounded-xl bg-background/40">
                 <Search className="w-4 h-4 text-muted-foreground" />
-                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search surah" className="flex-1 bg-transparent py-2.5 text-sm outline-none" />
+                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search surah" className="flex-1 bg-transparent py-2.5 text-sm outline-hidden" />
               </div>
               <button onClick={() => setAdding(false)} className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold">Done</button>
             </div>

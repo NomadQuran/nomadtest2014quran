@@ -28,7 +28,7 @@ export function pickTodayPlan(plans: LessonPlan[], recentSurah: number | null): 
   if (recent) return recent;
   return open.sort(
     (a, b) => b.plan.startDate.localeCompare(a.plan.startDate) || a.plan.surahNumber - b.plan.surahNumber,
-  )[0];
+  )[0] ?? null;
 }
 
 /** Juz (1–30) that holds a verse. */

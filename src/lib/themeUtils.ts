@@ -51,7 +51,7 @@ export function clearInlineThemeStyles() {
 export function setThemeColorVar(root: HTMLElement, cssVar: string, value: string): void {
   if (!value) return;
   const [colorPart, alphaPart] = value.split('/').map((s) => s.trim());
-  root.style.setProperty(cssVar, colorPart);
+  root.style.setProperty(cssVar, colorPart!);
   if (alphaPart) {
     const a = alphaPart.endsWith('%') ? (parseFloat(alphaPart) || 0) / 100 : parseFloat(alphaPart);
     root.style.setProperty(`${cssVar}-a`, String(Number.isNaN(a) ? 1 : Math.max(0, Math.min(1, a))));

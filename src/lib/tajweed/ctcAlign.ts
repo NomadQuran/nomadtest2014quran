@@ -19,8 +19,8 @@ export function greedyDecode(ids: ArrayLike<number>, inv: Map<number, string>): 
   let prev = -1;
   for (let i = 0; i < ids.length; i++) {
     const id = ids[i];
-    if (id !== prev && id > 3) out += inv.get(id) ?? '';
-    prev = id;
+    if (id !== prev && id! > 3) out += inv.get(id!) ?? '';
+    prev = id!;
   }
   return out.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -50,20 +50,20 @@ export function ctcAlign(logProbs: Float32Array, classes: number, tokens: number
   let prev = new Float64Array(N).fill(NEG);
   let cur = new Float64Array(N);
   const back = new Uint8Array(T * N); // 0 stay, 1 from s-1, 2 from s-2
-  prev[0] = logProbs[S[0]];
-  if (N > 1) prev[1] = logProbs[S[1]];
+  prev[0] = logProbs[S[0]!]!;
+  if (N > 1) prev[1] = logProbs[S[1]!]!;
   for (let t = 1; t < T; t++) {
     const row = t * classes;
     for (let s = 0; s < N; s++) {
       let best = prev[s], from = 0;
-      if (s > 0 && prev[s - 1] > best) { best = prev[s - 1]; from = 1; }
-      if (s > 1 && S[s] !== BLANK && S[s] !== S[s - 2] && prev[s - 2] > best) { best = prev[s - 2]; from = 2; }
-      cur[s] = best + logProbs[row + S[s]];
+      if (s > 0 && prev[s - 1]! > best!) { best = prev[s - 1]; from = 1; }
+      if (s > 1 && S[s] !== BLANK && S[s] !== S[s - 2] && prev[s - 2]! > best!) { best = prev[s - 2]; from = 2; }
+      cur[s] = best! + logProbs[row + S[s]!]!;
       back[t * N + s] = from;
     }
     [prev, cur] = [cur, prev];
   }
-  let s = N > 1 && prev[N - 2] > prev[N - 1] ? N - 2 : N - 1;
+  let s = N > 1 && prev[N - 2]! > prev[N - 1]! ? N - 2 : N - 1;
   const spans: Array<[number, number] | null> = tokens.map(() => null);
   for (let t = T - 1; t >= 0; t--) {
     if (s % 2 === 1) {
@@ -72,7 +72,7 @@ export function ctcAlign(logProbs: Float32Array, classes: number, tokens: number
       if (sp) sp[0] = t; else spans[k] = [t, t];
     }
     const f = back[t * N + s];
-    s -= f;
+    s -= f!;
   }
   return spans;
 }
@@ -82,11 +82,11 @@ export function logSoftmax(logits: Float32Array, classes: number): Float32Array 
   const out = new Float32Array(logits.length);
   for (let r = 0; r < logits.length; r += classes) {
     let max = -Infinity;
-    for (let c = 0; c < classes; c++) max = Math.max(max, logits[r + c]);
+    for (let c = 0; c < classes; c++) max = Math.max(max, logits[r + c]!);
     let sum = 0;
-    for (let c = 0; c < classes; c++) sum += Math.exp(logits[r + c] - max);
+    for (let c = 0; c < classes; c++) sum += Math.exp(logits[r + c]! - max);
     const lse = max + Math.log(sum);
-    for (let c = 0; c < classes; c++) out[r + c] = logits[r + c] - lse;
+    for (let c = 0; c < classes; c++) out[r + c] = logits[r + c]! - lse;
   }
   return out;
 }
@@ -112,17 +112,17 @@ export function findMadds(text: string): MaddSpot[] {
     const c = text[i];
     if (c === '|') { word++; continue; }
     let end = i;
-    while (end + 1 < text.length && HARAKAT.has(text[end + 1])) end++;
+    while (end + 1 < text.length && HARAKAT.has(text[end + 1]!)) end++;
     const marks = text.slice(i + 1, end + 1);
     const prevMark = (() => {
-      for (let j = i - 1; j >= 0 && text[j] !== '|'; j--) if (!HARAKAT.has(text[j])) return text.slice(j + 1, i);
+      for (let j = i - 1; j >= 0 && text[j] !== '|'; j--) if (!HARAKAT.has(text[j]!)) return text.slice(j + 1, i);
       return '';
     })();
     if (marks.includes(MADDAH) || c === 'آ') {
       spots.push({ charIndex: i, endIndex: end, kind: 'long', wordIndex: word });
     } else if (c === DAGGER_ALIF) {
       spots.push({ charIndex: i, endIndex: end, kind: 'natural', wordIndex: word });
-    } else if (isBase(c) && !marks.replace(SUKUN, '')) {
+    } else if (isBase(c!) && !marks.replace(SUKUN, '')) {
       const longVowel =
         (c === 'ا' && prevMark.endsWith(FATHA)) ||
         (c === 'و' && prevMark.endsWith(DAMMA)) ||
@@ -151,7 +151,7 @@ export function analyzeMadds(text: string, spans: Array<[number, number] | null>
   });
   const naturals = measured.filter((m) => m.sp.kind === 'natural' && m.seconds > 0).map((m) => m.seconds).sort((x, y) => x - y);
   const median = naturals.length ? naturals[Math.floor(naturals.length / 2)] : 0.36;
-  const count = Math.max(0.12, median / 2);
+  const count = Math.max(0.12, median! / 2);
   return measured
     .filter((m) => m.seconds > 0)
     .map(({ sp, seconds }) => {

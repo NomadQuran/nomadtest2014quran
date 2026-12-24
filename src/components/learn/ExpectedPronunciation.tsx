@@ -6,7 +6,7 @@ import type { WordReport } from '@/lib/tajweed/recitationScore';
 interface ExpectedPronunciationProps {
   expected: PhonemizedAyah;
   /** When present, each word is marked with how the attempt went. */
-  reports?: WordReport[];
+  reports?: WordReport[] | undefined;
 }
 
 const verdictStyles = {

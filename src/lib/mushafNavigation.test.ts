@@ -24,12 +24,12 @@ describe('Mushaf chapter navigation', () => {
     expect(surahList.filter(s => pageForVerse(s.number, 1, 'madani_1405') === undefined)).toEqual([]);
   });
   it('sorts chapters in either direction without changing the source list', () => {
-    expect(sortedChapters(surahList, 'ascending')[0].number).toBe(1);
-    expect(sortedChapters(surahList, 'descending')[0].number).toBe(114);
-    expect(surahList[0].number).toBe(1);
+    expect(sortedChapters(surahList, 'ascending')[0]!.number).toBe(1);
+    expect(sortedChapters(surahList, 'descending')[0]!.number).toBe(114);
+    expect(surahList[0]!.number).toBe(1);
   });
   it('uses sourced revelation order rather than Meccan/Medinan grouping', () => {
-    expect(sortedChapters(surahList, 'revelation')[0].number).toBe(96);
-    expect(sortedChapters(surahList, 'revelation')[113].number).toBe(110);
+    expect(sortedChapters(surahList, 'revelation')[0]!.number).toBe(96);
+    expect(sortedChapters(surahList, 'revelation')[113]!.number).toBe(110);
   });
 });

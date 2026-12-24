@@ -20,7 +20,7 @@ export interface HSLColor {
 export const parseHSL = (hslString: string): HSLColor => {
   if (!hslString) return { h: 0, s: 0, l: 50, a: 1 };
   const [colorPart, alphaPart] = hslString.split('/').map((s) => s.trim());
-  const parts = colorPart.split(/\s+/);
+  const parts = colorPart!.split(/\s+/);
   let a = 1;
   if (alphaPart) {
     if (alphaPart.endsWith('%')) {
@@ -31,9 +31,9 @@ export const parseHSL = (hslString: string): HSLColor => {
     }
   }
   return {
-    h: parseInt(parts[0]) || 0,
-    s: parseInt(parts[1]) || 0,
-    l: parseInt(parts[2]) || 50,
+    h: parseInt(parts[0]!) || 0,
+    s: parseInt(parts[1]!) || 0,
+    l: parseInt(parts[2]!) || 50,
     a: Math.max(0, Math.min(1, a)),
   };
 };
@@ -56,10 +56,10 @@ const HSLColorPicker: React.FC<HSLColorPickerProps> = ({ label, icon, value, onC
   const [isOpen, setIsOpen] = useState(false);
   const hsl = parseHSL(value);
 
-  const updateHue = (n: number[]) => onChange(hslToString({ ...hsl, h: n[0] }));
-  const updateSaturation = (n: number[]) => onChange(hslToString({ ...hsl, s: n[0] }));
-  const updateLightness = (n: number[]) => onChange(hslToString({ ...hsl, l: n[0] }));
-  const updateAlpha = (n: number[]) => onChange(hslToString({ ...hsl, a: n[0] / 100 }));
+  const updateHue = (n: number[]) => onChange(hslToString({ ...hsl, h: n[0]! }));
+  const updateSaturation = (n: number[]) => onChange(hslToString({ ...hsl, s: n[0]! }));
+  const updateLightness = (n: number[]) => onChange(hslToString({ ...hsl, l: n[0]! }));
+  const updateAlpha = (n: number[]) => onChange(hslToString({ ...hsl, a: n[0]! / 100 }));
 
   const hueGradient = `linear-gradient(to right, 
     hsl(0, ${hsl.s}%, ${hsl.l}%), 
@@ -96,7 +96,7 @@ const HSLColorPicker: React.FC<HSLColorPickerProps> = ({ label, icon, value, onC
         <button className="w-full flex items-center justify-between p-3 rounded-xl border border-border hover:border-primary/50 transition-all bg-card">
           <div className="flex items-center gap-3">
             <div
-              className="w-8 h-8 rounded-lg border-2 border-border shadow-sm"
+              className="w-8 h-8 rounded-lg border-2 border-border shadow-xs"
               style={{ background: checkerboard }}
             >
               <div

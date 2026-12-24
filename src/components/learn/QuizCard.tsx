@@ -12,10 +12,10 @@ type QuizMode = 'flashcard' | 'audio' | 'fillblank' | 'choice';
 
 export interface QuizChoice {
   text: string;
-  surahNumber?: number;
-  ayahNumber?: number;
-  isTajweed?: boolean;
-  transliteration?: string;
+  surahNumber?: number | undefined;
+  ayahNumber?: number | undefined;
+  isTajweed?: boolean | undefined;
+  transliteration?: string | undefined;
 }
 
 export type QuizChoiceValue = string | QuizChoice;
@@ -33,17 +33,17 @@ interface QuizCardProps {
   mode: QuizMode;
   arabicText: string;
   translation: string;
-  transliteration?: string;
+  transliteration?: string | undefined;
   surahName: string;
   surahNumber: number;
   ayahNumber: number;
-  choices?: QuizChoiceValue[];
-  correctChoice?: number;
-  hiddenWord?: string;
+  choices?: QuizChoiceValue[] | undefined;
+  correctChoice?: number | undefined;
+  hiddenWord?: string | undefined;
   onCorrect: () => void;
   onIncorrect: () => void;
   showTransliteration: boolean;
-  useTajweed?: boolean;
+  useTajweed?: boolean | undefined;
 }
 
 const QuizCard: React.FC<QuizCardProps> = ({
@@ -447,7 +447,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
       if (plainWords.length <= 2) return '______';
       
       const wordToHide = plainWords[plainWords.length - 2];
-      const escapedWord = wordToHide.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const escapedWord = wordToHide!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const charPattern = escapedWord.split('').join('(?:<[^>]*>)*');
       const regex = new RegExp(`(${charPattern})(?=(?:<[^>]*>)*\\s|(?:<[^>]*>)*$)`, 'g');
       

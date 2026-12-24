@@ -120,7 +120,7 @@ export const useQuranData = () => {
     useTajweed: boolean = false,
     languageCode: string = 'en',
     edition?: FawazEdition,
-    options?: { skipTransliteration?: boolean }
+    options?: { skipTransliteration?: boolean | undefined }
   ): Promise<CachedSurahData | null> => {
     setError(null);
     setIsOffline(false);

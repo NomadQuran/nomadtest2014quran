@@ -4,23 +4,23 @@ type State = { error: Error | null };
 
 /** Last-resort guard: never leave the app as a blank screen. */
 export default class RootErrorBoundary extends Component<{ children: ReactNode }, State> {
-  state: State = { error: null };
+  override state: State = { error: null };
 
   static getDerivedStateFromError(error: Error): State {
     return { error };
   }
 
-  componentDidCatch(error: Error) {
+  override componentDidCatch(error: Error) {
     console.error("[RootErrorBoundary]", error);
   }
 
   reload = () => {
-    const w = window as unknown as { __nqRecover?: (force: boolean) => void };
+    const w = window as unknown as { __nqRecover?: ((force: boolean) => void) | undefined };
     if (w.__nqRecover) w.__nqRecover(true);
     else window.location.reload();
   };
 
-  render() {
+  override render() {
     if (!this.state.error) return this.props.children;
     return (
       <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-background text-foreground p-6 text-center">

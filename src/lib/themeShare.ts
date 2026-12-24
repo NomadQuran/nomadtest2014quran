@@ -26,7 +26,7 @@ export type SharedMainTheme = Record<string, string>;
 export interface SharedThemeBundle {
   theme: SharedMainTheme;
   learn: LearnTheme;
-  fromUsername?: string;
+  fromUsername?: string | undefined;
 }
 
 export const THEME_MESSAGE_PREFIX = '__nomad_theme::v1::';

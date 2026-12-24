@@ -14,27 +14,27 @@ interface AyahCardProps {
   ayahNumber: number;
   arabicText: string;
   translation: string;
-  transliteration?: string;
-  isTajweed?: boolean;
+  transliteration?: string | undefined;
+  isTajweed?: boolean | undefined;
   index: number;
-  isCurrentlyPlaying?: boolean;
-  isRangePlaybackActive?: boolean;
-  isPinned?: boolean;
-  onTogglePin?: (ayahNumber: number) => void;
-  skipAnimation?: boolean;
+  isCurrentlyPlaying?: boolean | undefined;
+  isRangePlaybackActive?: boolean | undefined;
+  isPinned?: boolean | undefined;
+  onTogglePin?: ((ayahNumber: number) => void) | undefined;
+  skipAnimation?: boolean | undefined;
   /** Pre-computed from parent to avoid DOM reads in render */
-  solidWhiteCard?: boolean;
-  solidBeigeCard?: boolean;
+  solidWhiteCard?: boolean | undefined;
+  solidBeigeCard?: boolean | undefined;
   /** Ayah card background opacity (0-1) */
-  ayahCardOpacity?: number;
+  ayahCardOpacity?: number | undefined;
   /** Pre-computed memorization level from parent to avoid O(n) lookups */
-  memorizedLevel?: number;
+  memorizedLevel?: number | undefined;
   // Props lifted from contexts to avoid context subscriptions bypassing memo
   showTransliteration: boolean;
   showTranslation: boolean;
   useTajweed: boolean;
   /** 'dark' uses COLRv1 palette 1 in Chrome/Safari/Edge; 'light' uses COLRv1 default. */
-  tajweedColorMode?: 'dark' | 'light';
+  tajweedColorMode?: 'dark' | 'light' | undefined;
   arabicFontSize: number;
   tajweedFontSize: number;
   onUpdateProgress: (surahNumber: number, ayahNumber: number, level: number) => void;
@@ -44,9 +44,9 @@ interface AyahCardProps {
   onPlayAyah: (surahNumber: number, ayahNumber: number) => Promise<void>;
   onStopAudio: () => void;
   /** Hide the memorize/pin/share/play icon row (used in lesson plan). */
-  hideActions?: boolean;
+  hideActions?: boolean | undefined;
   /** Hide the ayah-number circle in the card header (used in lesson plan). */
-  hideNumber?: boolean;
+  hideNumber?: boolean | undefined;
 }
 
 const AyahCard: React.FC<AyahCardProps> = ({

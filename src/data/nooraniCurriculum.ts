@@ -16,7 +16,7 @@ export interface TheoryCard {
   content: string;
   example: string;
   exampleAr: string;
-  audioKey?: string;
+  audioKey?: string | undefined;
 }
 
 export interface PracticeWord {
@@ -24,7 +24,7 @@ export interface PracticeWord {
   transliteration: string;
   translation: string;
   audioKey: string;
-  tajweedNotes?: string;
+  tajweedNotes?: string | undefined;
 }
 
 export interface ExerciseOption {
@@ -37,11 +37,11 @@ export interface Exercise {
   id: string;
   type: "multiple-choice" | "listen-select" | "recite";
   question: string;
-  questionAr?: string;
-  audioKey?: string;
-  options?: ExerciseOption[];
-  correctAnswer?: string;
-  hint?: string;
+  questionAr?: string | undefined;
+  audioKey?: string | undefined;
+  options?: ExerciseOption[] | undefined;
+  correctAnswer?: string | undefined;
+  hint?: string | undefined;
   points: number;
 }
 
@@ -54,7 +54,7 @@ export interface NooraniLesson {
   estimatedMinutes: number;
   prerequisites: number[];
   theory: TheoryCard[];
-  letterGrid?: LetterGridItem[][];
+  letterGrid?: LetterGridItem[][] | undefined;
   practiceWords: PracticeWord[];
   exercises: Exercise[];
 }

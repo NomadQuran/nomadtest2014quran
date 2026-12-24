@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 interface ComboIndicatorProps {
   streak: number;
-  className?: string;
+  className?: string | undefined;
 }
 
 /** Quiet inline counter for consecutive correct answers. */

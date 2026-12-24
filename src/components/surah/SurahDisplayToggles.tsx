@@ -226,7 +226,7 @@ const SurahDisplayToggles: React.FC<SurahDisplayTogglesProps> = ({
                         onClick={() => setTajweedColorMode('dark')}
                         className={cn(
                           'px-3 py-1.5 text-xs font-medium rounded-lg transition-colors',
-                          tajweedColorMode === 'dark' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground',
+                          tajweedColorMode === 'dark' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground',
                         )}
                         aria-pressed={tajweedColorMode === 'dark'}
                       >
@@ -237,7 +237,7 @@ const SurahDisplayToggles: React.FC<SurahDisplayTogglesProps> = ({
                         onClick={() => setTajweedColorMode('light')}
                         className={cn(
                           'px-3 py-1.5 text-xs font-medium rounded-lg transition-colors',
-                          tajweedColorMode === 'light' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground',
+                          tajweedColorMode === 'light' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground',
                         )}
                         aria-pressed={tajweedColorMode === 'light'}
                       >

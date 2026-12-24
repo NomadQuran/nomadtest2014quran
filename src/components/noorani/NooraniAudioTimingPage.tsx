@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   ArrowLeft,
   Check,
@@ -270,7 +270,8 @@ export default function NooraniAudioTimingPage() {
   const markStart = () => {
     if (!selectedKey) return toast.error("Select a cell first");
     setStart(String(Math.round(time * 100) / 100));
-  };
+  return undefined;
+};
 
   /**
    * The surah-style flow: while the track keeps playing, the playhead becomes
@@ -293,7 +294,8 @@ export default function NooraniAudioTimingPage() {
     setSelectedKey(next);
     setStart(String(boundary));
     setEnd(String(Math.round((boundary + 1) * 100) / 100));
-  };
+  return undefined;
+};
 
   /**
 
@@ -346,7 +348,8 @@ export default function NooraniAudioTimingPage() {
     setTesting(true);
     await playCellAudio({ url: url.trim(), start: from, end: to }, { rate });
     setTesting(false);
-  };
+  return undefined;
+};
 
   const downloadExport = () => {
     const blob = new Blob([JSON.stringify(exportAudioOverrides(), null, 2)], {
@@ -666,14 +669,14 @@ export default function NooraniAudioTimingPage() {
               min={0}
               max={Math.max(duration, 0.1)}
               step={0.01}
-              onValueChange={([v]) => seek(v)}
+              onValueChange={([v]) => seek(v!)}
               className="flex-1"
               aria-label="Track position"
             />
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setRate(RATES[(RATES.indexOf(rate) + 1) % RATES.length])}
+              onClick={() => setRate(RATES[(RATES.indexOf(rate) + 1) % RATES.length]!)}
               className="font-mono"
             >
               {rate}x

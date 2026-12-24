@@ -7,11 +7,11 @@ interface GameStatsProps {
   xp: number;
   accuracy: number;
   level: number;
-  className?: string;
+  className?: string | undefined;
 }
 
 // Animated number counter
-const AnimatedNumber: React.FC<{ value: number; duration?: number }> = ({ value, duration = 500 }) => {
+const AnimatedNumber: React.FC<{ value: number; duration?: number | undefined }> = ({ value, duration = 500 }) => {
   const [displayValue, setDisplayValue] = useState(value);
   const previousValue = useRef(value);
 
@@ -62,7 +62,8 @@ const GameStats: React.FC<GameStatsProps> = ({
       return () => clearTimeout(timer);
     }
     prevStreak.current = streak;
-  }, [streak]);
+  return undefined;
+}, [streak]);
 
   const getStreakColor = () => {
     if (streak >= 10) return 'bg-gradient-to-r from-red-500 to-orange-500 text-white';

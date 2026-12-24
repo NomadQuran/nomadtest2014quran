@@ -596,7 +596,7 @@ const SurahThemeEditor: React.FC<SurahThemeEditorProps> = ({ open, onClose }) =>
             className={cn(
               'flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-all',
               mainTab === tab.id
-                ? 'bg-primary text-primary-foreground shadow-sm'
+                ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
             )}
           >

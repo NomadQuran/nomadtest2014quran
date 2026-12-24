@@ -3,7 +3,7 @@
  * Halaqa sessions exist in the user's leagues. Tapping joins the session.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Radio, Users } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 interface HalaqaActiveBannerProps {
   leagueIds: string[];
-  leagueNamesById?: Map<string, string>;
+  leagueNamesById?: Map<string, string> | undefined;
 }
 
 export const HalaqaActiveBanner: React.FC<HalaqaActiveBannerProps> = ({ leagueIds, leagueNamesById }) => {

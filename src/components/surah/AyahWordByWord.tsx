@@ -12,9 +12,9 @@ interface AyahWordByWordProps {
   surahNumber: number;
   ayahNumber: number;
   index: number;
-  isCurrentlyPlaying?: boolean;
-  skipAnimation?: boolean;
-  memorizedLevel?: number;
+  isCurrentlyPlaying?: boolean | undefined;
+  skipAnimation?: boolean | undefined;
+  memorizedLevel?: number | undefined;
   // Props lifted from contexts to avoid context subscriptions bypassing memo
   showTransliteration: boolean;
   showTranslation: boolean;

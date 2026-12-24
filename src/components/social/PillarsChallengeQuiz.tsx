@@ -30,8 +30,8 @@ const PillarsChallengeQuiz: React.FC<PillarsChallengeQuizProps> = ({
   const hasSetup = useRef(false);
 
   React.useEffect(() => {
-    document.body.dataset.hideBottomNav = '1';
-    return () => { delete document.body.dataset.hideBottomNav; };
+    document.body.dataset["hideBottomNav"] = '1';
+    return () => { delete document.body.dataset["hideBottomNav"]; };
   }, []);
 
   React.useEffect(() => {
@@ -47,10 +47,10 @@ const PillarsChallengeQuiz: React.FC<PillarsChallengeQuizProps> = ({
     const correct = q[index];
     const type = Math.random() > 0.5 ? 'name' : 'description';
     setQuestionType(type);
-    const others = pillarsOfIslam.filter(p => p.id !== correct.id).sort(() => Math.random() - 0.5).slice(0, 3);
+    const others = pillarsOfIslam.filter(p => p.id !== correct!.id).sort(() => Math.random() - 0.5).slice(0, 3);
     const tagged = type === 'name'
-      ? [...others.map(p => ({ label: p.name, isCorrect: false })), { label: correct.name, isCorrect: true }]
-      : [...others.map(p => ({ label: p.description, isCorrect: false })), { label: correct.description, isCorrect: true }];
+      ? [...others.map(p => ({ label: p.name, isCorrect: false })), { label: correct!.name, isCorrect: true }]
+      : [...others.map(p => ({ label: p.description, isCorrect: false })), { label: correct!.description, isCorrect: true }];
     setChoices(tagged.sort(() => Math.random() - 0.5));
     setSelectedChoice(null);
     setShowResult(false);
@@ -60,7 +60,7 @@ const PillarsChallengeQuiz: React.FC<PillarsChallengeQuizProps> = ({
     if (showResult) return;
     setSelectedChoice(index);
     setShowResult(true);
-    const isCorrect = choices[index].isCorrect;
+    const isCorrect = choices[index]!.isCorrect;
     if (isCorrect) setScore(prev => prev + 1);
     setTimeout(() => {
       const next = currentIndex + 1;

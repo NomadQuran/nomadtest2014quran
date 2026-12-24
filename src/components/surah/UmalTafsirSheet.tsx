@@ -113,8 +113,8 @@ const UmalTafsirSheet: React.FC<Props> = ({ open, onOpenChange, surahNumber, aya
                   max={Math.max(duration, 1)}
                   step={1}
                   value={[time]}
-                  onValueChange={([v]) => { setScrubbing(true); setTime(v); }}
-                  onValueCommit={([v]) => { if (ref.current) ref.current.currentTime = v; setScrubbing(false); }}
+                  onValueChange={([v]) => { setScrubbing(true); setTime(v!); }}
+                  onValueCommit={([v]) => { if (ref.current) ref.current.currentTime = v!; setScrubbing(false); }}
                   className="py-3"
                 />
                 <div className="mt-1 flex justify-between text-xs tabular-nums text-muted-foreground">

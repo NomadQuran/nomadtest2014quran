@@ -40,7 +40,7 @@ const PlaybackProgressBar: React.FC<PlaybackProgressBarProps> = ({
       "fixed bottom-20 left-0 right-0 z-40 px-4 animate-fade-in",
       "transition-all duration-300"
     )}>
-      <div className="max-w-lg mx-auto bg-card/95 backdrop-blur-sm border border-border rounded-2xl shadow-lg p-3">
+      <div className="max-w-lg mx-auto bg-card/95 backdrop-blur-xs border border-border rounded-2xl shadow-lg p-3">
         <div className="flex items-center gap-3">
           {/* Play/Pause Button */}
           <Button

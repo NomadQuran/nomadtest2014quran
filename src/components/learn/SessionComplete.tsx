@@ -11,7 +11,7 @@ interface SessionCompleteProps {
   level: number;
   challengeInfo?: {
     leagueName: string;
-  };
+  } | undefined;
   onPlayAgain: () => void;
   onChooseNew: () => void;
 }

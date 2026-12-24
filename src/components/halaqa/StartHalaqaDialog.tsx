@@ -35,13 +35,13 @@ import { hisnAlMuslim } from '@/data/hisnAlMuslim';
 import { startHalaqa, type HalaqaContentType } from '@/hooks/useHalaqa';
 import { useQuran } from '@/context/QuranContext';
 import { toast } from 'sonner';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { cn } from '@/lib/utils';
 
 interface StartHalaqaDialogProps {
   leagueId: string;
   leaderId: string;
-  buttonClassName?: string;
+  buttonClassName?: string | undefined;
 }
 
 // Storage keys (must match other components — read only here)
@@ -115,11 +115,11 @@ export const StartHalaqaDialog: React.FC<StartHalaqaDialogProps> = ({
   // Hide global bottom nav while the full-screen dialog is open
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.dataset.hideBottomNav;
-    document.body.dataset.hideBottomNav = '1';
+    const prev = document.body.dataset["hideBottomNav"];
+    document.body.dataset["hideBottomNav"] = '1';
     return () => {
-      if (prev === undefined) delete document.body.dataset.hideBottomNav;
-      else document.body.dataset.hideBottomNav = prev;
+      if (prev === undefined) delete document.body.dataset["hideBottomNav"];
+      else document.body.dataset["hideBottomNav"] = prev;
     };
   }, [open]);
 

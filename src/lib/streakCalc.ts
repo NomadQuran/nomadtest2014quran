@@ -37,17 +37,17 @@ export const computeCurrentStreak = (stats: DailyStat[] = loadStats()): number =
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const todayActive = isActiveDay(byDate.get(dateKey(today)));
+  const todayActive = isActiveDay(byDate.get(dateKey(today)!));
   const cursor = new Date(today);
   if (!todayActive) {
     // Allow today to be empty so users don't lose their streak before bedtime,
     // but only if yesterday was active.
     cursor.setDate(cursor.getDate() - 1);
-    if (!isActiveDay(byDate.get(dateKey(cursor)))) return 0;
+    if (!isActiveDay(byDate.get(dateKey(cursor)!))) return 0;
   }
 
   let streak = 0;
-  while (isActiveDay(byDate.get(dateKey(cursor)))) {
+  while (isActiveDay(byDate.get(dateKey(cursor)!))) {
     streak++;
     cursor.setDate(cursor.getDate() - 1);
   }
@@ -66,8 +66,8 @@ export const computeBestStreak = (stats: DailyStat[] = loadStats()): number => {
   let best = 1;
   let current = 1;
   for (let i = 1; i < sorted.length; i++) {
-    const prev = new Date(sorted[i - 1]);
-    const curr = new Date(sorted[i]);
+    const prev = new Date(sorted[i - 1]!);
+    const curr = new Date(sorted[i]!);
     const diffDays = Math.round((curr.getTime() - prev.getTime()) / 86_400_000);
     if (diffDays === 1) {
       current++;

@@ -7,8 +7,8 @@ interface AchievementBadgeProps {
   achievement: Achievement;
   unlocked: boolean;
   progress: number;
-  size?: 'sm' | 'md' | 'lg';
-  showProgress?: boolean;
+  size?: 'sm' | 'md' | 'lg' | undefined;
+  showProgress?: boolean | undefined;
 }
 
 const AchievementBadge: React.FC<AchievementBadgeProps> = ({

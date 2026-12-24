@@ -10,6 +10,7 @@
  * envelope, so nothing heavy ever lands in the message table.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { recitationCleanup } from '@/lib/recitationCleanup.functions';
 import type { AyahMark, AyahTiming } from '@/lib/lessonPlanReview';
 
 export const RECITATION_MESSAGE_PREFIX = '__nomad_recitation::v1::';
@@ -30,11 +31,11 @@ export interface SharedRecitation {
   targetType: 'friend' | 'league';
   targetId: string;
   createdAt: string;
-  senderName?: string | null;
+  senderName?: string | null | undefined;
   /** League posts expire; one-to-one sends have no deadline (they burn on download). */
-  expiresAt?: string | null;
+  expiresAt?: string | null | undefined;
   /** Set once the cloud copy of the audio has been removed. */
-  audioDeletedAt?: string | null;
+  audioDeletedAt?: string | null | undefined;
 }
 
 /** How long a recitation posted in a league stays in the cloud. */
@@ -273,7 +274,7 @@ export async function getSharedRecitationUrl(audioPath: string): Promise<string 
  */
 export async function reportRecitationDownloaded(id: string): Promise<void> {
   try {
-    await supabase.functions.invoke('recitation-cleanup', { body: { id } });
+    await recitationCleanup({ data: { id } });
   } catch {
     /* clean-up is best effort — the sweep runs again on the next open */
   }
@@ -282,7 +283,7 @@ export async function reportRecitationDownloaded(id: string): Promise<void> {
 /** Removes expired league recitations without touching a specific one. */
 export async function sweepExpiredRecitations(): Promise<void> {
   try {
-    await supabase.functions.invoke('recitation-cleanup', { body: {} });
+    await recitationCleanup({ data: {} });
   } catch {
     /* best effort */
   }

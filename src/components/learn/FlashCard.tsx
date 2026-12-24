@@ -8,14 +8,14 @@ import { useTajweedRender } from '@/hooks/useTajweedRender';
 interface FlashCardProps {
   arabicText: string;
   translation: string;
-  transliteration?: string;
+  transliteration?: string | undefined;
   surahName: string;
-  surahNumber?: number;
+  surahNumber?: number | undefined;
   ayahNumber: number;
   onCorrect: () => void;
   onIncorrect: () => void;
   showTransliteration: boolean;
-  useTajweed?: boolean;
+  useTajweed?: boolean | undefined;
 }
 
 const FlashCard: React.FC<FlashCardProps> = ({

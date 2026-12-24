@@ -6,9 +6,9 @@ export type FrameColor = 'gold' | 'silver' | 'copper' | 'emerald' | 'sapphire' |
 
 interface IslamicFrameProps {
   children: React.ReactNode;
-  className?: string;
-  variant?: FrameVariant;
-  color?: FrameColor;
+  className?: string | undefined;
+  variant?: FrameVariant | undefined;
+  color?: FrameColor | undefined;
 }
 
 const FRAME_KEY = 'islamic-frame-variant';

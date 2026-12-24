@@ -101,7 +101,7 @@ export function useLeagueLessonPlans() {
         id: r.id,
         leagueId: r.league_id,
         leagueName:
-          (r as unknown as { friend_leagues?: { name?: string } }).friend_leagues?.name ?? "League",
+          (r as unknown as { friend_leagues?: { name?: string | undefined } | undefined }).friend_leagues?.name ?? "League",
         surahNumber: r.surah_number,
         ayahsPerDay: r.ayahs_per_day,
         startDate: r.start_date,

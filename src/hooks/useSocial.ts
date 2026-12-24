@@ -9,7 +9,7 @@ export interface ActivityEvent {
   event_type: string;
   event_data: Record<string, unknown>;
   created_at: string;
-  profile?: Profile;
+  profile?: Profile | undefined;
 }
 
 export const useActivityFeed = (userId: string | undefined) => {
@@ -41,7 +41,7 @@ export const useActivityFeed = (userId: string | undefined) => {
         ...a,
         event_data: (a.event_data || {}) as Record<string, unknown>,
         profile: profileMap[a.user_id],
-      })));
+      }))!);
     } catch (err) {
       console.error('Error fetching activities:', err);
     } finally {
@@ -70,7 +70,7 @@ export const useActivityFeed = (userId: string | undefined) => {
     await supabase.from('activity_feed').insert([{
       user_id: userId,
       event_type: eventType,
-      event_data: eventData as unknown as import('@/integrations/supabase/types').Json,
+      event_data: eventData as unknown as NonNullable<import('@/integrations/supabase/types').Json>,
     }]);
   }, [userId]);
 
@@ -89,8 +89,8 @@ export interface Challenge {
   status: string;
   created_at: string;
   updated_at: string;
-  challenger_profile?: Profile;
-  challenged_profile?: Profile;
+  challenger_profile?: Profile | undefined;
+  challenged_profile?: Profile | undefined;
 }
 
 export const useChallenges = (userId: string | undefined) => {
@@ -121,7 +121,7 @@ export const useChallenges = (userId: string | undefined) => {
         ...c,
         challenger_profile: profileMap[c.challenger_id],
         challenged_profile: profileMap[c.challenged_id],
-      })));
+      }))!);
     } catch (err) {
       console.error('Error fetching challenges:', err);
     } finally {
@@ -179,7 +179,7 @@ export const useChallenges = (userId: string | undefined) => {
     // Check if both scores are now in
     const otherScore = isChallenger ? challenge.challenged_score : challenge.challenger_score;
     if (otherScore !== null) {
-      update.status = 'completed';
+      update["status"] = 'completed';
     }
 
     await supabase.from('friend_challenges').update(update).eq('id', challengeId);
@@ -201,7 +201,7 @@ export const useChallenges = (userId: string | undefined) => {
             surahName,
             myScore,
             theirScore: otherScore,
-          } as unknown as import('@/integrations/supabase/types').Json,
+          } as unknown as NonNullable<import('@/integrations/supabase/types').Json>,
         }]);
       } else if (myScore < otherScore) {
         // The opponent won — post for them
@@ -214,7 +214,7 @@ export const useChallenges = (userId: string | undefined) => {
             surahName,
             myScore: otherScore,
             theirScore: myScore,
-          } as unknown as import('@/integrations/supabase/types').Json,
+          } as unknown as NonNullable<import('@/integrations/supabase/types').Json>,
         }]);
       }
     }

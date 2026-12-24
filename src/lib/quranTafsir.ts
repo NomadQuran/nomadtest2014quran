@@ -12,7 +12,7 @@ export function tafsirUrl(id: number, surah: number, ayah: number): string {
 }
 
 export async function fetchTafsirEditions(signal?: AbortSignal): Promise<TafsirEdition[]> {
-  const response = await fetch(`${API}/resources/tafsirs`, { signal });
+  const response = await fetch(`${API}/resources/tafsirs`, signal ? { signal } : {});
   if (!response.ok) throw new Error('Could not load Tafsir editions');
   const data = await response.json();
   if (!Array.isArray(data.tafsirs) || !data.tafsirs.length) throw new Error('No Tafsir editions are available');
@@ -20,7 +20,7 @@ export async function fetchTafsirEditions(signal?: AbortSignal): Promise<TafsirE
 }
 
 export async function fetchTafsir(id: number, surah: number, ayah: number, signal?: AbortSignal): Promise<TafsirCommentary> {
-  const response = await fetch(tafsirUrl(id, surah, ayah), { signal });
+  const response = await fetch(tafsirUrl(id, surah, ayah), signal ? { signal } : {});
   if (!response.ok) throw new Error('Could not load this Tafsir. Please try again.');
   const data = await response.json();
   const commentary = data.tafsir;

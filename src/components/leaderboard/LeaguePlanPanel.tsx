@@ -171,7 +171,7 @@ export const LeaguePlanPanel = ({ leagueId, canManage, members }: LeaguePlanPane
               min={1}
               max={maxPace}
               step={1}
-              onValueChange={([v]) => setPace(v)}
+              onValueChange={([v]) => setPace(v!)}
             />
             <p className="text-[11px] text-muted-foreground">
               {previewDays} day{previewDays === 1 ? '' : 's'} to finish

@@ -15,7 +15,7 @@ const taps = (state: SessionState, step: Step, n: number) => {
 const finishRounds = (state: SessionState) => {
   while (!state.grading) {
     const step = steps[state.step];
-    state = advance(taps(state, step, 99), steps);
+    state = advance(taps(state, step!, 99), steps);
   }
   return state;
 };
@@ -46,12 +46,12 @@ test('each new ayah is joined to all of today\'s earlier ayahs, inside four stag
 test('a tap counts one recitation and Next does nothing until the round is full', () => {
   let state = advance(freshSession(), steps); // Prepare → Learn ayah 5
   const step = steps[state.step];
-  state = taps(state, step, 5);
+  state = taps(state, step!, 5);
   expect(state.count).toBe(5);
   expect(advance(state, steps)).toBe(state);
-  state = tapRep(state, step);
-  expect(roundDone(state, step)).toBe(true);
-  expect(tapRep(state, step).count).toBe(6); // never past the target
+  state = tapRep(state, step!);
+  expect(roundDone(state, step!)).toBe(true);
+  expect(tapRep(state, step!).count).toBe(6); // never past the target
   state = advance(state, steps);
   expect([state.round, state.count]).toEqual([1, 0]);
 });
@@ -59,8 +59,8 @@ test('a tap counts one recitation and Next does nothing until the round is full'
 test('undo takes back one tap, also across rounds', () => {
   let state = advance(freshSession(), steps);
   const step = steps[state.step];
-  state = advance(taps(state, step, 6), steps);
-  state = undoRep(state, step);
+  state = advance(taps(state, step!, 6), steps);
+  state = undoRep(state, step!);
   expect([state.round, state.count]).toEqual([0, 5]);
 });
 
@@ -68,10 +68,10 @@ test('marking appears only after the last from-memory round', () => {
   let state = advance(freshSession(), steps);
   const step = steps[state.step];
   for (let round = 0; round < 3; round++) {
-    state = advance(taps(state, step, 99), steps);
+    state = advance(taps(state, step!, 99), steps);
     expect(state.grading).toBe(false);
   }
-  state = advance(taps(state, step, 99), steps);
+  state = advance(taps(state, step!, 99), steps);
   expect(state.grading).toBe(true);
   expect(state.step).toBe(1);
 });
@@ -91,7 +91,7 @@ test('"Needed help" repeats the last from-memory round for as long as it takes',
 
 test('only the right ayahs are covered', () => {
   const at = (step: number, round: number, grading = false) =>
-    hiddenRange(steps[step], { ...freshSession(), step, round, grading }, day);
+    hiddenRange(steps[step]!, { ...freshSession(), step, round, grading }, day);
   expect(at(1, 0)).toBeNull(); // looking
   expect(at(1, 1)).toEqual({ from: 5, to: 5 }); // 6446 from memory: just this ayah
   expect(at(4, 3)).toEqual({ from: 7, to: 7 });
@@ -109,7 +109,7 @@ test('the seal is marked by the learner and a miss keeps them at the seal', () =
   state = grade(state, steps, false);
   expect([state.step, state.grading, state.tries]).toEqual([6, false, 1]);
   state = grade(advance(state, steps), steps, true);
-  expect(steps[state.step].kind).toBe('close');
+  expect(steps[state.step]!.kind).toBe('close');
 });
 
 test('tapping a word flags it and tapping again clears it', () => {

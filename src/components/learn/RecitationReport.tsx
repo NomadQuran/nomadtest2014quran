@@ -9,7 +9,7 @@ const scoreTone = (value: number) =>
   value >= 85 ? 'text-emerald-400' : value >= 60 ? 'text-amber-400' : 'text-red-400';
 
 /** Result of a recitation check: two scores, one line of advice, word details. */
-export default function RecitationReport({ expected, report, onHearReciter, onRetry }: { expected: PhonemizedAyah; report: RecitationReportData; onHearReciter?: () => void; onRetry: () => void }) {
+export default function RecitationReport({ expected, report, onHearReciter, onRetry }: { expected: PhonemizedAyah; report: RecitationReportData; onHearReciter?: (() => void) | undefined; onRetry: () => void }) {
   return (
     <section aria-label="Recitation results" className="space-y-3">
       <div className="grid grid-cols-2 gap-2">

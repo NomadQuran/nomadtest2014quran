@@ -59,9 +59,9 @@ export function collapseIds(ids: ArrayLike<number>): number[] {
     const v = ids[i];
     if (v !== prev && v !== 0) {
       const m = v === 33 ? A : v;
-      if (m >= 2 && m <= 32) out.push(m);
+      if (m! >= 2 && m! <= 32) out.push(m!);
     }
-    prev = v;
+    prev = v!;
   }
   return out;
 }
@@ -73,7 +73,7 @@ export function collapseIds(ids: ArrayLike<number>): number[] {
 export function advance(heard: number[], tokens: number[], wordOf: number[], pos: number, minScore?: number): number {
   if (!heard.length || !tokens.length) return pos;
   let start = 0;
-  while (start < tokens.length && wordOf[start] < pos - 1) start++;
+  while (start < tokens.length && wordOf[start]! < pos - 1) start++;
   const end = Math.min(tokens.length, start + 90);
   const n = heard.length, m = end - start;
   let prevRow = new Float32Array(m + 1);
@@ -81,8 +81,8 @@ export function advance(heard: number[], tokens: number[], wordOf: number[], pos
   for (let i = 1; i <= n; i++) {
     const row = new Float32Array(m + 1);
     for (let j = 1; j <= m; j++) {
-      const sub = prevRow[j - 1] + (heard[i - 1] === tokens[start + j - 1] ? 2 : -1);
-      const v = Math.max(0, sub, prevRow[j] - 1, row[j - 1] - 1);
+      const sub = prevRow[j - 1]! + (heard[i - 1] === tokens[start + j - 1] ? 2 : -1);
+      const v = Math.max(0, sub, prevRow[j]! - 1, row[j - 1]! - 1);
       row[j] = v;
       // Only trust endings near the latest audio.
       if (i >= n - 2 && v > best) { best = v; bestJ = j; }
@@ -95,7 +95,7 @@ export function advance(heard: number[], tokens: number[], wordOf: number[], pos
   let len = 0; for (const x of wordOf) if (x === w) len++;
   const need = minScore ?? Math.min(6, Math.max(3, Math.ceil(len * 1.2)));
   if (best < need) return pos;
-  return Math.max(pos, wordOf[start + bestJ - 1] + 1);
+  return Math.max(pos, wordOf[start + bestJ - 1]! + 1);
 }
 
 /** Conservative whole-word matching for hidden text: never skip an unread word.
@@ -113,10 +113,10 @@ export function confirmWords(heard: number[], words: number[][], pos: number): {
         let row = Array.from({ length: target.length + 1 }, (_, i) => i);
         for (let i = 1; i <= length; i++) {
           const next = [i];
-          for (let j = 1; j <= target.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (heard[start + i - 1] === target[j - 1] ? 0 : 1));
+          for (let j = 1; j <= target.length; j++) next[j] = Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (heard[start + i - 1] === target[j - 1] ? 0 : 1));
           row = next;
         }
-        if (row[target.length] <= tolerance) { found = start + length; break; }
+        if (row[target.length]! <= tolerance) { found = start + length; break; }
       }
     }
     if (found < 0) break;
@@ -132,10 +132,10 @@ export function confirmFrameWords(ids: readonly number[], words: number[][], pos
   for (let frame = startFrame; frame < ids.length; frame++) {
     const id = ids[frame];
     if (id !== previous && id !== 0) {
-      for (const token of collapseIds([id])) { heard.push(token); ends.push(frame + 1); }
+      for (const token of collapseIds([id!])) { heard.push(token); ends.push(frame + 1); }
     }
     previous = id;
   }
   const result = confirmWords(heard, words, pos);
-  return { position: result.position, consumedFrame: result.consumed ? ends[result.consumed - 1] : startFrame };
+  return { position: result.position, consumedFrame: (result.consumed ? ends[result.consumed - 1] : startFrame)! };
 }

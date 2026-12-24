@@ -41,7 +41,7 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Called when downloads complete so the parent count refreshes */
-  onChange?: () => void;
+  onChange?: (() => void) | undefined;
 }
 
 const PerSurahAudioDownload: React.FC<Props> = ({ open, onOpenChange, onChange }) => {

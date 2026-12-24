@@ -1,11 +1,11 @@
 import { useState, useRef, useCallback, TouchEvent } from 'react';
 
 interface SwipeConfig {
-  onSwipeLeft?: () => void;
-  onSwipeRight?: () => void;
-  onSwipeUp?: () => void;
-  onSwipeDown?: () => void;
-  threshold?: number;
+  onSwipeLeft?: (() => void) | undefined;
+  onSwipeRight?: (() => void) | undefined;
+  onSwipeUp?: (() => void) | undefined;
+  onSwipeDown?: (() => void) | undefined;
+  threshold?: number | undefined;
 }
 
 export const useSwipeGesture = ({
@@ -20,8 +20,8 @@ export const useSwipeGesture = ({
 
   const onTouchStart = useCallback((e: TouchEvent) => {
     touchStart.current = {
-      x: e.touches[0].clientX,
-      y: e.touches[0].clientY,
+      x: e.touches[0]!.clientX,
+      y: e.touches[0]!.clientY,
     };
     setSwiping(true);
   }, []);
@@ -35,8 +35,8 @@ export const useSwipeGesture = ({
     if (!touchStart.current) return;
 
     const touchEnd = {
-      x: e.changedTouches[0].clientX,
-      y: e.changedTouches[0].clientY,
+      x: e.changedTouches[0]!.clientX,
+      y: e.changedTouches[0]!.clientY,
     };
 
     const deltaX = touchEnd.x - touchStart.current.x;

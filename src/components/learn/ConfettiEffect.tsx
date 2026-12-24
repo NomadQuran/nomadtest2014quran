@@ -10,7 +10,7 @@ interface ConfettiPiece {
 
 interface ConfettiEffectProps {
   show: boolean;
-  onComplete?: () => void;
+  onComplete?: (() => void) | undefined;
 }
 
 const ConfettiEffect: React.FC<ConfettiEffectProps> = ({ show, onComplete }) => {
@@ -29,7 +29,7 @@ const ConfettiEffect: React.FC<ConfettiEffectProps> = ({ show, onComplete }) => 
       const newPieces = Array.from({ length: 20 }, (_, i) => ({
         id: i,
         x: 30 + Math.random() * 40, // Centered burst
-        color: colors[Math.floor(Math.random() * colors.length)],
+        color: colors[Math.floor(Math.random() * colors.length)]!,
         delay: Math.random() * 0.3,
         size: Math.random() * 6 + 3,
       }));
@@ -43,7 +43,8 @@ const ConfettiEffect: React.FC<ConfettiEffectProps> = ({ show, onComplete }) => 
 
       return () => clearTimeout(timer);
     }
-  }, [show, onComplete]);
+  return undefined;
+}, [show, onComplete]);
 
   const handleDismiss = () => {
     setPieces([]);

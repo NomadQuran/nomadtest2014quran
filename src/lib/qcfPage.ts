@@ -72,7 +72,7 @@ export function loadQcfLines(p: number): Promise<QcfLines> {
         for (const w of v.words ?? []) {
           // The response repeats line_number; the last one (kept by JSON.parse) is the page line.
           if (Number(w.page_number) !== p || !w.code_v2) continue;
-          (lines[Number(w.line_number)] ??= []).push({ code: w.code_v2, s, a, pos: w.position, end: w.char_type_name === 'end' });
+          (lines[Number(w.line_number)] ??= []).push({ code: w.code_v2, s: s!, a: a!, pos: w.position, end: w.char_type_name === 'end' });
         }
       }
     }
@@ -106,15 +106,15 @@ export function headerSlots(lines: QcfLines, total = 15, page = 3): Record<numbe
   for (const [ln, s] of starts) {
     const free: number[] = [];
     for (let l = ln - 1; l >= 1 && !lines[l] && !out[l]; l--) free.push(l);
-    if (s !== 1 && s !== 9 && free.length) { out[free[0]] = { kind: 'bismillah', s }; if (free[1]) out[free[1]] = { kind: 'surah-name', s }; }
-    else if (free.length) out[free[0]] = { kind: 'surah-name', s };
+    if (s !== 1 && s !== 9 && free.length) { out[free[0]!] = { kind: 'bismillah', s }; if (free[1]) out[free[1]] = { kind: 'surah-name', s }; }
+    else if (free.length) out[free[0]!] = { kind: 'surah-name', s };
   }
   // A surah starting on the next page leaves its title on this page's last lines.
   let l = total; const tail: number[] = [];
   while (l >= 1 && !lines[l] && !out[l]) tail.unshift(l--);
   if (page > 2 && tail.length && l >= 1) {
-    const last = lines[l]?.[lines[l].length - 1]; const s = last ? last.s + 1 : 0;
-    if (s >= 2 && s <= 114) { out[tail[0]] = { kind: 'surah-name', s }; if (tail[1] && s !== 9) out[tail[1]] = { kind: 'bismillah', s }; }
+    const last = lines[l]?.[lines[l]!.length - 1]; const s = last ? last.s + 1 : 0;
+    if (s >= 2 && s <= 114) { out[tail[0]!] = { kind: 'surah-name', s }; if (tail[1] && s !== 9) out[tail[1]] = { kind: 'bismillah', s }; }
   }
   return out;
 }

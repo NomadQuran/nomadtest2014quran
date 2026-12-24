@@ -50,7 +50,7 @@ export function HarakatMatrixDrill({ drill, onComplete }: DrillProps<Drill>) {
           <div key={l.letter} className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${drill.harakat.length}, minmax(0,1fr))` }}>
             {drill.harakat.map((h) => {
               const text = l.letter + MARK[h];
-              const translit = `${l.name.split(" ")[0].replace(/aa?$/, "")}${VOWEL[h]}`;
+              const translit = `${l.name.split(" ")[0]!.replace(/aa?$/, "")}${VOWEL[h]}`;
               const cellId = `${l.letter}-${h}`;
               const audioKey = l.audioKey;
               const hasAudio = !!resolveNooraniAudio(audioKey);

@@ -77,7 +77,7 @@ export const useLeagues = (userId: string | undefined) => {
       // Create the league
       const { data: league, error: leagueError } = await supabase
         .from('friend_leagues')
-        .insert({ name, description, creator_id: userId })
+        .insert({ name, ...(description !== undefined ? { description } : {}), creator_id: userId })
         .select()
         .single();
 
@@ -201,7 +201,7 @@ export const useLeagues = (userId: string | undefined) => {
         ...m,
         role: m.role as 'admin' | 'member',
         profile: profileMap.get(m.user_id) || null
-      }));
+      })) as unknown as LeagueMemberWithProfile[];
     } catch (error) {
       console.error('Error fetching league members:', error);
       return [];
@@ -301,5 +301,5 @@ function getWeekStart(): string {
   const diff = now.getDate() - day + (day === 0 ? -6 : 1);
   const monday = new Date(now.setDate(diff));
   monday.setHours(0, 0, 0, 0);
-  return monday.toISOString().split('T')[0];
+  return monday.toISOString().split('T')[0]!;
 }

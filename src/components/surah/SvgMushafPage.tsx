@@ -6,26 +6,26 @@ import { cropFromSvg, loadMushafSvg, measureAyahRects, prefetchMushafSvgs, type 
 interface Props {
   page: number;
   /** Which vector edition to load. 1421 pages carry built-in Tajweed classes. */
-  edition?: SvgEdition;
+  edition?: SvgEdition | undefined;
   onLoaded: (rects: SvgAyahRect[], crop: SvgCrop) => void;
-  onError?: () => void;
+  onError?: (() => void) | undefined;
   /** Colour letters by Tajweed rule, painted on the page's own vector letters. */
-  tajweed?: boolean;
+  tajweed?: boolean | undefined;
   /** Hide & Reveal: returns true for words that stay hidden. Ayah markers are never hidden. */
-  isWordHidden?: (surah: number, ayah: number, wordIndex: number) => boolean;
-  onWordCounts?: (counts: Record<string, number>) => void;
+  isWordHidden?: ((surah: number, ayah: number, wordIndex: number) => boolean) | undefined;
+  onWordCounts?: ((counts: Record<string, number>) => void) | undefined;
 }
 
 function applyHidden(root: HTMLElement, isHidden?: Props['isWordHidden']) {
   root.querySelectorAll<SVGGElement>('g[data-type="text"][data-aya]').forEach((g) => {
     const w = Number(g.getAttribute('data-word-index-in-ayah'));
-    const h = !!isHidden?.(Number(g.dataset.surah), Number(g.dataset.aya), w);
+    const h = !!isHidden?.(Number(g.dataset["surah"]), Number(g.dataset["aya"]), w);
     g.classList.toggle('mushaf-word-hidden', h);
     // Diacritic/dot groups that belong to the same word follow it.
   });
   // Ayah markings always stay; only the number inside hides while the ayah is hidden.
   root.querySelectorAll<SVGGElement>('g[data-type="aya-mark"][data-aya]').forEach((g) => {
-    const h = !!isHidden?.(Number(g.dataset.surah), Number(g.dataset.aya), 9999);
+    const h = !!isHidden?.(Number(g.dataset["surah"]), Number(g.dataset["aya"]), 9999);
     g.querySelectorAll<SVGGElement>('g[id^="md-number-"]').forEach((n) => n.classList.toggle('mushaf-word-hidden', h));
   });
 }
@@ -33,7 +33,7 @@ function applyHidden(root: HTMLElement, isHidden?: Props['isWordHidden']) {
 function countWords(root: SVGSVGElement) {
   const c: Record<string, number> = {};
   root.querySelectorAll<SVGGElement>('g[data-type="text"][data-aya]').forEach((g) => {
-    const k = `${Number(g.dataset.surah)}:${Number(g.dataset.aya)}`;
+    const k = `${Number(g.dataset["surah"])}:${Number(g.dataset["aya"])}`;
     const w = Number(g.getAttribute('data-word-index-in-ayah')) || 0;
     c[k] = Math.max(c[k] ?? 0, w);
   });
@@ -48,7 +48,7 @@ const bannerDoc = typeof DOMParser !== 'undefined'
 
 function innerRect(svg: SVGSVGElement) {
   const r = svg.querySelector('#md-page-inner')?.getAttribute('data-rect')?.split(',').map(Number);
-  if (r && r.length === 4 && r.every(Number.isFinite)) return { x: r[0], w: r[2] - r[0] };
+  if (r && r.length === 4 && r.every(Number.isFinite)) return { x: r[0], w: r[2]! - r[0]! };
   const vb = svg.viewBox.baseVal;
   return { x: vb.x, w: vb.width };
 }
@@ -62,7 +62,7 @@ function injectSurahBanners(svg: SVGSVGElement) {
     let b: DOMRect;
     try { b = g.getBBox(); } catch { return; }
     if (!b.width) return;
-    const h = w * (bh / bw);
+    const h = w * (bh! / bw!);
     const banner = bannerDoc.cloneNode(true) as SVGSVGElement;
     banner.setAttribute('class', 'mushaf-banner');
     banner.setAttribute('x', String(x));

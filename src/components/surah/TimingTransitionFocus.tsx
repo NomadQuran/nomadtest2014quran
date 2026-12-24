@@ -22,7 +22,7 @@ interface Props {
   keyForEndOf: (ayah: number) => string;
   onNudge: (key: string, delta: number) => void;
   onSetExact: (key: string, ms: number) => void;
-  ayahTexts?: AyahText[];
+  ayahTexts?: AyahText[] | undefined;
 }
 
 const STEPS = [5, 10, 25, 50, 100, 250];

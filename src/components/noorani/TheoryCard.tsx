@@ -20,7 +20,7 @@ interface TheoryCardProps {
 
   index: number;
 
-  audioBasePath?: string;
+  audioBasePath?: string | undefined;
 
 }
 

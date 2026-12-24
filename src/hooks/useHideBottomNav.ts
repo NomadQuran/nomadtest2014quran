@@ -7,11 +7,11 @@ import { useEffect } from 'react';
 export const useHideBottomNav = (active: boolean) => {
   useEffect(() => {
     if (!active) return;
-    const prev = document.body.dataset.hideBottomNav;
-    document.body.dataset.hideBottomNav = '1';
+    const prev = document.body.dataset["hideBottomNav"];
+    document.body.dataset["hideBottomNav"] = '1';
     return () => {
-      if (prev === undefined) delete document.body.dataset.hideBottomNav;
-      else document.body.dataset.hideBottomNav = prev;
+      if (prev === undefined) delete document.body.dataset["hideBottomNav"];
+      else document.body.dataset["hideBottomNav"] = prev;
     };
   }, [active]);
 };

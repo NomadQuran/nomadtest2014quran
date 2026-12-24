@@ -48,7 +48,7 @@ async function prefetchRangeResources(
     // explicit `cache.put`, the file would not be available offline
     // for range playback after a download.
     try {
-      const r = await fetch(chapter.audioUrl, { signal });
+      const r = await fetch(chapter.audioUrl, signal ? { signal } : {});
       if (r.ok) {
         const cache = await openAudioCache();
         if (cache) await cache.put(chapter.audioUrl, r.clone());
@@ -190,7 +190,7 @@ export interface DownloadProgress {
  */
 async function fetchAudio(url: string, signal?: AbortSignal): Promise<boolean> {
   try {
-    const r = await fetch(url, { signal });
+    const r = await fetch(url, signal ? { signal } : {});
     if (!r.ok) return false;
     // Persist into the offline cache so playback can serve it later.
     try {
@@ -507,7 +507,7 @@ export function unmarkSurahDownloaded(reciterId: string, surahNumber: number): v
 const SURAH_OFFSETS = (() => {
   const offs: number[] = [0];
   for (let i = 0; i < AYAH_COUNT_BY_SURAH.length; i++) {
-    offs.push(offs[i] + AYAH_COUNT_BY_SURAH[i]);
+    offs.push(offs[i]! + AYAH_COUNT_BY_SURAH[i]!);
   }
   return offs;
 })();

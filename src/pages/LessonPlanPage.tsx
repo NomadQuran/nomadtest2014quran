@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import {
   ArrowLeft,
   BookOpen,
@@ -591,8 +591,8 @@ const LessonPlanPage: React.FC = () => {
                 <div className="rounded-xl border border-border/40 bg-background/30 divide-y divide-border/30 overflow-hidden">
                 {list.map((p, i) => {
                   const pDays = all[i];
-                  const pDone = pDays.filter((d) => d.completed).length;
-                  const pPct = pDays.length ? Math.round((pDone / pDays.length) * 100) : 0;
+                  const pDone = pDays!.filter((d) => d.completed).length;
+                  const pPct = pDays!.length ? Math.round((pDone / pDays!.length) * 100) : 0;
                   return (
                     <button
                       key={p.surahNumber}
@@ -612,7 +612,7 @@ const LessonPlanPage: React.FC = () => {
                           <span className="bg-primary" style={{ width: `${pPct}%` }} />
                         </span>
                         <span className="block text-[10px] text-muted-foreground tabular-nums">
-                          {p.ayahsPerDay} a day · {pDone}/{pDays.length} days done
+                          {p.ayahsPerDay} a day · {pDone}/{pDays!.length} days done
                         </span>
                       </span>
                       <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -1048,7 +1048,7 @@ const LessonPlanPage: React.FC = () => {
                     min={1}
                     max={Math.min(20, maxPace)}
                     step={1}
-                    onValueChange={([v]) => setPace(v)}
+                    onValueChange={([v]) => setPace(v!)}
                   />
                   <div className="grid grid-cols-3 text-center pt-1">
                     <div><p className="text-base font-semibold text-primary tabular-nums">{pace}</p><p className="text-[10px] text-muted-foreground">Per day</p></div>

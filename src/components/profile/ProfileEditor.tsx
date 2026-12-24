@@ -25,8 +25,8 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
   // Hide global bottom nav while editor is open
   React.useEffect(() => {
     if (!open) return;
-    document.body.dataset.hideBottomNav = '1';
-    return () => { delete document.body.dataset.hideBottomNav; };
+    document.body.dataset["hideBottomNav"] = '1';
+    return () => { delete document.body.dataset["hideBottomNav"]; };
   }, [open]);
 
 
@@ -73,7 +73,7 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ open, onOpenChange }) => 
 
     // Save preset as a stable id, not the hashed bundle path.
     if (selectedAvatar) {
-      updates.avatar_url = presetStorageValue(selectedAvatar);
+      updates["avatar_url"] = presetStorageValue(selectedAvatar);
     }
 
     const { error } = await updateProfile(updates as any);

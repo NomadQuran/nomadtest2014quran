@@ -6,7 +6,7 @@ import { importAudioFile, isTooQuiet, type WavRecording } from "@/lib/audio/wavR
 
 interface Props {
   onRecording: (result: WavRecording) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 /** Pick an already-saved recording from the phone's files. */

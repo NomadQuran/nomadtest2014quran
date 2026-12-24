@@ -2,14 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { X, Play, Pause, Loader2, BookOpen, Bookmark, StickyNote, Highlighter } from 'lucide-react';
 import { surahMap } from '@/data/surahs';
 import { useAudio } from '@/context/AudioContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 interface MushafAyahSheetProps {
   verseKey: string | null;
   onClose: () => void;
-  openedAt?: number;
+  openedAt?: number | undefined;
 }
 
 interface AyahPayload {
@@ -93,7 +93,7 @@ const MushafAyahSheet: React.FC<MushafAyahSheetProps> = ({ verseKey, onClose, op
     setLoading(true);
     fetchAyahDetails(verseKey).then((d) => setData(d)).finally(() => setLoading(false));
     const [s, a] = verseKey.split(':').map(Number);
-    setBookmarked(isBookmarked(s, a));
+    setBookmarked(isBookmarked(s!, a!));
     setHighlighted(readSet(HIGHLIGHTS_KEY).has(verseKey));
   }, [verseKey]);
 

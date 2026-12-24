@@ -14,12 +14,12 @@ interface QuizModeSelectionDialogProps {
   onClose: () => void;
   onStart: (mode: GameMode, sessionSize?: number, order?: AyahOrder) => void;
   title: string;
-  subtitle?: string;
-  showSessionSlider?: boolean;
-  totalAyahs?: number;
-  sessionSize?: number;
-  onSessionSizeChange?: (size: number) => void;
-  showOrderToggle?: boolean;
+  subtitle?: string | undefined;
+  showSessionSlider?: boolean | undefined;
+  totalAyahs?: number | undefined;
+  sessionSize?: number | undefined;
+  onSessionSizeChange?: ((size: number) => void) | undefined;
+  showOrderToggle?: boolean | undefined;
 }
 
 const QuizModeSelectionDialog: React.FC<QuizModeSelectionDialogProps> = ({
@@ -75,7 +75,7 @@ const QuizModeSelectionDialog: React.FC<QuizModeSelectionDialogProps> = ({
             </div>
             <Slider
               value={[sessionSize]}
-              onValueChange={([v]) => onSessionSizeChange?.(v)}
+              onValueChange={([v]) => onSessionSizeChange?.(v!)}
               min={5}
               max={Math.max(totalAyahs, 5)}
               step={5}

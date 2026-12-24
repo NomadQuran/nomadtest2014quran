@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 interface ReciteMicProps {
   targetWord: string;
   transliteration: string;
-  audioBasePath?: string;
-  onComplete?: (score: number) => void;
+  audioBasePath?: string | undefined;
+  onComplete?: ((score: number) => void) | undefined;
 }
 
 type RecState = "idle" | "recording" | "recorded" | "playing";

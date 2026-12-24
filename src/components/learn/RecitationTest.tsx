@@ -12,11 +12,11 @@ interface RecitationTestProps {
   arabicText: string;
   surahNumber: number;
   ayahNumber: number;
-  transliteration?: string;
+  transliteration?: string | undefined;
   onCorrect: () => void;
   onIncorrect: () => void;
   onSkip: () => void;
-  useTajweed?: boolean;
+  useTajweed?: boolean | undefined;
 }
 
 const RecitationTest: React.FC<RecitationTestProps> = ({

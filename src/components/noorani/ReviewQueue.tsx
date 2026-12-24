@@ -11,7 +11,7 @@ import { DrillRenderer } from "./drills/DrillRenderer";
  * back on the app's spaced-repetition schedule, re-drilled with the same
  * exercises they were first learned with.
  */
-export function ReviewQueue({ onSelectLesson }: { onSelectLesson?: (lessonId: number) => void }) {
+export function ReviewQueue({ onSelectLesson }: { onSelectLesson?: ((lessonId: number) => void) | undefined }) {
   const [open, setOpen] = useState(false);
   const [tick, setTick] = useState(0);
   const [reviewing, setReviewing] = useState<ReviewItem | null>(null);
@@ -42,7 +42,7 @@ export function ReviewQueue({ onSelectLesson }: { onSelectLesson?: (lessonId: nu
       rule: "tajweed-color",
       waqf: "waqf",
     };
-    return drills.find((d) => d.kind === byKind[kind]) ?? drills[0] ?? null;
+    return drills.find((d) => d.kind === byKind[kind!]) ?? drills[0] ?? null;
   };
 
   if (stats.tracked === 0) return null;

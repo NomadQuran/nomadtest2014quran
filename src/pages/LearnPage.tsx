@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from '@/lib/router-compat';
 import LearnHub, { type LearnTab } from '@/components/learn/LearnHub';
 import { GraduationCap, Sparkles, ArrowRight, Flame, Zap, BookMarked, Play, Settings2, Mic, Trophy, Star, Heart, BookOpen, Droplets, Languages, Music, Clock, RotateCcw, Search, X, Swords, ChevronRight, Shapes, Type, HandHeart, Landmark, ShieldCheck } from 'lucide-react';
 import { buildTajweedForSurah, ensureColrv2TajweedForSurah } from '@/lib/tajweedOverlay';
@@ -53,7 +53,7 @@ interface LearnSession {
   surahNumber: number;
   ayahNumber: number;
   arabic: string;
-  tajweedHtml?: string;
+  tajweedHtml?: string | undefined;
   translation: string;
   transliteration: string;
 }
@@ -144,9 +144,9 @@ const LearnPage: React.FC = () => {
       showWuduCourse || showHarakatCourse || showTajweedCourse || showAyahReview ||
       showHisnCourse || showNamesCourse || showWordsCourse || showPillarsCourse || showImanCourse ||
       !!practiceMode || showSurahModeSelector || showReviewModeSelector || showModeSelector;
-    if (immersive) document.body.dataset.hideBottomNav = '1';
-    else delete document.body.dataset.hideBottomNav;
-    return () => { delete document.body.dataset.hideBottomNav; };
+    if (immersive) document.body.dataset["hideBottomNav"] = '1';
+    else delete document.body.dataset["hideBottomNav"];
+    return () => { delete document.body.dataset["hideBottomNav"]; };
   }, [
     showPopularVerses, showSurahList, showDhikrCourse, showAlphabetCourse,
     showWuduCourse, showHarakatCourse, showTajweedCourse, showAyahReview,
@@ -211,7 +211,7 @@ const LearnPage: React.FC = () => {
     return params;
   }, { replace: next !== 'courses' && tab !== 'courses' });
   const [surahFilter, setSurahFilter] = useState<'juz' | 'progress'>('juz');
-  const courses: { group: LearnTrackId; title: string; subtitle: string; badge?: string; icon: React.ComponentType<{ className?: string }>; onClick: () => void }[] = [
+  const courses: { group: LearnTrackId; title: string; subtitle: string; badge?: string | undefined; icon: React.ComponentType<{ className?: string | undefined }>; onClick: () => void }[] = [
     { group: 'foundations', title: "Noorani Qa'idah", subtitle: 'Tajweed foundations & pronunciation', badge: '17 lessons', icon: BookOpen, onClick: () => navigate('/noorani') },
     { group: 'foundations', title: 'Learn Arabic for Quran', subtitle: 'Master the alphabet with lessons & quizzes', badge: '28 letters', icon: Type, onClick: () => setShowAlphabetCourse(true) },
     { group: 'foundations', title: 'Harakat & Vowels', subtitle: 'Quranic Arabic vowel marks', icon: Languages, onClick: () => setShowHarakatCourse(true) },
@@ -269,7 +269,7 @@ const LearnPage: React.FC = () => {
     const shuffled = [...array];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
     }
     return shuffled;
   };
@@ -277,7 +277,7 @@ const LearnPage: React.FC = () => {
   // Get random quiz mode
   const getRandomQuizMode = (): QuizMode => {
     const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation'];
-    return modes[Math.floor(Math.random() * modes.length)];
+    return modes[Math.floor(Math.random() * modes.length)]!;
   };
 
   // Generate choices for multiple choice / fill blank
@@ -293,7 +293,7 @@ const LearnPage: React.FC = () => {
   const generateAyahChoices = useCallback((sessionData: LearnSession[], index: number, useTajweedChoices: boolean): { choices: QuizChoice[], correctIndex: number } => {
     const correctAyah = sessionData[index];
     const otherAyahs = sessionData.filter((ayah, i) =>
-      i !== index && `${ayah.surahNumber}:${ayah.ayahNumber}` !== `${correctAyah.surahNumber}:${correctAyah.ayahNumber}`
+      i !== index && `${ayah.surahNumber}:${ayah.ayahNumber}` !== `${correctAyah!.surahNumber}:${correctAyah!.ayahNumber}`
     );
     const taggedChoices = [
       ...shuffleArray(otherAyahs).slice(0, 3).map(ayah => ({ ayah, isCorrect: false })),
@@ -301,11 +301,11 @@ const LearnPage: React.FC = () => {
     ];
     const shuffledChoices = shuffleArray(taggedChoices);
     const choices = shuffledChoices.map(({ ayah }) => ({
-      text: useTajweedChoices && ayah.tajweedHtml ? ayah.tajweedHtml : ayah.arabic,
-      surahNumber: ayah.surahNumber,
-      ayahNumber: ayah.ayahNumber,
-      isTajweed: useTajweedChoices && !!ayah.tajweedHtml,
-      transliteration: ayah.transliteration,
+      text: useTajweedChoices && ayah!.tajweedHtml ? ayah!.tajweedHtml : ayah!.arabic,
+      surahNumber: ayah!.surahNumber,
+      ayahNumber: ayah!.ayahNumber,
+      isTajweed: useTajweedChoices && !!ayah!.tajweedHtml,
+      transliteration: ayah!.transliteration,
     }));
     return { choices, correctIndex: shuffledChoices.findIndex(choice => choice.isCorrect) };
   }, []);
@@ -321,7 +321,7 @@ const LearnPage: React.FC = () => {
     if (mode === 'choice') {
       const allTranslations = sessionData.map(s => s.translation);
       const { choices: newChoices, correctIndex } = generateChoices(
-        sessionData[index].translation,
+        sessionData[index]!.translation,
         allTranslations,
         'translation'
       );
@@ -329,7 +329,7 @@ const LearnPage: React.FC = () => {
       setCorrectChoice(correctIndex);
     } else if (mode === 'fillblank') {
       // Strip HTML tags to get plain Arabic text for word splitting
-      const plainArabic = sessionData[index].arabic.replace(/<[^>]*>/g, '');
+      const plainArabic = sessionData[index]!.arabic.replace(/<[^>]*>/g, '');
       const words = plainArabic.split(' ').filter(w => w.trim());
       // In tajweed mode, the last word is just a verse number, so hide the second-to-last word
       const wordIndexToHide = useTajweed && words.length > 2 ? words.length - 2 : words.length - 1;
@@ -344,8 +344,8 @@ const LearnPage: React.FC = () => {
             const idx = useTajweed && w.length > 2 ? w.length - 2 : w.length - 1;
             return w[idx];
           })
-          .filter(w => w && w !== hiddenWord);
-        const { choices: newChoices, correctIndex } = generateChoices(hiddenWord, otherWords, 'arabic');
+          .filter((w): w is string => !!w && w !== hiddenWord);
+        const { choices: newChoices, correctIndex } = generateChoices(hiddenWord!, otherWords, 'arabic');
         setChoices(newChoices);
         setCorrectChoice(correctIndex);
       }
@@ -415,10 +415,10 @@ const LearnPage: React.FC = () => {
         }));
         const sessionData = order === 'sequential' ? orderedData : shuffleArray(orderedData);
 
-        setSession(sessionData);
+        setSession(sessionData!);
         setCurrentIndex(0);
         setGameState(prev => ({ ...prev, streak: 0, maxStreak: 0, correct: 0, total: 0 }));
-        setupQuestion(sessionData, 0, mode);
+        setupQuestion(sessionData!, 0, mode);
       }
     } finally {
       setSessionPreparing(false);
@@ -435,7 +435,7 @@ const LearnPage: React.FC = () => {
       // Group memorized ayahs by surah for efficient fetching
       const surahGroups = memorizedAyahs.reduce((acc, p) => {
         if (!acc[p.surahNumber]) acc[p.surahNumber] = [];
-        acc[p.surahNumber].push(p.ayahNumber);
+        acc[p.surahNumber]!.push(p.ayahNumber);
         return acc;
       }, {} as Record<number, number[]>);
 
@@ -513,10 +513,10 @@ const LearnPage: React.FC = () => {
     }
     
     const current = session[currentIndex];
-    const practiceLevel = progress.find(p => p.surahNumber === current.surahNumber && p.ayahNumber === current.ayahNumber)?.level || 0;
+    const practiceLevel = progress.find(p => p.surahNumber === current!.surahNumber && p.ayahNumber === current!.ayahNumber)?.level || 0;
     // Practice only marks as learned (level 1), doesn't level up beyond that — only Ayah Review levels up retention
     if (practiceLevel < 1) {
-      updateProgress(current.surahNumber, current.ayahNumber, 1);
+      updateProgress(current!.surahNumber, current!.ayahNumber, 1);
     }
     
     setGameState(prev => ({
@@ -534,7 +534,7 @@ const LearnPage: React.FC = () => {
     // Track daily challenge progress based on quiz mode
     incrementDailyChallengeProgress(currentQuizMode as any);
     // Memorize: tracked when level goes from 0 to 1
-    const currentLevel = progress.find(p => p.surahNumber === current.surahNumber && p.ayahNumber === current.ayahNumber)?.level || 0;
+    const currentLevel = progress.find(p => p.surahNumber === current!.surahNumber && p.ayahNumber === current!.ayahNumber)?.level || 0;
     if (currentLevel === 0) {
       incrementDailyChallengeProgress('memorize');
     }
@@ -613,7 +613,7 @@ const LearnPage: React.FC = () => {
             .from('league_challenge_scores')
             .select('*')
             .eq('challenge_id', challengeId)
-            .eq('user_id', profile?.id)
+            .eq('user_id', profile?.id!)
             .maybeSingle();
 
           const newSessions = (existing?.sessions_completed || 0) + 1;
@@ -777,7 +777,7 @@ const LearnPage: React.FC = () => {
                 placeholder="Search all 114 surahs..."
                 value={surahSearch}
                 onChange={(e) => setSurahSearch(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 bg-background/30 backdrop-blur-md border border-border/40 rounded-xl text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                className="w-full pl-10 pr-10 py-2.5 bg-background/30 backdrop-blur-md border border-border/40 rounded-xl text-sm placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
               />
               {surahSearch && (
                 <button
@@ -860,23 +860,23 @@ const LearnPage: React.FC = () => {
             {!isSessionComplete ? (
               currentQuizMode === 'recitation' ? (
                 <RecitationTest
-                  key={`recitation-${session[currentIndex].surahNumber}-${session[currentIndex].ayahNumber}`}
-                  arabicText={useTajweed && session[currentIndex].tajweedHtml ? session[currentIndex].tajweedHtml! : session[currentIndex].arabic}
-                  surahNumber={session[currentIndex].surahNumber}
-                  ayahNumber={session[currentIndex].ayahNumber}
-                  transliteration={showTransliteration ? session[currentIndex].transliteration : undefined}
+                  key={`recitation-${session[currentIndex]!.surahNumber}-${session[currentIndex]!.ayahNumber}`}
+                  arabicText={useTajweed && session[currentIndex]!.tajweedHtml ? session[currentIndex]!.tajweedHtml! : session[currentIndex]!.arabic}
+                  surahNumber={session[currentIndex]!.surahNumber}
+                  ayahNumber={session[currentIndex]!.ayahNumber}
+                  transliteration={showTransliteration ? session[currentIndex]!.transliteration : undefined}
                   onCorrect={handleCorrect}
                   onIncorrect={handleIncorrect}
                   onSkip={handleIncorrect}
-                  useTajweed={useTajweed && !!session[currentIndex].tajweedHtml}
+                  useTajweed={useTajweed && !!session[currentIndex]!.tajweedHtml}
                 />
               ) : currentQuizMode === 'fillblank' ? (
                 <FillInBlankCard
-                  key={`fillblank-${session[currentIndex].surahNumber}-${session[currentIndex].ayahNumber}-${currentIndex}`}
-                  surahNumber={session[currentIndex].surahNumber}
-                  ayahNumber={session[currentIndex].ayahNumber}
-                  surahName={surahMap.get(session[currentIndex].surahNumber)?.englishName || ''}
-                  transliteration={session[currentIndex].transliteration}
+                  key={`fillblank-${session[currentIndex]!.surahNumber}-${session[currentIndex]!.ayahNumber}-${currentIndex}`}
+                  surahNumber={session[currentIndex]!.surahNumber}
+                  ayahNumber={session[currentIndex]!.ayahNumber}
+                  surahName={surahMap.get(session[currentIndex]!.surahNumber)?.englishName || ''}
+                  transliteration={session[currentIndex]!.transliteration}
                   onCorrect={handleCorrect}
                   onIncorrect={handleIncorrect}
                 />
@@ -884,18 +884,18 @@ const LearnPage: React.FC = () => {
               ) : (
                 <QuizCard
                   mode={currentQuizMode as 'flashcard' | 'audio' | 'choice' | 'fillblank'}
-                  arabicText={useTajweed && session[currentIndex].tajweedHtml ? session[currentIndex].tajweedHtml! : session[currentIndex].arabic}
-                  translation={session[currentIndex].translation}
-                  transliteration={session[currentIndex].transliteration}
-                  surahName={surahMap.get(session[currentIndex].surahNumber)?.englishName || ''}
-                  surahNumber={session[currentIndex].surahNumber}
-                  ayahNumber={session[currentIndex].ayahNumber}
+                  arabicText={useTajweed && session[currentIndex]!.tajweedHtml ? session[currentIndex]!.tajweedHtml! : session[currentIndex]!.arabic}
+                  translation={session[currentIndex]!.translation}
+                  transliteration={session[currentIndex]!.transliteration}
+                  surahName={surahMap.get(session[currentIndex]!.surahNumber)?.englishName || ''}
+                  surahNumber={session[currentIndex]!.surahNumber}
+                  ayahNumber={session[currentIndex]!.ayahNumber}
                   choices={choices}
                   correctChoice={correctChoice}
                   onCorrect={handleCorrect}
                   onIncorrect={handleIncorrect}
                   showTransliteration={showTransliteration}
-                  useTajweed={useTajweed && !!session[currentIndex].tajweedHtml}
+                  useTajweed={useTajweed && !!session[currentIndex]!.tajweedHtml}
                 />
               )
             ) : (

@@ -39,7 +39,7 @@ export interface AudioDiagnosticsSnapshot {
     currentSurah: number;
     currentAyah: number;
     lastSyncAt: number;
-  };
+  } | undefined;
 }
 
 interface AudioContextType {

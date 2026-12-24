@@ -10,7 +10,7 @@
  * review can be reopened later from the lesson plan, or retried from scratch.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "@/lib/router-compat";
 import { setRecentLessonSurah } from "@/lib/recentLessonSurah";
 import {
   AlertTriangle,
@@ -1019,7 +1019,7 @@ const LessonPlanReviewPage: React.FC = () => {
                   value={[position]}
                   max={takeLength || 1}
                   step={0.1}
-                  onValueChange={(v) => seekTo(v[0])}
+                  onValueChange={(v) => seekTo(v[0]!)}
                   className="w-full [&_[role=slider]]:bg-primary [&_[role=slider]]:border-primary-foreground [&>span:first-child]:bg-foreground/25 [&>span:first-child>span]:bg-primary"
                   aria-label="Seek recording"
                 />
@@ -1089,7 +1089,7 @@ const LessonPlanReviewPage: React.FC = () => {
                   isThisPlaying={false}
                   isThisLoading={false}
                   isCurrentAyah={false}
-                  onPlayAyah={() => undefined}
+                  onPlayAyah={async () => undefined}
                   onStopAudio={stopAudio}
                   hideActions
                   hideNumber
@@ -1235,7 +1235,7 @@ const LessonPlanReviewPage: React.FC = () => {
                   onClick={() => {
                     const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
                     const idx = speeds.indexOf(playbackRate);
-                    setPlaybackRate(speeds[(idx + 1) % speeds.length]);
+                    setPlaybackRate(speeds[(idx + 1) % speeds.length]!);
                   }}
                   aria-label={`Playback speed ${playbackRate}x`}
                 >

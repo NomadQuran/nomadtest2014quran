@@ -4,6 +4,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
+import { recitationCheck, type RecitationCheckInput, type RecitationCheckResult } from '@/lib/recitationCheck.functions';
 import { getKfgqpcSurah } from '@/lib/kfgqpcData';
 import { phonemizeAyah, type PhonemizedAyah } from '@/lib/tajweed/phonemizer';
 import { scoreRecitation, type RecitationReportData } from '@/lib/tajweed/recitationScore';
@@ -41,8 +42,7 @@ export async function checkRecitation(params: {
   if (!expected) throw new Error('Could not load the verse text for comparison.');
 
   const audioBase64 = await blobToBase64(params.audio);
-  const { data, error } = await supabase.functions.invoke('recitation-check', {
-    body: {
+  const payload = await callCheck({
       mode: 'transcribe',
       provider: params.aiKey.provider,
       model: params.aiKey.model,
@@ -50,18 +50,7 @@ export async function checkRecitation(params: {
       audioBase64,
       mimeType: params.audio.type || 'audio/wav',
       expectedText: expected.words.map((w) => w.text).join(' '),
-    },
-  });
-
-  const payload = data as { transcript?: string; error?: unknown } | null;
-  if (error || payload?.error) {
-    throw new Error(
-      messageFrom(payload?.error) ??
-        (await errorMessageFromResponse(error)) ??
-        error?.message ??
-        'The check could not be completed.',
-    );
-  }
+    }, 'The check could not be completed.');
 
   const report = scoreRecitation(expected, payload?.transcript ?? '');
   return { report, expected };
@@ -69,61 +58,28 @@ export async function checkRecitation(params: {
 
 /** Verify a key works before the learner relies on it. */
 export async function testAiKey(aiKey: StoredAiKey): Promise<void> {
-  const { data, error } = await supabase.functions.invoke('recitation-check', {
-    body: { mode: 'test', provider: aiKey.provider, model: aiKey.model, apiKey: aiKey.key },
-  });
-  const payload = data as { ok?: boolean; error?: unknown } | null;
-  if (error || payload?.error) {
-    throw new Error(
-      messageFrom(payload?.error) ??
-        (await errorMessageFromResponse(error)) ??
-        error?.message ??
-        'That key could not be verified.',
-    );
-  }
+  await callCheck({ mode: 'test', provider: aiKey.provider, model: aiKey.model, apiKey: aiKey.key }, 'That key could not be verified.');
 }
 
 /** The models this key really has access to, for the settings menu. */
 export async function listAiModels(aiKey: StoredAiKey): Promise<{ id: string; label: string }[]> {
-  const { data, error } = await supabase.functions.invoke('recitation-check', {
-    body: { mode: 'models', provider: aiKey.provider, model: aiKey.model, apiKey: aiKey.key },
-  });
-  const payload = data as { models?: { id: string; label: string }[]; error?: unknown } | null;
-  if (error || payload?.error) {
-    throw new Error(
-      messageFrom(payload?.error) ??
-        (await errorMessageFromResponse(error)) ??
-        error?.message ??
-        'Could not read the model list from your provider.',
-    );
-  }
+  const payload = await callCheck({ mode: 'models', provider: aiKey.provider, model: aiKey.model, apiKey: aiKey.key }, 'Could not read the model list from your provider.');
   return payload?.models ?? [];
 }
 
-function messageFrom(error: unknown): string | null {
-  if (!error) return null;
-  if (typeof error === 'string') return error;
-  if (typeof error === 'object') {
-    const values = Object.values(error as Record<string, unknown>).flat();
-    const first = values.find((v) => typeof v === 'string');
-    if (first) return String(first);
-  }
-  return null;
-}
-
-/**
- * On a non-2xx reply the client library hands back an error with the response
- * attached and no data, so the readable message has to be read from the body.
- */
-async function errorMessageFromResponse(error: unknown): Promise<string | null> {
-  const response = (error as { context?: Response } | null)?.context;
-  if (!(response instanceof Response)) return null;
+/** Runs the check on the server and surfaces a readable failure. */
+async function callCheck(
+  body: RecitationCheckInput,
+  fallback: string,
+): Promise<RecitationCheckResult> {
+  let payload: RecitationCheckResult;
   try {
-    const body = await response.clone().json();
-    return messageFrom((body as { error?: unknown })?.error);
-  } catch {
-    return null;
+    payload = await recitationCheck({ data: body });
+  } catch (error) {
+    throw new Error(error instanceof Error && error.message ? error.message : fallback);
   }
+  if (payload.error) throw new Error(payload.error || fallback);
+  return payload;
 }
 
 /** Save an attempt so progress over time is visible. */

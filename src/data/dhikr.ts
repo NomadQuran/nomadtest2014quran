@@ -8,7 +8,7 @@ export interface Dhikr {
   benefit: string;
   recommendedCount: number;
   category: 'tasbih' | 'morning' | 'evening' | 'general';
-  audioUrl?: string;
+  audioUrl?: string | undefined;
 }
 
 // Using EveryAyah Hisnul Muslim audio where available

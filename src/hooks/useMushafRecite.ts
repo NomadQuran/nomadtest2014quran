@@ -10,21 +10,21 @@ export function useMushafRecite(page: number, onAdvancePage: (page: number) => v
   const [seconds, setSeconds] = useState(0);
   const [activeWord, setActiveWord] = useState<MushafReciteWord>();
   const [revealedWords, setRevealedWords] = useState<Set<string>>(() => new Set());
-  const follower = useRef<TilawaFollow>();
+  const follower = useRef<TilawaFollow | undefined>(undefined);
   const generation = useRef(0);
-  const sessionPage = useRef<number>();
+  const sessionPage = useRef<number | undefined>(undefined);
   const sessionEdition = useRef(edition);
   const advancePage = useRef(onAdvancePage);
   advancePage.current = onAdvancePage;
   const words = useRef<MushafReciteWord[]>([]);
   const [wordsReady, setWordsReady] = useState(false);
   const confirmed = useRef(-1);
-  const elapsedTimer = useRef<ReturnType<typeof setInterval>>();
+  const elapsedTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
   const release = useCallback(() => {
     generation.current++;
-    sessionPage.current = undefined;
-    void follower.current?.stop(); follower.current = undefined;
+    sessionPage.current = undefined!;
+    void follower.current?.stop(); follower.current = undefined!;
     clearInterval(elapsedTimer.current);
   }, []);
   const stop = useCallback(() => { release(); setStatus('idle'); setActiveWord(undefined); }, [release]);
@@ -53,7 +53,7 @@ export function useMushafRecite(page: number, onAdvancePage: (page: number) => v
 
   const fail = useCallback((error: unknown) => {
     stop();
-    const denied = error instanceof Error && /denied|NotAllowed/i.test(`${error.name} ${(error as { reason?: string }).reason ?? ''} ${error.message}`);
+    const denied = error instanceof Error && /denied|NotAllowed/i.test(`${error.name} ${(error as { reason?: string | undefined }).reason ?? ''} ${error.message}`);
     toast.error(denied ? 'Microphone access was denied. Allow it to start Recite.' : error instanceof Error ? error.message : 'Could not start Recite. Please retry.');
   }, [stop]);
 
@@ -79,15 +79,15 @@ export function useMushafRecite(page: number, onAdvancePage: (page: number) => v
         if (generation.current !== token) return;
         setRevealedWords(previous => {
           const next = new Set(previous);
-          for (const w of target.slice(from, index + 1)) next.add(reciteWordKey(w.surah, w.ayah, w.word));
+          for (const w of target!.slice(from, index + 1)) next.add(reciteWordKey(w.surah, w.ayah, w.word));
           return next;
         });
         confirmed.current = index;
-        setActiveWord(target[index]);
+        setActiveWord(target![index]);
       }, nextPage => {
         if (generation.current !== token) return;
         sessionPage.current = nextPage;
-        words.current = pages[nextPage - 1];
+        words.current = pages[nextPage - 1]!;
         confirmed.current = -1;
         setActiveWord(undefined);
         advancePage.current(nextPage);

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { X, BookOpen, History, Bookmark, ChevronRight, RefreshCw, FolderPlus, FolderMinus, Folder, FolderOpen, MoreVertical, Pencil, Trash2, ChevronDown, Plus, ArrowUp, ArrowDown } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { surahList, surahMap } from '@/data/surahs';
@@ -43,7 +43,7 @@ interface FolderItem {
   folderId: string;
   type: 'surah' | 'ayah';
   surahNumber: number;
-  ayahNumber?: number;
+  ayahNumber?: number | undefined;
 }
 
 // --- Folder storage helpers ---
@@ -152,12 +152,12 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
   // Per-item three-dots toggle (reveals reorder arrows)
   const [itemMenuId, setItemMenuId] = useState<string | null>(null);
   // Move-to-folder state
-  const [moveItem, setMoveItem] = useState<{ type: 'surah' | 'ayah'; surahNumber: number; ayahNumber?: number } | null>(null);
+  const [moveItem, setMoveItem] = useState<{ type: 'surah' | 'ayah'; surahNumber: number; ayahNumber?: number | undefined } | null>(null);
   // Confirmation dialog for destructive bookmark actions
   const [confirmAction, setConfirmAction] = useState<null | {
     title: string;
     description: string;
-    confirmLabel?: string;
+    confirmLabel?: string | undefined;
     onConfirm: () => void;
   }>(null);
   // Bumped whenever bookmarks change so lists re-read localStorage
@@ -213,14 +213,14 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
         : today.split('-').reduce((a, b) => a + parseInt(b), 0);
       const surahIdx = seed % surahList.length;
       const surah = surahList[surahIdx];
-      const ayahNum = (seed % surah.numberOfAyahs) + 1;
+      const ayahNum = (seed % surah!.numberOfAyahs) + 1;
 
-      const kfgqpc = await getKfgqpcSurah(surah.number);
+      const kfgqpc = await getKfgqpcSurah(surah!.number);
       const arabicText = kfgqpc?.chapter?.find(a => a.verse === ayahNum)?.text || '';
 
       let translation = '';
       try {
-        const res = await fetch(`https://quranapi.pages.dev/api/${surah.number}.json`);
+        const res = await fetch(`https://quranapi.pages.dev/api/${surah!.number}.json`);
         if (res.ok) {
           const data = await res.json();
           if (data?.english && Array.isArray(data.english) && data.english[ayahNum - 1]) {
@@ -230,7 +230,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
       } catch {}
 
       const ayahData: DailyAyahData = {
-        surahNumber: surah.number,
+        surahNumber: surah!.number,
         ayahNumber: ayahNum,
         arabicText,
         translation,
@@ -247,7 +247,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
 
   // Prefetch on mount (not just when opened) so the card is ready instantly
   useEffect(() => {
-    const w = window as unknown as { requestIdleCallback?: (cb: () => void) => number };
+    const w = window as unknown as { requestIdleCallback?: ((cb: () => void) => number) | undefined };
     if (typeof w.requestIdleCallback === 'function') w.requestIdleCallback(() => loadDailyAyah());
     else setTimeout(() => loadDailyAyah(), 200);
   }, [loadDailyAyah]);
@@ -327,7 +327,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     const target = idx + dir;
     if (idx < 0 || target < 0 || target >= folders.length) return;
     const updated = [...folders];
-    [updated[idx], updated[target]] = [updated[target], updated[idx]];
+    [updated[idx], updated[target]] = [updated[target]!, updated[idx]!];
     setFolders(updated);
     saveFolders(updated);
   };
@@ -346,14 +346,14 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
       .map(({ i }) => i);
     const posInFolder = sameFolderIdx.findIndex(i => {
       const fi = folderItems[i];
-      return fi.type === type && fi.surahNumber === surahNumber && (type === 'surah' || fi.ayahNumber === ayahNumber);
+      return fi!.type === type && fi!.surahNumber === surahNumber && (type === 'surah' || fi!.ayahNumber === ayahNumber);
     });
     const targetPos = posInFolder + dir;
     if (posInFolder < 0 || targetPos < 0 || targetPos >= sameFolderIdx.length) return;
     const a = sameFolderIdx[posInFolder];
     const b = sameFolderIdx[targetPos];
     const updated = [...folderItems];
-    [updated[a], updated[b]] = [updated[b], updated[a]];
+    [updated[a!], updated[b!]] = [updated[b!]!, updated[a!]!];
     setFolderItems(updated);
     saveFolderItems(updated);
   };
@@ -442,7 +442,7 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
     toast.info('Folder deleted');
   };
 
-  const handleMoveToFolder = (folderId: string, directItem?: { type: 'surah' | 'ayah'; surahNumber: number; ayahNumber?: number }) => {
+  const handleMoveToFolder = (folderId: string, directItem?: { type: 'surah' | 'ayah'; surahNumber: number; ayahNumber?: number | undefined }) => {
     const item = directItem || moveItem;
     if (!item) return;
     // Remove from any existing folder
@@ -590,9 +590,9 @@ const NomadMenu: React.FC<NomadMenuProps> = ({ open, onClose }) => {
               if (folders.length === 0) {
                 setShowCreateFolder(true);
               } else if (folders.length === 1) {
-                handleMoveToFolder(folders[0].id, { type, surahNumber, ayahNumber });
+                handleMoveToFolder(folders[0]!.id, { type, surahNumber, ayahNumber });
               } else {
-                setMoveItem({ type, surahNumber, ayahNumber });
+                setMoveItem(({ type, surahNumber, ayahNumber })!);
               }
             }}
             className="p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"

@@ -18,20 +18,20 @@ const MODES: { id: PlayMode; title: string; desc: string }[] = [
 interface Props {
   open: boolean;
   onClose: () => void;
-  mode?: PlayMode;
-  onMode?: (m: PlayMode) => void;
+  mode?: PlayMode | undefined;
+  onMode?: ((m: PlayMode) => void) | undefined;
   delayIdx: number;
   onDelay: (i: number) => void;
   /** Extra content shown above recite-along (e.g. playlist toggles). */
-  extra?: React.ReactNode;
-  reciteNote?: string;
+  extra?: React.ReactNode | undefined;
+  reciteNote?: string | undefined;
 }
 
 export function PlaybackOptionsSheet({ open, onClose, mode, onMode, delayIdx, onDelay, extra, reciteNote }: Props) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[150] flex items-end justify-center p-3 pointer-events-auto" onClick={onClose}>
-      <div className="absolute inset-0 bg-background/30 backdrop-blur-sm animate-fade-in" />
+      <div className="absolute inset-0 bg-background/30 backdrop-blur-xs animate-fade-in" />
       <div className="relative w-full max-w-xl animate-scale-in" style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }} onClick={(e) => e.stopPropagation()}>
       <div className="flex justify-end mb-2">
         <button onClick={onClose} aria-label="Close" className="h-10 w-10 rounded-full flex items-center justify-center border border-border/30 bg-card/60 backdrop-blur-2xl shadow-lg text-foreground">

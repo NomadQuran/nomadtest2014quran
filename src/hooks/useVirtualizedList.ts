@@ -13,10 +13,10 @@ export function useVirtualizedList({
   enabled = true,
 }: {
   itemCount: number;
-  estimatedItemHeight?: number;
-  overscan?: number;
-  threshold?: number;
-  enabled?: boolean;
+  estimatedItemHeight?: number | undefined;
+  overscan?: number | undefined;
+  threshold?: number | undefined;
+  enabled?: boolean | undefined;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [visibleRange, setVisibleRange] = useState({ start: 0, end: Math.min(20, itemCount) });

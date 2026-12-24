@@ -7,12 +7,12 @@ import type { NooraniAudioRef } from "@/data/nooraniAudioTypes";
 
 interface TajweedTextProps {
   /** Curriculum audio key — resolves to the Qur'anic word range to colour. */
-  audioKey?: string | null;
+  audioKey?: string | null | undefined;
   /** Explicit Qur'anic reference, when there is no audio key. */
-  reference?: NooraniAudioRef | null;
+  reference?: NooraniAudioRef | null | undefined;
   /** Plain Arabic shown only while the colour font is still resolving. */
   fallback: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 /**

@@ -9,7 +9,7 @@ import { recordReviewAnswer } from "@/lib/nooraniReview";
 
 interface QaidaLessonTestProps {
   lessonId: number;
-  onComplete?: (score: number) => void;
+  onComplete?: ((score: number) => void) | undefined;
 }
 
 const ROUND_COUNT = 5;
@@ -30,8 +30,8 @@ export function QaidaLessonTest({ lessonId, onComplete }: QaidaLessonTestProps) 
   const choices = useMemo(() => {
     if (targetIndex < 0) return [];
     const target = cells[targetIndex];
-    const samePage = cells.filter((item) => item.page === target.page && item.cell !== target.cell);
-    return [target, ...samePage.slice(0, 3)].sort((a, b) => cellKey(a.page, a.cell).localeCompare(cellKey(b.page, b.cell)));
+    const samePage = cells.filter((item) => item.page === target!.page && item.cell !== target!.cell);
+    return [target, ...samePage.slice(0, 3)].sort((a, b) => cellKey(a!.page, a!.cell).localeCompare(cellKey(b!.page, b!.cell)));
   }, [cells, targetIndex]);
 
   const target = targetIndex >= 0 ? cells[targetIndex] : null;
@@ -101,7 +101,7 @@ export function QaidaLessonTest({ lessonId, onComplete }: QaidaLessonTestProps) 
       <div className="relative w-full overflow-hidden rounded-lg bg-background/30">
         <img src={currentPage?.imageUrl} alt={`Qa'idah page ${target.page}`} className="block w-full h-auto pointer-events-none" />
         {choices.map((choice) => {
-          const key = cellKey(choice.page, choice.cell);
+          const key = cellKey(choice!.page, choice!.cell);
           const isTarget = key === targetKey;
           const isChosen = key === answered;
           const correctChoice = !!answered && isTarget;
@@ -111,15 +111,15 @@ export function QaidaLessonTest({ lessonId, onComplete }: QaidaLessonTestProps) 
               type="button"
               variant="ghost"
               size="icon"
-              aria-label={`Row ${choice.cell.row}, cell ${choice.cell.col}`}
-              onClick={() => answer(choice)}
+              aria-label={`Row ${choice!.cell.row}, cell ${choice!.cell.col}`}
+              onClick={() => answer(choice!)}
               className={cn(
                 "absolute rounded-[3px] border-2 p-0 h-auto w-auto",
                 !answered && "border-primary/30 hover:bg-primary/15",
                 answered && correctChoice && "border-emerald-400 bg-emerald-400/25",
                 answered && isChosen && !isTarget && "border-destructive bg-destructive/20",
               )}
-              style={{ left: `${choice.cell.x}%`, top: `${choice.cell.y}%`, width: `${choice.cell.width}%`, height: `${choice.cell.height}%` }}
+              style={{ left: `${choice!.cell.x}%`, top: `${choice!.cell.y}%`, width: `${choice!.cell.width}%`, height: `${choice!.cell.height}%` }}
             />
           );
         })}

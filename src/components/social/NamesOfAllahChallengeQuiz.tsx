@@ -29,8 +29,8 @@ const NamesOfAllahChallengeQuiz: React.FC<NamesOfAllahChallengeQuizProps> = ({
   const hasSetup = useRef(false);
 
   useEffect(() => {
-    document.body.dataset.hideBottomNav = '1';
-    return () => { delete document.body.dataset.hideBottomNav; };
+    document.body.dataset["hideBottomNav"] = '1';
+    return () => { delete document.body.dataset["hideBottomNav"]; };
   }, []);
 
   useEffect(() => {
@@ -49,7 +49,7 @@ const NamesOfAllahChallengeQuiz: React.FC<NamesOfAllahChallengeQuizProps> = ({
     const type = Math.random() > 0.5 ? 'meaning' : 'arabic';
 
     const others = namesOfAllah
-      .filter(n => n.id !== correct.id)
+      .filter(n => n.id !== correct!.id)
       .sort(() => Math.random() - 0.5)
       .slice(0, 3);
 
@@ -57,12 +57,12 @@ const NamesOfAllahChallengeQuiz: React.FC<NamesOfAllahChallengeQuizProps> = ({
     if (type === 'meaning') {
       tagged = [
         ...others.map(n => ({ label: n.meaning, isCorrect: false })),
-        { label: correct.meaning, isCorrect: true },
+        { label: correct!.meaning, isCorrect: true },
       ];
     } else {
       tagged = [
         ...others.map(n => ({ label: n.transliteration, isCorrect: false })),
-        { label: correct.transliteration, isCorrect: true },
+        { label: correct!.transliteration, isCorrect: true },
       ];
     }
 
@@ -76,7 +76,7 @@ const NamesOfAllahChallengeQuiz: React.FC<NamesOfAllahChallengeQuizProps> = ({
     setSelectedChoice(index);
     setShowResult(true);
 
-    const isCorrect = choices[index].isCorrect;
+    const isCorrect = choices[index]!.isCorrect;
     if (isCorrect) setScore(prev => prev + 1);
 
     setTimeout(() => {

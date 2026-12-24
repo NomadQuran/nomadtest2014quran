@@ -85,7 +85,7 @@ const FontSizeSelector: React.FC = () => {
         </div>
         <Slider
           value={[arabicFontSize]}
-          onValueChange={([v]) => setArabicFontSize(v)}
+          onValueChange={([v]) => setArabicFontSize(v!)}
           min={0.6}
           max={1.6}
           step={0.05}
@@ -113,7 +113,7 @@ const FontSizeSelector: React.FC = () => {
         </div>
         <Slider
           value={[tajweedFontSize]}
-          onValueChange={([v]) => setTajweedFontSize(v)}
+          onValueChange={([v]) => setTajweedFontSize(v!)}
           min={0.6}
           max={1.6}
           step={0.05}

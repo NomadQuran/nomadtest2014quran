@@ -3,24 +3,24 @@ import { ArrowLeft, Play, Pause, X, RotateCcw, ChevronLeft, ChevronRight, SkipBa
 import { cn } from '@/lib/utils';
 
 interface RangePlaybackHeaderProps {
-  surahName?: string;
+  surahName?: string | undefined;
   currentAyah: number;
   startAyah: number;
   endAyah: number;
   isPlaying: boolean;
   isLoading: boolean;
   isLooping: boolean;
-  repeatInfo?: string;
-  canPrevSurah?: boolean;
-  canNextSurah?: boolean;
+  repeatInfo?: string | undefined;
+  canPrevSurah?: boolean | undefined;
+  canNextSurah?: boolean | undefined;
   onPause: () => void;
   onResume: () => void;
   onStop: () => void;
   onBack: () => void;
-  onPrevAyah?: () => void;
-  onNextAyah?: () => void;
-  onPrevSurah?: () => void;
-  onNextSurah?: () => void;
+  onPrevAyah?: (() => void) | undefined;
+  onNextAyah?: (() => void) | undefined;
+  onPrevSurah?: (() => void) | undefined;
+  onNextSurah?: (() => void) | undefined;
 }
 
 const btn = 'h-10 w-10 rounded-full flex items-center justify-center shrink-0 text-foreground active:scale-95 transition-transform disabled:opacity-35';

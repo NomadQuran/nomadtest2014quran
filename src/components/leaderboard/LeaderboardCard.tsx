@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 
 interface LeaderboardCardProps {
   stats: UserStats;
-  rank?: number;
+  rank?: number | undefined;
 }
 
 const LeaderboardCard: React.FC<LeaderboardCardProps> = ({ stats, rank }) => {

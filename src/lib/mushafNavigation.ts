@@ -16,7 +16,7 @@ export function pageForVerse(surah: number, ayah = 1, type?: MushafType): number
 
 export function sortedChapters(chapters: readonly SurahInfo[], order: ChapterSort): SurahInfo[] {
   return [...chapters].sort((a, b) => order === 'revelation'
-    ? REVELATION_ORDER[a.number] - REVELATION_ORDER[b.number]
+    ? REVELATION_ORDER[a.number]! - REVELATION_ORDER[b.number]!
     : order === 'descending' ? b.number - a.number : a.number - b.number);
 }
 

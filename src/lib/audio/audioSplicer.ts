@@ -38,20 +38,20 @@ const toMono = (buffer: AudioBuffer): Float32Array => {
   const out = new Float32Array(buffer.length);
   for (let c = 0; c < buffer.numberOfChannels; c += 1) {
     const data = buffer.getChannelData(c);
-    for (let i = 0; i < out.length; i += 1) out[i] += data[i];
+    for (let i = 0; i < out.length; i += 1) out[i]! += data[i]!;
   }
-  for (let i = 0; i < out.length; i += 1) out[i] /= buffer.numberOfChannels;
+  for (let i = 0; i < out.length; i += 1) out[i]! /= buffer.numberOfChannels;
   return out;
 };
 
 const fadeIn = (samples: Float32Array, count: number) => {
   const n = Math.min(count, samples.length);
-  for (let i = 0; i < n; i += 1) samples[i] *= i / n;
+  for (let i = 0; i < n; i += 1) samples[i]! *= i / n;
 };
 
 const fadeOut = (samples: Float32Array, count: number) => {
   const n = Math.min(count, samples.length);
-  for (let i = 0; i < n; i += 1) samples[samples.length - 1 - i] *= i / n;
+  for (let i = 0; i < n; i += 1) samples[samples.length - 1 - i]! *= i / n;
 };
 
 function encodeWav(samples: Float32Array, rate: number): Blob {
@@ -75,7 +75,7 @@ function encodeWav(samples: Float32Array, rate: number): Blob {
   view.setUint32(40, samples.length * 2, true);
   let offset = 44;
   for (let i = 0; i < samples.length; i += 1) {
-    const clamped = Math.max(-1, Math.min(1, samples[i]));
+    const clamped = Math.max(-1, Math.min(1, samples[i]!));
     view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
     offset += 2;
   }

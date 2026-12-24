@@ -9,11 +9,11 @@ import { triggerHaptic } from '@/hooks/useHapticFeedback';
 
 interface LetterTracingCanvasProps {
   letter: ArabicLetter;
-  onComplete?: () => void;
-  onNext?: () => void;
-  onPrevious?: () => void;
-  hasNext?: boolean;
-  hasPrevious?: boolean;
+  onComplete?: (() => void) | undefined;
+  onNext?: (() => void) | undefined;
+  onPrevious?: (() => void) | undefined;
+  hasNext?: boolean | undefined;
+  hasPrevious?: boolean | undefined;
 }
 
 const LetterTracingCanvas: React.FC<LetterTracingCanvasProps> = ({

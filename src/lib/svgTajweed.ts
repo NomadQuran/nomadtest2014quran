@@ -35,7 +35,7 @@ export function parseTajweedVerse(html: string): Cluster[][] {
     if (/\s/.test(c)) { if (cur.length) words.push(cur); cur = []; continue; }
     if (MARK.test(c) && cur.length) {
       const last = cur[cur.length - 1];
-      if (!last.rule && r) last.rule = r;
+      if (!last!.rule && r) last!.rule = r;
       continue;
     }
     cur.push({ base: c, rule: r });
@@ -69,7 +69,7 @@ export function matchRules(ligatureTexts: string[], clusters: Cluster[]): (strin
   return ligatureTexts.map((t) => {
     const want = norm(t);
     for (let k = i; k < Math.min(clusters.length, i + 4); k++) {
-      if (norm(clusters[k].base) === want) { i = k + 1; return clusters[k].rule; }
+      if (norm(clusters[k]!.base) === want) { i = k + 1; return clusters[k]!.rule; }
     }
     const c = clusters[i];
     i += 1;

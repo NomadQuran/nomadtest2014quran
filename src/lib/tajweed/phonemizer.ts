@@ -38,7 +38,7 @@ export interface TajweedRuleInfo {
   /** Plain-language description shown to learners. */
   hint: string;
   /** How many counts the sound is held, when the rule is a length rule. */
-  counts?: number;
+  counts?: number | undefined;
 }
 
 export const TAJWEED_RULES: Record<TajweedRuleId, TajweedRuleInfo> = {
@@ -185,14 +185,14 @@ function tokenize(text: string): { units: Unit[]; words: string[] } {
     const chars = Array.from(word);
     for (let i = 0; i < chars.length; i++) {
       const ch = chars[i];
-      if (!isLetter(ch)) continue;
+      if (!isLetter(ch!)) continue;
       const marks: string[] = [];
       let j = i + 1;
-      while (j < chars.length && (isDiacritic(chars[j]) || !isLetter(chars[j]))) {
-        if (isDiacritic(chars[j])) marks.push(chars[j]);
+      while (j < chars.length && (isDiacritic(chars[j]!) || !isLetter(chars[j]!))) {
+        if (isDiacritic(chars[j]!)) marks.push(chars[j]!);
         j++;
       }
-      units.push({ letter: ch, marks, wordIndex });
+      units.push({ letter: ch!, marks, wordIndex });
       i = j - 1;
     }
   });
@@ -239,13 +239,13 @@ function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
     const u = units[i];
     const next = units[i + 1];
     const prev = units[i - 1];
-    const w = u.wordIndex;
+    const w = u!.wordIndex;
     const isLastOfAyah = i === units.length - 1;
     const isWordEnd = !next || next.wordIndex !== w;
 
     // Consonant already merged into the previous letter: only its vowel remains.
     if (merged.has(i)) {
-      const v = vowelOf(u);
+      const v = vowelOf(u!);
       if (v) push(w, v);
       if (isLastOfAyah) push(w, '#', ['waqf']);
       continue;
@@ -253,13 +253,13 @@ function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
 
     /* Long vowels: alif / waw / yaa acting as madd letters ------------- */
     const isMaddAlif =
-      (u.letter === ALIF || u.letter === '\u0671' || u.letter === ALIF_MAQSURA) &&
-      !vowelOf(u) && prev && vowelOf(prev) === 'a';
+      (u!.letter === ALIF || u!.letter === '\u0671' || u!.letter === ALIF_MAQSURA) &&
+      !vowelOf(u!) && prev && vowelOf(prev) === 'a';
     const isDaggerAlif = prev && hasMark(prev, HARAKAT.DAGGER_ALIF);
-    const isMaddWaw = u.letter === '\u0648' && isSilent(u) && prev && vowelOf(prev) === 'u';
+    const isMaddWaw = u!.letter === '\u0648' && isSilent(u!) && prev && vowelOf(prev) === 'u';
     const isMaddYaa =
-      (u.letter === '\u064A' || u.letter === ALIF_MAQSURA) &&
-      isSilent(u) && prev && vowelOf(prev) === 'i';
+      (u!.letter === '\u064A' || u!.letter === ALIF_MAQSURA) &&
+      isSilent(u!) && prev && vowelOf(prev) === 'i';
 
     if (isMaddAlif || isMaddWaw || isMaddYaa) {
       const base = isMaddAlif ? 'ā' : isMaddWaw ? 'ū' : 'ī';
@@ -270,7 +270,7 @@ function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
       const followsHamzaNextWord = next && next.wordIndex !== w && 'ʔ' === CONSONANTS[next.letter as keyof typeof CONSONANTS];
       const followsSukunOrShadda = next && (isSilent(next) || hasMark(next, HARAKAT.SHADDA));
 
-      if (hasMark(u, HARAKAT.MADDAH) || (followsSukunOrShadda && next && next.wordIndex === w)) {
+      if (hasMark(u!, HARAKAT.MADDAH) || (followsSukunOrShadda && next && next.wordIndex === w)) {
         symbol = `${base}6`;
         rules.push('madd_lazim');
       } else if (followsHamzaSameWord) {
@@ -287,20 +287,20 @@ function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
     }
 
     // A bare alif with no preceding fatha (e.g. alif waṣl) is silent.
-    if (ALIF_FORMS.has(u.letter) && !vowelOf(u)) continue;
+    if (ALIF_FORMS.has(u!.letter) && !vowelOf(u!)) continue;
 
     /* The consonant itself --------------------------------------------- */
-    const base = CONSONANTS[u.letter as keyof typeof CONSONANTS] ?? '';
+    const base = CONSONANTS[u!.letter as keyof typeof CONSONANTS] ?? '';
     if (!base) continue;
 
     const rules: TajweedRuleId[] = [];
-    const doubled = hasMark(u, HARAKAT.SHADDA);
+    const doubled = hasMark(u!, HARAKAT.SHADDA);
     let symbol = doubled ? `${base}ː` : base;
 
-    if (TAFKHEEM_LETTERS.has(u.letter)) rules.push('tafkheem');
+    if (TAFKHEEM_LETTERS.has(u!.letter)) rules.push('tafkheem');
 
     /* Definite-article lām --------------------------------------------- */
-    if (u.letter === '\u0644' && prev && ALIF_FORMS.has(prev.letter) && !vowelOf(prev) && next) {
+    if (u!.letter === '\u0644' && prev && ALIF_FORMS.has(prev.letter) && !vowelOf(prev) && next) {
       if (SUN_LETTERS.has(next.letter)) {
         rules.push('lam_shamsiyyah');
         continue; // silent lām, the next letter carries the stress
@@ -309,18 +309,18 @@ function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
     }
 
     /* Ghunnah on doubled nūn / mīm ------------------------------------- */
-    if (doubled && (u.letter === '\u0646' || u.letter === '\u0645')) {
+    if (doubled && (u!.letter === '\u0646' || u!.letter === '\u0645')) {
       rules.push('ghunnah');
-      symbol = u.letter === '\u0646' ? 'ñ' : 'm̃';
+      symbol = u!.letter === '\u0646' ? 'ñ' : 'm̃';
       push(w, symbol, rules);
-      const v = vowelOf(u);
+      const v = vowelOf(u!);
       if (v) push(w, v);
       continue;
     }
 
     /* Nūn sākinah and tanwīn ------------------------------------------- */
-    const tanween = tanweenOf(u);
-    const nunSakin = u.letter === '\u0646' && isSilent(u) && !doubled;
+    const tanween = tanweenOf(u!);
+    const nunSakin = u!.letter === '\u0646' && isSilent(u!) && !doubled;
     const nasalSource = nunSakin || !!tanween;
 
     if (nasalSource) {
@@ -347,7 +347,7 @@ function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
       }
       if (IDGHAM_NO_GHUNNAH_LETTERS.has(target)) {
         // fully merged, no nasal residue
-        if (perWord[w].length) perWord[w][perWord[w].length - 1].rules.push('idgham_no_ghunnah');
+        if (perWord[w]!.length) perWord[w]![perWord[w]!.length - 1]!.rules.push('idgham_no_ghunnah');
         continue;
       }
       if (IKHFA_LETTERS.has(target)) {
@@ -363,7 +363,7 @@ function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
     }
 
     /* Mīm sākinah ------------------------------------------------------ */
-    if (u.letter === '\u0645' && isSilent(u) && next) {
+    if (u!.letter === '\u0645' && isSilent(u!) && next) {
       if (next.letter === '\u0628') {
         push(w, 'm̃', ['ikhfa_shafawi']);
         continue;
@@ -375,7 +375,7 @@ function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
     }
 
     /* Identical letters meeting across a boundary ---------------------- */
-    if (isSilent(u) && next && next.letter === u.letter && !QALQALAH_LETTERS.has(u.letter)) {
+    if (isSilent(u!) && next && next.letter === u!.letter && !QALQALAH_LETTERS.has(u!.letter)) {
       rules.push('idgham_mutamathilayn');
       push(w, `${base}ː`, rules);
       merged.add(i + 1); // the second letter is absorbed; only its vowel is left
@@ -383,30 +383,30 @@ function phonemizeUnits(units: Unit[], words: string[]): PhonemizedWord[] {
     }
 
     /* Qalqalah --------------------------------------------------------- */
-    if (QALQALAH_LETTERS.has(u.letter) && (isSilent(u) || (isWordEnd && isLastOfAyah))) {
+    if (QALQALAH_LETTERS.has(u!.letter) && (isSilent(u!) || (isWordEnd && isLastOfAyah))) {
       rules.push('qalqalah');
       push(w, symbol, rules);
       push(w, 'Q', ['qalqalah']);
       continue;
     }
 
-    push(w, emphatic(symbol, u.letter), rules);
+    push(w, emphatic(symbol, u!.letter), rules);
 
     /* The vowel riding on this consonant ------------------------------- */
-    const v = vowelOf(u);
+    const v = vowelOf(u!);
     if (v && !tanween) {
       const followedByMadd =
         next &&
         next.wordIndex === w &&
-        ((v === 'a' && (next.letter === ALIF || hasMark(u, HARAKAT.DAGGER_ALIF))) ||
+        ((v === 'a' && (next.letter === ALIF || hasMark(u!, HARAKAT.DAGGER_ALIF))) ||
           (v === 'u' && next.letter === '\u0648' && isSilent(next)) ||
           (v === 'i' && next.letter === '\u064A' && isSilent(next)));
       if (!followedByMadd) push(w, v);
     }
-    if (hasMark(u, HARAKAT.DAGGER_ALIF) && !isDaggerAlif) push(w, 'ā', ['madd_tabee']);
+    if (hasMark(u!, HARAKAT.DAGGER_ALIF) && !isDaggerAlif) push(w, 'ā', ['madd_tabee']);
 
     /* Waqf marks ------------------------------------------------------- */
-    if (u.marks.some((m) => WAQF_MARKS.has(m))) push(w, '·', ['waqf']);
+    if (u!.marks.some((m) => WAQF_MARKS.has(m))) push(w, '·', ['waqf']);
     if (isLastOfAyah) push(w, '#', ['waqf']);
   }
 

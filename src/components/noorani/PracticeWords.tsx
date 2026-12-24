@@ -18,7 +18,7 @@ interface PracticeWordsProps {
 
   words: PracticeWord[];
 
-  audioBasePath?: string;
+  audioBasePath?: string | undefined;
 
 }
 

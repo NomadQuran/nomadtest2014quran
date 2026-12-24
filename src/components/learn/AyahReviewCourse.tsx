@@ -57,7 +57,7 @@ interface AyahData {
   surahNumber: number;
   ayahNumber: number;
   arabic: string;
-  tajweedHtml?: string;
+  tajweedHtml?: string | undefined;
   translation: string;
   transliteration: string;
   progress: MemorizationProgress;
@@ -68,9 +68,9 @@ type QuizMode = 'flashcard' | 'audio' | 'choice' | 'fillblank' | 'recitation';
 
 interface AyahReviewCourseProps {
   onClose: () => void;
-  onXPGain?: (xp: number) => void;
-  gameMode?: GameMode;
-  sessionLimit?: number;
+  onXPGain?: ((xp: number) => void) | undefined;
+  gameMode?: GameMode | undefined;
+  sessionLimit?: number | undefined;
 }
 
 const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, gameMode = 'mixed', sessionLimit = 5 }) => {
@@ -82,7 +82,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
   const getEffectiveMode = useCallback((): QuizMode => {
     if (gameMode === 'mixed') {
       const modes: QuizMode[] = ['flashcard', 'audio', 'choice', 'fillblank', 'recitation'];
-      return modes[Math.floor(Math.random() * modes.length)];
+      return modes[Math.floor(Math.random() * modes.length)]!;
     }
     if (gameMode === 'recitation') return 'recitation';
     return gameMode as QuizMode;
@@ -131,7 +131,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
       // Group by surah for efficient fetching
       const surahGroups = ayahsDueForReview.reduce((acc, p) => {
         if (!acc[p.surahNumber]) acc[p.surahNumber] = [];
-        acc[p.surahNumber].push(p);
+        acc[p.surahNumber]!.push(p);
         return acc;
       }, {} as Record<number, MemorizationProgress[]>);
 
@@ -204,7 +204,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     const shuffled = [...array];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
     }
     return shuffled;
   };
@@ -224,7 +224,7 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
   const generateAyahChoices = (queueData: AyahData[], index: number, useTajweedChoices: boolean): { choices: QuizChoice[], correctIndex: number } => {
     const correctAyah = queueData[index];
     const otherAyahs = queueData.filter((ayah, i) =>
-      i !== index && `${ayah.surahNumber}:${ayah.ayahNumber}` !== `${correctAyah.surahNumber}:${correctAyah.ayahNumber}`
+      i !== index && `${ayah.surahNumber}:${ayah.ayahNumber}` !== `${correctAyah!.surahNumber}:${correctAyah!.ayahNumber}`
     );
     const tagged = [
       ...shuffleArray(otherAyahs).slice(0, 3).map(ayah => ({ ayah, isCorrect: false })),
@@ -232,11 +232,11 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     ];
     const shuffled = shuffleArray(tagged);
     const choices = shuffled.map(({ ayah }) => ({
-      text: useTajweedChoices && ayah.tajweedHtml ? ayah.tajweedHtml : ayah.arabic,
-      surahNumber: ayah.surahNumber,
-      ayahNumber: ayah.ayahNumber,
-      isTajweed: useTajweedChoices && !!ayah.tajweedHtml,
-      transliteration: ayah.transliteration,
+      text: useTajweedChoices && ayah!.tajweedHtml ? ayah!.tajweedHtml : ayah!.arabic,
+      surahNumber: ayah!.surahNumber,
+      ayahNumber: ayah!.ayahNumber,
+      isTajweed: useTajweedChoices && !!ayah!.tajweedHtml,
+      transliteration: ayah!.transliteration,
     }));
     return { choices, correctIndex: shuffled.findIndex(choice => choice.isCorrect) };
   };
@@ -251,13 +251,13 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
     if (mode === 'choice') {
       const allTranslations = queueData.map(s => s.translation);
       const { choices: newChoices, correctIndex } = generateChoices(
-        queueData[index].translation,
+        queueData[index]!.translation,
         allTranslations
       );
       setChoices(newChoices);
       setCorrectChoice(correctIndex);
     } else if (mode === 'fillblank') {
-      const plainArabic = queueData[index].arabic.replace(/<[^>]*>/g, '');
+      const plainArabic = queueData[index]!.arabic.replace(/<[^>]*>/g, '');
       const words = plainArabic.split(' ').filter(w => w.trim());
       const wordIndexToHide = useTajweed && words.length > 2 ? words.length - 2 : words.length - 1;
       if (words.length > 1) {
@@ -270,8 +270,8 @@ const AyahReviewCourse: React.FC<AyahReviewCourseProps> = ({ onClose, onXPGain, 
             const idx = useTajweed && w.length > 2 ? w.length - 2 : w.length - 1;
             return w[idx];
           })
-          .filter(w => w && w !== hiddenWord);
-        const { choices: newChoices, correctIndex } = generateChoices(hiddenWord, otherWords);
+          .filter((w): w is string => !!w && w !== hiddenWord);
+        const { choices: newChoices, correctIndex } = generateChoices(hiddenWord!, otherWords);
         setChoices(newChoices);
         setCorrectChoice(correctIndex);
       }

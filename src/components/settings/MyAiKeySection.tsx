@@ -30,7 +30,7 @@ const MyAiKeySection: React.FC = () => {
   const { user } = useProfile();
   const [saved, setSaved] = useState<StoredAiKey | null>(null);
   const [provider, setProvider] = useState<AiProvider>('google');
-  const [model, setModel] = useState(AI_PROVIDERS.google.models[0].id);
+  const [model, setModel] = useState(AI_PROVIDERS.google.models[0]!.id);
   const [keyInput, setKeyInput] = useState('');
   const [syncToAccount, setSyncToAccount] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -75,7 +75,7 @@ const MyAiKeySection: React.FC = () => {
 
   const selectProvider = (next: AiProvider) => {
     setProvider(next);
-    setModel(AI_PROVIDERS[next].models[0].id);
+    setModel(AI_PROVIDERS[next].models[0]!.id);
   };
 
   const handleSave = async () => {
@@ -227,7 +227,7 @@ const MyAiKeySection: React.FC = () => {
           <p className="text-[11px] text-muted-foreground">Or type another model name from your provider</p>
           <Input
             value={modelChoices.some((m) => m.id === model) ? '' : model}
-            placeholder={modelChoices[0]?.id ?? info.models[0].id}
+            placeholder={modelChoices[0]?.id ?? info.models[0]!.id}
             onChange={(event) => handleModelChange(event.target.value.trim())}
             autoComplete="off"
             spellCheck={false}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from '@/lib/router-compat';
 import { Helmet } from 'react-helmet-async';
 import { Info, ChevronLeft, ChevronRight, Maximize2, Play, ArrowUp, BookOpen, Timer } from 'lucide-react';
 import Header from '@/components/layout/Header';
@@ -69,14 +69,14 @@ AyahWrapper.displayName = 'AyahWrapper';
 // scroll. The inline map closure used to recreate every prop object on each
 // scroll-driven setWindowRange, defeating React.memo on AyahCard. Stable
 // props + React.memo means only rows whose inputs actually changed re-render.
-type AyahData = { plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean };
+type AyahData = { plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean | undefined };
 
 const INITIAL_RENDER_COUNT = 20;
 const RENDER_BATCH_SIZE = 24;
 
 interface AyahRowProps {
   ayah: AyahData;
-  onEnterFocus?: (index: number) => void;
+  onEnterFocus?: ((index: number) => void) | undefined;
   index: number;
   ayahNum: number;
   surahNum: number;
@@ -199,7 +199,7 @@ const SurahPage: React.FC = () => {
   const surahNum = useMemo(() => Number(surahNumber), [surahNumber]);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [ayahs, setAyahs] = useState<{ plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean }[]>([]);
+  const [ayahs, setAyahs] = useState<{ plainArabic: string; tajweedHtml: string; arabic: string; translation: string; transliteration: string; hasTajweed?: boolean | undefined }[]>([]);
   const [surahReady, setSurahReady] = useState(false);
   const [renderLimit, setRenderLimit] = useState(INITIAL_RENDER_COUNT);
   const HEADER_OFFSET = 96;
@@ -333,8 +333,8 @@ const SurahPage: React.FC = () => {
   });
   
   useEffect(() => {
-    setSolidWhiteCard(document.documentElement.dataset.solidWhiteCard === '1');
-    setSolidBeigeCard(document.documentElement.dataset.solidBeigeCard === '1');
+    setSolidWhiteCard(document.documentElement.dataset["solidWhiteCard"] === '1');
+    setSolidBeigeCard(document.documentElement.dataset["solidBeigeCard"] === '1');
     setAyahCardOpacity(parseFloat(localStorage.getItem('ayah-card-opacity') || '0.85'));
   }, [surahNumber]);
 
@@ -408,22 +408,22 @@ const SurahPage: React.FC = () => {
   const applySolidWhite = useCallback((v: boolean) => {
     setSolidWhiteCard(v);
     localStorage.setItem('ayah-card-solid-white', v ? 'true' : 'false');
-    document.documentElement.dataset.solidWhiteCard = v ? '1' : '0';
+    document.documentElement.dataset["solidWhiteCard"] = v ? '1' : '0';
     if (v) {
       // Mutually exclusive with beige
       setSolidBeigeCard(false);
       localStorage.setItem('ayah-card-solid-beige', 'false');
-      document.documentElement.dataset.solidBeigeCard = '0';
+      document.documentElement.dataset["solidBeigeCard"] = '0';
     }
   }, []);
   const applySolidBeige = useCallback((v: boolean) => {
     setSolidBeigeCard(v);
     localStorage.setItem('ayah-card-solid-beige', v ? 'true' : 'false');
-    document.documentElement.dataset.solidBeigeCard = v ? '1' : '0';
+    document.documentElement.dataset["solidBeigeCard"] = v ? '1' : '0';
     if (v) {
       setSolidWhiteCard(false);
       localStorage.setItem('ayah-card-solid-white', 'false');
-      document.documentElement.dataset.solidWhiteCard = '0';
+      document.documentElement.dataset["solidWhiteCard"] = '0';
     }
   }, []);
   const { isAuthenticated, updateSettings } = useProfile();
@@ -480,7 +480,8 @@ const SurahPage: React.FC = () => {
       }, 100);
       return () => clearTimeout(timer);
     }
-  }, [currentRangeAyah, rangePlaybackActive, focusMode, ayahs.length]);
+  return undefined;
+}, [currentRangeAyah, rangePlaybackActive, focusMode, ayahs.length]);
 
   // Scroll to top in focus mode when ayah changes
   useEffect(() => {
@@ -497,7 +498,8 @@ const SurahPage: React.FC = () => {
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [isPlaying, repeatMode, focusMode, surahNumber, currentAyahNumber, playAyah, rangePlaybackActive]);
+  return undefined;
+}, [isPlaying, repeatMode, focusMode, surahNumber, currentAyahNumber, playAyah, rangePlaybackActive]);
 
   // Auto-play when surah playback index changes in surah repeat mode
   useEffect(() => {
@@ -717,11 +719,11 @@ const SurahPage: React.FC = () => {
     const modes: ('none' | 'ayah' | 'surah')[] = ['none', 'ayah', 'surah'];
     const currentIndex = modes.indexOf(repeatMode);
     const nextMode = modes[(currentIndex + 1) % modes.length];
-    setRepeatMode(nextMode);
+    setRepeatMode(nextMode!);
     setSurahPlaybackIndex(focusedAyahIndex);
     
     const modeLabels = { none: 'Repeat off', ayah: 'Repeat ayah', surah: 'Repeat surah' };
-    toast.info(modeLabels[nextMode]);
+    toast.info(modeLabels[nextMode!]);
   };
 
 
@@ -918,7 +920,7 @@ const SurahPage: React.FC = () => {
           return Math.min(ayahs.length, current + RENDER_BATCH_SIZE);
         });
       };
-      const ric = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback;
+      const ric = (window as Window & { requestIdleCallback?: ((cb: () => void, opts?: { timeout: number }) => void) | undefined }).requestIdleCallback;
       if (typeof ric === 'function') {
         ric(run, { timeout: 250 });
       } else {

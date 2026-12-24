@@ -18,7 +18,7 @@ import TimingTransitionFocus, { AyahText } from './TimingTransitionFocus';
 interface Props {
   surahNumber: number;
   numberOfAyahs: number;
-  ayahTexts?: AyahText[];
+  ayahTexts?: AyahText[] | undefined;
   onClose: () => void;
 }
 
@@ -104,10 +104,10 @@ const TimingCalibrationPanel: React.FC<Props> = ({ surahNumber, numberOfAyahs, a
       const key = h[h.length - 1];
       setTimings((prev) => {
         const next = { ...prev };
-        delete next[key];
+        delete next[key!];
         return next;
       });
-      setCursor(key === END_KEY ? numberOfAyahs : Math.max(1, parseInt(key, 10) - 1));
+      setCursor(key === END_KEY ? numberOfAyahs : Math.max(1, parseInt(key!, 10) - 1));
       setDirty(true);
       return h.slice(0, -1);
     });

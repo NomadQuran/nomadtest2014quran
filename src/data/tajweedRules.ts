@@ -1,7 +1,7 @@
 export interface TajweedExample {
   arabic: string;
-  surah?: string;
-  ayah?: number;
+  surah?: string | undefined;
+  ayah?: number | undefined;
   explanation: string;
 }
 
@@ -11,11 +11,11 @@ export interface TajweedRule {
   arabicName: string;
   category: 'noon-sakinah' | 'meem-sakinah' | 'qalqalah' | 'madd' | 'lam' | 'raa' | 'other';
   definition: string;
-  letters?: string[];
+  letters?: string[] | undefined;
   howTo: string;
   examples: TajweedExample[];
   tips: string;
-  color?: string;
+  color?: string | undefined;
 }
 
 export const tajweedRules: TajweedRule[] = [

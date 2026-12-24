@@ -8,7 +8,7 @@ export function RecordingLevelMeter({
   className,
 }: {
   recorderRef: MutableRefObject<WavRecorder | null>;
-  className?: string;
+  className?: string | undefined;
 }) {
   const [level, setLevel] = useState(0);
   const [hot, setHot] = useState(0);

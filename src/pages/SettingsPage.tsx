@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { resolveAvatarUrl } from '@/lib/avatarPresets';
 import { Type, Trash2, BookOpen, User, LogOut, LogIn, Languages, Mail, Palette, Headphones, Users, Shield, Globe } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import Header from '@/components/layout/Header';
 import ReciterSelector from '@/components/settings/ReciterSelector';
 import LanguageSelector from '@/components/settings/LanguageSelector';
@@ -227,7 +227,7 @@ const SettingsPage: React.FC = () => {
                           onClick={() => setTajweedColorMode('dark')}
                           className={cn(
                             'px-2.5 py-1 rounded-full transition-colors',
-                            tajweedColorMode === 'dark' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground',
+                            tajweedColorMode === 'dark' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground',
                           )}
                           aria-pressed={tajweedColorMode === 'dark'}
                         >
@@ -238,7 +238,7 @@ const SettingsPage: React.FC = () => {
                           onClick={() => setTajweedColorMode('light')}
                           className={cn(
                             'px-2.5 py-1 rounded-full transition-colors',
-                            tajweedColorMode === 'light' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground',
+                            tajweedColorMode === 'light' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground',
                           )}
                           aria-pressed={tajweedColorMode === 'light'}
                         >

@@ -162,13 +162,13 @@ const ThemeMessageCard: React.FC<ThemeMessageCardProps> = ({ content, isMine, ti
         <div
           className="mx-3 mb-2 rounded-lg p-2 flex items-center justify-center gap-1.5 border border-border/50"
           style={{
-            backgroundColor: theme.background ? `hsl(${theme.background})` : undefined,
+            backgroundColor: theme["background"] ? `hsl(${theme["background"]})` : undefined,
           }}
         >
           {swatches.map((hsl, i) => (
             <div
               key={i}
-              className="w-6 h-6 rounded-full border border-border/40 shadow-sm"
+              className="w-6 h-6 rounded-full border border-border/40 shadow-xs"
               style={{ backgroundColor: `hsl(${hsl})` }}
             />
           ))}

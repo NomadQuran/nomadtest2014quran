@@ -20,8 +20,8 @@ interface UserReport {
   details: string | null;
   status: string;
   created_at: string;
-  reporter_username?: string;
-  reported_username?: string;
+  reporter_username?: string | undefined;
+  reported_username?: string | undefined;
 }
 
 export const useAdmin = () => {
@@ -77,7 +77,7 @@ export const useAdmin = () => {
       ...r,
       reporter_username: profileMap[r.reporter_id],
       reported_username: profileMap[r.reported_user_id],
-    })));
+    }))!);
   }, [isAdmin]);
 
   useEffect(() => {

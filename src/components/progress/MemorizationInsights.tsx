@@ -34,15 +34,15 @@ const MemorizationInsights: React.FC<MemorizationInsightsProps> = ({ progress })
     const juzProgress: Record<number, { learned: number; total: number }> = {};
     for (let j = 1; j <= 30; j++) {
       const start = juzBoundaries[j - 1];
-      const end = j < 30 ? juzBoundaries[j] - 1 : 6236;
-      juzProgress[j] = { learned: 0, total: end - start + 1 };
+      const end = j < 30 ? juzBoundaries[j]! - 1 : 6236;
+      juzProgress[j] = { learned: 0, total: end - start! + 1 };
     }
 
     memorized.forEach(p => {
       const globalNum = getGlobalAyahNumber(p.surahNumber, p.ayahNumber);
       for (let j = 30; j >= 1; j--) {
-        if (globalNum >= juzBoundaries[j - 1]) {
-          juzProgress[j].learned++;
+        if (globalNum >= juzBoundaries[j - 1]!) {
+          juzProgress[j]!.learned++;
           break;
         }
       }
@@ -85,7 +85,7 @@ const MemorizationInsights: React.FC<MemorizationInsightsProps> = ({ progress })
     });
     memorized.forEach(p => {
       if (surahCompletion[p.surahNumber]) {
-        surahCompletion[p.surahNumber].learned++;
+        surahCompletion[p.surahNumber]!.learned++;
       }
     });
     const strongestSurah = Object.entries(surahCompletion)

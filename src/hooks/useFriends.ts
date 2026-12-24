@@ -12,8 +12,8 @@ export interface UserFollow {
 
 export const useFriends = (userId: string | undefined) => {
   const [friends, setFriends] = useState<Profile[]>([]);
-  const [pendingReceived, setPendingReceived] = useState<(UserFollow & { profile?: Profile })[]>([]);
-  const [pendingSent, setPendingSent] = useState<(UserFollow & { profile?: Profile })[]>([]);
+  const [pendingReceived, setPendingReceived] = useState<(UserFollow & { profile?: Profile | undefined })[]>([]);
+  const [pendingSent, setPendingSent] = useState<(UserFollow & { profile?: Profile | undefined })[]>([]);
   const [friendIds, setFriendIds] = useState<Set<string>>(new Set());
   const [pendingSentIds, setPendingSentIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -71,9 +71,9 @@ export const useFriends = (userId: string | undefined) => {
         }
       }
 
-      setFriends(acceptedIds.map(id => profileMap[id]).filter(Boolean));
-      setPendingReceived(receivedPending.map(r => ({ ...r, profile: profileMap[r.follower_id] })));
-      setPendingSent(sentPending.map(r => ({ ...r, profile: profileMap[r.following_id] })));
+      setFriends(acceptedIds.map(id => profileMap[id]).filter((p): p is Profile => Boolean(p)));
+      setPendingReceived(receivedPending.map(r => ({ ...r, profile: profileMap[r.follower_id] }))!);
+      setPendingSent(sentPending.map(r => ({ ...r, profile: profileMap[r.following_id] }))!);
     } catch (error) {
       console.error('Error fetching friends:', error);
     } finally {

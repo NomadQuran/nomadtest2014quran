@@ -83,7 +83,7 @@ const ayahCountBySurah = [
 export const getGlobalAyahNumber = (surahNumber: number, ayahNumber: number): number => {
   let globalNumber = 0;
   for (let i = 0; i < surahNumber - 1; i++) {
-    globalNumber += ayahCountBySurah[i];
+    globalNumber += ayahCountBySurah[i]!;
   }
   return globalNumber + ayahNumber;
 };

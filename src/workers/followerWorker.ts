@@ -23,7 +23,7 @@ function logMel(x: Float32Array): { data: Float32Array; T: number } {
   for (let i = 0; i < L; i++) {
     let j = i - pad;
     if (j < 0) j = -j; else if (j >= x.length) j = 2 * x.length - 2 - j;
-    p[i] = x[Math.max(0, Math.min(x.length - 1, j))];
+    p[i] = x[Math.max(0, Math.min(x.length - 1, j))]!;
   }
   let T = Math.floor((L - N_FFT) / HOP); // drops the last frame like Whisper
   T -= T % 2;
@@ -31,20 +31,20 @@ function logMel(x: Float32Array): { data: Float32Array; T: number } {
   const fr = new Float32Array(N_FFT), pw = new Float32Array(BINS);
   let max = -Infinity;
   for (let t = 0; t < T; t++) {
-    for (let n = 0; n < N_FFT; n++) fr[n] = p[t * HOP + n] * win[n];
+    for (let n = 0; n < N_FFT; n++) fr[n] = p[t * HOP + n]! * win[n]!;
     for (let k = 0; k < BINS; k++) {
       let re = 0, im = 0; const o = k * N_FFT;
-      for (let n = 0; n < N_FFT; n++) { re += fr[n] * cos[o + n]; im += fr[n] * sin[o + n]; }
+      for (let n = 0; n < N_FFT; n++) { re += fr[n]! * cos[o + n]!; im += fr[n]! * sin[o + n]!; }
       pw[k] = re * re + im * im;
     }
     for (let m = 0; m < 80; m++) {
       let s = 0; const o = m * BINS;
-      for (let k = 0; k < BINS; k++) s += filters[o + k] * pw[k];
+      for (let k = 0; k < BINS; k++) s += filters[o + k]! * pw[k]!;
       const v = Math.log10(Math.max(s, 1e-10));
       mel[m * T + t] = v; if (v > max) max = v;
     }
   }
-  for (let i = 0; i < mel.length; i++) mel[i] = (Math.max(mel[i], max - 8) + 4) / 4;
+  for (let i = 0; i < mel.length; i++) mel[i] = (Math.max(mel[i]!, max - 8) + 4) / 4;
   return { data: mel, T };
 }
 
@@ -63,11 +63,11 @@ self.onmessage = async (e: MessageEvent<Msg>) => {
     const { data, T } = logMel(msg.audio);
     if (T < 20) { self.postMessage({ type: 'result', id: msg.id, ids: [] }); return; }
     const out = await session.run({ mel: new ort.Tensor('float32', data, [1, 80, T]) });
-    const lo = out.logits; const [, F, C] = lo.dims as number[]; const d = lo.data as Float32Array;
+    const lo = out["logits"]; const [, F, C] = lo!.dims as number[]; const d = lo!.data as Float32Array;
     const ids: number[] = new Array(F);
-    for (let f = 0; f < F; f++) { let b = 0, bv = -Infinity; for (let c = 0; c < C; c++) if (d[f * C + c] > bv) { bv = d[f * C + c]; b = c; } ids[f] = b; }
+    for (let f = 0; f < F!; f++) { let b = 0, bv = -Infinity; for (let c = 0; c < C!; c++) if (d[f * C! + c]! > bv) { bv = d[f * C! + c]!; b = c; } ids[f] = b; }
     self.postMessage({ type: 'result', id: msg.id, ids });
   } catch (err) {
-    self.postMessage({ type: 'error', id: (msg as { id?: number }).id, message: (err as Error).message });
+    self.postMessage({ type: 'error', id: (msg as { id?: number | undefined }).id, message: (err as Error).message });
   }
 };

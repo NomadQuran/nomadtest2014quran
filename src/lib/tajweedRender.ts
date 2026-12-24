@@ -6,7 +6,7 @@ const ensuredSurahs = new Set<number>();
 
 export interface ApplyOpts {
   /** When true, skip the dark transform (e.g. solid white/beige cards). */
-  forceLight?: boolean;
+  forceLight?: boolean | undefined;
 }
 
 /**

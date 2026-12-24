@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 interface WordByWordToggleProps {
   isWordByWord: boolean;
   onToggle: () => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 const WordByWordToggle: React.FC<WordByWordToggleProps> = ({

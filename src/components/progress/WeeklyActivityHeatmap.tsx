@@ -21,8 +21,8 @@ const WeeklyActivityHeatmap: React.FC = () => {
       const active = reviews > 0 || ayahsLearned > 0;
       
       days.push({
-        label: dayLabels[dayOfWeek],
-        date: dateStr,
+        label: dayLabels[dayOfWeek]!,
+        date: dateStr!,
         reviews,
         active,
       });

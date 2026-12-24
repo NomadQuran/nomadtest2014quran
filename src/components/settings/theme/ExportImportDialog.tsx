@@ -22,11 +22,11 @@ interface ExportImportDialogProps {
   /** Called with the normalized snapshot when the user imports successfully. */
   onImport: (snapshot: unknown) => void;
   /** Suggested filename for the .json download (no extension). */
-  filename?: string;
+  filename?: string | undefined;
   /** Title shown in the dialog header. */
-  title?: string;
+  title?: string | undefined;
   /** Subtitle / description shown below the title. */
-  description?: string;
+  description?: string | undefined;
 }
 
 const ExportImportDialog: React.FC<ExportImportDialogProps> = ({

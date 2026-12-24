@@ -12,7 +12,7 @@ import { WaqfDrill } from "./WaqfDrill";
 interface DrillRendererProps {
   drill: NooraniDrill;
   lessonId: number;
-  onComplete?: (score: number) => void;
+  onComplete?: ((score: number) => void) | undefined;
 }
 
 export const DRILL_LABEL: Record<NooraniDrill["kind"], string> = {

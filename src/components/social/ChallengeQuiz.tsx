@@ -15,7 +15,7 @@ import { useTajweedRender } from '@/hooks/useTajweedRender';
 interface AyahData {
   ayahNumber: number;
   arabic: string;
-  tajweedHtml?: string;
+  tajweedHtml?: string | undefined;
   translation: string;
   transliteration: string;
 }
@@ -55,8 +55,8 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
   const surah = surahMap.get(surahNumber);
 
   useEffect(() => {
-    document.body.dataset.hideBottomNav = '1';
-    return () => { delete document.body.dataset.hideBottomNav; };
+    document.body.dataset["hideBottomNav"] = '1';
+    return () => { delete document.body.dataset["hideBottomNav"]; };
   }, []);
 
   // Stop audio on unmount
@@ -122,7 +122,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
           tajweedHtml: tajweedMap?.get(a.numberInSurah) || undefined,
           translation: data.translation[i]?.text || '',
           transliteration: translitByAyah.get(a.numberInSurah) || '',
-        }));
+        }))!;
         allAyahsRef.current = combined;
         // Shuffle and limit
         const shuffled = [...combined].sort(() => Math.random() - 0.5);
@@ -140,7 +140,7 @@ const ChallengeQuiz: React.FC<ChallengeQuizProps> = ({
   }, [surahNumber]);
 
   const setupQuestion = (queue: AyahData[], index: number, all: AyahData[]) => {
-    const correct = queue[index].translation;
+    const correct = queue[index]!.translation;
     const others = all
       .map(a => a.translation)
       .filter(t => t !== correct);

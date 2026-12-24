@@ -17,7 +17,7 @@ interface AyahData {
   arabic: string;
   translation: string;
   transliteration: string;
-  hasTajweed?: boolean;
+  hasTajweed?: boolean | undefined;
 }
 
 interface FocusModeViewProps {
@@ -40,8 +40,8 @@ interface FocusModeViewProps {
   onRangeStop: () => void;
   onRangePlay: (start: number, end: number, loop: boolean, repeatCount: number, continueNext: boolean) => void;
   onExit: () => void;
-  onPrevSurah?: () => void;
-  onNextSurah?: () => void;
+  onPrevSurah?: (() => void) | undefined;
+  onNextSurah?: (() => void) | undefined;
 }
 
 const FocusModeView: React.FC<FocusModeViewProps> = ({

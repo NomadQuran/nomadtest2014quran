@@ -30,8 +30,8 @@ const HARAKAT_INFO: Record<string, { word: string; transliteration: string }> = 
 const audioUrl = (id: string) => `${AUDIO_BASE}/${id}.mp3`;
 
 interface UseHarakatAudioOptions {
-  onEnded?: () => void;
-  onError?: (error: Error) => void;
+  onEnded?: (() => void) | undefined;
+  onError?: ((error: Error) => void) | undefined;
 }
 
 export const useHarakatAudio = (options: UseHarakatAudioOptions = {}) => {

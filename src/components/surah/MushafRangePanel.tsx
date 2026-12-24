@@ -121,7 +121,7 @@ const MushafRangePanel: React.FC<Props> = (p) => {
   };
 
   const Stepper: React.FC<{
-    value: number; min: number; max: number; onChange: (v: number) => void; suffix?: string; disabled?: boolean;
+    value: number; min: number; max: number; onChange: (v: number) => void; suffix?: string | undefined; disabled?: boolean | undefined;
   }> = ({ value, min, max, onChange, suffix, disabled }) => (
     <div className={cn("flex items-center gap-1", disabled && "opacity-40")}>
       <button
@@ -235,9 +235,9 @@ const MushafRangePanel: React.FC<Props> = (p) => {
                 value={[p.rangeStartAyah]}
                 onValueChange={(v) => {
                   const next = v[0];
-                  p.onSetRangeStartAyah(next);
-                  if (reapplyPresetForStart(p.rangeStartSurah, next)) return;
-                  if (sameSurah && next > p.rangeEndAyah) p.onSetRangeEndAyah(next);
+                  p.onSetRangeStartAyah(next!);
+                  if (reapplyPresetForStart(p.rangeStartSurah, next!)) return;
+                  if (sameSurah && next! > p.rangeEndAyah) p.onSetRangeEndAyah(next!);
                 }}
                 min={1} max={startTotal} step={1}
               />
@@ -268,8 +268,8 @@ const MushafRangePanel: React.FC<Props> = (p) => {
                 onValueChange={(v) => {
                   const next = v[0];
                   p.onSetRangeEndAtPreset('custom');
-                  p.onSetRangeEndAyah(next);
-                  if (sameSurah && next < p.rangeStartAyah) p.onSetRangeStartAyah(next);
+                  p.onSetRangeEndAyah(next!);
+                  if (sameSurah && next! < p.rangeStartAyah) p.onSetRangeStartAyah(next!);
                 }}
                 min={1} max={endTotal} step={1}
               />

@@ -115,7 +115,7 @@ const ANDROID_GAPLESS_CHAPTER_FOLDER: Partial<Record<keyof typeof ANDROID_GAPLES
   abdulbasitmurattal: 'abdul_basit_murattal',
 };
 
-const QURAN_COM_CHAPTER_FOLDER: Record<string, { folder: string; padded?: boolean }> = {
+const QURAN_COM_CHAPTER_FOLDER: Record<string, { folder: string; padded?: boolean | undefined }> = {
   mishary:            { folder: 'mishari_al_afasy/murattal' },
   sudais:             { folder: 'abdurrahmaan_as_sudais/murattal' },
   minshawi:           { folder: 'siddiq_minshawi/murattal' },
@@ -166,7 +166,7 @@ function timestampsFromMsMap(timingsMs: Record<string, number>): AyahTimestamp[]
     .filter((n) => Number.isFinite(n) && n > 0 && n < 999)
     .sort((a, b) => a - b);
   return nums.map((ayahNumber, i) => {
-    const from = timingsMs[String(ayahNumber)] / 1000;
+    const from = timingsMs[String(ayahNumber)]! / 1000;
     const next = nums[i + 1];
     const toMs = next ? timingsMs[String(next)] : timingsMs['999'];
     return { ayahNumber, from, to: typeof toMs === 'number' ? toMs / 1000 : from + 1 };
@@ -262,7 +262,7 @@ export function reciterIdFromQuranComUrl(url: string): string | null {
 export function parseQuranComAyahUrl(url: string): { surah: number; ayah: number } | null {
   const m = url.match(/(\d{3})(\d{3})\.mp3$/);
   if (!m) return null;
-  return { surah: parseInt(m[1], 10), ayah: parseInt(m[2], 10) };
+  return { surah: parseInt(m[1]!, 10), ayah: parseInt(m[2]!, 10) };
 }
 
 export interface AyahTimestamp {
@@ -398,7 +398,7 @@ export async function fetchChapterAudio(
       timestamps: file.timestamps.map((t: { verse_key: string; timestamp_from: number; timestamp_to: number }) => {
         const [, ayah] = t.verse_key.split(':');
         return {
-          ayahNumber: parseInt(ayah, 10),
+          ayahNumber: parseInt(ayah!, 10),
           from: t.timestamp_from / 1000,
           to: t.timestamp_to / 1000,
         };
@@ -420,16 +420,16 @@ export function ayahFromTimestamps(
   currentTime: number
 ): number {
   if (timestamps.length === 0) return 1;
-  if (currentTime <= timestamps[0].from) return timestamps[0].ayahNumber;
+  if (currentTime <= timestamps[0]!.from) return timestamps[0]!.ayahNumber;
   // Binary search for last segment whose `from` <= currentTime
   let lo = 0;
   let hi = timestamps.length - 1;
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1;
-    if (timestamps[mid].from <= currentTime) lo = mid;
+    if (timestamps[mid]!.from <= currentTime) lo = mid;
     else hi = mid - 1;
   }
-  return timestamps[lo].ayahNumber;
+  return timestamps[lo]!.ayahNumber;
 }
 
 /** Map an ayah number to its start time in seconds. */

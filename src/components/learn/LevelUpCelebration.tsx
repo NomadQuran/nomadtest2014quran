@@ -21,7 +21,8 @@ const LevelUpCelebration: React.FC<LevelUpCelebrationProps> = ({ level, show, on
       const done = setTimeout(() => { setMounted(false); onComplete(); }, 2500);
       return () => { clearTimeout(fade); clearTimeout(done); };
     }
-  }, [show, onComplete]);
+  return undefined;
+}, [show, onComplete]);
 
   if (!mounted) return null;
 

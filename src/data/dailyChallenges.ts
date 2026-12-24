@@ -25,8 +25,8 @@ export const generateDailyChallenge = (date: Date): DailyChallenge => {
   
   return {
     id: `daily_${dateStr}`,
-    date: dateStr,
-    ...challenge,
+    date: dateStr!,
+    ...challenge!,
   };
 };
 

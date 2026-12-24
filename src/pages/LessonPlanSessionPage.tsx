@@ -7,7 +7,7 @@
  * nothing here listens, advances or grades by itself.
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "@/lib/router-compat";
 import { ArrowLeft, Check, Mic, Pause, Play, Undo2 } from "lucide-react";
 import { setRecentLessonSurah } from "@/lib/recentLessonSurah";
 import { Button } from "@/components/ui/button";
@@ -75,9 +75,9 @@ function copyFor(step: Step, state: SessionState, from: number, to: number): str
   const round = roundsFor(step)[state.round];
   const what = step.kind === "learn" ? `ayah ${step.ayah}` : `ayahs ${step.from}–${step.to} together`;
   const again = state.tries > 0 && state.round === roundsFor(step).length - 1 ? " Once more, gently." : "";
-  return round.mode === "look"
-    ? `Recite ${what} while looking, ${round.target} times.`
-    : `Now recite ${what} from memory, ${round.target} times.${again}`;
+  return round!.mode === "look"
+    ? `Recite ${what} while looking, ${round!.target} times.`
+    : `Now recite ${what} from memory, ${round!.target} times.${again}`;
 }
 
 const LessonPlanSessionPage: React.FC = () => {
@@ -248,12 +248,12 @@ const LessonPlanSessionPage: React.FC = () => {
   if (!state) return <div className="learn-paper min-h-screen" />;
 
   const step = steps[state.step];
-  const stage = stageOf(step);
-  const focus = focusRange(step, day);
-  const covered = peek ? null : hiddenRange(step, state, day);
-  const rounds = roundsFor(step);
+  const stage = stageOf(step!);
+  const focus = focusRange(step!, day);
+  const covered = peek ? null : hiddenRange(step!, state, day);
+  const rounds = roundsFor(step!);
   const round = rounds[state.round];
-  const full = roundDone(state, step);
+  const full = roundDone(state, step!);
   const focusRows = ayahs.filter((a) => a.number >= focus.from && a.number <= focus.to);
   const flagged = Object.values(state.flags).reduce((n, words) => n + words.length, 0);
 
@@ -306,10 +306,10 @@ const LessonPlanSessionPage: React.FC = () => {
   };
 
   const subLabel =
-    step.kind === "learn"
-      ? `Ayah ${step.ayah} · ${step.ayah - from + 1} of ${to - from + 1}`
-      : step.kind === "join"
-        ? `Joining ayahs ${step.from}–${step.to}`
+    step!.kind === "learn"
+      ? `Ayah ${step!.ayah} · ${step!.ayah - from + 1} of ${to - from + 1}`
+      : step!.kind === "join"
+        ? `Joining ayahs ${step!.from}–${step!.to}`
         : from === to
           ? `Ayah ${from}`
           : `Ayahs ${from}–${to}`;
@@ -360,7 +360,7 @@ const LessonPlanSessionPage: React.FC = () => {
     );
 
   let body: React.ReactNode;
-  if (step.kind === "close") {
+  if (step!.kind === "close") {
     body = (
       <div className="pt-10 text-center">
         <span className="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -408,13 +408,13 @@ const LessonPlanSessionPage: React.FC = () => {
         to peek
       </button>
     ) : (
-      <div onClick={peek ? () => setPeek(false) : undefined}>{cards(step.kind === "prepare")}</div>
+      <div onClick={peek ? () => setPeek(false) : undefined}>{cards(step!.kind === "prepare")}</div>
     );
   } else {
     body = (
       <>
         <SessionMushaf surah={surahNumber} focus={focus} hidden={covered} onTap={() => setPeek(true)} />
-        {step.kind === "prepare" && focusRows.length > 0 && (
+        {step!.kind === "prepare" && focusRows.length > 0 && (
           <div className="learn-paper-list mt-4">
             {focusRows.map((row) => (
               <div key={row.number} className="learn-paper-row items-start">
@@ -478,7 +478,7 @@ const LessonPlanSessionPage: React.FC = () => {
       <footer className="learn-session-foot">
         <div>
           <p className="learn-session-copy" aria-live="polite">
-            {copyFor(step, state, from, to)}
+            {copyFor(step!, state, from, to)}
           </p>
 
           {round && !state.grading && (
@@ -501,7 +501,7 @@ const LessonPlanSessionPage: React.FC = () => {
                 type="button"
                 className="learn-session-quiet"
                 disabled={state.round === 0 && state.count === 0}
-                onClick={() => update((s) => undoRep(s, step))}
+                onClick={() => update((s) => undoRep(s, step!))}
               >
                 <Undo2 className="h-4 w-4" /> Undo
               </button>
@@ -509,7 +509,7 @@ const LessonPlanSessionPage: React.FC = () => {
           )}
 
           <div className="mt-3 space-y-2">
-            {step.kind === "close" ? (
+            {step!.kind === "close" ? (
               <Button className="learn-paper-main" onClick={finish}>
                 Finish day
               </Button>
@@ -522,11 +522,11 @@ const LessonPlanSessionPage: React.FC = () => {
                   Needed help
                 </Button>
               </>
-            ) : step.kind === "prepare" ? (
+            ) : step!.kind === "prepare" ? (
               <Button className="learn-paper-main" onClick={next}>
                 Begin learning
               </Button>
-            ) : step.kind === "seal" ? (
+            ) : step!.kind === "seal" ? (
               <Button className="learn-paper-main" onClick={next}>
                 I've recited it
               </Button>
@@ -535,15 +535,15 @@ const LessonPlanSessionPage: React.FC = () => {
                 Next
               </Button>
             ) : (
-              <Button className="learn-paper-main" onClick={() => update((s) => tapRep(s, step))}>
-                Recited · {state.count} of {round.target}
+              <Button className="learn-paper-main" onClick={() => update((s) => tapRep(s, step!))}>
+                Recited · {state.count} of {round!.target}
               </Button>
             )}
           </div>
 
-          {!state.grading && step.kind !== "close" && (
+          {!state.grading && step!.kind !== "close" && (
             <div className="mt-1 flex items-center justify-between">
-              {step.kind !== "seal" && (!round || round.mode === "look") ? (
+              {step!.kind !== "seal" && (!round || round.mode === "look") ? (
                 <button type="button" className="learn-session-quiet" onClick={toggleListen} disabled={isLoading}>
                   {listenActive && isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                   {listenActive && isPlaying ? "Pause reciter" : "Listen to the reciter"}
@@ -551,7 +551,7 @@ const LessonPlanSessionPage: React.FC = () => {
               ) : (
                 <span />
               )}
-              {step.kind === "seal" && (
+              {step!.kind === "seal" && (
                 <button type="button" className="learn-session-quiet" onClick={recordSeal}>
                   <Mic className="h-4 w-4" /> Record it instead
                 </button>

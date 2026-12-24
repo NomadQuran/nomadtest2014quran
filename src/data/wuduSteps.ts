@@ -4,7 +4,7 @@ export interface WuduStep {
   nameArabic: string;
   description: string;
   details: string[];
-  sunnah?: boolean;
+  sunnah?: boolean | undefined;
   repetitions: number;
 }
 

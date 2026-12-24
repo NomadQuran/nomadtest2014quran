@@ -8,14 +8,14 @@ interface CourseShellProps {
   /** Course title. */
   title: string;
   /** Optional one-line subtitle under the title. */
-  subtitle?: string;
+  subtitle?: string | undefined;
   /** Called when the user taps the back-arrow. */
   onClose: () => void;
   /**
    * Optional slot rendered to the right of the back button on the same row
    * (e.g. a "Quiz" or "Start" button). Hero stays centered below.
    */
-  topRight?: React.ReactNode;
+  topRight?: React.ReactNode | undefined;
   children: React.ReactNode;
 }
 

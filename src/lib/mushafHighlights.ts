@@ -4,7 +4,7 @@
 export const MUSHAF_HIGHLIGHTS_KEY = 'mushaf-highlights';
 
 export interface MushafHighlight {
-  note?: string;
+  note?: string | undefined;
 }
 
 export type HighlightMap = Record<string, MushafHighlight>;
@@ -42,7 +42,7 @@ export function isHighlighted(surah: number, ayah: number): boolean {
 export function getHighlight(surah: number, ayah: number): MushafHighlight | null {
   const map = readHighlights();
   const k = ayahKey(surah, ayah);
-  return k in map ? map[k] : null;
+  return map[k] ?? null;
 }
 
 /** Add or remove a highlight. Returns true if now highlighted. */

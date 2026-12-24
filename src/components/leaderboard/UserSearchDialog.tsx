@@ -38,7 +38,7 @@ const UserSearchDialog: React.FC<UserSearchDialogProps> = ({
         .neq('id', currentUserId || '')
         .limit(20);
       if (error) throw error;
-      setResults(data || []);
+      setResults((data || []) as unknown as Profile[]);
     } catch (error) {
       console.error('Error searching users:', error);
     } finally {

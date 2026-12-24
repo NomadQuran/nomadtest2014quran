@@ -32,12 +32,12 @@ export interface QaidaCellAudio {
   /** Start second inside the file; 0 for standalone clips. */
   start: number;
   /** End second inside the file; undefined plays to the end of the file. */
-  end?: number;
-  source?: string;
+  end?: number | undefined;
+  source?: string | undefined;
 }
 
 /** Standalone per-cell recordings, keyed by `cell:{page}:{row}:{col}`. */
-export const QAIDA_CELL_AUDIO: Record<string, { url: string; source?: string }> = {};
+export const QAIDA_CELL_AUDIO: Record<string, { url: string; source?: string | undefined }> = {};
 
 // ── Admin overrides ─────────────────────────────────────────────────────────
 
@@ -188,7 +188,7 @@ const ensureElement = (): HTMLAudioElement => {
  */
 export async function playCellAudio(
   audio: QaidaCellAudio | null,
-  opts: { rate?: number } = {},
+  opts: { rate?: number | undefined } = {},
 ): Promise<boolean> {
   if (!audio) return false;
   stopCellAudio();

@@ -80,7 +80,7 @@ function to16k(x: Float32Array, rate: number): Float32Array {
   for (let i = 0; i < out.length; i++) {
     // Box average over the source span = cheap anti-alias.
     const a = Math.floor(i * ratio), b = Math.min(x.length, Math.floor((i + 1) * ratio));
-    let s = 0; for (let j = a; j < b; j++) s += x[j];
+    let s = 0; for (let j = a; j < b; j++) s += x[j]!;
     out[i] = s / Math.max(1, b - a);
   }
   return out;
@@ -93,7 +93,7 @@ export function startLiveFollow(
   targetWords: string[],
   recorder: WavRecorder,
   onProgress: (n: number) => void,
-  options?: { confirmedOnly?: boolean; onError?: (error: Error) => void },
+  options?: { confirmedOnly?: boolean | undefined; onError?: ((error: Error) => void) | undefined },
 ): LiveFollower {
   const { tokens, wordOf } = textToTokens(targetWords);
   let active = true;

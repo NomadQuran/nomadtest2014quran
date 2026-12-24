@@ -54,7 +54,7 @@ interface DhikrProgress {
   [duaKey: string]: {
     completed: boolean;
     totalCount: number;
-    lastPracticed?: string;
+    lastPracticed?: string | undefined;
   };
 }
 
@@ -254,9 +254,9 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
                     {dua.repeat && dua.repeat > 1 && (
                       <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">×{dua.repeat}</span>
                     )}
-                    {prog?.totalCount > 0 && (
+                    {prog?.totalCount! > 0 && (
                       <span className="text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground flex items-center gap-1">
-                        <Heart className="w-3 h-3" /> {prog.totalCount}x
+                        <Heart className="w-3 h-3" /> {prog!.totalCount}x
                       </span>
                     )}
                   </div>
@@ -357,7 +357,7 @@ const DhikrCourse: React.FC<DhikrCourseProps> = ({ onClose }) => {
                 triggerHaptic('light');
                 if (chapters.length === 1) {
                   setSelectedCategory(cat.id);
-                  setSelectedChapter(chapters[0]);
+                  setSelectedChapter(chapters[0]!);
                 } else {
                   setSelectedCategory(cat.id);
                 }

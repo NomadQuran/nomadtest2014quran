@@ -24,9 +24,9 @@ interface LetterProgress {
   learned: boolean;
   practiceCount: number;
   quizScore: number;
-  lastPracticed?: string;
+  lastPracticed?: string | undefined;
   // Spaced repetition fields
-  nextReview?: string; // ISO date string
+  nextReview?: string | undefined; // ISO date string
   interval: number; // days until next review
   easeFactor: number; // multiplier for interval
   consecutiveCorrect: number; // streak of correct answers
@@ -233,8 +233,8 @@ const lessons = [
 const LetterCard: React.FC<{
   letter: ArabicLetter;
   onSelect: () => void;
-  progress?: LetterProgress;
-  size?: 'small' | 'large';
+  progress?: LetterProgress | undefined;
+  size?: 'small' | 'large' | undefined;
 }> = ({ letter, onSelect, progress, size = 'small' }) => (
   <button
     onClick={onSelect}
@@ -379,7 +379,7 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
 
   const startQuiz = (quizType: 'name' | 'sound' | 'form' = 'name') => {
     const shuffled = [...arabicAlphabet].sort(() => Math.random() - 0.5).slice(0, 10);
-    const firstChoices = getQuizChoices(shuffled[0], quizType);
+    const firstChoices = getQuizChoices(shuffled[0]!, quizType);
     setQuizState({
       currentIndex: 0,
       score: 0,
@@ -400,9 +400,9 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
     let isCorrect = false;
     
     if (quizState.quizType === 'name') {
-      isCorrect = answer === currentLetter.name;
+      isCorrect = answer === currentLetter!.name;
     } else if (quizState.quizType === 'form') {
-      isCorrect = answer === currentLetter.letter;
+      isCorrect = answer === currentLetter!.letter;
     }
 
     setQuizState(prev => prev ? {
@@ -412,7 +412,7 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
       score: isCorrect ? prev.score + 1 : prev.score,
     } : null);
 
-    const currentProgress = courseProgress.letters[currentLetter.id] || getDefaultLetterProgress();
+    const currentProgress = courseProgress.letters[currentLetter!.id] || getDefaultLetterProgress();
     const quality = isCorrect ? 4 : 1; // 4 = good, 1 = failed
     const srUpdate = calculateNextReview(currentProgress, quality);
 
@@ -422,12 +422,12 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
         ...prev,
         letters: {
           ...prev.letters,
-          [currentLetter.id]: {
+          [currentLetter!.id]: {
             ...getDefaultLetterProgress(),
-            ...prev.letters[currentLetter.id],
+            ...prev.letters[currentLetter!.id],
             learned: true,
-            quizScore: (prev.letters[currentLetter.id]?.quizScore || 0) + 1,
-            practiceCount: (prev.letters[currentLetter.id]?.practiceCount || 0) + 1,
+            quizScore: (prev.letters[currentLetter!.id]?.quizScore || 0) + 1,
+            practiceCount: (prev.letters[currentLetter!.id]?.practiceCount || 0) + 1,
             lastPracticed: new Date().toISOString(),
             ...srUpdate,
           }
@@ -439,9 +439,9 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
         ...prev,
         letters: {
           ...prev.letters,
-          [currentLetter.id]: {
+          [currentLetter!.id]: {
             ...getDefaultLetterProgress(),
-            ...prev.letters[currentLetter.id],
+            ...prev.letters[currentLetter!.id],
             ...srUpdate,
           }
         }
@@ -463,7 +463,7 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
     } else {
       const nextIndex = quizState.currentIndex + 1;
       const nextLetter = quizState.letters[nextIndex];
-      const nextChoices = getQuizChoices(nextLetter, quizState.quizType);
+      const nextChoices = getQuizChoices(nextLetter!, quizState.quizType);
       setQuizState(prev => prev ? {
         ...prev,
         currentIndex: nextIndex,
@@ -505,17 +505,17 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
 
   const handlePracticeComplete = () => {
     const letter = arabicAlphabet[practiceLetterIndex];
-    const currentProgress = courseProgress.letters[letter.id] || getDefaultLetterProgress();
+    const currentProgress = courseProgress.letters[letter!.id] || getDefaultLetterProgress();
     const srUpdate = calculateNextReview(currentProgress, 3); // Practice = moderate quality
     
     setCourseProgress(prev => ({
       ...prev,
       letters: {
         ...prev.letters,
-        [letter.id]: {
+        [letter!.id]: {
           ...getDefaultLetterProgress(),
-          ...prev.letters[letter.id],
-          practiceCount: (prev.letters[letter.id]?.practiceCount || 0) + 1,
+          ...prev.letters[letter!.id],
+          practiceCount: (prev.letters[letter!.id]?.practiceCount || 0) + 1,
           lastPracticed: new Date().toISOString(),
           ...srUpdate,
         }
@@ -525,7 +525,7 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
     const currentXp = parseInt(localStorage.getItem('quran-xp') || '0');
     localStorage.setItem('quran-xp', String(currentXp + 2));
     
-    toast.success(`Practiced ${letter.name}! +2 XP`);
+    toast.success(`Practiced ${letter!.name}! +2 XP`);
     triggerHaptic('success');
   };
 
@@ -536,7 +536,7 @@ const LearnArabicCourse: React.FC<LearnArabicCourseProps> = ({ onClose }) => {
       return;
     }
     
-    const firstChoices = getReviewChoices(lettersDueForReview[0]);
+    const firstChoices = getReviewChoices(lettersDueForReview[0]!);
     setReviewState({
       currentIndex: 0,
       letters: lettersDueForReview,
@@ -553,12 +553,12 @@ const handleReviewAnswer = (answer: string) => {
     if (!reviewState || reviewState.answered) return;
 
     const currentLetter = reviewState.letters[reviewState.currentIndex];
-    const isCorrect = answer === currentLetter.name;
+    const isCorrect = answer === currentLetter!.name;
     
     // Update review stats for tracking
     updateReviewStats(isCorrect);
     
-    const currentProgress = courseProgress.letters[currentLetter.id] || getDefaultLetterProgress();
+    const currentProgress = courseProgress.letters[currentLetter!.id] || getDefaultLetterProgress();
     const quality = isCorrect ? 5 : 2; // 5 = perfect, 2 = hard
     const srUpdate = calculateNextReview(currentProgress, quality);
 
@@ -573,9 +573,9 @@ const handleReviewAnswer = (answer: string) => {
       ...prev,
       letters: {
         ...prev.letters,
-        [currentLetter.id]: {
+        [currentLetter!.id]: {
           ...getDefaultLetterProgress(),
-          ...prev.letters[currentLetter.id],
+          ...prev.letters[currentLetter!.id],
           lastPracticed: new Date().toISOString(),
           ...srUpdate,
         }
@@ -603,7 +603,7 @@ const handleReviewAnswer = (answer: string) => {
     } else {
       const nextIndex = reviewState.currentIndex + 1;
       const nextLetter = reviewState.letters[nextIndex];
-      const nextChoices = getReviewChoices(nextLetter);
+      const nextChoices = getReviewChoices(nextLetter!);
       setReviewState(prev => prev ? {
         ...prev,
         currentIndex: nextIndex,
@@ -665,12 +665,12 @@ const handleReviewAnswer = (answer: string) => {
             </p>
             
             <div className="w-32 h-32 bg-card rounded-2xl border-2 border-gold/30 flex items-center justify-center">
-              <p className="font-arabic text-6xl text-primary">{currentLetter.letter}</p>
+              <p className="font-arabic text-6xl text-primary">{currentLetter!.letter}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3 w-full max-w-sm">
               {choices.map((choice) => {
-                const isCorrect = choice === currentLetter.name;
+                const isCorrect = choice === currentLetter!.name;
                 const isSelected = reviewState.selectedAnswer === choice;
                 
                 return (
@@ -734,7 +734,7 @@ const handleReviewAnswer = (answer: string) => {
         <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none">
           <div className="max-w-md mx-auto px-4 py-6 pb-8">
             <LetterTracingCanvas
-              letter={currentLetter}
+              letter={currentLetter!}
               onComplete={handlePracticeComplete}
               onNext={() => {
                 if (practiceLetterIndex < arabicAlphabet.length - 1) {
@@ -795,12 +795,12 @@ const handleReviewAnswer = (answer: string) => {
             
             {quizState.quizType === 'name' ? (
               <div className="w-32 h-32 bg-card rounded-2xl border-2 border-primary/20 flex items-center justify-center">
-                <p className="font-arabic text-6xl text-primary">{currentLetter.letter}</p>
+                <p className="font-arabic text-6xl text-primary">{currentLetter!.letter}</p>
               </div>
             ) : quizState.quizType === 'form' ? (
               <div className="text-center">
-                <p className="text-2xl font-bold text-primary mb-2">{currentLetter.name}</p>
-                <p className="text-muted-foreground">{currentLetter.transliteration}</p>
+                <p className="text-2xl font-bold text-primary mb-2">{currentLetter!.name}</p>
+                <p className="text-muted-foreground">{currentLetter!.transliteration}</p>
               </div>
             ) : null}
 
@@ -810,8 +810,8 @@ const handleReviewAnswer = (answer: string) => {
             )}>
               {choices.map((choice) => {
                 const isCorrect = quizState.quizType === 'form' 
-                  ? choice === currentLetter.letter 
-                  : choice === currentLetter.name;
+                  ? choice === currentLetter!.letter 
+                  : choice === currentLetter!.name;
                 const isSelected = quizState.selectedAnswer === choice;
                 
                 return (
@@ -1293,7 +1293,7 @@ const handleReviewAnswer = (answer: string) => {
             <div className="space-y-2.5">
               {lessons.map((lesson, index) => {
                 const isCompleted = courseProgress.completedLessons.includes(lesson.id);
-                const isLocked = index > 0 && !courseProgress.completedLessons.includes(lessons[index - 1].id);
+                const isLocked = index > 0 && !courseProgress.completedLessons.includes(lessons[index - 1]!.id);
 
                 return (
                   <button
@@ -1348,7 +1348,7 @@ const handleReviewAnswer = (answer: string) => {
                         <div className="flex items-baseline gap-1 shrink-0">
                           <span className="font-arabic text-xl text-primary leading-none">
                             {arabicAlphabet
-                              .filter(l => lesson.letters.includes(l.id))
+                              .filter(l => (lesson.letters as readonly string[]).includes(l.id))
                               .slice(0, 3)
                               .map(l => l.letter)
                               .join('')}

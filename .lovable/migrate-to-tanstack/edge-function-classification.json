@@ -1,0 +1,46 @@
+{
+ "functions": [
+  {
+   "name": "admin-manage-user",
+   "classification": "internal-only",
+   "signal": "called from src/components/admin/AdminUserManagement.tsx; left because its password-reset step uses an admin sign-in-link call the sandbox refuses to port",
+   "outcome": "left"
+  },
+  {
+   "name": "check-suspicious-activity",
+   "classification": "internal-only",
+   "signal": "called from src/lib/antiCheat.ts",
+   "outcome": "migrated"
+  },
+  {
+   "name": "qaida-audio",
+   "classification": "custom response",
+   "signal": "streams range-requested audio at a public URL (verify_jwt=false) used as media src and offline cache key",
+   "outcome": "left"
+  },
+  {
+   "name": "recitation-check",
+   "classification": "internal-only",
+   "signal": "called from 3 sites in src/lib/ai/recitationCheck.ts",
+   "outcome": "migrated"
+  },
+  {
+   "name": "recitation-cleanup",
+   "classification": "internal-only",
+   "signal": "called from 2 sites in src/lib/recitationShare.ts",
+   "outcome": "migrated"
+  },
+  {
+   "name": "recitation-upload",
+   "classification": "internal-only",
+   "signal": "raw binary audio body via fetch from src/lib/recitationShare.ts; needs a server route, deferred",
+   "outcome": "left"
+  },
+  {
+   "name": "user-playlists",
+   "classification": "internal-only",
+   "signal": "raw fetch from src/lib/playlistCloud.ts",
+   "outcome": "migrated"
+  }
+ ]
+}

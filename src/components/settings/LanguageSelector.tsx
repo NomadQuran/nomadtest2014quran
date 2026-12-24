@@ -77,8 +77,8 @@ const LanguagePickerDialog: React.FC<LanguagePickerDialogProps> = ({
   // Hide bottom nav while picker is open
   useEffect(() => {
     if (!open) return;
-    document.body.dataset.hideBottomNav = '1';
-    return () => { delete document.body.dataset.hideBottomNav; };
+    document.body.dataset["hideBottomNav"] = '1';
+    return () => { delete document.body.dataset["hideBottomNav"]; };
   }, [open]);
 
   const filteredData = useMemo(() => {
@@ -237,7 +237,7 @@ interface EditionButtonProps {
   isFavorite: boolean;
   onSelect: () => void;
   onToggleFavorite: () => void;
-  showLanguage?: boolean;
+  showLanguage?: boolean | undefined;
 }
 
 const EditionButton: React.FC<EditionButtonProps> = ({

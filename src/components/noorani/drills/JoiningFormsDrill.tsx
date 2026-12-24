@@ -43,7 +43,7 @@ export function JoiningFormsDrill({ drill, lessonId, onComplete }: DrillProps<Dr
       reportAnswer({
         kind: "joining",
         item: `${round.set.letter}-${round.position}`,
-        label: `${round.set.name} in ${LABEL[round.position].toLowerCase()} position`,
+        label: `${round.set.name} in ${LABEL[round.position!].toLowerCase()} position`,
         lessonId,
         correct,
       });
@@ -57,7 +57,7 @@ export function JoiningFormsDrill({ drill, lessonId, onComplete }: DrillProps<Dr
   );
 
   if (!round) return null;
-  const shape = round.set[round.position];
+  const shape = round.set[round.position!];
 
   return (
     <Card className="card-frosted border-border/40 p-5 space-y-4">

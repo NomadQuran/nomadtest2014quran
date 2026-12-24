@@ -36,7 +36,7 @@ const FriendsRankings: React.FC = () => {
           .in('id', allIds)
           .order('xp', { ascending: false });
 
-        setFriends(profiles || []);
+        setFriends((profiles || []) as unknown as Parameters<typeof setFriends>[0]);
       } catch (e) {
         console.error('Error fetching friends rankings:', e);
       } finally {

@@ -3,8 +3,8 @@ export interface Ayah {
   numberInSurah: number;
   text: string;
   translation: string;
-  transliteration?: string;
-  audio?: string;
+  transliteration?: string | undefined;
+  audio?: string | undefined;
   juz: number;
   page: number;
 }
@@ -16,15 +16,15 @@ export interface Surah {
   englishNameTranslation: string;
   numberOfAyahs: number;
   revelationType: 'Meccan' | 'Medinan';
-  ayahs?: Ayah[];
+  ayahs?: Ayah[] | undefined;
 }
 
 export interface Reciter {
   id: string;
   name: string;
-  style?: string;
+  style?: string | undefined;
   subfolder: string;
-  bitrate?: number; // Some reciters only available at specific bitrates
+  bitrate?: number | undefined; // Some reciters only available at specific bitrates
 }
 
 export interface MemorizationProgress {
@@ -49,8 +49,8 @@ export interface SurahInfo {
   englishNameTranslation: string;
   revelationType: string;
   numberOfAyahs: number;
-  summary?: string;
-  period?: string;
-  themes?: string[];
-  background?: string;
+  summary?: string | undefined;
+  period?: string | undefined;
+  themes?: string[] | undefined;
+  background?: string | undefined;
 }

@@ -48,23 +48,23 @@ export interface SurahStreamOptions {
   surahEnd: number;
   /** Last ayah of the ending surah; we stop when we cross it. */
   ayahEnd: number;
-  loop?: boolean;
+  loop?: boolean | undefined;
   /** How many times to repeat each ayah before advancing. Default 1. */
-  repeatCount?: number;
+  repeatCount?: number | undefined;
   /**
    * How many times to play the whole range before stopping (default 1).
    * `loop: true` overrides this and plays forever.
    */
-  rangeRepeatCount?: number;
+  rangeRepeatCount?: number | undefined;
   /** Called when the per-ayah repeat counter changes (1-based). */
-  onRepeatChange?: (currentRepeat: number, total: number) => void;
+  onRepeatChange?: ((currentRepeat: number, total: number) => void) | undefined;
   /** Called when the whole-range repeat counter changes (1-based). */
-  onRangeRepeatChange?: (currentRepeat: number, total: number) => void;
-  onTrackChange?: (track: SurahStreamTrack) => void;
-  onPlay?: () => void;
-  onPause?: () => void;
-  onEnded?: () => void;
-  onError?: (msg: string) => void;
+  onRangeRepeatChange?: ((currentRepeat: number, total: number) => void) | undefined;
+  onTrackChange?: ((track: SurahStreamTrack) => void) | undefined;
+  onPlay?: (() => void) | undefined;
+  onPause?: (() => void) | undefined;
+  onEnded?: (() => void) | undefined;
+  onError?: ((msg: string) => void) | undefined;
 }
 
 /**
@@ -76,7 +76,7 @@ export const reciteAlong: {
   enabled: boolean;
   multiplier: number;
   extraSec: number;
-  onDelay?: (active: boolean, untilMs?: number) => void;
+  onDelay?: ((active: boolean, untilMs?: number) => void) | undefined;
 } = { enabled: false, multiplier: 1, extraSec: 0 };
 
 export class SurahStreamPlayer {

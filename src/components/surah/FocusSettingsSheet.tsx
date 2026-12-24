@@ -42,7 +42,7 @@ interface Props {
   textScale: number;
   onTextScale: (v: number) => void;
   lineHeight: number;
-  isTajweed?: boolean;
+  isTajweed?: boolean | undefined;
   onLineHeight: (v: number | null) => void;
 }
 
@@ -75,7 +75,7 @@ const FocusSettingsSheet: React.FC<Props> = ({ open, onClose, theme, onTheme, te
             <div className="grid grid-cols-3 gap-3">
               {FOCUS_THEMES.map(t => (
                 <button key={t.id} onClick={() => onTheme(t.id)} className={cn('relative rounded-2xl p-2 border-2 transition-all text-left', theme === t.id ? 'border-primary scale-[1.02]' : 'border-transparent')} style={{ backgroundColor: t.bg }}>
-                  <div className="rounded-xl h-14 flex items-center justify-center shadow-sm" style={{ backgroundColor: t.card }}>
+                  <div className="rounded-xl h-14 flex items-center justify-center shadow-xs" style={{ backgroundColor: t.card }}>
                     <span className="font-arabic text-lg" style={{ color: t.id === 'dark' ? 'hsl(40 30% 90%)' : 'hsl(30 20% 15%)' }}>بِسْمِ</span>
                   </div>
                   <p className="mt-1.5 text-[11px] font-medium text-center" style={{ color: t.id === 'dark' ? 'hsl(40 30% 90%)' : 'hsl(30 20% 20%)' }}>{t.label}</p>
@@ -94,7 +94,7 @@ const FocusSettingsSheet: React.FC<Props> = ({ open, onClose, theme, onTheme, te
                 </div>
                 <div className="flex items-center gap-3">
                   <button onClick={() => onTextScale(clampScale(textScale - 0.05))} className="h-9 w-9 shrink-0 rounded-full bg-muted/60 flex items-center justify-center text-foreground" aria-label="Smaller"><Minus className="w-4 h-4" /></button>
-                  <Slider value={[textScale]} min={0.7} max={1.6} step={0.05} onValueChange={v => onTextScale(clampScale(v[0]))} className="flex-1" />
+                  <Slider value={[textScale]} min={0.7} max={1.6} step={0.05} onValueChange={v => onTextScale(clampScale(v[0]!))} className="flex-1" />
                   <button onClick={() => onTextScale(clampScale(textScale + 0.05))} className="h-9 w-9 shrink-0 rounded-full bg-muted/60 flex items-center justify-center text-foreground" aria-label="Larger"><Plus className="w-4 h-4" /></button>
                 </div>
               </div>
@@ -104,7 +104,7 @@ const FocusSettingsSheet: React.FC<Props> = ({ open, onClose, theme, onTheme, te
                   <span className="text-sm font-medium text-foreground">Line spacing</span>
                   <span className="text-sm font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">{lineHeight.toFixed(1)}</span>
                 </div>
-                <Slider value={[lineHeight]} min={isTajweed ? 2.2 : 1.6} max={isTajweed ? 4.2 : 3.2} step={0.1} onValueChange={v => onLineHeight(Math.round(v[0] * 10) / 10)} />
+                <Slider value={[lineHeight]} min={isTajweed ? 2.2 : 1.6} max={isTajweed ? 4.2 : 3.2} step={0.1} onValueChange={v => onLineHeight(Math.round(v[0]! * 10) / 10)} />
                 <div className="grid grid-cols-4 gap-2">
                   {LINE_PRESETS.map(p => (
                     <button key={p.label} onClick={() => onLineHeight(p.v)} className={cn('h-9 rounded-full text-xs font-medium border', Math.abs(lineHeight - p.v) < 0.05 ? 'bg-primary text-primary-foreground border-primary' : 'border-border/40 text-muted-foreground')}>{p.label}</button>

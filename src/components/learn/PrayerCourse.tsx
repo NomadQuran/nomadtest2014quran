@@ -94,7 +94,7 @@ const PRAYER_PROGRESS_KEY = 'prayer-learning-progress';
 interface PrayerProgress {
   [prayerId: string]: {
     completed: boolean;
-    completedAt?: string;
+    completedAt?: string | undefined;
     timesCompleted: number;
     lastStep: number;
   };
@@ -121,7 +121,7 @@ interface PrayerCourseProps {
 const PrayerTypeCard: React.FC<{
   prayer: PrayerType;
   onSelect: () => void;
-  progress?: { completed: boolean; timesCompleted: number };
+  progress?: { completed: boolean; timesCompleted: number } | undefined;
 }> = ({ prayer, onSelect, progress }) => (
   <button
     onClick={onSelect}
@@ -271,7 +271,7 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
       };
     }
 
-    audioRef.current.src = urls[0];
+    audioRef.current.src = urls[0]!;
     audioRef.current.play().catch((err) => {
       console.error('Failed to play audio:', err);
       setIsLoading(false);
@@ -532,9 +532,9 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
 
       {/* Rakaat indicator */}
       <div className="bg-muted/50 px-4 py-2 flex items-center justify-center gap-2">
-        <span className="text-sm font-medium text-primary">{currentItem.label}</span>
+        <span className="text-sm font-medium text-primary">{currentItem!.label}</span>
         <span className="text-xs text-muted-foreground">•</span>
-        <span className="text-xs text-muted-foreground">{currentItem.step.name}</span>
+        <span className="text-xs text-muted-foreground">{currentItem!.step.name}</span>
       </div>
 
       {/* Main content - swipeable */}
@@ -548,9 +548,9 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
           <div className="bg-card rounded-2xl border border-border overflow-hidden mb-4">
             {/* Step name header */}
             <div className="bg-primary/5 p-4 text-center border-b border-border">
-              <p className="font-arabic text-xl text-primary mb-1">{currentItem.step.arabicName}</p>
-              <h2 className="text-lg font-bold text-foreground">{currentItem.step.name}</h2>
-              {currentItem.step.isRequired && (
+              <p className="font-arabic text-xl text-primary mb-1">{currentItem!.step.arabicName}</p>
+              <h2 className="text-lg font-bold text-foreground">{currentItem!.step.name}</h2>
+              {currentItem!.step.isRequired && (
                 <span className="inline-block mt-2 text-xs bg-gold/20 text-gold px-2 py-0.5 rounded-full">
                   Required
                 </span>
@@ -559,7 +559,7 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
 
             {/* Prayer position image */}
             {(() => {
-              const posImg = getPositionImage(currentItem.step.movement, currentItem.step.id);
+              const posImg = getPositionImage(currentItem!.step.movement, currentItem!.step.id);
               return posImg ? (
                 <div className="p-4 border-b border-border flex justify-center bg-muted/30">
                   <img
@@ -573,48 +573,48 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
             })()}
 
             {/* Movement Info */}
-            {showInfo && currentItem.step.movementDescription && (
+            {showInfo && currentItem!.step.movementDescription && (
               <div className="p-4 border-b border-border">
                 <div className="space-y-3">
                   <p className="text-sm text-muted-foreground text-center p-3 bg-muted/50 rounded-lg">
-                    {currentItem.step.movementDescription}
+                    {currentItem!.step.movementDescription}
                   </p>
-                  {currentItem.step.detailedDescription && (
+                  {currentItem!.step.detailedDescription && (
                     <p className="text-sm text-foreground/80 p-4 bg-primary/5 rounded-lg border border-primary/10 leading-relaxed">
-                      {currentItem.step.detailedDescription}
+                      {currentItem!.step.detailedDescription}
                     </p>
                   )}
-                  {currentItem.step.bodyPosition && (
+                  {currentItem!.step.bodyPosition && (
                     <div className="p-4 bg-card rounded-lg border border-border space-y-2">
                       <p className="text-xs font-semibold text-primary uppercase tracking-wide mb-2">Body Position</p>
                       <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div><span className="text-muted-foreground">Head:</span> <span className="text-foreground">{currentItem.step.bodyPosition.head}</span></div>
-                        <div><span className="text-muted-foreground">Hands:</span> <span className="text-foreground">{currentItem.step.bodyPosition.hands}</span></div>
-                        <div><span className="text-muted-foreground">Back:</span> <span className="text-foreground">{currentItem.step.bodyPosition.back}</span></div>
-                        <div><span className="text-muted-foreground">Legs:</span> <span className="text-foreground">{currentItem.step.bodyPosition.legs}</span></div>
-                        <div className="col-span-2"><span className="text-muted-foreground">Gaze:</span> <span className="text-foreground">{currentItem.step.bodyPosition.gaze}</span></div>
+                        <div><span className="text-muted-foreground">Head:</span> <span className="text-foreground">{currentItem!.step.bodyPosition.head}</span></div>
+                        <div><span className="text-muted-foreground">Hands:</span> <span className="text-foreground">{currentItem!.step.bodyPosition.hands}</span></div>
+                        <div><span className="text-muted-foreground">Back:</span> <span className="text-foreground">{currentItem!.step.bodyPosition.back}</span></div>
+                        <div><span className="text-muted-foreground">Legs:</span> <span className="text-foreground">{currentItem!.step.bodyPosition.legs}</span></div>
+                        <div className="col-span-2"><span className="text-muted-foreground">Gaze:</span> <span className="text-foreground">{currentItem!.step.bodyPosition.gaze}</span></div>
                       </div>
                     </div>
                   )}
-                  {currentItem.step.spiritualSignificance && (
+                  {currentItem!.step.spiritualSignificance && (
                     <div className="p-4 bg-gold/5 rounded-lg border border-gold/20">
                       <p className="text-xs font-semibold text-gold uppercase tracking-wide mb-1">Spiritual Significance</p>
-                      <p className="text-sm text-foreground/80">{currentItem.step.spiritualSignificance}</p>
+                      <p className="text-sm text-foreground/80">{currentItem!.step.spiritualSignificance}</p>
                     </div>
                   )}
-                  {currentItem.step.commonMistakes && currentItem.step.commonMistakes.length > 0 && (
+                  {currentItem!.step.commonMistakes && currentItem!.step.commonMistakes.length > 0 && (
                     <div className="p-3 bg-destructive/5 rounded-lg border border-destructive/20">
                       <p className="text-xs font-semibold text-destructive uppercase tracking-wide mb-1">Common Mistakes</p>
                       <ul className="text-xs text-foreground/70 list-disc list-inside space-y-0.5">
-                        {currentItem.step.commonMistakes.map((mistake, i) => <li key={i}>{mistake}</li>)}
+                        {currentItem!.step.commonMistakes.map((mistake, i) => <li key={i}>{mistake}</li>)}
                       </ul>
                     </div>
                   )}
-                  {currentItem.step.tips && currentItem.step.tips.length > 0 && (
+                  {currentItem!.step.tips && currentItem!.step.tips.length > 0 && (
                     <div className="p-3 bg-green-500/5 rounded-lg border border-green-500/20">
                       <p className="text-xs font-semibold text-green-600 uppercase tracking-wide mb-1">Tips</p>
                       <ul className="text-xs text-foreground/70 list-disc list-inside space-y-0.5">
-                        {currentItem.step.tips.map((tip, i) => <li key={i}>{tip}</li>)}
+                        {currentItem!.step.tips.map((tip, i) => <li key={i}>{tip}</li>)}
                       </ul>
                     </div>
                   )}
@@ -623,11 +623,11 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
             )}
 
             {/* Arabic text with audio */}
-            {currentItem.step.arabic && (
+            {currentItem!.step.arabic && (
               <div className="p-4 border-b border-border">
                 <div className="flex items-start justify-between gap-3">
                   <p className="font-arabic text-lg text-foreground text-center leading-loose whitespace-pre-line flex-1">
-                    {currentItem.step.arabic}
+                    {currentItem!.step.arabic}
                   </p>
                   <Button
                     variant={isPlaying ? "gold" : isLoading ? "outline" : "ghost"}
@@ -655,27 +655,27 @@ const PrayerCourse: React.FC<PrayerCourseProps> = ({ onClose }) => {
                     🎧 Hisnul Muslim • Authentic recitation
                   </p>
                 )}
-                {currentItem.step.repetitions && (
+                {currentItem!.step.repetitions && (
                   <p className="text-center text-sm text-gold mt-2">
-                    Repeat {currentItem.step.repetitions} times
+                    Repeat {currentItem!.step.repetitions} times
                   </p>
                 )}
               </div>
             )}
 
             {/* Transliteration */}
-            {currentItem.step.transliteration && (
+            {currentItem!.step.transliteration && (
               <div className="p-4 border-b border-border bg-primary/5">
                 <p className="text-xs font-medium text-primary mb-1">Transliteration</p>
-                <p className="text-sm text-foreground whitespace-pre-line">{currentItem.step.transliteration}</p>
+                <p className="text-sm text-foreground whitespace-pre-line">{currentItem!.step.transliteration}</p>
               </div>
             )}
 
             {/* Translation */}
-            {currentItem.step.translation && (
+            {currentItem!.step.translation && (
               <div className="p-4">
                 <p className="text-xs font-medium text-muted-foreground mb-1">Meaning</p>
-                <p className="text-sm text-foreground whitespace-pre-line">{currentItem.step.translation}</p>
+                <p className="text-sm text-foreground whitespace-pre-line">{currentItem!.step.translation}</p>
               </div>
             )}
           </div>

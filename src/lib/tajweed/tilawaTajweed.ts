@@ -17,7 +17,7 @@ export interface TajweedCheckReport {
   coverage: number;
   totalWords: number;
   /** 1-based words of the ayah the engine followed. */
-  coveredWords?: number[];
+  coveredWords?: number[] | undefined;
 }
 export function tajweedFindings(events: readonly CheckerEvent[], surah: number, ayah: number) {
   // Last state wins: never keep an alert later withdrawn by the engine.

@@ -107,7 +107,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       const found = reciters.find(r => r.id === savedId);
       if (found) return found;
     }
-    return reciters[0];
+    return reciters[0]!;
   });
   
   const [selectedEdition, setSelectedEditionState] = useState<FawazEdition | undefined>(() => {
@@ -120,12 +120,12 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   
   const [showTransliteration, setShowTransliterationState] = useState(() => {
     const saved = initialSettings['quran-transliteration'];
-    return saved !== null ? JSON.parse(saved) : true;
+    return saved !== null ? JSON.parse(saved!) : true;
   });
   
   const [showTranslation, setShowTranslationState] = useState(() => {
     const saved = initialSettings['quran-translation'];
-    return saved !== null ? JSON.parse(saved) : true;
+    return saved !== null ? JSON.parse(saved!) : true;
   });
   
   const [useTajweed, setUseTajweedState] = useState<boolean>(() => {
@@ -140,7 +140,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   
   const [tajweedTheme, setTajweedThemeState] = useState<TajweedTheme>(() => {
     const saved = initialSettings['quran-tajweed-theme'];
-    return saved ? getThemeById(saved) : tajweedThemes[0];
+    return saved ? getThemeById(saved) : tajweedThemes[0]!;
   });
 
   const [arabicFontSize, setArabicFontSizeState] = useState<number>(() => {
@@ -286,24 +286,24 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       // Re-apply custom theme colors
       if (profile.custom_theme_colors && typeof profile.custom_theme_colors === 'object') {
         const colors = profile.custom_theme_colors as Record<string, string>;
-        if (colors.primary) root.style.setProperty('--primary', colors.primary);
-        if (colors.secondary) root.style.setProperty('--secondary', colors.secondary);
-        if (colors.accent) root.style.setProperty('--accent', colors.accent);
-        if (colors.background) root.style.setProperty('--background', colors.background);
-        if (colors.card) root.style.setProperty('--card', colors.card);
-        if (colors.foreground) root.style.setProperty('--foreground', colors.foreground);
-        if (colors.muted) root.style.setProperty('--muted', colors.muted);
-        if (colors.mutedForeground) root.style.setProperty('--muted-foreground', colors.mutedForeground);
-        if (colors.ayahCard) root.style.setProperty('--custom-ayah-card', colors.ayahCard);
-        if (colors.arabicText) root.style.setProperty('--custom-arabic-text', colors.arabicText);
-        if (colors.translationText) root.style.setProperty('--custom-translation-text', colors.translationText);
-        if (colors.transliterationText) root.style.setProperty('--custom-transliteration-text', colors.transliterationText);
-        root.style.setProperty('--custom-background', colors.background || '');
-        root.style.setProperty('--custom-card', colors.card || '');
-        root.style.setProperty('--popover', colors.card || '');
-        root.style.setProperty('--popover-foreground', colors.foreground || '');
-        root.style.setProperty('--card-foreground', colors.foreground || '');
-        root.style.setProperty('--ring', colors.primary || '');
+        if (colors["primary"]) root.style.setProperty('--primary', colors["primary"]);
+        if (colors["secondary"]) root.style.setProperty('--secondary', colors["secondary"]);
+        if (colors["accent"]) root.style.setProperty('--accent', colors["accent"]);
+        if (colors["background"]) root.style.setProperty('--background', colors["background"]);
+        if (colors["card"]) root.style.setProperty('--card', colors["card"]);
+        if (colors["foreground"]) root.style.setProperty('--foreground', colors["foreground"]);
+        if (colors["muted"]) root.style.setProperty('--muted', colors["muted"]);
+        if (colors["mutedForeground"]) root.style.setProperty('--muted-foreground', colors["mutedForeground"]);
+        if (colors["ayahCard"]) root.style.setProperty('--custom-ayah-card', colors["ayahCard"]);
+        if (colors["arabicText"]) root.style.setProperty('--custom-arabic-text', colors["arabicText"]);
+        if (colors["translationText"]) root.style.setProperty('--custom-translation-text', colors["translationText"]);
+        if (colors["transliterationText"]) root.style.setProperty('--custom-transliteration-text', colors["transliterationText"]);
+        root.style.setProperty('--custom-background', colors["background"] || '');
+        root.style.setProperty('--custom-card', colors["card"] || '');
+        root.style.setProperty('--popover', colors["card"] || '');
+        root.style.setProperty('--popover-foreground', colors["foreground"] || '');
+        root.style.setProperty('--card-foreground', colors["foreground"] || '');
+        root.style.setProperty('--ring', colors["primary"] || '');
       }
       };
       restoreSettings();
@@ -444,7 +444,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const updateProgress = useCallback((surahNumber: number, ayahNumber: number, level: number) => {
     setProgress(prev => {
       const existing = prev.findIndex(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
-      const previousLevel = existing >= 0 ? prev[existing].level : 0;
+      const previousLevel = existing >= 0 ? prev[existing]!.level : 0;
       const now = new Date();
       const intervalHours = [0, 4, 8, 24, 48, 72, 120, 168, 336, 504, 720][Math.min(level, 10)] || 4;
       const nextReview = new Date(now.getTime() + intervalHours * 60 * 60 * 1000);
@@ -470,7 +470,7 @@ export const QuranProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
         // Post to activity feed
         if (isAuthenticated && user) {
-          const surahInfo = surahMap[surahNumber];
+          const surahInfo = surahMap.get(surahNumber);
           const surahName = surahInfo?.englishName || `Surah ${surahNumber}`;
           supabase.from('activity_feed').insert([{
             user_id: user.id,

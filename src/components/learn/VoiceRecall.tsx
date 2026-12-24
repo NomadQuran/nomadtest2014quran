@@ -13,7 +13,7 @@ export interface VoiceResult { transcript: string; score: number; passed: boolea
 interface Props {
   references: string[];
   onResult: (r: VoiceResult) => void;
-  className?: string;
+  className?: string | undefined;
 }
 
 /** Tap mic, speak the English meaning; transcribed and scored on-device at no cost. */
@@ -82,7 +82,7 @@ const VoiceRecall: React.FC<Props> = ({ references, onResult, className }) => {
   );
 };
 
-export const VoiceResultPanel: React.FC<{ result: VoiceResult; onAccept?: () => void }> = ({ result, onAccept }) => {
+export const VoiceResultPanel: React.FC<{ result: VoiceResult; onAccept?: (() => void) | undefined }> = ({ result, onAccept }) => {
   const pct = Math.round(result.score * 100);
   const tone = result.passed ? 'text-primary' : result.score >= CLOSE_THRESHOLD ? 'text-accent-foreground' : 'text-destructive';
   return (

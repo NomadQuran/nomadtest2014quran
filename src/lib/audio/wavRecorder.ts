@@ -84,7 +84,7 @@ export class WavRecorder {
     this.chunks.push(samples);
     if (Number.isFinite(this.retainSeconds)) {
       let retained = this.chunks.reduce((n, c) => n + c.length, 0);
-      while (this.chunks.length > 1 && retained - this.chunks[0].length >= this.retainSeconds * this.sampleRate) {
+      while (this.chunks.length > 1 && retained - this.chunks[0]!.length >= this.retainSeconds * this.sampleRate) {
         retained -= this.chunks.shift()?.length ?? 0;
       }
     }
@@ -202,8 +202,8 @@ export class WavRecorder {
         const copy = new Float32Array(data.length);
         let peak = 0;
         for (let i = 0; i < data.length; i++) {
-          copy[i] = softClip(data[i]);
-          const a = Math.abs(data[i]);
+          copy[i] = softClip(data[i]!);
+          const a = Math.abs(data[i]!);
           if (a > peak) peak = a;
         }
         this.capture(copy);
@@ -223,15 +223,15 @@ export class WavRecorder {
     const parts: Float32Array[] = [];
     let n = 0;
     for (let i = this.chunks.length - 1; i >= 0 && n < want; i--) {
-      parts.unshift(this.chunks[i]);
-      n += this.chunks[i].length;
+      parts.unshift(this.chunks[i]!);
+      n += this.chunks[i]!.length;
     }
     const out = new Float32Array(Math.min(n, want));
     let o = out.length;
     for (let i = parts.length - 1; i >= 0 && o > 0; i--) {
       const c = parts[i];
-      const take = Math.min(c.length, o);
-      out.set(c.subarray(c.length - take), o - take);
+      const take = Math.min(c!.length, o);
+      out.set(c!.subarray(c!.length - take), o - take);
       o -= take;
     }
     return { samples: out, sampleRate: this.sampleRate };
@@ -336,15 +336,15 @@ function trimSilence(input: Float32Array): Float32Array {
   // Threshold relative to the take's own peak, so quiet mics (iOS) don't lose soft endings.
   let peak = 0;
   for (let i = 0; i < input.length; i++) {
-    const a = Math.abs(input[i]);
+    const a = Math.abs(input[i]!);
     if (a > peak) peak = a;
   }
   const threshold = Math.min(0.006, peak * 0.02);
   if (threshold <= 0) return input;
   let start = 0;
   let end = input.length;
-  while (start < end && Math.abs(input[start]) < threshold) start++;
-  while (end > start && Math.abs(input[end - 1]) < threshold) end--;
+  while (start < end && Math.abs(input[start]!) < threshold) start++;
+  while (end > start && Math.abs(input[end - 1]!) < threshold) end--;
   if (end - start < 512) return input;
   const headPad = 4800; // ~100 ms at 48 kHz
   const tailPad = 48000; // ~1 s — keep fading madd / breath at the end
@@ -355,14 +355,14 @@ function trimSilence(input: Float32Array): Float32Array {
 function normalize(input: Float32Array): Float32Array {
   let peak = 0;
   for (let i = 0; i < input.length; i++) {
-    const value = Math.abs(input[i]);
+    const value = Math.abs(input[i]!);
     if (value > peak) peak = value;
   }
   if (peak < 0.0005) return input;
   const gain = Math.min(6, 0.89 / peak);
   if (gain < 1.05) return input;
   const out = new Float32Array(input.length);
-  for (let i = 0; i < input.length; i++) out[i] = input[i] * gain;
+  for (let i = 0; i < input.length; i++) out[i] = input[i]! * gain;
   return out;
 }
 
@@ -386,7 +386,7 @@ function resample(input: Float32Array, from: number, to: number): Float32Array {
     const index = Math.floor(position);
     const next = Math.min(input.length - 1, index + 1);
     const fraction = position - index;
-    out[i] = input[index] * (1 - fraction) + input[next] * fraction;
+    out[i] = input[index]! * (1 - fraction) + input[next]! * fraction;
   }
   return out;
 }
@@ -415,7 +415,7 @@ function encodeWav(samples: Float32Array, rate: number): Blob {
 
   let offset = 44;
   for (let i = 0; i < samples.length; i++) {
-    const clamped = Math.max(-1, Math.min(1, samples[i]));
+    const clamped = Math.max(-1, Math.min(1, samples[i]!));
     view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
     offset += 2;
   }
@@ -452,7 +452,7 @@ export async function importAudioFile(file: Blob): Promise<WavRecording> {
     const mono = new Float32Array(decoded.length);
     for (let c = 0; c < decoded.numberOfChannels; c++) {
       const ch = decoded.getChannelData(c);
-      for (let i = 0; i < ch.length; i++) mono[i] += ch[i] / decoded.numberOfChannels;
+      for (let i = 0; i < ch.length; i++) mono[i]! += ch[i]! / decoded.numberOfChannels;
     }
     const captured = normalize(trimSilence(mono));
     const blob = encodeWav(captured, rate);

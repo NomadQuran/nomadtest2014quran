@@ -21,7 +21,7 @@ import WeeklyActivityHeatmap from '@/components/progress/WeeklyActivityHeatmap';
 import TodaySessionCard from '@/components/progress/TodaySessionCard';
 import MemorizationInsights from '@/components/progress/MemorizationInsights';
 import { cn } from '@/lib/utils';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import {
   AreaChart,
   Area,
@@ -127,9 +127,9 @@ const ProgressPage: React.FC = () => {
     progress.forEach(p => {
       if (surahProgress[p.surahNumber]) {
       if (p.level >= 5) {
-          surahProgress[p.surahNumber].memorized++;
+          surahProgress[p.surahNumber]!.memorized++;
         } else if (p.level >= 1) {
-          surahProgress[p.surahNumber].learning++;
+          surahProgress[p.surahNumber]!.learning++;
         }
       }
     });
@@ -155,7 +155,7 @@ const ProgressPage: React.FC = () => {
 
     progress.forEach(p => {
       if (surahMastery[p.surahNumber] && p.level >= 10) {
-        surahMastery[p.surahNumber].mastered++;
+        surahMastery[p.surahNumber]!.mastered++;
       }
     });
 

@@ -15,7 +15,7 @@ export const NOORANI_AUDIO_CACHE = "noorani-audio-v3";
 export interface ResolvedNooraniAudio {
   urls: string[];
   ref: NooraniAudioRef;
-  arabic?: string;
+  arabic?: string | undefined;
   isExample: boolean;
   reference: string;
 }
@@ -32,7 +32,7 @@ export function allNooraniAudioUrls(): string[] { return []; }
 export function stopNooraniAudio() { /* exact Qa'idah audio uses nooraniCellAudio */ }
 export async function playNooraniAudio(
   _audio: ResolvedNooraniAudio | string | null | undefined,
-  _opts: { rate?: number } = {},
+  _opts: { rate?: number | undefined } = {},
 ): Promise<boolean> {
   return false;
 }

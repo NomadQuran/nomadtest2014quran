@@ -13,7 +13,7 @@ interface RangePlayerControlsProps {
   /** Surah this page is rendering — used as a default and for the header label. */
   surahNumber: number;
   /** @deprecated kept for backward compat — ayah count is derived per picked surah. */
-  totalAyahs?: number;
+  totalAyahs?: number | undefined;
 
   rangeStartSurah: number;
   rangeStartAyah: number;
@@ -196,7 +196,7 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
 
       {/* Collapsible range controls */}
       {showRangeControls && (
-        <div className="mt-4 space-y-4 bg-card/95 backdrop-blur-sm rounded-xl p-4 -mx-2">
+        <div className="mt-4 space-y-4 bg-card/95 backdrop-blur-xs rounded-xl p-4 -mx-2">
           {rangePlaybackActive && (
             <div className="bg-primary/10 rounded-xl p-3 text-center">
               <p className="text-xs text-muted-foreground">Now Playing</p>
@@ -231,9 +231,9 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
                 value={[rangeStartAyah]}
                 onValueChange={(v) => {
                   const next = v[0];
-                  onSetRangeStartAyah(next);
-                  if (reapplyPresetForStart(rangeStartSurah, next)) return;
-                  if (sameSurah && next > rangeEndAyah) onSetRangeEndAyah(next);
+                  onSetRangeStartAyah(next!);
+                  if (reapplyPresetForStart(rangeStartSurah, next!)) return;
+                  if (sameSurah && next! > rangeEndAyah) onSetRangeEndAyah(next!);
                 }}
                 min={1} max={startTotal} step={1} className="py-2"
               />
@@ -298,8 +298,8 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
                 onValueChange={(v) => {
                   const next = v[0];
                   onSetRangeEndAtPreset('custom');
-                  onSetRangeEndAyah(next);
-                  if (sameSurah && next < rangeStartAyah) onSetRangeStartAyah(next);
+                  onSetRangeEndAyah(next!);
+                  if (sameSurah && next! < rangeStartAyah) onSetRangeStartAyah(next!);
                 }}
                 min={1} max={endTotal} step={1} className="py-2"
               />
@@ -315,7 +315,7 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
               </div>
               <span className="text-sm font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">{rangeRepeatCount}x</span>
             </div>
-            <Slider value={[rangeRepeatCount]} onValueChange={(value) => onSetRangeRepeatCount(value[0])} min={1} max={5} step={1} className="py-2" />
+            <Slider value={[rangeRepeatCount]} onValueChange={(value) => onSetRangeRepeatCount(value[0]!)} min={1} max={5} step={1} className="py-2" />
             <div className="flex justify-between text-xs text-muted-foreground px-1">
               <span>1x</span><span>2x</span><span>3x</span><span>4x</span><span>5x</span>
             </div>
@@ -334,7 +334,7 @@ const RangePlayerControls: React.FC<RangePlayerControlsProps> = ({
             </div>
             <Slider
               value={[rangeLoopCount]}
-              onValueChange={(value) => onSetRangeLoopCount(value[0])}
+              onValueChange={(value) => onSetRangeLoopCount(value[0]!)}
               disabled={rangeLoop}
               min={1} max={5} step={1} className="py-2"
             />

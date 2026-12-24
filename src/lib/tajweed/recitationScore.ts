@@ -54,16 +54,16 @@ function align(expected: string[], actual: string[]): AlignedStep[] {
   const MISMATCH = -1;
 
   const score: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
-  for (let i = 1; i <= n; i++) score[i][0] = i * GAP;
-  for (let j = 1; j <= m; j++) score[0][j] = j * GAP;
+  for (let i = 1; i <= n; i++) score[i]![0] = i * GAP;
+  for (let j = 1; j <= m; j++) score[0]![j] = j * GAP;
 
   for (let i = 1; i <= n; i++) {
     for (let j = 1; j <= m; j++) {
       const same = expected[i - 1] === actual[j - 1];
-      score[i][j] = Math.max(
-        score[i - 1][j - 1] + (same ? MATCH : MISMATCH),
-        score[i - 1][j] + GAP,
-        score[i][j - 1] + GAP,
+      score[i]![j] = Math.max(
+        score[i - 1]![j - 1]! + (same ? MATCH : MISMATCH),
+        score[i - 1]![j]! + GAP,
+        score[i]![j - 1]! + GAP,
       );
     }
   }
@@ -74,13 +74,13 @@ function align(expected: string[], actual: string[]): AlignedStep[] {
   while (i > 0 || j > 0) {
     if (i > 0 && j > 0) {
       const same = expected[i - 1] === actual[j - 1];
-      if (score[i][j] === score[i - 1][j - 1] + (same ? MATCH : MISMATCH)) {
+      if (score[i]![j] === score[i - 1]![j - 1]! + (same ? MATCH : MISMATCH)) {
         steps.push({ op: same ? 'match' : 'sub', expectedIndex: i - 1 });
         i--; j--;
         continue;
       }
     }
-    if (i > 0 && score[i][j] === score[i - 1][j] + GAP) {
+    if (i > 0 && score[i]![j] === score[i - 1]![j]! + GAP) {
       steps.push({ op: 'del', expectedIndex: i - 1 });
       i--;
       continue;

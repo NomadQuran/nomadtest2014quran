@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from '@/lib/router-compat';
 import { BookOpen, GraduationCap, Settings, BarChart3, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { prefetchRoute, prefetchTabRoutes } from '@/lib/routePrefetch';

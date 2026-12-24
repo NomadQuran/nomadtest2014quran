@@ -144,15 +144,15 @@ export const TajweedCourse = ({ onClose }: TajweedCourseProps) => {
   const startQuiz = () => {
     const shuffled = [...tajweedRules].sort(() => Math.random() - 0.5).slice(0, 10);
     const firstQuestion = shuffled[0];
-    const firstExample = firstQuestion.examples[Math.floor(Math.random() * firstQuestion.examples.length)];
+    const firstExample = firstQuestion!.examples[Math.floor(Math.random() * firstQuestion!.examples.length)];
     setQuizState({
       currentIndex: 0,
       score: 0,
       answered: false,
       selectedAnswer: '',
       questions: shuffled,
-      currentChoices: generateChoicesForQuestion(firstQuestion),
-      currentExample: firstExample
+      currentChoices: generateChoicesForQuestion(firstQuestion!),
+      currentExample: firstExample!
     });
     setMode('quiz');
   };
@@ -162,7 +162,7 @@ export const TajweedCourse = ({ onClose }: TajweedCourseProps) => {
     if (quizState.answered) return;
     
     const currentQuestion = quizState.questions[quizState.currentIndex];
-    const isCorrect = answer === currentQuestion.id;
+    const isCorrect = answer === currentQuestion!.id;
     
     setQuizState(prev => ({
       ...prev,
@@ -187,14 +187,14 @@ export const TajweedCourse = ({ onClose }: TajweedCourseProps) => {
     } else {
       const nextIndex = quizState.currentIndex + 1;
       const nextQuestion = quizState.questions[nextIndex];
-      const nextExample = nextQuestion.examples[Math.floor(Math.random() * nextQuestion.examples.length)];
+      const nextExample = nextQuestion!.examples[Math.floor(Math.random() * nextQuestion!.examples.length)];
       setQuizState(prev => ({
         ...prev,
         currentIndex: nextIndex,
         answered: false,
         selectedAnswer: '',
-        currentChoices: generateChoicesForQuestion(nextQuestion),
-        currentExample: nextExample
+        currentChoices: generateChoicesForQuestion(nextQuestion!),
+        currentExample: nextExample!
       }));
     }
   };
@@ -227,7 +227,7 @@ export const TajweedCourse = ({ onClose }: TajweedCourseProps) => {
 
             <div className="grid grid-cols-1 gap-3 w-full max-w-md">
               {quizState.currentChoices.map((choice) => {
-                const isCorrect = choice.id === currentQuestion.id;
+                const isCorrect = choice.id === currentQuestion!.id;
                 const isSelected = quizState.selectedAnswer === choice.id;
 
                 return (
@@ -255,10 +255,10 @@ export const TajweedCourse = ({ onClose }: TajweedCourseProps) => {
             {quizState.answered && (
               <div className="w-full max-w-md text-center">
                 <p className="text-sm text-muted-foreground">
-                  {quizState.selectedAnswer === currentQuestion.id
+                  {quizState.selectedAnswer === currentQuestion!.id
                     ? "Correct! "
-                    : `The answer was: ${currentQuestion.name}. `}
-                  {currentQuestion.definition}
+                    : `The answer was: ${currentQuestion!.name}. `}
+                  {currentQuestion!.definition}
                 </p>
               </div>
             )}

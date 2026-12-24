@@ -13,7 +13,7 @@ export type HarakahName = "fatha" | "kasra" | "damma";
 export interface DrillLetter {
   letter: string;
   name: string;
-  audioKey?: string;
+  audioKey?: string | undefined;
 }
 
 export interface JoiningFormSet {
@@ -26,7 +26,7 @@ export interface JoiningFormSet {
   final: string;
   /** A real Qur'anic word that shows the letter joined. */
   word: string;
-  wordAudioKey?: string;
+  wordAudioKey?: string | undefined;
 }
 
 export interface MarkSoundItem {
@@ -34,14 +34,14 @@ export interface MarkSoundItem {
   /** The correct reading, e.g. "an" for tanween fath. */
   answer: string;
   options: string[];
-  note?: string;
+  note?: string | undefined;
 }
 
 export interface MaddItem {
   arabic: string;
   counts: 2 | 4 | 6;
   label: string;
-  audioKey?: string;
+  audioKey?: string | undefined;
 }
 
 export interface MakhrajPoint {
@@ -56,7 +56,7 @@ export interface MakhrajPoint {
 export interface MistakeSegment {
   text: string;
   wrong: boolean;
-  note?: string;
+  note?: string | undefined;
 }
 
 export interface TajweedColorItem {
@@ -65,14 +65,14 @@ export interface TajweedColorItem {
   ruleId: string;
   ruleName: string;
   options: string[];
-  reference?: string;
+  reference?: string | undefined;
 }
 
 export interface WaqfToken {
   text: string;
   /** True when this token carries a valid stopping sign. */
   stop: boolean;
-  sign?: string;
+  sign?: string | undefined;
 }
 
 export type NooraniDrill =
@@ -84,7 +84,7 @@ export type NooraniDrill =
   | { kind: "makhraj-map"; points: MakhrajPoint[] }
   | { kind: "mistake-spotting"; prompt: string; segments: MistakeSegment[] }
   | { kind: "tajweed-color"; items: TajweedColorItem[] }
-  | { kind: "waqf"; tokens: WaqfToken[]; reference?: string };
+  | { kind: "waqf"; tokens: WaqfToken[]; reference?: string | undefined };
 
 /** Stable review key for a drill item, used by the weak-item review queue. */
 export const reviewKey = (kind: string, item: string) => `${kind}:${item}`;

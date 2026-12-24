@@ -84,7 +84,7 @@ const loadAndApplyBackground = async (selectedBgId: string, overlayOpacity: numb
 
   // Handle patterns and "none" synchronously
   if (applyPatternOrClear(selectedBgId, overlayOpacity)) {
-    delete root.dataset.pendingBg;
+    delete root.dataset["pendingBg"];
     return;
   }
 
@@ -94,13 +94,13 @@ const loadAndApplyBackground = async (selectedBgId: string, overlayOpacity: numb
     root.style.setProperty('--app-background-overlay', String(overlayOpacity));
     root.style.setProperty('--app-background-size', 'cover');
     root.style.setProperty('--app-background-repeat', 'no-repeat');
-    delete root.dataset.pendingBg;
+    delete root.dataset["pendingBg"];
     return;
   }
 
   // Dynamic import
   try {
-    const mod = await backgroundImportMap[selectedBgId]();
+    const mod = await backgroundImportMap[selectedBgId]!();
     loadedImages[selectedBgId] = mod.default;
     root.style.setProperty('--app-background-image', `url(${mod.default})`);
     root.style.setProperty('--app-background-overlay', String(overlayOpacity));
@@ -110,11 +110,11 @@ const loadAndApplyBackground = async (selectedBgId: string, overlayOpacity: numb
     root.style.setProperty('--app-background-image', 'none');
     root.style.setProperty('--app-background-overlay', '0');
   }
-  delete root.dataset.pendingBg;
+  delete root.dataset["pendingBg"];
 };
 
 // Apply initial background on module load (non-blocking)
-const initBgId = document.documentElement.dataset.pendingBg || localStorage.getItem('app-background-image') || 'mosque';
+const initBgId = document.documentElement.dataset["pendingBg"] || localStorage.getItem('app-background-image') || 'mosque';
 const initOpacity = parseFloat(localStorage.getItem('app-background-opacity') || '0.6');
 loadAndApplyBackground(initBgId, initOpacity);
 
@@ -125,8 +125,8 @@ const ThemeInitializer: React.FC = () => {
     const bgId = localStorage.getItem('app-background-image') || 'mosque';
     const opacity = parseFloat(localStorage.getItem('app-background-opacity') || '0.6');
     loadAndApplyBackground(bgId, opacity);
-    document.documentElement.dataset.solidWhiteCard = localStorage.getItem('ayah-card-solid-white') === 'true' ? '1' : '0';
-    document.documentElement.dataset.solidBeigeCard = localStorage.getItem('ayah-card-solid-beige') === 'true' ? '1' : '0';
+    document.documentElement.dataset["solidWhiteCard"] = localStorage.getItem('ayah-card-solid-white') === 'true' ? '1' : '0';
+    document.documentElement.dataset["solidBeigeCard"] = localStorage.getItem('ayah-card-solid-beige') === 'true' ? '1' : '0';
     setMounted(true);
   }, []);
 

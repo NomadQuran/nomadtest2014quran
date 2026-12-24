@@ -47,7 +47,7 @@ export const JUZ_STARTS: JuzStart[] = [
 export function juzForAyah(surah: number, ayah: number): number {
   for (let i = JUZ_STARTS.length - 1; i >= 0; i--) {
     const s = JUZ_STARTS[i];
-    if (surah > s.surah || (surah === s.surah && ayah >= s.ayah)) return s.juz;
+    if (surah > s!.surah || (surah === s!.surah && ayah >= s!.ayah)) return s!.juz;
   }
   return 1;
 }
@@ -61,8 +61,8 @@ export function findJuzEnd(surah: number, ayah: number): { surah: number; ayah: 
   if (j >= 30) return { surah: 114, ayah: surahMap.get(114)?.numberOfAyahs ?? 6 };
   const next = JUZ_STARTS[j]; // JUZ_STARTS is 0-indexed, so j-th index is start of juz j+1
   // Step back one ayah from next juz's start.
-  if (next.ayah > 1) return { surah: next.surah, ayah: next.ayah - 1 };
+  if (next!.ayah > 1) return { surah: next!.surah, ayah: next!.ayah - 1 };
   // Previous surah's last ayah.
-  const prevSurah = next.surah - 1;
+  const prevSurah = next!.surah - 1;
   return { surah: prevSurah, ayah: surahMap.get(prevSurah)?.numberOfAyahs ?? 1 };
 }

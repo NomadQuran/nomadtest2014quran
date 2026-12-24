@@ -30,8 +30,8 @@ const ImanChallengeQuiz: React.FC<ImanChallengeQuizProps> = ({
   const hasSetup = useRef(false);
 
   React.useEffect(() => {
-    document.body.dataset.hideBottomNav = '1';
-    return () => { delete document.body.dataset.hideBottomNav; };
+    document.body.dataset["hideBottomNav"] = '1';
+    return () => { delete document.body.dataset["hideBottomNav"]; };
   }, []);
 
   React.useEffect(() => {
@@ -47,10 +47,10 @@ const ImanChallengeQuiz: React.FC<ImanChallengeQuizProps> = ({
     const correct = q[index];
     const type = Math.random() > 0.5 ? 'name' : 'description';
     setQuestionType(type);
-    const others = articlesOfIman.filter(a => a.id !== correct.id).sort(() => Math.random() - 0.5).slice(0, 3);
+    const others = articlesOfIman.filter(a => a.id !== correct!.id).sort(() => Math.random() - 0.5).slice(0, 3);
     const tagged = type === 'name'
-      ? [...others.map(a => ({ label: a.name, isCorrect: false })), { label: correct.name, isCorrect: true }]
-      : [...others.map(a => ({ label: a.description, isCorrect: false })), { label: correct.description, isCorrect: true }];
+      ? [...others.map(a => ({ label: a.name, isCorrect: false })), { label: correct!.name, isCorrect: true }]
+      : [...others.map(a => ({ label: a.description, isCorrect: false })), { label: correct!.description, isCorrect: true }];
     setChoices(tagged.sort(() => Math.random() - 0.5));
     setSelectedChoice(null);
     setShowResult(false);
@@ -60,7 +60,7 @@ const ImanChallengeQuiz: React.FC<ImanChallengeQuizProps> = ({
     if (showResult) return;
     setSelectedChoice(index);
     setShowResult(true);
-    const isCorrect = choices[index].isCorrect;
+    const isCorrect = choices[index]!.isCorrect;
     if (isCorrect) setScore(prev => prev + 1);
     setTimeout(() => {
       const next = currentIndex + 1;

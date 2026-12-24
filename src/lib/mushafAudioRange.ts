@@ -18,14 +18,14 @@ const previous = (v: VerseRef): VerseRef => v.ayah > 1
 export function pageAudioRange(page: number, type?: MushafType): AudioRange {
   const index = Math.min(604, Math.max(1, page)) - 1;
   const bounds = mushafPageRanges(type)[index];
-  return { start: { surah: bounds[0], ayah: bounds[1] }, end: { surah: bounds[2], ayah: bounds[3] } };
+  return { start: { surah: bounds![0], ayah: bounds![1] }, end: { surah: bounds![2], ayah: bounds![3] } };
 }
 export function divisionAudioRange(kind: 'juz' | 'hizb', number: number): AudioRange {
   const starts = kind === 'juz' ? JUZ_STARTS : AUDIO_HIZB_STARTS.map(ref);
   const index = Math.min(starts.length, Math.max(1, number)) - 1;
   const start = starts[index];
   const next = starts[index + 1];
-  return { start: { surah: start.surah, ayah: start.ayah }, end: next ? previous(next) : quranEnd() };
+  return { start: { surah: start!.surah, ayah: start!.ayah }, end: next ? previous(next) : quranEnd() };
 }
 export function surahsInAudioRange(range: AudioRange): number[] {
   return Array.from({ length: range.end.surah - range.start.surah + 1 }, (_, i) => range.start.surah + i);

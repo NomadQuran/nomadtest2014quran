@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Search, ArrowRight } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 
 
 
@@ -75,8 +75,8 @@ const Index: React.FC = () => {
   const ayahRef = useMemo(() => {
     const m = searchQuery.trim().match(/^(\d{1,3})\s*[:.\-\s]\s*(\d{1,3})$/);
     if (!m) return null;
-    const surahNumber = parseInt(m[1], 10);
-    const ayahNumber = parseInt(m[2], 10);
+    const surahNumber = parseInt(m[1]!, 10);
+    const ayahNumber = parseInt(m[2]!, 10);
     const surah = surahList.find((s) => s.number === surahNumber);
     if (!surah || ayahNumber < 1 || ayahNumber > surah.numberOfAyahs) return null;
     return { surah, ayahNumber };
@@ -149,7 +149,7 @@ const Index: React.FC = () => {
       <div className="min-h-screen pb-20">
         {/* Ornamental Header */}
         <div className="pt-8 pb-4 flex justify-center px-6">
-          <button onClick={() => setNomadMenuOpen(true)} className="focus:outline-none active:scale-95 transition-transform">
+          <button onClick={() => setNomadMenuOpen(true)} className="focus:outline-hidden active:scale-95 transition-transform">
             <IslamicFrame variant={frameVariant} color={frameColor} className="px-12">
               <h1 className="text-3xl font-bold tracking-[0.3em] text-foreground drop-shadow-lg uppercase" style={{ textShadow: '0 2px 8px hsl(var(--background) / 0.8)' }}>NOMAD</h1>
             </IslamicFrame>
@@ -175,7 +175,7 @@ const Index: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') goToRef(); }}
-                className="pl-12 h-12 rounded-xl bg-card/90 backdrop-blur-sm border-border focus:border-primary"
+                className="pl-12 h-12 rounded-xl bg-card/90 backdrop-blur-xs border-border focus:border-primary"
               />
             </div>
             {ayahRef && (

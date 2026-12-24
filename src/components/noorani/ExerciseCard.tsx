@@ -8,8 +8,8 @@ import { resolveNooraniAudio, playNooraniAudio } from "@/lib/nooraniAudio";
 
 interface ExerciseCardProps {
   exercise: Exercise;
-  audioBasePath?: string;
-  onComplete?: (score: number) => void;
+  audioBasePath?: string | undefined;
+  onComplete?: ((score: number) => void) | undefined;
 }
 
 export function ExerciseCard({ exercise, audioBasePath = "/audio/noorani", onComplete }: ExerciseCardProps) {

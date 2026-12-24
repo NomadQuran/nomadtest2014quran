@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Bookmark } from 'lucide-react';
 import { SurahInfo } from '@/types/quran';
 import { cn } from '@/lib/utils';
@@ -7,10 +7,10 @@ import { Badge } from '@/components/ui/badge';
 
 interface SurahCardProps {
   surah: SurahInfo;
-  progress?: number;
+  progress?: number | undefined;
   index: number;
-  isBookmarked?: boolean;
-  onToggleBookmark?: (surahNumber: number) => void;
+  isBookmarked?: boolean | undefined;
+  onToggleBookmark?: ((surahNumber: number) => void) | undefined;
 }
 
 const SurahCard: React.FC<SurahCardProps> = ({ surah, progress = 0, index, isBookmarked = false, onToggleBookmark }) => {

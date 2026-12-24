@@ -42,7 +42,7 @@ export function NooraniProvider({ children }: { children: ReactNode }) {
 
   const userIdRef = useRef<string | null>(null);
   const hydratedRef = useRef(false);
-  const syncTimer = useRef<ReturnType<typeof setTimeout>>();
+  const syncTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   /** Pushes lesson progress + the review queue to the backend (debounced). */
   const scheduleSync = useCallback((lessons: NooraniProgress[]) => {

@@ -79,11 +79,11 @@ export async function downloadMushafPages(
     while (cursor < pages.length) {
       if (signal?.aborted) return;
       const page = pages[cursor++];
-      const url = mushafPageUrl(page);
+      const url = mushafPageUrl(page!);
       try {
         const existing = await cache.match(url);
         if (!existing) {
-          const res = await fetch(url, { signal, cache: 'default' });
+          const res = await fetch(url, { ...(signal ? { signal } : {}), cache: 'default' });
           if (res.ok || res.type === 'opaque') {
             await cache.put(url, res.clone());
           } else {
@@ -95,7 +95,7 @@ export async function downloadMushafPages(
         failed++;
       }
       completed++;
-      onProgress?.({ completed, total: pages.length, currentPage: page });
+      onProgress?.({ completed, total: pages.length, currentPage: page! });
     }
   };
 

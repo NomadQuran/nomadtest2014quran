@@ -9,7 +9,7 @@
  * settings (Tajweed, font size, transliteration, translation).
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import {
   ArrowLeft,
   ChevronDown,
@@ -518,7 +518,7 @@ const SharedRecitationSessionPage: React.FC = () => {
               value={[position]}
               max={length || 1}
               step={0.1}
-              onValueChange={(v) => seekTo(v[0])}
+              onValueChange={(v) => seekTo(v[0]!)}
               className="w-full"
               aria-label="Seek recitation"
             />
@@ -586,7 +586,7 @@ const SharedRecitationSessionPage: React.FC = () => {
               isThisPlaying={false}
               isThisLoading={false}
               isCurrentAyah={false}
-              onPlayAyah={() => undefined}
+              onPlayAyah={async () => undefined}
               onStopAudio={stopAudio}
               hideActions
               hideNumber
@@ -681,7 +681,7 @@ const SharedRecitationSessionPage: React.FC = () => {
             onClick={() => {
               const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
               const idx = speeds.indexOf(playbackRate);
-              setPlaybackRate(speeds[(idx + 1) % speeds.length]);
+              setPlaybackRate(speeds[(idx + 1) % speeds.length]!);
             }}
             aria-label={`Playback speed ${playbackRate}x`}
           >

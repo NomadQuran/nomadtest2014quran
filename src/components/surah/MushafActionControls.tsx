@@ -30,11 +30,11 @@ interface Props {
 export default function MushafActionControls({ onListen, onExit, onUnavailable, onExpandedChange, onRecite, onStopRecite, reciteStatus, reciteSeconds, hideVerses, onToggleHide, onRevealNextWord, onRevealFullAyah, hintsReady }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [mode, setMode] = useState<Mode>('recite');
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const fired = useRef(false);
-  const start = useRef<{ x: number; y: number }>();
+  const start = useRef<{ x: number; y: number } | undefined>(undefined);
   const fab = useRef<HTMLButtonElement>(null);
-  const clear = () => { clearTimeout(timer.current); timer.current = undefined; };
+  const clear = () => { clearTimeout(timer.current); timer.current = undefined!; };
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => { onExpandedChange(expanded); }, [expanded, onExpandedChange]);
   useEffect(() => {

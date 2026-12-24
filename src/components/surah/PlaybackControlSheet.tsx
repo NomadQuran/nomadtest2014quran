@@ -13,7 +13,7 @@ interface PlaybackControlSheetProps {
   isLoading: boolean;
   currentAyah: number;
   onPlay: (startAyah: number, endAyah: number, loop: boolean, repeatCount: number, continueNextSurah: boolean) => void;
-  isLastSurah?: boolean;
+  isLastSurah?: boolean | undefined;
   onPause: () => void;
   onStop: () => void;
 }
@@ -58,17 +58,17 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
   // Ensure startAyah <= endAyah
   const handleStartChange = (value: number[]) => {
     const newStart = value[0];
-    setStartAyah(newStart);
-    if (newStart > endAyah) {
-      setEndAyah(newStart);
+    setStartAyah(newStart!);
+    if (newStart! > endAyah) {
+      setEndAyah(newStart!);
     }
   };
 
   const handleEndChange = (value: number[]) => {
     const newEnd = value[0];
-    setEndAyah(newEnd);
-    if (newEnd < startAyah) {
-      setStartAyah(newEnd);
+    setEndAyah(newEnd!);
+    if (newEnd! < startAyah) {
+      setStartAyah(newEnd!);
     }
   };
 
@@ -196,7 +196,7 @@ const PlaybackControlSheet: React.FC<PlaybackControlSheetProps> = ({
             </div>
             <Slider
               value={[repeatCount]}
-              onValueChange={(value) => setRepeatCount(value[0])}
+              onValueChange={(value) => setRepeatCount(value[0]!)}
               min={1}
               max={5}
               step={1}

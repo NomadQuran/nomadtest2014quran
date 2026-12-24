@@ -11,9 +11,9 @@ export interface HisnDua {
   arabic: string;
   translation: string;
   transliteration: string;
-  reference?: string;
-  audioUrl?: string;
-  repeat?: number;
+  reference?: string | undefined;
+  audioUrl?: string | undefined;
+  repeat?: number | undefined;
 }
 
 export interface HisnChapter {
@@ -21,7 +21,7 @@ export interface HisnChapter {
   name: string;
   arabicName: string;
   duas: HisnDua[];
-  audioUrl?: string;
+  audioUrl?: string | undefined;
 }
 
 export const hisnAlMuslim: HisnChapter[] = [

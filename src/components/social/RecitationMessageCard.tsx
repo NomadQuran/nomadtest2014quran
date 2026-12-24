@@ -6,7 +6,7 @@
  * the recitation plays.
  */
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { AudioLines, Clock, Play } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';

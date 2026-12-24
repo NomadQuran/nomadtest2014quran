@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -46,7 +46,7 @@ const AuthPage: React.FC = () => {
   const [selectedAvatar, setSelectedAvatar] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [honeypot, setHoneypot] = useState(''); // Bot trap
-  const [errors, setErrors] = useState<{ email?: string; password?: string; username?: string; avatar?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string | undefined; password?: string | undefined; username?: string | undefined; avatar?: string | undefined }>({});
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
@@ -112,22 +112,22 @@ const AuthPage: React.FC = () => {
   }, [navigate]);
 
   const validateForm = (): boolean => {
-    const newErrors: { email?: string; password?: string; username?: string; avatar?: string } = {};
+    const newErrors: { email?: string | undefined; password?: string | undefined; username?: string | undefined; avatar?: string | undefined } = {};
     
     const emailResult = emailSchema.safeParse(email);
     if (!emailResult.success) {
-      newErrors.email = emailResult.error.errors[0].message;
+      newErrors.email = emailResult.error.errors[0]!.message;
     }
     
     const passwordResult = passwordSchema.safeParse(password);
     if (!passwordResult.success) {
-      newErrors.password = passwordResult.error.errors[0].message;
+      newErrors.password = passwordResult.error.errors[0]!.message;
     }
 
     if (!isLogin) {
       const usernameResult = usernameSchema.safeParse(username);
       if (!usernameResult.success) {
-        newErrors.username = usernameResult.error.errors[0].message;
+        newErrors.username = usernameResult.error.errors[0]!.message;
       } else if (!isUsernameClean(username)) {
         newErrors.username = 'This username contains inappropriate content. Please choose another.';
       }
@@ -227,7 +227,7 @@ const AuthPage: React.FC = () => {
                         type="button"
                         onClick={() => {
                           setSelectedAvatar(avatar.id);
-                          if (errors.avatar) setErrors({ ...errors, avatar: undefined });
+                          if (errors.avatar) setErrors(({ ...errors, avatar: undefined })!);
                         }}
                         className={`relative rounded-full overflow-hidden aspect-square border-2 transition-all ${
                           selectedAvatar === avatar.id
@@ -267,7 +267,7 @@ const AuthPage: React.FC = () => {
                       value={username}
                       onChange={(e) => {
                         setUsername(e.target.value);
-                        if (errors.username) setErrors({ ...errors, username: undefined });
+                        if (errors.username) setErrors(({ ...errors, username: undefined })!);
                       }}
                       className="pl-10"
                       disabled={isLoading}
@@ -304,7 +304,7 @@ const AuthPage: React.FC = () => {
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
-                    if (errors.email) setErrors({ ...errors, email: undefined });
+                    if (errors.email) setErrors(({ ...errors, email: undefined })!);
                   }}
                   className="pl-10"
                   disabled={isLoading}
@@ -326,7 +326,7 @@ const AuthPage: React.FC = () => {
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
-                    if (errors.password) setErrors({ ...errors, password: undefined });
+                    if (errors.password) setErrors(({ ...errors, password: undefined })!);
                   }}
                   className="pl-10"
                   disabled={isLoading}

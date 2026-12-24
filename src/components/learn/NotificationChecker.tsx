@@ -29,8 +29,8 @@ const NotificationChecker: React.FC = () => {
       // Check within a 5-minute window of the reminder time
       const isReminderTime = 
         currentHour === reminderHour && 
-        currentMinute >= reminderMinute && 
-        currentMinute < reminderMinute + 5;
+        currentMinute >= reminderMinute! && 
+        currentMinute < reminderMinute! + 5;
       
       if (!isReminderTime) return;
       

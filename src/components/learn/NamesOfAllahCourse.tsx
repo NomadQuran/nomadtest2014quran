@@ -104,7 +104,7 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
       questions: shuffled,
       currentIndex: 0,
       score: 0,
-      choices: generateChoices(first, type),
+      choices: generateChoices(first!, type),
       selected: null,
       showResult: false,
       complete: false,
@@ -115,7 +115,7 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
 
   const handleQuizChoice = (index: number) => {
     if (!quiz || quiz.showResult) return;
-    const isCorrect = quiz.choices[index].isCorrect;
+    const isCorrect = quiz.choices[index]!.isCorrect;
     triggerHaptic(isCorrect ? 'success' : 'error');
 
     const newScore = isCorrect ? quiz.score + 1 : quiz.score;
@@ -131,7 +131,7 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
         setQuiz(prev => prev ? {
           ...prev,
           currentIndex: nextIndex,
-          choices: generateChoices(next, prev.quizType),
+          choices: generateChoices(next!, prev.quizType),
           selected: null,
           showResult: false,
         } : null);
@@ -206,8 +206,8 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
 
     const current = quiz.questions[quiz.currentIndex];
     const prompt = quiz.quizType === 'meaning'
-      ? current.arabic
-      : current.meaning;
+      ? current!.arabic
+      : current!.meaning;
     const promptLabel = quiz.quizType === 'meaning'
       ? 'What does this name mean?'
       : 'Which name matches this meaning?';
@@ -233,7 +233,7 @@ const NamesOfAllahCourse: React.FC<NamesOfAllahCourseProps> = ({ onClose }) => {
             {quiz.quizType === 'meaning' ? (
               <>
                 <p className="text-4xl font-arabic text-primary mb-2">{prompt}</p>
-                <p className="text-sm text-muted-foreground">{current.transliteration}</p>
+                <p className="text-sm text-muted-foreground">{current!.transliteration}</p>
               </>
             ) : (
               <p className="text-xl font-semibold">{prompt}</p>

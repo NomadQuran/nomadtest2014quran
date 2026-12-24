@@ -17,10 +17,10 @@ export interface PrayerStep {
     gaze: string;
   };
   spiritualSignificance: string;
-  commonMistakes?: string[];
-  tips?: string[];
+  commonMistakes?: string[] | undefined;
+  tips?: string[] | undefined;
   isRequired: boolean;
-  repetitions?: number;
+  repetitions?: number | undefined;
 }
 
 export interface PrayerType {
@@ -29,8 +29,8 @@ export interface PrayerType {
   arabicName: string;
   rakaat: number;
   fardRakaat: number;
-  sunnahBefore?: number;
-  sunnahAfter?: number;
+  sunnahBefore?: number | undefined;
+  sunnahAfter?: number | undefined;
   time: string;
   description: string;
 }

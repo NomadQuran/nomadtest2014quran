@@ -122,7 +122,7 @@ const buildSet = (
     id: `${prefix}_${req}_${i}`,
     name: nameFn(req, i),
     description: descFn(req),
-    icon: icons[Math.min(Math.floor((i / Math.max(tiers.length - 1, 1)) * icons.length), icons.length - 1)],
+    icon: icons[Math.min(Math.floor((i / Math.max(tiers.length - 1, 1)) * icons.length), icons.length - 1)]!,
     requirement: req,
     type,
     tier: tierFor(i, tiers.length),

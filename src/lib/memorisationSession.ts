@@ -125,9 +125,9 @@ export function tapRep(state: SessionState, step: Step): SessionState {
 export function undoRep(state: SessionState, step: Step): SessionState {
   const rounds = roundsFor(step);
   if (!rounds.length) return state.grading ? { ...state, grading: false } : state;
-  if (state.grading) return { ...state, grading: false, count: rounds[state.round].target - 1 };
+  if (state.grading) return { ...state, grading: false, count: rounds[state.round]!.target - 1 };
   if (state.count > 0) return { ...state, count: state.count - 1 };
-  if (state.round > 0) return { ...state, round: state.round - 1, count: rounds[state.round - 1].target - 1 };
+  if (state.round > 0) return { ...state, round: state.round - 1, count: rounds[state.round - 1]!.target - 1 };
   return state;
 }
 
@@ -152,11 +152,11 @@ const nextStep = (state: SessionState, steps: Step[]): SessionState => ({
  */
 export function advance(state: SessionState, steps: Step[]): SessionState {
   const step = steps[state.step];
-  if (state.grading || step.kind === "close") return state;
-  if (step.kind === "prepare") return nextStep(state, steps);
-  if (step.kind === "seal") return { ...state, grading: true };
-  if (!roundDone(state, step)) return state;
-  const rounds = roundsFor(step);
+  if (state.grading || step!.kind === "close") return state;
+  if (step!.kind === "prepare") return nextStep(state, steps);
+  if (step!.kind === "seal") return { ...state, grading: true };
+  if (!roundDone(state, step!)) return state;
+  const rounds = roundsFor(step!);
   if (state.round < rounds.length - 1) return { ...state, round: state.round + 1, count: 0 };
   return { ...state, grading: true };
 }
@@ -169,11 +169,11 @@ export function grade(state: SessionState, steps: Step[], passed: boolean): Sess
   const step = steps[state.step];
   if (!state.grading) return state;
   if (passed) return nextStep(state, steps);
-  const key = stepKey(step);
+  const key = stepKey(step!);
   return {
     ...state,
     grading: false,
-    round: Math.max(0, roundsFor(step).length - 1),
+    round: Math.max(0, roundsFor(step!).length - 1),
     count: 0,
     tries: state.tries + 1,
     misses: { ...state.misses, [key]: (state.misses[key] ?? 0) + 1 },

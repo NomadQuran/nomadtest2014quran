@@ -10,7 +10,7 @@ export interface WordData {
   text: string; // Arabic text (using code_v2 for Uthmani script)
   translation: string;
   transliteration: string;
-  audioUrl?: string;
+  audioUrl?: string | undefined;
   charType: 'word' | 'end' | 'pause';
 }
 
@@ -90,7 +90,7 @@ async function getKfgqpcWords(surahNumber: number, verseNumber: number): Promise
       const allTokens = entry.text.trim().split(/\s+/);
       // Last token is the ayah number marker (Arabic-Indic digits) — exclude it from words
       const markerRegex = /^[٠-٩]+$/;
-      const words = markerRegex.test(allTokens[allTokens.length - 1])
+      const words = markerRegex.test(allTokens[allTokens.length - 1]!)
         ? allTokens.slice(0, -1)
         : allTokens;
       map.set(entry.verse, words);

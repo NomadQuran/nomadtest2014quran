@@ -8,7 +8,7 @@ export interface ArabicLetter {
   initialForm: string;
   medialForm: string;
   finalForm: string;
-  audioUrl?: string;
+  audioUrl?: string | undefined;
   examples: {
     word: string;
     meaning: string;

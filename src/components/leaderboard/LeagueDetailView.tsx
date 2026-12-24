@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { resolveAvatarUrl } from '@/lib/avatarPresets';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -42,7 +42,7 @@ interface LeagueDetailViewProps {
   onLeave: (leagueId: string) => Promise<{ error: unknown }>;
   onDelete: (leagueId: string) => Promise<{ error: unknown }>;
   getMembers: (leagueId: string) => Promise<LeagueMemberWithProfile[]>;
-  getLeaderboard: (leagueId: string, period: 'weekly' | 'allTime') => Promise<(Profile & { weeklyXp?: number })[]>;
+  getLeaderboard: (leagueId: string, period: 'weekly' | 'allTime') => Promise<(Profile & { weeklyXp?: number | undefined })[]>;
 }
 
 interface LeagueMessage {
@@ -51,8 +51,8 @@ interface LeagueMessage {
   user_id: string;
   content: string;
   created_at: string;
-  username?: string;
-  avatar_url?: string | null;
+  username?: string | undefined;
+  avatar_url?: string | null | undefined;
 }
 
 export const LeagueDetailView = ({
@@ -65,7 +65,7 @@ export const LeagueDetailView = ({
   getLeaderboard,
 }: LeagueDetailViewProps) => {
   const [members, setMembers] = useState<LeagueMemberWithProfile[]>([]);
-  const [leaderboard, setLeaderboard] = useState<(Profile & { weeklyXp?: number })[]>([]);
+  const [leaderboard, setLeaderboard] = useState<(Profile & { weeklyXp?: number | undefined })[]>([]);
   const [period, setPeriod] = useState<'weekly' | 'allTime'>('weekly');
   const [activeTab, setActiveTab] = useState<'leaderboard' | 'plan' | 'challenge' | 'chat'>('leaderboard');
   const [loading, setLoading] = useState(true);

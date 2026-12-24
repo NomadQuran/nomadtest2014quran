@@ -55,7 +55,7 @@ export function cropFromSvg(svg: string): SvgCrop {
   if (!m) return { x: 0, y: 0, w: 382.68, h: 547.09 };
   const [x1, y1, x2, y2] = m.slice(1).map(Number);
   const pad = 4;
-  return { x: x1 - pad, y: y1 - pad, w: x2 - x1 + pad * 2, h: y2 - y1 + pad * 2 };
+  return { x: x1! - pad, y: y1! - pad, w: x2! - x1! + pad * 2, h: y2! - y1! + pad * 2 };
 }
 
 export interface SvgAyahRect {
@@ -67,7 +67,7 @@ export interface SvgAyahRect {
 export function measureAyahRects(root: SVGSVGElement, crop: SvgCrop): SvgAyahRect[] {
   const boxes = new Map<string, { s: number; a: number; x1: number; y1: number; x2: number; y2: number }>();
   root.querySelectorAll<SVGGElement>('g[data-surah][data-aya]').forEach((g) => {
-    const s = Number(g.dataset.surah), a = Number(g.dataset.aya), l = g.dataset.lineNumber ?? '0';
+    const s = Number(g.dataset["surah"]), a = Number(g.dataset["aya"]), l = g.dataset["lineNumber"] ?? '0';
     let b: DOMRect;
     try { b = g.getBBox(); } catch { return; }
     if (!b.width) return;

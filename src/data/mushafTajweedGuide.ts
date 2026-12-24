@@ -1,19 +1,19 @@
 import type { MushafType } from '@/lib/mushafCatalog';
 
 /** Colour guide for the Mushaf reader. Swatches mirror the colours each edition actually draws on its pages. */
-export interface TajweedGuideExample { ar: string; note?: string }
-export interface TajweedGuidePoint { text: string; examples?: TajweedGuideExample[] }
+export interface TajweedGuideExample { ar: string; note?: string | undefined }
+export interface TajweedGuidePoint { text: string; examples?: TajweedGuideExample[] | undefined }
 export interface TajweedGuideRule {
   id: string;
   title: string;
   subtitle: string;
   color: string;
   /** Lighter swatch for the dark page colour, where the page itself lightens the ink. */
-  darkColor?: string;
+  darkColor?: string | undefined;
   colorName: string;
   /** Completes the sentence "The <colour> colour ...". */
   lead: string;
-  points?: TajweedGuidePoint[];
+  points?: TajweedGuidePoint[] | undefined;
 }
 
 const shaddah: TajweedGuidePoint = {

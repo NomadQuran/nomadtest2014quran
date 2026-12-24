@@ -6,7 +6,7 @@ import { resolveNooraniAudio, playNooraniAudio } from "@/lib/nooraniAudio";
 
 interface LetterGridProps {
   grid: LetterGridItem[][];
-  audioBasePath?: string;
+  audioBasePath?: string | undefined;
 }
 
 const harakatColors: Record<string, string> = {
@@ -76,7 +76,7 @@ export function LetterGrid({ grid, audioBasePath = "/audio/noorani" }: LetterGri
         >
           {grid.flat().map((item, idx) => {
             const isPlaying = playingCell === item.audioKey;
-            const colorClass = harakatColors[item.harakat] || harakatColors.none;
+            const colorClass = harakatColors[item.harakat] || harakatColors["none"];
 
             return (
               <button

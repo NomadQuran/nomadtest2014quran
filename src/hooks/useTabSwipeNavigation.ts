@@ -1,5 +1,5 @@
 import { useEffect, useRef, startTransition } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from '@/lib/router-compat';
 import { triggerHaptic } from './useHapticFeedback';
 
 /**
@@ -65,7 +65,7 @@ export const useTabSwipeNavigation = () => {
       }
       const t = e.touches[0];
       // Ignore swipes that start near the screen edge (iOS back gesture conflict)
-      if (t.clientX < EDGE_IGNORE || t.clientX > window.innerWidth - EDGE_IGNORE) {
+      if (t!.clientX < EDGE_IGNORE || t!.clientX > window.innerWidth - EDGE_IGNORE) {
         startRef.current = null;
         return;
       }
@@ -75,7 +75,7 @@ export const useTabSwipeNavigation = () => {
         startRef.current = null;
         return;
       }
-      startRef.current = { x: t.clientX, y: t.clientY, t: Date.now() };
+      startRef.current = { x: t!.clientX, y: t!.clientY, t: Date.now() };
     };
 
     const onTouchEnd = (e: TouchEvent) => {
@@ -91,8 +91,8 @@ export const useTabSwipeNavigation = () => {
       if (rect.width === 0 || rect.height === 0) return;
 
       const touch = e.changedTouches[0];
-      const dx = touch.clientX - start.x;
-      const dy = touch.clientY - start.y;
+      const dx = touch!.clientX - start.x;
+      const dy = touch!.clientY - start.y;
       const dt = Date.now() - start.t;
 
       if (dt > thresholds.duration) return;
@@ -107,13 +107,13 @@ export const useTabSwipeNavigation = () => {
         // route's lazy chunk resolves, instead of flashing the Suspense
         // fallback (which read as the page "popping out and back in").
         startTransition(() => {
-          navigate(TAB_ORDER[currentIdx + 1], { state: { swipeDir: 'forward' } });
+          navigate(TAB_ORDER[currentIdx + 1]!, { state: { swipeDir: 'forward' } });
         });
       } else if (dx > 0 && currentIdx > 0) {
         // swipe right → previous tab (back animation)
         triggerHaptic('light');
         startTransition(() => {
-          navigate(TAB_ORDER[currentIdx - 1], { state: { swipeDir: 'back' } });
+          navigate(TAB_ORDER[currentIdx - 1]!, { state: { swipeDir: 'back' } });
         });
       }
 

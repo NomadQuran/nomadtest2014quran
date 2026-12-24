@@ -51,7 +51,7 @@ interface NooraniPageViewProps {
   /** Printed page numbers that make up the lesson, in order. */
   pages: number[];
   /** Used for the resume bookmark, so the lesson reopens where it was left. */
-  lessonId?: number;
+  lessonId?: number | undefined;
 }
 
 const ZOOM_STEPS = [1, 1.5, 2];
@@ -87,7 +87,7 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
   const seqRef = useRef<QaidaSequence | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const cellRefs = useRef(new Map<string, HTMLButtonElement>());
-  const longPressRef = useRef<{ timer?: ReturnType<typeof setTimeout>; fired: boolean }>({ fired: false });
+  const longPressRef = useRef<{ timer?: ReturnType<typeof setTimeout> | undefined; fired: boolean }>({ fired: false });
   const lessonPlayRef = useRef(false);
 
 
@@ -169,7 +169,7 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
   }, []);
 
   const runSequence = useCallback(
-    (keys: string[], onDone: () => void, opts: { loop?: boolean } = {}) => {
+    (keys: string[], onDone: () => void, opts: { loop?: boolean | undefined } = {}) => {
       stopPlayback();
       seqRef.current = playQaidaSequence(
         keys,
@@ -205,7 +205,7 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
       const audio = resolveCellAudio(key);
       if (!audio) return;
       const times = REPEATS[repeatIdx];
-      for (let i = 0; i < times; i++) {
+      for (let i = 0; i < times!; i++) {
         const ok = await playCellAudio(audio, { rate: RATES[rateIdx] });
         if (!ok) break;
       }
@@ -244,9 +244,9 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
       }
       setIndex(at);
       const target = pageList[at];
-      const keys = getPageRows(target)
+      const keys = getPageRows(target!)
         .flat()
-        .map((c) => cellKey(target, c));
+        .map((c) => cellKey(target!, c));
       if (!keys.length) return step(at + 1);
       runSequence(keys, () => step(at + 1));
     };
@@ -392,7 +392,7 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
       >
         <div
           className="relative mx-auto origin-top"
-          style={{ width: `${scale * 100}%`, transition: "width 200ms ease-out" }}
+          style={{ width: `${scale! * 100}%`, transition: "width 200ms ease-out" }}
         >
           {meta && (
             <img
@@ -534,7 +534,7 @@ export function NooraniPageView({ pages, lessonId }: NooraniPageViewProps) {
               size="sm"
               className={cn(
                 "h-8 rounded-full border-border/40 bg-background/30 text-[11px] gap-1.5",
-                REPEATS[repeatIdx] > 1 && "border-primary/50 text-primary",
+                REPEATS[repeatIdx]! > 1 && "border-primary/50 text-primary",
               )}
               onClick={() => setRepeatIdx((i) => (i + 1) % REPEATS.length)}
               aria-label="Repeat each cell"

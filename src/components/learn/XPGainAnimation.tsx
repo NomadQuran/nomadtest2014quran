@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 interface XPGainAnimationProps {
   xp: number;
   show: boolean;
-  streak?: number;
+  streak?: number | undefined;
   onComplete: () => void;
 }
 
@@ -22,7 +22,8 @@ const XPGainAnimation: React.FC<XPGainAnimationProps> = ({ xp, show, onComplete 
       const done = setTimeout(() => { setMounted(false); onComplete(); }, 1400);
       return () => { clearTimeout(fade); clearTimeout(done); };
     }
-  }, [show, onComplete]);
+  return undefined;
+}, [show, onComplete]);
 
   if (!mounted) return null;
 

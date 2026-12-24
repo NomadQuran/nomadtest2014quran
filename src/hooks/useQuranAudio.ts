@@ -5,10 +5,10 @@ import { surahMap } from '@/data/surahs';
 import { toast } from 'sonner';
 
 interface UseQuranAudioOptions {
-  onEnded?: () => void;
-  onError?: (error: string) => void;
-  onMediaPause?: () => void;
-  onMediaPlay?: () => void;
+  onEnded?: (() => void) | undefined;
+  onError?: ((error: string) => void) | undefined;
+  onMediaPause?: (() => void) | undefined;
+  onMediaPlay?: (() => void) | undefined;
 }
 
 export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
@@ -77,8 +77,8 @@ export const useQuranAudio = (options: UseQuranAudioOptions = {}) => {
       optionsRef.current.onEnded?.();
     };
 
-    audio.onerror = (e: Event) => {
-      const audioElement = e.target as HTMLAudioElement;
+    audio.onerror = (e: Event | string) => {
+      const audioElement = (e as Event).target as HTMLAudioElement;
       setIsPlaying(false);
       setIsLoading(false);
       

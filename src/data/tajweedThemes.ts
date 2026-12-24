@@ -66,5 +66,5 @@ export const tajweedThemes: TajweedTheme[] = [
 ];
 
 export const getThemeById = (id: string): TajweedTheme => {
-  return tajweedThemes[0];
+  return tajweedThemes[0]!;
 };

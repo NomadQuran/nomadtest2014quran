@@ -37,18 +37,18 @@ import { nextMushafPage, prevMushafPage, spreadPages, MUSHAF_LARGE_SCREEN, MUSHA
 interface MushafPageViewProps {
   initialPage: number;
   onExit: () => void;
-  onOpenNomadMenu?: () => void;
-  onOpenTimingTool?: () => void;
+  onOpenNomadMenu?: (() => void) | undefined;
+  onOpenTimingTool?: (() => void) | undefined;
   /** Lesson Plan-only mode: single tap plays an ayah, minimal header, no popups. */
   lessonPlan?: {
     title: string;
-    subtitle?: string;
+    subtitle?: string | undefined;
     /** Replaces the Mushaf bottom chrome with the Lesson Plan control bar. */
-    bottomBar?: React.ReactNode;
-    onAyahTap?: (surah: number, ayah: number) => void;
+    bottomBar?: React.ReactNode | undefined;
+    onAyahTap?: ((surah: number, ayah: number) => void) | undefined;
     /** Ayah range that Hide & Reveal (memorisation) mode can cover. */
-    hideRange?: { surah: number; from: number; to: number };
-  };
+    hideRange?: { surah: number; from: number; to: number } | undefined;
+  } | undefined;
 }
 
 
@@ -88,7 +88,7 @@ const JUZ_FIRST_PAGE: Record<number, number> = {
 function surahForPage(page: number): number {
   let result = 1;
   for (let s = 1; s <= 114; s++) {
-    if (SURAH_FIRST_PAGE[s] <= page) result = s;
+    if (SURAH_FIRST_PAGE[s]! <= page) result = s;
     else break;
   }
   return result;
@@ -97,7 +97,7 @@ function surahForPage(page: number): number {
 function juzForPage(page: number): number {
   let result = 1;
   for (let j = 1; j <= 30; j++) {
-    if (JUZ_FIRST_PAGE[j] <= page) result = j;
+    if (JUZ_FIRST_PAGE[j]! <= page) result = j;
     else break;
   }
   return result;
@@ -118,7 +118,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const [rectsByPage, setRectsByPage] = useState<Record<number, DBAnnotation[]>>({});
   const setPageRects = useCallback((p: number, rects: DBAnnotation[]) => setRectsByPage((m) => {
     const next: Record<number, DBAnnotation[]> = { [p]: rects };
-    for (const k of Object.keys(m)) if (Math.abs(Number(k) - p) === 1) next[Number(k)] = m[Number(k)];
+    for (const k of Object.keys(m)) if (Math.abs(Number(k) - p) === 1) next[Number(k)] = m[Number(k)]!;
     return next;
   }), []);
   const annotations = rectsByPage[page] ?? NO_RECTS;
@@ -226,7 +226,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
   const firstAyahOnPage = useMemo(() => {
     if (annotations.length > 0) {
       const sorted = [...annotations].sort((a, b) => (a.y === b.y ? a.x - b.x : a.y - b.y));
-      return { surah: sorted[0].surah, ayah: sorted[0].ayah };
+      return { surah: sorted[0]!.surah, ayah: sorted[0]!.ayah };
     }
     return { surah: surahForPage(page), ayah: 1 };
   }, [annotations, page]);
@@ -745,7 +745,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         {lessonPlan ? (
-        <div className="flex items-center gap-2 px-2 py-2.5 bg-background/25 backdrop-blur-2xl backdrop-saturate-150 border-b border-border/20 shadow-sm">
+        <div className="flex items-center gap-2 px-2 py-2.5 bg-background/25 backdrop-blur-2xl backdrop-saturate-150 border-b border-border/20 shadow-xs">
           <button
             onClick={(e) => { e.stopPropagation(); onExit(); }}
             className="p-2 text-foreground/80 hover:text-foreground"
@@ -1006,7 +1006,7 @@ const MushafPageView: React.FC<MushafPageViewProps> = ({ initialPage, onExit, on
 
       {showSurahPicker && (
         <div
-          className="fixed inset-0 z-[240] flex items-center justify-center px-6 bg-black/50 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-[240] flex items-center justify-center px-6 bg-black/50 backdrop-blur-xs animate-fade-in"
           onClick={(e) => { e.stopPropagation(); setShowSurahPicker(false); }}
         >
           <div

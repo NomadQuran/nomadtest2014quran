@@ -3,7 +3,7 @@ import { Bookmark, Highlighter, Share2, Globe, Play, Pause, Loader2, Check } fro
 import { useAudio } from '@/context/AudioContext';
 import { useQuran } from '@/context/QuranContext';
 import { useQuranData } from '@/hooks/useQuranData';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { surahMap } from '@/data/surahs';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -267,7 +267,7 @@ const MushafAyahPopup: React.FC<Props> = ({ target, onClose }) => {
                 onClick={(e) => e.stopPropagation()}
                 placeholder="Add a note for this ayah…"
                 rows={3}
-                className="w-full resize-none rounded-md bg-white/10 placeholder:text-primary-foreground/50 text-primary-foreground text-[13px] leading-snug p-2 outline-none focus:bg-white/15"
+                className="w-full resize-none rounded-md bg-white/10 placeholder:text-primary-foreground/50 text-primary-foreground text-[13px] leading-snug p-2 outline-hidden focus:bg-white/15"
               />
               <div className="flex justify-end gap-1.5">
                 <button

@@ -3,7 +3,7 @@
  * Reflections). The older course list stays reachable as its own view.
  */
 import React, { useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ArrowLeft, Check, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { surahMap } from "@/data/surahs";
@@ -41,7 +41,7 @@ interface LearnHubProps {
   children: React.ReactNode;
 }
 
-const Row: React.FC<{ title: string; detail?: string; onClick: () => void }> = ({ title, detail, onClick }) => (
+const Row: React.FC<{ title: string; detail?: string | undefined; onClick: () => void }> = ({ title, detail, onClick }) => (
   <button type="button" onClick={onClick} className="learn-paper-row">
     <span className="min-w-0 flex-1 text-left">
       <span className="block text-[15px] text-foreground">{title}</span>
@@ -63,9 +63,9 @@ const LearnHub: React.FC<LearnHubProps> = ({
 
   // The floating tab bar takes the paper colours while this screen is open.
   useEffect(() => {
-    document.body.dataset.learnPaper = "1";
+    document.body.dataset["learnPaper"] = "1";
     return () => {
-      delete document.body.dataset.learnPaper;
+      delete document.body.dataset["learnPaper"];
     };
   }, []);
 

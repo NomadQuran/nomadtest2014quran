@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import BottomNav from './BottomNav';
 
 /**
@@ -26,11 +26,11 @@ const MAIN_PATHS = ['/', '/learn', '/friends', '/progress', '/settings'];
 const GlobalBottomNav: React.FC = () => {
   const { pathname } = useLocation();
   const [hiddenByFlag, setHiddenByFlag] = useState(
-    typeof document !== 'undefined' && document.body.dataset.hideBottomNav === '1'
+    typeof document !== 'undefined' && document.body.dataset["hideBottomNav"] === '1'
   );
 
   useEffect(() => {
-    const update = () => setHiddenByFlag(document.body.dataset.hideBottomNav === '1');
+    const update = () => setHiddenByFlag(document.body.dataset["hideBottomNav"] === '1');
     update();
     const observer = new MutationObserver(update);
     observer.observe(document.body, { attributes: true, attributeFilter: ['data-hide-bottom-nav'] });

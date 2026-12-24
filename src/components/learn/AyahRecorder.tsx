@@ -18,9 +18,9 @@ import { loadFollower, startLiveFollow, type LiveFollower } from "@/lib/audio/li
 interface AyahRecorderProps {
   surahNumber: number;
   ayahNumber: number;
-  onClose?: () => void;
-  hideHearReciter?: boolean;
-  onRecorded?: () => void;
+  onClose?: (() => void) | undefined;
+  hideHearReciter?: boolean | undefined;
+  onRecorded?: (() => void) | undefined;
 }
 
 type RecordingState = "idle" | "recording" | "recorded" | "playing";

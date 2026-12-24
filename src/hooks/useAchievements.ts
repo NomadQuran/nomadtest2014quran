@@ -37,8 +37,8 @@ const getProgressStats = () => {
     if (!surahProgress[p.surahNumber]) {
       surahProgress[p.surahNumber] = { memorized: 0, total: 0 };
     }
-    surahProgress[p.surahNumber].total++;
-    if (p.level >= 5) surahProgress[p.surahNumber].memorized++;
+    surahProgress[p.surahNumber]!.total++;
+    if (p.level >= 5) surahProgress[p.surahNumber]!.memorized++;
   });
   
   return {

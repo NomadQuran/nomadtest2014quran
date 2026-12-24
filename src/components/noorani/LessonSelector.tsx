@@ -7,7 +7,7 @@ interface LessonSelectorProps {
   lessons: NooraniLesson[];
   activeLesson: number;
   completedLessonIds: number[];
-  unlockAll?: boolean;
+  unlockAll?: boolean | undefined;
   onSelect: (id: number) => void;
 }
 

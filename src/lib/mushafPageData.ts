@@ -25,7 +25,7 @@ export interface MushafLine {
   words: MushafWord[];
   // True when this line belongs to a "centered" layout (surah-name banner /
   // bismillah on pages 1 & 2). We render those centered rather than justified.
-  isCentered?: boolean;
+  isCentered?: boolean | undefined;
 }
 
 export interface MushafPageData {
@@ -186,5 +186,5 @@ const SURAH_FIRST_PAGE: number[] = [
 
 export function getSurahFirstPage(surahNumber: number): number {
   if (surahNumber < 1 || surahNumber > 114) return 1;
-  return SURAH_FIRST_PAGE[surahNumber - 1];
+  return SURAH_FIRST_PAGE[surahNumber - 1]!;
 }

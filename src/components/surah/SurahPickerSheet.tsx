@@ -9,9 +9,9 @@ interface SurahPickerSheetProps {
   onOpenChange: (open: boolean) => void;
   selectedSurah: number;
   /** Optional lower bound — useful for the End Surah picker (must be ≥ start). */
-  minSurah?: number;
+  minSurah?: number | undefined;
   onSelect: (surahNumber: number) => void;
-  title?: string;
+  title?: string | undefined;
 }
 
 const SurahPickerSheet: React.FC<SurahPickerSheetProps> = ({

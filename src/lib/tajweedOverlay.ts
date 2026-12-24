@@ -106,7 +106,7 @@ interface QcfWord {
   code_v2: string;
   page_number: number;
   char_type_name: string;
-  text_qpc_hafs?: string;
+  text_qpc_hafs?: string | undefined;
 }
 
 interface QcfVerse {
@@ -274,7 +274,7 @@ export async function fetchQcfV4Data(surahNumber: number): Promise<QcfVerse[] | 
 async function ensureVariantTajweedForSurah(
   surahNumber: number,
   variant: TajweedVariant,
-  options: { loadFonts?: 'idle' | 'await' } = {},
+  options: { loadFonts?: 'idle' | 'await' | undefined } = {},
 ): Promise<void> {
   const verses = await fetchQcfV4Data(surahNumber);
   if (!verses) return;
@@ -300,7 +300,7 @@ async function ensureVariantTajweedForSurah(
 
 export function ensureColrv2TajweedForSurah(
   surahNumber: number,
-  options?: { loadFonts?: 'idle' | 'await' },
+  options?: { loadFonts?: 'idle' | 'await' | undefined },
 ): Promise<void> {
   return ensureVariantTajweedForSurah(surahNumber, 'colrv2', options);
 }
@@ -324,7 +324,7 @@ export function toColrv2TajweedHtml(html: string): string {
 export async function buildTajweedForSurah(
   surahNumber: number,
   kfgqpcAyahs: { verse: number; text: string }[],
-  options: { loadFonts?: 'idle' | 'await' | 'none' } = {},
+  options: { loadFonts?: 'idle' | 'await' | 'none' | undefined } = {},
 ): Promise<Map<number, string>> {
   const result = new Map<number, string>();
   const verses = await fetchQcfV4Data(surahNumber);

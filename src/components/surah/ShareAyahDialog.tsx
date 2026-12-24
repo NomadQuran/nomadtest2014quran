@@ -138,7 +138,7 @@ const ShareAyahDialog: React.FC<ShareAyahDialogProps> = ({
                   <Avatar className="h-8 w-8">
                     <AvatarImage src={resolveAvatarUrl(friend.avatar_url)} />
                     <AvatarFallback className="text-xs">
-                      {(friend.username || '?')[0].toUpperCase()}
+                      {(friend.username || '?')[0]!.toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <span className="flex-1 text-sm text-left truncate">

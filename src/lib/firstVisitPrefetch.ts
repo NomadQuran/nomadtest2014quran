@@ -93,7 +93,7 @@ export interface PrefetchOptions {
   /** Language code for the cache key (e.g. "en"). */
   languageCode: string;
   /** Per-surah delay to be polite to the source APIs. */
-  surahDelayMs?: number;
+  surahDelayMs?: number | undefined;
 }
 
 /**

@@ -80,10 +80,10 @@ export function preparePlayback(): { preAudio: HTMLAudioElement | null } {
 export async function playAudioUrl(
   url: string,
   options?: {
-    onPlay?: () => void;
-    onEnded?: () => void;
-    onError?: (error: Error) => void;
-    prepared?: { preAudio: HTMLAudioElement | null };
+    onPlay?: (() => void) | undefined;
+    onEnded?: (() => void) | undefined;
+    onError?: ((error: Error) => void) | undefined;
+    prepared?: { preAudio: HTMLAudioElement | null } | undefined;
   }
 ): Promise<boolean> {
   // Stop any currently playing source
@@ -125,7 +125,7 @@ let activeHtmlAudio: HTMLAudioElement | null = null;
 
 function playViaHtmlAudio(
   url: string,
-  options?: { onPlay?: () => void; onEnded?: () => void; onError?: (error: Error) => void },
+  options?: { onPlay?: (() => void) | undefined; onEnded?: (() => void) | undefined; onError?: ((error: Error) => void) | undefined },
   preCreatedAudio?: HTMLAudioElement | null,
 ): Promise<boolean> {
   return new Promise((resolve) => {
@@ -161,7 +161,7 @@ function playViaHtmlAudio(
 
 async function playViaWebAudio(
   url: string,
-  options?: { onPlay?: () => void; onEnded?: () => void; onError?: (error: Error) => void }
+  options?: { onPlay?: (() => void) | undefined; onEnded?: (() => void) | undefined; onError?: ((error: Error) => void) | undefined }
 ): Promise<boolean> {
   try {
     const ctx = getAudioContext();

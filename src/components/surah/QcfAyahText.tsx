@@ -11,7 +11,7 @@ interface Props {
   tajweed: boolean;
   palette: 'light' | 'sepia' | 'dark';
   fontSize: number;
-  className?: string;
+  className?: string | undefined;
   solid: boolean;
 }
 

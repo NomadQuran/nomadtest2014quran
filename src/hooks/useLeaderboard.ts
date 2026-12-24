@@ -39,7 +39,7 @@ export const useLeaderboard = (userId?: string) => {
         .limit(50);
 
       if (error) throw error;
-      setLeaderboard(data || []);
+      setLeaderboard((data || []) as unknown as Profile[]);
       fetchedTabs.current.add('alltime');
     } catch (error) {
       console.error('Error fetching leaderboard:', error);
@@ -57,7 +57,7 @@ export const useLeaderboard = (userId?: string) => {
       const { data: weeklyData, error: weeklyError } = await supabase
         .from('weekly_xp')
         .select('user_id, xp, week_start')
-        .eq('week_start', weekStart)
+        .eq('week_start', weekStart!)
         .order('xp', { ascending: false })
         .limit(50);
 
@@ -79,7 +79,7 @@ export const useLeaderboard = (userId?: string) => {
           profile: profileMap.get(w.user_id) || null
         }));
 
-        setWeeklyLeaderboard(enrichedData);
+        setWeeklyLeaderboard(enrichedData as unknown as WeeklyLeaderboardEntry[]);
       } else {
         setWeeklyLeaderboard([]);
       }
@@ -118,7 +118,7 @@ export const useLeaderboard = (userId?: string) => {
           .order('xp', { ascending: false });
 
         if (profilesError) throw profilesError;
-        setFriendsLeaderboard(profiles || []);
+        setFriendsLeaderboard((profiles || []) as unknown as Profile[]);
       } else {
         setFriendsLeaderboard([]);
       }

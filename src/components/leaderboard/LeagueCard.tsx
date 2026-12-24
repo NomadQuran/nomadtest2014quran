@@ -31,7 +31,7 @@ interface LeagueCardProps {
   onLeave: (leagueId: string) => Promise<{ error: unknown }>;
   onDelete: (leagueId: string) => Promise<{ error: unknown }>;
   getMembers: (leagueId: string) => Promise<LeagueMemberWithProfile[]>;
-  getLeaderboard: (leagueId: string, period: 'weekly' | 'allTime') => Promise<(Profile & { weeklyXp?: number })[]>;
+  getLeaderboard: (leagueId: string, period: 'weekly' | 'allTime') => Promise<(Profile & { weeklyXp?: number | undefined })[]>;
 }
 
 export const LeagueCard = ({ 
@@ -43,7 +43,7 @@ export const LeagueCard = ({
   getLeaderboard 
 }: LeagueCardProps) => {
   const [members, setMembers] = useState<LeagueMemberWithProfile[]>([]);
-  const [leaderboard, setLeaderboard] = useState<(Profile & { weeklyXp?: number })[]>([]);
+  const [leaderboard, setLeaderboard] = useState<(Profile & { weeklyXp?: number | undefined })[]>([]);
   const [period, setPeriod] = useState<'weekly' | 'allTime'>('weekly');
   const [activeTab, setActiveTab] = useState<'leaderboard' | 'challenge'>('leaderboard');
   const [loading, setLoading] = useState(true);

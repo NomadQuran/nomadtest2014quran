@@ -15,7 +15,7 @@ interface Props {
   onToggleHidden: () => void;
 }
 
-interface Row { plain: string; tajweed?: string; translation: string; transliteration: string }
+interface Row { plain: string; tajweed?: string | undefined; translation: string; transliteration: string }
 
 /** Flashcard-style recite-along card that reuses the app's AyahCard. */
 const ReciteAlongCard: React.FC<Props> = ({ surah, ayah, phase, secondsLeft, hidden, onToggleHidden }) => {

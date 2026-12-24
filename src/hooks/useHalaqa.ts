@@ -254,7 +254,7 @@ export const useHalaqa = (sessionId: string | null, currentUserId: string | unde
    * followers don't continue hearing audio from the previous content.
    */
   const setContent = useCallback(
-    (params: { content_type: HalaqaContentType; surah_number: number; ayah?: number }) =>
+    (params: { content_type: HalaqaContentType; surah_number: number; ayah?: number | undefined }) =>
       updateLeaderState({
         content_type: params.content_type,
         surah_number: params.surah_number,
@@ -328,15 +328,15 @@ export async function startHalaqa(opts: {
   /** Surah number for Quran, or Hisn chapter id for hisn. */
   surahNumber: number;
   reciterId: string;
-  contentType?: HalaqaContentType;
+  contentType?: HalaqaContentType | undefined;
   /**
    * Optional starting position:
    *   • Quran  → ayah number within the surah (1-based)
    *   • Hisn   → dua position within the chapter (1-based)
    * Defaults to 1.
    */
-  startAyah?: number;
-}): Promise<{ sessionId?: string; error?: Error }> {
+  startAyah?: number | undefined;
+}): Promise<{ sessionId?: string | undefined; error?: Error | undefined }> {
   // First end any existing active sessions for this league led by this user
   // (prevents zombies if the leader navigates away without ending).
   await supabase

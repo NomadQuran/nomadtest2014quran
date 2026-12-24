@@ -85,7 +85,7 @@ export default function MushafNavigationSheet({ page, paper, onClose, onSelect }
             {tab === 'chapters' && chapters.map((s, index) => {
               const target = pageForVerse(s.number);
               const juz = target ? PAGE_JUZ[target - 1] : 1;
-              const previousPage = index > 0 ? pageForVerse(chapters[index - 1].number) : undefined;
+              const previousPage = index > 0 ? pageForVerse(chapters[index - 1]!.number) : undefined;
               const group = sort === 'ascending' && (!previousPage || PAGE_JUZ[previousPage - 1] !== juz);
               const percent = Math.round((mastered.get(s.number)?.size ?? 0) / s.numberOfAyahs * 100);
               return <div key={s.number} id={`mushaf-nav-chapter-${s.number}`}>

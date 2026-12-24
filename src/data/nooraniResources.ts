@@ -10,17 +10,17 @@ import qaidahPdf from "@/assets/qaida-noorania-markaz-al-furqan.pdf.asset.json";
 export interface NooraniResource {
   id: string;
   title: string;
-  titleAr?: string;
+  titleAr?: string | undefined;
   publisher: string;
   language: string;
   /** "pdf" = printable book scan, "audio" = recitation tracks, "web" = online reader */
   kind: "pdf" | "audio" | "web";
   /** Short quality note, e.g. "300 DPI colour". */
-  quality?: string;
+  quality?: string | undefined;
   description: string;
   url: string;
   /** Direct download when a stable PDF path is available. */
-  downloadUrl?: string;
+  downloadUrl?: string | undefined;
 }
 
 export const NOORANI_RESOURCES: NooraniResource[] = [

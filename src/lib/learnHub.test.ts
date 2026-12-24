@@ -22,8 +22,8 @@ test('Journey counts each learned ayah once and ignores unlearned ones', () => {
     { surahNumber: 1, ayahNumber: 2, level: 0 },
     { surahNumber: 114, ayahNumber: 1, level: 5 },
   ]);
-  expect(rows[0].learned).toBe(1);
-  expect(rows[29].learned).toBe(1);
+  expect(rows[0]!.learned).toBe(1);
+  expect(rows[29]!.learned).toBe(1);
 });
 
 test('Today shows one plan: the last opened surah if unfinished, else the newest unfinished', () => {

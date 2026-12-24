@@ -86,7 +86,7 @@ async function fetchWBWForSurah(surahNumber: number): Promise<any[] | null> {
     const chapter = await fetchWbwChapter(surahNumber);
     if (chapter.length === total) {
       return chapter.map((verse: any) => ({
-        verseNumber: parseInt(String(verse.verse_key).split(':')[1], 10),
+        verseNumber: parseInt(String(verse.verse_key).split(':')[1]!, 10),
         words: (verse.words || [])
           .filter((w: any) => w.char_type_name === 'word')
           .map((w: any) => ({
@@ -149,7 +149,7 @@ async function fetchWBWForSurah(surahNumber: number): Promise<any[] | null> {
 export async function prepareSurahForOffline(
   surahNumber: number,
   edition: FawazEdition | undefined,
-  options: { useTajweed?: boolean; signal?: AbortSignal; onProgress?: (p: BundleProgress) => void } = {}
+  options: { useTajweed?: boolean | undefined; signal?: AbortSignal | undefined; onProgress?: ((p: BundleProgress) => void) | undefined } = {}
 ): Promise<void> {
   const { useTajweed = true, signal, onProgress } = options;
   const languageCode = edition?.languageCode || 'en';
@@ -173,7 +173,7 @@ export async function prepareSurahForOffline(
   //    pulls it from IndexedDB into memory.
   report('Plain Arabic text');
   const plain = await getKfgqpcSurah(surahNumber);
-  completedWeight += steps[0].weight;
+  completedWeight += steps[0]!.weight;
 
   if (signal?.aborted) return;
 
@@ -189,7 +189,7 @@ export async function prepareSurahForOffline(
   } else if (!hasTranslationCached(surahNumber, languageCode)) {
     translation = await fetchFawazSurah(editionId, surahNumber);
   }
-  completedWeight += steps[1].weight;
+  completedWeight += steps[1]!.weight;
 
   if (signal?.aborted) return;
 
@@ -203,7 +203,7 @@ export async function prepareSurahForOffline(
   } else if (!hasTransliterationCached(surahNumber)) {
     transliteration = await fetchTransliteration(surahNumber);
   }
-  completedWeight += steps[2].weight;
+  completedWeight += steps[2]!.weight;
 
   // Persist the combined text bundle into the translation cache so the
   // app's normal load path (`useQuranData.fetchSurah`) hits cache without
@@ -251,7 +251,7 @@ export async function prepareSurahForOffline(
       console.warn('Tajweed prep failed for surah', surahNumber, err);
     }
   }
-  completedWeight += steps[3].weight;
+  completedWeight += steps[3]!.weight;
 
   if (signal?.aborted) return;
 
@@ -268,7 +268,7 @@ export async function prepareSurahForOffline(
   } catch (err) {
     console.warn('WBW prep failed for surah', surahNumber, err);
   }
-  completedWeight += steps[4].weight;
+  completedWeight += steps[4]!.weight;
 
   // The Hafs + Naskh fonts are warmed by firstVisitPrefetch; no need to
   // re-fetch them per surah.

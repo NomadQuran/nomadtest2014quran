@@ -32,7 +32,7 @@ export const prefetchTabRoutes = () => {
   const run = () => {
     ['/friends', '/learn', '/progress', '/settings'].forEach(prefetchRoute);
   };
-  const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void })
+  const idle = (window as unknown as { requestIdleCallback?: ((cb: () => void, o?: { timeout: number }) => void) | undefined })
     .requestIdleCallback;
   if (idle) idle(run, { timeout: 3000 });
   else window.setTimeout(run, 1500);

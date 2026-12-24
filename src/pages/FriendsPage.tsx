@@ -25,7 +25,7 @@ import { HalaqaActiveBanner } from '@/components/halaqa/HalaqaActiveBanner';
 import { surahList, surahMap } from '@/data/surahs';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate } from '@/lib/router-compat';
 import { formatRelativeTime } from '@/lib/relativeTime';
 import { sanitizePlainText } from '@/lib/sanitizeText';
 import ReportUserDialog from '@/components/social/ReportUserDialog';
@@ -106,9 +106,9 @@ const FriendsPage: React.FC = () => {
   // League detail is an immersive view — hide the global bottom nav so it
   // doesn't overlap the league chat composer.
   useEffect(() => {
-    if (selectedLeague) document.body.dataset.hideBottomNav = '1';
-    else delete document.body.dataset.hideBottomNav;
-    return () => { delete document.body.dataset.hideBottomNav; };
+    if (selectedLeague) document.body.dataset["hideBottomNav"] = '1';
+    else delete document.body.dataset["hideBottomNav"];
+    return () => { delete document.body.dataset["hideBottomNav"]; };
   }, [selectedLeague]);
 
   // Handle invite code from URL — sends a friend request
@@ -191,14 +191,14 @@ const FriendsPage: React.FC = () => {
 
   const getEventText = (type: string, data: Record<string, unknown>) => {
     switch (type) {
-      case 'memorize': return `completed a memorization session in ${data.surahName || 'a surah'} (${data.count || 1} ayahs, ${data.accuracy || 0}% accuracy)`;
-      case 'ayah_memorized': return `marked Ayah ${data.ayahNumber || '?'} of ${data.surahName || 'a surah'} as memorized ✅`;
-      case 'surah_completed': return `completed memorizing ${data.surahName || 'a surah'} (${data.totalAyahs || '?'} ayahs) 🎉🕌`;
-      case 'hafiz_badge': return `earned Hafiz badge for ${data.surahName || 'a surah'} 🎓`;
-      case 'streak': return `reached a ${data.days || 0} day streak! 🔥`;
-      case 'level_up': return `leveled up to Level ${data.level || 1}!`;
-      case 'xp_milestone': return `reached ${data.xp || 0} XP!`;
-      case 'challenge_won': return `won a challenge against ${data.opponent || 'a friend'}!`;
+      case 'memorize': return `completed a memorization session in ${data["surahName"] || 'a surah'} (${data["count"] || 1} ayahs, ${data["accuracy"] || 0}% accuracy)`;
+      case 'ayah_memorized': return `marked Ayah ${data["ayahNumber"] || '?'} of ${data["surahName"] || 'a surah'} as memorized ✅`;
+      case 'surah_completed': return `completed memorizing ${data["surahName"] || 'a surah'} (${data["totalAyahs"] || '?'} ayahs) 🎉🕌`;
+      case 'hafiz_badge': return `earned Hafiz badge for ${data["surahName"] || 'a surah'} 🎓`;
+      case 'streak': return `reached a ${data["days"] || 0} day streak! 🔥`;
+      case 'level_up': return `leveled up to Level ${data["level"] || 1}!`;
+      case 'xp_milestone': return `reached ${data["xp"] || 0} XP!`;
+      case 'challenge_won': return `won a challenge against ${data["opponent"] || 'a friend'}!`;
       default: return 'had some activity';
     }
   };
@@ -849,7 +849,7 @@ const FriendsPage: React.FC = () => {
                           </p>
                           <Slider
                             value={[Math.min(surahQuestionCount, ayahCount)]}
-                            onValueChange={([v]) => setSurahQuestionCount(v)}
+                            onValueChange={([v]) => setSurahQuestionCount(v!)}
                             min={10}
                             max={ayahCount}
                             step={1}
@@ -871,7 +871,7 @@ const FriendsPage: React.FC = () => {
                   </p>
                   <Slider
                     value={[challengeQuestionCount]}
-                    onValueChange={([v]) => setChallengeQuestionCount(v)}
+                    onValueChange={([v]) => setChallengeQuestionCount(v!)}
                     min={5}
                     max={99}
                     step={1}
@@ -1006,11 +1006,11 @@ const ChatView: React.FC<ChatViewProps> = ({ userId, friend, onClose }) => {
   // Hide the global bottom nav while the chat view is open so it doesn't
   // overlap the message input on mobile.
   useEffect(() => {
-    const prev = document.body.dataset.hideBottomNav;
-    document.body.dataset.hideBottomNav = '1';
+    const prev = document.body.dataset["hideBottomNav"];
+    document.body.dataset["hideBottomNav"] = '1';
     return () => {
-      if (prev) document.body.dataset.hideBottomNav = prev;
-      else delete document.body.dataset.hideBottomNav;
+      if (prev) document.body.dataset["hideBottomNav"] = prev;
+      else delete document.body.dataset["hideBottomNav"];
     };
   }, []);
 

@@ -14,7 +14,7 @@ interface AyahMessageCardProps {
 
 interface SharedAyahData {
   arabic: string;
-  tajweedHtml?: string;
+  tajweedHtml?: string | undefined;
   translation: string;
   transliteration: string;
 }
@@ -57,12 +57,12 @@ const AyahMessageCard: React.FC<AyahMessageCardProps> = ({ surahNumber, ayahNumb
       ]);
 
       if (cancelled) return;
-      setAyah({
+      setAyah(({
         arabic: arabicAyah.text,
         tajweedHtml: tajweedMap.get(ayahNumber),
         translation: data.translation.find((a) => a.numberInSurah === ayahNumber)?.text || '',
         transliteration: data.transliteration.find((a) => a.numberInSurah === ayahNumber)?.text || '',
-      });
+      })!);
       setLoading(false);
     };
 

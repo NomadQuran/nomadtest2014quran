@@ -22,21 +22,21 @@ export const SILENT_CELL_MS = 900;
 
 export interface QaidaPlayOptions {
   /** Playback speed; 0.75 is the "slow" teaching pace. */
-  rate?: number;
+  rate?: number | undefined;
   /** How many times each cell is heard before moving on. */
-  repeatEach?: number;
+  repeatEach?: number | undefined;
   /** Leave a silent gap of the clip's own length for the learner to repeat. */
-  echo?: boolean;
+  echo?: boolean | undefined;
   /** Extra pause between cells, in ms. */
-  gapMs?: number;
+  gapMs?: number | undefined;
   /** Keep looping the whole sequence until stopped. */
-  loop?: boolean;
+  loop?: boolean | undefined;
 }
 
 export interface QaidaPlayCallbacks {
   /** Fired as each cell becomes active; `echoing` marks the learner's turn. */
-  onCell?: (key: string, state: { echoing: boolean }) => void;
-  onDone?: () => void;
+  onCell?: ((key: string, state: { echoing: boolean }) => void) | undefined;
+  onDone?: (() => void) | undefined;
 }
 
 /** A running sequence. Calling `stop` cancels it and silences audio. */

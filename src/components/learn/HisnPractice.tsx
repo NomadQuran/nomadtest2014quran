@@ -35,16 +35,16 @@ const HisnPractice: React.FC<{ duas: HisnDua[]; title: string; onExit: () => voi
         </div>
       ) : (
         <div className="card-frosted rounded-2xl border border-border/40 p-5 space-y-4 min-h-[380px] flex flex-col">
-          <p className="text-2xl leading-[2.1] text-center text-foreground flex-1 break-words" style={{ fontFamily: "'KFGQPC Hafs Letters', 'KFGQPC Uthman Taha Naskh', serif" }} dir="rtl" lang="ar">{dua.arabic}</p>
+          <p className="text-2xl leading-[2.1] text-center text-foreground flex-1 break-words" style={{ fontFamily: "'KFGQPC Hafs Letters', 'KFGQPC Uthman Taha Naskh', serif" }} dir="rtl" lang="ar">{dua!.arabic}</p>
           {!revealed && !result && (
             <div className="flex flex-col items-center gap-3">
-              <VoiceRecall references={[dua.translation]} onResult={r => { setResult(r); setRevealed(true); }} />
+              <VoiceRecall references={[dua!.translation]} onResult={r => { setResult(r); setRevealed(true); }} />
               <button onClick={() => setRevealed(true)} className="flex items-center gap-1.5 text-xs text-muted-foreground"><Eye className="w-3.5 h-3.5" /> Reveal meaning</button>
             </div>
           )}
           {revealed && (
             <>
-              <p className="text-sm leading-relaxed text-center text-foreground/85">{dua.translation}</p>
+              <p className="text-sm leading-relaxed text-center text-foreground/85">{dua!.translation}</p>
               {result && <VoiceResultPanel result={result} onAccept={() => next(true)} />}
               <div className="grid grid-cols-2 gap-2">
                 <button onClick={() => next(false)} className="h-10 rounded-xl border border-border/40 bg-background/30 text-sm flex items-center justify-center gap-1.5 text-foreground"><X className="w-4 h-4" /> Again</button>

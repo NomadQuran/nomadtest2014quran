@@ -15,7 +15,7 @@ export function MistakeSpottingDrill({ drill, lessonId, onComplete }: DrillProps
   const pick = (idx: number) => {
     if (picked !== null) return;
     const segment = drill.segments[idx];
-    const correct = segment.wrong;
+    const correct = segment!.wrong;
     setPicked(idx);
     reportAnswer({
       kind: "mistake",

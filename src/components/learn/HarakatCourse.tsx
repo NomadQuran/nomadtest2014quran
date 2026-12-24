@@ -174,7 +174,7 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
       answered: false,
       selectedAnswer: '',
       questions: shuffled,
-      currentChoices: generateChoicesForQuestion(firstQuestion)
+      currentChoices: generateChoicesForQuestion(firstQuestion!)
     });
     setMode('quiz');
   };
@@ -183,7 +183,7 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
     if (quizState.answered) return;
     
     const currentQuestion = quizState.questions[quizState.currentIndex];
-    const isCorrect = answer === currentQuestion.id;
+    const isCorrect = answer === currentQuestion!.id;
     
     setQuizState(prev => ({
       ...prev,
@@ -214,7 +214,7 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
         currentIndex: nextIndex,
         answered: false,
         selectedAnswer: '',
-        currentChoices: generateChoicesForQuestion(nextQuestion)
+        currentChoices: generateChoicesForQuestion(nextQuestion!)
       }));
     }
   };
@@ -241,13 +241,13 @@ export const HarakatCourse = ({ onClose }: HarakatCourseProps) => {
           <div className="px-4 py-6 pb-8 flex flex-col items-center gap-8">
             <div className="text-center w-full">
               <p className="text-muted-foreground mb-4">What is this vowel mark?</p>
-              <div className="text-8xl font-arabic mb-4">{currentQuestion.withLetter}</div>
-              <div className="text-2xl text-muted-foreground">{currentQuestion.symbol}</div>
+              <div className="text-8xl font-arabic mb-4">{currentQuestion!.withLetter}</div>
+              <div className="text-2xl text-muted-foreground">{currentQuestion!.symbol}</div>
             </div>
 
             <div className="grid grid-cols-2 gap-4 w-full max-w-md">
               {quizState.currentChoices.map((choice) => {
-                const isCorrect = choice.id === currentQuestion.id;
+                const isCorrect = choice.id === currentQuestion!.id;
                 const isSelected = quizState.selectedAnswer === choice.id;
 
                 return (

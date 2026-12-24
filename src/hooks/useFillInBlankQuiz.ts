@@ -14,7 +14,7 @@ const shuffleArray = <T,>(array: T[]): T[] => {
   const shuffled = [...array];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
   }
   return shuffled;
 };
@@ -51,13 +51,13 @@ export const useFillInBlankQuiz = () => {
         : Array.from({ length: words.length }, (_, i) => i);
       
       const hiddenWordIndex = availableIndices[Math.floor(Math.random() * availableIndices.length)];
-      const hiddenWord = words[hiddenWordIndex];
+      const hiddenWord = words[hiddenWordIndex!];
 
       // Generate choices from other words in the same verse
       const otherWords = words
         .filter((_, i) => i !== hiddenWordIndex)
         .map(w => w.text)
-        .filter(text => text !== hiddenWord.text);
+        .filter(text => text !== hiddenWord!.text);
 
       // Get unique choices
       const uniqueOtherWords = [...new Set(otherWords)];
@@ -65,14 +65,14 @@ export const useFillInBlankQuiz = () => {
       // Pick up to 3 random distractors
       const distractors = shuffleArray(uniqueOtherWords).slice(0, 3);
       
-      const allChoices = [hiddenWord.text, ...distractors];
+      const allChoices = [hiddenWord!.text, ...distractors];
       const shuffledChoices = shuffleArray(allChoices);
-      const correctChoiceIndex = shuffledChoices.indexOf(hiddenWord.text);
+      const correctChoiceIndex = shuffledChoices.indexOf(hiddenWord!.text);
 
       const question: FillInBlankQuestion = {
         displayWords: words,
-        hiddenWordIndex,
-        hiddenWord,
+        hiddenWordIndex: hiddenWordIndex!,
+        hiddenWord: hiddenWord!,
         choices: shuffledChoices,
         correctChoiceIndex,
       };

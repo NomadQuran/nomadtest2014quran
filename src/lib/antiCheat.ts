@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { checkSuspiciousActivity } from '@/lib/checkSuspiciousActivity.functions';
 
 // Track answer timestamps during a session
 let answerTimestamps: number[] = [];
@@ -19,8 +20,8 @@ export const reportSession = async (sessionXP: number, correctCount: number, tot
   try {
     const sessionDuration = Date.now() - sessionStartTime;
     
-    const { data, error } = await supabase.functions.invoke('check-suspicious-activity', {
-      body: {
+    const data = await checkSuspiciousActivity({
+      data: {
         answerTimestamps,
         sessionXP,
         sessionDuration,

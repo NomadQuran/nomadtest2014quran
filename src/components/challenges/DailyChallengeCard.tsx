@@ -8,7 +8,7 @@ interface DailyChallengeCardProps {
   challenge: DailyChallenge;
   progress: number;
   completed: boolean;
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
 }
 
 const DailyChallengeCard: React.FC<DailyChallengeCardProps> = ({

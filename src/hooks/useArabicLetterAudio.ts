@@ -17,8 +17,8 @@ const AUDIO_VERSION = '3';
 const audioUrl = (id: string) => `${AUDIO_BASE}/${id}.mp3?v=${AUDIO_VERSION}`;
 
 interface UseArabicLetterAudioOptions {
-  onEnded?: () => void;
-  onError?: (error: Error) => void;
+  onEnded?: (() => void) | undefined;
+  onError?: ((error: Error) => void) | undefined;
 }
 
 export const useArabicLetterAudio = (options: UseArabicLetterAudioOptions = {}) => {

@@ -11,7 +11,7 @@ interface FillInBlankCardProps {
   surahNumber: number;
   ayahNumber: number;
   surahName: string;
-  transliteration?: string;
+  transliteration?: string | undefined;
   onCorrect: () => void;
   onIncorrect: () => void;
 }

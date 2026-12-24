@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { ArrowLeft, Trash2, ChevronLeft, ChevronRight, Loader2, Shield, Split, X, Check, Magnet } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useProfile } from '@/context/ProfileContext';
@@ -156,7 +156,7 @@ const MushafAnnotatorPage: React.FC = () => {
 
     const { data, error } = await supabase.from('mushaf_annotations').insert({
       variant, page, surah: sNum, ayah: aNum,
-      x, y, width: finalWidth, height, created_by: user?.id,
+      x, y, width: finalWidth, height, ...(user?.id ? { created_by: user.id } : {}),
     }).select().single();
     if (error) { toast.error(error.message); return; }
     setAnnotations((prev) => [...prev, data as Annotation]);
@@ -320,7 +320,7 @@ const MushafAnnotatorPage: React.FC = () => {
     // Insert left half with the same ayah number
     const { data, error: e2 } = await supabase.from('mushaf_annotations').insert({
       variant: a.variant, page: a.page, surah: a.surah, ayah: a.ayah,
-      ...leftRect, created_by: user?.id,
+      ...leftRect, ...(user?.id ? { created_by: user.id } : {}),
     }).select().single();
     if (e2) { toast.error(e2.message); return; }
 

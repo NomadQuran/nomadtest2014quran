@@ -409,9 +409,9 @@ const AdminUserManagement: React.FC = () => {
         onOpenChange={(open) => {
           setEditAvatarUser(open ? editAvatarUser : null);
           if (open) {
-            document.body.dataset.hideBottomNav = '1';
+            document.body.dataset["hideBottomNav"] = '1';
           } else {
-            delete document.body.dataset.hideBottomNav;
+            delete document.body.dataset["hideBottomNav"];
           }
         }}
       >
@@ -483,7 +483,7 @@ const AdminUserManagement: React.FC = () => {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  const url = (e.target as HTMLFormElement).url.value;
+                  const url = (e.target as HTMLFormElement)["url"].value;
                   if (url) handleSelectAvatar(url);
                 }}
                 className="flex gap-2"

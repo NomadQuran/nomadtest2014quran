@@ -16,7 +16,7 @@ const VERSES_PROGRESS_KEY = 'popular-verses-progress';
 interface VersesProgress {
   [verseId: string]: {
     completed: boolean;
-    completedAt?: string;
+    completedAt?: string | undefined;
     timesCompleted: number;
     currentAyah: number;
   };
@@ -42,7 +42,7 @@ interface PopularVersesCourseProps {
 const VerseCard: React.FC<{
   verse: PopularVerse;
   onSelect: () => void;
-  progress?: { completed: boolean; timesCompleted: number };
+  progress?: { completed: boolean; timesCompleted: number } | undefined;
 }> = ({ verse, onSelect, progress }) => (
   <button
     onClick={onSelect}
@@ -131,7 +131,7 @@ const PopularVersesCourse: React.FC<PopularVersesCourseProps> = ({ onClose }) =>
     }
 
     const ayahNumber = selectedVerse.ayahs[currentAyahIndex];
-    const url = getAudioUrl(selectedReciter.id, selectedVerse.surah, ayahNumber);
+    const url = getAudioUrl(selectedReciter.id, selectedVerse.surah, ayahNumber!);
 
     if (!audioRef.current) {
       audioRef.current = new Audio();

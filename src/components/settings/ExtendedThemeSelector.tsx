@@ -224,7 +224,7 @@ const ExtendedThemeSelector: React.FC = () => {
 
   const handleOpacityChange = (value: number[]) => {
     const opacity = value[0];
-    setOverlayOpacity(opacity);
+    setOverlayOpacity(opacity!);
     localStorage.setItem('app-background-opacity', String(opacity));
     if (isAuthenticated) updateSettings({ background_opacity: opacity } as any);
     if (selectedBackground !== 'none') {
@@ -339,7 +339,7 @@ const ExtendedThemeSelector: React.FC = () => {
             <Slider
               value={[ayahCardOpacity]}
               onValueChange={([v]) => {
-                setAyahCardOpacity(v);
+                setAyahCardOpacity(v!);
                 localStorage.setItem('ayah-card-opacity', String(v));
               }}
               min={0.3}
@@ -364,10 +364,10 @@ const ExtendedThemeSelector: React.FC = () => {
                 if (checked) {
                   setSolidBeigeCard(false);
                   localStorage.setItem('ayah-card-solid-beige', 'false');
-                  document.documentElement.dataset.solidBeigeCard = '0';
+                  document.documentElement.dataset["solidBeigeCard"] = '0';
                 }
                 localStorage.setItem('ayah-card-solid-white', String(checked));
-                document.documentElement.dataset.solidWhiteCard = checked ? '1' : '0';
+                document.documentElement.dataset["solidWhiteCard"] = checked ? '1' : '0';
               }}
             />
           </div>
@@ -384,10 +384,10 @@ const ExtendedThemeSelector: React.FC = () => {
                 if (checked) {
                   setSolidWhiteCard(false);
                   localStorage.setItem('ayah-card-solid-white', 'false');
-                  document.documentElement.dataset.solidWhiteCard = '0';
+                  document.documentElement.dataset["solidWhiteCard"] = '0';
                 }
                 localStorage.setItem('ayah-card-solid-beige', String(checked));
-                document.documentElement.dataset.solidBeigeCard = checked ? '1' : '0';
+                document.documentElement.dataset["solidBeigeCard"] = checked ? '1' : '0';
               }}
             />
           </div>

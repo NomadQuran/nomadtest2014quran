@@ -150,20 +150,20 @@ const AdminPage: React.FC = () => {
                       </div>
 
                       <div className="bg-muted/30 rounded-lg p-3 text-xs space-y-1">
-                        {details.avgIntervalMs !== undefined && (
-                          <p>Avg answer time: <span className="font-mono font-bold">{String(details.avgIntervalMs)}ms</span></p>
+                        {details["avgIntervalMs"] !== undefined && (
+                          <p>Avg answer time: <span className="font-mono font-bold">{String(details["avgIntervalMs"])}ms</span></p>
                         )}
-                        {details.fastAnswerRatio !== undefined && (
-                          <p>Fast answers: <span className="font-mono font-bold">{String(details.fastAnswerRatio)}%</span></p>
+                        {details["fastAnswerRatio"] !== undefined && (
+                          <p>Fast answers: <span className="font-mono font-bold">{String(details["fastAnswerRatio"])}%</span></p>
                         )}
-                        {details.accuracy !== undefined && (
-                          <p>Accuracy: <span className="font-mono font-bold">{String(details.accuracy)}%</span></p>
+                        {details["accuracy"] !== undefined && (
+                          <p>Accuracy: <span className="font-mono font-bold">{String(details["accuracy"])}%</span></p>
                         )}
-                        {details.totalAnswers !== undefined && (
-                          <p>Answers: <span className="font-mono font-bold">{String(details.correctAnswers)}/{String(details.totalAnswers)}</span></p>
+                        {details["totalAnswers"] !== undefined && (
+                          <p>Answers: <span className="font-mono font-bold">{String(details["correctAnswers"])}/{String(details["totalAnswers"])}</span></p>
                         )}
-                        {details.currentXP !== undefined && (
-                          <p>Total XP: <span className="font-mono font-bold">{String(details.currentXP)}</span> (Level {String(details.currentLevel)})</p>
+                        {details["currentXP"] !== undefined && (
+                          <p>Total XP: <span className="font-mono font-bold">{String(details["currentXP"])}</span> (Level {String(details["currentLevel"])})</p>
                         )}
                       </div>
 

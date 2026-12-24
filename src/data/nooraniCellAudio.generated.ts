@@ -19,7 +19,7 @@ export interface QaidaPageTrack {
   /** Where the recording came from, for attribution and re-verification. */
   source: string;
   /** Licensing note, when the source states one. */
-  license?: string;
+  license?: string | undefined;
 }
 
 export interface QaidaCellSlice {

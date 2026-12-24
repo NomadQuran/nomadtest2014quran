@@ -51,7 +51,7 @@ const ArticlesOfImanCourse: React.FC<ArticlesOfImanCourseProps> = ({ onClose }) 
       questions: shuffled,
       currentIndex: 0,
       score: 0,
-      choices: buildChoices(shuffled[0], type),
+      choices: buildChoices(shuffled[0]!, type),
       selected: null,
       showResult: false,
       complete: false,
@@ -64,7 +64,7 @@ const ArticlesOfImanCourse: React.FC<ArticlesOfImanCourseProps> = ({ onClose }) 
     setQuiz(prev => {
       if (!prev || prev.showResult) return prev;
       triggerHaptic('light');
-      const isCorrect = prev.choices[choiceIndex].isCorrect;
+      const isCorrect = prev.choices[choiceIndex]!.isCorrect;
       return { ...prev, selected: choiceIndex, showResult: true, score: isCorrect ? prev.score + 1 : prev.score };
     });
 
@@ -80,7 +80,7 @@ const ArticlesOfImanCourse: React.FC<ArticlesOfImanCourseProps> = ({ onClose }) 
         return {
           ...prev,
           currentIndex: next,
-          choices: buildChoices(correct, type),
+          choices: buildChoices(correct!, type),
           selected: null,
           showResult: false,
           questionType: type,
@@ -156,11 +156,11 @@ const ArticlesOfImanCourse: React.FC<ArticlesOfImanCourseProps> = ({ onClose }) 
         </div>
         <div className="max-w-lg mx-auto px-4 py-6 space-y-6">
           <Card className="p-6 text-center">
-            <p className="arabic-text text-3xl mb-2" dir="rtl">{current.arabic}</p>
+            <p className="arabic-text text-3xl mb-2" dir="rtl">{current!.arabic}</p>
             {quiz.questionType === 'name' ? (
-              <p className="text-sm text-muted-foreground">{current.description}</p>
+              <p className="text-sm text-muted-foreground">{current!.description}</p>
             ) : (
-              <p className="text-lg font-semibold">{current.name}</p>
+              <p className="text-lg font-semibold">{current!.name}</p>
             )}
           </Card>
           <p className="text-sm font-medium text-center text-muted-foreground">

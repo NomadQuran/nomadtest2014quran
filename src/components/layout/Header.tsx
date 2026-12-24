@@ -1,17 +1,17 @@
 import React from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from '@/lib/router-compat';
 import { ArrowLeft, MoreVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 interface HeaderProps {
-  title?: string;
-  subtitle?: string;
-  showBack?: boolean;
-  onBack?: () => void;
-  onTitleClick?: () => void;
-  rightAction?: React.ReactNode;
-  className?: string;
+  title?: string | undefined;
+  subtitle?: string | undefined;
+  showBack?: boolean | undefined;
+  onBack?: (() => void) | undefined;
+  onTitleClick?: (() => void) | undefined;
+  rightAction?: React.ReactNode | undefined;
+  className?: string | undefined;
 }
 
 const Header: React.FC<HeaderProps> = ({ 

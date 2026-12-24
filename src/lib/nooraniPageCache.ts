@@ -56,7 +56,7 @@ export async function downloadQaidaPages(
     const url = qaidaPageUrl(page);
     try {
       if (url && !(await cache.match(url))) {
-        const res = await fetch(url, { signal, cache: "default" });
+        const res = await fetch(url, { ...(signal ? { signal } : {}), cache: "default" });
         if (res.ok) await cache.put(url, res.clone());
         else failed++;
       }

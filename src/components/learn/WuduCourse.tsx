@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 interface WuduCourseProps {
   onBack: () => void;
-  onComplete?: (xp: number) => void;
+  onComplete?: ((xp: number) => void) | undefined;
 }
 
 const STORAGE_KEY = "wudu-completed-steps-v1";
@@ -49,23 +49,23 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
     const others = wuduSteps.filter(s => s.id !== correct.id).sort(() => Math.random() - 0.5).slice(0, 3);
     return [...others, correct].sort(() => Math.random() - 0.5);
   };
-  const [quizOptions, setQuizOptions] = useState(() => generateQuizOptions(wuduSteps[0]));
+  const [quizOptions, setQuizOptions] = useState(() => generateQuizOptions(wuduSteps[0]!));
 
   const startQuiz = () => {
     setQuizMode(true); setQuizStep(0); setQuizScore(0);
     setSelectedAnswer(null); setShowResult(false); setShowHint(false);
-    setQuizOptions(generateQuizOptions(wuduSteps[0]));
+    setQuizOptions(generateQuizOptions(wuduSteps[0]!));
   };
 
   const handleQuizAnswer = (index: number) => {
     setSelectedAnswer(index); setShowResult(true);
-    if (quizOptions[index].id === wuduSteps[quizStep].id) setQuizScore(s => s + 1);
+    if (quizOptions[index]!.id === wuduSteps[quizStep]!.id) setQuizScore(s => s + 1);
   };
 
   const nextQuizQuestion = () => {
     if (quizStep < wuduSteps.length - 1) {
       const n = quizStep + 1;
-      setQuizStep(n); setQuizOptions(generateQuizOptions(wuduSteps[n]));
+      setQuizStep(n); setQuizOptions(generateQuizOptions(wuduSteps[n]!));
       setSelectedAnswer(null); setShowResult(false); setShowHint(false);
     } else {
       onComplete?.(quizScore * 15);
@@ -92,13 +92,13 @@ const WuduCourse = ({ onBack, onComplete }: WuduCourseProps) => {
                 <Lightbulb className="w-3.5 h-3.5" /> Show hint
               </button>
             ) : (
-              <p className="text-xs text-muted-foreground rounded-xl border border-border/40 bg-background/30 p-3">{q.description}</p>
+              <p className="text-xs text-muted-foreground rounded-xl border border-border/40 bg-background/30 p-3">{q!.description}</p>
             )}
           </Card>
 
           <Card className="card-frosted p-2 divide-y divide-border/30">
             {quizOptions.map((o, i) => {
-              const isCorrect = o.id === q.id;
+              const isCorrect = o.id === q!.id;
               const isPicked = selectedAnswer === i;
               return (
                 <button

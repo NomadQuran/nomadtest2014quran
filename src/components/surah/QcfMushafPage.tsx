@@ -9,15 +9,15 @@ import type { SvgAyahRect, SvgCrop } from '@/lib/mushafSvg';
 
 interface Props {
   page: number;
-  tajweed?: boolean;
+  tajweed?: boolean | undefined;
   onLoaded: (rects: SvgAyahRect[], crop: SvgCrop) => void;
-  onError?: () => void;
-  isWordHidden?: (surah: number, ayah: number, wordIndex: number) => boolean;
-  onWordCounts?: (counts: Record<string, number>) => void;
+  onError?: (() => void) | undefined;
+  isWordHidden?: ((surah: number, ayah: number, wordIndex: number) => boolean) | undefined;
+  onWordCounts?: ((counts: Record<string, number>) => void) | undefined;
 }
 
 const W = 400, H = 740, LINES = 15;
-const AR = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+const AR = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]!);
 const JUZ_AR = ['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون','الحادي والعشرون','الثاني والعشرون','الثالث والعشرون','الرابع والعشرون','الخامس والعشرون','السادس والعشرون','السابع والعشرون','الثامن والعشرون','التاسع والعشرون','الثلاثون'];
 const fill = (svg: string) => svg.replace('<svg ', '<svg preserveAspectRatio="none" width="100%" height="100%" ');
 const CARTOUCHE = fill(cartoucheSvg);
@@ -65,8 +65,8 @@ const QcfMushafPage: React.FC<Props> = ({ page, tajweed = true, onLoaded, onErro
     const boxes = new Map<string, { s: number; a: number; x1: number; y1: number; x2: number; y2: number }>();
     const counts: Record<string, number> = {};
     el.querySelectorAll<HTMLElement>('[data-aya]').forEach((w) => {
-      const s = Number(w.dataset.surah), a = Number(w.dataset.aya), k = `${s}:${a}:${w.dataset.line}`;
-      if (w.dataset.word) counts[`${s}:${a}`] = Math.max(counts[`${s}:${a}`] ?? 0, Number(w.dataset.word));
+      const s = Number(w.dataset["surah"]), a = Number(w.dataset["aya"]), k = `${s}:${a}:${w.dataset["line"]}`;
+      if (w.dataset["word"]) counts[`${s}:${a}`] = Math.max(counts[`${s}:${a}`] ?? 0, Number(w.dataset["word"]));
       const b = w.getBoundingClientRect();
       const ox = outer.current!.getBoundingClientRect(); const x1 = b.left - ox.left, x2 = b.right - ox.left;
       const o = outer.current!.getBoundingClientRect(); const lr = w.parentElement!.getBoundingClientRect(); const y1 = lr.top - o.top, y2 = lr.bottom - o.top;
@@ -87,7 +87,7 @@ const QcfMushafPage: React.FC<Props> = ({ page, tajweed = true, onLoaded, onErro
   return (
     <div ref={outer} className="mushaf-qcf-sheet absolute inset-0 select-none pointer-events-none" dir="rtl">
       <div className="mushaf-qcf-head absolute inset-x-[5%] top-0 h-[5%] flex items-center justify-between font-dua">
-        <span>سُورَةُ {surahMap.get(lines[Object.keys(lines).map(Number).sort((a, b) => a - b)[0]]?.[0]?.s ?? 1)?.name ?? ''}</span>
+        <span>سُورَةُ {surahMap.get(lines[Object.keys(lines).map(Number).sort((a, b) => a - b)[0]!]?.[0]?.s ?? 1)?.name ?? ''}</span>
         <span>الجزء {JUZ_AR[juzOfPage(page)]} · الحزب {AR(hizbOfPage(page))}</span>
       </div>
       <div className="mushaf-qcf-foot absolute inset-x-0 bottom-0 h-[5%] flex items-center justify-center font-dua"><span className="mushaf-qcf-pnum">{AR(page)}</span></div>

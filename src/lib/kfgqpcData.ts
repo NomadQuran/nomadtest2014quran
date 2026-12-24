@@ -74,7 +74,7 @@ async function readDatasetFromDB(): Promise<Map<number, { verse: number; text: s
         // raw is stored as an array indexed by surah-1
         const map = new Map<number, { verse: number; text: string }[]>();
         for (let i = 0; i < raw.length; i++) {
-          if (raw[i]?.length) map.set(i + 1, raw[i]);
+          if (raw[i]?.length) map.set(i + 1, raw[i]!);
         }
         resolve(map.size > 0 ? map : null);
       };

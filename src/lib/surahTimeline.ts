@@ -112,7 +112,7 @@ export async function buildSurahTimeline(
     const offsets = [0];
     let cum = 0;
     for (let i = 0; i < numberOfAyahs; i++) {
-      cum += durations[i];
+      cum += durations[i]!;
       offsets.push(cum);
     }
     return { offsets, complete: durations.every((d) => d > 0) };
@@ -161,7 +161,7 @@ export function ayahFromTimeline(
   let hi = offsets.length - 1;
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1;
-    if (offsets[mid] <= currentTime) lo = mid;
+    if (offsets[mid]! <= currentTime) lo = mid;
     else hi = mid - 1;
   }
   // lo is the index whose offset <= currentTime → ayah number is lo + 1
@@ -178,5 +178,5 @@ export function timeFromAyah(
   const offsets = timeline.offsets;
   if (!offsets || offsets.length < 2) return 0;
   const idx = Math.max(0, Math.min(ayahNumber - 1, offsets.length - 2));
-  return offsets[idx];
+  return offsets[idx]!;
 }

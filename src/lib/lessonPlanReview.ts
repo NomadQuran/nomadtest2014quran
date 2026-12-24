@@ -22,7 +22,7 @@ export interface FinalReviewResult {
   marks: Record<number, AyahMark>;
   hasRecording: boolean;
   /** Captured while stepping through the recording; lets replay auto-advance. */
-  ayahTimings?: Record<number, AyahTiming>;
+  ayahTimings?: Record<number, AyahTiming> | undefined;
 }
 
 /**

@@ -37,23 +37,23 @@ export function syncBookmarkField(field: Field, value: unknown, debounceMs = 600
 export function hydrateBookmarksFromProfile(profile: Record<string, any> | null | undefined) {
   if (!profile) return;
   try {
-    const surahs = profile.surah_bookmarks;
+    const surahs = profile["surah_bookmarks"];
     if (Array.isArray(surahs)) {
       localStorage.setItem(SURAH_BOOKMARKS_KEY, JSON.stringify(surahs));
     }
-    const ayahs = profile.ayah_bookmarks;
+    const ayahs = profile["ayah_bookmarks"];
     if (Array.isArray(ayahs)) {
       localStorage.setItem(AYAH_BOOKMARKS_KEY, JSON.stringify(ayahs));
     }
-    const folders = profile.bookmark_folders;
+    const folders = profile["bookmark_folders"];
     if (Array.isArray(folders)) {
       localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders));
     }
-    const folderItems = profile.bookmark_folder_items;
+    const folderItems = profile["bookmark_folder_items"];
     if (Array.isArray(folderItems)) {
       localStorage.setItem(FOLDER_ITEMS_KEY, JSON.stringify(folderItems));
     }
-    const pinned = profile.pinned_ayahs;
+    const pinned = profile["pinned_ayahs"];
     if (pinned && typeof pinned === 'object') {
       for (const [surahNum, ayahNums] of Object.entries(pinned)) {
         if (Array.isArray(ayahNums)) {

@@ -46,7 +46,7 @@ export function resolveVarsToHslTriplets<K extends string>(
       const c = getComputedStyle(probe).color;
       const m = c.match(/-?\d+(\.\d+)?/g);
       if (m && m.length >= 3) {
-        out[key] = rgbToHslTriplet(+m[0], +m[1], +m[2]);
+        out[key] = rgbToHslTriplet(+m[0], +m[1]!, +m[2]!);
       }
     });
   } finally {

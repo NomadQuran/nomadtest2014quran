@@ -21,7 +21,8 @@ const StreakCelebration: React.FC<StreakCelebrationProps> = ({ streak, show, onC
       const done = setTimeout(() => { setMounted(false); onComplete(); }, 2500);
       return () => { clearTimeout(fade); clearTimeout(done); };
     }
-  }, [show, streak, onComplete]);
+  return undefined;
+}, [show, streak, onComplete]);
 
   if (!mounted) return null;
 

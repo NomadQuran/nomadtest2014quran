@@ -21,7 +21,7 @@ interface HafizTestCourseProps {
 interface AyahData {
   ayahNumber: number;
   arabic: string;
-  tajweedHtml?: string;
+  tajweedHtml?: string | undefined;
   translation: string;
   transliteration: string;
 }
@@ -66,7 +66,7 @@ const HafizTestCourse: React.FC<HafizTestCourseProps> = ({ surahNumber, onClose,
           tajweedHtml: tajweedMap?.get(a.numberInSurah) || undefined,
           translation: translationMap.get(a.numberInSurah) || '',
           transliteration: transliterationMap.get(a.numberInSurah) || '',
-        }));
+        }))!;
         
         setAyahs(allAyahs);
       }

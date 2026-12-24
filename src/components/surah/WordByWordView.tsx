@@ -6,8 +6,8 @@ import { triggerHaptic } from '@/hooks/useHapticFeedback';
 
 interface WordByWordViewProps {
   words: WordData[];
-  showTranslation?: boolean;
-  showTransliteration?: boolean;
+  showTranslation?: boolean | undefined;
+  showTransliteration?: boolean | undefined;
 }
 
 const WordByWordView: React.FC<WordByWordViewProps> = ({

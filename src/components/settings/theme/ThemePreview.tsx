@@ -301,7 +301,7 @@ const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
             className={cn(
               "text-[10px] py-1.5 px-1 rounded-lg font-medium transition-all whitespace-nowrap text-center",
               activeTab === tab.id
-                ? "bg-primary text-primary-foreground shadow-sm"
+                ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
