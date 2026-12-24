@@ -2,7 +2,9 @@ import { router } from "expo-router";
 import { FlatList, Pressable, Text, View } from "react-native";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { PlayerBar } from "@/components/player-bar";
 import { readable } from "@/lib/layout";
+import { usePlayer } from "@/lib/player";
 import { QURAN_FONT } from "@/lib/quran";
 import { useReading } from "@/lib/reading";
 import { surahByNumber, surahs, type Surah } from "@/lib/surahs";
@@ -74,6 +76,21 @@ function SurahRow({ surah }: { surah: Surah }) {
 
 const Separator = () => <View className="ml-[64px] mr-margin h-hairline bg-border" />;
 
+/** The recitation in progress leads the screen, so it can be paused or stopped from outside the surah. */
+function Header() {
+  const { now } = usePlayer();
+  return (
+    <View>
+      {now ? (
+        <View className="px-margin pb-item pt-item">
+          <PlayerBar />
+        </View>
+      ) : null}
+      <Continue />
+    </View>
+  );
+}
+
 export default function QuranScreen() {
   const clearance = useTabBarClearance();
   return (
@@ -84,7 +101,7 @@ export default function QuranScreen() {
       keyExtractor={(surah) => String(surah.number)}
       renderItem={({ item }) => <SurahRow surah={item} />}
       ItemSeparatorComponent={Separator}
-      ListHeaderComponent={<Continue />}
+      ListHeaderComponent={<Header />}
       contentContainerStyle={[readable, { paddingBottom: clearance }]}
       initialNumToRender={14}
     />

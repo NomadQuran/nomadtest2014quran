@@ -4,11 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { PLAYER_BAR_HEIGHT, PlayerBar } from "@/components/player-bar";
 import { Button } from "@/components/ui/Button";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { playFrom, togglePlayback, usePlayer } from "@/lib/player";
 import { arabicVerses, BISMILLAH, loadTranslation, QURAN_FONT, TRANSLATION } from "@/lib/quran";
 import { isSaved, setLastRead, toggleSaved, useReading } from "@/lib/reading";
+import { OPENING, reciterById } from "@/lib/recitation";
 import { surahByNumber, type Surah } from "@/lib/surahs";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -35,6 +38,7 @@ function SurahHeading({ surah, translation, onRetry }: { surah: Surah; translati
           {BISMILLAH}
         </Text>
       ) : null}
+      <Listen surah={surah} />
       {translation.state === "failed" ? (
         <View className="mt-group w-full items-center gap-item">
           <Text className="text-center text-[15px] leading-[20px] text-muted-foreground">
@@ -49,24 +53,89 @@ function SurahHeading({ surah, translation, onRetry }: { surah: Surah; translati
   );
 }
 
+/** Starts the surah from its opening and names the voice, which opens the list of reciters. */
+function Listen({ surah }: { surah: Surah }) {
+  const { now, reciterId, available } = usePlayer();
+  if (!available) {
+    return (
+      <Text className="mt-group text-center text-[15px] leading-[20px] text-muted-foreground">
+        Listening needs the newest version of the app. Update it to hear the recitation.
+      </Text>
+    );
+  }
+  const here = now?.surah === surah.number;
+  const active = here && (now.playing || now.loading);
+  return (
+    <View className="mt-group w-full items-center gap-stack">
+      <Button
+        variant="tinted"
+        className="self-stretch"
+        onPress={() => {
+          tick();
+          if (here) togglePlayback();
+          else playFrom(surah.number, OPENING);
+        }}
+      >
+        {active ? "Pause" : here ? "Resume" : "Listen to this surah"}
+      </Button>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Reciter: ${reciterById(reciterId).name}. Change reciter`}
+        onPress={() => router.push("/reciter")}
+        className="min-h-[44px] justify-center px-inset active:opacity-70"
+      >
+        <Text className="text-center text-[15px] leading-[20px] text-muted-foreground">
+          Recited by <Text className="text-primary">{reciterById(reciterId).name}</Text>
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
+
 function VerseRow({
   surah,
   verse,
   translation,
   saved,
+  audio,
+  onPlay,
 }: {
   surah: Surah;
   verse: Verse;
   translation: Translation;
   saved: boolean;
+  /** `off` when this copy of the app cannot play sound; otherwise whether this verse is the one being recited. */
+  audio: "off" | "idle" | "current" | "playing";
+  onPlay: (ayah: number) => void;
 }) {
   const colors = useThemeColors();
+  const current = audio === "current" || audio === "playing";
   return (
-    <View className="px-margin py-inset">
-      <View className="flex-row items-center justify-between">
-        <Text className="text-[15px] font-semibold text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+    <View className={current ? "bg-primary/10 px-margin py-inset" : "px-margin py-inset"}>
+      <View className="flex-row items-center">
+        <Text
+          className="flex-1 text-[15px] font-semibold text-muted-foreground"
+          style={{ fontVariant: ["tabular-nums"] }}
+        >
           {surah.number}:{verse.ayah}
         </Text>
+        {audio !== "off" ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={audio === "playing" ? `Pause verse ${verse.ayah}` : `Play verse ${verse.ayah}`}
+            onPress={() => {
+              tick();
+              onPlay(verse.ayah);
+            }}
+            className="min-h-[44px] min-w-[44px] items-center justify-center rounded-control active:bg-secondary"
+          >
+            <SymbolView
+              {...symbolProps(audio === "playing" ? "pause.fill" : "play.fill")}
+              tintColor={current ? colors.primary : colors.mutedForeground}
+              size={22}
+            />
+          </Pressable>
+        ) : null}
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ selected: saved }}
@@ -115,6 +184,12 @@ export default function SurahScreen() {
 
   const insets = useSafeAreaInsets();
   const { saved } = useReading();
+  const { now, available } = usePlayer();
+  const here = surah !== undefined && now?.surah === surah.number ? now : null;
+  const recited = here ? here.ayah : null;
+  const sounding = here !== null && (here.playing || here.loading);
+  // A verse the reader tapped is already in view; only a verse the recitation moved on to is brought into view.
+  const tapped = useRef<number | null>(null);
   const list = useRef<FlatList<Verse>>(null);
   // Until the list has jumped to the verse that was asked for, the rows passing by are not "where I stopped".
   const settled = useRef(startAt === 1);
@@ -167,6 +242,24 @@ export default function SurahScreen() {
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
+  const onPlay = useCallback(
+    (ayah: number) => {
+      if (!surah) return;
+      if (recited === ayah) return togglePlayback();
+      tapped.current = ayah;
+      playFrom(surah.number, ayah);
+    },
+    [surah, recited],
+  );
+
+  useEffect(() => {
+    if (recited === null || recited < 1 || !sounding) return;
+    if (tapped.current === recited) return;
+    tapped.current = null;
+    settled.current = true;
+    list.current?.scrollToIndex({ index: recited - 1, animated: true, viewPosition: 0.2 });
+  }, [recited, sounding]);
+
   if (!surah) {
     return (
       <View className="flex-1 items-center justify-center gap-item bg-background px-margin">
@@ -180,14 +273,14 @@ export default function SurahScreen() {
   const next = surahByNumber(surah.number + 1);
 
   return (
-    <>
+    <View className="flex-1 bg-background">
       <Stack.Screen options={{ title: surah.name }} />
       <FlatList
         ref={list}
         className="flex-1 bg-background"
         contentInsetAdjustmentBehavior="automatic"
         data={verses}
-        extraData={[saved, translation]}
+        extraData={[saved, translation, recited, sounding, available]}
         keyExtractor={(verse) => String(verse.ayah)}
         renderItem={({ item }) => (
           <VerseRow
@@ -195,6 +288,8 @@ export default function SurahScreen() {
             verse={item}
             translation={translation}
             saved={isSaved(saved, { surah: surah.number, ayah: item.ayah })}
+            audio={!available ? "off" : recited !== item.ayah ? "idle" : sounding ? "playing" : "current"}
+            onPlay={onPlay}
           />
         )}
         ItemSeparatorComponent={Separator}
@@ -217,7 +312,7 @@ export default function SurahScreen() {
             </Text>
           </View>
         }
-        contentContainerStyle={[readable, { paddingBottom: insets.bottom + 32 }]}
+        contentContainerStyle={[readable, { paddingBottom: insets.bottom + 32 + (now ? PLAYER_BAR_HEIGHT + 12 : 0) }]}
         onViewableItemsChanged={onViewable}
         viewabilityConfig={{ itemVisiblePercentThreshold: 30 }}
         onScrollToIndexFailed={({ index, averageItemLength }) => {
@@ -226,6 +321,17 @@ export default function SurahScreen() {
         }}
         initialNumToRender={8}
       />
-    </>
+      {now ? (
+        <View
+          pointerEvents="box-none"
+          className="absolute inset-x-0 px-inset"
+          style={{ bottom: insets.bottom + 12 }}
+        >
+          <View style={readable}>
+            <PlayerBar openOnPress={now.surah !== surah.number} />
+          </View>
+        </View>
+      ) : null}
+    </View>
   );
 }

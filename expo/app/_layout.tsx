@@ -116,6 +116,19 @@ export default function RootLayout() {
                         contentStyle: { backgroundColor: palette.dark.background },
                       }}
                     />
+                    <Stack.Screen
+                      name="reciter"
+                      options={{
+                        headerShown: true,
+                        presentation: "modal",
+                        title: "Reciter",
+                        headerShadowVisible: false,
+                        headerTintColor: palette.dark.primary,
+                        headerTitleStyle: { color: palette.dark.foreground },
+                        headerStyle: Platform.OS === "web" ? { backgroundColor: palette.dark.background } : undefined,
+                        contentStyle: { backgroundColor: palette.dark.background },
+                      }}
+                    />
                   </Stack>
                 </ExpandHost>
                 </LovableApiGate>

@@ -36,3 +36,4 @@
 - Test files are excluded from the root type check because they import `bun:test`, whose global `fetch` type breaks the generated backend clients; tests are still run with `bun test`.
 - The phone app reads and writes account data only through typed operations under src/routes/api/public (schemas in src/lib/api-schemas), called via the generated expo/lib/api.gen.ts; its backend client is for sign-in only, so installed builds keep working when tables change.
 - Saved verses on the phone are written to both the profile's bookmark list and its per-surah pins, because the website's reading page rebuilds a surah's bookmarks from its pins.
+- Phone recitation plays one expo-audio playlist per surah built from per-verse recordings (expo/lib/recitation.ts decides the order, expo/lib/player.ts owns the single player), loaded only when the native module exists, so verses advance and lock-screen controls work while the app is in the background and older installs do not crash.

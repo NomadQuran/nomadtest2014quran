@@ -66,7 +66,7 @@
 - [x] Step 1: sign in with the website account; saved verses shared with the website; name, level and XP shown.
 - [x] Step 1 review: offline sign-out removes the phone session and stays signed out after reopening; two regression tests and the Quick view offline/reopen check pass. Physical-phone behavior remains unverified.
 - [ ] Step 1 leftovers: creating an account and resetting a password inside the app (today both happen on the website); the reading place stays on the phone because the website does not keep one in the account.
-- [ ] Step 2: verse and surah audio with lock-screen controls.
+- [ ] Step 2: verse and surah audio — written and saved: tap a verse or "Listen to this surah", nine reciters, Bismillah first, now-playing bar, lock-screen controls. Seven rule tests pass; NOT yet walked through in Quick view (the user wants testing done in Chat mode) and not checked on a phone. Left out: playback speed, repeat/loop, downloads for offline listening, a bar on the Saved and Account tabs.
 - [ ] Step 3: surah search, Juz navigation, jump to a verse.
 - [ ] Step 4: verse actions (copy, share, translation choice) and Tafsir.
 - [ ] Step 5: Learn tab with the four-stage memorisation session.
