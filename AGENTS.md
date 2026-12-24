@@ -34,3 +34,5 @@
 
 - The phone app lives in `expo/` (Expo Router, NativeWind) beside the website and has one fixed dark look; verses there render only in the bundled KFGQPC Hafs font from the bundled Hafs v18 text, so reading works offline and matches the site's lettering.
 - Test files are excluded from the root type check because they import `bun:test`, whose global `fetch` type breaks the generated backend clients; tests are still run with `bun test`.
+- The phone app reads and writes account data only through typed operations under src/routes/api/public (schemas in src/lib/api-schemas), called via the generated expo/lib/api.gen.ts; its backend client is for sign-in only, so installed builds keep working when tables change.
+- Saved verses on the phone are written to both the profile's bookmark list and its per-surah pins, because the website's reading page rebuilds a surah's bookmarks from its pins.

@@ -61,8 +61,15 @@
 - [ ] Phase 5: teacher inbox with side-by-side marks and the 3-day rule.
 - [ ] Plan (/plan) and session screens still use the dark look; move them to paper with Phases 2–3.
 
-## Phone app (expo/)
-- [x] First version: surah list, reading with translation, continue where you stopped, saved verses (on this phone).
-- [ ] Sign-in and sync with the website account (progress, bookmarks); waits on the account connection that is set up at the start of the next request.
-- [ ] Verse audio, surah search, memorisation sessions, Mushaf page view, account deletion and privacy page before a store release.
+## Phone app (expo/) — bringing the website's features over one step at a time
+- [x] First version: surah list, reading with translation, continue where you stopped, saved verses.
+- [x] Step 1: sign in with the website account; saved verses shared with the website; name, level and XP shown.
+- [ ] Step 1 leftovers: creating an account and resetting a password inside the app (today both happen on the website); the reading place stays on the phone because the website does not keep one in the account.
+- [ ] Step 2: verse and surah audio with lock-screen controls.
+- [ ] Step 3: surah search, Juz navigation, jump to a verse.
+- [ ] Step 4: verse actions (copy, share, translation choice) and Tafsir.
+- [ ] Step 5: Learn tab with the four-stage memorisation session.
+- [ ] Step 6: word-by-word and Tajweed colours.
+- [ ] Step 7: Mushaf page view.
+- [ ] Step 8: account deletion, privacy page, text size, store listing.
 - [ ] Not yet checked on a real iPhone or Android phone, only in Quick view.
