@@ -1,0 +1,178 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "getAccount",
+      "method": "GET",
+      "path": "/api/public/account",
+      "file": "src/routes/api/public/account.ts",
+      "summary": "The signed-in person's name and progress, as the website shows them.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "level": {
+            "type": "number"
+          },
+          "xp": {
+            "type": "number"
+          },
+          "suspended": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "username",
+          "level",
+          "xp",
+          "suspended"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getLinks",
+      "method": "GET",
+      "path": "/api/public/links",
+      "file": "src/routes/api/public/links.ts",
+      "summary": "Website pages the phone app opens in the browser.",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "signUpUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signUpUrl"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateSavedVerses",
+      "method": "POST",
+      "path": "/api/public/saved-verses",
+      "file": "src/routes/api/public/saved-verses.ts",
+      "summary": "Applies verses saved or removed on the phone and returns the account's full saved list.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "add": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "surah": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 114
+                },
+                "ayah": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 286
+                }
+              },
+              "required": [
+                "surah",
+                "ayah"
+              ]
+            }
+          },
+          "remove": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "surah": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 114
+                },
+                "ayah": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 286
+                }
+              },
+              "required": [
+                "surah",
+                "ayah"
+              ]
+            }
+          }
+        },
+        "required": [
+          "add",
+          "remove"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "surah": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 114
+                },
+                "ayah": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 286
+                }
+              },
+              "required": [
+                "surah",
+                "ayah"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/data/surahs.ts": "sha256:e9bedd0a0651816ba81ec67e10ae20c90228ece786ee8b0f383203865718f14d",
+    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
+    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/account.ts": "sha256:3d2c785313cc1d77801b0b53043dcb2fde4c6d61097f60017201b97184926b3d",
+    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/account.ts": "sha256:6a3e2b8cff88921000e1c60cc76dd5a15decd5b2a44ce784d23155f026e5fd55",
+    "src/routes/api/public/links.ts": "sha256:52bddceb3c6f0a1a4bd378698b5c36d79ca785167d70ba1a1ac3e5614deb13e9",
+    "src/routes/api/public/saved-verses.ts": "sha256:eafa718987eae379fc20e7cccc9bd8756f605c8f7757b8c36eefa2004841d8a6",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+  }
+}

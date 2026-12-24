@@ -6,10 +6,11 @@ import { useFonts } from "expo-font";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
@@ -17,6 +18,7 @@ import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
+import { startAccount } from "../lib/account";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { QURAN_FONT } from "../lib/quran";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
@@ -62,6 +64,9 @@ export default function RootLayout() {
   // The mushaf lettering ships inside the app; verses are never drawn in another face.
   const [fontsLoaded, fontError] = useFonts({ [QURAN_FONT]: require("../assets/fonts/KFGQPC-HAFS.otf") });
 
+  // Follows the sign-in session and keeps saved verses in step with the account.
+  useEffect(startAccount, []);
+
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
     if (Platform.OS !== "web") return;
@@ -89,6 +94,7 @@ export default function RootLayout() {
                 <ReduceMotionSync />
                 <OSBridge />
                 <StatusBar style="light" />
+                <LovableApiGate>
                 <ExpandHost>
                   <Stack
                     screenOptions={{
@@ -112,6 +118,7 @@ export default function RootLayout() {
                     />
                   </Stack>
                 </ExpandHost>
+                </LovableApiGate>
                 <ToastHost />
               </ThemeProvider>
             </LovableSimulatorGuard>

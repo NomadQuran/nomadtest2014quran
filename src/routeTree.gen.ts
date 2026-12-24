@@ -24,6 +24,10 @@ import { Route as HalaqaSessionIdRouteImport } from './routes/halaqa/$sessionId'
 import { Route as PlanIndexRouteImport } from './routes/plan/index'
 import { Route as RecitationIdRouteImport } from './routes/recitation/$id'
 import { Route as SurahSurahNumberRouteImport } from './routes/surah/$surahNumber'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
+import { Route as ApiPublicSavedVersesRouteImport } from './routes/api/public/saved-verses'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as PlanSurahNumberReviewRouteImport } from './routes/plan/$surahNumber/review'
 import { Route as PlanSurahNumberDayDayRouteImport } from './routes/plan/$surahNumber/day/$day'
 
@@ -102,6 +106,26 @@ const SurahSurahNumberRoute = SurahSurahNumberRouteImport.update({
   path: '/surah/$surahNumber',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLinksRoute = ApiPublicLinksRouteImport.update({
+  id: '/api/public/links',
+  path: '/api/public/links',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSavedVersesRoute = ApiPublicSavedVersesRouteImport.update({
+  id: '/api/public/saved-verses',
+  path: '/api/public/saved-verses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlanSurahNumberReviewRoute = PlanSurahNumberReviewRouteImport.update({
   id: '/plan/$surahNumber/review',
   path: '/plan/$surahNumber/review',
@@ -129,6 +153,10 @@ export interface FileRoutesByFullPath {
   '/surah/$surahNumber': typeof SurahSurahNumberRoute
   '/admin/': typeof AdminIndexRoute
   '/plan/': typeof PlanIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/links': typeof ApiPublicLinksRoute
+  '/api/public/saved-verses': typeof ApiPublicSavedVersesRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/plan/$surahNumber/review': typeof PlanSurahNumberReviewRoute
   '/plan/$surahNumber/day/$day': typeof PlanSurahNumberDayDayRoute
 }
@@ -148,6 +176,10 @@ export interface FileRoutesByTo {
   '/surah/$surahNumber': typeof SurahSurahNumberRoute
   '/admin': typeof AdminIndexRoute
   '/plan': typeof PlanIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/links': typeof ApiPublicLinksRoute
+  '/api/public/saved-verses': typeof ApiPublicSavedVersesRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/plan/$surahNumber/review': typeof PlanSurahNumberReviewRoute
   '/plan/$surahNumber/day/$day': typeof PlanSurahNumberDayDayRoute
 }
@@ -168,6 +200,10 @@ export interface FileRoutesById {
   '/surah/$surahNumber': typeof SurahSurahNumberRoute
   '/admin/': typeof AdminIndexRoute
   '/plan/': typeof PlanIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/links': typeof ApiPublicLinksRoute
+  '/api/public/saved-verses': typeof ApiPublicSavedVersesRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/plan/$surahNumber/review': typeof PlanSurahNumberReviewRoute
   '/plan/$surahNumber/day/$day': typeof PlanSurahNumberDayDayRoute
 }
@@ -189,6 +225,10 @@ export interface FileRouteTypes {
     | '/surah/$surahNumber'
     | '/admin/'
     | '/plan/'
+    | '/api/public/account'
+    | '/api/public/links'
+    | '/api/public/saved-verses'
+    | '/api/public/version'
     | '/plan/$surahNumber/review'
     | '/plan/$surahNumber/day/$day'
   fileRoutesByTo: FileRoutesByTo
@@ -208,6 +248,10 @@ export interface FileRouteTypes {
     | '/surah/$surahNumber'
     | '/admin'
     | '/plan'
+    | '/api/public/account'
+    | '/api/public/links'
+    | '/api/public/saved-verses'
+    | '/api/public/version'
     | '/plan/$surahNumber/review'
     | '/plan/$surahNumber/day/$day'
   id:
@@ -227,6 +271,10 @@ export interface FileRouteTypes {
     | '/surah/$surahNumber'
     | '/admin/'
     | '/plan/'
+    | '/api/public/account'
+    | '/api/public/links'
+    | '/api/public/saved-verses'
+    | '/api/public/version'
     | '/plan/$surahNumber/review'
     | '/plan/$surahNumber/day/$day'
   fileRoutesById: FileRoutesById
@@ -247,6 +295,10 @@ export interface RootRouteChildren {
   SurahSurahNumberRoute: typeof SurahSurahNumberRoute
   AdminIndexRoute: typeof AdminIndexRoute
   PlanIndexRoute: typeof PlanIndexRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicLinksRoute: typeof ApiPublicLinksRoute
+  ApiPublicSavedVersesRoute: typeof ApiPublicSavedVersesRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   PlanSurahNumberReviewRoute: typeof PlanSurahNumberReviewRoute
   PlanSurahNumberDayDayRoute: typeof PlanSurahNumberDayDayRoute
 }
@@ -358,6 +410,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SurahSurahNumberRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/links': {
+      id: '/api/public/links'
+      path: '/api/public/links'
+      fullPath: '/api/public/links'
+      preLoaderRoute: typeof ApiPublicLinksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/saved-verses': {
+      id: '/api/public/saved-verses'
+      path: '/api/public/saved-verses'
+      fullPath: '/api/public/saved-verses'
+      preLoaderRoute: typeof ApiPublicSavedVersesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plan/$surahNumber/review': {
       id: '/plan/$surahNumber/review'
       path: '/plan/$surahNumber/review'
@@ -391,6 +471,10 @@ const rootRouteChildren: RootRouteChildren = {
   SurahSurahNumberRoute: SurahSurahNumberRoute,
   AdminIndexRoute: AdminIndexRoute,
   PlanIndexRoute: PlanIndexRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicLinksRoute: ApiPublicLinksRoute,
+  ApiPublicSavedVersesRoute: ApiPublicSavedVersesRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   PlanSurahNumberReviewRoute: PlanSurahNumberReviewRoute,
   PlanSurahNumberDayDayRoute: PlanSurahNumberDayDayRoute,
 }

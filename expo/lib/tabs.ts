@@ -14,6 +14,7 @@ type Tab = {
 export const tabs: Tab[] = [
   { name: "(quran)", title: "Quran", sf: { default: "book", selected: "book.fill" }, md: "menu_book", web: "menu_book" },
   { name: "saved", title: "Saved", sf: { default: "bookmark", selected: "bookmark.fill" }, md: "bookmark", web: "bookmark" },
+  { name: "account", title: "Account", sf: { default: "person", selected: "person.fill" }, md: "person", web: "person" },
 ];
 
 export const accent = palette.dark.primary;
