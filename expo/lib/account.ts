@@ -6,7 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 import { ApiError, getAccount, updateSavedVerses } from "./api.gen";
 import { adoptAccount, applyAccountSaved, onPendingSaved, pendingSaved, readingReady, releaseAccount } from "./reading";
-import { signIn, signOut } from "./supabase-auth";
+import { signOutLocally } from "./local-sign-out";
+import { signIn } from "./supabase-auth";
 
 type Profile = { username: string | null; level: number; xp: number };
 type Account = {
@@ -91,8 +92,8 @@ export function refreshAccount() {
 }
 
 async function leave(notice: string | null) {
+  await signOutLocally(supabase.auth);
   userId = null;
-  await signOut().catch(() => undefined);
   releaseAccount();
   set({ status: "signedOut", email: null, profile: null, online: true, notice });
 }

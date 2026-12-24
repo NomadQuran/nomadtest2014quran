@@ -135,6 +135,7 @@ function SignedIn() {
   const { email, profile, online } = useAccount();
   const { saved } = useReading();
   const [leaving, setLeaving] = useState(false);
+  const [leaveProblem, setLeaveProblem] = useState(false);
   return (
     <View className="px-margin pt-item">
       {profile ? (
@@ -163,11 +164,17 @@ function SignedIn() {
         disabled={leaving}
         onPress={() => {
           setLeaving(true);
-          void signOutOfAccount().finally(() => setLeaving(false));
+          setLeaveProblem(false);
+          void signOutOfAccount().catch(() => setLeaveProblem(true)).finally(() => setLeaving(false));
         }}
       >
         Sign out
       </Button>
+      {leaveProblem ? (
+        <Text accessibilityLiveRegion="polite" className="mt-item text-center text-[15px] leading-[20px] text-destructive">
+          Couldn't sign out on this phone. Try again.
+        </Text>
+      ) : null}
       <Text className="mt-item text-center text-[13px] leading-[18px] text-muted-foreground">
         Your saved verses stay in your account.
       </Text>

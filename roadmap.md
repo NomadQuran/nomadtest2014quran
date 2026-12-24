@@ -64,6 +64,7 @@
 ## Phone app (expo/) — bringing the website's features over one step at a time
 - [x] First version: surah list, reading with translation, continue where you stopped, saved verses.
 - [x] Step 1: sign in with the website account; saved verses shared with the website; name, level and XP shown.
+- [x] Step 1 review: offline sign-out removes the phone session and stays signed out after reopening; two regression tests and the Quick view offline/reopen check pass. Physical-phone behavior remains unverified.
 - [ ] Step 1 leftovers: creating an account and resetting a password inside the app (today both happen on the website); the reading place stays on the phone because the website does not keep one in the account.
 - [ ] Step 2: verse and surah audio with lock-screen controls.
 - [ ] Step 3: surah search, Juz navigation, jump to a verse.
