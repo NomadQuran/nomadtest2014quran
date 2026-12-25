@@ -9,10 +9,27 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+import { fileURLToPath } from "node:url";
+
 import { apiContractPlugin } from "./scripts/api-contract";
 
+// onnxruntime-web's default entries embed `new URL("ort-wasm-*.wasm", import.meta.url)`, which makes
+// the build emit a 15-30 MB .wasm asset (over the 25 MiB per-file limit of static hosts). These
+// entries are the package's own "extern wasm" builds: the runtime is fetched from the CDN folder
+// set in `ort.env.wasm.wasmPaths` instead, so keep that set wherever onnxruntime-web is used.
+const ortDist = (file: string) =>
+  fileURLToPath(new URL(`./node_modules/onnxruntime-web/dist/${file}`, import.meta.url));
+
 export default defineConfig({
-  vite: { plugins: [apiContractPlugin()] },
+  vite: {
+    plugins: [apiContractPlugin()],
+    resolve: {
+      alias: [
+        { find: /^onnxruntime-web$/, replacement: ortDist("ort.min.mjs") },
+        { find: /^onnxruntime-web\/all$/, replacement: ortDist("ort.all.min.mjs") },
+      ],
+    },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
