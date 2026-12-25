@@ -440,6 +440,34 @@ const SurahPage: React.FC = () => {
   }, [progress]);
 
   const surah = surahMap.get(surahNum);
+
+  useEffect(() => {
+    if (!surah || typeof document === 'undefined') return;
+    const id = 'surah-jsonld';
+    let script = document.getElementById(id) as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement('script');
+      script.id = id;
+      script.type = 'application/ld+json';
+      document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": `Surah ${surah.englishName} (${surah.name})`,
+      "name": `Surah ${surah.englishName}`,
+      "description": `${surah.englishNameTranslation}. ${surah.numberOfAyahs} verses. ${surah.revelationType} revelation.`,
+      "inLanguage": ["ar", "en"],
+      "isPartOf": { "@type": "Book", "name": "The Noble Quran" },
+      "author": { "@type": "Organization", "name": "Nomad Quran" },
+      "publisher": { "@type": "Organization", "name": "Nomad Quran" },
+      "url": `https://nomadquran.com/surah/${surah.number}`,
+    });
+    return () => {
+      script?.remove();
+    };
+  }, [surah]);
+
   const currentAyahNumber = focusedAyahIndex + 1;
   const currentAyahLevel = progressMap.get(`${surahNum}:${currentAyahNumber}`) ?? 0;
   const isMemorized = currentAyahLevel >= 1;
@@ -1144,18 +1172,6 @@ const SurahPage: React.FC = () => {
         <meta property="og:description" content={`Surah ${surah.englishName} — ${surah.englishNameTranslation}. ${surah.numberOfAyahs} verses with audio, tajweed and translations.`} />
         <meta property="og:url" content={`https://nomadquran.com/surah/${surah.number}`} />
         <meta property="og:type" content="article" />
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Article",
-          "headline": `Surah ${surah.englishName} (${surah.name})`,
-          "name": `Surah ${surah.englishName}`,
-          "description": `${surah.englishNameTranslation}. ${surah.numberOfAyahs} verses. ${surah.revelationType} revelation.`,
-          "inLanguage": ["ar", "en"],
-          "isPartOf": { "@type": "Book", "name": "The Noble Quran" },
-          "author": { "@type": "Organization", "name": "Nomad Quran" },
-          "publisher": { "@type": "Organization", "name": "Nomad Quran" },
-          "url": `https://nomadquran.com/surah/${surah.number}`
-        })}</script>
       </Helmet>
       <div className={cn("min-h-screen overflow-x-hidden overscroll-x-none touch-pan-y", !showRangeHeader && "pb-4")}>
       {showRangeHeader ? (

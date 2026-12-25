@@ -27,10 +27,18 @@ interface RowProps {
 }
 
 const ToggleRow: React.FC<RowProps> = ({ icon, label, checked, onCheckedChange }) => (
-  <button
-    type="button"
+  <div
+    role="button"
+    tabIndex={0}
     onClick={() => onCheckedChange(!checked)}
-    className="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl border border-border/60 shadow-soft transition-colors text-left"
+    onKeyDown={(e) => {
+      if (e.target !== e.currentTarget) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onCheckedChange(!checked);
+      }
+    }}
+    className="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl border border-border/60 shadow-soft transition-colors text-left cursor-pointer"
     style={{
       backgroundColor: 'hsl(var(--card) / 0.55)',
       backdropFilter: 'blur(14px)',
@@ -42,7 +50,7 @@ const ToggleRow: React.FC<RowProps> = ({ icon, label, checked, onCheckedChange }
       <span className="text-sm font-medium truncate text-foreground">{label}</span>
     </span>
     <Switch checked={checked} onCheckedChange={onCheckedChange} onClick={(e) => e.stopPropagation()} />
-  </button>
+  </div>
 );
 
 const SectionHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (

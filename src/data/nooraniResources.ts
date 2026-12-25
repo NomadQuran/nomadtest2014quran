@@ -5,7 +5,7 @@
 // external site. 300 DPI colour scan, 39 pages.
 // ============================================================
 
-import qaidahPdf from "@/assets/qaida-noorania-markaz-al-furqan.pdf.asset.json";
+import { QAIDA_PDF_URL } from "@/lib/r2Assets";
 
 export interface NooraniResource {
   id: string;
@@ -34,8 +34,8 @@ export const NOORANI_RESOURCES: NooraniResource[] = [
     quality: "300 DPI colour, 39 pages",
     description:
       "The complete Qa'idah of Shaykh Noor Muhammad Haqqani in the large-print maktab edition, scanned at 300 DPI in full colour. Hosted in the app, so it opens and downloads instantly.",
-    url: qaidahPdf.url,
-    downloadUrl: qaidahPdf.url,
+    url: QAIDA_PDF_URL,
+    downloadUrl: QAIDA_PDF_URL,
   },
   {
     id: "nurani-qaida-lesson-tapes",

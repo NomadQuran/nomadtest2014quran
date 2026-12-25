@@ -1,118 +1,283 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownCircle, ArrowLeft, Check, ChevronDown, Loader2, Play, Search, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import React, { useMemo, useState } from 'react';
+import { ArrowLeft, Play, Pause, Square } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { useAudio } from '@/context/AudioContext';
-import { useQuran } from '@/context/QuranContext';
-import { surahList, surahMap } from '@/data/surahs';
-import { hizbOfPage, juzOfPage } from '@/data/pageHizb';
-import { isQuranComSupported } from '@/lib/quranComTimings';
-import { getMushafPaper } from '@/lib/mushafCatalog';
-import { AUDIO_SPEEDS, AUDIO_REPEATS, divisionAudioRange, normalizeAudioRange, pageAudioRange, quranEnd, surahsInAudioRange, type AudioRange } from '@/lib/mushafAudioRange';
-import PerSurahAudioDownload from '@/components/settings/PerSurahAudioDownload';
+import { surahMap } from '@/data/surahs';
+import { getMushafType } from '@/lib/mushafCatalog';
+import {
+  AUDIO_REPEATS,
+  AUDIO_SPEEDS,
+  divisionAudioRange,
+  normalizeAudioRange,
+  pageAudioRange,
+  type VerseRef,
+} from '@/lib/mushafAudioRange';
+import { juzForAyah } from '@/data/juzStarts';
+import { hizbOfPage } from '@/data/pageHizb';
 
-interface Props { page: number; onClose: () => void }
-const verseLabel = (surah: number, ayah: number) => `${surahMap.get(surah)?.englishName ?? surah} - ${surah}:${ayah}`;
+interface MushafPlayAudioPanelProps {
+  page: number;
+  onClose: () => void;
+}
 
-export default function MushafPlayAudioPanel({ page, onClose }: Props) {
-  const pageRange = useMemo(() => pageAudioRange(page), [page]);
-  const [range, setRange] = useState<AudioRange>(pageRange);
-  const [verseRepeat, setVerseRepeat] = useState(1);
-  const [rangeRepeat, setRangeRepeat] = useState(1);
-  const [picker, setPicker] = useState<'start' | 'end' | 'reciter' | null>(null);
-  const [search, setSearch] = useState('');
-  const [draftSurah, setDraftSurah] = useState(range.end.surah);
-  const [draftAyah, setDraftAyah] = useState(range.end.ayah);
-  const [downloads, setDownloads] = useState(false);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const { playbackRate, setPlaybackRate, startRangePlayback, isLoading } = useAudio();
-  const { reciters, selectedReciter, setSelectedReciter } = useQuran();
-  const paper = getMushafPaper();
-  useEffect(() => { closeRef.current?.focus(); }, []);
-  useEffect(() => {
-    const escape = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || downloads) return;
-      e.stopPropagation();
-      if (picker) setPicker(null); else onClose();
-    };
-    window.addEventListener('keydown', escape);
-    return () => window.removeEventListener('keydown', escape);
-  }, [picker, downloads, onClose]);
+const ayahCountFor = (n: number) => surahMap.get(n)?.numberOfAyahs ?? 1;
+const surahNameFor = (n: number) => surahMap.get(n)?.englishName ?? `Surah ${n}`;
 
-  const quickSelect = [
-    { label: `PG. ${page}`, range: pageRange },
-    { label: `from PG. ${page}`, range: { start: pageRange.start, end: quranEnd() } },
-    ...surahsInAudioRange(pageRange).map(s => ({ label: surahMap.get(s)?.englishName ?? `Surah ${s}`, range: { start: { surah: s, ayah: 1 }, end: { surah: s, ayah: surahMap.get(s)?.numberOfAyahs ?? 1 } } })),
-    { label: `Juz ${juzOfPage(page)}`, range: divisionAudioRange('juz', juzOfPage(page)) },
-    { label: `Hizb ${hizbOfPage(page)}`, range: divisionAudioRange('hizb', hizbOfPage(page)) },
-    { label: 'All', range: { start: { surah: 1, ayah: 1 }, end: quranEnd() } },
-  ];
-  const openVersePicker = (kind: 'start' | 'end') => {
-    setDraftSurah(range[kind].surah); setDraftAyah(range[kind].ayah); setSearch(''); setPicker(kind);
+const formatRef = (ref: VerseRef) => `${surahNameFor(ref.surah)} ${ref.surah}:${ref.ayah}`;
+
+const MushafPlayAudioPanel: React.FC<MushafPlayAudioPanelProps> = ({ page, onClose }) => {
+  const {
+    startRangePlayback,
+    stopRangePlayback,
+    pauseAudio,
+    resumePlayback,
+    isPlaying,
+    isLoading,
+    rangePlayback,
+    playbackRate,
+    setPlaybackRate,
+  } = useAudio();
+
+  const initialRange = useMemo(() => pageAudioRange(page, getMushafType()), [page]);
+  const [start, setStart] = useState<VerseRef>(initialRange.start);
+  const [end, setEnd] = useState<VerseRef>(initialRange.end);
+  const [repeatCount, setRepeatCount] = useState<number>(1);
+  const [rangeRepeatCount, setRangeRepeatCount] = useState<number>(1);
+
+  const normalized = normalizeAudioRange(start, end);
+  const currentJuz = juzForAyah(normalized.start.surah, normalized.start.ayah);
+  const currentHizb = hizbOfPage(page);
+
+  const handlePlay = () => {
+    const loop = rangeRepeatCount === Infinity;
+    startRangePlayback(
+      normalized.start.surah,
+      normalized.start.ayah,
+      normalized.end.surah,
+      normalized.end.ayah,
+      loop,
+      repeatCount === Infinity ? 1 : repeatCount,
+      loop ? 1 : rangeRepeatCount,
+    );
+    onClose();
   };
-  const repeatGroup = (label: string, value: number, setValue: (v: number) => void) => (
-    <fieldset className="mushaf-audio-group">
-      <legend>{label}</legend>
-      <div className="mushaf-audio-segments">
-        {AUDIO_REPEATS.map(n => <Button key={n} variant="ghost" aria-pressed={value === n} className="mushaf-audio-option" onClick={() => setValue(n)}>{n === Infinity ? 'Loop' : `${n} ${n === 1 ? 'time' : 'times'}`}</Button>)}
-      </div>
-    </fieldset>
-  );
+
+  const applyPreset = (kind: 'page' | 'juz' | 'hizb') => {
+    const next =
+      kind === 'page'
+        ? pageAudioRange(page, getMushafType())
+        : kind === 'juz'
+          ? divisionAudioRange('juz', currentJuz)
+          : divisionAudioRange('hizb', currentHizb);
+    setStart(next.start);
+    setEnd(next.end);
+  };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Play Audio settings" className={`mushaf-play-audio mushaf-paper-white ${paper === 'white' ? '' : `mushaf-paper-${paper}`}`} data-downloads={downloads}
-      onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onPointerMove={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()} onTouchStart={e => e.stopPropagation()} onTouchMove={e => e.stopPropagation()} onTouchEnd={e => e.stopPropagation()}>
-      <div className="mushaf-audio-layout">
-        <header className="mushaf-audio-header">
-          {picker ? <><Button variant="ghost" size="icon" aria-label="Back to audio settings" onClick={() => setPicker(null)}><ArrowLeft /></Button><h2>{picker === 'reciter' ? 'Reciter' : picker === 'start' ? 'Starting Verse' : 'Ending Verse'}</h2></> : <span />}
-          <Button ref={closeRef} variant="ghost" size="icon" className="mushaf-audio-close" aria-label="Close audio settings" onClick={onClose}><X /></Button>
-        </header>
-        {!picker ? <>
-          <div className="mushaf-audio-scroll scrollbar-none">
-            <div className="mushaf-audio-verses">
-              <Button variant="ghost" className="mushaf-audio-field" onClick={() => openVersePicker('start')}><span>Starting Verse</span><span>{verseLabel(range.start.surah, range.start.ayah)}</span><ChevronDown /></Button>
-              <Button variant="ghost" className="mushaf-audio-field" onClick={() => openVersePicker('end')}><span>Ending Verse</span><span>{verseLabel(range.end.surah, range.end.ayah)}</span><ChevronDown /></Button>
-            </div>
-            <section className="mushaf-audio-group">
-              <h3>Reciter</h3>
-              <Button variant="ghost" className="mushaf-audio-field" onClick={() => { setSearch(''); setPicker('reciter'); }}><span className="mushaf-audio-reciter-name">{selectedReciter.name}</span><ChevronDown /></Button>
-              <Button variant="ghost" className="mushaf-audio-field mushaf-audio-download" onClick={() => setDownloads(true)}><span>Manage downloads</span><ArrowDownCircle /></Button>
-            </section>
-            <fieldset className="mushaf-audio-group">
-              <legend>Play speed</legend>
-              <div className="mushaf-audio-segments mushaf-audio-speeds">{AUDIO_SPEEDS.map(speed => <Button key={speed} variant="ghost" aria-pressed={playbackRate === speed} className="mushaf-audio-option" onClick={() => setPlaybackRate(speed)}>{speed}x</Button>)}</div>
-            </fieldset>
-            {repeatGroup('Play each verse', verseRepeat, setVerseRepeat)}
-            {repeatGroup('Play the range', rangeRepeat, setRangeRepeat)}
-            <section className="mushaf-audio-quick">
-              <h3>Quick Select</h3>
-              <div className="mushaf-audio-quick-grid">{quickSelect.map(item => <Button key={item.label} variant="ghost" className="mushaf-audio-option" onClick={() => setRange(item.range)}>{item.label}</Button>)}</div>
-            </section>
-          </div>
-          <footer className="mushaf-audio-footer">
-            <Button variant="ghost" className="mushaf-audio-play" disabled={isLoading} onClick={() => {
-              startRangePlayback(range.start.surah, range.start.ayah, range.end.surah, range.end.ayah, rangeRepeat === Infinity, verseRepeat, rangeRepeat === Infinity ? 1 : rangeRepeat);
-              onClose();
-            }}>{isLoading ? <Loader2 className="animate-spin" /> : <Play fill="currentColor" />}Play Audio</Button>
-          </footer>
-        </> : <>
-          <div className="mushaf-audio-search"><Search /><Input aria-label={picker === 'reciter' ? 'Search reciters' : 'Search surahs'} placeholder="Search" value={search} onChange={e => setSearch(e.target.value)} /></div>
-          <div className="mushaf-audio-scroll scrollbar-none">
-            {picker === 'reciter' ? ['Murattal', 'Mujawwad', 'Other'].map(style => {
-              const list = reciters.filter(r => (r.style || 'Other') === style && isQuranComSupported(r.id) && r.name.toLowerCase().includes(search.toLowerCase()));
-              return list.length ? <section key={style} className="mushaf-audio-group"><h3>{style}</h3>{list.map(r => <Button key={r.id} variant="ghost" className="mushaf-audio-picker-row" onClick={() => { setSelectedReciter(r); setPicker(null); }}><span>{r.name}</span>{selectedReciter.id === r.id && <Check />}</Button>)}</section> : null;
-            }) : <>
-              <label className="mushaf-audio-ayah-input">Verse<Input type="number" min={1} max={surahMap.get(draftSurah)?.numberOfAyahs ?? 1} aria-label="Verse number" value={draftAyah} onChange={e => setDraftAyah(Math.min(surahMap.get(draftSurah)?.numberOfAyahs ?? 1, Math.max(1, Number(e.target.value) || 1)))} /></label>
-              {surahList.filter(s => `${s.number} ${s.englishName}`.toLowerCase().includes(search.toLowerCase())).map(s => <Button key={s.number} variant="ghost" className="mushaf-audio-picker-row" onClick={() => { setDraftSurah(s.number); setDraftAyah(1); }}><span>{s.number}. {s.englishName}</span>{draftSurah === s.number && <Check />}</Button>)}
-            </>}
-          </div>
-          {picker !== 'reciter' && <footer className="mushaf-audio-footer"><Button variant="ghost" className="mushaf-audio-play" onClick={() => {
-            const chosen = { surah: draftSurah, ayah: draftAyah };
-            setRange(normalizeAudioRange(picker === 'start' ? chosen : range.start, picker === 'end' ? chosen : range.end)); setPicker(null);
-          }}>Done</Button></footer>}
-        </>}
+    <div
+      className="fixed inset-0 z-[230] flex flex-col bg-background/95 backdrop-blur-xl text-foreground overflow-y-auto"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="sticky top-0 z-10 flex items-center gap-3 px-4 py-3 border-b border-border/40 bg-background/90 backdrop-blur-md">
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-2 -ml-2 rounded-full hover:bg-muted/60 active:scale-95 transition"
+          aria-label="Close play audio setup"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+        <div className="flex-1 min-w-0">
+          <h2 className="text-base font-semibold truncate">Play Audio</h2>
+          <p className="text-xs text-muted-foreground truncate">Page {page} · {formatRef(normalized.start)} – {formatRef(normalized.end)}</p>
+        </div>
       </div>
-      <PerSurahAudioDownload open={downloads} onOpenChange={setDownloads} />
+
+      <div className="flex-1 w-full max-w-lg mx-auto px-4 py-5 space-y-6 pb-28">
+        <div className="space-y-2">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Quick Range</p>
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => applyPreset('page')}
+              className="rounded-xl border border-border/50 bg-card px-3 py-2.5 text-sm font-medium hover:border-primary/50 transition"
+            >
+              Page {page}
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('hizb')}
+              className="rounded-xl border border-border/50 bg-card px-3 py-2.5 text-sm font-medium hover:border-primary/50 transition"
+            >
+              Hizb {currentHizb}
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('juz')}
+              className="rounded-xl border border-border/50 bg-card px-3 py-2.5 text-sm font-medium hover:border-primary/50 transition"
+            >
+              Juz {currentJuz}
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="rounded-xl border border-border/50 bg-card p-3 space-y-2 block">
+            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Start</span>
+            <select
+              value={start.surah}
+              onChange={(e) => {
+                const surah = Number(e.target.value);
+                setStart({ surah, ayah: 1 });
+              }}
+              className="w-full rounded-lg border border-border/60 bg-background px-2.5 py-2 text-sm"
+            >
+              {Array.from({ length: 114 }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n}. {surahNameFor(n)}
+                </option>
+              ))}
+            </select>
+            <select
+              value={start.ayah}
+              onChange={(e) => setStart((prev) => ({ ...prev, ayah: Number(e.target.value) }))}
+              className="w-full rounded-lg border border-border/60 bg-background px-2.5 py-2 text-sm"
+            >
+              {Array.from({ length: ayahCountFor(start.surah) }, (_, i) => i + 1).map((a) => (
+                <option key={a} value={a}>
+                  Ayah {a}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="rounded-xl border border-border/50 bg-card p-3 space-y-2 block">
+            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">End</span>
+            <select
+              value={end.surah}
+              onChange={(e) => {
+                const surah = Number(e.target.value);
+                setEnd({ surah, ayah: ayahCountFor(surah) });
+              }}
+              className="w-full rounded-lg border border-border/60 bg-background px-2.5 py-2 text-sm"
+            >
+              {Array.from({ length: 114 }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n}. {surahNameFor(n)}
+                </option>
+              ))}
+            </select>
+            <select
+              value={end.ayah}
+              onChange={(e) => setEnd((prev) => ({ ...prev, ayah: Number(e.target.value) }))}
+              className="w-full rounded-lg border border-border/60 bg-background px-2.5 py-2 text-sm"
+            >
+              {Array.from({ length: ayahCountFor(end.surah) }, (_, i) => i + 1).map((a) => (
+                <option key={a} value={a}>
+                  Ayah {a}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Repeat Each Ayah</p>
+          <div className="grid grid-cols-4 gap-2">
+            {AUDIO_REPEATS.filter((r) => r !== Infinity).map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setRepeatCount(value)}
+                className={cn(
+                  'rounded-xl border px-3 py-2 text-sm font-medium transition',
+                  repeatCount === value
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border/50 bg-card hover:border-primary/40',
+                )}
+              >
+                {value}x
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Repeat Range</p>
+          <div className="grid grid-cols-4 gap-2">
+            {AUDIO_REPEATS.map((value) => (
+              <button
+                key={String(value)}
+                type="button"
+                onClick={() => setRangeRepeatCount(value)}
+                className={cn(
+                  'rounded-xl border px-3 py-2 text-sm font-medium transition',
+                  rangeRepeatCount === value
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border/50 bg-card hover:border-primary/40',
+                )}
+              >
+                {value === Infinity ? 'Loop' : `${value}x`}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Playback Speed</p>
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            {AUDIO_SPEEDS.map((speed) => (
+              <button
+                key={speed}
+                type="button"
+                onClick={() => setPlaybackRate(speed)}
+                className={cn(
+                  'rounded-xl border px-2.5 py-2 text-sm font-medium transition',
+                  playbackRate === speed
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border/50 bg-card hover:border-primary/40',
+                )}
+              >
+                {speed}x
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 pt-2">
+          <button
+            type="button"
+            onClick={handlePlay}
+            className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground py-3.5 text-sm font-semibold active:scale-[0.99] transition"
+          >
+            <Play className="h-4 w-4 fill-current" />
+            {isLoading ? 'Loading...' : 'Play Range'}
+          </button>
+
+          {rangePlayback && (
+            <>
+              <button
+                type="button"
+                onClick={() => (isPlaying ? pauseAudio() : resumePlayback())}
+                className="rounded-xl border border-border/60 bg-card px-4 py-3.5 hover:border-primary/40 transition"
+                aria-label={isPlaying ? 'Pause' : 'Resume'}
+              >
+                {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={stopRangePlayback}
+                className="rounded-xl border border-border/60 bg-card px-4 py-3.5 hover:border-destructive/50 transition"
+                aria-label="Stop playback"
+              >
+                <Square className="h-4 w-4" />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
-}
+};
+
+export default MushafPlayAudioPanel;

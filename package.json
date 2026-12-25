@@ -4,15 +4,18 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "dev": "vite dev",
+    "dev": "vite dev --host 0.0.0.0 --port 3000",
     "build": "vite build",
     "build:dev": "vite build --mode development",
+    "start": "node .output/server/index.mjs",
     "lint": "eslint .",
-    "preview": "vite preview",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "gen:api": "bun scripts/gen-api.ts"
+    "gen:api": "npx tsx scripts/gen-api.ts",
+    "migrate:r2": "node scripts/migrate-assets-to-r2.mjs",
+    "verify:r2": "node scripts/migrate-assets-to-r2.mjs --verify-only"
   },
   "overrides": {
     "rolldown": "1.2.1",

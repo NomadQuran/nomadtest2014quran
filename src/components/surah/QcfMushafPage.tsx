@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import cartoucheSvg from '@/assets/surah-cartouche-madinah.svg?raw';
 import bismillahSvg from '@/assets/bismillah-madinah.svg?raw';
-import suraNamesFont from '@/assets/sura_names.woff2.asset.json';
+import { SURA_NAMES_FONT_URL } from '@/lib/r2Assets';
 import { surahMap } from '@/data/surahs';
 import { juzOfPage, hizbOfPage } from '@/data/pageHizb';
 import { headerSlots, isCenteredLine, loadQcfFont, loadQcfLines, prefetchQcf, type QcfLines } from '@/lib/qcfPage';
@@ -24,7 +24,7 @@ const CARTOUCHE = fill(cartoucheSvg);
 const BISM = bismillahSvg.replace(/<svg ([^>]*?)width="[^"]*" height="[^"]*"/, '<svg $1width="100%" height="100%"');
 if (typeof document !== 'undefined' && !document.getElementById('sura-names-font')) {
   const st = document.createElement('style'); st.id = 'sura-names-font';
-  st.textContent = `@font-face{font-family:'SuraNames';src:url('${suraNamesFont.url}') format('woff2');font-display:block}`;
+  st.textContent = `@font-face{font-family:'SuraNames';src:url('${SURA_NAMES_FONT_URL}') format('woff2');font-display:block}`;
   document.head.appendChild(st);
 }
 
