@@ -15,11 +15,14 @@ const ortCdnBase = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ortVersion}/d
 const ortWasmUrlRe =
   /new\s+URL\(\s*(["'])(ort-wasm[^"']*\.wasm)\1\s*,\s*import\.meta\.url\s*\)/g;
 
+const MAX_WASM_ASSET_BYTES = 20 * 1024 * 1024;
+
 /**
  * onnxruntime-web embeds `new URL("ort-wasm-*.wasm", import.meta.url)` inside
  * fallback/dead branches even when `wasmPaths` points to a CDN. Rewrite those
- * URLs before Vite's asset plugin runs so the 28.2 MiB WASM stays off Cloudflare
- * Workers' 25 MiB static asset limit.
+ * URLs before Vite's asset plugin runs, and drop any emitted ort-wasm or
+ * >20 MiB .wasm asset in generateBundle so Cloudflare Workers' 25 MiB static
+ * asset limit is never exceeded.
  */
 function onnxWasmCdnPlugin(): Plugin {
   return {
@@ -33,6 +36,21 @@ function onnxWasmCdnPlugin(): Plugin {
       });
       if (rewritten === code) return null;
       return { code: rewritten, map: null };
+    },
+    generateBundle(_options, bundle) {
+      for (const [fileName, output] of Object.entries(bundle)) {
+        if (output.type !== "asset" || !fileName.endsWith(".wasm")) continue;
+        const size =
+          typeof output.source === "string"
+            ? Buffer.byteLength(output.source)
+            : output.source.byteLength;
+        if (
+          /(?:^|\/)ort-wasm[^/]*\.wasm$/.test(fileName) ||
+          size > MAX_WASM_ASSET_BYTES
+        ) {
+          delete bundle[fileName];
+        }
+      }
     },
   };
 }
@@ -58,7 +76,7 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   optimizeDeps: {
-    exclude: ["@quran-lab/tajweedformer"],
+    exclude: ["@quran-lab/tajweedformer", "onnxruntime-web"],
   },
   build: {
     rollupOptions: {
