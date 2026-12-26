@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --host 0.0.0.0 --port 3000",
-    "build": "vite build",
+    "build": "vite build && find .output/public -name '*.wasm' -size +20M -delete",
     "build:dev": "vite build --mode development",
     "start": "node .output/server/index.mjs",
     "lint": "eslint .",
