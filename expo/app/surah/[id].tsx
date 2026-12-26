@@ -4,8 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { HeaderActions } from "@/components/native";
 import { PLAYER_BAR_HEIGHT, PlayerBar } from "@/components/player-bar";
 import { Button } from "@/components/ui/Button";
+import { onJump } from "@/lib/browse";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { playFrom, togglePlayback, usePlayer } from "@/lib/player";
@@ -183,6 +185,7 @@ export default function SurahScreen() {
   const startAt = surah && Number.isInteger(target) && target > 1 && target <= surah.ayahs ? target : 1;
 
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
   const { saved } = useReading();
   const { now, available } = usePlayer();
   const here = surah !== undefined && now?.surah === surah.number ? now : null;
@@ -233,6 +236,29 @@ export default function SurahScreen() {
     };
   }, [surah, startAt]);
 
+  // "Go to verse" asks for a verse while this surah is open.
+  useEffect(() => {
+    if (!surah) return;
+    return onJump((place) => {
+      if (place.surah !== surah.number) return;
+      settled.current = true;
+      tapped.current = null;
+      setLastRead(place);
+      list.current?.scrollToIndex({ index: place.ayah - 1, animated: false });
+    });
+  }, [surah]);
+
+  const goToVerse = useMemo(
+    () => [
+      {
+        icon: "magnifyingglass" as const,
+        label: "Go to verse",
+        onPress: () => router.push({ pathname: "/verse", params: { surah: String(number) } }),
+      },
+    ],
+    [number],
+  );
+
   const surahRef = useRef(surah?.number);
   surahRef.current = surah?.number;
   const onViewable = useRef(({ viewableItems }: { viewableItems: { item: Verse }[] }) => {
@@ -275,6 +301,7 @@ export default function SurahScreen() {
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen options={{ title: surah.name }} />
+      <HeaderActions actions={goToVerse} tint={colors.primary} />
       <FlatList
         ref={list}
         className="flex-1 bg-background"
