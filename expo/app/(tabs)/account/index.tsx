@@ -14,10 +14,20 @@ import {
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { useToast } from "@/components/ui/Toast";
 import { signInToAccount, signOutOfAccount, useAccount } from "@/lib/account";
 import { getLinks } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { clearMushafCache } from "@/lib/mushaf-data";
+import {
+  updatePreferences,
+  usePreferences,
+  type AppColorMode,
+  type MushafEditionId,
+  type MushafPaperMode,
+} from "@/lib/preferences";
+import { clearQuranTextCaches, TRANSLATIONS, translationById } from "@/lib/quran";
 import { useReading } from "@/lib/reading";
 import { useThemeColors } from "@/lib/theme";
 
@@ -108,7 +118,7 @@ function SignIn({ notice }: { notice: string | null }) {
           <Text className="text-[17px] font-semibold text-primary-foreground">Sign in</Text>
         )}
       </Pressable>
-      <Button variant="ghost" className="mt-group" onPress={() => void openSignUp()}>
+      <Button variant="ghost" className="mt-item" onPress={() => void openSignUp()}>
         Create an account on the website
       </Button>
       {linkProblem ? (
@@ -160,7 +170,7 @@ function SignedIn() {
 
       <Button
         variant="tinted"
-        className="mt-pause"
+        className="mt-group"
         disabled={leaving}
         onPress={() => {
           setLeaving(true);
@@ -175,9 +185,186 @@ function SignedIn() {
           Couldn't sign out on this phone. Try again.
         </Text>
       ) : null}
-      <Text className="mt-item text-center text-[13px] leading-[18px] text-muted-foreground">
-        Your saved verses stay in your account.
+    </View>
+  );
+}
+
+function ReaderPreferencesSection() {
+  const prefs = usePreferences();
+  const toast = useToast();
+  const [showTranslations, setShowTranslations] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const selectedTranslation = translationById(prefs.translationId);
+
+  const handleClearCache = async () => {
+    setClearing(true);
+    try {
+      await Promise.all([clearMushafCache(), clearQuranTextCaches()]);
+      toast.show({ message: "Offline caches cleared" });
+    } finally {
+      setClearing(false);
+    }
+  };
+
+  return (
+    <View className="mt-group gap-item px-margin">
+      <View className="h-hairline bg-border" />
+      <Text className="pt-stack text-[13px] font-bold uppercase tracking-wider text-muted-foreground">
+        Reader Preferences
       </Text>
+
+      {/* Theme Mode */}
+      <View>
+        <Text className="mb-stack text-[15px] font-semibold text-foreground">Appearance</Text>
+        <View className="flex-row gap-stack">
+          {(["dark", "light", "system"] as AppColorMode[]).map((mode) => {
+            const active = prefs.colorMode === mode;
+            return (
+              <Pressable
+                key={mode}
+                onPress={() => {
+                  tick();
+                  updatePreferences({ colorMode: mode });
+                }}
+                className={
+                  active
+                    ? "flex-1 items-center rounded-control bg-primary py-stack"
+                    : "flex-1 items-center rounded-control border-hairline border-border bg-card py-stack"
+                }
+              >
+                <Text
+                  className={
+                    active
+                      ? "text-[14px] font-semibold capitalize text-primary-foreground"
+                      : "text-[14px] font-semibold capitalize text-foreground"
+                  }
+                >
+                  {mode}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Mushaf Paper */}
+      <View>
+        <Text className="mb-stack text-[15px] font-semibold text-foreground">Mushaf Paper</Text>
+        <View className="flex-row gap-stack">
+          {(["white", "sepia", "dark"] as MushafPaperMode[]).map((paper) => {
+            const active = prefs.mushafPaper === paper;
+            return (
+              <Pressable
+                key={paper}
+                onPress={() => {
+                  tick();
+                  updatePreferences({ mushafPaper: paper });
+                }}
+                className={
+                  active
+                    ? "flex-1 items-center rounded-control bg-primary py-stack"
+                    : "flex-1 items-center rounded-control border-hairline border-border bg-card py-stack"
+                }
+              >
+                <Text
+                  className={
+                    active
+                      ? "text-[14px] font-semibold capitalize text-primary-foreground"
+                      : "text-[14px] font-semibold capitalize text-foreground"
+                  }
+                >
+                  {paper}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Mushaf Edition */}
+      <View>
+        <Text className="mb-stack text-[15px] font-semibold text-foreground">Mushaf Edition</Text>
+        <View className="flex-row gap-stack">
+          {(
+            [
+              { id: "madani_1421", label: "Madani 1421" },
+              { id: "madani_1405", label: "Madani 1405" },
+            ] as { id: MushafEditionId; label: string }[]
+          ).map((e) => {
+            const active = prefs.mushafEdition === e.id;
+            return (
+              <Pressable
+                key={e.id}
+                onPress={() => {
+                  tick();
+                  updatePreferences({ mushafEdition: e.id });
+                }}
+                className={
+                  active
+                    ? "flex-1 items-center rounded-control bg-primary py-stack"
+                    : "flex-1 items-center rounded-control border-hairline border-border bg-card py-stack"
+                }
+              >
+                <Text className={active ? "text-[14px] font-semibold text-primary-foreground" : "text-[14px] font-semibold text-foreground"}>
+                  {e.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Default Translation */}
+      <View>
+        <Pressable
+          onPress={() => {
+            tick();
+            setShowTranslations((v) => !v);
+          }}
+          className="flex-row items-center justify-between rounded-control border-hairline border-border bg-card px-inset py-item"
+        >
+          <View className="flex-1">
+            <Text className="text-[12px] text-muted-foreground">Default Translation</Text>
+            <Text className="mt-inline text-[15px] font-semibold text-foreground">
+              {selectedTranslation.name} ({selectedTranslation.language})
+            </Text>
+          </View>
+          <Text className="text-[13px] font-semibold text-primary">{showTranslations ? "Hide" : "Change"}</Text>
+        </Pressable>
+        {showTranslations ? (
+          <View className="mt-stack gap-inline">
+            {TRANSLATIONS.map((t) => {
+              const active = t.id === prefs.translationId;
+              return (
+                <Pressable
+                  key={t.id}
+                  onPress={() => {
+                    tick();
+                    updatePreferences({ translationId: t.id });
+                    setShowTranslations(false);
+                  }}
+                  className={
+                    active
+                      ? "rounded-control border-hairline border-primary bg-secondary px-inset py-stack"
+                      : "rounded-control border-hairline border-border px-inset py-stack"
+                  }
+                >
+                  <Text className={active ? "text-[14px] font-semibold text-primary" : "text-[14px] font-semibold text-foreground"}>
+                    {t.name}
+                  </Text>
+                  <Text className="text-[12px] text-muted-foreground">
+                    {t.author} · {t.language}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
+      </View>
+
+      <Button variant="tinted" disabled={clearing} onPress={() => void handleClearCache()}>
+        {clearing ? "Clearing cache…" : "Clear offline cache"}
+      </Button>
     </View>
   );
 }
@@ -204,6 +391,7 @@ export default function AccountScreen() {
             <View className="h-[44px] rounded-control bg-muted" />
           </View>
         )}
+        <ReaderPreferencesSection />
       </ScrollView>
     </KeyboardAvoidingView>
   );

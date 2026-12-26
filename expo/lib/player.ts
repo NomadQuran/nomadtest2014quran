@@ -4,6 +4,7 @@ import type * as AudioModule from "expo-audio";
 import { useSyncExternalStore } from "react";
 import { Platform } from "react-native";
 
+import { normalizeAudioRange, type AudioRange } from "./mushaf-data";
 import {
   ayahAtIndex,
   DEFAULT_RECITER_ID,
@@ -12,6 +13,7 @@ import {
   queueFor,
   reciterById,
   stepAyah,
+  verseUrl,
   type Queue,
 } from "./recitation";
 import { surahByNumber } from "./surahs";
@@ -29,26 +31,62 @@ export type NowPlaying = {
   loading: boolean;
   /** The recording didn't arrive; playing again retries it. */
   failed: boolean;
+  /** Non-null while streaming an external recording (e.g., Sheikh Umal Somali Tafsir). */
+  externalTitle?: string;
+  externalSubtitle?: string;
+  externalUrl?: string;
 };
-type Player = { now: NowPlaying | null; reciterId: string; available: boolean };
+
+export type RangeConfig = {
+  start: AudioRange["start"];
+  end: AudioRange["end"];
+  ayahRepeat: number;
+  rangeRepeat: number;
+  loop: boolean;
+  label?: string;
+};
+
+export type RangeState = {
+  config: RangeConfig;
+  currentCycle: number;
+  currentAyahPass: number;
+};
+
+type ExpandedTrack = {
+  surah: number;
+  ayah: number;
+  url: string;
+  pass: number;
+};
+
+type Player = {
+  now: NowPlaying | null;
+  reciterId: string;
+  speed: number;
+  available: boolean;
+  rangeState: RangeState | null;
+};
 
 const RECITER_KEY = "nomad.reciter.v1";
+const SPEED_KEY = "nomad.speed.v1";
 const LOAD_LIMIT_MS = 15000;
+const MAX_EXPANDED_TRACKS = 600;
 const LOCK_SCREEN = { showNextTrack: true, showPreviousTrack: true, showSeekForward: false, showSeekBackward: false };
 
-let state: Player = { now: null, reciterId: DEFAULT_RECITER_ID, available: Audio !== null };
+let state: Player = { now: null, reciterId: DEFAULT_RECITER_ID, speed: 1, available: Audio !== null, rangeState: null };
 const listeners = new Set<() => void>();
 
 let playlist: AudioModule.AudioPlaylist | null = null;
 let queue: Queue | null = null;
+let rangeTracks: ExpandedTrack[] | null = null;
+let activeExternal: { url: string; title: string; subtitle: string } | null = null;
 let subscriptions: { remove(): void }[] = [];
-// The listener wants sound; false after a pause, so a slow status update never reads as "still loading".
 let wanted = false;
-// The place just asked for; status updates still reporting the old place are ignored until it is reached.
 let awaited: number | null = null;
 let loadTimer: ReturnType<typeof setTimeout> | undefined;
 let modeSet = false;
 let reciterChosen = false;
+let speedChosen = false;
 
 function set(next: Partial<Player>) {
   state = { ...state, ...next };
@@ -65,7 +103,43 @@ void AsyncStorage.getItem(RECITER_KEY)
   })
   .catch(() => undefined);
 
+void AsyncStorage.getItem(SPEED_KEY)
+  .then((stored) => {
+    if (!stored || speedChosen) return;
+    const rate = Number(stored);
+    if (Number.isFinite(rate) && rate >= 0.5 && rate <= 2) set({ speed: rate });
+  })
+  .catch(() => undefined);
+
+function ensureAudioMode() {
+  if (!Audio || modeSet) return;
+  modeSet = true;
+  void Audio.setAudioModeAsync({
+    playsInSilentMode: true,
+    shouldPlayInBackground: true,
+    interruptionMode: "doNotMix",
+  }).catch(() => undefined);
+}
+
+function applySpeedToPlaylist() {
+  if (!playlist) return;
+  try {
+    const p = playlist as unknown as { setPlaybackRate?: (rate: number) => void; playbackRate?: number };
+    if (typeof p.setPlaybackRate === "function") p.setPlaybackRate(state.speed);
+    else if ("playbackRate" in p) p.playbackRate = state.speed;
+  } catch {
+    // Some native versions ignore dynamic rate changes while unloaded.
+  }
+}
+
 function metadata(surah: number, ayah: number) {
+  if (activeExternal) {
+    return {
+      title: activeExternal.title,
+      artist: activeExternal.subtitle,
+      albumTitle: "Nomad Quran",
+    };
+  }
   const info = surahByNumber(surah);
   return {
     title: info ? (ayah === OPENING ? `${info.name}, opening` : `${info.name}, verse ${ayah}`) : "Quran",
@@ -88,7 +162,7 @@ function watchLoading(loading: boolean) {
     try {
       playlist?.pause();
     } catch {
-      // The recording never arrived, so there is nothing to pause.
+      // Nothing to pause.
     }
     setNow({ playing: false, loading: false, failed: true });
   }, LOAD_LIMIT_MS);
@@ -106,21 +180,108 @@ function close() {
   }
   playlist = null;
   queue = null;
+  rangeTracks = null;
+  activeExternal = null;
   awaited = null;
   wanted = false;
 }
 
+function buildRangeTracks(config: RangeConfig, reciterId: string): ExpandedTrack[] {
+  const norm = normalizeAudioRange(config.start, config.end);
+  const reciter = reciterById(reciterId);
+  const ayahRepeat = Math.max(1, Math.min(3, Math.round(config.ayahRepeat)));
+  const tracks: ExpandedTrack[] = [];
+
+  for (let s = norm.start.surah; s <= norm.end.surah; s++) {
+    const info = surahByNumber(s);
+    if (!info) continue;
+    const fromAyah = s === norm.start.surah ? norm.start.ayah : 1;
+    const toAyah = s === norm.end.surah ? norm.end.ayah : info.ayahs;
+    for (let a = fromAyah; a <= toAyah; a++) {
+      const url = verseUrl(reciter, s, a);
+      for (let pass = 1; pass <= ayahRepeat; pass++) {
+        tracks.push({ surah: s, ayah: a, url, pass });
+        if (tracks.length >= MAX_EXPANDED_TRACKS) return tracks;
+      }
+    }
+  }
+  return tracks;
+}
+
 function onStatus(status: AudioModule.AudioPlaylistStatus) {
-  if (!state.now || !queue) return;
+  if (!state.now) return;
   if (awaited !== null && status.currentIndex !== awaited) return;
   awaited = null;
+
   if (status.didJustFinish && status.currentIndex >= status.trackCount - 1) {
+    if (rangeTracks && state.rangeState) {
+      const { config, currentCycle } = state.rangeState;
+      const shouldRepeat = config.loop || currentCycle < Math.max(1, config.rangeRepeat);
+      if (shouldRepeat && playlist) {
+        const nextCycle = currentCycle + 1;
+        const first = rangeTracks[0]!;
+        wanted = true;
+        awaited = 0;
+        set({
+          rangeState: { config, currentCycle: nextCycle, currentAyahPass: first.pass },
+          now: { surah: first.surah, ayah: first.ayah, playing: false, loading: true, failed: false },
+        });
+        watchLoading(true);
+        try {
+          playlist.skipTo(0);
+          playlist.play();
+          applySpeedToPlaylist();
+          playlist.updateLockScreenMetadata(metadata(first.surah, first.ayah));
+          return;
+        } catch {
+          // Fall through to stop on unexpected failure.
+        }
+      }
+    }
     stop();
     return;
   }
-  const ayah = ayahAtIndex(queue, status.currentIndex);
+
   const loading = wanted && !status.playing && (!status.isLoaded || status.isBuffering);
   watchLoading(loading);
+
+  if (activeExternal) {
+    if (status.playing !== state.now.playing || loading !== state.now.loading) {
+      setNow({ playing: status.playing, loading, ...(status.playing ? { failed: false } : null) });
+    }
+    return;
+  }
+
+  if (rangeTracks && state.rangeState) {
+    const track = rangeTracks[Math.max(0, Math.min(rangeTracks.length - 1, status.currentIndex))];
+    if (!track) return;
+    const changed = track.surah !== state.now.surah || track.ayah !== state.now.ayah;
+    const passChanged = track.pass !== state.rangeState.currentAyahPass;
+    if (changed || passChanged || status.playing !== state.now.playing || loading !== state.now.loading) {
+      set({
+        rangeState: passChanged ? { ...state.rangeState, currentAyahPass: track.pass } : state.rangeState,
+        now: {
+          ...state.now,
+          surah: track.surah,
+          ayah: track.ayah,
+          playing: status.playing,
+          loading,
+          ...(status.playing ? { failed: false } : null),
+        },
+      });
+    }
+    if (changed) {
+      try {
+        playlist?.updateLockScreenMetadata(metadata(track.surah, track.ayah));
+      } catch {
+        // Keep last metadata.
+      }
+    }
+    return;
+  }
+
+  if (!queue) return;
+  const ayah = ayahAtIndex(queue, status.currentIndex);
   const changed = ayah !== state.now.ayah;
   if (changed || status.playing !== state.now.playing || loading !== state.now.loading) {
     setNow({ ayah, playing: status.playing, loading, ...(status.playing ? { failed: false } : null) });
@@ -129,7 +290,7 @@ function onStatus(status: AudioModule.AudioPlaylistStatus) {
     try {
       playlist?.updateLockScreenMetadata(metadata(queue.surah, ayah));
     } catch {
-      // The lock screen keeps the last verse it was told about.
+      // Keep last metadata.
     }
   }
 }
@@ -138,19 +299,11 @@ function onStatus(status: AudioModule.AudioPlaylistStatus) {
 export function playFrom(surah: number, ayah: number) {
   if (!Audio) return;
   const reciterId = state.reciterId;
-  if (!queue || !playlist || queue.surah !== surah || queue.reciterId !== reciterId) {
+  if (activeExternal || rangeTracks || !queue || !playlist || queue.surah !== surah || queue.reciterId !== reciterId) {
     close();
     const next = queueFor(surah, reciterId);
     if (!next) return;
-    if (!modeSet) {
-      modeSet = true;
-      // Plays with the ringer off and with the screen locked, and takes over from other apps' sound.
-      void Audio.setAudioModeAsync({
-        playsInSilentMode: true,
-        shouldPlayInBackground: true,
-        interruptionMode: "doNotMix",
-      }).catch(() => undefined);
-    }
+    ensureAudioMode();
     queue = next;
     playlist = Audio.createAudioPlaylist({ sources: next.urls.map((uri) => ({ uri })), updateInterval: 500 });
     subscriptions = [playlist.addListener("playlistStatusUpdate", onStatus)];
@@ -159,13 +312,105 @@ export function playFrom(surah: number, ayah: number) {
   const shown = ayahAtIndex(queue, index);
   wanted = true;
   awaited = index;
-  set({ now: { surah, ayah: shown, playing: false, loading: true, failed: false } });
+  set({
+    rangeState: null,
+    now: { surah, ayah: shown, playing: false, loading: true, failed: false },
+  });
   watchLoading(true);
   try {
     if (playlist.currentIndex !== index) playlist.skipTo(index);
     else void playlist.seekTo(0).catch(() => undefined);
     playlist.play();
+    applySpeedToPlaylist();
     playlist.setActiveForLockScreen(true, metadata(surah, shown), LOCK_SCREEN);
+  } catch {
+    clearLoadTimer();
+    wanted = false;
+    setNow({ loading: false, failed: true });
+  }
+}
+
+/** Plays a bounded verse range (cross-surah supported) with per-ayah repeat, range repeat, or loop. */
+export function startRange(config: RangeConfig) {
+  if (!Audio) return;
+  const normalized = normalizeAudioRange(config.start, config.end);
+  const safeConfig: RangeConfig = {
+    ...config,
+    start: normalized.start,
+    end: normalized.end,
+    ayahRepeat: Math.max(1, Math.min(3, Math.round(config.ayahRepeat))),
+    rangeRepeat: Math.max(1, Math.min(10, Math.round(config.rangeRepeat))),
+  };
+  const tracks = buildRangeTracks(safeConfig, state.reciterId);
+  if (tracks.length === 0) return;
+
+  close();
+  ensureAudioMode();
+  rangeTracks = tracks;
+  playlist = Audio.createAudioPlaylist({ sources: tracks.map((t) => ({ uri: t.url })), updateInterval: 500 });
+  subscriptions = [playlist.addListener("playlistStatusUpdate", onStatus)];
+
+  const first = tracks[0]!;
+  wanted = true;
+  awaited = 0;
+  set({
+    rangeState: { config: safeConfig, currentCycle: 1, currentAyahPass: first.pass },
+    now: { surah: first.surah, ayah: first.ayah, playing: false, loading: true, failed: false },
+  });
+  watchLoading(true);
+  try {
+    playlist.play();
+    applySpeedToPlaylist();
+    playlist.setActiveForLockScreen(true, metadata(first.surah, first.ayah), LOCK_SCREEN);
+  } catch {
+    clearLoadTimer();
+    wanted = false;
+    setNow({ loading: false, failed: true });
+  }
+}
+
+export function stopRange() {
+  if (state.rangeState) stop();
+}
+
+/** Streams an external audio URL (e.g., Sheikh Umal Somali Tafsir) through the shared player. */
+export function playAudioUrl(url: string, title: string, subtitle: string) {
+  if (!Audio) return;
+  if (activeExternal && activeExternal.url === url && playlist) {
+    togglePlayback();
+    return;
+  }
+  close();
+  ensureAudioMode();
+  activeExternal = { url, title, subtitle };
+  playlist = Audio.createAudioPlaylist({ sources: [{ uri: url }], updateInterval: 500 });
+  subscriptions = [playlist.addListener("playlistStatusUpdate", onStatus)];
+
+  wanted = true;
+  awaited = 0;
+  set({
+    rangeState: null,
+    now: {
+      surah: 0,
+      ayah: 0,
+      playing: false,
+      loading: true,
+      failed: false,
+      externalTitle: title,
+      externalSubtitle: subtitle,
+      externalUrl: url,
+    },
+  });
+  watchLoading(true);
+  try {
+    playlist.play();
+    applySpeedToPlaylist();
+    playlist.setActiveForLockScreen(true, metadata(0, 0), {
+      showNextTrack: false,
+      showPreviousTrack: false,
+      showSeekForward: true,
+      showSeekBackward: true,
+    });
   } catch {
     clearLoadTimer();
     wanted = false;
@@ -177,7 +422,13 @@ export function playFrom(surah: number, ayah: number) {
 export function togglePlayback() {
   const now = state.now;
   if (!now || !playlist) return;
-  if (now.failed) return playFrom(now.surah, now.ayah);
+  if (now.failed) {
+    if (now.externalUrl) {
+      return playAudioUrl(now.externalUrl, now.externalTitle ?? "Audio", now.externalSubtitle ?? "");
+    }
+    if (state.rangeState) return startRange(state.rangeState.config);
+    return playFrom(now.surah, now.ayah);
+  }
   if (now.playing || now.loading) {
     wanted = false;
     clearLoadTimer();
@@ -189,34 +440,73 @@ export function togglePlayback() {
   setNow({ loading: true });
   watchLoading(true);
   playlist.play();
+  applySpeedToPlaylist();
 }
 
-/** Moves one verse forward or back within the surah; at either end it stays where it is. */
+/** Moves one verse forward or back within the active queue or range. */
 export function skipVerse(by: 1 | -1) {
   const now = state.now;
-  if (!now || !queue) return;
+  if (!now || !playlist || activeExternal) return;
+
+  if (rangeTracks) {
+    const idx = Math.max(0, Math.min(rangeTracks.length - 1, (playlist.currentIndex ?? 0) + by));
+    const target = rangeTracks[idx];
+    if (!target) return;
+    wanted = true;
+    awaited = idx;
+    set({
+      rangeState: state.rangeState ? { ...state.rangeState, currentAyahPass: target.pass } : null,
+      now: { ...now, surah: target.surah, ayah: target.ayah, playing: false, loading: true, failed: false },
+    });
+    watchLoading(true);
+    try {
+      playlist.skipTo(idx);
+      playlist.play();
+      applySpeedToPlaylist();
+    } catch {
+      clearLoadTimer();
+      wanted = false;
+      setNow({ loading: false, failed: true });
+    }
+    return;
+  }
+
+  if (!queue) return;
   const target = stepAyah(queue, now.ayah, by);
   if (target !== null) playFrom(now.surah, target);
   else if (by === -1) playFrom(now.surah, now.ayah);
 }
 
-/** Ends the recitation and takes it off the lock screen. */
-export function stop() {
-  close();
-  set({ now: null });
+/** Sets playback speed (0.5x to 1.75x) and persists it. */
+export function setPlaybackSpeed(rate: number) {
+  const safe = Math.min(1.75, Math.max(0.5, Number(rate) || 1));
+  speedChosen = true;
+  set({ speed: safe });
+  applySpeedToPlaylist();
+  void AsyncStorage.setItem(SPEED_KEY, String(safe)).catch(() => undefined);
 }
 
-/** Changes the voice; a recitation in progress carries on from the same verse in the new voice. */
+/** Ends playback and clears lock screen controls. */
+export function stop() {
+  close();
+  set({ now: null, rangeState: null });
+}
+
+/** Changes the voice; a recitation in progress carries on from the same verse or range in the new voice. */
 export function chooseReciter(id: string) {
   const reciterId = reciterById(id).id;
   reciterChosen = true;
   if (reciterId === state.reciterId) return;
   const now = state.now;
-  const resume = now !== null && (now.playing || now.loading);
+  const range = state.rangeState?.config ?? null;
+  const resume = now !== null && !now.externalUrl && (now.playing || now.loading);
   close();
-  set({ reciterId, now: resume ? now : null });
+  set({ reciterId, now: resume ? now : null, rangeState: null });
   void AsyncStorage.setItem(RECITER_KEY, reciterId).catch(() => undefined);
-  if (resume && now) playFrom(now.surah, now.ayah);
+  if (resume && now) {
+    if (range) startRange(range);
+    else playFrom(now.surah, now.ayah);
+  }
 }
 
 function subscribe(listener: () => void) {
@@ -227,7 +517,7 @@ function subscribe(listener: () => void) {
 }
 const read = () => state;
 
-/** What is being recited, in whose voice, and whether this copy of the app can play sound at all. */
+/** What is playing, in whose voice, range loop status, speed, and native audio availability. */
 export function usePlayer(): Player {
   return useSyncExternalStore(subscribe, read, read);
 }

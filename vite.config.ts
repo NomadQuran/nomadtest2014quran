@@ -9,10 +9,24 @@ export default defineConfig({
     tailwindcss(),
     tanstackStart(),
     viteReact(),
-    nitro({ preset: "node-server" }),
+    nitro({
+      preset: "cloudflare_module",
+      cloudflare: {
+        deployConfig: false,
+        nodeCompat: true,
+      },
+    }),
   ],
   resolve: {
     tsconfigPaths: true,
+  },
+  optimizeDeps: {
+    exclude: ["@quran-lab/tajweedformer"],
+  },
+  build: {
+    rollupOptions: {
+      external: [/^node:/],
+    },
   },
   server: {
     host: "0.0.0.0",

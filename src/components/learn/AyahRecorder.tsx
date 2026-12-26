@@ -1,19 +1,40 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Mic, Play, Square, RotateCcw, Volume2, X, Sparkles, Loader2, Eye } from "lucide-react";
+import {
+  Mic,
+  Play,
+  Square,
+  RotateCcw,
+  Volume2,
+  X,
+  Sparkles,
+  Loader2,
+  Eye,
+} from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useAudio } from "@/context/AudioContext";
-import { WavRecorder, isTooQuiet, type WavRecording } from "@/lib/audio/wavRecorder";
+import {
+  WavRecorder,
+  isTooQuiet,
+  type WavRecording,
+} from "@/lib/audio/wavRecorder";
 import { PhoneRecorderButton } from "@/components/learn/PhoneRecorderButton";
 import { getExpectedAyah } from "@/lib/ai/recitationCheck";
 import type { PhonemizedAyah } from "@/lib/tajweed/phonemizer";
-import type { RecitationReportData } from "@/lib/tajweed/recitationScore";
 import ExpectedPronunciation from "./ExpectedPronunciation";
 import RecitationReport from "./RecitationReport";
-import { checkOnDevice, MODEL_SIZE_MB } from "@/lib/tajweed/onDeviceTajweed";
-import { loadFollower, startLiveFollow, type LiveFollower } from "@/lib/audio/liveFollower";
+import {
+  checkWithTajweedFormer,
+  warmTajweedModel,
+  type CalibratedReportData,
+} from "@/lib/tajweed/quranlabClient";
+import {
+  loadFollower,
+  startLiveFollow,
+  type LiveFollower,
+} from "@/lib/audio/liveFollower";
 
 interface AyahRecorderProps {
   surahNumber: number;
@@ -26,15 +47,24 @@ interface AyahRecorderProps {
 type RecordingState = "idle" | "recording" | "recorded" | "playing";
 
 const IDLE_LESSON = "Hear the reciter, then record yourself.";
-const IDLE_PRACTICE = "Record yourself first, then listen to the reciter to compare.";
+const IDLE_PRACTICE =
+  "Record yourself first, then listen to the reciter to compare.";
 
 /** Local recording, comparison playback and one on-device Tajweed check. */
-export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter = false, onRecorded }: AyahRecorderProps) {
+export function AyahRecorder({
+  surahNumber,
+  ayahNumber,
+  onClose,
+  hideHearReciter = false,
+  onRecorded,
+}: AyahRecorderProps) {
   const { playAyah, stopAudio } = useAudio();
   const [state, setState] = useState<RecordingState>("idle");
-  const [message, setMessage] = useState(hideHearReciter ? IDLE_PRACTICE : IDLE_LESSON);
+  const [message, setMessage] = useState(
+    hideHearReciter ? IDLE_PRACTICE : IDLE_LESSON,
+  );
   const [expected, setExpected] = useState<PhonemizedAyah | null>(null);
-  const [report, setReport] = useState<RecitationReportData | null>(null);
+  const [report, setReport] = useState<CalibratedReportData | null>(null);
   const [showExpected, setShowExpected] = useState(false);
   const [checking, setChecking] = useState(false);
   const [dl, setDl] = useState<number | null>(null);
@@ -69,27 +99,35 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
     void getExpectedAyah(surahNumber, ayahNumber).then((value) => {
       if (active) setExpected(value);
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [surahNumber, ayahNumber]);
 
-  useEffect(() => () => {
-    checkRef.current?.abort();
-    recorderRef.current?.cancel();
-    followRef.current?.stop();
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current = null;
-    }
-    if (recordingRef.current) URL.revokeObjectURL(recordingRef.current.url);
-  }, []);
+  useEffect(
+    () => () => {
+      checkRef.current?.abort();
+      recorderRef.current?.cancel();
+      followRef.current?.stop();
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      if (recordingRef.current) URL.revokeObjectURL(recordingRef.current.url);
+    },
+    [],
+  );
 
   const hearReference = useCallback(() => {
     setMessage("Playing the reciter…");
     void playAyah(surahNumber, ayahNumber);
   }, [playAyah, surahNumber, ayahNumber]);
 
-  // Warm the follower model before Record so the first words are caught.
-  useEffect(() => { void loadFollower().catch(() => undefined); }, []);
+  // Warm the live follower model and prefetch TajweedFormer ahead of use.
+  useEffect(() => {
+    void loadFollower().catch(() => undefined);
+    warmTajweedModel();
+  }, []);
 
   const start = useCallback(async () => {
     stopAudio();
@@ -102,7 +140,15 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
       setMessage("Recording… recite this ayah now.");
       setFollowN(0);
       if (expected) {
-        try { followRef.current = startLiveFollow(expected.words.map((w) => w.text), recorder, setFollowN); } catch { followRef.current = null; }
+        try {
+          followRef.current = startLiveFollow(
+            expected.words.map((w) => w.text),
+            recorder,
+            setFollowN,
+          );
+        } catch {
+          followRef.current = null;
+        }
       }
     } catch {
       recorder.cancel();
@@ -110,13 +156,18 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
     }
   }, [stopAudio, expected]);
 
-  const accept = useCallback((result: WavRecording) => {
-    releaseRecording();
-    recordingRef.current = result;
-    setState("recorded");
-    setMessage("Saved on this device. Compare by ear, or check your Tajweed.");
-    onRecorded?.();
-  }, [releaseRecording, onRecorded]);
+  const accept = useCallback(
+    (result: WavRecording) => {
+      releaseRecording();
+      recordingRef.current = result;
+      setState("recorded");
+      setMessage(
+        "Saved on this device. Compare by ear, or check your Tajweed.",
+      );
+      onRecorded?.();
+    },
+    [releaseRecording, onRecorded],
+  );
 
   const stop = useCallback(async () => {
     const recorder = recorderRef.current;
@@ -129,7 +180,9 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
     if (isTooQuiet(result.blob, result.durationSeconds)) {
       releaseRecording();
       setState("idle");
-      setMessage("That recording came out empty — try again a little closer to the microphone.");
+      setMessage(
+        "That recording came out empty — try again a little closer to the microphone.",
+      );
       return;
     }
     accept(result);
@@ -169,18 +222,28 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
     stopAudio();
     setState("recorded");
     setChecking(true);
-    setMessage("Checking your Tajweed on this phone…");
+    setMessage("Checking your recitation with TajweedFormer on this device…");
     try {
-      const result = await checkOnDevice(surahNumber, ayahNumber, recording.checkBlob ?? recording.blob, (p) => {
-        if (controller.signal.aborted) return;
-        setDl(p);
-        setMessage(`Loading the Tajweed checker (${MODEL_SIZE_MB} MB)… ${Math.round(p * 100)}%`);
-      }, controller.signal);
+      const result = await checkWithTajweedFormer(
+        surahNumber,
+        ayahNumber,
+        recording.checkBlob ?? recording.blob,
+        (p) => {
+          if (controller.signal.aborted) return;
+          setDl(p);
+          setMessage(`Loading TajweedFormer… ${Math.round(p * 100)}%`);
+        },
+        controller.signal,
+      );
       if (controller.signal.aborted) return;
       setDl(null);
       setReport(result.report);
       setExpected(result.expected);
-      setMessage("Here is how it compared.");
+      setMessage(
+        result.report.calibrationMissing
+          ? "Showing what was heard."
+          : "Here is what was heard compared with the ayah.",
+      );
     } catch (error) {
       if (controller.signal.aborted) return;
       toast.error((error as Error).message);
@@ -197,8 +260,12 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
     <Card className="card-frosted rounded-2xl border-border/40 shadow-soft p-4 space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Recite ayah {ayahNumber}</h3>
-          <p className="text-[11px] text-muted-foreground">Your recording stays on this device.</p>
+          <h3 className="text-sm font-semibold text-foreground">
+            Recite ayah {ayahNumber}
+          </h3>
+          <p className="text-[11px] text-muted-foreground">
+            Your recording stays on this device.
+          </p>
         </div>
         {onClose && (
           <Button
@@ -229,12 +296,26 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
           </Button>
         ) : (
           <>
-            <Button size="sm" variant="secondary" onClick={playMine} disabled={state === "playing" || checking}>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={playMine}
+              disabled={state === "playing" || checking}
+            >
               <Play className="w-3.5 h-3.5 mr-1.5" /> Play yours
             </Button>
             {!report ? (
-              <Button size="sm" variant="outline" onClick={() => void runOnDevice()} disabled={checking}>
-                {checking ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 mr-1.5" />}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void runOnDevice()}
+                disabled={checking}
+              >
+                {checking ? (
+                  <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+                )}
                 Check my Tajweed
               </Button>
             ) : null}
@@ -246,9 +327,24 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
       </div>
 
       {state === "recording" && expected && (
-        <p dir="rtl" lang="ar" className="text-xl leading-[2.2] text-center" style={{ fontFamily: "'KFGQPC Hafs Letters', serif" }}>
+        <p
+          dir="rtl"
+          lang="ar"
+          className="text-xl leading-[2.2] text-center"
+          style={{ fontFamily: "'KFGQPC Hafs Letters', serif" }}
+        >
           {expected.words.map((w, i) => (
-            <span key={i} className={cn("transition-colors duration-200", i < followN ? "text-primary" : i === followN ? "rounded-md bg-primary/15 text-foreground" : "text-muted-foreground/60")}>
+            <span
+              key={i}
+              className={cn(
+                "transition-colors duration-200",
+                i < followN
+                  ? "text-primary"
+                  : i === followN
+                    ? "rounded-md bg-primary/15 text-foreground"
+                    : "text-muted-foreground/60",
+              )}
+            >
               {w.text}{" "}
             </span>
           ))}
@@ -256,27 +352,49 @@ export function AyahRecorder({ surahNumber, ayahNumber, onClose, hideHearReciter
       )}
 
       {state === "idle" && expected && (
-        <Button size="sm" variant="ghost" onClick={() => setShowExpected((v) => !v)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => setShowExpected((v) => !v)}
+        >
           <Eye className="w-3.5 h-3.5 mr-1.5" />
-          {showExpected ? "Hide expected pronunciation" : "Show expected pronunciation"}
+          {showExpected
+            ? "Hide expected pronunciation"
+            : "Show expected pronunciation"}
         </Button>
       )}
-      {state === "idle" && showExpected && expected && <ExpectedPronunciation expected={expected} />}
+      {state === "idle" && showExpected && expected && (
+        <ExpectedPronunciation expected={expected} />
+      )}
 
       {state === "idle" && <PhoneRecorderButton onRecording={accept} />}
 
-      <p className={cn("text-[11px]", state === "recording" ? "text-primary" : "text-muted-foreground")}>
+      <p
+        className={cn(
+          "text-[11px]",
+          state === "recording" ? "text-primary" : "text-muted-foreground",
+        )}
+      >
         {message}
       </p>
 
       {dl !== null && (
         <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-          <div className="h-full bg-primary transition-all" style={{ width: `${Math.round(dl * 100)}%` }} />
+          <div
+            className="h-full bg-primary transition-all"
+            style={{ width: `${Math.round(dl * 100)}%` }}
+          />
         </div>
       )}
 
-      {report && expected && <RecitationReport expected={expected} report={report} onHearReciter={hideHearReciter ? undefined : hearReference} onRetry={reset} />}
-
+      {report && expected && (
+        <RecitationReport
+          expected={expected}
+          report={report}
+          onHearReciter={hideHearReciter ? undefined : hearReference}
+          onRetry={reset}
+        />
+      )}
     </Card>
   );
 }

@@ -5,6 +5,8 @@ import { AppState } from "react-native";
 import { supabase } from "@/integrations/supabase/client";
 
 import { ApiError, getAccount, updateSavedVerses } from "./api.gen";
+import { setLessonPlansUser, syncLessonPlans } from "./lesson-plans";
+import { setProgressUser, syncProgress } from "./progress";
 import { adoptAccount, applyAccountSaved, onPendingSaved, pendingSaved, readingReady, releaseAccount } from "./reading";
 import { signOutLocally } from "./local-sign-out";
 import { signIn } from "./supabase-auth";
@@ -89,11 +91,15 @@ async function loadProfile(): Promise<void> {
 export function refreshAccount() {
   void loadProfile();
   void syncSaved();
+  void syncLessonPlans();
+  void syncProgress();
 }
 
 async function leave(notice: string | null) {
   await signOutLocally(supabase.auth);
   userId = null;
+  setLessonPlansUser(null);
+  setProgressUser(null);
   releaseAccount();
   set({ status: "signedOut", email: null, profile: null, online: true, notice });
 }
@@ -104,11 +110,15 @@ async function onSession(session: Session | null) {
   if (!id) {
     // A session that lapsed keeps the verses on the phone; only signing out removes them.
     userId = null;
+    setLessonPlansUser(null);
+    setProgressUser(null);
     if (account.status !== "signedOut") set({ status: "signedOut", email: null, profile: null });
     return;
   }
   const changed = id !== userId;
   userId = id;
+  setLessonPlansUser(id);
+  setProgressUser(id);
   adoptAccount(id);
   set({ status: "signedIn", email: session?.user.email ?? null, notice: null, ...(changed ? { profile: null } : {}) });
   if (changed) refreshAccount();

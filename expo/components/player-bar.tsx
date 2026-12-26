@@ -13,7 +13,17 @@ import { useThemeColors } from "@/lib/theme";
 /** The bar's height, for whatever scrolls beneath it. */
 export const PLAYER_BAR_HEIGHT = 64;
 
-function Control({ symbol, label, onPress, strong }: { symbol: SFSymbol; label: string; onPress: () => void; strong?: boolean }) {
+function Control({
+  symbol,
+  label,
+  onPress,
+  strong,
+}: {
+  symbol: SFSymbol;
+  label: string;
+  onPress: () => void;
+  strong?: boolean;
+}) {
   const colors = useThemeColors();
   return (
     <Pressable
@@ -31,26 +41,49 @@ function Control({ symbol, label, onPress, strong }: { symbol: SFSymbol; label: 
 }
 
 /**
- * The recitation in progress: which verse, in whose voice, with pause, previous, next and stop. Draws nothing while
- * nothing is being recited. `openOnPress` is off on the surah screen that is already showing the verse.
+ * The active recitation, range loop, or Somali audio Tafsir lesson. Draws nothing while idle.
  */
 export function PlayerBar({ openOnPress = true }: { openOnPress?: boolean }) {
   const colors = useThemeColors();
-  const { now, reciterId } = usePlayer();
-  const surah = now ? surahByNumber(now.surah) : undefined;
-  if (!now || !surah) return null;
-  const place = now.ayah === OPENING ? `${surah.name}, opening` : `${surah.name}, verse ${now.ayah}`;
-  const detail = now.failed ? "Couldn't load. Check your connection." : reciterById(reciterId).name;
+  const { now, reciterId, speed, rangeState } = usePlayer();
+  if (!now) return null;
+
+  const isExternal = Boolean(now.externalUrl);
+  const surah = !isExternal ? surahByNumber(now.surah) : undefined;
+  if (!isExternal && !surah) return null;
+
+  const place = isExternal
+    ? (now.externalTitle ?? "Audio")
+    : now.ayah === OPENING
+      ? `${surah!.name}, opening`
+      : `${surah!.name}, verse ${now.ayah}`;
+
+  const badges: string[] = [];
+  if (rangeState) {
+    badges.push(rangeState.config.loop ? "Loop" : `Pass ${rangeState.currentCycle}/${rangeState.config.rangeRepeat}`);
+    if (rangeState.config.ayahRepeat > 1) badges.push(`${rangeState.config.ayahRepeat}×/ayah`);
+  }
+  if (Math.abs(speed - 1) >= 0.01) badges.push(`${speed}×`);
+
+  const baseDetail = now.failed
+    ? "Couldn't load. Check your connection."
+    : isExternal
+      ? (now.externalSubtitle ?? "")
+      : reciterById(reciterId).name;
+  const detail = badges.length > 0 ? `${badges.join(" · ")} · ${baseDetail}` : baseDetail;
+
   const busy = now.playing || now.loading;
+  const canOpen = openOnPress && !isExternal;
+
   return (
     <View
       className="flex-row items-center rounded-card border-hairline border-foreground/10 bg-card pl-inset pr-inline"
       style={{ minHeight: PLAYER_BAR_HEIGHT }}
     >
       <Pressable
-        accessibilityRole={openOnPress ? "button" : "text"}
-        accessibilityLabel={`Reciting ${place}. ${detail}`}
-        disabled={!openOnPress}
+        accessibilityRole={canOpen ? "button" : "text"}
+        accessibilityLabel={`Playing ${place}. ${detail}`}
+        disabled={!canOpen}
         onPress={() =>
           router.push({
             pathname: "/surah/[id]",
@@ -66,11 +99,11 @@ export function PlayerBar({ openOnPress = true }: { openOnPress?: boolean }) {
           {detail}
         </Text>
       </Pressable>
-      <Control symbol="backward.end.fill" label="Previous verse" onPress={() => skipVerse(-1)} />
+      {!isExternal ? <Control symbol="backward.end.fill" label="Previous verse" onPress={() => skipVerse(-1)} /> : null}
       {now.loading ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Loading the recitation. Pause"
+          accessibilityLabel="Loading audio. Pause"
           onPress={togglePlayback}
           className="min-h-[44px] min-w-[44px] items-center justify-center rounded-control active:bg-secondary"
         >
@@ -84,8 +117,8 @@ export function PlayerBar({ openOnPress = true }: { openOnPress?: boolean }) {
           strong
         />
       )}
-      <Control symbol="forward.end.fill" label="Next verse" onPress={() => skipVerse(1)} />
-      <Control symbol="xmark" label="Stop the recitation" onPress={stop} />
+      {!isExternal ? <Control symbol="forward.end.fill" label="Next verse" onPress={() => skipVerse(1)} /> : null}
+      <Control symbol="xmark" label="Stop playback" onPress={stop} />
     </View>
   );
 }
