@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import cartoucheSvg from '@/assets/surah-header-qul.svg?raw';
-import { SURA_NAMES_FONT_URL } from '@/lib/r2Assets';
+import suraNamesFont from '@/assets/sura_names.woff2.asset.json';
 import { surahMap } from '@/data/surahs';
 import { juzOfPage, hizbOfPage } from '@/data/pageHizb';
 import { digitalKhattRects, loadDigitalKhattPage, type DigitalKhattPage } from '@/lib/digitalKhattPage';
@@ -27,7 +27,7 @@ let headingFont: Promise<void> | undefined;
 function loadHeadingFont() {
   if (!headingFont) {
     headingFont = (async () => {
-      const font = await new FontFace('DigitalKhattSurahNames', `url("${SURA_NAMES_FONT_URL}")`).load();
+      const font = await new FontFace('DigitalKhattSurahNames', `url("${suraNamesFont.url}")`).load();
       document.fonts.add(font);
     })();
     headingFont.catch(() => { headingFont = undefined; });

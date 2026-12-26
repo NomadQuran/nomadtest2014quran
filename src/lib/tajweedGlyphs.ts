@@ -10,7 +10,7 @@
  * All coordinates live in the source image's pixel space (1340×1890).
  * The consumer converts them to percentages of the rendered image.
  */
-import { TAJWEED_GLYPHS_URL } from './r2Assets';
+import glyphsAsset from '@/assets/tajweed_glyphs.json.asset.json';
 
 export const TAJWEED_PAGE_WIDTH = 1340;
 export const TAJWEED_PAGE_HEIGHT = 1890;
@@ -34,7 +34,7 @@ let inflight: Promise<GlyphMap> | null = null;
 async function loadGlyphs(): Promise<GlyphMap> {
   if (cache) return cache;
   if (inflight) return inflight;
-  inflight = fetch(TAJWEED_GLYPHS_URL)
+  inflight = fetch(glyphsAsset.url)
     .then((r) => {
       if (!r.ok) throw new Error(`tajweed glyphs fetch failed: ${r.status}`);
       return r.json();

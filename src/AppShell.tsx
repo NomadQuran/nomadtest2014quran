@@ -23,7 +23,6 @@ import BackgroundLayer from "@/components/layout/BackgroundLayer";
 import BackdropWarmer from "@/components/layout/BackdropWarmer";
 import GlobalBottomNav from "@/components/layout/GlobalBottomNav";
 import RootErrorBoundary from "@/components/RootErrorBoundary";
-import QuranLabSampleCheck from "@/components/learn/QuranLabSampleCheck";
 import { preloadKfgqpcData } from "@/lib/kfgqpcData";
 // ported from main.tsx — eagerly apply persisted Surah + Learn theme variables before first paint
 import "@/lib/surahTheme";
@@ -55,11 +54,7 @@ const AppShell = () => {
       ?.getRegistrations()
       .then((regs) => {
         regs.forEach((r) => {
-          const scriptUrl =
-            r.active?.scriptURL ||
-            r.installing?.scriptURL ||
-            r.waiting?.scriptURL ||
-            "";
+          const scriptUrl = r.active?.scriptURL || r.installing?.scriptURL || r.waiting?.scriptURL || "";
           if (scriptUrl.includes("tajweed-sw.js")) r.unregister();
         });
       })
@@ -69,11 +64,9 @@ const AppShell = () => {
     // worker controls the page.
     navigator.serviceWorker?.ready
       .then(() => {
-        import("@/lib/audioOfflineCache").then(
-          ({ startAutoCacheReconciliation }) => {
-            startAutoCacheReconciliation();
-          },
-        );
+        import("@/lib/audioOfflineCache").then(({ startAutoCacheReconciliation }) => {
+          startAutoCacheReconciliation();
+        });
       })
       .catch(() => {});
   }, []);
@@ -81,12 +74,7 @@ const AppShell = () => {
   return (
     <RootErrorBoundary>
       <HelmetProvider>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          forcedTheme="dark"
-          enableSystem={false}
-        >
+        <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark" enableSystem={false}>
           <ProfileProvider>
             <QuranProvider>
               <NooraniProvider>
@@ -104,12 +92,9 @@ const AppShell = () => {
                     <MiniPlayer />
                     <GlobalBottomNav />
 
-                    <Suspense
-                      fallback={<div className="min-h-screen bg-transparent" />}
-                    >
+                    <Suspense fallback={<div className="min-h-screen bg-transparent" />}>
                       <Outlet />
                     </Suspense>
-                    {import.meta.env.DEV ? <QuranLabSampleCheck /> : null}
                   </AudioProvider>
                 </TooltipProvider>
               </NooraniProvider>

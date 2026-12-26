@@ -12,9 +12,7 @@
 import { NOORANI_AUDIO_CACHE } from "@/lib/nooraniAudio";
 
 /** Legacy function URL — still referenced by some published timings. */
-const FUNCTIONS_BASE = import.meta.env.VITE_SUPABASE_URL
-  ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/qaida-audio`
-  : "";
+const FUNCTIONS_BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/qaida-audio`;
 /** Public Cloudflare R2 copy of the Markaz al-Furqan studio lessons (44.1 kHz, 128 kbps). */
 export const QAIDA_R2_BASE = "https://pub-8cc401943ebb49b7a5754805ddbf29ac.r2.dev/qaida/audio/v2";
 /** Retired cassette-tape copies; any saved link to them is redirected to v2. */
@@ -35,7 +33,7 @@ export function hostedUrl(url: string): string {
   const hq = `${QAIDA_R2_LEGACY}-hq`;
   if (url.startsWith(hq)) return `${QAIDA_R2_BASE}${url.slice(hq.length)}`;
   if (url.startsWith(`${QAIDA_R2_LEGACY}/`)) return `${QAIDA_R2_BASE}${url.slice(QAIDA_R2_LEGACY.length)}`;
-  if (FUNCTIONS_BASE && url.startsWith(FUNCTIONS_BASE)) return `${QAIDA_R2_BASE}${url.slice(FUNCTIONS_BASE.length)}`;
+  if (url.startsWith(FUNCTIONS_BASE)) return `${QAIDA_R2_BASE}${url.slice(FUNCTIONS_BASE.length)}`;
   // Old Archive.org links (tape rip or studio item) → our studio copy on R2.
   if (url.includes("archive.org/download/NuraniQaida/")) {
     const m = decodeURIComponent(url).match(/lesson\s*(\d+)\.mp3/i);

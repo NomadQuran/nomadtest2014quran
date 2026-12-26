@@ -1,91 +1,38 @@
-import { readFileSync } from "node:fs";
-import { defineConfig, type Plugin } from "vite";
-import tailwindcss from "@tailwindcss/vite";
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import viteReact from "@vitejs/plugin-react";
-import { nitro } from "nitro/vite";
+// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
+// or the app will break with duplicate plugins:
+//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
+//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
+//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
+// Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
+// the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
+// hosting already compresses at the edge.
+// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-const ortVersion = JSON.parse(
-  readFileSync(
-    new URL("./node_modules/onnxruntime-web/package.json", import.meta.url),
-    "utf8",
-  ),
-).version as string;
-const ortCdnBase = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ortVersion}/dist/`;
-const ortWasmUrlRe =
-  /new\s+URL\(\s*(["'])(ort-wasm[^"']*\.wasm)\1\s*,\s*import\.meta\.url\s*\)/g;
+import { fileURLToPath } from "node:url";
 
-const MAX_WASM_ASSET_BYTES = 20 * 1024 * 1024;
+import { apiContractPlugin } from "./scripts/api-contract";
 
-/**
- * onnxruntime-web embeds `new URL("ort-wasm-*.wasm", import.meta.url)` inside
- * fallback/dead branches even when `wasmPaths` points to a CDN. Rewrite those
- * URLs before Vite's asset plugin runs, and drop any emitted ort-wasm or
- * >20 MiB .wasm asset in generateBundle so Cloudflare Workers' 25 MiB static
- * asset limit is never exceeded.
- */
-function onnxWasmCdnPlugin(): Plugin {
-  return {
-    name: "onnx-wasm-cdn",
-    enforce: "pre",
-    transform(code, id) {
-      if (!id.includes("onnxruntime-web") || !code.includes("ort-wasm"))
-        return null;
-      const rewritten = code.replace(ortWasmUrlRe, (_, _q, file: string) => {
-        return `new URL(${JSON.stringify(ortCdnBase + file)})`;
-      });
-      if (rewritten === code) return null;
-      return { code: rewritten, map: null };
-    },
-    generateBundle(_options, bundle) {
-      for (const [fileName, output] of Object.entries(bundle)) {
-        if (output.type !== "asset" || !fileName.endsWith(".wasm")) continue;
-        const size =
-          typeof output.source === "string"
-            ? Buffer.byteLength(output.source)
-            : output.source.byteLength;
-        if (
-          /(?:^|\/)ort-wasm[^/]*\.wasm$/.test(fileName) ||
-          size > MAX_WASM_ASSET_BYTES
-        ) {
-          delete bundle[fileName];
-        }
-      }
-    },
-  };
-}
+// onnxruntime-web's default entries embed `new URL("ort-wasm-*.wasm", import.meta.url)`, which makes
+// the build emit a 15-30 MB .wasm asset (over the 25 MiB per-file limit of static hosts). These
+// entries are the package's own "extern wasm" builds: the runtime is fetched from the CDN folder
+// set in `ort.env.wasm.wasmPaths` instead, so keep that set wherever onnxruntime-web is used.
+const ortDist = (file: string) =>
+  fileURLToPath(new URL(`./node_modules/onnxruntime-web/dist/${file}`, import.meta.url));
 
 export default defineConfig({
-  plugins: [
-    onnxWasmCdnPlugin(),
-    tailwindcss(),
-    tanstackStart(),
-    viteReact(),
-    nitro({
-      preset: "cloudflare_module",
-      cloudflare: {
-        deployConfig: false,
-        nodeCompat: true,
-      },
-    }),
-  ],
-  worker: {
-    plugins: () => [onnxWasmCdnPlugin()],
-  },
-  resolve: {
-    tsconfigPaths: true,
-  },
-  optimizeDeps: {
-    exclude: ["@quran-lab/tajweedformer", "onnxruntime-web"],
-  },
-  build: {
-    rollupOptions: {
-      external: [/^node:/],
+  vite: {
+    plugins: [apiContractPlugin()],
+    resolve: {
+      alias: [
+        { find: /^onnxruntime-web$/, replacement: ortDist("ort.min.mjs") },
+        { find: /^onnxruntime-web\/all$/, replacement: ortDist("ort.all.min.mjs") },
+      ],
     },
   },
-  server: {
-    host: "0.0.0.0",
-    port: 3000,
-    allowedHosts: true,
+  tanstackStart: {
+    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+    // nitro/vite builds from this
+    server: { entry: "server" },
   },
 });

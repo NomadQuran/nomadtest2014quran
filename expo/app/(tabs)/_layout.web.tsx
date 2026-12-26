@@ -2,14 +2,12 @@ import { Tabs } from "expo-router/js-tabs";
 import { SymbolView } from "expo-symbols";
 
 import { FloatingTabBar } from "@/components/floating-tab-bar";
-import { tabs } from "@/lib/tabs";
-import { useThemeColors } from "@/lib/theme";
+import { accent, tabs } from "@/lib/tabs";
 
 export default function TabsLayout() {
-  const colors = useThemeColors();
   return (
     <Tabs
-      screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.primary }}
+      screenOptions={{ headerShown: false, tabBarActiveTintColor: accent }}
       tabBar={(props) => <FloatingTabBar {...props} />}
     >
       {tabs.map((tab) => (

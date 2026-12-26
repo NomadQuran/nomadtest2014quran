@@ -20,7 +20,6 @@ import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { startAccount } from "../lib/account";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { usePreferences } from "../lib/preferences";
 import { QURAN_FONT } from "../lib/quran";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
@@ -60,9 +59,7 @@ export const unstable_settings = {
 };
 
 export default function RootLayout() {
-  const { colorMode } = usePreferences();
   const scheme = useAppColorScheme();
-  const colors = palette[scheme];
   const entranceReady = useEntranceReady();
   // The mushaf lettering ships inside the app; verses are never drawn in another face.
   const [fontsLoaded, fontError] = useFonts({ [QURAN_FONT]: require("../assets/fonts/KFGQPC-HAFS.otf") });
@@ -71,13 +68,10 @@ export default function RootLayout() {
   useEffect(startAccount, []);
 
   useLayoutEffect(() => {
-    const mode = colorMode === "system" ? (userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle) : colorMode;
-    try {
-      colorScheme.set(mode);
-    } catch {
-      // Ignore if NativeWind store isn't ready yet.
-    }
-  }, [colorMode]);
+    // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
+    if (Platform.OS !== "web") return;
+    colorScheme.set(userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle);
+  }, []);
 
   useLayoutEffect(() => {
     // NativeWind's web store follows the OS while unpinned but only toggles <html>'s `dark` class from set().
@@ -99,7 +93,7 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
-                <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+                <StatusBar style="light" />
                 <LovableApiGate>
                 <ExpandHost>
                   <Stack
@@ -116,10 +110,10 @@ export default function RootLayout() {
                         title: "",
                         headerBackTitle: "Quran",
                         headerShadowVisible: false,
-                        headerTintColor: colors.primary,
-                        headerTitleStyle: { color: colors.foreground },
-                        headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
-                        contentStyle: { backgroundColor: colors.background },
+                        headerTintColor: palette.dark.primary,
+                        headerTitleStyle: { color: palette.dark.foreground },
+                        headerStyle: Platform.OS === "web" ? { backgroundColor: palette.dark.background } : undefined,
+                        contentStyle: { backgroundColor: palette.dark.background },
                       }}
                     />
                     <Stack.Screen
@@ -129,36 +123,10 @@ export default function RootLayout() {
                         presentation: "modal",
                         title: "Reciter",
                         headerShadowVisible: false,
-                        headerTintColor: colors.primary,
-                        headerTitleStyle: { color: colors.foreground },
-                        headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
-                        contentStyle: { backgroundColor: colors.background },
-                      }}
-                    />
-                    <Stack.Screen
-                      name="plan/[surah]/index"
-                      options={{
-                        headerShown: true,
-                        title: "Lesson Plan",
-                        headerBackTitle: "Plans",
-                        headerShadowVisible: false,
-                        headerTintColor: colors.primary,
-                        headerTitleStyle: { color: colors.foreground },
-                        headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
-                        contentStyle: { backgroundColor: colors.background },
-                      }}
-                    />
-                    <Stack.Screen
-                      name="plan/[surah]/day/[day]"
-                      options={{
-                        headerShown: true,
-                        title: "Memorize",
-                        headerBackTitle: "Plan",
-                        headerShadowVisible: false,
-                        headerTintColor: colors.primary,
-                        headerTitleStyle: { color: colors.foreground },
-                        headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
-                        contentStyle: { backgroundColor: colors.background },
+                        headerTintColor: palette.dark.primary,
+                        headerTitleStyle: { color: palette.dark.foreground },
+                        headerStyle: Platform.OS === "web" ? { backgroundColor: palette.dark.background } : undefined,
+                        contentStyle: { backgroundColor: palette.dark.background },
                       }}
                     />
                   </Stack>

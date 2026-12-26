@@ -1,6 +1,5 @@
 import type { SvgAyahRect } from './mushafSvg';
 import type { DigitalKhattEdition } from './mushafCatalog';
-import { digitalKhattBundleUrl } from './r2Assets';
 
 export interface DigitalKhattPage {
   svg: string;
@@ -12,6 +11,8 @@ export interface DigitalKhattPage {
   };
 }
 
+const pointers = import.meta.glob<{ default: { url: string } }>('../assets/digitalkhatt/*.asset.json', { eager: true });
+const PREFIX: Record<DigitalKhattEdition, string> = { madani_1421: 'new-madina', madani_1405: 'old-madina' };
 const pending = new Map<string, Promise<Record<string, DigitalKhattPage>>>();
 const CACHE = 'mushaf-digitalkhatt-v1';
 
@@ -22,14 +23,15 @@ export async function loadDigitalKhattPage(page: number, edition: DigitalKhattEd
   let promise = pending.get(key);
   if (!promise) {
     promise = (async () => {
-      const url = digitalKhattBundleUrl(edition, start);
+      const pointer = pointers[`../assets/digitalkhatt/${PREFIX[edition]}-${String(start).padStart(3, '0')}.json.gz.asset.json`]?.default;
+      if (!pointer) throw new Error('Shaped page asset is missing');
       let cache: Cache | undefined;
       try { cache = await caches.open(CACHE); } catch { /* Private browsing may disable Cache Storage. */ }
-      let response = await cache?.match(url);
+      let response = await cache?.match(pointer.url);
       if (!response) {
-        response = await fetch(url);
+        response = await fetch(pointer.url);
         if (!response.ok) throw new Error('Shaped page download failed');
-        await cache?.put(url, response.clone()).catch(() => {});
+        await cache?.put(pointer.url, response.clone()).catch(() => {});
       }
       const bytes = await response.arrayBuffer();
       const compressed = new Uint8Array(bytes);

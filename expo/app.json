@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Nomad Quran",
-    "slug": "nomad-quran",
+    "slug": "p5d990ba6166f491abd1bb635584e3b15",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -40,11 +40,6 @@
     ],
     "android": {
       "package": "app.finalnomad.bp2m6d"
-    },
-    "extra": {
-      "eas": {
-        "projectId": "aee766e5-ba80-48e8-b5c0-e74b202fdfc6"
-      }
     }
   }
 }
